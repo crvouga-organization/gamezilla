@@ -47,7 +47,20 @@
   max-width: 100%;
   min-height: var(--ui-space-xl);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
+}
+.chipFacts > [data-component="GameSeatStat"] > span {
+  display: inline-block;
+  vertical-align: middle;
+}
+.chipAction {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.chipFacts[tabindex="0"] {
+  z-index: 2;
 }
 .chipLines {
   min-width: 0;
@@ -70,6 +83,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.chipFacts
+  > [data-component="GameSeatStat"]
+  + [data-component="Badge"]:last-child {
+  flex: none;
+  min-width: max-content;
 }
 
 .playerRail .chipFrame {
@@ -211,6 +231,12 @@
   }
   .playerRail > * {
     flex: 1 1 7rem;
+  }
+  [data-game-players] .playerRail[data-seats-4plus="true"] {
+    padding-inline: 0;
+    & [data-component="Badge"] {
+      padding-inline: var(--ui-space-1);
+    }
   }
 }
 

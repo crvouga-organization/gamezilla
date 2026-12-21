@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import type {
@@ -44,14 +45,20 @@ export type SolidDomNodeHost = {
 };
 
 const DEFAULT_SCROLL_AMOUNT = 100;
+const MAX_SELECTED_FILE_BYTES = 100 * 1024 * 1024;
 
 function fileListOf(
   document: Document,
   file: { readonly name: string; readonly bytes: readonly number[] }
 ): FileList {
+  assert.boundedLength(
+    file.bytes,
+    MAX_SELECTED_FILE_BYTES,
+    'selected file exceeds maximum byte bound'
+  );
   const view = document.defaultView;
   const FileCtor = view?.File ?? File;
-  const selected = new FileCtor([new Uint8Array(file.bytes)], file.name);
+  const selected = new FileCtor([Uint8Array.from(file.bytes)], file.name);
   const DataTransferCtor = view?.DataTransfer;
   if (typeof DataTransferCtor === 'function') {
     try {

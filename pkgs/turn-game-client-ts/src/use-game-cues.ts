@@ -1,4 +1,4 @@
-import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
+import type { GameCue, GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import {
@@ -16,14 +16,19 @@ export function useGameCues(
   const port = useGameCuePort();
   const presentation = useGamePresentation();
   const [arrival, setArrival] = createSignal<GameArrival | null>(null);
+  let resolved:
+    | { readonly gameId: string; readonly cues: GameCues | undefined }
+    | undefined;
   createEffect(moment, (now, before) => {
     if (before === undefined) return;
     untrack(() => {
-      const cues = momentCues(
-        before,
-        now,
-        (position) => presentation(position).cues
-      );
+      const cues = momentCues(before, now, (position) => {
+        if (now.gameId !== '' && resolved?.gameId === now.gameId)
+          return resolved.cues;
+        const found = presentation(position).cues;
+        if (now.gameId !== '') resolved = { gameId: now.gameId, cues: found };
+        return found;
+      });
       for (const cue of cues) port.play(cue);
       observe?.(now, cues);
     });

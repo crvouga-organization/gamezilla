@@ -25,6 +25,11 @@ import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { enforceEntitySql, toRowQuery } from './enforce-query-sql';
 import type { ComposedQueryEnv } from './run-result-query';
 import { runResultQuery } from './run-result-query';
+import {
+  collectTopicsFromItems,
+  collectTopicsFromNames,
+  sharedTopicForParams,
+} from './shared-topic-collect';
 
 export type RunQueryInput = {
   readonly name: string;
@@ -111,6 +116,14 @@ export class QueryLimitExceeded extends Error {
   readonly limit: number;
 
   constructor(queryName: string, limit: number) {
+    assert.nonEmptyString(
+      queryName,
+      'QueryLimitExceeded: queryName must be non-empty'
+    );
+    assert.nonNegativeInteger(
+      limit,
+      'QueryLimitExceeded: limit must be a non-negative integer'
+    );
     super(
       `QueryLimitExceeded: query "${queryName}" exceeded hard limit ${String(limit)}`
     );
@@ -206,12 +219,28 @@ function enforceQueryLimit(
 }
 
 function sharedCacheKey(
-  deps: RunQueryDeps,
+  deps: Pick<RunQueryDeps, 'db'>,
   def: QueryDef<unknown>,
   params: unknown
 ): string {
   const schema = deps.db.dbScope?.schema ?? 'default';
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
+}
+
+export function hasWarmSharedCacheEntry(
+  deps: Pick<RunQueryDeps, 'db' | 'sharedQueryCache'>,
+  def: QueryDef<unknown>,
+  params: unknown
+): boolean {
+  if (
+    deps.sharedQueryCache === undefined ||
+    def.sharedCacheTopic === undefined
+  ) {
+    return false;
+  }
+  return (
+    deps.sharedQueryCache.get(sharedCacheKey(deps, def, params)) !== undefined
+  );
 }
 
 async function readSharedTopicSeq(
@@ -248,20 +277,13 @@ export function prefetchSharedTopicSeqs(
     RunQueryDeps,
     'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
   >,
-  queryNames: Iterable<string>
+  queryNames: Iterable<string>,
+  items?: readonly { readonly name: string; readonly params: unknown }[]
 ): void {
-  const topics = new Set<Topic>();
-  for (const name of queryNames) {
-    const def = deps.registry[name];
-    if (
-      def === undefined ||
-      isResultQuery(def) ||
-      def.sharedCacheTopic === undefined
-    ) {
-      continue;
-    }
-    topics.add(def.sharedCacheTopic);
-  }
+  const topics =
+    items !== undefined
+      ? collectTopicsFromItems(deps.registry, items)
+      : collectTopicsFromNames(deps.registry, queryNames);
   for (const topic of topics) {
     void readSharedTopicSeq(deps, topic);
   }
@@ -305,7 +327,7 @@ async function resolveSharedCache(
   params: unknown
 ): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
-  const topic = def.sharedCacheTopic;
+  const topic = sharedTopicForParams(def, params);
   if (cache === undefined || topic === undefined) return null;
   const key = sharedCacheKey(deps, def, params);
   const existing = cache.get(key);

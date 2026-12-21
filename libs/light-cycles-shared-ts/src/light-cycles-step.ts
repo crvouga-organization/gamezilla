@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SimulationInput,
   SimulationStep,
@@ -264,6 +265,10 @@ export function lightCyclesTicksSinceMove(
   state: Moving,
   movementTicks: number
 ): number | null {
+  assert.positiveInteger(
+    movementTicks,
+    'light cycles movementTicks must be a positive integer'
+  );
   if (state.phase === 'running')
     return state.phaseTick >= movementTicks
       ? state.phaseTick % movementTicks
@@ -275,6 +280,10 @@ export function lightCyclesGlide(
   state: Moving,
   movementTicks: number
 ): number | null {
+  assert.positiveInteger(
+    movementTicks,
+    'light cycles movementTicks must be a positive integer'
+  );
   if (state.glide !== undefined) return state.glide;
   const since = lightCyclesTicksSinceMove(state, movementTicks);
   return since === null ? null : Math.min(1, since / movementTicks);
@@ -285,6 +294,10 @@ function gliding(
   ticks: number,
   movementTicks: number
 ): LightCyclesState {
+  assert.positiveInteger(
+    movementTicks,
+    'light cycles movementTicks must be a positive integer'
+  );
   return { ...state, glide: Math.max(0, Math.min(1, ticks / movementTicks)) };
 }
 

@@ -13,7 +13,12 @@ const HASHED_ASSET_DIRECTORY = 'assets';
 const DB_HOST_WORKER = 'sql-workers/db-host-shared-worker.js';
 const DB_HOST_WORKER_CACHE_CONTROL = 'public, max-age=86400';
 
-const noStoreFiles = new Set(['_headers', 'sw.js', 'offline-play.js']);
+const noStoreFiles = new Set([
+  '_headers',
+  'artifact-provenance.json',
+  'sw.js',
+  'offline-play.js',
+]);
 const noStoreDirectories = new Set(['mobile-update']);
 
 function isDocument(path: string): boolean {

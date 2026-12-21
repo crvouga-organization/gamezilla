@@ -1,5 +1,6 @@
 import { behaviorStatechart } from '@libs/synthetic-population-shared-ts/behavior-statechart';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -134,6 +135,12 @@ function Indented(props: {
   depth: number;
   children: JSX.Element;
 }): JSX.Element {
+  assert.inRange(
+    props.depth,
+    0,
+    WALK_LIMIT,
+    'statechart indentation depth must be within walk limit'
+  );
   return Array.from({ length: props.depth }).reduce<JSX.Element>(
     (content) => (
       <Supplementary subject="statechart">

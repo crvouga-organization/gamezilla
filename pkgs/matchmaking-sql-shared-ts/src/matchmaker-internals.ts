@@ -52,7 +52,12 @@ export type UpdateFormulasInputRaw = {
 };
 
 export function epochMs(value: number | string): number {
-  if (typeof value === 'number') return value;
+  if (typeof value === 'number') {
+    assert.ok(Number.isFinite(value), 'matchmaking: invalid epoch ms', {
+      value,
+    });
+    return value;
+  }
   const n = Number(value);
   assert.ok(Number.isFinite(n), 'matchmaking: invalid epoch ms', { value });
   return n;

@@ -396,35 +396,3 @@ test('reads combined coverage, verdict and shard artifacts and omits untrusted t
     removeTree(root, { whenLocked: 'leave' });
   }
 });
-
-test('model outcomes separate review from implementation and include the cost of failed attempts', () => {
-  const task = {
-    id: 'first',
-    model: 'sample-1',
-    stage: 'implementation',
-    completed: true,
-    verified: true,
-    inputTokens: 60,
-    outputTokens: 40,
-  };
-  const report = agentMetrics([
-    task,
-    { ...task, id: 'retry', verified: false },
-    { ...task, id: 'review', stage: 'review' },
-  ]);
-  expect(report.byStageAndModel['implementation/sample-1']?.verified.rate).toBe(
-    0.5
-  );
-  expect(
-    report.byStageAndModel['implementation/sample-1']?.tokensPerVerifiedTask
-  ).toBe(200);
-  expect(report.byStageAndModel['review/sample-1']?.tokensPerVerifiedTask).toBe(
-    100
-  );
-  expect(
-    agentMetrics([{ ...task, verified: false }]).tokensPerVerifiedTask
-  ).toBeNull();
-  expect(() => agentMetrics([{ ...task, stage: 'unknown' }])).toThrow(
-    'execution stage'
-  );
-});

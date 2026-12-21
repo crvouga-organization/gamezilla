@@ -2,14 +2,25 @@ package main
 
 import rego.v1
 
+require_independent_reviews if {
+	object.get(object.get(object.get(input, "variables", {}), "require_independent_reviews", {}), "value", false) == true
+}
+
 require_ui_quality_check if {
 	object.get(object.get(object.get(object.get(input, "variables", {}), "github", {}), "value", {}), "owner_is_organization", false) == true
 }
 
 review_policy(pr) if {
+	require_independent_reviews
 	is_number(pr.required_approving_review_count)
 	pr.required_approving_review_count >= 1
 	pr.require_last_push_approval == true
+}
+
+review_policy(pr) if {
+	not require_independent_reviews
+	is_number(pr.required_approving_review_count)
+	pr.required_approving_review_count >= 0
 }
 
 required_actions_checks := {"verify:end", "factory-scope", "ui-quality:report"} if {

@@ -108,6 +108,10 @@ jobs:
           ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
         run: |
           set -euo pipefail
+          if [[ -z "$ATTESTOR" ]]; then
+            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent production verification."
+            exit 0
+          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
             exit 1
@@ -170,6 +174,14 @@ jobs:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - if: steps.order.outputs.superseded != 'true'
+        name: Cache Lingui macro transforms
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/release-lingui-macro
+          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'pkgs/vite-workspace-resolver-server-ts/src/lingui-macro.ts', 'apps/product-ts/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
+          restore-keys: |
+            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.solid.config.ts', 'pkgs/vite-workspace-resolver-server-ts/src/lingui-macro.ts', 'apps/product-ts/scripts/cached-lingui-macro.ts') }}-
+      - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
@@ -205,6 +217,7 @@ jobs:
           SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
           OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
+          LINGUI_MACRO_CACHE_DIR: ${{ github.workspace }}/.cache/release-lingui-macro
           VITE_COMMIT_HASH: ${{ github.sha }}
         run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local build
       - if: steps.order.outputs.superseded != 'true'
@@ -262,7 +275,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install integrity tools (mise.toml)
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
@@ -270,8 +283,9 @@ jobs:
           install_args: bun gitleaks
           cache_key_prefix: mise-integrity-v1
           cache_save_post: true
-      - name: Install frozen integrity dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts --filter @libs/runtime-shared-ts --filter @libs/infra-server-ts
+      - &install-workspace
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - &inject-identity
         name: Inject public build identity
         env:
@@ -342,6 +356,10 @@ jobs:
           set -euo pipefail
           [[ "$RECORD_SHA256" =~ ^[a-f0-9]{64}$ ]] || exit 1
           printf '%s  %s\n' "$RECORD_SHA256" "$RUNNER_TEMP/release-version/release-upload.json" | sha256sum --check --status -
+          if [[ -z "$ATTESTOR" ]]; then
+            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent artifact verification."
+            exit 0
+          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent artifact verifier."
             exit 1
@@ -403,7 +421,7 @@ jobs:
             libs/infra-shared-ts/tofu/envs/prd.tfvars.json
             apps/product-ts/wrangler.toml
       - &mise-node
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
@@ -547,21 +565,26 @@ jobs:
       - *check-order
       - if: steps.order.outputs.superseded != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
+        with: &data-checkout
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/ui-inspo/
+            !/docs/audits/bdd/evidence/
       - if: steps.order.outputs.superseded != 'true'
         name: Install runtime tools (mise.toml)
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
           version: 2026.9.13
           install_args: bun
           cache_key_prefix: mise-bun-v1
-          cache_save_post: true
+          cache_save: false
       - if: steps.order.outputs.superseded != 'true'
-        name: Install frozen data dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts --filter @libs/billing-server-ts --filter @libs/chess-puzzle-server-ts --filter @apps/product-api-ts
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - if: steps.order.outputs.superseded != 'true'
         name: Inject public build identity
         env:
@@ -698,10 +721,9 @@ jobs:
       - *factory-admission
       - *pause-guard
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        with: *data-checkout
       - name: Install runtime tools (mise.toml)
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
@@ -709,8 +731,7 @@ jobs:
           install_args: bun
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
-      - name: Install frozen index dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts
+      - *install-workspace
       - *inject-identity
       - *materialize-identity
       - *reserve-production

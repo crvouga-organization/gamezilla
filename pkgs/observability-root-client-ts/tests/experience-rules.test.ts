@@ -302,6 +302,18 @@ describe('resize frames', () => {
     expect(frames.frame(5_010)).toBeNull();
     expect(frames.frame(5_027)).toBe(17);
   });
+
+  test('resetting clears an active resize window so a background pause is never timed', () => {
+    const frames = createResizeFrames(1_000);
+    frames.resized(1_000);
+    expect(frames.frame(1_010)).toBeNull();
+    frames.reset();
+    expect(frames.active(1_500)).toBe(false);
+    expect(frames.frame(1_500)).toBeNull();
+    frames.resized(2_000);
+    expect(frames.frame(2_010)).toBeNull();
+    expect(frames.frame(2_026)).toBe(16);
+  });
 });
 
 describe('idle watch', () => {

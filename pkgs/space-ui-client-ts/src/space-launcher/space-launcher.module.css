@@ -52,7 +52,7 @@
   text-align: start;
 }
 .status[data-chooses="true"] {
-  min-block-size: 4rem;
+  min-block-size: 1lh;
 }
 .invite {
   display: flex;
@@ -60,9 +60,24 @@
   align-items: center;
   justify-content: center;
   gap: 0 var(--ui-space-2);
+  min-block-size: var(--ui-control-size-md);
 }
-.invite > button {
-  margin-block: calc(var(--ui-space-2) * -1);
+.presenceSlot {
+  display: none;
+}
+.presenceSlot[data-reserved="true"] {
+  display: block;
+  flex: none;
+  block-size: var(--ui-control-size-md);
+  overflow: auto;
+}
+@container (max-width: 600px) {
+  .presenceSlot[data-reserved="true"][data-guest="true"] {
+    block-size: calc(2 * var(--ui-control-size-md));
+  }
+}
+.presenceContent {
+  width: 100%;
 }
 .presenceSection {
   display: flex;
@@ -81,6 +96,7 @@
   max-width: 100%;
 }
 .presenceButton {
+  width: 100%;
   min-height: var(--ui-control-size-md);
   padding: var(--ui-space-1);
   border: 0;
@@ -92,7 +108,7 @@
 }
 .presenceButton:focus-visible {
   outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .personChip {
   display: inline-flex;
@@ -243,6 +259,7 @@
 }
 .mark {
   display: flex;
+  min-block-size: 1lh;
   justify-content: center;
   width: 100%;
 }

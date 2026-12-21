@@ -1,5 +1,6 @@
 import {
   createFitObserver,
+  scheduleFitSettle,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { BREAKPOINT_MIN_TABLET } from '@pkgs/ui-root-shared-ts/breakpoints';
@@ -21,11 +22,13 @@ export function compositeScale(
   contentHeight: number
 ): number {
   if (width <= 0 || height <= 0) return 1;
-  return Math.min(
-    1,
-    contentHeight > height ? (height - 1) / contentHeight : 1,
-    contentWidth > width ? (width - 1) / contentWidth : 1
-  );
+  const heightScale =
+    contentHeight > height && contentHeight > 0
+      ? (height - 1) / contentHeight
+      : 1;
+  const widthScale =
+    contentWidth > width && contentWidth > 0 ? (width - 1) / contentWidth : 1;
+  return Math.min(1, heightScale, widthScale);
 }
 
 function workspaceFillState(
@@ -111,22 +114,23 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
     relaxations.tried();
     zoom(next);
   };
+  const boxChanged = (reset: boolean, filling: boolean): boolean =>
+    reset ||
+    filling !== fills ||
+    width !== box.clientWidth ||
+    height !== box.clientHeight;
   return (reset = false) => {
     const state = workspaceFillState(content);
     if (state === 'pending') return scale;
     const filling = state === 'filled';
-    if (
-      reset ||
-      filling !== fills ||
-      width !== box.clientWidth ||
-      height !== box.clientHeight
-    ) {
+    if (boxChanged(reset, filling)) {
       fills = filling;
       width = box.clientWidth;
       height = box.clientHeight;
+      const wasZoomed = scale !== 1;
       zoom(1);
       relaxations.forget();
-      return undefined;
+      if (wasZoomed) return undefined;
     }
     if (box.scrollHeight <= height && box.scrollWidth <= width) {
       relax();
@@ -333,13 +337,14 @@ function bindViewportSquareFit(
     observer?.disconnect();
     observer = undefined;
   };
-  const syncViewport = (): void => {
+  const syncViewport = (event?: Event): void => {
     if (view.innerWidth < BREAKPOINT_MIN_TABLET) {
       detach();
       clear();
       return;
     }
     if (observer === undefined) attach();
+    else if (event?.isTrusted === true) scheduleFitSettle(view);
     else read();
   };
   if (view.innerWidth >= BREAKPOINT_MIN_TABLET) attach();
@@ -371,7 +376,10 @@ export function createViewportSquareFit(
         return undefined;
       }
       const view = stage?.ownerDocument.defaultView;
-      if (!stage || !view) return undefined;
+      if (!stage || !view || stage.closest('[data-game-fixed]') !== null) {
+        setLimit(undefined);
+        return undefined;
+      }
       const read = () => {
         const rect =
           view.innerWidth < BREAKPOINT_MIN_TABLET

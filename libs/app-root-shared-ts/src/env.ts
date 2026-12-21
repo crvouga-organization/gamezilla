@@ -1,3 +1,5 @@
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
+
 export type RoomNamespace = {
   idFromName(name: string): object;
   get(id: object): { fetch: (request: Request) => Promise<Response> };
@@ -38,6 +40,7 @@ export type ApiWorkerEnv = {
   DEPLOYMENT_PROTECTION?: string;
   FEATURE_FLAG_OVERRIDES?: string;
   ADMIN_ACCOUNT_IDS?: string;
+  USAGE_LIMITS_JSON?: string;
   BUILD_SHA?: string;
   FEEDBACK_GITHUB_TOKEN?: string;
   FEEDBACK_GITHUB_REPOSITORY?: string;
@@ -59,6 +62,10 @@ export class ConfigurationError extends Error {
   readonly __configuration_error = true as const;
 
   constructor(message: string) {
+    crash(
+      typeof message === 'string' && message.length > 0,
+      'ConfigurationError requires a non-empty message'
+    );
     super(message);
     this.name = 'ConfigurationError';
   }
@@ -137,6 +144,12 @@ export function readAdminAccountIds(
     );
   }
   return [...new Set(accountIds.map((value) => value.trim()))].sort();
+}
+
+export function readUsageLimitsJson(
+  env: Pick<ApiWorkerEnv, 'USAGE_LIMITS_JSON'>
+): string | undefined {
+  return readOptionalBinding(env.USAGE_LIMITS_JSON) ?? undefined;
 }
 
 export const BILLING_PROVIDER_BINDING = 'BILLING_PROVIDER';

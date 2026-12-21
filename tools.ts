@@ -112,6 +112,14 @@ const groups: Record<string, readonly Entry[]> = {
           'billing:feedback'
         ),
     ],
+    [
+      'billing:status',
+      'Billing readiness',
+      async () =>
+        (
+          await import('./apps/product-ts/scripts/billing-status')
+        ).billingStatusTool(),
+    ],
   ],
   Development: [
     [

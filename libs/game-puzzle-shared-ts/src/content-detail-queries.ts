@@ -5,6 +5,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import * as z from 'zod';
+import { isBundledContent } from './bundled-content';
 import { compareCodeUnit } from './code-unit-compare';
 import {
   CONTENT_PAGE_SIZE,
@@ -12,12 +13,44 @@ import {
   contentEditionParams,
   contentIds,
 } from './content-query-scope';
-import { puzzleContentTopic } from './content-topic-map';
+import {
+  puzzleContentTopic,
+  puzzlePlatformContentTopic,
+} from './content-topic-map';
 import { contentId } from './content-types';
 
 const PUB_PREFIX = '__pub_';
+const MAX_POSTGRES_EDITION_IDS_PER_QUERY = 96;
 
 type Row = Record<string, unknown>;
+
+function isPostgresDb(db: unknown): boolean {
+  return (
+    typeof db === 'object' &&
+    db !== null &&
+    'dbScope' in db &&
+    db.dbScope !== undefined
+  );
+}
+
+function chunkIds(
+  ids: readonly string[],
+  maxPerQuery: number
+): readonly (readonly string[])[] {
+  assert.positiveInteger(
+    maxPerQuery,
+    'chunkIds maxPerQuery must be a positive integer'
+  );
+  if (ids.length <= maxPerQuery) return [ids];
+  const count = Math.ceil(ids.length / maxPerQuery);
+  assert.positiveInteger(
+    count,
+    'chunkIds chunk count must be a positive integer'
+  );
+  return Array.from({ length: count }, (_, index) =>
+    ids.slice(index * maxPerQuery, (index + 1) * maxPerQuery)
+  );
+}
 
 function splitJoinedEditionRow(row: Row): {
   readonly revision: Row;
@@ -75,12 +108,8 @@ function editionResultFor(
   };
 }
 
-async function editionTables(
-  ctx: QueryCtx,
-  requests: readonly { readonly ids: readonly string[] }[]
-) {
-  const ids = [...new Set(requests.flatMap((request) => request.ids))];
-  const joined = await ctx.db.query(sql`
+function queryJoinedEditions(ctx: QueryCtx, ids: readonly string[]) {
+  return ctx.db.query(sql`
     SELECT
       r.*,
       d.id AS __pub_id,
@@ -99,6 +128,24 @@ async function editionTables(
     INNER JOIN puzzle_content_publications d ON d.id = r.document_id
     WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY r.id
   `);
+}
+
+async function editionTables(
+  ctx: QueryCtx,
+  requests: readonly { readonly ids: readonly string[] }[]
+) {
+  const ids = [...new Set(requests.flatMap((request) => request.ids))];
+  const chunks = isPostgresDb(ctx.db)
+    ? chunkIds(ids, MAX_POSTGRES_EDITION_IDS_PER_QUERY)
+    : [ids];
+  const joined =
+    chunks.length === 1
+      ? await queryJoinedEditions(ctx, ids)
+      : (
+          await Promise.all(
+            chunks.map((slice) => queryJoinedEditions(ctx, slice))
+          )
+        ).flat();
   const { revisionsById, publicationsById } = indexJoinedEditions(joined);
   return requests.map((request) =>
     editionResultFor(request, revisionsById, publicationsById)
@@ -153,6 +200,10 @@ export const puzzleContentEditions = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
+  sharedCacheTopicFor: ({ ids }) =>
+    ids.length > 0 && ids.every(isBundledContent)
+      ? puzzlePlatformContentTopic
+      : puzzleContentTopic,
   runMany: editionTables,
   run: (ctx, params) => onlyTables(editionTables, ctx, params),
 });
@@ -183,6 +234,10 @@ export const puzzleContentPackItems = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
+  sharedCacheTopicFor: ({ revisionId }) =>
+    isBundledContent(revisionId)
+      ? puzzlePlatformContentTopic
+      : puzzleContentTopic,
   runMany: packItemTables,
   run: (ctx, params) => onlyTables(packItemTables, ctx, params),
 });

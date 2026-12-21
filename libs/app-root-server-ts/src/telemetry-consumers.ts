@@ -1,6 +1,6 @@
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
-import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
+import { defineOutboxPassOn } from '@pkgs/outbox-shared-ts/define-consumer';
 
 export function registerTelemetryConsumers(
   servers: Pick<ComposedSubServers, 'telemetryEvents' | 'outboxConsumers'>,
@@ -12,17 +12,16 @@ export function registerTelemetryConsumers(
     const id = `telemetry:${event.contract.name}:v${event.contract.version}`;
     if (servers.outboxConsumers.get(id) !== undefined) continue;
     servers.outboxConsumers.register(
-      defineOutboxConsumer({
+      defineOutboxPassOn({
         id,
         delivery: 'background',
         on: event.outbox.message,
-        prepare: (ctx, payload) =>
+        passOn: (ctx, payload) =>
           deliver({
             contract: event.contract,
             event: payload,
             observedAtMs: ctx.clock.now(),
           }),
-        handler: async () => undefined,
       })
     );
   }

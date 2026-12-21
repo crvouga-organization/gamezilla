@@ -178,7 +178,8 @@ function connectedThroughCentre(board: string): boolean {
   const seen = new Set([center]);
   const queue = [center];
   for (let step = 0; step < board.length && queue.length > 0; step++) {
-    const next = present(queue.pop(), 'queue.pop()');
+    const popped = queue.pop();
+    const next = present(popped, 'queued connected cell');
     for (const n of neighbours(next, Math.sqrt(board.length)))
       if (isOccupied(board, n) && !seen.has(n)) {
         seen.add(n);

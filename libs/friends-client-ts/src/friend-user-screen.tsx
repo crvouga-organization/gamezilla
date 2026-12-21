@@ -1,4 +1,5 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
@@ -55,15 +56,8 @@ function useFriendUserDanger(userId: () => string) {
   const blockUser = useBlockUser();
   const handlers = {
     onRemove: () => removeFriend(userId()),
-    onBlock: () => {
-      const choice = confirming();
-      return blockUser(
-        userId(),
-        choice === 'block' || choice === 'remove' || choice === null
-          ? undefined
-          : choice
-      );
-    },
+    onBlock: () => blockUser(userId()),
+    onReport: (reason: ReportReason) => blockUser(userId(), reason),
   };
   return { confirming, setConfirming, handlers };
 }
@@ -149,10 +143,12 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       onRetry={userProfile.refreshProfile}
       onChanged={userProfile.refreshProfile}
       onRequestRemove={() => danger.setConfirming('remove')}
-      onRequestBlock={(reason) => danger.setConfirming(reason ?? 'block')}
+      onRequestBlock={() => danger.setConfirming('block')}
+      onRequestReport={() => danger.setConfirming('report')}
       onCancelConfirm={() => danger.setConfirming(null)}
       onRemove={danger.handlers.onRemove}
       onBlock={danger.handlers.onBlock}
+      onReport={danger.handlers.onReport}
     />
   );
 }
@@ -192,9 +188,11 @@ export function FriendUserScreen(): JSX.Element {
           onChanged={() => undefined}
           onRequestRemove={() => undefined}
           onRequestBlock={() => undefined}
+          onRequestReport={() => undefined}
           onCancelConfirm={() => undefined}
           onRemove={() => Promise.resolve()}
           onBlock={() => Promise.resolve()}
+          onReport={() => Promise.resolve()}
         />
       )}
     >

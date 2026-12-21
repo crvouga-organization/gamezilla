@@ -23,10 +23,7 @@ export function arenaRoom(variant: HarnessGame, members: readonly string[]) {
       if (game[side].kind === 'invitation')
         play(game[side].person, { operation: 'accept', side });
     for (const side of game.sides)
-      play(game[side].person, {
-        operation: 'ready',
-        setup: fixtures?.setups?.[side],
-      });
+      play(game[side].person, { operation: 'ready' });
   }
 
   function playMove(ply: number, uci: string) {
@@ -40,8 +37,21 @@ export function arenaRoom(variant: HarnessGame, members: readonly string[]) {
     }
   }
 
+  function chooseSetups(
+    setups: Readonly<Partial<Record<string, string>>> | undefined
+  ) {
+    if (setups === undefined) return;
+    const game = current();
+    for (const side of game.sides) {
+      const setup = setups[side];
+      if (setup !== undefined && game[side].kind === 'person')
+        play(game[side].person, { operation: 'setup', setup });
+    }
+  }
+
   function finishTable() {
     if (isTurnHarnessGame(variant)) {
+      chooseSetups(variant.fixtures.setups);
       for (const [ply, uci] of variant.fixtures.firstSideVictory.entries())
         playMove(ply, uci);
     } else {

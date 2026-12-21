@@ -64,7 +64,7 @@ export async function setupBattleship(
 
 export async function setupPlacing(w: BattleshipWorld): Promise<void> {
   if (w.memo.get(GAME) === true) return;
-  await setupBattleship(w, { ready: false, active: false });
+  await setupBattleship(w, { active: true, chooseSetups: false });
 }
 
 export async function sees(w: BattleshipWorld, actor: string) {

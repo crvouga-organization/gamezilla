@@ -1,5 +1,6 @@
 import {
   createFitObserver,
+  scheduleFitSettle,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
@@ -121,25 +122,49 @@ function wholeHeight(
 }
 
 function boardContentHeight(surface: HTMLElement): number {
-  if (surface.scrollHeight > surface.offsetHeight) return surface.scrollHeight;
-  return surface.getBoundingClientRect().height || surface.offsetHeight;
+  const offset = surface.offsetHeight;
+  if (surface.scrollHeight > offset) return surface.scrollHeight;
+  return surface.getBoundingClientRect().height || offset;
 }
 
 function createRoomProbe(stage: HTMLElement, surface: HTMLElement) {
   const prior = stage.style.getPropertyValue('--game-board-room');
+  let current = prior;
   let applied: number | undefined;
+  let lastHeight: number | undefined;
   return {
     heightAt(width: number): number {
       applied = width;
-      stage.style.setProperty('--game-board-room', `${width}px`);
-      return boardContentHeight(surface);
+      const next = `${width}px`;
+      if (current !== next) {
+        current = next;
+        stage.style.setProperty('--game-board-room', next);
+      }
+      lastHeight = boardContentHeight(surface);
+      return lastHeight;
     },
+    lastHeight: (): number | undefined => lastHeight,
     finish(limit: number | undefined): void {
       if (applied === undefined || applied === limit) return;
       if (prior === '') stage.style.removeProperty('--game-board-room');
       else stage.style.setProperty('--game-board-room', prior);
     },
   };
+}
+
+function roomFitMutationAffectsStage(
+  surface: HTMLElement,
+  record: MutationRecord
+): boolean {
+  if (record.type === 'childList') return true;
+  if (
+    record.type === 'attributes' &&
+    record.attributeName === 'data-board-fits'
+  )
+    return true;
+  if (surface.querySelector('[data-board-fits="itself"]') !== null)
+    return false;
+  return true;
 }
 
 export function createStageRoomFit(
@@ -168,14 +193,21 @@ export function createStageRoomFit(
         }
       );
       const cancelSettle = settleBeforePaint(view, read);
-      const observer = createFitObserver(view, read);
+      const observer = createFitObserver(view, read, {
+        mutationsFilter: (record) =>
+          roomFitMutationAffectsStage(surface, record),
+      });
       for (const target of [stage.parentElement, stage, box, surface])
         if (target !== null) observer?.observe(target);
-      view.addEventListener('resize', read);
+      const onResize = (event: Event): void => {
+        if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
+        else read();
+      };
+      view.addEventListener('resize', onResize);
       return () => {
         cancelSettle();
         observer?.disconnect();
-        view.removeEventListener('resize', read);
+        view.removeEventListener('resize', onResize);
       };
     }
   );
@@ -222,47 +254,152 @@ export function stageChrome(stage: HTMLElement, box: HTMLElement): number {
   return Math.ceil(chrome);
 }
 
+const PROPORTIONAL_TOLERANCE = 0.03;
+
+function ratioMatches(actual: number, expected: number): boolean {
+  return Math.abs(actual - expected) <= PROPORTIONAL_TOLERANCE;
+}
+
+type ProportionalState = {
+  ratio: number | undefined;
+  predicted: { readonly limit: number; readonly height: number } | undefined;
+};
+
+type ProportionalSample = {
+  readonly width: number;
+  readonly height: number;
+  readonly boardWidth: number;
+  readonly boardHeight: number;
+  readonly smallest: number | undefined;
+};
+
+function predictProportionalLimit(
+  state: ProportionalState,
+  sample: ProportionalSample
+):
+  | { readonly hit: true; readonly limit: number | undefined }
+  | { readonly hit: false } {
+  if (
+    state.ratio === undefined ||
+    sample.boardWidth <= 0 ||
+    sample.boardHeight <= 0
+  )
+    return { hit: false };
+  const overflowed =
+    state.predicted !== undefined &&
+    Math.abs(sample.boardWidth - state.predicted.limit) <= 2 &&
+    sample.boardHeight > state.predicted.height + 2;
+  if (
+    overflowed ||
+    !ratioMatches(sample.boardHeight / sample.boardWidth, state.ratio)
+  ) {
+    state.ratio = undefined;
+    state.predicted = undefined;
+    return { hit: false };
+  }
+  const limit = boardRoomLimit({
+    width: sample.width,
+    height: sample.height,
+    chrome: 0,
+    boardWidth: sample.boardWidth,
+    boardHeight: sample.boardHeight,
+    smallest: sample.smallest,
+  });
+  state.predicted =
+    limit === undefined ? undefined : { limit, height: sample.height };
+  return { hit: true, limit };
+}
+
+function learnProportionalRatio(
+  state: ProportionalState,
+  sample: ProportionalSample,
+  limit: number | undefined,
+  probedHeight: number | undefined
+): void {
+  if (
+    limit === undefined ||
+    limit <= 0 ||
+    sample.boardWidth <= 0 ||
+    probedHeight === undefined ||
+    probedHeight > sample.height ||
+    !ratioMatches(probedHeight / limit, sample.boardHeight / sample.boardWidth)
+  )
+    return;
+  state.ratio = probedHeight / limit;
+  state.predicted = { limit, height: sample.height };
+}
+
+function readRoomSample(
+  parts: RoomFitParts,
+  cell: HTMLElement,
+  style: CSSStyleDeclaration,
+  fixedCell: boolean
+): ProportionalSample {
+  return {
+    width: parts.box.clientWidth,
+    height: fixedCell
+      ? parts.box.clientHeight
+      : Math.min(
+          cell.clientHeight,
+          wholeHeight(cell, Math.floor, cell.clientHeight)
+        ),
+    boardWidth: drawnBoardWidth(parts.surface),
+    boardHeight: boardContentHeight(parts.surface),
+    smallest: smallestIn(style),
+  };
+}
+
+function resetProportional(state: ProportionalState): void {
+  state.ratio = undefined;
+  state.predicted = undefined;
+}
+
 function createRoomFitRead(
   parts: RoomFitParts,
   report: (limit: number | undefined, width?: number) => void
 ): () => number | undefined {
   const { stage, box, surface, view } = parts;
   const fit = createBoardRoomFitter();
+  const proportional: ProportionalState = {
+    ratio: undefined,
+    predicted: undefined,
+  };
   return () => {
     const cell = stage.parentElement;
     if (
       cell === null ||
       surface.querySelector('[data-board-fits="itself"]') !== null
     ) {
+      resetProportional(proportional);
       report(undefined);
       return undefined;
     }
     const style = view.getComputedStyle(cell);
-    const fixed = style.getPropertyValue('--game-stage-room');
-    if (fixed.trim() !== '1') {
+    if (style.getPropertyValue('--game-stage-room').trim() !== '1') {
+      resetProportional(proportional);
       report(undefined);
       return undefined;
     }
-    const width = box.clientWidth;
     const fixedCell = stage.closest('[data-game-fixed]') !== null;
+    const sample = readRoomSample(parts, cell, style, fixedCell);
+    if (fixedCell) {
+      const fast = predictProportionalLimit(proportional, sample);
+      if (fast.hit) {
+        report(fast.limit, sample.width);
+        return fast.limit;
+      }
+    }
     const probe = createRoomProbe(stage, surface);
     const limit = fit({
-      width,
-      height: fixedCell
-        ? box.clientHeight
-        : Math.min(
-            cell.clientHeight,
-            wholeHeight(cell, Math.floor, cell.clientHeight)
-          ),
+      ...sample,
       allowWrappedChrome: stage.dataset['viewportFit'] === 'square',
       chrome: fixedCell ? 0 : stageChrome(stage, box),
-      boardWidth: drawnBoardWidth(surface),
-      boardHeight: boardContentHeight(surface),
-      smallest: smallestIn(style),
       heightAt: probe.heightAt,
     });
     probe.finish(limit);
-    report(limit, width);
+    if (fixedCell)
+      learnProportionalRatio(proportional, sample, limit, probe.lastHeight());
+    report(limit, sample.width);
     return limit;
   };
 }

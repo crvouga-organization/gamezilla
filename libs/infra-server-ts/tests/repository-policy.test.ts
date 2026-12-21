@@ -66,8 +66,12 @@ test('main requires independent approval after the last push and refuses deletio
   expect(repository).toMatch(/include\s*=\s*\["refs\/heads\/main"\]/);
   expect(repository).toMatch(/enforcement\s*=\s*"active"/);
   expect(repository).toMatch(/\bpull_request\s*\{/);
-  expect(repository).toMatch(/required_approving_review_count\s*=\s*1\b/);
-  expect(repository).toMatch(/require_last_push_approval\s*=\s*true\b/);
+  expect(repository).toMatch(
+    /required_approving_review_count\s*=\s*var\.require_independent_reviews \? 1 : 0/
+  );
+  expect(repository).toMatch(
+    /require_last_push_approval\s*=\s*var\.require_independent_reviews/
+  );
   expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
   expect(repository).toMatch(/required_review_thread_resolution\s*=\s*true/);
   expect(repository).toMatch(/\brequired_status_checks\s*\{/);

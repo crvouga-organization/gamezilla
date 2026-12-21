@@ -1,4 +1,5 @@
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { SetupSeatIdentity } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -19,7 +20,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
-import { FramePlacement } from './game-frame-agreed-view';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -135,7 +135,7 @@ function SeatIdentity(props: {
 }): JSX.Element {
   const side = () => props.seat.side;
   return (
-    <Section purpose="identity">
+    <SetupSeatIdentity>
       <Phrase purpose="name" testId={`game-session-${side()}-person`}>
         <Show
           when={props.seat.reserved && props.seat.holder.kind === 'open'}
@@ -156,7 +156,7 @@ function SeatIdentity(props: {
         </Show>
       </Phrase>
       <SeatTags seat={props.seat} />
-    </Section>
+    </SetupSeatIdentity>
   );
 }
 function SeatRow(
@@ -196,6 +196,7 @@ function SeatRow(
           title={title()}
           description={description()}
           value={value()}
+          valueKind="pending"
           dataSet={{ testid: `game-session-${side()}` }}
         />
       }
@@ -208,6 +209,7 @@ function SeatRow(
         title={title()}
         description={description()}
         value={value()}
+        valueKind="pending"
         dataSet={{ testid: `game-session-${side()}-choices` }}
       />
     </Show>
@@ -358,20 +360,26 @@ function OpenSeatChoices(props: {
 function ShareTableRow(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const open = () =>
+    props.session.setup.seats.some(
+      (seat) => !seat.reserved && seat.holder.kind === 'open'
+    );
   return (
     <Show
       when={
         props.session.onShare &&
         props.session.play.canCancel &&
-        props.session.setup.seats.some(
-          (seat) => !seat.reserved && seat.holder.kind === 'open'
-        )
+        props.session.setup.seats.some((seat) => !seat.reserved)
       }
     >
       <Entry
         behavior="open"
-        whenAvailable={props.session.onShare}
-        title={<Trans>Invite a friend</Trans>}
+        whenAvailable={open() ? props.session.onShare : undefined}
+        title={
+          <Show when={open()} fallback={<Trans>No open seats</Trans>}>
+            <Trans>Invite a friend</Trans>
+          </Show>
+        }
         dataSet={{ testid: 'game-session-share-table' }}
       />
     </Show>
@@ -436,11 +444,10 @@ export function PlayFriendSetupPlace(props: {
 }): JSX.Element {
   return (
     <>
-      <FramePlacement session={props.session} />
+      <FriendSeatsSection session={props.session} />
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
-      <FriendSeatsSection session={props.session} />
       <ViewerNotice setup={props.session.setup} />
     </>
   );

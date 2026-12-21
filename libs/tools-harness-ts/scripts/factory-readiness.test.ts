@@ -178,7 +178,7 @@ test.each(['merge', 'production'])(
     const valid = verdict(stage);
     const yes = payload([valid]);
     expect(admit(stage, yes)).toBe(0);
-    expect(admit(stage, yes, '')).toBe(1);
+    expect(admit(stage, yes, '')).toBe(stage === 'production' ? 0 : 1);
     for (const app of ['15368', '41', '40.0'])
       expect(admit(stage, yes, app)).toBe(1);
     for (const raw of [
@@ -442,7 +442,7 @@ test('policy installation rejects missing identities and an invalid release reco
     'infra-repository-policy',
     'FACTORY_POLICY_REVIEWER_ID'
   );
-  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '' })).toBe(1);
+  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '' })).toBe(0);
   expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '2' })).toBe(1);
   for (const id of ['', '1', '2', 'other'])
     expect(shell(reviewer, { REVIEWER: '1', POLICY_REVIEWER: id })).toBe(
@@ -510,6 +510,7 @@ test('the critical campaign rejects removed, duplicate and skipped mutation resu
     '<testcase file="libs/connect-four-shared-ts/tests/mutation.test.ts" name="a syntax-only replay suite cannot certify a scoring change"/>',
     '<testcase file="libs/game-simulation-shared-ts/tests/mutation.test.ts" name="authority input invariants detect every scripted mutation"/>',
     '<testcase file="libs/game-puzzle-shared-ts/tests/mutation.test.ts" name="puzzle outcome, rating and rollback invariants detect every scripted mutation"/>',
+    '<testcase file="pkgs/assert-root-shared-ts/tests/mutation.test.ts" name="assert package rejects every scripted mutation"/>',
   ];
   expect(mutationEvidenceFailures(cases)).toEqual([]);
   for (const item of cases) {

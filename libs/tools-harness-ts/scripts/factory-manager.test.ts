@@ -38,7 +38,7 @@ function managerConfig(value: unknown): {
   return { intervalMs, managerPrompt: lines.join('\n') };
 }
 
-test('checked-in factory manager config keeps the subscription allowlist and routes by capability and availability', () => {
+test('checked-in factory manager config prefers Grok, then the personal Claude account', () => {
   const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
   expect(config).not.toBeNull();
   if (config === null) return;
@@ -51,9 +51,7 @@ test('checked-in factory manager config keeps the subscription allowlist and rou
     '2. instanceId `claude_bjvouga`, model `claude-sonnet-5-5`'
   );
   expect(grok).toBeGreaterThanOrEqual(0);
-  expect(personal).toBeGreaterThanOrEqual(0);
-  expect(managerPrompt).toContain('For visual work require image support');
-  expect(managerPrompt).toContain('prefer fewer failed starts');
+  expect(personal).toBeGreaterThan(grok);
   expect(managerPrompt).toContain(
     'Do not pass `claudeAgent`, `codex`, or any model that is not one of the three candidates.'
   );
@@ -186,24 +184,53 @@ test('a worker that only watches its PR uses no slot (regression: factory-slots-
   expect(managerPrompt).toContain('`pull-request-watch:`');
 });
 
-test('PRs that are only behind main update one at a time (regression: factory-merge-order-thrash)', () => {
+test('only the merge lane updates PRs that are behind main (regression: factory-merge-order-thrash)', () => {
   const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
+  expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
+  const inputDigest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-lane-input.ts')))
+    .digest('hex');
   expect(managerPrompt).toContain(
-    'Never update any other PR that is only `BEHIND`.'
+    `echo "${inputDigest}  $d/factory-lane-input.ts" | shasum -a 256 -c - >/dev/null;`
   );
-  expect(managerPrompt).not.toContain(
-    'If NO open PR currently has `Verify PR` in progress'
-  );
-  expect(managerPrompt).not.toContain('if BEHIND or DIRTY');
-  expect(managerPrompt).toContain('expected_head_sha=<head>');
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-merge-lane.ts')))
+    .digest('hex');
   expect(managerPrompt).toContain(
-    'If only BEHIND, leave updates to the manager'
+    `echo "${digest}  $d/lane.ts" | shasum -a 256 -c - >/dev/null; bun "$d/lane.ts" "$REPO"`
   );
-  expect(managerPrompt).not.toContain('gh pr update-branch');
-  expect(managerPrompt.split('/update-branch').length).toBe(2);
+  expect(managerPrompt).toContain(
+    'run this fixed command exactly once per sweep'
+  );
+  expect(managerPrompt).toContain(
+    'Never merge a PR or run `gh pr update-branch` yourself'
+  );
+  expect(managerPrompt.split('never run `gh pr update-branch`').length).toBe(3);
+  expect(managerPrompt).not.toContain('lowest-numbered');
+});
+
+test('no worker thread stays parked on a PR that cannot wake it (regression: factory-parked-threads-never-end)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(
+    managerPrompt.split(
+      'your work is done even though the PR is not merged yet'
+    ).length
+  ).toBe(3);
+  expect(managerPrompt).toContain('listed in `queued` or `held`');
+  expect(managerPrompt).toContain('more than 20 minutes old');
+  expect(managerPrompt).toContain(
+    'unwatch_pull_request({ environmentId, threadId, url })'
+  );
+  expect(managerPrompt).toContain(
+    'A thread titled `· queued ·` finished its work and never counts.'
+  );
+  expect(managerPrompt).toContain('held and draft PRs do not count');
 });
 
 test('a worker that gives up counts against the retry budget (regression: factory-gave-up-relaunch-loop)', () => {
@@ -226,7 +253,7 @@ test('a provider block ends on recovery or at the stated quota reset (regression
   expect(managerPrompt).toContain('(a) Recovery:');
   expect(managerPrompt).toContain('(b) Quota reset:');
   expect(managerPrompt).toContain(
-    'Never probe before a stated reset, even beyond 90 minutes.'
+    'A stated reset never makes a block longer than 90 minutes.'
   );
 });
 
@@ -244,26 +271,44 @@ test('a ready PR is merged directly when auto-merge does not fire (regression: f
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
-  expect(managerPrompt).toContain('Merge what is ready first');
-  expect(managerPrompt).toContain('headRefOid');
-  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(2);
-  expect(managerPrompt).toContain('enablePullRequestAutoMerge');
-  expect(managerPrompt).toContain('expectedHeadOid');
-  expect(managerPrompt).not.toContain('--auto --squash');
-  expect(managerPrompt).not.toContain('full-access');
-  expect(managerPrompt).toContain('never `--admin`');
   expect(managerPrompt).toContain(
-    'Never directly merge, approve or alter protections'
+    'It merges one ready PR pinned to its head commit'
   );
   expect(managerPrompt).toContain('never use `--admin`');
 });
 
-test('manager checks the exact planner before running it outside the checkout', () => {
+test('both issue and PR workers leave SLO closure to verified recovery', () => {
   const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
-  const digest = createHash('sha256')
-    .update(readFileSync(join(import.meta.dirname, 'factory-plan.ts')))
-    .digest('hex');
-  expect(config?.managerPrompt).toContain(
-    `echo "${digest}  $d/plan.ts" | shasum -a 256 -c - >&2; bun "$d/plan.ts" "$REPO"`
+  const prompt = config?.managerPrompt ?? '';
+  expect(prompt).toContain(
+    'exclude completed workers whose SLO repair PR merged'
   );
+  expect(prompt.split('armed squash headline and message')).toHaveLength(4);
+  expect(prompt).toContain('Only Health may close');
+  expect(prompt.split('Before any merge or auto-merge')).toHaveLength(4);
+  expect(prompt.indexOf('Disable unsafe auto-merge')).toBeGreaterThan(0);
+  expect(prompt.indexOf('Disable unsafe auto-merge')).toBeLessThan(
+    prompt.indexOf('Merge lane:')
+  );
+  expect(prompt).toContain(
+    'Skip without charging retries after a merged repair'
+  );
+  for (const message of config?.managerPrompt
+    .split('`message`, with the Worker preflight as its step 0:')
+    .slice(1) ?? []) {
+    expect(message).toContain('slo-failure');
+    expect(message).toContain('Refs #<N>');
+    expect(message).not.toContain('close it if not');
+  }
+});
+
+test('factory pause discovery is independent of the bounded work list', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const pause = prompt.indexOf(
+    'gh issue list --repo "$REPO" --state open --label factory-paused --limit 1 --json number'
+  );
+  expect(pause).toBeGreaterThan(0);
+  expect(pause).toBeLessThan(prompt.indexOf('gh pr list'));
+  expect(prompt).toContain('successful empty array');
 });

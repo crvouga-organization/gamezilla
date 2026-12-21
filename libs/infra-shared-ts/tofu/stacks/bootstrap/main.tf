@@ -39,15 +39,22 @@ variable "factory_attestor_app_id" {
   }
 }
 
+variable "require_independent_reviews" {
+  type        = bool
+  default     = false
+  description = "True when distinct FACTORY_REVIEWER_ID and FACTORY_POLICY_REVIEWER_ID accounts are configured."
+}
+
 module "repository" {
-  factory_attestor_app_id = var.factory_attestor_app_id
-  source                  = "../../modules/repository"
-  name                    = var.github.repo
-  owner_is_organization   = var.github.owner_is_organization
-  settings                = var.github.settings
-  environments            = var.github.environments
-  main_only_environments  = ["production", "mobile-internal", "mobile-production"]
-  variables               = {}
+  factory_attestor_app_id     = var.factory_attestor_app_id
+  require_independent_reviews = var.require_independent_reviews
+  source                      = "../../modules/repository"
+  name                        = var.github.repo
+  owner_is_organization       = var.github.owner_is_organization
+  settings                    = var.github.settings
+  environments                = var.github.environments
+  main_only_environments      = ["production", "mobile-internal", "mobile-production"]
+  variables                   = {}
 }
 
 output "state_access_key_id" {

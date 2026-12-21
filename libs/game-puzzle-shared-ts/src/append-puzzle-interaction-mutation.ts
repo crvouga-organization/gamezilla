@@ -1,5 +1,15 @@
+import {
+  type PreparedConsume,
+  prepareConsume,
+  writeConsumeCharge,
+} from '@libs/permissions-shared-ts/consume-quota-mutation';
+import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
@@ -23,6 +33,39 @@ export type AppendPuzzleInteractionInput = Omit<
   'interactionId'
 >;
 
+const INTERACTION_EVENT = {
+  [PUZZLE_INTERACTION_KIND.started]: puzzleAttemptedEvent,
+  [PUZZLE_INTERACTION_KIND.solved]: puzzleCompletedEvent,
+} as const;
+
+function correctFlag(correct: boolean | null | undefined): 0 | 1 | null {
+  if (correct === undefined || correct === null) return null;
+  return correct ? 1 : 0;
+}
+
+async function prepareHintQuota(
+  tx: MutationDb,
+  env: MutationEnv,
+  interactionId: string
+): Promise<PreparedConsume | null> {
+  const nowMs = (env.serverNow ?? env.now)().getTime();
+  const key = `${ACTION.puzzleHintUse}:${interactionId}`;
+  return prepareConsume(
+    tx,
+    env,
+    {
+      id: key,
+      quota: ACTION.puzzleHintUse,
+      idempotencyKey: key,
+      amount: 1,
+    },
+    {
+      nowMs,
+      clientAtMs: Math.min(env.now().getTime(), nowMs),
+    }
+  );
+}
+
 export const appendPuzzleInteractionMutation = defineMutation({
   name: 'appendPuzzleInteraction',
   sealsAtWrite: true,
@@ -34,15 +77,21 @@ export const appendPuzzleInteractionMutation = defineMutation({
         'You can only update your own puzzle activity.'
       );
     }
+    const preparedHintQuota =
+      args.kind === PUZZLE_INTERACTION_KIND.usedHint
+        ? await prepareHintQuota(tx, env, args.interactionId)
+        : null;
     const event =
-      args.kind === PUZZLE_INTERACTION_KIND.started
-        ? puzzleAttemptedEvent
-        : args.kind === PUZZLE_INTERACTION_KIND.solved
-          ? puzzleCompletedEvent
-          : undefined;
+      args.kind === PUZZLE_INTERACTION_KIND.started ||
+      args.kind === PUZZLE_INTERACTION_KIND.solved
+        ? INTERACTION_EVENT[args.kind]
+        : undefined;
     await finishWriteWave(
       tx,
       Promise.all([
+        preparedHintQuota === null
+          ? Promise.resolve()
+          : writeConsumeCharge(tx, preparedHintQuota),
         tx.run(sql`
         INSERT INTO chess_puzzle_interactions (
           id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct,
@@ -51,14 +100,7 @@ export const appendPuzzleInteractionMutation = defineMutation({
         VALUES (
           ${args.interactionId}, ${args.ownerId}, ${args.puzzleId},
           ${args.puzzleRating}, ${args.kind}, ${args.solveIdx},
-          ${args.uci ?? null},
-          ${
-            args.correct === undefined || args.correct === null
-              ? null
-              : args.correct
-                ? 1
-                : 0
-          },
+          ${args.uci ?? null}, ${correctFlag(args.correct)},
           ${env.now().toISOString()},
           (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
         )

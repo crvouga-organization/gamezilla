@@ -43,6 +43,9 @@ test('a heartbeat is one read and one write, with no transaction around them', a
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
+    expect(recorded.take()).toEqual(['SELECT']);
+    f.clock.advance(10_000);
+    expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
     expect(f.notices()).toEqual(['presence']);
 

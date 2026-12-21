@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { formFactorForWidth } from '@pkgs/ui-quality-shared-ts/presets';
 import {
   partitionBalanced,
@@ -70,6 +71,11 @@ function boundary(
 }
 
 function choose<T>(list: readonly T[], position: number): T {
+  if (list.length === 0) throw Error('No valid experience for fixture');
+  assert.positiveInteger(
+    list.length,
+    'experience choice list must be non-empty'
+  );
   const choice = list[position % list.length];
   if (choice === undefined) throw Error('No valid experience for fixture');
   return choice;
@@ -91,6 +97,11 @@ function representatives<T>(
 }
 
 export const regressions = [
+  'screens-games-quoridor-four--opening@320x568-light-none',
+  'screens-games-word-tiles-board--opening@600x360-dark-iphone',
+  'screens-game-sessions-stage-board-priority--four-players-desktop@600x360-dark-iphone',
+  'screens-games-connect-four-variants--pop-out-win@599x360-light-iphone',
+  'screens-game-home-how-to-play--skill-check-hint@390x480-light-none',
   'product-bug-report-surface--element-picker-active@915x560-dark-iphone',
   'product-bug-report-surface--markup-studio-active@430x932-light-iphone',
   'screens-games-hearts-variants--guaranteed-claim@390x480-light-iphone',

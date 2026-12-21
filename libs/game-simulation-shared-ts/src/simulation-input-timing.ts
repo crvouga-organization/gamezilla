@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { simulationInteger } from '@pkgs/turn-game-shared-ts/simulation';
 
@@ -51,7 +52,9 @@ export function heldInputCadence() {
     now: number,
     tickRate: number
   ): boolean {
-    const interval = 1000 / Math.min(30, tickRate);
+    const cadenceRate = Math.min(30, tickRate);
+    assert.positive(cadenceRate, 'held input cadence rate must be positive');
+    const interval = 1000 / cadenceRate;
     if (
       now - lastSentAt < interval - 1 &&
       !Array.from(changed).some(

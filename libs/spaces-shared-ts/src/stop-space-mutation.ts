@@ -62,7 +62,7 @@ export const stopSpaceMutation = defineMutation({
       permission: PERMISSION.spacesStop,
       message: 'Only the host can stop this space.',
     });
-    await stopSpace(tx, env, spaceId);
+    await stopSpace(tx, env, spaceId, { seal: true });
   },
 });
 

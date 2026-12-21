@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Chess } from 'chess.js';
 import { moveUci } from './engine-move-code';
 import { EngineSearch, mateDistance } from './engine-search';
@@ -28,6 +29,10 @@ export class ChessReader {
   private readonly nodes: number;
 
   constructor(nodes = REVIEW_NODES) {
+    assert.positiveInteger(
+      nodes,
+      'chess reader node budget must be a positive integer'
+    );
     this.nodes = nodes;
   }
 
@@ -36,6 +41,7 @@ export class ChessReader {
   }
 
   *reading(fen: string, without = 0): Slices<Reading | null> {
+    assert.nonEmptyString(fen, 'chess reading requires a non-empty FEN');
     if (new Chess(fen).isDraw())
       return { score: 0, mate: null, best: '', raw: 0 };
     this.search = this.search?.turnTo(fen) ?? new EngineSearch(fen);

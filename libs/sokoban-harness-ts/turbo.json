@@ -10,6 +10,7 @@
         "@libs/game-puzzle-harness-ts#src",
         "@libs/sokoban-client-ts#src",
         "@libs/sokoban-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/sync-engine-harness-ts#src",
         "@pkgs/turn-game-shared-ts#src"

@@ -52,3 +52,30 @@ test('the only-method note is the methods card last row, on phone and desktop', 
     cleanup();
   }
 });
+
+test('the empty-provider loading row keeps a caption so provider rows do not shift Account downward', () => {
+  const time = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <SignInMethodsSection
+          methods={{
+            status: 'loading',
+            syncFailed: false,
+            identities: [],
+            providers: [],
+          }}
+          removing={null}
+          onConnect={() => Promise.resolve()}
+          onRemove={() => undefined}
+          onCancelRemove={() => undefined}
+          onConfirmRemove={() => Promise.resolve()}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const title = screen.getByText('Loading your sign-in methods…');
+  const row = title.closest('[data-component="MenuRow"]');
+  expect(row).not.toBeNull();
+  expect(row?.textContent).toContain('Checking…');
+});

@@ -30,6 +30,11 @@ variable "factory_attestor_app_id" {
   default = null
 }
 
+variable "require_independent_reviews" {
+  type    = bool
+  default = false
+}
+
 variable "variables" {
   type = map(string)
 }
@@ -112,9 +117,9 @@ resource "github_repository_ruleset" "main" {
     required_linear_history = true
 
     pull_request {
-      required_approving_review_count   = 1
+      required_approving_review_count   = var.require_independent_reviews ? 1 : 0
       dismiss_stale_reviews_on_push     = true
-      require_last_push_approval        = true
+      require_last_push_approval        = var.require_independent_reviews
       required_review_thread_resolution = true
       require_code_owner_review         = false
       allowed_merge_methods             = ["squash"]

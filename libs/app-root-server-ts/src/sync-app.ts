@@ -35,8 +35,14 @@ import {
   prepareOutboxConsumers,
   requestOutboxRegistry,
 } from './outbox-drain';
+import { capturedOutboxScope, consumersForEvents } from './outbox-event-scope';
 import { countTruncatedQuery } from './query-truncation';
-import { createSaveAuthHintCache, resolveSaveAuth } from './resolve-save-auth';
+import { QUERY_BATCH_DATABASE_CONNECTIONS } from './request-db-middleware';
+import {
+  createSaveAuthHintCache,
+  resolveSaveAuth,
+  type SaveAuthHintCache,
+} from './resolve-save-auth';
 import type { ServerHosts } from './server-hosts';
 
 function openRequestSqlClient(): SqlClient {
@@ -119,6 +125,7 @@ type SyncAppDeps = {
   readonly createId: () => string;
   readonly nextCheckpoint?: () => string;
   readonly moderation: ModerationRules;
+  readonly authHintCache?: SaveAuthHintCache;
   readonly strictQueryLimits?: boolean;
 };
 
@@ -164,9 +171,30 @@ function committedMutationsDrain(
   nextCheckpoint: () => string
 ): NonNullable<CreateSyncAppDeps['onCommittedMutations']> {
   return async (batch) => {
-    await prepareOutboxConsumers();
     const store = apiRequestAsyncLocalStorage.getStore();
     assert.defined(store, 'sync outbox: request store missing');
+    if (batch.captures !== undefined) {
+      const due = capturedOutboxScope(batch.captures, store.clock.now());
+      if (due.eventIds.length === 0) return;
+      const eager = requestOutboxRegistry(deps.outboxConsumers);
+      const matching =
+        due.eventTypes === undefined
+          ? eager
+          : consumersForEvents(eager, new Set(due.eventTypes));
+      if (due.eventIds.length * matching.all().length <= 50) {
+        kickRequestPassOns({
+          db: batch.db,
+          clock: store.clock,
+          createId: store.createId,
+          objectStore: store.objectStore,
+          registry: matching,
+          eventIds: due.eventIds,
+        });
+      }
+      await prepareOutboxConsumers(due.eventTypes);
+    } else {
+      await prepareOutboxConsumers();
+    }
     await drainCommittedMutationOutbox({
       batch,
       consumerRegistry: requestOutboxRegistry(deps.outboxConsumers),
@@ -213,14 +241,15 @@ function syncEngineRequestSettings(
     'profile_account_privacy' in deps.app.schema._declared.tables;
   const prefetchPopulationOwnership =
     'population_users' in deps.app.schema._declared.tables;
-  const authHintCache = createSaveAuthHintCache(deps.now);
+  const authHintCache = deps.authHintCache ?? createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
-    resolveAuth: (request, sql) =>
+    resolveAuth: (request, sql, mutationNames) =>
       resolveSaveAuth(request, sql, {
         prefetchAccountPrivacy,
         prefetchPopulationOwnership,
         authHintCache,
+        ...(mutationNames === undefined ? {} : { mutationNames }),
       }),
     resolveAuthHint: (request) => authHintCache.read(request),
     getSql: openRequestSqlClient,
@@ -243,7 +272,7 @@ function syncEngineRequestSettings(
     wrapQueryBatchDb: (db, options) =>
       withPostgresReadBatching(db, {
         timestampColumns,
-        ...(options?.lanes === undefined ? {} : { lanes: options.lanes }),
+        lanes: options?.lanes ?? QUERY_BATCH_DATABASE_CONNECTIONS,
       }),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
@@ -275,7 +304,6 @@ export async function createSyncApp(deps: SyncAppDeps) {
     executors,
     composed: { external, timers: deps.timers },
     onOperationsAccepted: async () => {
-      await prepareOutboxConsumers();
       const store = apiRequestAsyncLocalStorage.getStore();
       assert.defined(store, 'operations: request store missing');
       kickRequestPassOns({
@@ -285,6 +313,7 @@ export async function createSyncApp(deps: SyncAppDeps) {
         objectStore: store.objectStore,
         registry: requestOutboxRegistry(deps.outboxConsumers),
       });
+      await prepareOutboxConsumers();
       await runAcceptedOperations(
         operations,
         requestOutboxRegistry(deps.outboxConsumers),

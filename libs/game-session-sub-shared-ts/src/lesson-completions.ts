@@ -2,6 +2,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
 import * as z from 'zod';
 
@@ -34,14 +35,34 @@ const catalogKey = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 
 export const completeGameLesson = defineMutation({
   name: 'completeGameLesson',
+  sealsAtWrite: true,
   args: z.object({ game: catalogKey, lesson: catalogKey }),
   async run({ env, tx }, { game, lesson }) {
     const owner = env.actorId;
     const iso = env.now().toISOString();
-    await tx.run(sql`INSERT INTO game_lesson_completions
+    await finishWriteWave(
+      tx,
+      tx.run(sql`INSERT INTO game_lesson_completions
       (id, owner_id, game_id, lesson_id, created_at, updated_at, deleted_at)
       VALUES (${`${owner}:${game}:${lesson}`}, ${owner}, ${game}, ${lesson}, ${iso}, ${iso}, ${null})
-      ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at, deleted_at = ${null}`);
+      ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at, deleted_at = ${null}`)
+    );
+  },
+});
+
+export const resetGameLessonProgress = defineMutation({
+  name: 'resetGameLessonProgress',
+  sealsAtWrite: true,
+  args: z.object({ game: catalogKey }),
+  async run({ env, tx }, { game }) {
+    const owner = env.actorId;
+    const iso = env.now().toISOString();
+    await finishWriteWave(
+      tx,
+      tx.run(sql`UPDATE game_lesson_completions
+      SET updated_at = ${iso}, deleted_at = ${iso}
+      WHERE owner_id = ${owner} AND game_id = ${game} AND deleted_at IS NULL`)
+    );
   },
 });
 

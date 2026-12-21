@@ -1,4 +1,10 @@
 import { expect, test } from 'bun:test';
+import {
+  type Arcade,
+  arcadeSchema,
+  freshArcade,
+  statsSchema,
+} from '@libs/pong-shared-ts/pong-arcade';
 import { pongCodec } from '@libs/pong-shared-ts/pong-codec';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import {
@@ -190,4 +196,105 @@ test('hand-written Pong input checks accept exactly what the schema did', () => 
     ),
     { numRuns: 4000 }
   );
+});
+
+test('hand-written Pong stats checks match statsSchema on valid and mutated shapes', () => {
+  const playing = states.find((state) => state.phase === 'playing');
+  if (playing === undefined) throw new Error('Expected playing state');
+  const baseStats = {
+    peak: 600,
+    rally: 4,
+    best: 6,
+    collected: 1,
+    serveWins: 0,
+    freeze: 1,
+    impact: 10,
+    x: 400,
+    y: 300,
+  };
+  const statsEdits: readonly Record<string, unknown>[] = [
+    baseStats,
+    { ...baseStats, peak: 2000, freeze: 3, impact: 30 },
+    { ...baseStats, peak: 2001 },
+    { ...baseStats, freeze: 4 },
+    { ...baseStats, impact: 31 },
+    { ...baseStats, rally: -1 },
+    { ...baseStats, best: 1.5 },
+    { ...baseStats, extraKey: 1 },
+  ];
+  for (const candidate of statsEdits) {
+    const json = JSON.stringify({ ...playing, stats: candidate });
+    const schemaOk = statsSchema.safeParse(candidate).success;
+    const decoded = codec.decode(json);
+    expect(decoded !== null).toBe(schemaOk);
+    if (decoded !== null) {
+      expect(decoded.stats).toEqual(statsSchema.parse(candidate));
+      expect(codec.encode(decoded)).toBe(json);
+    }
+  }
+});
+
+const BASE_ARCADE: Arcade = freshArcade('standard');
+const SPLIT_ARCADE: Arcade = {
+  ...BASE_ARCADE,
+  frequency: 'mayhem',
+  clock: 45,
+  index: 2,
+  owner: 'left',
+  pickup: { kind: 'surge', x: 500, y: 300, ready: 60 },
+  active: 'split',
+  remaining: 180,
+  beneficiary: 'left',
+  held: 0,
+  extra: { x: 600, y: 400, vx: 300, vy: 120, cooldown: 5 },
+};
+const MAGNET_ARCADE: Arcade = {
+  ...BASE_ARCADE,
+  active: 'magnet',
+  remaining: 120,
+  beneficiary: 'right',
+  held: 30,
+};
+const ARCADE_EDITS: readonly unknown[] = [
+  BASE_ARCADE,
+  SPLIT_ARCADE,
+  MAGNET_ARCADE,
+  { ...SPLIT_ARCADE, extra: null },
+  { ...BASE_ARCADE, extra: SPLIT_ARCADE.extra },
+  { ...BASE_ARCADE, active: 'surge', remaining: 0 },
+  { ...BASE_ARCADE, active: null, remaining: 10 },
+  { ...BASE_ARCADE, held: 1 },
+  { ...MAGNET_ARCADE, held: 121 },
+  { ...SPLIT_ARCADE, remaining: 1441 },
+  { ...SPLIT_ARCADE, pickup: { kind: 'surge', x: 1201, y: 300, ready: 60 } },
+  { ...SPLIT_ARCADE, pickup: { kind: 'surge', x: 500, y: 801, ready: 60 } },
+  { ...SPLIT_ARCADE, extra: { x: -11, y: 400, vx: 300, vy: 0, cooldown: 0 } },
+  { ...SPLIT_ARCADE, extra: { x: 600, y: 9, vx: 300, vy: 0, cooldown: 0 } },
+  { ...SPLIT_ARCADE, extra: { x: 600, y: 400, vx: 300, vy: 0, cooldown: 61 } },
+  { ...BASE_ARCADE, extraKey: 1 },
+  null,
+];
+
+test('hand-written Pong arcade checks match arcadeSchema on valid and mutated shapes', () => {
+  const playing = states.find((state) => state.phase === 'playing');
+  if (playing === undefined) throw new Error('Expected playing state');
+  for (const candidate of ARCADE_EDITS) {
+    const json = JSON.stringify({
+      ...playing,
+      variant: {
+        arcade: candidate,
+        scoring: 'classic',
+        spin: false,
+        curve: 0,
+        rally: 0,
+        best: 0,
+      },
+    });
+    const schemaOk = arcadeSchema.safeParse(candidate).success;
+    const decoded = codec.decode(json);
+    expect(decoded !== null).toBe(schemaOk);
+    if (decoded !== null) {
+      expect(decoded.variant?.arcade).toEqual(arcadeSchema.parse(candidate));
+    }
+  }
 });

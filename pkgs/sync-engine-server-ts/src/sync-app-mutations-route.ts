@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -50,6 +51,7 @@ class SaveAuthRejected extends Error {
   readonly body: AuthErrorBody;
 
   constructor(body: AuthErrorBody) {
+    assert.record(body, 'SaveAuthRejected: auth error body must be a record');
     super('auth');
     this.name = 'SaveAuthRejected';
     this.body = body;
@@ -112,7 +114,8 @@ async function prepareMutationNotifyIn(args: {
 export type MountMutationsRouteDeps = MutationLifecycle & {
   readonly resolveAuth: (
     request: Request,
-    sql?: SqlClient
+    sql?: SqlClient,
+    mutationNames?: readonly string[]
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
@@ -221,10 +224,13 @@ async function replayMutationsOnce(input: {
     );
     const authHint =
       attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
-    const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
-      if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
-      return auth;
-    });
+    const mutationNames = parsed.mutations.map((row) => row.name);
+    const authP = deps
+      .resolveAuth(c.req.raw, scoped, mutationNames)
+      .then((auth) => {
+        if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+        return auth;
+      });
     const notified = await prepareMutationNotifyIn({
       deps,
       auth: authP,

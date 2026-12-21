@@ -1,9 +1,15 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore } from './interface';
 
 export async function readBytes(
   stream: ReadableStream<Uint8Array>
 ): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const buffer = await new Response(stream).arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'object stream byte length must be non-negative'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
 }
 
 export async function readUtf8(

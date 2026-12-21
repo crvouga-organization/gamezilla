@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
+import quoridor from './cell-grid-board-quoridor.module.css';
 import type { CellGridCell } from './index';
 
 type Mark = string | (() => JSX.Element);
@@ -25,7 +26,7 @@ export function CellGlyph(props: {
     <Show when={mark(props.cell)} keyed>
       {(symbol) => (
         <span
-          class={`${styles['glyph']} ${battleship['glyph']}`}
+          class={`${styles['glyph']} ${battleship['glyph']} ${quoridor['glyph']}`}
           aria-hidden="true"
         >
           {draw(symbol)}

@@ -1,6 +1,7 @@
 import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
 import { simulationExecutionSchema } from '@libs/game-matchmaking-shared-ts/simulation-execution';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import {
   assertGameSides,
@@ -115,6 +116,7 @@ export const gameSessionSchema = z
     declinedOffers: z.array(z.string()).default([]),
     awaiting: z.array(gameSessionSideSchema).default([]),
     committed: z.array(gameSessionSideSchema).default([]),
+    setupReady: z.array(gameSessionSideSchema).optional(),
     standIns: z.array(gameSessionSideSchema).default([]),
     hadStandIn: z.boolean().optional(),
   })
@@ -122,9 +124,12 @@ export const gameSessionSchema = z
   .refine(
     (game) =>
       game.sides.includes(game.turn) &&
-      [...game.ready, ...game.awaiting, ...game.committed].every((side) =>
-        game.sides.includes(side)
-      ) &&
+      [
+        ...game.ready,
+        ...game.awaiting,
+        ...game.committed,
+        ...(game.setupReady ?? []),
+      ].every((side) => game.sides.includes(side)) &&
       game.awaiting.every((side) => !game.committed.includes(side)) &&
       game.standIns.every((side) => game[side].kind === 'person')
   )
@@ -318,6 +323,24 @@ export function gameSessionCommitting(game: GameSession): boolean {
   return game.status === 'active' && game.awaiting.length > 0;
 }
 
+export function gameSessionSetupReadySides(game: {
+  readonly setupReady?: readonly GameSessionSide[] | undefined;
+}): readonly GameSessionSide[] {
+  return game.setupReady ?? [];
+}
+
+export function gameSessionAwaitingSetup(game: {
+  readonly status: GameSession['status'];
+  readonly setupReady?: readonly GameSessionSide[] | undefined;
+  readonly sides: readonly GameSessionSide[];
+}): boolean {
+  return (
+    game.status === 'active' &&
+    game.setupReady !== undefined &&
+    game.setupReady.length < game.sides.length
+  );
+}
+
 export function gameSessionTimeLeft(
   game: GameSession,
   side: GameSessionSide,
@@ -326,6 +349,7 @@ export function gameSessionTimeLeft(
   const elapsed =
     game.status === 'active' &&
     !gameSessionCommitting(game) &&
+    !gameSessionAwaitingSetup(game) &&
     game.turn === side &&
     game.turnStartedAt !== null
       ? Math.max(0, now - game.turnStartedAt)
@@ -349,6 +373,10 @@ export function rotatedGameSessionSide(
   game: GameSession,
   side: GameSessionSide
 ): GameSessionSide {
+  assert.positiveInteger(
+    game.sides.length,
+    'game session must have at least one side'
+  );
   return present(
     game.sides[
       (game.sides.indexOf(side) + game.sides.length - 1) % game.sides.length

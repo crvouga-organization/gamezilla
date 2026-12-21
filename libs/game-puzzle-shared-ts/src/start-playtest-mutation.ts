@@ -129,7 +129,7 @@ async function runPlaytestStart(
       packRevisionId: null,
       rulesVersion: contentGame(ctx.puzzleContents, doc.game_id).rulesVersion,
     },
-    existingAttempt
+    { existing: existingAttempt }
   );
 }
 

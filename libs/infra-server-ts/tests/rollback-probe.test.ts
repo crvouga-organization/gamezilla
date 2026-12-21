@@ -104,23 +104,42 @@ test('data and index release steps reuse their materialized identity and promote
   expect(promoteMise?.with?.['cache_save_post']).toBe(true);
 });
 
-test('serialized release jobs install only their required workspace slice and defer mise cache saves', () => {
+test('serialized release jobs install frozen workspace dependencies and keep mise saves off the critical path', () => {
   const jobs = workflowJobs('deploy.yml');
   for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
     const steps = jobs[id]?.steps ?? [];
     const mise = steps.find((step) =>
       step.uses?.startsWith('jdx/mise-action@')
     );
-    expect(mise?.with?.['cache_save_post'], id).toBe(true);
+    if (id === 'release-data')
+      expect(mise?.with?.['cache_save'], id).toBe(false);
+    else expect(mise?.with?.['cache_save_post'], id).toBe(true);
     if (id !== 'release-integrity') {
       expect(mise?.with?.['install_args'], id).toBe('bun');
     }
     const install = steps.find((step) =>
       step.run?.startsWith('bun install --frozen-lockfile --ignore-scripts')
     );
-    expect(install?.run, id).toContain('--filter ');
-    if (id === 'release-integrity') {
-      expect(install?.run, id).toContain('--production');
-    }
+    expect(install?.run, id).toBe(
+      'bun install --frozen-lockfile --ignore-scripts'
+    );
   }
+});
+
+test('release-build persists the bounded Lingui macro transform cache across releases', () => {
+  const jobs = workflowJobs('deploy.yml');
+  const steps = jobs['release-build']?.steps ?? [];
+  const cacheIdx = steps.findIndex(
+    (step) =>
+      step.uses?.startsWith('actions/cache@') &&
+      step.with?.['path'] === '.cache/release-lingui-macro'
+  );
+  const buildIdx = steps.findIndex((step) =>
+    step.run?.includes('bun run deploy:local build')
+  );
+  expect(cacheIdx).toBeGreaterThan(-1);
+  expect(buildIdx).toBeGreaterThan(cacheIdx);
+  expect(steps[buildIdx]?.env?.['LINGUI_MACRO_CACHE_DIR']).toBe(
+    '${{ github.workspace }}/.cache/release-lingui-macro'
+  );
 });

@@ -6,7 +6,10 @@ import {
   ChangeGameSession,
   gameSessionChangeAnswer,
 } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  GameSessionsAttr,
+  gameSessionAwaitingSetup,
+} from '@libs/game-session-shared-ts/game-session-state';
 import type { HarnessRoomNode } from '@libs/harness-ts/composition';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { harnessRoomGateway } from '@libs/harness-ts/room-gateway';
@@ -59,14 +62,12 @@ export async function privateSetupCheckpoint(
     const env = await s.harness.client(actor);
     const installId = env.secureStorage.getValue(DEVICE_ID_KEY);
     if (installId === null) throw new Error(`${actor} has no install identity`);
+    const deviceControl = await multiplayerDeviceControl(s, actor, spaceId);
     identities.push({
       actor,
       identity: await readGameSessionIdentity(s, actor),
       installId,
-      control: present(
-        await multiplayerDeviceControl(s, actor, spaceId),
-        `${actor} has no controlling device`
-      ),
+      control: present(deviceControl, `${actor} has no controlling device`),
     });
   }
   return {
@@ -221,6 +222,38 @@ async function observerWire(
   return JSON.stringify(observed);
 }
 
+function peerFor(peers: readonly Peer[], actor: string): Peer {
+  const peer = peers.find((person) => person.actor === actor);
+  if (peer === undefined) throw new Error(`No paired connection for ${actor}`);
+  return peer;
+}
+
+async function startCheckpointSetups(
+  node: HarnessRoomNode,
+  checkpoint: PrivateSetupCheckpoint,
+  peers: readonly Peer[],
+  setups: Readonly<Record<string, string>>
+): Promise<void> {
+  const reference = {
+    gameId: checkpoint.gameId,
+    revision: checkpoint.revision,
+  };
+  for (const actor of Object.keys(setups))
+    await choose(node, checkpoint, peerFor(peers, actor), {
+      id: `ready-${actor}`,
+      choice: { ...reference, operation: 'ready' },
+    });
+  await choose(node, checkpoint, peerFor(peers, checkpoint.creator), {
+    id: 'start',
+    choice: { ...reference, operation: 'start' },
+  });
+  for (const [actor, setup] of Object.entries(setups))
+    await choose(node, checkpoint, peerFor(peers, actor), {
+      id: `setup-${actor}`,
+      choice: { ...reference, operation: 'setup', setup },
+    });
+}
+
 export async function privateSetupWireFromCheckpoint(
   s: ProductHarness,
   checkpoint: PrivateSetupCheckpoint,
@@ -238,30 +271,12 @@ export async function privateSetupWireFromCheckpoint(
       dedup: structuredClone(checkpoint.room.dedup ?? {}),
     });
     peers.push(...(await openPeers(fork, checkpoint)));
-    const reference = {
-      gameId: checkpoint.gameId,
-      revision: checkpoint.revision,
-    };
-    for (const [actor, setup] of Object.entries(input.setups)) {
-      const peer = peers.find((person) => person.actor === actor);
-      if (peer === undefined)
-        throw new Error(`No paired connection for ${actor}`);
-      await choose(fork.node, checkpoint, peer, {
-        id: `ready-${actor}`,
-        choice: { ...reference, operation: 'ready', setup },
-      });
-    }
-    const creator = peers.find((peer) => peer.actor === checkpoint.creator);
-    if (creator === undefined) throw new Error('No paired creator connection');
-    await choose(fork.node, checkpoint, creator, {
-      id: 'start',
-      choice: { ...reference, operation: 'start' },
-    });
+    await startCheckpointSetups(fork.node, checkpoint, peers, input.setups);
     const active = GameSessionsAttr.from(
       await fork.node.services.read(checkpoint.topic)
     ).current;
-    if (active?.status !== 'active')
-      throw new Error('The paired private choices did not start the game');
+    if (active?.status !== 'active' || gameSessionAwaitingSetup(active))
+      throw new Error('The paired private choices did not begin play');
     return await observerWire(
       fork.node,
       checkpoint.topic,

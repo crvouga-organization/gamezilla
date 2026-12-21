@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { isObjectValue } from './normalize';
 
 export type PrometheusFetch = (
@@ -34,6 +35,10 @@ const EXCERPT = 240;
 
 export class PrometheusQueryError extends Error {
   constructor(message: string) {
+    assert.nonEmptyString(
+      message,
+      'PrometheusQueryError message must be non-empty'
+    );
     super(message);
     this.name = 'PrometheusQueryError';
   }
@@ -165,6 +170,10 @@ async function readChunks(
 }
 
 function decodeChunks(chunks: readonly Uint8Array[], size: number): string {
+  assert.nonNegativeInteger(
+    size,
+    'Prometheus response byte size must be a non-negative integer'
+  );
   const joined = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {

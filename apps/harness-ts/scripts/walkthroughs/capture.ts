@@ -37,7 +37,9 @@ export type Options = { pace: number; small: boolean; crf: number };
 function observe(p: Player, d: Director) {
   p.page.on('pageerror', (e) => d.report('exception', p.id, e.message));
   p.page.on('console', (msg) => {
-    if (msg.type() === 'error') d.report('console', p.id, msg.text());
+    const type = msg.type();
+    if (type === 'error' || type === 'warning')
+      d.report('console', p.id, `[${type}] ${msg.text()}`);
   });
   p.page.on('requestfailed', (req) =>
     d.report(
@@ -133,7 +135,7 @@ export async function run(plan: Plan, opts: Options) {
     await record(d, plan, opts);
   };
   try {
-    await isolated(launch, plan.spec.features.includes('catalogue'));
+    await isolated(launch, plan.spec.features.includes('catalogue'), plan.env);
   } catch (e) {
     m.diagnostics.push({
       kind: 'environment',

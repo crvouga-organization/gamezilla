@@ -34,12 +34,20 @@ const UI_ERRORS: ReadonlyMap<string, UiErrorFactory> = new Map<
   [
     'ElementNotFoundError',
     (message, options) =>
-      withReportedMessage(new ElementNotFoundError(''), message, options),
+      withReportedMessage(
+        new ElementNotFoundError('unknown selector'),
+        message,
+        options
+      ),
   ],
   [
     'NotImplementedError',
     (message, options) =>
-      withReportedMessage(new NotImplementedError('', ''), message, options),
+      withReportedMessage(
+        new NotImplementedError('browser', 'unknown operation'),
+        message,
+        options
+      ),
   ],
   [
     'LayoutStabilityError',
@@ -51,16 +59,8 @@ const UI_ERRORS: ReadonlyMap<string, UiErrorFactory> = new Map<
     (message, options) =>
       withReportedMessage(new MainThreadFreezeError([]), message, options),
   ],
-  [
-    'TimeoutError',
-    (message, options) =>
-      withReportedMessage(new TimeoutError('', 0), message, options),
-  ],
-  [
-    'UiTestError',
-    (message, options) =>
-      withReportedMessage(new UiTestError(''), message, options),
-  ],
+  ['TimeoutError', (message, options) => new TimeoutError(message, 0, options)],
+  ['UiTestError', (message, options) => new UiTestError(message, options)],
 ]);
 
 export function reviveBrowserError(
@@ -71,7 +71,10 @@ export function reviveBrowserError(
   const revive = name === undefined ? undefined : UI_ERRORS.get(name);
   return revive === undefined
     ? new Error(message, options)
-    : revive(message, options);
+    : revive(
+        message || `Browser worker reported ${name} without a message`,
+        options
+      );
 }
 
 function describeCall(call: BrowserCall): string {

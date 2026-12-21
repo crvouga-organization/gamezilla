@@ -1,6 +1,6 @@
 name: Health
 
-run-name: "Health · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+run-name: "Health · ${{ github.event_name == 'schedule' && 'schedule' || inputs.spec && 'diagnostic' || 'manual' }}"
 
 permissions:
   contents: read
@@ -50,6 +50,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
+      TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -167,7 +168,7 @@ jobs:
             mise.toml
             libs/tools-harness-ts/scripts/health-admission.ts
             libs/tools-harness-ts/scripts/checked-json.ts
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
@@ -401,7 +402,7 @@ jobs:
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
         env:
-          SLO_RECOVERY_CONFIRMED: ${{ steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
+          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
@@ -431,6 +432,7 @@ jobs:
       issues: write # open, update or close the Health issue
     env:
       CI_WORKFLOW: Health
+      HEALTH_SCOPE: ${{ inputs.spec && 'diagnostic' || needs.health-idle.outputs.idle == 'true' && 'full' || needs.health-idle.outputs.idle == 'false' && 'deferred' || 'unknown' }}
       CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
       GH_TOKEN: ${{ github.token }}
       NEEDS: ${{ toJSON(needs) }}
@@ -452,7 +454,7 @@ jobs:
         id: verdict
         run: bun run libs/tools-harness-ts/scripts/ci-workflow-alert.ts
       - name: Record the verdict in Grafana
-        if: ${{ needs.health-idle.outputs.idle == 'true' }}
+        if: ${{ needs.health-idle.outputs.idle == 'true' && steps.verdict.outputs.passed != '' }}
         env:
           PASSED: ${{ steps.verdict.outputs.passed }}
         run: >-

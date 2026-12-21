@@ -386,3 +386,54 @@ test('timed sessions emit low-on-time once and tick down the final five seconds'
     'countdown-final',
   ]);
 });
+
+test('useGameCues resolves rules.forPosition once per gameId across live frame updates', () => {
+  const lookups: string[] = [];
+  const heard: GameCue[] = [];
+  const trackedRules = {
+    ...turns,
+    forPosition: (position: string) => {
+      lookups.push(position);
+      return turns.forPosition(position);
+    },
+  };
+  const [moment, setMoment] = createSignal<GameCueMoment>(IDLE_MOMENT);
+  function Listener(): JSX.Element {
+    useGameCues(moment);
+    return null;
+  }
+  render(() => (
+    <GameCuePortProvider port={{ play: (cue) => heard.push(cue) }}>
+      <TurnGamesProvider
+        rules={trackedRules}
+        presentations={[presentationWith(() => ['move'])]}
+      >
+        <Listener />
+      </TurnGamesProvider>
+    </GameCuePortProvider>
+  ));
+  const playing: GameCueMoment = {
+    ...IDLE_MOMENT,
+    gameId: 'match-1',
+    phase: 'playing',
+    position: 'fixture:0',
+    viewerToMove: null,
+  };
+  setMoment(playing);
+  flush();
+  for (let tick = 1; tick <= 6; tick += 1) {
+    setMoment({ ...playing, position: `fixture:${tick}` });
+    flush();
+  }
+  expect(lookups).toEqual(['fixture:1']);
+  expect(heard).toHaveLength(6);
+
+  setMoment({ ...playing, gameId: 'match-2', position: 'fixture:0' });
+  flush();
+  setMoment({ ...playing, gameId: 'match-2', position: 'fixture:1' });
+  flush();
+  setMoment({ ...playing, gameId: 'match-2', position: 'fixture:2' });
+  flush();
+  expect(lookups).toEqual(['fixture:1', 'fixture:1']);
+  expect(heard).toHaveLength(8);
+});

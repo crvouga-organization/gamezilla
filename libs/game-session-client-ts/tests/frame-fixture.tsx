@@ -14,7 +14,7 @@ import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/ga
 import { PlayBotsScreenView } from '@libs/game-session-client-ts/play-bots-screen-view';
 import { PlayFriendScreenView } from '@libs/game-session-client-ts/play-friend-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -103,7 +103,6 @@ export function hostSetup(over: Partial<FrameSetup> = {}): FrameSetup {
         },
       }),
     ],
-    privateSetup: null,
     options: null,
     start: {
       reason: null,
@@ -181,6 +180,7 @@ export function frameProps(
     onStartBots: resolved,
     onChallenge: resolved,
     onRandomSetup: resolved,
+    onChooseSetup: resolved,
     onBack: () => undefined,
     onSeek: () => undefined,
     onReturnLive: () => undefined,
@@ -238,12 +238,12 @@ export function FrameScenario(input: {
       status={state().status}
       canCreate={state().canCreate}
       quickStart={state().quickStart}
-      previewComplete={state().previewComplete}
       sides={state().sides}
       opponents={state().opponents}
       setup={state().setup}
       table={state().table}
       play={state().play}
+      playSetup={state().playSetup}
       result={state().result}
       next={state().next}
       record={state().record}
@@ -261,6 +261,7 @@ export function FrameScenario(input: {
       onStartBots={state().onStartBots}
       onChallenge={state().onChallenge}
       onRandomSetup={state().onRandomSetup}
+      onChooseSetup={state().onChooseSetup}
       onBack={state().onBack}
       confirm={state().confirm}
     />
@@ -270,7 +271,11 @@ export function FrameScenario(input: {
 type FrameSpace =
   | boolean
   | 'mirror'
-  | { readonly access: 'active' | 'mirror'; readonly paused: () => boolean };
+  | {
+      readonly access: 'active' | 'mirror';
+      readonly paused?: () => boolean;
+      readonly frame?: FramePort;
+    };
 
 export function mountFrame(
   props: () => GameSessionScreenViewProps,
@@ -286,9 +291,10 @@ export function mountFrame(
         ? 'mirror'
         : 'active';
   const paused = typeof inSpace === 'object' ? inSpace.paused : undefined;
+  const frame = typeof inSpace === 'object' ? inSpace.frame : undefined;
 
   const view = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider clock={time.clock} timers={time.timers} frame={frame}>
       <TaskContext viewport={{ width, height: width === 390 ? 844 : 900 }}>
         <Show
           when={inSpace !== false}

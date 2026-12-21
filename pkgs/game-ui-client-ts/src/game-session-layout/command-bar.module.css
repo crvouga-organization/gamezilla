@@ -70,7 +70,8 @@
 .row[data-measuring="true"] > [data-more-commands] {
   display: none;
 }
-.row:not([data-expanded="true"]) [data-bar-overflow="true"] {
+.row:not([data-expanded="true"]):not([data-measuring="true"])
+  [data-bar-overflow="true"] {
   display: none;
 }
 .row[data-expanded="true"] {
@@ -139,7 +140,8 @@
   }
   &
     :global(.btn):not([data-intent="danger"])
-    + :global(.btn[data-intent="danger"]) {
+    + :global(.btn[data-intent="danger"]),
+  & [data-answering="true"] > :global(.btn) + :global(.btn):last-child {
     margin-inline-start: var(--ui-space-4);
     @media (max-height: 440px) {
       margin-inline-start: var(--ui-space-1);

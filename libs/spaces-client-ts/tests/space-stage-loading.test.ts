@@ -53,6 +53,19 @@ test('offline play starts after the room and the device’s game choice are read
   expect(spaceStageLoading(offline)).toBe(false);
 });
 
+test('a host with a locally hydrated room opens after the sync grace window even while online and unsynced', () => {
+  const hostLocal = {
+    ...settled,
+    hasSyncedState: false,
+    roomCurrent: false,
+    hostLocalReady: true,
+  };
+  expect(spaceStageLoading(hostLocal)).toBe(false);
+  expect(spaceStageLoading({ ...hostLocal, live: false })).toBe(true);
+  expect(spaceStageLoading({ ...hostLocal, roomHydrated: false })).toBe(true);
+  expect(spaceStageLoading({ ...hostLocal, browseReady: false })).toBe(true);
+});
+
 test('membership and both sources of the game choice must resolve before the stage opens', () => {
   assertProperty(
     'an incomplete entry never opens a game screen',
@@ -72,6 +85,34 @@ test('membership and both sources of the game choice must resolve before the sta
             true
           );
           if (facts.online && !facts.startedHere) {
+            expect(facts.hasSyncedState && facts.roomCurrent).toBe(true);
+          }
+        }
+      }
+    )
+  );
+});
+
+test('host local fallback still requires membership, local hydration and stored browse readiness', () => {
+  assertProperty(
+    'host local fallback never opens an unhydrated stage',
+    fc.property(
+      fc.record({
+        live: fc.boolean(),
+        online: fc.boolean(),
+        roomHydrated: fc.boolean(),
+        roomCurrent: fc.boolean(),
+        hasSyncedState: fc.boolean(),
+        startedHere: fc.boolean(),
+        browseReady: fc.boolean(),
+        hostLocalReady: fc.boolean(),
+      }),
+      (facts) => {
+        if (!(spaceStageLoading(facts) || facts.startedHere)) {
+          expect(facts.live && facts.roomHydrated && facts.browseReady).toBe(
+            true
+          );
+          if (facts.online && !facts.hostLocalReady) {
             expect(facts.hasSyncedState && facts.roomCurrent).toBe(true);
           }
         }

@@ -12,6 +12,7 @@ import {
   sameCell,
   type WrapMode,
 } from '@libs/numberlink-shared-ts/numberlink-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
@@ -68,6 +69,10 @@ function nextGateDirection(
   const allowed: readonly GateDirection[] = board.hex
     ? ['e', 'w']
     : GATE_DIRECTIONS;
+  assert.positiveInteger(
+    allowed.length,
+    'allowed gate directions must be non-empty'
+  );
   const idx = current ? allowed.indexOf(current) : -1;
   return allowed[(idx + 1) % allowed.length] ?? 'e';
 }
@@ -252,10 +257,16 @@ export function createTerrainTools(deps: TerrainToolDeps) {
       placePair(index);
       return;
     }
-    const cell = (i: number) => ({
-      x: i % current.width,
-      y: Math.floor(i / current.width),
-    });
+    const cell = (i: number) => {
+      assert.positiveInteger(
+        current.width,
+        'numberlink board width must be a positive integer'
+      );
+      return {
+        x: i % current.width,
+        y: Math.floor(i / current.width),
+      };
+    };
     const first = pending();
     if (invalidPair(tool(), current, cell(index))) {
       change(null, t`Choose a free tile.`);

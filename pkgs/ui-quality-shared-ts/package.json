@@ -15,7 +15,8 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/a11y-shared-ts": "workspace:*"
+    "@pkgs/a11y-shared-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

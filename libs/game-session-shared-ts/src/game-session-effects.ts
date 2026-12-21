@@ -12,6 +12,7 @@ import {
 import { soloGameSession } from './game-session-local';
 import type { GameSession } from './game-session-state';
 import {
+  gameSessionAwaitingSetup,
   gameSessionBotPlays,
   gameSessionCommitting,
 } from './game-session-state';
@@ -35,6 +36,7 @@ export function localGameSessionEffects(
 }
 
 function botToDecide(game: GameSession): GameSession['turn'] | null {
+  if (gameSessionAwaitingSetup(game)) return null;
   if (game.awaiting.length > 0)
     return (
       game.awaiting.find((side) => gameSessionBotPlays(game, side)) ?? null
@@ -58,7 +60,10 @@ function clockEffects(
   solo: boolean
 ): RoomEffect[] {
   const clockRuns =
-    game.minutes > 0 && solo === local && !gameSessionCommitting(game);
+    game.minutes > 0 &&
+    solo === local &&
+    !gameSessionCommitting(game) &&
+    !gameSessionAwaitingSetup(game);
   if (!clockRuns) return [];
   const wake = wakeOf(game);
   const at = startedAt + game.remaining[game.turn];
@@ -73,6 +78,13 @@ function clockEffects(
   ];
 }
 
+function botDelayMs(gameId: string, rules: TurnGames): number {
+  return (
+    rules.capability(gameId, 'vs-bot')?.bots.delayMs ??
+    GAME_SESSION_BOT_DELAY_MS
+  );
+}
+
 function schedules(
   game: GameSession | null,
   rules: TurnGames,
@@ -83,7 +95,8 @@ function schedules(
     CancelScheduleEffect({ id: CLOCK_SCHEDULE }),
   ];
   if (game?.status !== 'active' || game.turnStartedAt === null) return effects;
-  if (rules.turnsForPosition(game.fen) === undefined) return effects;
+  const turns = rules.turnsForPosition(game.fen);
+  if (turns === undefined) return effects;
   const solo = soloGameSession(game, rules);
   effects.push(...clockEffects(game, game.turnStartedAt, local, solo));
   const bot = botToDecide(game);
@@ -91,7 +104,7 @@ function schedules(
     effects.push(
       ScheduleEffect({
         id: BOT_SCHEDULE,
-        at: game.turnStartedAt + GAME_SESSION_BOT_DELAY_MS,
+        at: game.turnStartedAt + botDelayMs(turns.id, rules),
         payload: PlayGameSessionBot({ ...wakeOf(game), side: bot }),
       })
     );

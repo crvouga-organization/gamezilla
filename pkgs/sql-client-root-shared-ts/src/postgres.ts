@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import sql, {
   ident,
   join,
@@ -220,6 +221,10 @@ async function insertTableDump(
         (column) => column.data_type === 'json' || column.data_type === 'jsonb'
       )
       .map((column) => column.column_name)
+  );
+  assert.positiveInteger(
+    columns.length,
+    'postgres table dump with rows requires at least one column'
   );
   const batchSize = Math.max(
     2,

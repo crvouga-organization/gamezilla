@@ -80,3 +80,25 @@ test('storybook integration: a wide space keeps its session notice off the page 
     'none'
   );
 });
+
+for (const [role, story] of [
+  ['guest', 'screens-space-device-control--host-returns'],
+  ['host', 'screens-space-home--many-people'],
+] as const) {
+  test(`storybook integration: overflowing ${role} roster can scroll with the keyboard`, async ({
+    page,
+  }) => {
+    await openSpace(page, story, 280);
+    const roster = page.locator(
+      `[data-component="SpaceLauncher"] [data-guest="${role === 'guest'}"]`
+    );
+    const people = roster.locator('section');
+    await expect(people).toBeVisible();
+    await expect(roster).toHaveAttribute('tabindex', '0');
+    await roster.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect
+      .poll(() => roster.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+  });
+}

@@ -1,7 +1,8 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { usernameText } from '@libs/moderation-shared-ts/display';
-import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
-import { UserUsername } from '@libs/profile-client-ts/user-username';
+import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
+import { UserUsernameView } from '@libs/profile-client-ts/user-username-view';
+import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
@@ -24,13 +25,21 @@ export function UserSearchResultRow(
     <Entry
       behavior="read"
       identity={
-        <UserProfileAvatar
-          profileId={props.user.userId}
+        <DeviceAvatar
+          avatarConfig={parseAvatarConfig(props.user.avatarConfig)}
+          seedFallback={props.user.userId}
           name={shownName()}
           purpose="directory"
         />
       }
-      title={<UserUsername profileId={props.user.userId} purpose="match" />}
+      title={
+        <UserUsernameView
+          profileId={props.user.userId}
+          username={props.user.username}
+          isBot={false}
+          purpose="match"
+        />
+      }
     />
   );
 }

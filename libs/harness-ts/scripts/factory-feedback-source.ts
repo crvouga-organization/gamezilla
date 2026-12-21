@@ -20,7 +20,10 @@ const query = `query($owner:String!, $name:String!) {
  }
 }`;
 
-function merged(row: ReturnType<typeof record>, repo: string) {
+function merged(
+  row: ReturnType<typeof record>,
+  repo: string
+): { mergedAtMs?: number; mergedRevision?: string } {
   if (row['state'] !== 'CLOSED') return {};
   const [event] = list(record(row['timelineItems'])['nodes']);
   const closer = event && record(event)['closer'];
@@ -34,18 +37,29 @@ function merged(row: ReturnType<typeof record>, repo: string) {
     return {};
   return {
     mergedAtMs: Date.parse(text(pr['mergedAt'])),
-    mergedRevision: text(record(pr['mergeCommit'])['oid']),
+    ...(pr['mergeCommit']
+      ? { mergedRevision: text(record(pr['mergeCommit'])['oid']) }
+      : {}),
   };
 }
 
 export function feedbackIssue(value: unknown, repo: string) {
   const row = record(value);
+  const body = String(row['body']);
+  const marker =
+    /^<!-- bug-report id=([0-9a-f-]{36}) reporter=([0-9a-f-]{36}) -->/i.exec(
+      body
+    );
+  if (!marker) return null;
   const createdAtMs = Date.parse(text(row['createdAt']));
   const receipt =
-    /^Bug report `[a-f0-9-]+` from reporter `[a-f0-9-]+` at (\S+)\.$/.exec(
-      String(row['body']).trimEnd().split('\n').at(-1) ?? ''
+    /^Bug report `([a-f0-9-]+)` from reporter `([a-f0-9-]+)` at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\.$/.exec(
+      body.trimEnd().split('\n').at(-1) ?? ''
     );
-  const reportedAtMs = Date.parse(receipt?.[1] ?? '');
+  const reportedAtMs =
+    receipt && receipt[1] === marker[1] && receipt[2] === marker[2]
+      ? Date.parse(receipt[3] ?? '')
+      : Number.NaN;
   return {
     id: String(count(row['number'])),
     labels: ['bug-report'],
@@ -83,12 +97,23 @@ export function promotionTime(log: string, revision: string) {
 }
 
 function api(path: string, ...args: string[]) {
-  return execFileSync('gh', ['api', path, ...args], {
-    encoding: 'utf8',
-    maxBuffer: 8 * 1024 * 1024,
-    timeout: 30000,
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
+  try {
+    return execFileSync('gh', ['api', path, ...args], {
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+      timeout: 30000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    if (
+      path.endsWith('/logs') &&
+      error instanceof Error &&
+      'stderr' in error &&
+      /HTTP (404|410)\b/.test(String(error.stderr))
+    )
+      return '';
+    throw new Error('Unable to read feedback evidence from GitHub');
+  }
 }
 
 type Run = ReturnType<typeof record>;
@@ -134,12 +159,21 @@ function mainChanges(log: string) {
     });
 }
 
+function uniqueRuns(runs: Run[]) {
+  const byRevision = new Map<string, Run | undefined>();
+  for (const run of runs) {
+    const sha = text(run['head_sha']);
+    byRevision.set(sha, byRevision.has(sha) ? undefined : run);
+  }
+  return byRevision;
+}
+
 export function feedbackCandidates(
   runs: Run[],
   revisions: Set<string>,
   log: string
 ) {
-  const byRevision = new Map(runs.map((run) => [text(run['head_sha']), run]));
+  const byRevision = uniqueRuns(runs);
   const included = new Map<string, string[]>();
   let target: string | undefined;
   const changed = new Set<string>();
@@ -160,8 +194,8 @@ export function feedbackCandidates(
     }
     for (const file of files) changed.add(file);
   }
-  return runs
-    .filter((run) => run['conclusion'] === 'success')
+  return Array.from(byRevision.values())
+    .filter((run): run is Run => run?.['conclusion'] === 'success')
     .map((run) => ({
       run,
       includedRevisions: included.get(text(run['head_sha'])) ?? [],
@@ -219,19 +253,23 @@ function collect(repo: string) {
     '--jq',
     '.data.repository.issues.nodes'
   );
-  const issues = list(JSON.parse(result)).map((i) => feedbackIssue(i, repo));
+  const issues = list(JSON.parse(result))
+    .map((i) => feedbackIssue(i, repo))
+    .filter((issue) => issue !== null);
   const revisions = new Set(
     issues.flatMap((i) => (i.mergedRevision ? [i.mergedRevision] : []))
   );
-  const history = api(
-    `repos/${repo}/actions/workflows/deploy.yml/runs?branch=main&event=push&per_page=50`,
-    '--jq',
-    '.workflow_runs'
-  );
+  const history = revisions.size
+    ? api(
+        `repos/${repo}/actions/workflows/deploy.yml/runs?branch=main&event=push&per_page=50`,
+        '--jq',
+        '.workflow_runs'
+      )
+    : '[]';
   const releases = feedbackCandidates(
     list(JSON.parse(history)).map(record),
     revisions,
-    mainHistory()
+    revisions.size ? mainHistory() : ''
   ).flatMap(({ run, includedRevisions }) =>
     promotion(repo, run, includedRevisions)
   );
@@ -254,7 +292,10 @@ if (import.meta.main) {
   mkdirSync(dir, { recursive: true });
   const path = join(dir, 'feedback.json');
   const temporary = path + '.' + String(process.pid);
-  writeFileSync(temporary, JSON.stringify(observation) + '\n', { flag: 'wx' });
+  writeFileSync(temporary, JSON.stringify(observation) + '\n', {
+    flag: 'wx',
+    mode: 0o600,
+  });
   renameReplacing(temporary, path);
   process.stdout.write(JSON.stringify(metrics) + '\n');
 }

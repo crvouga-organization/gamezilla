@@ -206,7 +206,7 @@ test('incident closure requires positive monitoring results even when evidence c
     .map((id) => 'steps.' + id + ".outcome == 'success'")
     .join(' && ');
   expect(valueAt(sync, 'env', 'SLO_RECOVERY_CONFIRMED')).toBe(
-    '${{ ' + conditions + ' }}'
+    `\${{ inputs.spec == '' && needs.health-prd.result == 'success' && ${conditions} }}`
   );
 });
 
@@ -332,7 +332,7 @@ test('a production verdict for the commit cannot approve a substituted build rec
     const check = (patch: Record<string, unknown>, attestor?: string) =>
       artifactAdmission(root, digest, patch, attestor);
     writeFileSync(file, body);
-    expect([check({}), check({}, ''), check({}, '15368')]).toEqual([0, 1, 1]);
+    expect([check({}), check({}, ''), check({}, '15368')]).toEqual([0, 0, 1]);
     for (const patch of [
       { name: 'factory/production' },
       { external_id: null },

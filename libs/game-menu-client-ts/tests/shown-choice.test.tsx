@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   GameHomeScreenView,
   type GameMenuChoiceView,
+  HOW_TO_PLAY_CHOICE,
 } from '@libs/game-menu-client-ts/game-home-screen-view';
+import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
+import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import {
@@ -43,10 +46,27 @@ function paintedScreen() {
   };
 }
 
+const SAMPLE_STEP = {
+  id: 'step-1',
+  title: () => 'First step',
+  objective: () => 'Try a move',
+  prompt: () => 'Play a move',
+  success: () => 'Done',
+  initial: () => '',
+  play: () => '1',
+  Board: () => null,
+};
+
+const SAMPLE_LESSON: GameLesson = [
+  SAMPLE_STEP,
+  { ...SAMPLE_STEP, id: 'step-2', title: () => 'Second step' },
+];
+
 function menu() {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
   const opened: string[] = [];
+  const places: GameMenuPlace[] = [];
   function Menu() {
     const shown = useShownChoice();
     return (
@@ -54,13 +74,24 @@ function menu() {
         title="Discs"
         gameId="fixture-game"
         subtitle="Drop discs in a row"
+        Study={() => null}
+        lesson={SAMPLE_LESSON}
         choices={CHOICES}
         onChoose={(choice) =>
           shown.openAfterShowing(choice, () => opened.push(choice))
         }
         opening={shown.opening()}
         place={{ screen: 'home' }}
-        onOpen={() => undefined}
+        onOpen={(place) =>
+          shown.openAfterShowing(
+            place.screen === 'study'
+              ? 'study'
+              : place.screen === 'how-to-play'
+                ? HOW_TO_PLAY_CHOICE
+                : `place:${place.screen}`,
+            () => places.push(place)
+          )
+        }
       />
     );
   }
@@ -82,7 +113,7 @@ function menu() {
     clock.advance(0);
     flush();
   };
-  return { view, opened, tap, busy, paintThenRun };
+  return { view, opened, places, tap, busy, paintThenRun };
 }
 
 // regression: game-screen-built-before-the-tap-showed
@@ -110,5 +141,42 @@ test('only the last choice tapped before the frame opens', () => {
   paintThenRun();
 
   expect(opened).toEqual(['history']);
+  view.unmount();
+});
+
+test('tapping the same pending choice before paint keeps its scheduled frame', () => {
+  const { view, opened, tap, busy, paintThenRun } = menu();
+
+  tap('vs-bot');
+  expect(busy('vs-bot')).toBe('true');
+
+  tap('vs-bot');
+  expect(busy('vs-bot')).toBe('true');
+  expect(opened).toEqual([]);
+
+  paintThenRun();
+  expect(opened).toEqual(['vs-bot']);
+  expect(busy('vs-bot')).toBeNull();
+  view.unmount();
+});
+
+test('How to play and Study mark busy and paint before opening', () => {
+  const { view, places, tap, busy, paintThenRun } = menu();
+
+  tap('how-to-play');
+  expect(busy('how-to-play')).toBe('true');
+  expect(places).toEqual([]);
+
+  paintThenRun();
+  expect(places).toEqual([{ screen: 'how-to-play' }]);
+  expect(busy('how-to-play')).toBeNull();
+
+  tap('study');
+  expect(busy('study')).toBe('true');
+  expect(places).toEqual([{ screen: 'how-to-play' }]);
+
+  paintThenRun();
+  expect(places).toEqual([{ screen: 'how-to-play' }, { screen: 'study' }]);
+  expect(busy('study')).toBeNull();
   view.unmount();
 });

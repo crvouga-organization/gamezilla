@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="daily-online-game-limit-decisions" name="The daily online game limit" namespace="urn:product:decisions">
+  <decision id="daily-online-game-limit" name="May this person start another online game today?">
+    <description>A guest may start at most 10 online games per UTC day, a free account at most 25 per UTC day, and a Plus member has no daily limit.</description>
+    <decisionTable id="daily-online-game-limit-table" hitPolicy="UNIQUE">
+      <input id="who" label="who is asking">
+        <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
+        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+      </input>
+      <input id="today" label="online games started today">
+        <inputExpression id="today-expression" typeRef="number"><text>online games started today</text></inputExpression>
+        <inputValues id="today-values"><text>[0..35]</text></inputValues>
+      </input>
+      <output id="answer" name="answer" typeRef="string">
+        <outputValues id="answer-values"><text>"yes","no"</text></outputValues>
+      </output>
+      <output id="reason" name="reason" typeRef="string">
+        <outputValues id="reason-values"><text>"none","daily online game limit reached"</text></outputValues>
+      </output>
+      <rule id="plus-unlimited">
+        <description>A Plus member has no daily online game limit.</description>
+        <inputEntry id="plus-unlimited-in-1"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="plus-unlimited-in-2"><text>-</text></inputEntry>
+        <outputEntry id="plus-unlimited-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="plus-unlimited-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-below-limit">
+        <description>A guest who started fewer than 10 online games today may start another.</description>
+        <inputEntry id="guest-below-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-below-limit-in-2"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="guest-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="guest-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-at-limit">
+        <description>A guest who started 10 online games today has reached the daily online game limit.</description>
+        <inputEntry id="guest-at-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-at-limit-in-2"><text>&gt;= 10</text></inputEntry>
+        <outputEntry id="guest-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="guest-at-limit-out-2"><text>"daily online game limit reached"</text></outputEntry>
+      </rule>
+      <rule id="free-below-limit">
+        <description>A free account that started fewer than 25 online games today may start another.</description>
+        <inputEntry id="free-below-limit-in-1"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-below-limit-in-2"><text>&lt; 25</text></inputEntry>
+        <outputEntry id="free-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="free-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="free-at-limit">
+        <description>A free account that started 25 online games today has reached the daily online game limit.</description>
+        <inputEntry id="free-at-limit-in-1"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-at-limit-in-2"><text>&gt;= 25</text></inputEntry>
+        <outputEntry id="free-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="free-at-limit-out-2"><text>"daily online game limit reached"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

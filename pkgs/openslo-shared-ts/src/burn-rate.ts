@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { parseDuration } from './window';
 
 export type Counts = { readonly good: number; readonly total: number };
@@ -36,5 +37,6 @@ export function budgetSpent(input: {
       `openslo: bad duration in budgetSpent (${input.lookback}, ${input.window})`
     );
   }
+  assert.positive(windowMs, 'budgetSpent window duration must be positive');
   return (input.factor * lookbackMs) / windowMs;
 }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   ActivityIcon,
   ClockIcon,
@@ -111,6 +112,7 @@ type ActivityProps = {
   purpose: ActivityPurpose;
   title: JSX.Element;
   description?: JSX.Element;
+  actions?: JSX.Element | undefined;
   recordId?: string | undefined;
   inDocument?: boolean | undefined;
   /** Override pull-to-refresh, or pass `false` to disable. */
@@ -138,6 +140,7 @@ export function Activity(props: ActivityProps): JSX.Element {
       onRefresh={refresh()}
       title={props.title}
       subtitle={props.description}
+      actions={props.actions}
       dataSet={props.dataSet}
     >
       {props.children}
@@ -222,6 +225,8 @@ export function Contributions<T extends { readonly by: string }>(props: {
 
 type ExperimentOperation = { label: string; run: () => void };
 
+const MAX_EXPERIMENT_COPIES = 10_000;
+
 /** Runs a repeatable workload and announces measurements in completion order. */
 export function Experiment(props: {
   trials: readonly [ExperimentOperation, ...ExperimentOperation[]];
@@ -231,6 +236,20 @@ export function Experiment(props: {
   sample: () => JSX.Element;
   results: readonly { label: string; detail: string }[];
 }): JSX.Element {
+  const copyIndices = () => {
+    const count = props.copies;
+    assert.nonNegativeInteger(
+      count,
+      'experiment copies must be a non-negative integer'
+    );
+    assert.inRange(
+      count,
+      0,
+      MAX_EXPERIMENT_COPIES,
+      'experiment copies must be within bounds'
+    );
+    return Array.from({ length: count }, (_, i) => i);
+  };
   return (
     <StackVertical gap="md" padding="md" dataSet={{ component: 'Experiment' }}>
       <StackHorizontal wrap gap="sm">
@@ -241,9 +260,7 @@ export function Experiment(props: {
       </StackHorizontal>
       <Narrative purpose="metadata">{props.constraints}</Narrative>
       <StackHorizontal wrap gap="sm">
-        <For each={Array.from({ length: props.copies }, (_, i) => i)}>
-          {() => props.sample()}
-        </For>
+        <For each={copyIndices()}>{() => props.sample()}</For>
       </StackHorizontal>
       <Show when={props.results.length > 0}>
         <StackVertical gap="xs" aria-live="polite">

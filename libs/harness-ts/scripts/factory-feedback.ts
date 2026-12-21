@@ -32,6 +32,15 @@ function firstProduction(
   return first;
 }
 
+function submissionTime(
+  issue: ReturnType<typeof record>,
+  window: ReturnType<typeof observationWindow>
+) {
+  return issue['reportedAtMs'] === undefined
+    ? undefined
+    : inWindow(issue['reportedAtMs'], window);
+}
+
 export function feedbackMetrics(value: unknown) {
   const source = record(value);
   const window = observationWindow(source);
@@ -46,10 +55,7 @@ export function feedbackMetrics(value: unknown) {
   const reported: number[] = [];
   for (const issue of issues) {
     const created = inWindow(issue['createdAtMs'], window);
-    const submitted =
-      issue['reportedAtMs'] === undefined
-        ? undefined
-        : inWindow(issue['reportedAtMs'], window);
+    const submitted = submissionTime(issue, window);
     if (submitted !== undefined) {
       if (submitted > created)
         throw new Error('Report timestamp follows issue creation');
@@ -61,8 +67,9 @@ export function feedbackMetrics(value: unknown) {
     )
       continue;
     const merged = inWindow(issue['mergedAtMs'], window);
-    const validated = first.get(feedbackRevision(issue['mergedRevision']));
     merges.push(count(merged - created));
+    if (issue['mergedRevision'] === undefined) continue;
+    const validated = first.get(feedbackRevision(issue['mergedRevision']));
     if (validated === undefined) continue;
     if (validated < merged)
       throw new Error('Production validation precedes merge');

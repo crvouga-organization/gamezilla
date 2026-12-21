@@ -8,6 +8,7 @@ import {
   openContentPlace,
   showContentHome,
 } from '@libs/game-puzzle-harness-ts/content-screen-places';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSokobanDraft } from './sokoban-fixtures';
@@ -150,7 +151,15 @@ export async function previewWords(
     return terrain === 'goal' ? `${piece} on goal` : piece;
   });
   await showContentHome((ready) => waitFor(s, ready), view, 'builder');
+  assert.positiveInteger(
+    columns,
+    'Sokoban preview columns must be a positive integer'
+  );
   const rowCount = Math.ceil(words.length / columns);
+  assert.nonNegativeInteger(
+    rowCount,
+    'Sokoban preview row count must be a non-negative integer'
+  );
   return Array.from({ length: rowCount }, (_, row) =>
     words.slice(row * columns, (row + 1) * columns)
   );

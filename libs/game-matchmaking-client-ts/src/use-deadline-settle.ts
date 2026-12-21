@@ -1,12 +1,115 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import { createTimedValue, useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  createTimedValue,
+  useOptionalVisibilityPort,
+  useTimers,
+  type VisibilityPort,
+} from '@pkgs/clock-client-ts/solid';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { multiplayerSettleDue } from './multiplayer-settle-due';
 import { useClockResume } from './use-offline-since';
 
-const RETRY_MS = 2000;
-const MAX_SETTLE_ROUNDS = 1_000_000;
+export const SETTLE_RETRY_BASE_MS = 2000;
+export const SETTLE_RETRY_MAX_MS = 30_000;
+export const MAX_SETTLE_ROUNDS = 12;
+
+export function settleRetryDelayMs(round: number): number {
+  if (round <= 0) return 0;
+  return Math.min(SETTLE_RETRY_BASE_MS * 2 ** (round - 1), SETTLE_RETRY_MAX_MS);
+}
+
+function waitWhileHidden(
+  visibility: VisibilityPort | undefined,
+  setWake: (wake: (() => void) | undefined) => void
+): Promise<void> {
+  if (visibility === undefined || visibility.isVisible()) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const unsubscribe = visibility.subscribe(() => {
+      if (!visibility.isVisible()) return;
+      unsubscribe();
+      setWake(undefined);
+      resolve();
+    });
+    setWake(() => {
+      unsubscribe();
+      setWake(undefined);
+      resolve();
+    });
+  });
+}
+
+function waitForSettleRetry(args: {
+  readonly delayMs: number;
+  readonly timers: Timers;
+  readonly visibility: VisibilityPort | undefined;
+  readonly setWake: (wake: (() => void) | undefined) => void;
+}): Promise<void> {
+  const { delayMs, timers, visibility, setWake } = args;
+  return new Promise((resolve) => {
+    let timer: unknown;
+    let done = false;
+    let unsubscribe: (() => void) | undefined;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      if (timer !== undefined) {
+        timers.clearTimeout(timer);
+        timer = undefined;
+      }
+      unsubscribe?.();
+      unsubscribe = undefined;
+      setWake(undefined);
+      resolve();
+    };
+    if (visibility !== undefined) {
+      unsubscribe = visibility.subscribe(() => {
+        if (!visibility.isVisible()) {
+          if (timer !== undefined) {
+            timers.clearTimeout(timer);
+            timer = undefined;
+          }
+          return;
+        }
+        if (timer === undefined) finish();
+      });
+    }
+    if (visibility === undefined || visibility.isVisible()) {
+      timer = timers.setTimeout(finish, delayMs);
+    }
+    setWake(finish);
+  });
+}
+
+async function runSettleRounds(args: {
+  readonly timers: Timers;
+  readonly visibility: VisibilityPort | undefined;
+  readonly isActive: () => boolean;
+  readonly isPending: () => boolean;
+  readonly reconcile: () => Promise<void>;
+  readonly setWake: (wake: (() => void) | undefined) => void;
+}): Promise<void> {
+  for (let round = 0; round < MAX_SETTLE_ROUNDS; round++) {
+    if (round > 0) {
+      await waitForSettleRetry({
+        delayMs: settleRetryDelayMs(round),
+        timers: args.timers,
+        visibility: args.visibility,
+        setWake: args.setWake,
+      });
+    }
+    if (!args.isActive()) return;
+    if (args.visibility !== undefined && !args.visibility.isVisible()) {
+      await waitWhileHidden(args.visibility, args.setWake);
+    }
+    if (!args.isPending()) return;
+    await args.reconcile().catch(() => undefined);
+    if (!args.isPending()) return;
+  }
+}
 
 export function useDeadlineSettle(args: {
   readonly game: Accessor<MultiplayerGame | null>;
@@ -16,6 +119,7 @@ export function useDeadlineSettle(args: {
   readonly refresh: () => Promise<void>;
 }): void {
   const timers = useTimers();
+  const visibility = useOptionalVisibilityPort();
   const resume = useClockResume();
   const due = createTimedValue(
     (now) => {
@@ -35,29 +139,24 @@ export function useDeadlineSettle(args: {
     if (gameId === null) return;
     let active = true;
     let wakeRetry: (() => void) | undefined;
+    const isPending = (): boolean =>
+      active && due() === gameId && args.online();
     const reconcile = async (): Promise<void> => {
       await args.settle(gameId);
       if (active && due() === gameId) await args.refresh();
     };
-    const retryPending = (): boolean =>
-      active && due() === gameId && args.online();
-    const waitForRetry = (): Promise<void> =>
-      new Promise((resolve) => {
-        const timer = timers.setTimeout(() => resolve(), RETRY_MS);
-        wakeRetry = () => {
-          timers.clearTimeout(timer);
-          resolve();
-        };
-      });
-    const settleRounds = async (): Promise<void> => {
-      for (let round = 0; round < MAX_SETTLE_ROUNDS; round++) {
-        if (round > 0) await waitForRetry();
-        if (!active) return;
-        await reconcile().catch(() => undefined);
-        if (!retryPending()) return;
-      }
-    };
-    void untrack(settleRounds);
+    void untrack(() =>
+      runSettleRounds({
+        timers,
+        visibility,
+        isActive: () => active,
+        isPending,
+        reconcile,
+        setWake: (wake) => {
+          wakeRetry = wake;
+        },
+      })
+    );
     return () => {
       active = false;
       wakeRetry?.();

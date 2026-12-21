@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
+import type { RoomServiceReadyContext } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
@@ -76,15 +77,26 @@ class CountingKv extends MemoryKv {
   }
 }
 
-function coldRoomObject(sockets: readonly RecordedSocket[]) {
+function coldRoomObject(
+  sockets: readonly RecordedSocket[],
+  onAuthorityChange?: (
+    env: Record<string, never>,
+    topic: string,
+    online: boolean
+  ) => Promise<void>,
+  readyForService?: (context: RoomServiceReadyContext) => boolean
+) {
   const storage = new CountingKv();
   let readyCalls = 0;
+  const waitUntilWork: Promise<unknown>[] = [];
   const state: DurableObjectInstanceState = {
     storage,
     acceptWebSocket: () => undefined,
     getWebSockets: () => sockets.map((s) => s.ws),
     blockConcurrencyWhile: (fn) => fn(),
-    waitUntil: () => undefined,
+    waitUntil: (work) => {
+      waitUntilWork.push(work);
+    },
   };
   const RoomObject = createDurableObjectAdapter({
     modules: [
@@ -103,6 +115,8 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     createId: () => 'generated-id',
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
+    ...(onAuthorityChange === undefined ? {} : { onAuthorityChange }),
+    ...(readyForService === undefined ? {} : { readyForService }),
     ready: async () => {
       readyCalls += 1;
     },
@@ -111,6 +125,7 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     room: new RoomObject(state, {}),
     storageCalls: storage.calls,
     readyCalls: () => readyCalls,
+    drainWaitUntil: () => Promise.all(waitUntilWork),
   };
 }
 
@@ -214,4 +229,49 @@ describe('room Durable Object: cold authority service requests', () => {
     expect(readyCalls()).toBe(0);
     expect(storageCalls).toEqual([]);
   });
+
+  test('notifies onAuthorityChange when restored authority sockets are disconnected via service fetch or close', async () => {
+    const events: { readonly topic: string; readonly online: boolean }[] = [];
+    const host = hibernatedSocket('alice', ['authority']);
+    const { room, drainWaitUntil } = coldRoomObject(
+      [host],
+      async (_env, topic, online) => {
+        events.push({ topic, online });
+      }
+    );
+    const response = await room.fetch(disconnectRequest('alice'));
+    expect(response.status).toBe(204);
+    await drainWaitUntil();
+    expect(events).toEqual([
+      { topic: 'topic-1', online: true },
+      { topic: 'topic-1', online: false },
+    ]);
+  });
+});
+
+test('room Durable Object: skips ready hook for service requests when readyForService returns false, then runs it on message or alarm', async () => {
+  const alice = hibernatedSocket('alice');
+  const { room, readyCalls } = coldRoomObject(
+    [alice],
+    undefined,
+    ({ operation }) => operation !== 'read' && operation !== 'disconnect'
+  );
+  const read = await room.fetch(
+    new Request(
+      `https://room.internal/room-service?module=${gameRoomModule.name}&topic=topic-1`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'read' }),
+      }
+    )
+  );
+  expect(read.status).toBe(200);
+  expect(readyCalls()).toBe(0);
+
+  await room.webSocketMessage?.(alice.ws, '{not-json');
+  expect(readyCalls()).toBe(1);
+
+  await room.alarm?.();
+  expect(readyCalls()).toBe(1);
 });

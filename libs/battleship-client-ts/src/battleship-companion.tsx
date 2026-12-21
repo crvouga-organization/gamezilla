@@ -24,6 +24,7 @@ import {
   salvoShotCount,
 } from '@libs/battleship-shared-ts/battleship-salvo';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import type {
   CompanionRemark,
@@ -127,6 +128,7 @@ function densityGrid(
 ) {
   const peak = Math.max(1, ...scores.values());
   return cells.map((cell) => {
+    assert.positive(peak, 'density peak must be positive');
     if (
       cell.report !== 'water' ||
       cell.cleared ||
@@ -215,7 +217,7 @@ function coverage(intel: ShotIntel, targets: readonly string[]) {
     .slice(0, targets.length)
     .reduce((n, [, score]) => n + score, 0);
   const chosen = targets.reduce((n, cell) => n + (density.get(cell) ?? 0), 0);
-  const accuracy = possible ? Math.round((100 * chosen) / possible) : 100;
+  const accuracy = possible > 0 ? Math.round((100 * chosen) / possible) : 100;
   const alternative = ranked.find(([cell]) => !targets.includes(cell))?.[0];
   return { accuracy, alternative };
 }
@@ -257,7 +259,9 @@ function reviewTurn(
   const review = assessTargets(before, targets);
   const blue = shotStats(after.shots.white).hits;
   const red = shotStats(after.shots.black).hits;
-  const share = 0.5 + (blue - red) / (2 * boardFor(before.mode).total);
+  const totalCells = 2 * boardFor(before.mode).total;
+  assert.positive(totalCells, 'battleship board cell count must be positive');
+  const share = 0.5 + (blue - red) / totalCells;
   const tactical = round.round !== 'single' && round.round !== 'salvo';
   const message = tactical
     ? t`Check the area you covered against the open cells before this turn.`
