@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { postorder } from './tree-walk';
 import {
   sumSizes,
@@ -62,6 +63,7 @@ function separatorFrame(
   at: { readonly index: number; readonly end: number }
 ): WindowSeparatorFrame {
   const total = sumSizes(node.sizes);
+  assert.positive(total, 'window split total size must be positive');
   const before = sumSizes(node.sizes.slice(0, at.index)) / total;
   const pair =
     ((node.sizes[at.index] ?? 0) + (node.sizes[at.index + 1] ?? 0)) / total;
@@ -92,6 +94,7 @@ function placedChildren(placed: PlacedNode): PlacedNode[] {
   const { node, rect } = placed;
   if (node.type === 'window') return [];
   const total = sumSizes(node.sizes);
+  assert.positive(total, 'window split total size must be positive');
   const out: PlacedNode[] = [];
   let start = 0;
   for (const [index, child] of node.children.entries()) {
@@ -192,10 +195,12 @@ function zoneAt(
   tabBarHeight: number
 ): WindowDropZone {
   if (point.y - rect.top < tabBarHeight) return 'tabs';
+  const bodyHeight = rect.height - tabBarHeight;
+  if (rect.width <= 0 || rect.height <= 0 || bodyHeight <= 0) return 'center';
   const distance: Readonly<Record<WindowEdge, number>> = {
     left: (point.x - rect.left) / rect.width,
     right: (rect.left + rect.width - point.x) / rect.width,
-    top: (point.y - rect.top - tabBarHeight) / (rect.height - tabBarHeight),
+    top: (point.y - rect.top - tabBarHeight) / bodyHeight,
     bottom: (rect.top + rect.height - point.y) / rect.height,
   };
   let nearest: WindowEdge = 'left';

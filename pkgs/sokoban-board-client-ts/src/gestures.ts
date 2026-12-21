@@ -39,6 +39,7 @@ function squareUnder(
   point: { clientX: number; clientY: number }
 ) {
   const box = board.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return null;
   const x = (point.clientX - box.left) / box.width;
   const y = (point.clientY - box.top) / box.height;
   if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return null;

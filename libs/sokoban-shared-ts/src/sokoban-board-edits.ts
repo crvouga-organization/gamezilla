@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type Cell,
   compareCells,
@@ -83,13 +84,33 @@ function resizedBoard(
   width: number,
   height: number
 ): SokobanBoard {
-  const size = { width, height };
-  const squares = Array.from(
-    { length: width * height },
-    (_, index): SokobanSquare =>
-      squareAt(board, { x: index % width, y: Math.floor(index / width) }) ??
-      'floor'
+  assert.inRange(
+    width,
+    SOKOBAN_MIN_SIZE,
+    SOKOBAN_MAX_SIZE,
+    'resized board width must be within limits'
   );
+  assert.inRange(
+    height,
+    SOKOBAN_MIN_SIZE,
+    SOKOBAN_MAX_SIZE,
+    'resized board height must be within limits'
+  );
+  const cellCount = width * height;
+  assert.inRange(
+    cellCount,
+    1,
+    SOKOBAN_MAX_SIZE * SOKOBAN_MAX_SIZE,
+    'resized board cell count must be within limits'
+  );
+  const size = { width, height };
+  const squares: SokobanSquare[] = [];
+  for (let index = 0; index < cellCount; index += 1) {
+    squares.push(
+      squareAt(board, { x: index % width, y: Math.floor(index / width) }) ??
+        'floor'
+    );
+  }
   return {
     width,
     height,

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   isQuoridorBoardSize,
   QUORIDOR_MODES,
@@ -73,6 +74,10 @@ export function newQuoridor(
 }
 
 function quoridorPass(game: Quoridor, player: number): Quoridor | null {
+  assert.positiveInteger(
+    game.pawns.length,
+    'Quoridor game must have at least one pawn'
+  );
   if (!quoridorMustPass(game)) return null;
   return {
     ...game,
@@ -109,6 +114,10 @@ export function playQuoridor(
   const target = quoridorCell(action, game.size);
   if (quoridorActionRefused(game, action, target)) return null;
   const pawns = [...game.pawns];
+  assert.positiveInteger(
+    pawns.length,
+    'Quoridor game must have at least one pawn'
+  );
   const remaining = [...game.remaining];
   if (target !== null) pawns[player] = target;
   else remaining[player] = present(remaining[player], 'remaining[player]') - 1;

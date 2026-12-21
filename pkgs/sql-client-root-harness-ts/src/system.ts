@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -23,6 +24,12 @@ import type { SqlClientWebBackend, SqlClientWebSurface } from './types';
 import { boardOf, requireStore } from './types';
 
 function range(n: number): number[] {
+  assert.inRange(
+    n,
+    0,
+    1024,
+    'sql-client harness tab count must be within valid bounds'
+  );
   return Array.from({ length: n }, (_, i) => i);
 }
 

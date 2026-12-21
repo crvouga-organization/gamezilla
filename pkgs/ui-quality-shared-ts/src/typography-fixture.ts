@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   FixtureWarning,
   KeyValueRowSample,
@@ -67,6 +68,7 @@ export function measureNonBgInkRatio(frame: RawRgbaFrame): number {
   if (frame.width <= 0 || frame.height <= 0) return 0;
   const bg = cornerBackgroundRgb(frame);
   const stride = frame.width * frame.height > 400_000 ? 2 : 1;
+  assert.positiveInteger(stride, 'ink sampling stride must be positive');
   const rows = Math.ceil(frame.height / stride);
   const cols = Math.ceil(frame.width / stride);
   let total = 0;

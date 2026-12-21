@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
   attachmentName,
@@ -50,7 +51,16 @@ async function readPictures(form: FormData): Promise<readonly Picture[]> {
   for (const file of files) {
     if (typeof file === 'string' || file.size > MAX_SCREENSHOT_BYTES)
       throw new Error('Invalid screenshot');
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const buffer = await file.arrayBuffer();
+    if (buffer.byteLength > MAX_SCREENSHOT_BYTES)
+      throw new Error('Invalid screenshot');
+    assert.inRange(
+      buffer.byteLength,
+      0,
+      MAX_SCREENSHOT_BYTES,
+      'screenshot byteLength must not exceed MAX_SCREENSHOT_BYTES'
+    );
+    const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
     const contentType = pictureType(bytes);
     if (contentType === null) throw new Error('Invalid screenshot');
     pictures.push({ contentType, bytes });
@@ -67,10 +77,19 @@ async function readAttachments(
   for (const file of files) {
     if (typeof file === 'string' || file.size > MAX_ATTACHMENT_BYTES)
       throw new Error('Invalid attachment');
+    const buffer = await file.arrayBuffer();
+    if (buffer.byteLength > MAX_ATTACHMENT_BYTES)
+      throw new Error('Invalid attachment');
+    assert.inRange(
+      buffer.byteLength,
+      0,
+      MAX_ATTACHMENT_BYTES,
+      'attachment byteLength must not exceed MAX_ATTACHMENT_BYTES'
+    );
     attachments.push({
       name: attachmentName(file.name),
       contentType: attachmentType(file.type),
-      bytes: new Uint8Array(await file.arrayBuffer()),
+      bytes: new Uint8Array(buffer, 0, buffer.byteLength),
     });
   }
   return attachments;

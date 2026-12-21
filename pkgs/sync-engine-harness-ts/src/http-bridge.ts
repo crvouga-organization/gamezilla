@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { EndpointId } from '@pkgs/harness-root-shared-ts/network-state';
 import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
 import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
@@ -54,6 +55,10 @@ export function bindHarnessHttpLoadBalancer(args: {
   let nextNode = 0;
   args.network.register(args.balancerId, async (payload) => {
     if (!isHttpRequest(payload)) return;
+    assert.positiveInteger(
+      args.nodes.length,
+      'load balancer requires at least one server node'
+    );
     const node = args.nodes[nextNode % args.nodes.length];
     if (node === undefined) throw new Error('harness http: no server nodes');
     nextNode += 1;

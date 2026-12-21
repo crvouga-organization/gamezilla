@@ -5,6 +5,7 @@ import {
   rowMembershipLapsesAtMs,
 } from '@libs/billing-shared-ts/governing-row';
 import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   OfferPriceSpec,
   PlusMembershipOffer,
@@ -322,6 +323,7 @@ export function summarizeOffer(
   const monthly = resolved.find((entry) => entry.price.interval === 'month');
   return resolved.map(({ spec, price }) => {
     const months = price.interval === 'year' ? 12 : 1;
+    assert.positiveInteger(months, 'billing interval months must be positive');
     const sameCurrency =
       monthly !== undefined && monthly.price.currency === price.currency;
     const savingsPercent =
@@ -379,5 +381,7 @@ export function formatMinorUnits(
     minimumFractionDigits: exponent,
     maximumFractionDigits: exponent,
   });
-  return format.format(safeAmount / 10 ** exponent);
+  const minorUnitScale = 10 ** exponent;
+  assert.positive(minorUnitScale, 'currency minor unit scale must be positive');
+  return format.format(safeAmount / minorUnitScale);
 }

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type DeadlockCell = { readonly x: number; readonly y: number };
 export type DeadlockSquare = 'wall' | 'floor' | 'goal' | 'outside';
@@ -69,6 +70,10 @@ function neighbour(
   index: number,
   direction: DeadlockDirection
 ): number {
+  assert.positiveInteger(
+    grid.width,
+    'sokoban deadlock grid width must be a positive integer'
+  );
   const [dx, dy] = DELTAS[direction];
   const x = (index % grid.width) + dx;
   const y = Math.floor(index / grid.width) + dy;

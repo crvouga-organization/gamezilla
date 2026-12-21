@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 import type { ElementLayout } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { drainBounded } from './dom-bounds';
@@ -366,7 +367,9 @@ function rowStep(
   }
   if (justifyBetween(el) && flowCount > 1) {
     const free = Math.max(0, box.width - widths.reduce((a, b) => a + b, 0));
-    return { start: box.x, step: free / (flowCount - 1) };
+    const gaps = flowCount - 1;
+    assert.positiveInteger(gaps, 'justify-between gap count must be positive');
+    return { start: box.x, step: free / gaps };
   }
   return { start: box.x, step: gap };
 }

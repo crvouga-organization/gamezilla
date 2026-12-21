@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   MAX_MUTATIONS_BATCH,
   MAX_QUERY_BATCH,
@@ -146,6 +147,10 @@ async function readBoundedText(
   request: Request,
   maxBytes: number
 ): Promise<string | null> {
+  assert.positiveInteger(
+    maxBytes,
+    'readBoundedText: maxBytes must be a positive integer'
+  );
   const body = request.body;
   if (body === null) return null;
   const reader = body.getReader();
@@ -168,6 +173,12 @@ async function readBoundedText(
     reader.releaseLock();
   }
   if (total === 0) return null;
+  assert.inRange(
+    total,
+    1,
+    maxBytes,
+    'readBoundedText: accumulated bytes must stay within maxBytes'
+  );
   const combined = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {

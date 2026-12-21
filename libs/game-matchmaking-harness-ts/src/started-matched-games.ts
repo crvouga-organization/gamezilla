@@ -1,6 +1,7 @@
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import { MATCH_REWARD } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { PERMISSION_POLICY_VERSION } from '@libs/permissions-shared-ts/permission-policy';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
@@ -113,10 +114,22 @@ async function insertMatchedGames(
   });
 }
 
+const MAX_STARTED_MATCHED_GAMES = 10_000;
+
 export const givenStartedMatchedGames = scenarioAction({
   name: 'givenStartedMatchedGames',
   act: (s, actor: string, started: StartedMatchedGames) =>
     multiplayerFixture(s, actor, async (tx, env) => {
+      assert.nonNegativeInteger(
+        started.count,
+        'started matched games count must be a non-negative integer'
+      );
+      assert.inRange(
+        started.count,
+        0,
+        MAX_STARTED_MATCHED_GAMES,
+        'started matched games count must be within fixture bounds'
+      );
       const iso = new Date(started.atMs).toISOString();
       const rows = Array.from({ length: started.count }, (_, index) => {
         const id = env.createId();

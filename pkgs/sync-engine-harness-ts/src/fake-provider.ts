@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 type ProviderBehavior =
   | 'ok'
   | 'reject'
@@ -14,6 +16,10 @@ export type ProviderFailure =
 
 export class ProviderError extends Error {
   constructor(readonly failure: ProviderFailure) {
+    assert.nonEmptyString(
+      failure.kind,
+      'provider failure kind must be non-empty'
+    );
     super(`provider ${failure.kind}`);
     this.name = 'ProviderError';
   }

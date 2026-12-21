@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CommandId, RegisteredCommand } from './types';
 
 export type CommandRegistryListener = () => void;
@@ -52,6 +53,10 @@ export class CommandRegistryStore {
   }
 
   private emit(): void {
+    assert.nonNegativeInteger(
+      this.version,
+      'CommandRegistryStore: version must be a non-negative integer'
+    );
     this.version += 1;
     this.snapshot = [...this.commands.values()].map((s) => s.command);
     for (const fn of this.listeners) {

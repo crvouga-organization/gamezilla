@@ -1,5 +1,6 @@
 import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
 import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
@@ -86,6 +87,10 @@ export async function mintRoomTicket({
     'HMAC',
     await roomTicketKey(),
     signedPayload(payload)
+  );
+  assert.positiveInteger(
+    signature.byteLength,
+    'room ticket HMAC signature must be non-empty'
   );
   const shouldCleanup = shouldRunCleanup('issued', nowMs);
   await sqlClient.transaction(async (tx) => {

@@ -12,6 +12,7 @@ import type {
   GameClientMode,
   GameQuickActionKind,
 } from '@libs/spaces-shared-ts/game';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { assertGameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -109,6 +110,7 @@ class DefinedGameClient implements GameClientDefinition {
 
   constructor(game: GameClient) {
     const id = game.shared.id;
+    assert.nonEmptyString(id, 'game client id must be non-empty');
     this.id = id;
     this.lesson = game.lesson;
     this.title = game.title;

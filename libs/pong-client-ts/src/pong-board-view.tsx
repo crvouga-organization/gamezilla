@@ -4,6 +4,7 @@ import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
 import { effectivePongConfig } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ArcadeEffects, PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
 import {
   countdownCue,
@@ -113,6 +114,7 @@ function useCourtStatus(props: PongSceneProps): () => string | undefined {
         !controls?.stale
       )
         return undefined;
+      assert.positive(config.tickRate, 'pong tick rate must be positive');
       return {
         phase: props.state.phase,
         winner: props.state.winner,
@@ -211,10 +213,12 @@ function paddleSession(props: PongSceneProps) {
 function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   const cues = useGameCuePort();
   createEffect(
-    () =>
-      props.state.phase === 'countdown' && enabled()
+    () => {
+      assert.positive(config.tickRate, 'pong tick rate must be positive');
+      return props.state.phase === 'countdown' && enabled()
         ? Math.ceil(props.state.countdown / config.tickRate)
-        : null,
+        : null;
+    },
     (seconds) => {
       const cue = seconds === null ? null : countdownCue(seconds);
       if (cue !== null) untrack(() => cues.play(cue));

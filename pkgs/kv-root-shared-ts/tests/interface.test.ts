@@ -30,3 +30,57 @@ describe('kvSchema', () => {
     });
   });
 });
+
+describe('KvImplInMemory faults, transactions and reset', () => {
+  test('armFault rejects only the next operation', async () => {
+    const kv = new KvImplInMemory();
+    const key = asKeyword('kv.test/item');
+    const val = asKeyword('kv.test/value');
+    await kv.put(key, { [val]: 'ok' });
+
+    kv.armFault(new Error('armed boom'));
+    await expect(kv.get(key)).rejects.toThrow('armed boom');
+    expect(await kv.get(key)).toEqual({ [val]: 'ok' });
+  });
+
+  test('onFault throws when returning an Error and passes when returning null', async () => {
+    let shouldFail = true;
+    const kv = new KvImplInMemory({
+      onFault: () => (shouldFail ? new Error('hook fault') : null),
+    });
+    const key = asKeyword('kv.test/hook');
+    const val = asKeyword('kv.test/value');
+
+    await expect(kv.put(key, { [val]: '1' })).rejects.toThrow('hook fault');
+    shouldFail = false;
+    await kv.put(key, { [val]: '1' });
+    expect(await kv.get(key)).toEqual({ [val]: '1' });
+  });
+
+  test('clearForTest removes all stored records', async () => {
+    const kv = new KvImplInMemory();
+    const key = asKeyword('kv.test/clear');
+    const val = asKeyword('kv.test/value');
+    await kv.put(key, { [val]: 'present' });
+    kv.clearForTest();
+    expect(await kv.get(key)).toBeNull();
+  });
+});
+
+async function nestedTx(): Promise<string> {
+  return 'nested';
+}
+
+test('KvImplInMemory tx supports get, put, zap and rejects nested transactions', async () => {
+  const kv = new KvImplInMemory();
+  const key = asKeyword('kv.test/tx');
+  const val = asKeyword('kv.test/value');
+  await kv.tx(async (tx) => {
+    expect(await tx.get(key)).toBeNull();
+    await tx.put(key, { [val]: 'inside' });
+    expect(await tx.get(key)).toEqual({ [val]: 'inside' });
+    await expect(tx.tx(nestedTx)).rejects.toThrow('nested transaction');
+    await tx.zap(key);
+    expect(await tx.get(key)).toBeNull();
+  });
+});

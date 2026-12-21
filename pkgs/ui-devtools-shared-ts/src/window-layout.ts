@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { foldTree, preorder } from './tree-walk';
 
 export type WindowSplitDirection = 'row' | 'column';
@@ -113,8 +114,13 @@ function freshId(layout: WindowLayout, prefix: 'w' | 's'): string {
   const taken = new Set(
     [...windowGroups(layout), ...windowSplits(layout)].map((node) => node.id)
   );
+  const candidateCount = taken.size + 1;
+  assert.positiveInteger(
+    candidateCount,
+    'fresh window id candidate count must be positive'
+  );
   const candidates = Array.from(
-    { length: taken.size + 1 },
+    { length: candidateCount },
     (_, index) => `${prefix}${String(index + 1)}`
   );
   return present(
@@ -131,10 +137,10 @@ function absorb(
   if (child.type !== 'split' || child.direction !== parent)
     return [[child, size]];
   const total = sumSizes(child.sizes);
-  return child.children.map(
-    (inner, index) =>
-      [inner, (size * (child.sizes[index] ?? 1)) / total] as const
-  );
+  return child.children.map((inner, index) => {
+    assert.positive(total, 'absorbed split total size must be positive');
+    return [inner, (size * (child.sizes[index] ?? 1)) / total] as const;
+  });
 }
 
 function rebuildSplit(

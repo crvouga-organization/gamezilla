@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TtsAudioFormat } from './tts-types';
 import type { Voice } from './tts-voice';
 
@@ -25,6 +26,10 @@ export class TtsProviderError extends Error {
     readonly providerId: string,
     readonly status?: number
   ) {
+    assert.nonEmptyString(
+      providerId,
+      'TtsProviderError: providerId must be a non-empty string'
+    );
     super(message);
     this.name = 'TtsProviderError';
   }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -177,6 +178,11 @@ class ObservedQuery<D extends AnyDef> {
     private readonly deps: ObserverDeps,
     spec: ObservedSpec<D>
   ) {
+    assert.defined(deps, 'ObservedQuery requires observer dependencies');
+    assert.nonEmptyString(
+      spec.description.name,
+      'ObservedQuery requires a named query description'
+    );
     this.definition = spec.definition;
     this.description = spec.description;
     this.params = spec.params;
@@ -197,6 +203,14 @@ class ObservedQuery<D extends AnyDef> {
   };
 
   private start(): void {
+    assert.positiveInteger(
+      this.refs,
+      'ObservedQuery.start requires at least one subscriber'
+    );
+    assert.ok(
+      this.attached === null,
+      'ObservedQuery.start must not attach an already attached query'
+    );
     this.attach();
     this.pendingWrites = this.deps.watch(PENDING_WRITES);
     const stopPending = this.pendingWrites.subscribe(() => this.recompute());
@@ -210,6 +224,11 @@ class ObservedQuery<D extends AnyDef> {
   }
 
   private stop(): void {
+    assert.equals(
+      this.refs,
+      0,
+      'ObservedQuery.stop requires zero active subscribers'
+    );
     this.detach();
     this.stopStatus?.();
     this.stopStatus = null;
@@ -220,6 +239,10 @@ class ObservedQuery<D extends AnyDef> {
   }
 
   private attach(): void {
+    assert.ok(
+      this.attached === null,
+      'ObservedQuery.attach requires detached state'
+    );
     const description = this.description;
     const period = description.periodAt(this.deps.now());
     const scope = scopeOfDescription({
@@ -255,6 +278,10 @@ class ObservedQuery<D extends AnyDef> {
   private detach(): void {
     const attached = this.attached;
     if (attached === null) return;
+    assert.defined(
+      attached.subscription,
+      'ObservedQuery.detach requires an active scope subscription'
+    );
     for (const dispose of attached.disposers) dispose();
     attached.subscription.unsubscribe();
     this.attached = null;
@@ -265,6 +292,10 @@ class ObservedQuery<D extends AnyDef> {
     row: SnapshotRow | undefined,
     attached: Attached
   ): StateInputs<QueryValue<D>>['value'] {
+    assert.defined(
+      attached,
+      'ObservedQuery.valueOf requires an attached query'
+    );
     if (row === undefined) return { ok: false };
     if (attached.rows !== null) {
       const rows = attached.rows.getSnapshot();
@@ -288,6 +319,10 @@ class ObservedQuery<D extends AnyDef> {
   private recompute(): void {
     const attached = this.attached;
     if (attached === null) return;
+    assert.nonNegative(
+      this.description.staleAfterMs,
+      'ObservedQuery staleAfterMs must be non-negative'
+    );
     const row = attached.snapshot.getSnapshot()[0];
     const hydrated =
       attached.snapshot.getHydrated() &&
@@ -309,6 +344,10 @@ class ObservedQuery<D extends AnyDef> {
   }
 
   private schedule(): void {
+    assert.nonNegative(
+      this.description.staleAfterMs,
+      'ObservedQuery staleAfterMs must be non-negative for scheduling'
+    );
     if (this.timer !== null) this.deps.timers.clearTimeout(this.timer);
     this.timer = null;
     const attached = this.attached;
@@ -328,6 +367,10 @@ class ObservedQuery<D extends AnyDef> {
   }
 
   private onDeadline(): void {
+    assert.nonNegativeInteger(
+      this.refs,
+      'ObservedQuery subscriber count must be non-negative on deadline'
+    );
     this.timer = null;
     const attached = this.attached;
     if (attached === null) return;

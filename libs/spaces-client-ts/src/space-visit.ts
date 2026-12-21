@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createSignal } from 'solid-js';
 
 type Standing = 'live' | 'over';
@@ -15,11 +16,15 @@ export class SpaceVisit {
   }
 
   openLinked(game: string, screen: string): void {
+    assert.nonEmptyString(game, 'linked space requires game id');
+    assert.nonEmptyString(screen, 'linked space requires screen id');
     this.link = { game, screen };
     this.changed();
   }
 
   enter(game: string, screen: string): void {
+    assert.string(game, 'space visit game must be a string');
+    assert.string(screen, 'space visit screen must be a string');
     if (this.game === game && this.screen === screen) return;
     const entering = this.screen === '';
     this.game = game;
@@ -37,6 +42,8 @@ export class SpaceVisit {
   }
 
   shows(id: string, over: boolean): boolean {
+    assert.nonEmptyString(id, 'space visit requires item id');
+    assert.boolean(over, 'space visit over flag must be boolean');
     this.changes[0]();
     if (this.link?.game === this.game && this.link.screen === this.screen)
       this.link = null;

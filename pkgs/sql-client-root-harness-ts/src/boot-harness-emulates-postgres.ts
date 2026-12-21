@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   readObjectBytes,
   readUtf8,
@@ -71,7 +72,12 @@ async function readMatchingSeed(
     (await readUtf8(args.store, fingerprintKeyFor(seedKey)))?.trim() ?? null;
   if (cached !== fingerprint) return null;
   const bytes = await readObjectBytes(args.store, seedKey);
-  return bytes === null ? null : new Uint8Array(bytes);
+  if (bytes === null) return null;
+  assert.nonNegativeInteger(
+    bytes.byteLength,
+    'cached postgres seed byte length must be a nonnegative integer'
+  );
+  return bytes.slice();
 }
 
 function rememberSeed(

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
@@ -115,7 +116,12 @@ async function encodeJpegWithin(
       canvas.toBlob(resolve, 'image/jpeg', quality)
     );
     if (!blob || blob.size === 0 || blob.size > maxBytes) continue;
-    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const buffer = await blob.arrayBuffer();
+    assert.nonNegativeInteger(
+      buffer.byteLength,
+      'encoded JPEG buffer length must be non-negative'
+    );
+    const bytes = new Uint8Array(buffer);
     if (signal?.aborted) return null;
     return { contentType: 'image/jpeg', bytes };
   }
@@ -448,9 +454,14 @@ export async function exportAnnotatedCanvas(
     canvas.toBlob(resolve, 'image/jpeg', quality)
   );
   if (!blob) return null;
+  const buffer = await blob.arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'annotated canvas JPEG buffer length must be non-negative'
+  );
   return {
     contentType: 'image/jpeg',
-    bytes: new Uint8Array(await blob.arrayBuffer()),
+    bytes: new Uint8Array(buffer),
   };
 }
 

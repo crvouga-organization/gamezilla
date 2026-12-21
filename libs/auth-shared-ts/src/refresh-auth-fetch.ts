@@ -19,6 +19,8 @@ export class RefreshAuthError extends Error {
   readonly status: number;
 
   constructor(status: number, message: string) {
+    assert.integer(status, 'RefreshAuthError status must be an integer');
+    assert.string(message, 'RefreshAuthError message must be a string');
     super(message);
     this.name = 'RefreshAuthError';
     this.status = status;

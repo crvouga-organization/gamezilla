@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ItfState, ItfTrace, QuintValue } from './itf';
 import { quintEqual, renderQuint } from './itf';
 import type { QuintBinding, QuintWorld, TraceContext } from './registry';
@@ -57,6 +58,14 @@ class TraceDivergence extends Error {
     readonly step: number,
     readonly differences: readonly Mismatch[]
   ) {
+    assert.nonNegativeInteger(
+      step,
+      'TraceDivergence step must be a non-negative integer'
+    );
+    assert.nonEmptyArray(
+      differences,
+      'TraceDivergence requires at least one mismatch'
+    );
     super(
       [
         'the product is not in the state the model reached:',

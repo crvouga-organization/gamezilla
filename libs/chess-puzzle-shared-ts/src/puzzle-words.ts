@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { ObservationKind } from './observation-policy';
 
@@ -90,6 +91,10 @@ export function puzzleWords(
   chooser: string
 ): string {
   const lines = LINES[topic];
+  assert.positiveInteger(
+    lines.length,
+    'puzzle commentary line bank must be non-empty'
+  );
   const seed = [...chooser].reduce(
     (sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973,
     0

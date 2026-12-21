@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   formatNotationRecord,
   type NumberlinkRecord,
@@ -186,7 +187,14 @@ export function parseNumberlinkNotation(
 }
 
 function letterGrid(notation: NumberlinkNotation): string[] {
-  const grid = new Array<string>(notation.width * notation.height).fill('');
+  const cellCount = notation.width * notation.height;
+  assert.inRange(
+    cellCount,
+    0,
+    10_000,
+    'notation grid cell count out of bounds'
+  );
+  const grid = new Array<string>(cellCount).fill('');
   for (const pair of notation.pairs)
     for (const cell of pair.endpoints)
       grid[cell.y * notation.width + cell.x] = pair.letter;
@@ -207,6 +215,7 @@ function formatRow(cells: readonly string[]): string {
 }
 
 export function formatNumberlinkNotation(notation: NumberlinkNotation): string {
+  assert.inRange(notation.height, 0, 10_000, 'notation height out of bounds');
   const grid = letterGrid(notation);
   const rows = Array.from({ length: notation.height }, (_, y) =>
     formatRow(grid.slice(y * notation.width, (y + 1) * notation.width))
@@ -251,6 +260,7 @@ function overlay(record: NumberlinkRecord): [Cell, string][] {
 }
 
 export function numberlinkAsciiBoard(notation: NumberlinkNotation): string {
+  assert.inRange(notation.height, 0, 10_000, 'notation height out of bounds');
   const grid = letterGrid(notation).map((cell) => (cell === '' ? '.' : cell));
   for (const record of notation.records)
     for (const [cell, mark] of overlay(record))

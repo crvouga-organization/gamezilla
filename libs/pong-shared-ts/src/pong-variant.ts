@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { type Arcade, freshArcade } from './pong-arcade';
 import {
   PONG_ARENAS,
@@ -394,12 +395,16 @@ export function curveFlight(
   const speed = Math.hypot(ball.vx, ball.vy);
   const limit = config.maxBounceSlope;
   const multiplier = effectiveCurveMultiplier(variant);
+  const absVx = Math.abs(ball.vx);
+  assert.positive(absVx, 'curved ball horizontal speed must be positive');
+  const curveScale = config.width * config.tickRate;
+  assert.positive(curveScale, 'curve scale must be positive');
   const slope =
-    ball.vy / Math.abs(ball.vx) +
-    (curve * multiplier * speed) / (config.width * config.tickRate) +
-    vortexDelta;
+    ball.vy / absVx + (curve * multiplier * speed) / curveScale + vortexDelta;
   const bounded = Math.max(-limit, Math.min(limit, slope));
-  const horizontal = speed / Math.sqrt(1 + bounded * bounded);
+  const slopeNorm = Math.sqrt(1 + bounded * bounded);
+  assert.positive(slopeNorm, 'curve flight slope norm must be positive');
+  const horizontal = speed / slopeNorm;
   return {
     ...ball,
     vx: Math.sign(ball.vx) * horizontal,

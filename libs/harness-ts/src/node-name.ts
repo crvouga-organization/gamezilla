@@ -1,6 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 const MAX_LETTER_DIGITS = 12;
+const MAX_HARNESS_NODES = 10_000;
 
 export function normalizeHarnessNodeId(id: string, prefix: string): string {
   const normalized = id
@@ -15,8 +17,15 @@ export function nextHarnessNodeId(
   prefix: string,
   taken: ReadonlySet<string>
 ): string {
+  const candidateCount = taken.size + 1;
+  assert.inRange(
+    candidateCount,
+    1,
+    MAX_HARNESS_NODES,
+    'harness node candidate count exceeds bound'
+  );
   const candidates = Array.from(
-    { length: taken.size + 1 },
+    { length: candidateCount },
     (_, index) => `${prefix}-${letterSuffix(index)}`
   );
   return present(

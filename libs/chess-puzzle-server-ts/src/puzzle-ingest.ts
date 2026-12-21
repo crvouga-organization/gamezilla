@@ -1,6 +1,7 @@
 import { validatePuzzleRecord } from '@libs/chess-puzzle-shared-ts/puzzle-records';
 import type { PuzzleRejectionReason } from '@libs/chess-puzzle-shared-ts/puzzle-validation';
 import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { puzzleTableRowOf } from './row';
 
 const PUZZLE_DUPLICATE_REASONS = ['duplicateId', 'duplicatePosition'] as const;
@@ -71,6 +72,10 @@ export class PuzzleIngestTally {
   };
 
   accept(record: Readonly<Record<string, unknown>>): CatalogueRow | null {
+    assert.nonNegativeInteger(
+      this.#accepted,
+      'accepted puzzle count must be a non-negative integer'
+    );
     const result = validatePuzzleRecord(record);
     if (!result.ok) {
       this.#skip(result.reason, 1);
@@ -81,6 +86,18 @@ export class PuzzleIngestTally {
   }
 
   recordInsert(outcome: PuzzleInsertOutcome): void {
+    assert.nonNegativeInteger(
+      outcome.inserted,
+      'inserted puzzle count must be a non-negative integer'
+    );
+    assert.nonNegativeInteger(
+      outcome.duplicateId,
+      'duplicateId count must be a non-negative integer'
+    );
+    assert.nonNegativeInteger(
+      outcome.duplicatePosition,
+      'duplicatePosition count must be a non-negative integer'
+    );
     this.#inserted += outcome.inserted;
     this.#skip('duplicateId', outcome.duplicateId);
     this.#skip('duplicatePosition', outcome.duplicatePosition);

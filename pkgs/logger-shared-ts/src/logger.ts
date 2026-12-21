@@ -1,4 +1,6 @@
 // @io-wall-ok dynamic
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
 const LOG_EVENT_BRIDGE = Symbol.for('@pkgs/observability.log-event');
@@ -98,6 +100,11 @@ class ScopedLogger implements Logger {
   private readonly threshold: number;
 
   constructor(options: BuildLoggerOptions) {
+    crash(
+      isLogLevel(options.level),
+      'logger level must be a supported log level'
+    );
+    crash(typeof options.now === 'function', 'logger clock must be a function');
     this.options = options;
     this.threshold = LEVEL_VALUE[options.level];
   }

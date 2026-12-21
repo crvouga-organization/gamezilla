@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -15,7 +16,11 @@ import { startStore } from './nodes';
 import { DIRECTORIES, emailOfEntry } from './providers';
 import type { ActorState, AuthFabric, AuthSurface } from './types';
 
+const MAX_RANGE_LENGTH = 1024;
+
 function range(n: number): number[] {
+  assert.nonNegativeInteger(n, 'range length must be a non-negative integer');
+  assert.inRange(n, 0, MAX_RANGE_LENGTH, 'range length exceeds bound');
   return Array.from({ length: n }, (_, i) => i);
 }
 

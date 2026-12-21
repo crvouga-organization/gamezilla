@@ -1,4 +1,5 @@
 import { POPULATION_OPERATION_REJECTIONS } from '@libs/synthetic-population-shared-ts/population-operations';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   type OperationOutcome,
@@ -28,6 +29,10 @@ export type PopulationOperationFailure =
 
 export class PopulationOperationError extends Error {
   constructor(readonly failure: PopulationOperationFailure) {
+    assert.nonEmptyString(
+      failure,
+      'population operation failure kind must be non-empty'
+    );
     super(`population operation: ${failure}`);
     this.name = 'PopulationOperationError';
   }

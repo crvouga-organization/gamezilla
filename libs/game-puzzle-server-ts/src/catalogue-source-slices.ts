@@ -9,6 +9,7 @@ import {
   CATALOGUE_UPLOAD_MAX_CHUNKS,
   catalogueSourcePartKey,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import type {
   BlobReader,
@@ -82,6 +83,10 @@ function groupRows(
   rows: readonly string[],
   size: number
 ): readonly (readonly string[])[] {
+  assert.positiveInteger(
+    size,
+    'catalogue source group size must be a positive integer'
+  );
   const groups: string[][] = [];
   const count = Math.ceil(rows.length / size);
   for (let group = 0; group < count; group += 1)

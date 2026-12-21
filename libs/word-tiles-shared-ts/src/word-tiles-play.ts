@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   actionLayout,
   formatAction,
@@ -73,6 +74,10 @@ type Turn = {
 
 function finishTurn(turn: Turn): PlayedAction | null {
   const { position, action, racks, bag } = turn;
+  assert.positiveInteger(
+    position.seats,
+    'word tiles position must have a positive seat count'
+  );
   const mover = position.turn;
   const scoreless = turn.gained > 0 ? 0 : position.scoreless + 1;
   const ending = endingAfter(
@@ -118,6 +123,10 @@ function proposed(
   position: WordTilesPosition,
   action: Play
 ): PlayedAction | null {
+  assert.positiveInteger(
+    position.seats,
+    'word tiles position must have a positive seat count'
+  );
   if (
     action.end !== null ||
     action.placed.length > present(position.racks[position.turn], 'rack')
@@ -145,6 +154,10 @@ function adjudicate(
   position: WordTilesPosition,
   action: Extract<PublicAction, { kind: 'decision' }>
 ): PlayedAction | null {
+  assert.positiveInteger(
+    position.seats,
+    'word tiles position must have a positive seat count'
+  );
   const { pending, ...base } = position;
   const offer = parseAction(pending ?? '');
   if (offer?.kind !== 'place') return null;
@@ -158,6 +171,10 @@ function adjudicate(
   if (!played || action.decision === 'accept') return played;
   const mode = challengeMode(position.ruleset);
   const next = played.position;
+  assert.positiveInteger(
+    next.seats,
+    'word tiles next position must have a positive seat count'
+  );
   const skip = mode === 'double' && next.ended === null;
   const scores = next.scores.map((score, i) =>
     mode === 'five' && i === turn ? score + 5 : score

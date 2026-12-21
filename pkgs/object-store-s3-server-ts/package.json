@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
     "@pkgs/object-store-s3-shared-ts": "workspace:*"
   },

@@ -156,6 +156,7 @@ export function swipeProgress(
   fallbackSpanPx = DEFAULT_SWIPE_FALLBACK_SPAN_PX
 ): number {
   const effectiveSpan = spanPx > 0 ? spanPx : fallbackSpanPx;
+  if (effectiveSpan <= 0) return 0;
   return clamp(Math.max(0, offset) / effectiveSpan, 0, 1);
 }
 

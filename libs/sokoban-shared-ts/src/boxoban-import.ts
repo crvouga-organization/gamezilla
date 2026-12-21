@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   cropSokobanWalls,
   validateSokobanDefinition,
@@ -403,13 +404,22 @@ export function scanBoxobanLevels(
 }
 
 export function spreadEvenly<T>(ranked: readonly T[], count: number): T[] {
-  if (count >= ranked.length) return [...ranked];
-  return Array.from({ length: count }, (_, index) =>
-    present(
-      ranked[Math.floor((index * ranked.length) / count)],
-      'ranked[Math.floor((index * ranked.length) / count)]'
-    )
+  assert.nonNegativeInteger(
+    count,
+    'spread count must be a non-negative integer'
   );
+  if (count === 0) return [];
+  if (count >= ranked.length) return [...ranked];
+  const result: T[] = [];
+  for (let index = 0; index < count; index += 1) {
+    result.push(
+      present(
+        ranked[Math.floor((index * ranked.length) / count)],
+        'ranked[Math.floor((index * ranked.length) / count)]'
+      )
+    );
+  }
+  return result;
 }
 
 export function byDifficulty(

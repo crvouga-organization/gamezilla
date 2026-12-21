@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type {
   AppLifecycle,
@@ -104,6 +105,8 @@ export class SubscriptionRuntime {
   });
 
   constructor(private readonly options: SubscriptionRuntimeOptions) {
+    assert.defined(options.db, 'subscription runtime requires db');
+    assert.defined(options.timers, 'subscription runtime requires timers');
     this.lifecycle = options.lifecycle ?? alwaysOnLifecycle();
     this.timers = options.timers;
     this.now = options.now;
@@ -167,6 +170,7 @@ export class SubscriptionRuntime {
   }
 
   start(): void {
+    assert.defined(this.lifecycle, 'subscription runtime requires lifecycle');
     if (this.running) return;
     this.running = true;
     this.requestAbort = new AbortController();
@@ -196,6 +200,7 @@ export class SubscriptionRuntime {
   }
 
   private ensureBusWatch(): void {
+    assert.defined(this.tableVersions, 'tableVersions required');
     if (this.disposeBus !== null) return;
     try {
       const args = {
@@ -226,6 +231,7 @@ export class SubscriptionRuntime {
     this.disposeLifecycle = null;
     for (const entry of this.entries.values()) entry.generation += 1;
     resolveFlushWaiters(this.flushWaiters, Number.POSITIVE_INFINITY);
+    assert.ok(!this.running && this.pending === null, 'runtime stopped');
   }
 
   async stopAndDrain(): Promise<void> {
@@ -291,10 +297,12 @@ export class SubscriptionRuntime {
   }
 
   setAfterSweep(cb: ((scopes: readonly string[]) => void) | null): void {
+    assert.ok(cb === null || typeof cb === 'function', 'invalid afterSweep');
     this.afterSweep = cb;
   }
 
   setPushCovers(covers: PushCovers | null): void {
+    assert.defined(this.reconcileTick, 'setPushCovers requires reconcileTick');
     this.pushCovers = covers;
     this.reconcileTick.setPushCovers(covers);
   }
@@ -335,6 +343,11 @@ export class SubscriptionRuntime {
   }
 
   private onLifecycle(event: AppLifecycleEvent): void {
+    assert.oneOf(
+      event,
+      ['foreground', 'background', 'online', 'offline'] as const,
+      'invalid subscription lifecycle event'
+    );
     if (event === 'foreground') {
       this.foregrounded = true;
       this.reconcileTick.start();
@@ -389,12 +402,17 @@ export class SubscriptionRuntime {
   }
 
   private enqueue(scopes: 'all' | Iterable<string>): void {
+    assert.ok(
+      scopes === 'all' || typeof scopes[Symbol.iterator] === 'function',
+      'enqueue scopes must be all or iterable'
+    );
     if (!this.running || !this.foregrounded) return;
     this.pending = mergePending(this.pending, scopes);
     this.scheduleFlush();
   }
 
   private scheduleFlush(): void {
+    assert.nonNegative(this.coalesceMs, 'coalesceMs non-negative');
     if (this.coalesceTimer !== null || this.inFlight) return;
     if (this.coalesceMs <= 0) {
       this.coalesceTimer = 'microtask';
@@ -412,6 +430,7 @@ export class SubscriptionRuntime {
   }
 
   private async flushPending(): Promise<void> {
+    assert.boolean(this.inFlight, 'inFlight must be boolean');
     if (!this.running || !this.foregrounded) return this.settleIdleFlush();
     if (this.inFlight) return;
     if (!this.lifecycle.isOnline()) return;
@@ -438,6 +457,7 @@ export class SubscriptionRuntime {
     pending: PendingSweep,
     active: readonly Entry[]
   ): Promise<void> {
+    assert.nonEmptyArray(active, 'runSweep requires active entries');
     this.inFlight = true;
     this.inFlightScopes = active.map((entry) => entry.scope);
     this.ackFence.sweepStarted();
@@ -455,6 +475,7 @@ export class SubscriptionRuntime {
   }
 
   private commitSweep(pending: PendingSweep, active: readonly Entry[]): void {
+    assert.nonEmptyArray(active, 'commitSweep requires active entries');
     if (pending === 'all') this.unasked.retry.reset();
     const succeeded = active
       .filter((entry) => !this.queryOutcomes.failed(entry.scope))
@@ -479,6 +500,7 @@ export class SubscriptionRuntime {
   }
 
   private endSweep(): void {
+    assert.nonNegativeInteger(this.sweepsDone, 'sweepsDone non-negative');
     this.activity.end(this.inFlightScopes);
     this.inFlight = false;
     this.inFlightScopes = [];
@@ -513,5 +535,6 @@ export class SubscriptionRuntime {
     if (this.coalesceTimer !== 'microtask')
       this.timers.clearTimeout(this.coalesceTimer);
     this.coalesceTimer = null;
+    assert.equals(this.coalesceTimer, null, 'coalesce timer must be cleared');
   }
 }

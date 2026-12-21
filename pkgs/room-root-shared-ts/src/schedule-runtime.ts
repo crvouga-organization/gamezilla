@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -78,6 +79,7 @@ export class ScheduleRuntime {
   }
 
   rearm(): Promise<void> {
+    assert.defined(this.wake, 'schedule runtime wake port must be defined');
     const write = () => this.writeWake();
     this.wakeWrite = this.wakeWrite.then(write, write);
     return this.wakeWrite;
@@ -86,6 +88,10 @@ export class ScheduleRuntime {
   private async writeWake(): Promise<void> {
     const at = this.earliestAt();
     if (at === this.armedAt) return;
+    assert.ok(
+      at === null || Number.isFinite(at),
+      'scheduled wake timestamp must be null or finite'
+    );
     this.armedAt = undefined;
     await this.wake.arm(at);
     this.armedAt = at;

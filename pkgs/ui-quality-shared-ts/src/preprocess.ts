@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CropBox } from './types';
 
 export type { CropBox };
@@ -14,6 +15,7 @@ export type SlidingWindowPlan = {
 };
 
 function axisOffsets(length: number, window: number, step: number): number[] {
+  assert.positive(step, 'sliding window step must be positive');
   const maxOrigin = Math.max(0, length - window);
   const count = Math.floor(maxOrigin / step) + 1;
   const offsets: number[] = [];
@@ -26,7 +28,10 @@ function resizedDimensions(
   height: number,
   imageSize: number
 ): { readonly resizedWidth: number; readonly resizedHeight: number } {
+  assert.positive(width, 'image width must be positive');
+  assert.positive(height, 'image height must be positive');
   const aspectRatio = width / height;
+  assert.positive(aspectRatio, 'image aspect ratio must be positive');
   if (aspectRatio > 1) {
     return {
       resizedWidth: Math.max(imageSize, Math.floor(aspectRatio * imageSize)),
@@ -79,6 +84,7 @@ export function computeSlidingWindows(
 }
 
 function buildNormLut(mean: number, std: number): Float32Array {
+  assert.positive(std, 'CLIP normalization std must be positive');
   const lut = new Float32Array(256);
   const inv255 = 1 / 255;
   for (let i = 0; i < 256; i++) {

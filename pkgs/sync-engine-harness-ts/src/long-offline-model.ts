@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import fc from 'fast-check';
 import type { AbstractMemory, AbstractWrite } from './abstract-state';
 import {
@@ -64,6 +65,10 @@ export type LongOfflineCommand = fc.AsyncCommand<
 >;
 
 function deviceAt(model: LongOfflineModel, device: number): string {
+  assert.positiveInteger(
+    model.devices.length,
+    'long offline model requires at least one device'
+  );
   return requiredValue(
     model.devices[device % model.devices.length],
     'model device'

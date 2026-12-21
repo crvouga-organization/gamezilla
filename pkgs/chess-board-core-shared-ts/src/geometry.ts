@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BoardOrientation, FileChar, RankChar, Square } from './types';
 
 const FILES: readonly FileChar[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -78,6 +79,7 @@ export function xyToSquare(
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   if (x < 0 || y < 0 || x >= boardPx || y >= boardPx) return null;
   const cell = boardPx / 8;
+  assert.positive(cell, 'chess board cell size must be positive');
   const col = clamp(Math.floor(x / cell), 0, 7);
   const row = clamp(Math.floor(y / cell), 0, 7);
   const { file, rank } = toDisplayFileRank(orientation, row, col);

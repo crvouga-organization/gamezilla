@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   TileBoardPiece,
   TileBoardTile,
@@ -36,6 +37,7 @@ const TERRAIN: Readonly<Record<SokobanSquare, TileBoardTile['terrain']>> = {
 };
 
 export function cellOf(board: SokobanBoard, index: number): Cell {
+  assert.positiveInteger(board.width, 'sokoban board width must be positive');
   return { x: index % board.width, y: Math.floor(index / board.width) };
 }
 
@@ -70,6 +72,40 @@ export function indexInWindow(cell: Cell, shown: BoardWindow): number {
   return y * shown.columns + x;
 }
 
+function buildWindowTerrain(
+  board: SokobanBoard,
+  words: Words,
+  shown: BoardWindow,
+  squareWord: (square: SokobanSquare) => string
+): TileBoardTile[] {
+  const cols = shown.columns;
+  const rows = shown.rows;
+  assert.positiveInteger(cols, 'sokoban window columns must be positive');
+  assert.positiveInteger(rows, 'sokoban window rows must be positive');
+  const cellCount = cols * rows;
+  assert.inRange(
+    cellCount,
+    1,
+    16_384,
+    'sokoban window cell count must be bounded'
+  );
+  const terrain: TileBoardTile[] = [];
+  for (let at = 0; at < cellCount; at += 1) {
+    const index =
+      (shown.top + Math.floor(at / cols)) * board.width +
+      shown.left +
+      (at % cols);
+    const square = board.squares[index] ?? 'outside';
+    terrain.push({
+      terrain: TERRAIN[square],
+      marked: square === 'goal',
+      markArt: warehouseArt.goal,
+      label: `${words.name(cellOf(board, index))}: ${squareWord(square)}`,
+    });
+  }
+  return terrain;
+}
+
 export function createSokobanTiles(
   board: SokobanBoard,
   words: Words,
@@ -88,22 +124,7 @@ export function createSokobanTiles(
     squareWords.set(square, word);
     return word;
   };
-  const terrain = Array.from(
-    { length: shown.columns * shown.rows },
-    (_, at) => {
-      const index =
-        (shown.top + Math.floor(at / shown.columns)) * board.width +
-        shown.left +
-        (at % shown.columns);
-      const square = board.squares[index] ?? 'outside';
-      return {
-        terrain: TERRAIN[square],
-        marked: square === 'goal',
-        markArt: warehouseArt.goal,
-        label: `${words.name(cellOf(board, index))}: ${squareWord(square)}`,
-      };
-    }
-  );
+  const terrain = buildWindowTerrain(board, words, shown, squareWord);
   const place = (word: string) => {
     const occupied: TileBoardTile[] = [];
     return (tiles: TileBoardTile[], cell: Cell) => {

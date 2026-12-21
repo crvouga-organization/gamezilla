@@ -7,8 +7,13 @@ import {
   sameCell,
   squareName,
 } from '@libs/sokoban-shared-ts/sokoban-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export function cellOf(board: SokobanBoard, index: number): Cell {
+  assert.positiveInteger(
+    board.width,
+    'sokoban board width must be a positive integer'
+  );
   return { x: index % board.width, y: Math.floor(index / board.width) };
 }
 

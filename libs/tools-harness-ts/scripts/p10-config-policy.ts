@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { DBC_ENFORCEMENT_FILES } from './dbc-rules';
 import { isRecord as isJson } from './json-narrow';
 import { walkSyntaxTree } from './source-imports';
 
@@ -257,6 +258,7 @@ export const P10_ENFORCEMENT_FILES: readonly string[] = [
     .join(' ')
     .split(' ')
     .map((name) => `libs/tools-harness-ts/scripts/p10-${name}.ts`),
+  ...DBC_ENFORCEMENT_FILES,
   'libs/tools-harness-ts/scripts/lint-package.ts',
   'libs/tools-harness-ts/p10-coverage.json',
   'biome.json',
@@ -264,20 +266,24 @@ export const P10_ENFORCEMENT_FILES: readonly string[] = [
   'tsconfig.base.json',
 ];
 
+const WIRING_CHECKS: readonly (readonly [RegExp, number, string])[] = [
+  [/powerOfTenOk\(/g, 3, 'Power of 10 check in package and root lint'],
+  [/dbcOk\(/g, 2, 'Design by Contract check in package and root lint'],
+  [/dbcTypesOk\(/g, 1, 'type-aware Design by Contract check in package lint'],
+  [
+    /sourceCommentsOk\(/g,
+    2,
+    'source comment verification in package and root lint',
+  ],
+];
+
 export function wiringViolations(lintPackageSource: string): string[] {
-  const issues: string[] = [];
-  const p10Calls = lintPackageSource.match(/powerOfTenOk\(/g)?.length ?? 0;
-  if (p10Calls < 3)
-    issues.push(
-      'libs/tools-harness-ts/scripts/lint-package.ts: the Power of 10 check must run in every package lint and in the root lint'
-    );
-  const commentCalls =
-    lintPackageSource.match(/sourceCommentsOk\(/g)?.length ?? 0;
-  if (commentCalls < 2)
-    issues.push(
-      'libs/tools-harness-ts/scripts/lint-package.ts: source comment verification must run in every package lint and in the root lint'
-    );
-  return issues;
+  return WIRING_CHECKS.filter(
+    ([pattern, min]) => (lintPackageSource.match(pattern)?.length ?? 0) < min
+  ).map(
+    ([, , label]) =>
+      `libs/tools-harness-ts/scripts/lint-package.ts: missing ${label}`
+  );
 }
 
 function biomeScope(config: Json, linter: Json): string[] {

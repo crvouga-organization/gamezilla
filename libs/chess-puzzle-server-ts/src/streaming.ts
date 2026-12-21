@@ -101,11 +101,12 @@ async function streamWebBodyToFile(args: {
   for await (const chunk of Readable.from(args.body).pipe(counter)) {
     const bytes =
       chunk instanceof Uint8Array
-        ? new Uint8Array(chunk)
+        ? Uint8Array.from(chunk)
         : new TextEncoder().encode(String(chunk));
     chunks.push(bytes);
     total += bytes.byteLength;
   }
+  assert.nonNegativeInteger(total, 'streamed archive byte total must be valid');
   const bytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {
@@ -293,6 +294,10 @@ export class PuzzleArchiveCache {
   private readonly sourceStore: ObjectStore;
 
   constructor(options: PuzzleArchiveCacheOptions) {
+    assert.ok(
+      typeof options.now === 'function',
+      'archive cache clock must be a function'
+    );
     this.log = options.log;
     this.http = options.http;
     this.now = options.now;
