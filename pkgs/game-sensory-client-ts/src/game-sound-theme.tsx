@@ -43,6 +43,7 @@ export function gameAmbienceSoundFor(
 
 export const GAME_CUE_SOUNDS: Readonly<Record<GameCue, SoundId | null>> = {
   searching: sounds.eventIdFor('game.searching'),
+  'search-stopped': sounds.eventIdFor('game.search-stopped'),
   'match-found': sounds.eventIdFor('game.match-found'),
   'game-start': sounds.eventIdFor('game.game-start'),
   'your-turn': sounds.eventIdFor('game.your-turn'),
@@ -119,6 +120,7 @@ export const GAME_CUE_SOUNDS: Readonly<Record<GameCue, SoundId | null>> = {
 
 export const GAME_CUE_HAPTICS: Readonly<Record<GameCue, HapticKind>> = {
   searching: 'selection',
+  'search-stopped': 'selection',
   'match-found': 'success',
   'game-start': 'medium',
   'your-turn': 'light',
