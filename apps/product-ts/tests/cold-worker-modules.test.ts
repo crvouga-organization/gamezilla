@@ -1,5 +1,6 @@
 // regression: cold-opening-parses-the-whole-worker
 // regression: split-worker-bundles-dicebear-art-and-cjs-zod-locales
+// regression: cold-readiness-loads-pg-pool-otel-and-cjs-sdk
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -12,14 +13,33 @@ import {
 
 const PACKAGE_DIR = join(import.meta.dir, '..');
 const OUT_DIR = join(PACKAGE_DIR, '.cache/cold-worker-modules');
-const COLD_READINESS_BYTE_CEILING = 300_000;
-const TOTAL_WORKER_BYTE_CEILING = 5_500_000;
-const TOTAL_WORKER_GZIP_CEILING = 1_700_000;
+const ENTRY_STATIC_BYTE_CEILING = 30_000;
+const COLD_READINESS_BYTE_CEILING = 180_000;
+const COLD_READINESS_GZIP_CEILING = 65_000;
+const COLD_READINESS_MODULE_CEILING = 32;
+const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
+const TOTAL_WORKER_GZIP_CEILING = 1_450_000;
 const FORBIDDEN_COLD = [
   'word-tiles-lexicon-enable-data',
   'node-sql-parser',
   'csv-parse',
   'chess.js',
+  '@opentelemetry/',
+  'open-request-db-postgres',
+  'pg-pool',
+  'pg/lib/native',
+] as const;
+const FORBIDDEN_ENTRY = [
+  'room-root-shared-ts/src/wire.ts',
+  'keyword-shared-ts/src/keyword.ts',
+  'feedback-shared-ts/src/bug-report.ts',
+  'apps/product-ts/src/retained-asset-store.ts',
+] as const;
+const FORBIDDEN_WORKER = [
+  'pg-pool',
+  'pg/lib/native',
+  '@opentelemetry/sdk-trace-node',
+  '@opentelemetry/context-async-hooks',
 ] as const;
 const ZOD_TRANSLATION = /\/zod\/v4\/locales\/(?!index\.)([\w-]+)\.[cm]?js$/;
 const BARE_EXTERNALS = new Set([
@@ -137,7 +157,7 @@ function coldReadinessModules(
   const entry = staticClosure(outputs, 'worker.js');
   const health = namedDynamic(outputs, 'worker.js', 'root-health-boot');
   const healthStatic = staticClosure(outputs, health);
-  const database = namedDynamic(outputs, health, 'boot-dependencies');
+  const database = namedDynamic(outputs, health, 'readiness-db');
   return new Set([
     ...entry,
     ...healthStatic,
@@ -149,7 +169,7 @@ function databaseModules(
   outputs: ReadonlyMap<string, WorkerModuleOutput>
 ): ReadonlySet<string> {
   const health = namedDynamic(outputs, 'worker.js', 'root-health-boot');
-  const database = namedDynamic(outputs, health, 'boot-dependencies');
+  const database = namedDynamic(outputs, health, 'readiness-db');
   return reachableModules(outputs, staticClosure(outputs, database));
 }
 
@@ -210,9 +230,15 @@ function assertColdReadinessGraph(
   outputs: ReadonlyMap<string, WorkerModuleOutput>
 ): ReadonlySet<string> {
   const worker = readFileSync(join(OUT_DIR, 'worker.js'), 'utf8');
+  const entry = staticClosure(outputs, 'worker.js');
+  const entryInputs = inputPaths(outputs, entry);
   const cold = coldReadinessModules(outputs);
   const coldInputs = inputPaths(outputs, cold);
 
+  expect(byteLength(entry)).toBeLessThan(ENTRY_STATIC_BYTE_CEILING);
+  for (const forbidden of FORBIDDEN_ENTRY) {
+    expect(entryInputs.some((path) => path.includes(forbidden))).toBe(false);
+  }
   expect(
     internalImports(outputFor(outputs, 'worker.js'), 'dynamic-import').some(
       (name) => name.includes('product-server')
@@ -229,7 +255,12 @@ function assertColdReadinessGraph(
   ).toBe(true);
   expect(
     coldInputs.some((path) =>
-      path.endsWith('apps/product-api-ts/src/boot-dependencies.ts')
+      path.endsWith('apps/product-api-ts/src/readiness-db.ts')
+    )
+  ).toBe(true);
+  expect(
+    coldInputs.some((path) =>
+      path.endsWith('libs/app-root-server-ts/src/open-readiness-db-postgres.ts')
     )
   ).toBe(true);
   expect(coldInputs.some((path) => path.includes('pg/lib/client'))).toBe(true);
@@ -263,12 +294,24 @@ function assertWholeWorkerHygiene(
   );
   const allInputs = inputPaths(outputs, outputs.keys());
   expect(allInputs.filter((path) => path.includes('@dicebear/'))).toEqual([]);
+  for (const forbidden of FORBIDDEN_WORKER) {
+    expect(allInputs.filter((path) => path.includes(forbidden))).toEqual([]);
+  }
+  expect(
+    allInputs.filter(
+      (path) =>
+        path.includes('@opentelemetry') &&
+        (path.includes('/build/src/') || path.endsWith('.cjs'))
+    )
+  ).toEqual([]);
   const zodTranslations = allInputs.flatMap((path) => {
     const match = ZOD_TRANSLATION.exec(path);
     return match?.[1] === undefined ? [] : [match[1]];
   });
   expect(zodTranslations).toEqual(['en']);
+  expect(cold.size).toBeLessThanOrEqual(COLD_READINESS_MODULE_CEILING);
   expect(byteLength(cold)).toBeLessThan(COLD_READINESS_BYTE_CEILING);
+  expect(gzipByteLength(cold)).toBeLessThan(COLD_READINESS_GZIP_CEILING);
   expect(byteLength(allModules)).toBeLessThan(TOTAL_WORKER_BYTE_CEILING);
   expect(gzipByteLength(allModules)).toBeLessThan(TOTAL_WORKER_GZIP_CEILING);
   expect(unexpectedExternals(outputs)).toEqual([]);

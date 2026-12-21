@@ -5,6 +5,8 @@ import { createRoomServerDurableObject } from '@libs/room-app-server-ts/create-r
 import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { ensureRoomTelemetry } from './worker-telemetry';
 
 export type RoomWorkerEnv = {
   readonly ROOM?: RoomNamespace;
@@ -40,8 +42,18 @@ const roomEnv: RoomServerEnv = {
   seed: 1n,
 };
 
-export function createRoomServerClass(
+function createRoomServerClass(
   ensureTelemetry: (env: RoomWorkerEnv) => RoomTelemetryRuntime
 ) {
   return createRoomServerDurableObject<RoomWorkerEnv>(roomEnv, ensureTelemetry);
+}
+
+export function createRoomServerWithTelemetry() {
+  return createRoomServerClass((env) =>
+    ensureRoomTelemetry(
+      env,
+      () => crypto.randomUUID(),
+      createGlobalHttpClient()
+    )
+  );
 }

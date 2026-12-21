@@ -95,11 +95,11 @@ test('cold health, readiness, and pubsub probes answer without loading product-s
   expect(result).toMatchObject({
     counts: {
       productServerLoaded: 0,
+      openRequestDbLoaded: 0,
       roomBootLoaded: 0,
       metricsAggregatorLoaded: 0,
       telemetryLoaded: 0,
       dbOpens: 1,
-      dbConnections: [1],
       hubPublishes: 2,
     },
     healthStatus: 200,
@@ -138,6 +138,7 @@ test('cold readiness opens Postgres and checks PubSub in parallel', async () => 
   expect(result).toMatchObject({
     counts: {
       productServerLoaded: 0,
+      openRequestDbLoaded: 0,
       parallelOverlap: true,
       dbOpens: 1,
       hubPublishes: 1,

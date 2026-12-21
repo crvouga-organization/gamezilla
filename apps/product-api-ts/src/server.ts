@@ -7,7 +7,7 @@ import type {
   ScheduledController,
 } from '@libs/app-root-shared-ts/worker-handler';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report';
+import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report-path';
 import { isPlacedRoundRequest, runRoundInPlacedFetch } from './placed-schedule';
 import {
   corsAllowedOriginsForEnv,

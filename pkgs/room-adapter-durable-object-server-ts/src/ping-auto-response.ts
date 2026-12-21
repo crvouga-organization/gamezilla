@@ -1,8 +1,7 @@
 import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import {
-  PING_FRAME_TEXT,
-  PONG_FRAME_TEXT,
-} from '@pkgs/room-root-shared-ts/wire';
+
+const PING_FRAME_TEXT = '{"v":1,"kind":"ping"}';
+const PONG_FRAME_TEXT = '{"v":1,"kind":"pong"}';
 
 declare const WebSocketRequestResponsePair:
   | (new (

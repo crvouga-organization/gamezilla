@@ -9,7 +9,7 @@ import type {
   ScreenBox,
 } from './types';
 
-export const BUG_REPORT_PATH = '/api/bug-reports';
+export { BUG_REPORT_PATH } from './bug-report-path';
 export const SUBJECT_FEEDBACK = 'Send feedback about this';
 export const MAX_DESCRIPTION_LENGTH = 4000;
 export const MAX_SCREENSHOTS = 4;
