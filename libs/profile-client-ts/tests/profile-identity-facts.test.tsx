@@ -86,6 +86,7 @@ function mountProfile(
   viewport = PHONE,
   social?: {
     readonly onOpenFriends?: () => void;
+    readonly loading?: () => boolean;
     readonly onTabs?: () => void;
     readonly onCount?: () => void;
   }
@@ -103,7 +104,7 @@ function mountProfile(
       >
         <ModerationProvider rules={shippedModerationRules()}>
           <ProfileScreenView
-            status="ready"
+            status={social?.loading?.() ? 'loading' : 'ready'}
             identity={
               social === undefined
                 ? STORY_IDENTITY
@@ -135,6 +136,29 @@ function mountProfile(
   ));
   return container;
 }
+
+test('the identity reserves both facts while the profile is loading', async () => {
+  const [loading, setLoading] = createSignal(true);
+  mountProfile(true, undefined, PHONE, {
+    loading,
+    onOpenFriends: mock(() => {}),
+  });
+  const facts = screen.getByTestId(Handles.profileFacts);
+  expect(facts.textContent).toContain('Friends');
+  expect(facts.textContent).toContain('Joined –');
+  expect(screen.queryByTestId(Handles.profileFriendsCount)).toBeNull();
+  expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
+  setLoading(false);
+  await waitFor(() =>
+    expect(facts.textContent).toContain('Joined November 2023')
+  );
+  expect(facts.contains(screen.getByTestId(Handles.profileFriendsStats))).toBe(
+    true
+  );
+  expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
+    true
+  );
+});
 
 // regression: profile-quick-actions-space-navigation
 test('profile quick actions open the avatar editor and omit space browsing', () => {
