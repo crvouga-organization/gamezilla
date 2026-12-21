@@ -2,8 +2,6 @@ import { FindOpponentOffer } from '@libs/game-matchmaking-client-ts/find-opponen
 import MultiplayerScreen from '@libs/game-matchmaking-client-ts/multiplayer-screen';
 import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places';
 import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
-import { PuzzleReviewScreen } from '@libs/game-puzzle-client-ts/puzzle-review-screen';
-import { PuzzleStatsScreen } from '@libs/game-puzzle-client-ts/puzzle-stats-screen';
 import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
 import { PlayFriendScreen } from '@libs/game-session-client-ts/play-friend-screen';
 import type {
@@ -22,7 +20,6 @@ import { Show } from 'solid-js';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreen } from './game-history-home-screen';
-import { GameSettingsScreen } from './game-settings-screen';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
 const ContentExperience = deferredComponent(
@@ -32,6 +29,18 @@ const ContentExperience = deferredComponent(
 const GameHistory = deferredComponent(
   () => import('@libs/game-session-client-ts/game-history'),
   'GameHistory'
+);
+const GameSettingsScreen = deferredComponent(
+  () => import('./game-settings-screen'),
+  'GameSettingsScreen'
+);
+const PuzzleReviewScreen = deferredComponent(
+  () => import('@libs/game-puzzle-client-ts/puzzle-review-screen'),
+  'PuzzleReviewScreen'
+);
+const PuzzleStatsScreen = deferredComponent(
+  () => import('@libs/game-puzzle-client-ts/puzzle-stats-screen'),
+  'PuzzleStatsScreen'
 );
 
 export type Offers = (capability: GameCapability) => boolean;
