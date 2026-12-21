@@ -19,6 +19,7 @@ import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
   type ProbeHeaders,
   RECOVERY_SMOKE_POLICY,
+  ROLLBACK_CONFIRMATION_DELAY_MS,
   ROLLBACK_READ_TIMEOUT_MS,
   ROLLBACK_SWITCH_TIMEOUT_MS,
   smokeCheck,
@@ -123,13 +124,38 @@ export type RollbackResult = {
   readonly to: string;
 };
 
+type RollbackConfirmation = {
+  readonly before: Deployment;
+  readonly message: string;
+  readonly acknowledged?: boolean;
+};
+
+async function confirmationHistory(
+  call: CloudflareCall,
+  path: string,
+  expected?: RollbackConfirmation
+) {
+  const history = deploymentsOf(await call('GET', path));
+  const latest = latestDeployment(history);
+  if (
+    !expected?.acknowledged ||
+    latest?.created_on !== expected.before.created_on
+  )
+    return history;
+  requireSameDeployment(latest, expected.before);
+  await new Promise((resolve) =>
+    setTimeout(resolve, ROLLBACK_CONFIRMATION_DELAY_MS)
+  );
+  return deploymentsOf(await call('GET', path));
+}
+
 export async function verifyRollbackTraffic(
   call: CloudflareCall,
   path: string,
   versionId: string,
-  expected?: { readonly before: Deployment; readonly message: string }
+  expected?: RollbackConfirmation
 ): Promise<void> {
-  const history = deploymentsOf(await call('GET', path));
+  const history = await confirmationHistory(call, path, expected);
   const latest = latestDeployment(history);
   if (
     !latest ||
@@ -160,17 +186,22 @@ async function submitRollback(
   if (!isRollbackMessage(target.message))
     throw new Error('Invalid rollback annotation');
   let submissionFailure: unknown;
+  let acknowledged = false;
   try {
     await call('POST', `${path}?force=true`, {
       strategy: 'percentage',
       versions: [{ version_id: target.to, percentage: 100 }],
       annotations: { [MESSAGE]: target.message },
     });
+    acknowledged = true;
   } catch (error) {
     submissionFailure = error;
   }
   try {
-    await verifyRollbackTraffic(call, path, target.to, target);
+    await verifyRollbackTraffic(call, path, target.to, {
+      ...target,
+      acknowledged,
+    });
   } catch (error) {
     if (!submissionFailure) throw error;
     throw new AggregateError(
@@ -365,12 +396,11 @@ export async function healthy(
     const target = new URL(url);
     if (target.pathname === '/artifact-provenance.json') {
       const expected = target.searchParams.get('sha256');
-      if (
-        isDigest(expected) &&
-        sha256(new Uint8Array(await response.arrayBuffer())) === expected
-      )
-        return true;
-      report('Probe failed (manifest, status 200)');
+      const observed = sha256(new Uint8Array(await response.arrayBuffer()));
+      if (isDigest(expected) && observed === expected) return true;
+      report(
+        `Probe failed (manifest, status 200, observed sha256:${observed})`
+      );
       return false;
     }
     const body: unknown = await response.json();
