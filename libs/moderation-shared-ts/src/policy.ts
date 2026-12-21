@@ -12,6 +12,12 @@ import { unicodeSafetyCheck } from '@pkgs/moderation-shared-ts/unicode-safety-ch
 import { containsBlockedTerm } from '@pkgs/word-filter-shared-ts/match';
 
 import { moderationAlias } from './alias';
+import {
+  containsTargetedAbuse,
+  hateSpeechCheck,
+  normalizeModerationText,
+  usernameHateCodeCheck,
+} from './hate-and-harm-check';
 import { reservedNameCheck } from './reserved-name-check';
 
 const unicodeSafety = unicodeSafetyCheck({ id: 'unicode.safety', version: 1 });
@@ -30,36 +36,31 @@ const englishProfanity = obscenityCheck({
 
 const links = linkCheck({ id: 'spam.link', version: 1 });
 
+const ADULT_OR_CONTACT_PROMO_PATTERN =
+  /onlyfans|fansly|chaturbate|pornhub|xvideos|xnxx|xhamster|brazzers|redtube|youporn|stripchat/;
+
 const solicitation = predicateCheck({
   id: 'safety.contact',
-  version: 1,
+  version: 2,
   code: 'link',
   matches: (text) => {
     const normalized = text.normalize('NFKC').toLowerCase();
+    const collapsed = normalizeModerationText(text).collapsed;
     return (
-      /@|(?:\p{Nd}[\s()+._-]*){7}|\b(?:dm|text|message|call)\s+me\b|\b(?:telegram|snapchat|whatsapp|discord)\b|\b\w+\s+(?:dot|\[\.\])\s+(?:com|net|org|gg|io)\b/u.test(
+      /@|(?:\p{Nd}[\s()+._-]*){7}|(?:^|[^a-z])(?:dm|text|message|call)[\s._-]+me(?:$|[^a-z])|(?:^|[^a-z])(?:telegram|snapchat|whatsapp|discord)(?:$|[^a-z])|\b\w+\s+(?:dot|\[\.\])\s+(?:com|net|org|gg|io)\b/u.test(
         normalized
-      ) || links.inspect(normalized) !== null
+      ) ||
+      ADULT_OR_CONTACT_PROMO_PATTERN.test(collapsed) ||
+      links.inspect(normalized) !== null
     );
   },
 });
 
 const targetedAbuse = predicateCheck({
   id: 'safety.targeted-abuse',
-  version: 1,
+  version: 2,
   code: 'harassment',
-  matches: (text) => {
-    const compact = text
-      .normalize('NFKC')
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '');
-    return (
-      /(?:kill(?:yourself|urself|yourfamily)|ihop[e3]youdie|iwill(?:kill|hurt|dox)you|sendnudes|whatsyouraddress)/.test(
-        compact
-      ) ||
-      /(?:^|[^a-z])k[\W_]*y[\W_]*s(?:$|[^a-z])/i.test(text.normalize('NFKC'))
-    );
-  },
+  matches: containsTargetedAbuse,
 });
 
 const unicodeSafetyByLine = defineStaticCheck({
@@ -102,62 +103,51 @@ function teamRulesCheck(
   });
 }
 
+const COMMON_TEXT_CHECKS: readonly StaticModerationCheck[] = [
+  solicitation,
+  targetedAbuse,
+  hateSpeechCheck,
+  inHouseBlocklist,
+  englishProfanity,
+];
+
+function textKindChecks(
+  unicodeCheck: StaticModerationCheck,
+  rules: readonly TeamRule[],
+  kind: ContentKind,
+  extra: readonly StaticModerationCheck[] = []
+): readonly StaticModerationCheck[] {
+  return [
+    unicodeCheck,
+    ...COMMON_TEXT_CHECKS,
+    ...extra,
+    teamRulesCheck(rules, kind),
+  ];
+}
+
 export function moderationPolicy(rules: readonly TeamRule[]) {
   return defineModerationPolicy<ContentKind>({
     username: {
-      checks: [
-        unicodeSafety,
-        solicitation,
-        targetedAbuse,
-        inHouseBlocklist,
-        englishProfanity,
+      checks: textKindChecks(unicodeSafety, rules, 'username', [
+        usernameHateCodeCheck,
         reservedNameCheck,
-        teamRulesCheck(rules, 'username'),
-      ],
+      ]),
       mask: { kind: 'alias', alias: (subject) => moderationAlias(subject.id) },
     },
     spaceTitle: {
-      checks: [
-        unicodeSafety,
-        solicitation,
-        targetedAbuse,
-        inHouseBlocklist,
-        englishProfanity,
-        teamRulesCheck(rules, 'spaceTitle'),
-      ],
+      checks: textKindChecks(unicodeSafety, rules, 'spaceTitle'),
       mask: { kind: 'hide' },
     },
     puzzleTitle: {
-      checks: [
-        unicodeSafety,
-        solicitation,
-        targetedAbuse,
-        inHouseBlocklist,
-        englishProfanity,
-        teamRulesCheck(rules, 'puzzleTitle'),
-      ],
+      checks: textKindChecks(unicodeSafety, rules, 'puzzleTitle'),
       mask: { kind: 'hide' },
     },
     placeName: {
-      checks: [
-        unicodeSafety,
-        solicitation,
-        targetedAbuse,
-        inHouseBlocklist,
-        englishProfanity,
-        teamRulesCheck(rules, 'placeName'),
-      ],
+      checks: textKindChecks(unicodeSafety, rules, 'placeName'),
       mask: { kind: 'hide' },
     },
     puzzleDescription: {
-      checks: [
-        unicodeSafetyByLine,
-        solicitation,
-        targetedAbuse,
-        inHouseBlocklist,
-        englishProfanity,
-        teamRulesCheck(rules, 'puzzleDescription'),
-      ],
+      checks: textKindChecks(unicodeSafetyByLine, rules, 'puzzleDescription'),
       mask: { kind: 'hide' },
     },
   });

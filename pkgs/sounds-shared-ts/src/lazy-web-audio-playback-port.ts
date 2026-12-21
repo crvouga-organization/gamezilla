@@ -18,6 +18,7 @@ function attachRealPlayer(args: {
   readonly source: unknown;
   readonly kind: AudioPlayerKind | undefined;
   readonly volume: number;
+  readonly playbackRate: number;
   readonly pendingPlay: boolean;
   readonly pendingSeek: number | null;
   readonly statusListeners: ReadonlySet<(status: AudioPlayerStatus) => void>;
@@ -27,6 +28,7 @@ function attachRealPlayer(args: {
 } {
   const real = args.port.createPlayer(args.source, args.kind);
   real.volume = args.volume;
+  real.playbackRate = args.playbackRate;
   const unsubs = [...args.statusListeners].map((cb) =>
     args.port.subscribeStatus(real, cb)
   );
@@ -38,6 +40,7 @@ function attachRealPlayer(args: {
 type ProxyAudioState = {
   source: unknown;
   volume: number;
+  playbackRate: number;
   pendingPlay: boolean;
   pendingSeek: number | null;
   removed: boolean;
@@ -84,6 +87,7 @@ function createProxyAudioPlayer(args: {
   const state: ProxyAudioState = {
     source: args.initialSource,
     volume: 1,
+    playbackRate: 1,
     pendingPlay: false,
     pendingSeek: null,
     removed: false,
@@ -99,6 +103,16 @@ function createProxyAudioPlayer(args: {
       state.volume = next;
       if (state.real !== null) state.real.volume = next;
     },
+    get playbackRate() {
+      return state.real !== null
+        ? (state.real.playbackRate ?? state.playbackRate)
+        : state.playbackRate;
+    },
+    set playbackRate(next: number | undefined) {
+      const rate = next ?? 1;
+      state.playbackRate = rate;
+      if (state.real !== null) state.real.playbackRate = rate;
+    },
     ...buildProxyMethods(state),
   };
   void args.ensurePort().then((port) => {
@@ -108,6 +122,7 @@ function createProxyAudioPlayer(args: {
       source: state.source,
       kind: args.kind,
       volume: state.volume,
+      playbackRate: state.playbackRate,
       pendingPlay: state.pendingPlay,
       pendingSeek: state.pendingSeek,
       statusListeners: state.statusListeners,

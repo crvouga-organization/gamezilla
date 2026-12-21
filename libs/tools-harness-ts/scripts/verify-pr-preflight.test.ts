@@ -1,11 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { KNOWN_BUGS_DIR } from '../goal/known-bugs';
 import { changedRegressionErrors } from './changed-regressions';
+import {
+  checks,
+  commit,
+  evidence,
+  policy,
+  pr,
+  review,
+  runScope,
+} from './factory-scope-fixture';
 import { governanceInvariantViolations } from './governance-violations';
 import {
   findSkipCiDirective,
@@ -15,8 +24,6 @@ import {
   readRangeCommits,
   skipCiViolations,
 } from './verify-pr-preflight';
-import { listItems } from './workflow-yaml';
-import { readYamlFixture, valueAt } from './yaml-fixture';
 
 describe('verify-pr-preflight', () => {
   test('parseChangedFiles separates deletions from added, modified, and type-changed files', () => {
@@ -173,115 +180,6 @@ test('a git failure cannot turn local preflight into an empty diff', () => {
   }
 });
 
-const HEAD = 'a'.repeat(40);
-const scope = valueAt(
-  listItems(
-    valueAt(
-      readYamlFixture(
-        join(
-          import.meta.dirname,
-          '../../../.github/workflows/factory-scope.yml'
-        )
-      ),
-      'jobs',
-      'factory-scope',
-      'steps'
-    ),
-    'scope'
-  )[0],
-  'with',
-  'script'
-);
-const checks = Object.fromEntries(
-  'correctness requirements security maintainability architecture tests regression performance accessibility integrity complexity scope sideEffects'
-    .split(' ')
-    .map((key) => [key, 'Fixture evidence for ' + key])
-);
-const evidence = {
-  schema: 1,
-  role: 'general',
-  base: 'base',
-  head: HEAD,
-  checks,
-  findings: [],
-};
-const review = {
-  body: JSON.stringify(evidence),
-  user: { id: 2 },
-  state: 'APPROVED',
-  commit_id: HEAD,
-};
-const policy = {
-  ...review,
-  body: JSON.stringify({
-    ...evidence,
-    role: 'policy',
-    impacts: Object.fromEntries(
-      'governance data identity competition interface compatibility recovery blastRadius unknown'
-        .split(' ')
-        .map((key) => [key, 'Checked impact of ' + key])
-    ),
-  }),
-  user: { id: 3 },
-};
-const pr = {
-  head: { sha: HEAD },
-  base: { sha: 'base' },
-  user: { id: 1 },
-  commits: 1,
-  changed_files: 1,
-  number: 1,
-};
-const commit = {
-  sha: HEAD,
-  author: pr.user,
-  committer: pr.user,
-  commit: { message: 'change' },
-};
-
-function runScope(
-  changes: Record<string, unknown>,
-  policyId = '3',
-  reviewerId = '2'
-) {
-  if (typeof scope !== 'string') throw new Error('Missing scope check');
-  const data = {
-    pr,
-    current: pr,
-    commits: [commit],
-    reviews: [review, policy],
-    labels: [{ name: 'allow-governance-change' }],
-    files: [{ filename: 'libs/profile-client-ts/src/view.tsx' }],
-    ...changes,
-  };
-  const fixture = `
-    const data = JSON.parse(process.env.INPUT);
-    const context = {repo:{}, eventName:data.pages ? 'merge_group' : 'pull_request_target',
-      payload:{pull_request:data.pr,merge_group:{head_sha:data.pr.head.sha,base_sha:'base'}}};
-    const core = {info:()=>{},warning:()=>{},setFailed:msg=>{throw Error(msg)}};
-    let reads = 0;
-    const github = {
-      rest:{
-        pulls:{get:async()=>({data: reads++ ? data.current : data.pr}),listCommits:'commits',listFiles:'files',listReviews:'reviews'},
-        issues:{listLabelsOnIssue:'labels'},
-        repos:{getContent:async()=>({data:{type:'file', encoding:'base64',content:Buffer.from(data.proposed).toString('base64')}}),compareCommitsWithBasehead:async({page})=>({data:data.pages[page-1]})}
-      },
-      paginate:async key=>data[key]
-    };
-    await (async()=>{${scope}})();
-  `;
-  const result = spawnSync(process.execPath, ['-e', fixture], {
-    encoding: 'utf8',
-    env: {
-      INPUT: JSON.stringify(data),
-      REVIEWER: reviewerId,
-      POLICY_REVIEWER: policyId,
-    },
-  });
-  if (result.error) throw result.error;
-  return result.status;
-}
-
 test('metadata checks execute the proposed CI contract and enforce the path cap', () => {
   const filename = 'mise-tasks/ci-contracts';
   const files = [{ filename }];
@@ -370,6 +268,11 @@ test('queue checks every page of the integration history and rejects partial or 
   };
   const second = { ...first, commits: [commit] };
   expect(runScope({ pages: [first, second] })).toBe(0);
+  const unsafe = {
+    ...second,
+    commits: [{ ...commit, commit: { message: 'Fixes #42' } }],
+  };
+  expect(runScope({ pages: [first, unsafe] })).toBe(1);
   expect(runScope({ pages: [first] })).toBe(1);
   expect(runScope({ pages: [first, first] })).toBe(1);
   expect(
@@ -533,4 +436,68 @@ test('a rename retains the policy requirements of its prior domain', () => {
       impacts: { ...renamed.impacts, identity: 'Verified login behavior' },
     })
   ).toBe(0);
+});
+
+test('SLO recovery belongs to Health even when reviews are optional', () => {
+  const closing = (name: string) => ({
+    totalCount: 1,
+    nodes: [
+      {
+        number: 43,
+        repository: { nameWithOwner: 'owner/project' },
+        labels: { totalCount: 1, nodes: [{ name }] },
+      },
+    ],
+  });
+  expect(runScope({ closing: closing('bug') })).toBe(0);
+  expect(runScope({ closing: closing('slo-failure') }, '', '')).toBe(1);
+  expect(runScope({ closing: closing('SLO-Failure') })).toBe(1);
+  expect(runScope({ closingHead: 'stale' })).toBe(1);
+  expect(runScope({ closing: { totalCount: 1, nodes: [] } })).toBe(1);
+  expect(
+    runScope({
+      closing: {
+        totalCount: 1,
+        nodes: [{ labels: { totalCount: 1, nodes: [] } }],
+      },
+    })
+  ).toBe(1);
+});
+
+test('scope checks squash messages, metadata races and mixed closing links', () => {
+  for (const text of [
+    'Fixes #42',
+    'CLOSED: owner/project#42',
+    'Resolves https://github.com/owner/project/issues/42',
+  ]) {
+    expect(runScope({ pr: { ...pr, title: text } })).toBe(1);
+    expect(runScope({ pr: { ...pr, body: text } })).toBe(1);
+  }
+  expect(
+    runScope({ pr: { ...pr, title: 'Refs #42', body: 'Fixes #43' } })
+  ).toBe(0);
+  expect(runScope({ pr: { ...pr, body: 'Fixes other/project#42' } })).toBe(0);
+  expect(runScope({ current: { ...pr, title: 'Fixes #42' } })).toBe(1);
+  expect(runScope({ current: { ...pr, body: 'Fixes #42' } })).toBe(1);
+  expect(runScope({ apiError: true })).toBe(1);
+  const nodes = ['bug', 'slo-failure'].map((name, i) => ({
+    number: i + 2,
+    repository: { nameWithOwner: 'owner/project' },
+    labels: { totalCount: 1, nodes: [{ name }] },
+  }));
+  expect(runScope({ closing: { totalCount: 2, nodes } })).toBe(1);
+});
+
+test('armed squash overrides must remain safe through the final read', () => {
+  for (const key of ['commit_title', 'commit_message']) {
+    const unsafe = {
+      ...pr,
+      body: 'Refs #42',
+      auto_merge: { [key]: 'Fixes #42' },
+    };
+    expect(runScope({ pr: unsafe })).toBe(1);
+    expect(
+      runScope({ pr: { ...pr, body: unsafe.body }, current: unsafe })
+    ).toBe(1);
+  }
 });
