@@ -311,7 +311,11 @@ test('the auth providers route answers without opening a database connection', a
   expect(opens).toBe(0);
 });
 
-function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
+function sessionConfigApp(
+  db: SqlClientImplBunSqlite,
+  statements: string[],
+  onQueryRoute?: () => void
+) {
   return new Hono()
     .use(
       '*',
@@ -353,6 +357,10 @@ function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
     )
     .get('/api/auth/session', (c) => c.json({ ok: true }))
     .post('/api/identity/anon/ensure', (c) => c.json({ ok: true }))
+    .post('/api/query', (c) => {
+      onQueryRoute?.();
+      return c.json({ responses: [] });
+    })
     .get('/api/pubsub', (c) => c.json({ ok: true }));
 }
 
@@ -380,136 +388,41 @@ test('cold auth and identity requests skip client_config materialization until a
   }
 });
 
-const PRODUCT_CONFIG = {
-  kind: 'product',
-  google: false,
-  apple: false,
-  billing: false,
-  tts: false,
-  googleWebClientId: null,
-  pubsubUrl: null,
-  billingGracePeriodMs: 0,
-} as const;
-
-function productQueryConfigApp(
-  db: SqlClientImplBunSqlite,
-  statements: string[]
-) {
-  return new Hono()
-    .use(
-      '*',
-      createRequestDbMiddleware(new RecordSecretStore({}), {
-        ...createHarnessAdapters({ seed: 1 }),
-        http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
-        },
-        objectStore: new ObjectStoreImplInMemory(),
-        authServer: {
-          provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
-        },
-        protection: 'standard',
-        skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => ({
-          connect: () => db.connect(),
-          disconnect: async () => {},
-          query: (q) => {
-            statements.push(q.sql);
-            return db.query(q);
-          },
-          run: (q) => {
-            statements.push(q.sql);
-            return db.run(q);
-          },
-          transaction: (fn, mode) => {
-            statements.push('transaction');
-            return db.transaction(fn, mode);
-          },
-          prepare: (q) => db.prepare(q),
-        }),
-        desiredClientConfig: PRODUCT_CONFIG,
-      })
-    )
-    .post('/api/query', (c) => {
-      statements.push('route:/api/query');
-      return c.json({ responses: [] });
-    });
-}
-
-test('cold product /api/query batches without clientConfig defer client_config materialization to waitUntil', async () => {
+test('cold POST /api/query defers client_config materialization into waitUntil', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
+  const background: Promise<unknown>[] = [];
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
     const statements: string[] = [];
-    const background: Promise<unknown>[] = [];
-    const app = productQueryConfigApp(db, statements);
-
-    const response = await app.request(
-      '/api/query',
-      {
+    let statementsDuringRoute: string[] = [];
+    const app = sessionConfigApp(db, statements, () => {
+      statementsDuringRoute = [...statements];
+    });
+    const response = await app.fetch(
+      new Request('https://api.example.test/api/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          queries: [{ name: 'onlineSpaceHosts', params: { spaceIds: ['s1'] } }],
-        }),
-      },
+        body: JSON.stringify({ queries: [] }),
+      }),
       {},
       {
-        waitUntil: (work: Promise<unknown>) => background.push(work),
+        waitUntil: (work: Promise<unknown>) => {
+          background.push(work);
+        },
         passThroughOnException: () => undefined,
         props: {},
       }
     );
     expect(response.status).toBe(200);
-    expect(statements[0]).toBe('route:/api/query');
+    expect(statementsDuringRoute).toEqual([]);
+    expect(background.length).toBeGreaterThan(0);
     await Promise.all(background);
     expect(statements.some((stmt) => stmt.includes('client_config'))).toBe(
       true
     );
   } finally {
-    await db.disconnect();
-  }
-});
-
-test('cold product /api/query batches requesting clientConfig still materialize synchronously before answering', async () => {
-  const db = SqlClientImplBunSqlite.open(':memory:');
-  await db.connect();
-  try {
-    await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
-    const statements: string[] = [];
-    const background: Promise<unknown>[] = [];
-    const app = productQueryConfigApp(db, statements);
-
-    const response = await app.request(
-      '/api/query',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          queries: [{ name: 'clientConfig', params: {} }],
-        }),
-      },
-      {},
-      {
-        waitUntil: (work: Promise<unknown>) => background.push(work),
-        passThroughOnException: () => undefined,
-        props: {},
-      }
-    );
-    expect(response.status).toBe(200);
-    const routeIndex = statements.indexOf('route:/api/query');
-    const configIndex = statements.findIndex((stmt) =>
-      stmt.includes('client_config')
-    );
-    expect(configIndex).toBeGreaterThanOrEqual(0);
-    expect(configIndex).toBeLessThan(routeIndex);
-    await Promise.all(background);
-  } finally {
+    await Promise.allSettled(background);
     await db.disconnect();
   }
 });

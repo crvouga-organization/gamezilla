@@ -28,10 +28,7 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import {
-  type QueryBatchSummary,
-  queryBatchSummary,
-} from '@pkgs/sync-engine-server-ts/parse-batch-body';
+import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
@@ -237,11 +234,11 @@ function skipsClientConfigMaterialization(pathname: string): boolean {
   );
 }
 
-function requestConnections(
-  pathname: string,
-  querySummary: QueryBatchSummary | undefined,
+async function requestConnections(
+  request: Request,
   clientConfigMaterialized: boolean
-): RequestConnections | undefined {
+): Promise<RequestConnections | undefined> {
+  const { pathname } = new URL(request.url);
   if (pathname === READINESS_PATH) return { connections: 1 };
   if (pathname === PUBSUB_PATH) {
     return clientConfigMaterialized
@@ -259,9 +256,8 @@ function requestConnections(
     return { connections: 2, expectedReads: 1 };
   }
   if (pathname !== QUERY_PATH) return undefined;
-  return querySummary === undefined
-    ? undefined
-    : { expectedReads: querySummary.size };
+  const expectedReads = await queryBatchSize(request);
+  return expectedReads === undefined ? undefined : { expectedReads };
 }
 
 type WaitUntil = (work: Promise<unknown>) => void;
@@ -305,23 +301,8 @@ async function releaseRequestSqlClient(
   waitUntil(closing);
 }
 
-function shouldDeferQueryClientConfig(
-  pathname: string,
-  waitUntil: WaitUntil | undefined,
-  desiredClientConfig: DesiredClientConfig | null,
-  querySummary: QueryBatchSummary | undefined
-): boolean {
-  return (
-    pathname === QUERY_PATH &&
-    waitUntil !== undefined &&
-    desiredClientConfig?.kind === 'product' &&
-    querySummary !== undefined &&
-    !querySummary.names.includes('clientConfig')
-  );
-}
-
 function deferClientConfigIfNeeded(args: {
-  readonly defer: boolean;
+  readonly pathname: string;
   readonly waitUntil: WaitUntil | undefined;
   readonly sqlClient: SqlClient;
   readonly options: RequestDbMiddlewareOptions;
@@ -329,7 +310,7 @@ function deferClientConfigIfNeeded(args: {
   readonly followOns: ReturnType<typeof afterResponseWork>;
 }): void {
   if (
-    !args.defer ||
+    (args.pathname !== MUTATIONS_PATH && args.pathname !== QUERY_PATH) ||
     args.waitUntil === undefined ||
     args.clientConfigLatch.done ||
     args.options.desiredClientConfig === null
@@ -345,32 +326,38 @@ function deferClientConfigIfNeeded(args: {
   );
 }
 
-async function resolveRequestDbPlan(
-  c: AttachRequestDatabaseArgs['c'],
-  options: RequestDbMiddlewareOptions,
-  clientConfigLatch: ClientConfigLatch
-) {
-  const { pathname } = new URL(c.req.url);
-  const waitUntil = requestWaitUntil(c);
-  const querySummary =
-    pathname === QUERY_PATH ? await queryBatchSummary(c.req.raw) : undefined;
-  const deferQueryConfig = shouldDeferQueryClientConfig(
-    pathname,
-    waitUntil,
-    options.desiredClientConfig,
-    querySummary
+function shouldSkipBlockingClientConfig(
+  pathname: string,
+  waitUntil: WaitUntil | undefined
+): boolean {
+  return (
+    skipsClientConfigMaterialization(pathname) ||
+    (pathname === QUERY_PATH && waitUntil !== undefined)
   );
+}
+
+function createRequestStore(args: {
+  readonly options: RequestDbMiddlewareOptions;
+  readonly sqlClient: SqlClient;
+  readonly sessionAuth: ObservedSessionAuth;
+  readonly secretStore: SecretStore;
+  readonly waitUntil: WaitUntil | undefined;
+  readonly followOns: ReturnType<typeof afterResponseWork>;
+}) {
+  const { options, sqlClient, sessionAuth, secretStore, waitUntil, followOns } =
+    args;
   return {
-    pathname,
-    waitUntil,
-    deferQueryConfig,
-    skipConfigMaterialization:
-      skipsClientConfigMaterialization(pathname) || deferQueryConfig,
-    connections: requestConnections(
-      pathname,
-      querySummary,
-      clientConfigLatch.done || options.desiredClientConfig === null
-    ),
+    objectStore: options.objectStore,
+    http: options.http,
+    sqlClient,
+    sessionAuth,
+    kv: new KvImplPostgres(sqlClient, options.clock.now),
+    secretStore,
+    clock: options.clock,
+    timers: options.timers,
+    createId: options.createId,
+    ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
+    ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
   };
 }
 
@@ -378,32 +365,36 @@ async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
 ): Promise<Response | void> {
   const { c, next, options, secretStore, clientConfigLatch } = args;
-  const plan = await resolveRequestDbPlan(c, options, clientConfigLatch);
-  const { authServer, clock, timers, createId } = options;
-  const sqlClient = await openRequestSqlClient(options, plan.connections);
-  const kv = new KvImplPostgres(sqlClient, clock.now);
+  const { pathname } = new URL(c.req.url);
+  const waitUntil = requestWaitUntil(c);
+  const skipConfigMaterialization = shouldSkipBlockingClientConfig(
+    pathname,
+    waitUntil
+  );
+  const sqlClient = await openRequestSqlClient(
+    options,
+    await requestConnections(
+      c.req.raw,
+      clientConfigLatch.done || options.desiredClientConfig === null
+    )
+  );
   const sessionAuth = createSessionAuth(options);
   const followOns = afterResponseWork();
-  const store = {
-    objectStore: options.objectStore,
-    http: options.http,
+  const store = createRequestStore({
+    options,
     sqlClient,
     sessionAuth,
-    kv,
     secretStore,
-    clock,
-    timers,
-    createId,
-    ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
-    ...(plan.waitUntil === undefined ? {} : { afterResponse: followOns.start }),
-  };
+    waitUntil,
+    followOns,
+  });
   return await withRememberedOutboxEvents(() =>
     apiRequestAsyncLocalStorage.run(store, async () => {
       c.set('sqlClient', sqlClient);
       c.set('sessionAuth', sessionAuth);
-      c.set('authServer', authServer);
+      c.set('authServer', options.authServer);
       try {
-        if (!plan.skipConfigMaterialization) {
+        if (!skipConfigMaterialization) {
           await materializeClientConfigIfNeeded(
             sqlClient,
             options,
@@ -412,8 +403,8 @@ async function attachRequestDatabase(
         }
         const response = await next();
         deferClientConfigIfNeeded({
-          defer: plan.pathname === MUTATIONS_PATH || plan.deferQueryConfig,
-          waitUntil: plan.waitUntil,
+          pathname,
+          waitUntil,
           sqlClient,
           options,
           clientConfigLatch,
@@ -421,7 +412,7 @@ async function attachRequestDatabase(
         });
         return response;
       } finally {
-        await releaseRequestSqlClient(plan.waitUntil, sqlClient, followOns);
+        await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
       }
     })
   );
