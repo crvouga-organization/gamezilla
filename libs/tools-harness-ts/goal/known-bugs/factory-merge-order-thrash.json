@@ -1,0 +1,4 @@
+{
+  "summary": "Workers merged main into every PR that fell behind, so each merge restarted CI on all the others, while the manager updated none as long as any Verify PR ran. Only the lowest-numbered PR that can merge is now updated.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
