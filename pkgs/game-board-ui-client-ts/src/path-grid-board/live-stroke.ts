@@ -1,4 +1,5 @@
-import { createEffect } from 'solid-js';
+import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import { createEffect, createMemo, untrack } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
@@ -127,6 +128,28 @@ function strokeBuffer(
 
 type Cell = { readonly x: number; readonly y: number };
 
+export type LiveStrokeStyle = {
+  readonly tone: PathTone;
+  readonly stitch: number;
+  readonly endpoints: readonly number[];
+};
+
+export type LiveStrokeFrame = {
+  readonly pairId: string;
+  readonly active: readonly Cell[];
+  readonly paths: readonly {
+    readonly pairId: string;
+    readonly cells: readonly Cell[];
+  }[];
+  readonly severed: readonly {
+    readonly pairId: string;
+    readonly cells: readonly Cell[];
+  }[];
+  readonly connected: ReadonlySet<string>;
+  readonly styles: ReadonlyMap<string, LiveStrokeStyle>;
+  readonly showSevered: boolean;
+};
+
 export type LiveStroke = {
   openings?: Map<string, () => boolean>;
   restore?: () => void;
@@ -134,17 +157,97 @@ export type LiveStroke = {
   deferLabels?: boolean;
   touch?: boolean;
   native?: boolean;
+  pointer?: boolean;
+  box?: DOMRect | undefined;
   started?: number;
   offset?: number;
   straightCells?: readonly number[];
   paint?: (pair: string, cells: readonly Cell[]) => boolean;
+  paintFrame?: (frame: LiveStrokeFrame) => boolean;
+  clearFrame?: () => void;
   reset?: () => void;
 };
+
+function isStraightMiddle(cells: readonly Cell[], index: number): boolean {
+  const before = cells[index - 1];
+  const cell = cells[index];
+  const after = cells[index + 1];
+  if (!before || !cell || !after) return false;
+  return (
+    cell.x - before.x === after.x - cell.x &&
+    cell.y - before.y === after.y - cell.y
+  );
+}
+
+function liveCellPoints(cells: readonly Cell[]): string {
+  let out = '';
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    if (!cell || isStraightMiddle(cells, i)) continue;
+    const coord = `${cell.x * 100 + 50},${cell.y * 100 + 50}`;
+    out = out ? `${out} ${coord}` : coord;
+  }
+  return out;
+}
+
+type StrokeMeta = {
+  readonly id: string;
+  readonly reserved: readonly number[] | undefined;
+  readonly readCells: () => readonly number[];
+};
+
+function createVertexApplier(
+  path: SVGPolylineElement,
+  tip: SVGCircleElement,
+  buffer: ReturnType<typeof strokeBuffer>,
+  reserved: readonly number[] | undefined
+) {
+  let lastVertices = '';
+  let lastTipX = '';
+  let lastTipY = '';
+  return {
+    clearCache() {
+      lastVertices = '';
+      lastTipX = '';
+      lastTipY = '';
+    },
+    apply(vertices: string, x: number, y: number, live: boolean) {
+      if (live) {
+        if (buffer?.draw(vertices)) return true;
+        if (reserved) return false;
+      }
+      if (lastVertices !== vertices) {
+        lastVertices = vertices;
+        if (path.getAttribute('points') !== vertices)
+          path.setAttribute('points', vertices);
+      }
+      const sx = String(x);
+      const sy = String(y);
+      if (lastTipX !== sx) {
+        lastTipX = sx;
+        tip.setAttribute('cx', sx);
+      }
+      if (lastTipY !== sy) {
+        lastTipY = sy;
+        tip.setAttribute('cy', sy);
+      }
+      return true;
+    },
+  };
+}
+
+function isSimpleGrid(board: StrokeGrid): boolean {
+  return (
+    !board.terrain?.hex &&
+    !board.terrain?.portals.length &&
+    !board.terrain?.wrap
+  );
+}
 
 function renderer(
   board: StrokeGrid,
   group: SVGGElement,
-  line: PathGridLine,
+  meta: StrokeMeta,
   port: LiveStroke
 ) {
   if (board.terrain?.bridges.size || board.terrain?.portals.length)
@@ -152,33 +255,40 @@ function renderer(
   const path = group.querySelector<SVGPolylineElement>('[data-path]');
   const tip = group.querySelector<SVGCircleElement>('[data-loose-end]');
   if (!path || !tip) return undefined;
-  const columns = board.columns;
   const buffer = port.touch
-    ? strokeBuffer(board, path, tip, { port, reserved: line.reserved })
+    ? strokeBuffer(board, path, tip, { port, reserved: meta.reserved })
     : undefined;
-  if (line.reserved && !buffer) return undefined;
-  function draw(indices: readonly number[], live = true) {
+  if (meta.reserved && !buffer) return undefined;
+  const simple = isSimpleGrid(board);
+  const applier = createVertexApplier(path, tip, buffer, meta.reserved);
+  function drawIndices(indices: readonly number[], live = true) {
     const last = indices.at(-1);
-    if (last === undefined || !path || !tip) return false;
+    if (last === undefined) return false;
     const points = runs(board, indices, true);
-    const vertices = points[0];
-    if (vertices === undefined || points.length !== 1) return false;
-    if (live) {
-      if (buffer?.draw(vertices)) return true;
-      if (line.reserved) return false;
-    }
-    if (path.getAttribute('points') !== vertices)
-      path.setAttribute('points', vertices);
+    if (points[0] === undefined || points.length !== 1) return false;
     const { x, y } = center(board, last);
-    tip.setAttribute('cx', String(x));
-    tip.setAttribute('cy', String(y));
-    return true;
+    return applier.apply(points[0], x, y, live);
+  }
+  function drawCells(cells: readonly Cell[]) {
+    const last = cells.at(-1);
+    if (last === undefined) return false;
+    if (simple)
+      return applier.apply(
+        liveCellPoints(cells),
+        last.x * 100 + 50,
+        last.y * 100 + 50,
+        true
+      );
+    return drawIndices(
+      cells.map(({ x, y }) => y * board.columns + x),
+      true
+    );
   }
   return {
     dispose: () => buffer?.dispose(),
     paint(pair: string, cells: readonly Cell[]) {
-      if (pair !== line.id || !group.isConnected) return false;
-      if (!draw(cells.map(({ x, y }) => y * columns + x))) return false;
+      if (pair !== meta.id || !group.isConnected || !drawCells(cells))
+        return false;
       if (!path.hasAttribute('data-direct'))
         path.setAttribute('data-direct', '');
       return true;
@@ -186,8 +296,9 @@ function renderer(
     reset() {
       if (!path.hasAttribute('data-direct')) return;
       path.removeAttribute('data-direct');
+      applier.clearCache();
       buffer?.reset();
-      draw(line.cells, false);
+      drawIndices(untrack(meta.readCells), false);
     },
   };
 }
@@ -195,7 +306,11 @@ function renderer(
 function reserveStroke(
   grid: StrokeGrid,
   node: SVGGElement,
-  line: PathGridLine,
+  meta: {
+    readonly id: string;
+    readonly reserved: readonly number[] | undefined;
+    readonly readCells: () => readonly number[];
+  },
   port: LiveStroke
 ) {
   const openings = (port.openings ??= new Map());
@@ -212,16 +327,16 @@ function reserveStroke(
     active = undefined;
   }
   function open() {
-    active = renderer(grid, node, line, port);
+    active = renderer(grid, node, meta, port);
     if (!active) return false;
     port.paint = active.paint;
     port.reset = close;
     return true;
   }
-  openings.set(line.id, open);
+  openings.set(meta.id, open);
   return () => {
     close();
-    if (openings.get(line.id) === open) openings.delete(line.id);
+    if (openings.get(meta.id) === open) openings.delete(meta.id);
   };
 }
 
@@ -248,18 +363,41 @@ export function createStrokeRef(props: {
   line: PathGridLine;
 }) {
   let node: SVGGElement | undefined;
+  const readCells = () => props.line.cells;
+  const grid = createMemo(
+    (): StrokeGrid => ({
+      columns: props.board.columns,
+      rows: props.board.rows,
+      terrain: props.board.terrain,
+    }),
+    {
+      equals: (a, b) =>
+        a.columns === b.columns && a.rows === b.rows && a.terrain === b.terrain,
+    }
+  );
   createEffect(
-    () => {
-      const { columns, rows, terrain, liveStroke } = props.board;
-      return [{ columns, rows, terrain }, liveStroke, props.line] as const;
-    },
-    ([grid, port, line]) => {
-      if (!node) return undefined;
-      reconcileStroke(node, grid, line);
-      if (!port || line.connected || line.ghost) return undefined;
-      if (line.reserved) return reserveStroke(grid, node, line, port);
-      if (!line.provisional) return undefined;
-      const stroke = renderer(grid, node, line, port);
+    () => [grid(), props.line] as const,
+    ([board, line]) => {
+      if (node) reconcileStroke(node, board, line);
+    }
+  );
+  createEffect(
+    () =>
+      [
+        grid(),
+        props.board.liveStroke,
+        props.line.id,
+        props.line.connected,
+        props.line.ghost,
+        props.line.reserved,
+        props.line.provisional,
+      ] as const,
+    ([board, port, id, connected, ghost, reserved, provisional]) => {
+      if (!port || !node || connected || ghost) return undefined;
+      const meta = { id, reserved, readCells };
+      if (reserved) return reserveStroke(board, node, meta, port);
+      if (!provisional) return undefined;
+      const stroke = renderer(board, node, meta, port);
       if (!stroke) return undefined;
       port.paint = stroke.paint;
       port.reset = stroke.reset;
