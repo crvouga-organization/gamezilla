@@ -1,6 +1,7 @@
 import {
   matchActivity,
   matchLeaderboard,
+  matchmakingStats,
   matchRecord,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import {
@@ -118,6 +119,7 @@ function deferredResultServer(
       puzzlePlatformContentTopic,
     ],
     queryRunners: [
+      snapshotRunner(matchmakingStats, loadRunner),
       snapshotRunner(matchRecord, loadRunner),
       snapshotRunner(matchActivity, loadRunner),
       snapshotRunner(matchLeaderboard, loadRunner),

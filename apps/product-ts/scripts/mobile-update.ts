@@ -90,11 +90,11 @@ export async function packageMobileUpdate(
   };
 }
 
-export async function buildMobileUpdate(
+export async function buildMobileBundle(
   productDir: string,
   commit: string,
   api: string
-) {
+): Promise<string> {
   const cwd = join(productDir, '..', 'product-client-ts');
   await runAsync('bun', ['run', 'vite', 'build', '--mode', 'mobile'], {
     cwd,
@@ -109,9 +109,14 @@ export async function buildMobileUpdate(
       ).trim(),
     },
   });
-  return packageMobileUpdate(
-    join(cwd, 'dist-mobile'),
-    join(productDir, 'dist'),
-    commit
-  );
+  return join(cwd, 'dist-mobile');
+}
+
+export async function buildMobileUpdate(
+  productDir: string,
+  commit: string,
+  api: string
+) {
+  const bundle = await buildMobileBundle(productDir, commit, api);
+  return packageMobileUpdate(bundle, join(productDir, 'dist'), commit);
 }

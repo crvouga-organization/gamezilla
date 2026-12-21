@@ -95,7 +95,42 @@ test('starting a search is heard once, finding the opponent is heard once', () =
   expect(heard).toEqual(['searching', 'match-found']);
 });
 
-test('reopening a search already under way, or one still loading, is silent', () => {
+test('starting and stopping matchmaking queuing each play a sound, without firing stop when matched', () => {
+  const { heard, port } = listening();
+  const observe = createMatchedGameReady(port);
+  observe({ ...seen });
+  observe({ ...seen, waiting: true });
+  observe({ ...seen, waiting: false });
+  observe({ ...seen, waiting: true });
+  observe({ ...seen, waiting: false });
+  expect(heard).toEqual([
+    'searching',
+    'search-stopped',
+    'searching',
+    'search-stopped',
+  ]);
+
+  observe({ ...seen, waiting: true });
+  observe({ ...seen, waiting: false, matched: true });
+  observe({ ...seen, waiting: false, matched: true, gameId: 'new' });
+  observe({
+    ...seen,
+    waiting: false,
+    matched: true,
+    gameId: 'new',
+    playable: true,
+  });
+  expect(heard).toEqual([
+    'searching',
+    'search-stopped',
+    'searching',
+    'search-stopped',
+    'searching',
+    'match-found',
+  ]);
+});
+
+test('reopening a search already under way is silent, and stopping it plays search-stopped', () => {
   const { heard, port } = listening();
   const observe = createMatchedGameReady(port);
   observe({ ...seen, settled: false });
@@ -103,6 +138,8 @@ test('reopening a search already under way, or one still loading, is silent', ()
   observe({ ...seen, waiting: true });
   observe({ ...seen, waiting: true });
   expect(heard).toEqual([]);
+  observe({ ...seen, waiting: false });
+  expect(heard).toEqual(['search-stopped']);
 });
 
 test("someone else's search is never heard", () => {

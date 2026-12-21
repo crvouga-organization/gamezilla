@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { healthy } from '@libs/infra-server-ts/rollback';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { healthy, productTargets } from '@libs/infra-server-ts/rollback';
+import { workflowJobs } from './workflow-jobs.ts';
 
 test('a failing probe says what answered, and sends the headers it was given', async () => {
   const url = 'https://app.test/api/health/ready';
@@ -21,4 +24,60 @@ test('a failing probe says what answered, and sends the headers it was given', a
   ).resolves.toBe(false);
   expect(sent).toEqual(['candidate']);
   expect(lines).toEqual([`Probe ${url} answered 503: {"status":"fail"}`]);
+});
+
+test('production probe targets use the canonical web host rather than redirecting apex', () => {
+  const targets = productTargets(
+    readFileSync(
+      join(
+        import.meta.dirname,
+        '../../infra-shared-ts/tofu/envs/prd.tfvars.json'
+      ),
+      'utf8'
+    ),
+    JSON.stringify({
+      brand: { domain: 'example.app' },
+      technical: { namespace: 'example' },
+    })
+  );
+  expect(targets.healthUrls).toEqual([
+    'https://www.example.app/api/health/ready',
+    'https://api.example.app/api/health/ready',
+  ]);
+});
+
+test('health probes refuse redirects so non-canonical hosts fail fast', async () => {
+  const lines: string[] = [];
+  await expect(
+    healthy(
+      'https://www.example.app/api/health/ready',
+      5000,
+      {},
+      {
+        send: async (_url, init) => {
+          expect(init.redirect).toBe('error');
+          throw new TypeError('redirect mode is set to error');
+        },
+        report: (line) => lines.push(line),
+      }
+    )
+  ).resolves.toBe(false);
+  expect(lines).toEqual(['Probe failed (transport, status 0)']);
+});
+
+test('integrity, data, and index release jobs skip workspace generation on the serialized path', () => {
+  const jobs = workflowJobs('deploy.yml');
+  for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
+    const steps = jobs[id]?.steps ?? [];
+    expect(
+      steps.some((step) => step.uses === './.github/actions/setup'),
+      id
+    ).toBe(false);
+    expect(
+      steps.some((step) =>
+        step.run?.includes('materialize-product-identity.ts')
+      ),
+      id
+    ).toBe(true);
+  }
 });

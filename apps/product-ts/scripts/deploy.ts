@@ -5,6 +5,7 @@ import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
 import {
   activeEnvFile,
   goLiveAppWorker,
+  prepareWorkerConfig,
   uploadAppWorker,
 } from '@libs/infra-server-ts/worker-deploy';
 import { workerState } from '@libs/infra-shared-ts/deployment-worker-state';
@@ -30,7 +31,7 @@ import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import { buildMobileUpdate } from './mobile-update';
+import { buildMobileBundle, packageMobileUpdate } from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
 import {
@@ -64,33 +65,58 @@ async function checkBuiltWeb(commitHash: string) {
     applePrefix: process.env['APPLE_APP_ID_PREFIX'],
     playCertificates: process.env['PLAY_APP_SIGNING_CERTIFICATES'],
   });
-  await runAsync('bun', ['run', 'verify:bundle-budget', '--', '--release'], {
-    cwd: productDir,
-    label: 'product-worker: web bundle budget gate',
-  });
-  await runAsync(
-    'bun',
-    ['run', 'verify:live-dist', '--', `--expected-origin=${apiUrl}`],
-    {
+  await Promise.all([
+    runAsync('bun', ['run', 'verify:bundle-budget', '--', '--release'], {
       cwd: productDir,
-      label: 'product-worker: live web dist API URL gate',
-    }
-  );
+      label: 'product-worker: web bundle budget gate',
+    }),
+    runAsync(
+      'bun',
+      ['run', 'verify:live-dist', '--', `--expected-origin=${apiUrl}`],
+      {
+        cwd: productDir,
+        label: 'product-worker: live web dist API URL gate',
+      }
+    ),
+  ]);
   return { original, generated };
 }
 
 const phase = process.argv[2];
 assert.ok(
-  phase === 'upload' || phase === 'go-live',
-  'product-worker: deploy.ts takes `upload` or `go-live`',
+  phase === 'upload' || phase === 'build-and-upload' || phase === 'go-live',
+  'product-worker: deploy.ts takes `upload`, `build-and-upload` or `go-live`',
   { phase }
 );
 requireReleaseWorkflow(process.env);
 const commitHash = resolveCommitHash();
 const env = activeEnvFile();
-const secrets = { ...(await workerSecrets()), BUILD_SHA: commitHash };
 const state = workerState(env);
-const before = await state.namespaces();
+
+async function retiredWorkerLeft(): Promise<string | undefined> {
+  const retired = retiredWorker(env);
+  return retired !== undefined && (await state.scriptExists(retired))
+    ? retired
+    : undefined;
+}
+
+async function handoverPending(): Promise<boolean> {
+  const [exists, domains, retired] = await Promise.all([
+    state.scriptExists(env.worker.name),
+    state.domains(),
+    retiredWorkerLeft(),
+  ]);
+  return (
+    !exists || domainsToMove(env, domains).length > 0 || retired !== undefined
+  );
+}
+
+const [rawSecrets, before, handover] = await Promise.all([
+  workerSecrets(),
+  state.namespaces(),
+  handoverPending(),
+]);
+const secrets = { ...rawSecrets, BUILD_SHA: commitHash };
 const route = {
   check: async (): Promise<void> => {
     const moving = domainsToMove(env, await state.domains());
@@ -117,24 +143,9 @@ const release = {
     roomMigrations: roomMigrations(env, before),
   },
   message: commitHash,
-  handover: await handoverPending(),
+  handover,
   route,
 };
-
-async function retiredWorkerLeft(): Promise<string | undefined> {
-  const retired = retiredWorker(env);
-  return retired !== undefined && (await state.scriptExists(retired))
-    ? retired
-    : undefined;
-}
-
-async function handoverPending(): Promise<boolean> {
-  return (
-    !(await state.scriptExists(env.worker.name)) ||
-    domainsToMove(env, await state.domains()).length > 0 ||
-    (await retiredWorkerLeft()) !== undefined
-  );
-}
 
 async function deleteRetiredWorker(): Promise<void> {
   const retired = await retiredWorkerLeft();
@@ -148,29 +159,44 @@ async function deleteRetiredWorker(): Promise<void> {
   ok('Previous Worker', `deleted ${retired}`);
 }
 
-if (phase === 'upload') {
+async function buildAndUploadVersion(buildWeb: boolean) {
+  const apiUrl = `https://${env.hosts.api}`;
+  const webBuild = buildWeb
+    ? runAsync('bun', ['run', 'build'], {
+        cwd: productDir,
+        label: 'product-worker: web build',
+      })
+    : Promise.resolve();
+  const mobileBuild = buildMobileBundle(productDir, commitHash, apiUrl);
+  const workerConfig = prepareWorkerConfig(productDir, release.resources);
+  const assetStore = retainedAssetStore(
+    process.env,
+    createGlobalHttpClient(),
+    RELEASE_STORE_ATTEMPTS
+  );
+  const checkedWeb = webBuild.then(() => checkBuiltWeb(commitHash));
+  const [{ original, generated }, mobileBundle, assets, prebuiltConfig] =
+    await Promise.all([checkedWeb, mobileBuild, assetStore, workerConfig]);
+  const mobile = await packageMobileUpdate(
+    mobileBundle,
+    join(productDir, 'dist'),
+    commitHash
+  );
+  const manifest = sealReleaseDist(join(productDir, 'dist'), commitHash, {
+    original,
+    generated,
+    mobile,
+  });
+  if (assets === null)
+    throw new Error('Release asset storage requires S3 credentials');
+  await retainReleaseAssets(join(productDir, 'dist'), assets);
+  return uploadAppWorker({ ...release, manifest, prebuiltConfig });
+}
+
+if (phase === 'upload' || phase === 'build-and-upload') {
   const upload = await (async () => {
     try {
-      const { original, generated } = await checkBuiltWeb(commitHash);
-      const mobile = await buildMobileUpdate(
-        productDir,
-        commitHash,
-        'https://' + env.hosts.api
-      );
-      const manifest = sealReleaseDist(join(productDir, 'dist'), commitHash, {
-        original,
-        generated,
-        mobile,
-      });
-      const assets = await retainedAssetStore(
-        process.env,
-        createGlobalHttpClient(),
-        RELEASE_STORE_ATTEMPTS
-      );
-      if (assets === null)
-        throw new Error('Release asset storage requires S3 credentials');
-      await retainReleaseAssets(join(productDir, 'dist'), assets);
-      return await uploadAppWorker({ ...release, manifest });
+      return await buildAndUploadVersion(phase === 'build-and-upload');
     } catch (error) {
       cleanupProductDist();
       throw error;
