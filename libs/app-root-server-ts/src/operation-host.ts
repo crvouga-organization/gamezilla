@@ -15,7 +15,7 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
 export const INLINE_OPERATION_BUDGET_MS = 2_000;
 
-export type OperationRunDueOptions = {
+type OperationRunDueOptions = {
   readonly maintenance?: boolean;
 };
 

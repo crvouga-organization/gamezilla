@@ -15,6 +15,7 @@ const WEBSOCKET_ROOM_TRANSPORT = deferredModule(
 const ROOM_TRANSPORT_MEASURES = deferredModule(
   () => import('./room-transport-measures')
 );
+const ROOM_CONNECT_TIMEOUT_MS = 10_000;
 
 type RoomTransportArgs = Parameters<CreateRoomTransport>[0];
 
@@ -45,6 +46,7 @@ async function buildRealTransport(
     clock: args.clock,
     timers: args.timers,
     random: args.random,
+    connectTimeoutMs: ROOM_CONNECT_TIMEOUT_MS,
     onRoundTrip: measures.roomRoundTrip,
     url: async () => {
       const roomTicket = await roomUrl.requestRoomTicket(post, {
@@ -133,15 +135,17 @@ function createLazyRoomTransport(
   const state = createLazyTransportState(() => destroyed);
   const ensureTransport = createLazyTransportLoader(args, post, state);
 
+  const connect = async (): Promise<void> => {
+    if (destroyed) return;
+    const transport = await ensureTransport();
+    if (!destroyed) return transport.connect();
+  };
+
   return {
     get isConnected() {
       return state.inner?.isConnected ?? false;
     },
-    connect: async () => {
-      if (destroyed) return;
-      const transport = await ensureTransport();
-      if (!destroyed) return transport.connect();
-    },
+    connect,
     sendJson: (payload) => state.inner?.sendJson(payload),
     subscribe: (handler) => {
       if (state.inner !== null) return state.inner.subscribe(handler);
@@ -164,8 +168,14 @@ function createLazyRoomTransport(
       state.handlerListeners.clear();
       state.inner?.destroy();
     },
-    probeLiveness: () => state.inner?.probeLiveness?.(),
-    reconnect: () => state.inner?.reconnect?.(),
+    probeLiveness: () => {
+      if (state.inner !== null) state.inner.probeLiveness?.();
+      else void connect().catch(() => undefined);
+    },
+    reconnect: () => {
+      if (state.inner !== null) state.inner.reconnect?.();
+      else void connect().catch(() => undefined);
+    },
   };
 }
 

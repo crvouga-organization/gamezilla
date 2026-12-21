@@ -303,6 +303,7 @@ function SalvoControls(props: {
 type PanelProps = {
   review?: JSX.Element;
   guide?: JSX.Element;
+  density?: ((showTarget: () => void) => JSX.Element) | undefined;
   testId: string;
   labels: Record<BoardView, string>;
   preferences: Aids;
@@ -375,6 +376,22 @@ function RivalWaters(args: {
     </>
   );
 }
+function EncounterActions(args: {
+  battle: PanelProps;
+  view: () => BoardView;
+  showTarget: () => void;
+}): JSX.Element {
+  const props = untrack(() => args.battle);
+  return (
+    <GameActions sizing="content" reserve={props.seated}>
+      <Show when={!props.finished}>{props.density?.(args.showTarget)}</Show>
+      <Show when={!props.finished && args.view() === 'target'}>
+        {props.guide}
+      </Show>
+      {props.review}
+    </GameActions>
+  );
+}
 export function FleetEncounter(props: PanelProps): JSX.Element {
   const { view, setView } = createView(props);
   return (
@@ -405,6 +422,13 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         titled
         sideBySide="wide"
         switchPlacement="below"
+        actions={
+          <EncounterActions
+            battle={props}
+            view={view}
+            showTarget={() => setView('target')}
+          />
+        }
         first={
           <OwnBoardPanel
             preferences={props.preferences}
@@ -419,10 +443,6 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         }
         second={<RivalWaters battle={props} view={view} />}
       />
-      <GameActions sizing="content" reserve={props.seated}>
-        <Show when={!props.finished && view() === 'target'}>{props.guide}</Show>
-        {props.review}
-      </GameActions>
     </Section>
   );
 }

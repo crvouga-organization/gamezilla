@@ -1,6 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { cacheWasInvalidated } from '@pkgs/room-root-shared-ts/cache-invalidation';
+import type { QueuedCommand } from '@pkgs/room-root-shared-ts/core-storage';
+import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type {
   LogEntry,
   RoomCommandPayload,
@@ -9,9 +11,11 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import { isSessionExpired } from '@pkgs/room-root-shared-ts/types';
-import type {
+import {
+  type ClientToServerWire,
   ROOM_WIRE_KIND,
-  ServerToClientWire,
+  type ServerToClientWire,
+  WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
 import type { ClientCore } from './room-client-core';
 import {
@@ -210,6 +214,28 @@ export function applyCommitted(env: AnyWireEnv, msg: Committed): void {
   appendBatch(env, msg, suffix);
   env.receipts.commit(commandId, entries, core.lastSeq);
   env.notify();
+}
+
+export function connectTransport(
+  transport: ClientTransport,
+  onError: ((err: RoomError | Error) => void) | undefined
+): void {
+  const connecting = new Promise<void>((resolve) => {
+    resolve(transport.connect());
+  });
+  void connecting.catch((err: unknown) => {
+    onError?.(err instanceof Error ? err : new Error(String(err)));
+  });
+}
+
+export function commandFrame(cmd: QueuedCommand): ClientToServerWire {
+  return {
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.command,
+    id: cmd.id,
+    ts: cmd.ts,
+    payload: cmd.payload,
+  };
 }
 
 export function applyRejected(env: AnyWireEnv, msg: Rejected): boolean {

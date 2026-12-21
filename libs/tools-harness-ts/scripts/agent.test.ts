@@ -235,3 +235,44 @@ test('knip config skips executing review-harness vite config when HeroUI Pro is 
     },
   });
 });
+
+test('knip config registers standalone drill, preload, fixture and step entries that exist on disk', () => {
+  const root = join(import.meta.dir, '../../..');
+  const config: {
+    readonly workspaces: Readonly<
+      Record<string, { readonly entry?: readonly string[] }>
+    >;
+  } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8'));
+  expect(config.workspaces).toMatchObject({
+    'apps/product-api-ts': {
+      entry: ['tests/cold-pubsub-game-plugins.fixture.ts'],
+    },
+    'apps/product-ts': {
+      entry: expect.arrayContaining([
+        'tests/steps/index.ts',
+        'tests/steps/release-index.ts',
+      ]),
+    },
+    'libs/game-puzzle-shared-ts': {
+      entry: ['tests/native-rating-drill.ts'],
+    },
+    'libs/harness-ts': {
+      entry: [
+        'scripts/critical-preload.ts',
+        'scripts/factory-coverage-inventory.ts',
+      ],
+    },
+    'libs/runtime-server-ts': {
+      entry: ['tests/native-index-deadline.ts'],
+    },
+    'pkgs/db-schema-postgres-server-ts': {
+      entry: ['tests/native-postgres-drill.ts'],
+    },
+  });
+  for (const [workspace, settings] of Object.entries(config.workspaces)) {
+    for (const entry of settings.entry ?? []) {
+      if (entry.includes('*')) continue;
+      expect(existsSync(join(root, workspace, entry))).toBe(true);
+    }
+  }
+});

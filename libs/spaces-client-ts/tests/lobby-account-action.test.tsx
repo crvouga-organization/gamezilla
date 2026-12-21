@@ -24,6 +24,7 @@ test('lobby waits for identity, offers sign-in and then username setup exactly u
   expect(screen.queryByText('Sign in to save your progress')).toBeNull();
   setCanUseFriends(false);
   flush();
+  expect(screen.getByText('Add friends and play across devices.')).toBeTruthy();
   fireEvent.click(screen.getByText('Sign in to save your progress'));
   setCanUseFriends(true);
   flush();

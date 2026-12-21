@@ -239,3 +239,46 @@ test('boot entries group their dependencies only after opening chunks claim shar
   expect(matches('/repo/runtime/boot.ts')).toBe(true);
   expect(matches('/repo/other/boot.ts')).toBe(false);
 });
+
+test('buildEnd skips specifier resolution for modules unreachable from startup and opening', async () => {
+  const plugin = openingChunks({
+    startup: '/src/root.ts',
+    opening: '/src/main.tsx',
+  });
+  const modules: Record<
+    string,
+    { readonly code: string; readonly importedIds: string[] }
+  > = {
+    '/src/root.ts': { code: "import './boot';", importedIds: ['/src/boot.ts'] },
+    '/src/boot.ts': { code: 'export const x = 1;', importedIds: [] },
+    '/src/main.tsx': { code: "import './app';", importedIds: ['/src/app.tsx'] },
+    '/src/app.tsx': { code: 'export const y = 2;', importedIds: [] },
+    '/src/deferred-game.tsx': {
+      code: "import './heavy';",
+      importedIds: ['/src/heavy.ts'],
+    },
+    '/src/heavy.ts': { code: 'export const z = 3;', importedIds: [] },
+  };
+  const resolvedImporters: string[] = [];
+  const context = {
+    getModuleIds: () => Object.keys(modules).values(),
+    getModuleInfo: (id: string) => modules[id] ?? null,
+    resolve: async (spec: string, importer: string) => {
+      resolvedImporters.push(importer);
+      const map: Record<string, string> = {
+        './boot': '/src/boot.ts',
+        './app': '/src/app.tsx',
+        './heavy': '/src/heavy.ts',
+      };
+      const id = map[spec];
+      return id ? { id } : null;
+    },
+  };
+  const hook = plugin.buildEnd;
+  if (typeof hook !== 'function') throw new Error('Missing buildEnd hook');
+  await Reflect.apply(hook, context, []);
+  expect(resolvedImporters).not.toContain('/src/deferred-game.tsx');
+  expect(new Set(resolvedImporters)).toEqual(
+    new Set(['/src/root.ts', '/src/main.tsx'])
+  );
+});

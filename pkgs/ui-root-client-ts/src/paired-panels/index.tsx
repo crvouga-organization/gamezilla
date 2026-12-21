@@ -1,6 +1,7 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { createScreenSlot } from '../screen-slot';
 import { SegmentedControl } from '../segmented-control/index';
 import styles from './paired-panels.module.css';
 
@@ -17,6 +18,11 @@ export type PairedPanelsProps<K extends string> = {
   readonly onSelect: (key: K) => void;
   readonly first: JSX.Element;
   readonly second: JSX.Element;
+  /**
+   * Secondary panel controls that share the switch row on narrow screens
+   * and sit centered beneath both panels when shown side by side.
+   */
+  readonly actions?: JSX.Element | undefined;
   /**
    * Each panel is named by its label above it while both show side by
    * side; behind the switch the switch alone names the panel shown, so a
@@ -50,6 +56,26 @@ function PanelTitle(props: {
   );
 }
 
+function PanelSlot(props: {
+  readonly panelKey: string;
+  readonly label: string;
+  readonly shown: boolean;
+  readonly titled: boolean | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <section
+      class={styles['panel']}
+      aria-label={props.label}
+      data-panel={props.panelKey}
+      data-shown={String(props.shown)}
+    >
+      <PanelTitle titled={props.titled} label={props.label} />
+      {props.children}
+    </section>
+  );
+}
+
 /**
  * Two related panels: side by side where both fit, one at a time with a
  * segmented switch (above the panel, or below it with `switchPlacement`)
@@ -60,6 +86,7 @@ export function PairedPanels<K extends string>(
   props: PairedPanelsProps<K>
 ): JSX.Element {
   const shown = (index: 0 | 1): boolean => props.keys[index] === props.selected;
+  const actions = createScreenSlot(() => props.actions);
   return (
     <div
       class={styles['frame']}
@@ -72,43 +99,41 @@ export function PairedPanels<K extends string>(
         class={styles['pair']}
         data-switch-placement={props.switchPlacement ?? 'above'}
         data-side-by-side={props.sideBySide ?? 'default'}
+        data-has-actions={actions.present() ? 'true' : undefined}
       >
         <div class={styles['switch']}>
-          <SegmentedControl
-            segments={props.keys.map((key) => ({
-              key,
-              label: props.labels[key],
-            }))}
-            selected={props.selected}
-            onSelect={props.onSelect}
-            aria-label={props.label}
-            dataSet={{ testid: props.testId }}
-          />
+          <div class={styles['segments']}>
+            <SegmentedControl
+              segments={props.keys.map((key) => ({
+                key,
+                label: props.labels[key],
+              }))}
+              selected={props.selected}
+              onSelect={props.onSelect}
+              aria-label={props.label}
+              dataSet={{ testid: props.testId }}
+            />
+          </div>
+          <Show when={actions.present()}>
+            <div class={styles['actions']}>{actions.content()}</div>
+          </Show>
         </div>
-        <section
-          class={styles['panel']}
-          aria-label={props.labels[props.keys[0]]}
-          data-panel={props.keys[0]}
-          data-shown={String(shown(0))}
+        <PanelSlot
+          panelKey={props.keys[0]}
+          label={props.labels[props.keys[0]]}
+          shown={shown(0)}
+          titled={props.titled}
         >
-          <PanelTitle
-            titled={props.titled}
-            label={props.labels[props.keys[0]]}
-          />
           {props.first}
-        </section>
-        <section
-          class={styles['panel']}
-          aria-label={props.labels[props.keys[1]]}
-          data-panel={props.keys[1]}
-          data-shown={String(shown(1))}
+        </PanelSlot>
+        <PanelSlot
+          panelKey={props.keys[1]}
+          label={props.labels[props.keys[1]]}
+          shown={shown(1)}
+          titled={props.titled}
         >
-          <PanelTitle
-            titled={props.titled}
-            label={props.labels[props.keys[1]]}
-          />
           {props.second}
-        </section>
+        </PanelSlot>
       </div>
     </div>
   );

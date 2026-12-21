@@ -85,7 +85,7 @@ function buildWatchedAttempt(
   };
 }
 
-export function usePublishContentAttempt(input: PublishInput): void {
+function usePublishContentAttempt(input: PublishInput): void {
   if (!useHasSpaceRoomSession()) return;
   const game = useContentGame();
   const text = useContentText();

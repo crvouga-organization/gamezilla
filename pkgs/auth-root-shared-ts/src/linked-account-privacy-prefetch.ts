@@ -5,9 +5,9 @@ type SessionTx = NonNullable<
   Parameters<AuthServerPort['verifySessionToken']>[1]
 >;
 
-export const ACCOUNT_PRIVACY_READ_CACHE_KEY = 'account-privacy';
+const ACCOUNT_PRIVACY_READ_CACHE_KEY = 'account-privacy';
 
-export function accountPrivacyDeletionSlot(ownerId: string): string {
+function accountPrivacyDeletionSlot(ownerId: string): string {
   return `deletion_at:${ownerId}`;
 }
 

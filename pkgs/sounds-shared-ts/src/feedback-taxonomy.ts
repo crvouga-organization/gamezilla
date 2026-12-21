@@ -158,8 +158,6 @@ export const SEMANTIC_EVENT_CODES: Readonly<
     'silent|match|Countdown tick|Silent intermediate countdown beats.',
   'game.deselect':
     'silent|tabletop|Deselect piece|Clearing piece selection stays calm and silent.',
-  'game.searching':
-    'silent|match|Searching for match|Matchmaking wait stays silent until a match is found.',
   'game.steer':
     'silent|arcade|Arcade steer|High-frequency directional steering stays silent.',
   'game.sonar-ping':
@@ -212,6 +210,10 @@ export const SEMANTIC_EVENT_CODES: Readonly<
     'outcome|arcade|Wall bounce|Metallic ricochet on arena boundary contact.',
   'game.your-turn':
     'outcome|match|Your turn|Gentle warm wood pulse signaling turn handoff.',
+  'game.searching':
+    'outcome|match|Searching for match|Soft ascending chime when entering matchmaking queue.',
+  'game.search-stopped':
+    'outcome|match|Stopped searching|Soft descending tone when leaving matchmaking queue.',
   'game.draw-offer':
     'outcome|match|Draw offered|Polite warm wood pulse announcing a draw offer.',
   'game.puzzle-hint':

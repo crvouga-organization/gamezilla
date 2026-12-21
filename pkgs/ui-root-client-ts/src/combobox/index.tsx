@@ -64,6 +64,7 @@ function ComboboxSurface<T extends ComboboxValue>(
         value={props.controller.singleValue()}
         values={props.controller.selectedSet()}
         highlightedIndex={props.controller.highlightedIndex()}
+        onHighlight={props.controller.setHighlightedIndex}
         listboxId={props.listboxId}
         listboxLabel={props.name}
         multiple={props.controller.multiple()}

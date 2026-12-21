@@ -39,6 +39,7 @@ import {
   SetupStatusLine,
 } from './multiplayer-private-setup';
 import { useMultiplayerRatings } from './multiplayer-ratings';
+import { useMatchmakingSearchExtras } from './multiplayer-search-board';
 import { searchYou } from './multiplayer-search-you';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
@@ -418,14 +419,27 @@ function useMatchContent(props: ScreenProps) {
   const navigation = useMatchNavigation(props, screen);
 
   const review = useMatchReview(data);
-  return { sync, screen, commands, navigation, review, boardPending };
+  const searchExtras = useMatchmakingSearchExtras({
+    active: () => screen.stage() === 'searching',
+    gameId: () => screen.search()?.gameId ?? null,
+    rawTimeControl: () => data.search()?.time_control,
+  });
+  return {
+    sync,
+    screen,
+    commands,
+    navigation,
+    review,
+    boardPending,
+    searchExtras,
+  };
 }
 
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const { data, controls } = props;
-  const { sync, screen, commands, navigation, review, boardPending } =
-    useMatchContent(props);
+  const content = useMatchContent(props);
+  const { sync, screen } = content;
   const hasRoom = useHasSpaceRoomSession();
   const synced = useSpaceRoomStatusField('isSynced');
   const searchReady = () => !hasRoom || screen.stage() !== 'idle' || synced();
@@ -434,8 +448,9 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
       <Show when={data.game()}>
         {(game) => <LowOnTimeWarning game={game()} myId={data.myId()} />}
       </Show>
+      {content.searchExtras.watcher()}
       <MatchmakingScreens
-        navigation={navigation}
+        navigation={content.navigation}
         title={props.title}
         goal={screen.goal()}
         stage={screen.stage()}
@@ -454,25 +469,27 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         onFind={(choice) => controls.begin(choice)}
         returnTo={controls.returnInstead() ?? undefined}
         onReturn={screen.returnToGame}
-        onReview={review()}
+        onReview={content.review()}
         gamesLeft={screen.gamesLeft()}
         search={screen.search()}
-        onStop={navigation.stop}
+        onStop={content.navigation.stop}
         you={searchYou(data.myId)}
+        searchBoard={content.searchExtras.board()}
+        searchStats={content.searchExtras.stats()}
         ratings={screen.ratings()}
         game={screen.game()}
-        commands={commands}
+        commands={content.commands}
         confirming={screen.confirm.confirming()}
         manyPlayers={screen.confirm.manyPlayers()}
         onConfirm={screen.confirm.run}
         onCloseConfirm={screen.confirm.close}
-        boardPending={boardPending()}
+        boardPending={content.boardPending()}
         setup={setupSlots(data, screen.setup, controls)}
         board={(slots) => (
           <MatchBoardSlot match={props} screen={screen} slots={slots} />
         )}
         status={<MatchStatus data={data} boardLine={screen.boardLine[0]()} />}
-        result={navigation.exiting() ? undefined : screen.result()}
+        result={content.navigation.exiting() ? undefined : screen.result()}
       />
     </>
   );
@@ -493,6 +510,7 @@ export default function MultiplayerScreen(props: {
     return {
       seeking: data.seeksForSpace(),
       waiting: data.search()?.standing === 'waiting',
+      matched: data.search()?.standing === 'matched',
       settled: !data.scopeLoading() && !data.loading(),
       gameId,
       playable: gameId !== null && data.game()?.id === gameId,
