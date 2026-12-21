@@ -18,9 +18,9 @@ const compactRail =
   /@container game-column \(\(width >= 550px\) and \(height < 440px\)\) or \(\s*\(width >= 880px\) and \(height < 540px\)\s*\) \{/;
 
 // regression: side-rail-seats-cover-status-on-short-desktops
-test('a short desktop side rail takes room from the seats, not the status or the actions', () => {
+test('a short desktop side rail takes room from the seats, not the status or the actions, and never shrinks its tools row below its buttons', () => {
   expect(css).toMatch(
-    /minmax\(var\(--game-information-room, 3rem\),\s*1fr\)\s+auto auto/
+    /minmax\(var\(--game-information-room, 3rem\),\s*1fr\)\s+minmax\(\s*min-content,\s*auto\s*\)\s+auto;/
   );
   expect(css).toMatch(
     /\[data-game-players\]\s*\{\s*grid-area: 3 \/ 2;[^}]*overflow: auto/
