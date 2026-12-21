@@ -265,7 +265,7 @@ export async function measureWindow(
   return {
     total,
     failures,
-    errorRate: failures / total,
+    errorRate: failures / Math.max(1, total),
     latenciesMs: sorted,
     p95Ms: percentile95(sorted),
   };

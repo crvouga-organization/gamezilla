@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { AssistantAction } from './action';
 import type { GameAdapter, PlayerView } from './adapter';
 import type { CandidateCore } from './candidates';
@@ -57,6 +58,10 @@ class AssistantImpl<TPayload> implements Assistant<TPayload> {
   private session: ReturnType<typeof createSessionState>;
 
   constructor(config: AssistantConfig<TPayload>) {
+    assert.defined(config.adapter, 'AssistantImpl requires an adapter');
+    assert.defined(config.renderer, 'AssistantImpl requires a renderer');
+    assert.defined(config.clock, 'AssistantImpl requires a clock');
+    assert.string(config.seed, 'AssistantImpl seed must be a string');
     this.adapter = config.adapter;
     this.renderer = config.renderer;
     this.clock = config.clock;
@@ -86,6 +91,11 @@ class AssistantImpl<TPayload> implements Assistant<TPayload> {
   }
 
   observe(signal: AssistantSignal<TPayload>): AssistantAction {
+    assert.defined(signal, 'AssistantImpl.observe requires a signal');
+    assert.nonNegativeInteger(
+      this.signalSeq,
+      'AssistantImpl signalSeq must be a non-negative integer'
+    );
     const now = this.clock.now();
     this.signalSeq += 1;
     regenerateBudget(this.session, now);
@@ -154,6 +164,7 @@ class AssistantImpl<TPayload> implements Assistant<TPayload> {
 
   clear(): void {
     const now = this.clock.now();
+    assert.number(now, 'AssistantImpl clock.now() must return a finite number');
     this.signalSeq = 0;
     this.rng = createSplitMix32(this.seedHash);
     const freshPlayer = createPlayerModel(now);

@@ -94,7 +94,16 @@ function SeatColors(): JSX.Element {
   );
 }
 
+function avatarDataUri(svg: string): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 function Plates(): JSX.Element {
+  const tokens = useThemeTokens();
+  const primaryUri = (): string =>
+    avatarDataUri(sampleAvatarSvg(tokens.palette(), 'info'));
+  const secondaryUri = (): string =>
+    avatarDataUri(sampleAvatarSvg(tokens.palette(), 'success'));
   return (
     <>
       <Row title="Named sizes (xs 24 · sm 32 · md 40 · lg 56 · xl 96)">
@@ -110,8 +119,8 @@ function Plates(): JSX.Element {
         <Avatar initials="AB" size="lg" ring={false} />
       </Row>
       <Row title="Image (uri)">
-        <Avatar uri="https://i.pravatar.cc/100?u=1" alt="Ada" size="md" />
-        <Avatar uri="https://i.pravatar.cc/100?u=2" alt="Bo" size="lg" />
+        <Avatar uri={primaryUri()} alt="Ada" size="md" />
+        <Avatar uri={secondaryUri()} alt="Bo" size="lg" />
       </Row>
       <Row title="Icon plate (not a person: a game, a device)">
         <Avatar icon={Gamepad2Icon} size="md" />

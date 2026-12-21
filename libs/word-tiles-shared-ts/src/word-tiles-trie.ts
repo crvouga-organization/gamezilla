@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { MAX_WORD_LENGTH, MIN_WORD_LENGTH } from './word-tiles-lexicon-codec';
 
 export type WordTrie = {
@@ -70,8 +71,16 @@ function insertEntry(
   return finishWord(build, start, artifact.length);
 }
 
+const MAX_TRIE_CAPACITY = 10_000_000;
+
 export function buildWordTrie(artifact: string): WordTrie {
   const capacity = artifact.length + 1;
+  assert.inRange(
+    capacity,
+    1,
+    MAX_TRIE_CAPACITY,
+    'word trie node capacity must be within supported bounds'
+  );
   const build: TrieBuild = {
     letter: new Uint8Array(capacity),
     terminal: new Uint8Array(capacity),

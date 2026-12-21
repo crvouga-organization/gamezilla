@@ -74,6 +74,7 @@ export const DEFERRED_SCREEN_ENTRIES = [
   '/spaces-client-ts/src/space-refused-change-notice.tsx',
   '/spaces-client-ts/src/reconcile-stopped-open-sessions.tsx',
   '/profile-client-ts/src/ensure-profile.ts',
+  '/chess-game-shared-ts/src/chess-game.ts',
   '/game-catalog-shared-ts/src/turn-games.ts',
   ...NAVIGATION_ENTRIES,
   '/notifications-client-ts/src/notifications.tsx',

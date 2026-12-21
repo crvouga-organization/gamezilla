@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createSignal } from 'solid-js';
 export function nextColumn(
   key: string,
@@ -5,6 +6,7 @@ export function nextColumn(
   count: number
 ): number | null {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return null;
+  assert.positiveInteger(count, 'column count must be a positive integer');
   return key === 'Home'
     ? 0
     : key === 'End'

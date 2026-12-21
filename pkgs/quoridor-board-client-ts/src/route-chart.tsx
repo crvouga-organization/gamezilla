@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createMemo } from 'solid-js';
 
 /** Plots South’s signed lead in steps, in move order, against a tied-race baseline. */
@@ -6,9 +7,13 @@ export function RouteChart(props: { leads: readonly number[] }) {
   const points = createMemo(() => {
     const scale = Math.max(1, ...props.leads.map(Math.abs));
     const last = Math.max(1, props.leads.length - 1);
-    return props.leads
-      .map((value, i) => `${(i * 300) / last},${20 - (value * 18) / scale}`)
-      .join(' ');
+    assert.positive(scale, 'route chart vertical scale must be positive');
+    assert.positive(last, 'route chart horizontal span must be positive');
+    const coords: string[] = [];
+    for (const [i, value] of props.leads.entries()) {
+      coords.push(`${(i * 300) / last},${20 - (value * 18) / scale}`);
+    }
+    return coords.join(' ');
   });
   const values = () => props.leads.join(', ');
   return (

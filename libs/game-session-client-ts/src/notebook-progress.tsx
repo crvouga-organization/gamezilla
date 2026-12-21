@@ -44,11 +44,11 @@ export function usePracticeBook(line: AnalysisLine) {
   return { ...book, current, saved, recordResult };
 }
 
-const day = 86_400_000;
+const DAY_MS = 86_400_000;
 function ReviewWhen(props: { due: number }) {
   const days = createTimedValue(
-    (now) => Math.max(0, Math.ceil((props.due - now) / day)),
-    (left) => (left > 0 ? props.due - (left - 1) * day : null)
+    (now) => Math.max(0, Math.ceil((props.due - now) / DAY_MS)),
+    (left) => (left > 0 ? props.due - (left - 1) * DAY_MS : null)
   );
   return (
     <Show when={days() > 0} fallback={<Trans>Review now</Trans>}>

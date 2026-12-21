@@ -279,9 +279,9 @@ function pushDeprecateDropActions(args: {
     const usageUnchanged =
       usageChange(m, usageRow(args.usage, ix.name)) === 'unchanged';
     if (elapsed >= windowMs && usageUnchanged) {
-      assert.ok(
-        usageUnchanged,
-        'I3: drop requires usage unchanged since deprecation'
+      assert.nonNegative(
+        m.deprecatedAt,
+        'I3: drop requires valid non-negative deprecation timestamp'
       );
       assert.ok(
         elapsed >= windowMs,

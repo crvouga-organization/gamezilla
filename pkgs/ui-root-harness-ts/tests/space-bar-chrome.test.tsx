@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import {
   SpaceShell,
   type SpaceShellChrome,
@@ -125,6 +126,11 @@ describe('People says how many are here', () => {
         name: 'People, 3 in this space',
       });
       expect(people.textContent).toContain('3');
+      expect(
+        auditTree(bar)
+          .map(formatFailure)
+          .filter((failure) => failure.startsWith('2ee8b8'))
+      ).toEqual([]);
     }
   );
 

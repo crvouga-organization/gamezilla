@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
@@ -234,6 +235,10 @@ export class GoogleMembershipBilling implements MembershipBilling {
 
   private async accessToken(): Promise<string> {
     const nowMs = this.config.now();
+    assert.number(
+      nowMs,
+      'GoogleMembershipBilling: clock timestamp must be a finite number'
+    );
     if (
       this.cachedToken !== null &&
       nowMs < this.cachedToken.expiresAtMs - 60_000

@@ -33,6 +33,10 @@ export function buildOptimisticOwnRowStatements(
     if (unique.length === 0) continue;
     markOptimisticPeerRowsPresent(tx);
     const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / 7));
+    assert.positiveInteger(
+      maxRows,
+      'optimistic row chunk size must be positive'
+    );
     const chunkCount = Math.ceil(unique.length / maxRows);
     for (let index = 0; index < chunkCount; index += 1) {
       const chunk = unique.slice(index * maxRows, (index + 1) * maxRows);

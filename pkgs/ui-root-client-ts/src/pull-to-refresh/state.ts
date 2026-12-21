@@ -75,7 +75,9 @@ export function dampedPullDistance(
   const maxPull = config?.maxPullPx ?? PULL_DEFAULTS.maxPullPx;
   const damping = config?.damping ?? PULL_DEFAULTS.damping;
   const scaled = rawDelta * damping;
-  const distance = (scaled * maxPull) / (maxPull + scaled);
+  const denominator = maxPull + scaled;
+  if (denominator <= 0) return 0;
+  const distance = (scaled * maxPull) / denominator;
   return Math.round(distance * 100) / 100;
 }
 

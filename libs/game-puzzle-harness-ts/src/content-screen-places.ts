@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { fireEvent } from '@solidjs/testing-library';
 
 export type ContentScreen = {
@@ -201,6 +202,10 @@ export async function showLibraryEntry(
   let at = 0;
   await wait(() => {
     if (shows(view, entry)) return true;
+    assert.positiveInteger(
+      lists.length,
+      'content screen entry must map to at least one list'
+    );
     const list = lists[at % lists.length];
     if (list === undefined || !stepToList(view, list)) return false;
     if (shows(view, entry)) return true;

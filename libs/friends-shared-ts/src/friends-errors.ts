@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type FriendsErrorCode =
   | 'FRIENDS_SELF'
   | 'FRIENDS_ALREADY_FRIENDS'
@@ -22,6 +24,11 @@ export class FriendsError extends Error {
   readonly status: number;
 
   constructor(code: FriendsErrorCode, message: string) {
+    assert.ok(
+      Object.hasOwn(STATUS_BY_CODE, code),
+      'friends error requires a known error code'
+    );
+    assert.nonEmptyString(message, 'friends error message must be non-empty');
     super(message);
     this.name = 'FriendsError';
     this.code = code;

@@ -107,6 +107,7 @@ const baselines = new Map<string, Baseline>([
   ['@libs/sokoban-mechanics-shared-ts', [408, 420, 41, 43, 4, 4]],
   ['@libs/sokoban-shared-ts', [2706, 2789, 300, 305, 18, 19]],
   ['@libs/word-tiles-shared-ts', [2488, 2719, 322, 341, 25, 25]],
+  ['@pkgs/assert-root-shared-ts', [421, 438, 56, 63, 10, 12]],
   ['@pkgs/auth-inhouse-server-ts', [1625, 2217, 181, 243, 30, 31]],
   ['@pkgs/auth-inhouse-shared-ts', [387, 456, 36, 48, 10, 10]],
   ['@pkgs/billing-paddle-shared-ts', [1125, 1175, 130, 134, 14, 17]],
@@ -216,6 +217,7 @@ const executionFloors = new Map<
   ['@libs/sokoban-mechanics-shared-ts', [218, 228, 155, 173]],
   ['@libs/sokoban-shared-ts', [1566, 1705, 1033, 1191]],
   ['@libs/word-tiles-shared-ts', [1198, 1405, 819, 1040]],
+  ['@pkgs/assert-root-shared-ts', [221, 243, 180, 200]],
   ['@pkgs/auth-inhouse-server-ts', [631, 970, 350, 628]],
   ['@pkgs/auth-inhouse-shared-ts', [150, 208, 74, 115]],
   ['@pkgs/billing-paddle-shared-ts', [472, 543, 413, 492]],
@@ -389,6 +391,10 @@ export const mandatoryCases = [
     'libs/game-simulation-shared-ts/tests/mutation.test.ts',
     'authority input invariants detect every scripted mutation',
   ],
+  [
+    'pkgs/assert-root-shared-ts/tests/mutation.test.ts',
+    'assert package rejects every scripted mutation',
+  ],
 ] as const;
 
 const requiredMutants = new Map<string, string>([
@@ -431,6 +437,10 @@ const requiredMutants = new Map<string, string>([
   [
     'libs/game-simulation-shared-ts',
     'invert-sequence-priority accept-already-committed-sequence alias-incoming-packet admit-input-after-tick-commits admit-one-extra-future-tick overfill-command-queue retain-superseded-input',
+  ],
+  [
+    'pkgs/assert-root-shared-ts',
+    'ok-skips-false contains-array-bypass contains-set-bypass positive-allows-zero in-range-upper-bound-off bounded-length-off-by-one crash-allows-returning-handler present-allows-null',
   ],
   [
     'pkgs/billing-root-shared-ts',

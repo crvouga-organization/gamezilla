@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Attributes } from './attributes';
 import {
   type ErrorReproduction,
@@ -12,6 +13,14 @@ export class ReproducibleError extends Error {
     options: ErrorOptions,
     reproduction: ErrorReproduction
   ) {
+    assert.nonEmptyString(
+      message,
+      'ReproducibleError message must be non-empty'
+    );
+    assert.defined(
+      reproduction,
+      'ReproducibleError requires reproduction metadata'
+    );
     super(message, options);
     this.name = 'ReproducibleError';
     this.diagnostic = Object.freeze(errorReproduction(reproduction));

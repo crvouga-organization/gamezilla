@@ -43,6 +43,7 @@ export function selectDaily(
   let oldest = Infinity;
   let picked = null;
   for (const pool of [unseen, all]) {
+    if (pool.length === 0) continue;
     for (let i = 0; i < pool.length; i++) {
       const row = pool[(day + i) % pool.length];
       if (!row) continue;

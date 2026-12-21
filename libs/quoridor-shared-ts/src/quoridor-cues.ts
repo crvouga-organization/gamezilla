@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   GameCueTransition,
   TableCue,
@@ -8,6 +9,10 @@ function isPawnJump(
   game: ReturnType<typeof decodeQuoridor>,
   played: string
 ): boolean {
+  assert.positiveInteger(
+    game.size,
+    'Quoridor board size must be a positive integer'
+  );
   const from = game.pawns[game.turn];
   const to = quoridorCell(played, game.size);
   if (from === undefined || to === null) return false;
