@@ -349,3 +349,67 @@ test('storybook integration: the Hearts table keeps one size from choosing a pas
 }) => {
   await expectOneHeartsTableSize(page, 390, 844);
 });
+
+async function expectPuzzleFillsContentHeight(
+  page: Page,
+  target: {
+    readonly story: string;
+    readonly surfaceSelector: string;
+    readonly width: number;
+    readonly height: number;
+  }
+) {
+  await openGame(page, target.story, target.width, target.height);
+  const companion = await page
+    .locator('[data-game-slot="companion"]')
+    .boundingBox();
+  const board = await page.locator('[data-game-board]').boundingBox();
+  const surface = await page.locator(target.surfaceSelector).boundingBox();
+  const controls = await page
+    .locator('[data-game-slot="controls"]')
+    .boundingBox();
+  if (!companion || !board || !surface || !controls)
+    throw new Error(
+      `Missing layout region for ${target.story} at ${target.width}x${target.height}`
+    );
+  expect(board.y - (companion.y + companion.height)).toBeLessThanOrEqual(1);
+  expect(controls.y - (board.y + board.height)).toBeLessThanOrEqual(1);
+  expect(controls.y + controls.height).toBeLessThanOrEqual(target.height + 1);
+  expect(
+    await page
+      .locator('[data-game-board]')
+      .evaluate((element) => element.scrollHeight - element.clientHeight)
+  ).toBeLessThanOrEqual(1);
+  const fillsAxis =
+    Math.abs(surface.width - board.width) <= 1 ||
+    Math.abs(surface.height - board.height) <= 1;
+  expect(fillsAxis).toBe(true);
+}
+
+test('storybook integration: phone puzzles fill the full height between companion and controls', async ({
+  page,
+}) => {
+  for (const [story, surfaceSelector] of [
+    [
+      'screens-games-numberlink-catalog--first-threads',
+      '[data-testid="numberlink-board"]',
+    ],
+    [
+      'screens-games-sokoban-catalog--first-warehouse',
+      '[data-testid="sokoban-board"]',
+    ],
+  ] as const) {
+    for (const [width, height] of [
+      [390, 844],
+      [414, 896],
+      [414, 506],
+    ] as const) {
+      await expectPuzzleFillsContentHeight(page, {
+        story,
+        surfaceSelector,
+        width,
+        height,
+      });
+    }
+  }
+});
