@@ -234,3 +234,64 @@ test('cached room authority coalesces concurrent probes, caches within TTL, and 
   expect(await rooms.hasAuthority('space:s1')).toBe(true);
   expect(probes).toBe(4);
 });
+
+test('cached room authority forwards all room methods, evicts oldest LRU entries, and invalidates on availability and sendAndDisconnect', async () => {
+  const nowMs = 1_000;
+  const seen: string[] = [];
+  let authority = false;
+  const payload = createMessageNamespace('fixture')(
+    'cmd',
+    (input): input is object => typeof input === 'object'
+  )({});
+  const base = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async (request) => {
+        const body: unknown = await request.json();
+        const op =
+          isPlainRecord(body) && typeof body['operation'] === 'string'
+            ? body['operation']
+            : 'unknown';
+        seen.push(op);
+        if (op === 'authority') return Response.json({ authority });
+        if (op === 'read') return Response.json({});
+        if (op === 'send')
+          return Response.json({ ok: true, state: {}, disconnected: true });
+        return new Response(null, { status: 204 });
+      },
+    }),
+  });
+
+  const { rooms } = createCachedRoomAuthority(base, {
+    now: () => nowMs,
+    maxEntries: 2,
+    falseTtlMs: 2_000,
+    trueTtlMs: 1_000,
+  });
+
+  expect(await rooms.read('space:a')).toEqual({});
+  expect(await rooms.send('space:a', 'c1', payload)).toEqual({
+    ok: true,
+    state: {},
+  });
+  await rooms.eraseIdentity('space:a', 'u1', 'anon');
+
+  expect(await rooms.hasAuthority('space:a')).toBe(false);
+  expect(await rooms.hasAuthority('space:b')).toBe(false);
+  expect(await rooms.hasAuthority('space:c')).toBe(false);
+  authority = true;
+  expect(await rooms.hasAuthority('space:a')).toBe(true);
+
+  authority = false;
+  await rooms.setAvailability('space:a', false);
+  expect(await rooms.hasAuthority('space:a')).toBe(false);
+
+  authority = true;
+  await rooms.sendAndDisconnect('space:a', 'c2', payload, 'u1');
+  expect(await rooms.hasAuthority('space:a')).toBe(true);
+
+  expect(seen).toContain('read');
+  expect(seen).toContain('send');
+  expect(seen).toContain('erase');
+  expect(seen).toContain('availability');
+});

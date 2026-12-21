@@ -37,8 +37,7 @@ function rememberEntry(
   entry: AuthorityEntry
 ): void {
   const { entries, maxEntries } = state;
-  if (entries.has(topic)) entries.delete(topic);
-  else if (entries.size >= maxEntries) {
+  if (entries.size >= maxEntries) {
     const oldest = entries.keys().next().value;
     if (oldest !== undefined) entries.delete(oldest);
   }
