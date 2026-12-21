@@ -6,9 +6,17 @@ export type RoomServiceReceipt =
   | { readonly ok: true; readonly state: RoomState }
   | { readonly ok: false; readonly error: RoomError };
 
+export type RoomAuthorityQueryOptions = {
+  readonly limit?: number;
+};
+
 export type RoomServicePort = {
   read(topic: string): Promise<RoomState>;
   hasAuthority(topic: string): Promise<boolean>;
+  onlineAuthorities?(
+    topics: readonly string[],
+    options?: RoomAuthorityQueryOptions
+  ): Promise<ReadonlySet<string>>;
   setAvailability(topic: string, available: boolean): Promise<void>;
   send(
     topic: string,
