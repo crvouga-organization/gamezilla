@@ -267,22 +267,24 @@ test('createPuzzleContent, savePuzzleContentDraft, and startPuzzlePlaytest each 
   try {
     expect(await createContentDoc(db)).toBeLessThanOrEqual(2);
 
-    const saveWaves = await measureContentWaves(db, (tx) =>
-      savePuzzleContentDraftMutation.run(
+    const saveArgs = {
+      documentId: 'doc-1',
+      draftId: 'draft-1',
+      parentId: 'draft-0',
+      body: {
+        title: 'Draft 1',
+        description: 'updated',
+        difficulty: 'medium',
+        definition: 'def-1',
+      },
+    };
+    const saveWaves = await measureContentWaves(db, (tx) => {
+      savePuzzleContentDraftMutation.readAhead?.(tx, saveArgs);
+      return savePuzzleContentDraftMutation.run(
         { tx, env: CONTENT_ENV },
-        {
-          documentId: 'doc-1',
-          draftId: 'draft-1',
-          parentId: 'draft-0',
-          body: {
-            title: 'Draft 1',
-            description: 'updated',
-            difficulty: 'medium',
-            definition: 'def-1',
-          },
-        }
-      )
-    );
+        saveArgs
+      );
+    });
     expect(saveWaves).toBeLessThanOrEqual(2);
 
     const playtestWaves = await measureContentWaves(db, (tx) =>
