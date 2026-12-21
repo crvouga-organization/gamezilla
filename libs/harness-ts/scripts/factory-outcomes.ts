@@ -176,7 +176,7 @@ export function ciHistoryMetrics(value: unknown) {
   };
 }
 
-function uniqueRecords(value: unknown) {
+export function uniqueRecords(value: unknown) {
   const rows = list(value).map(record);
   if (new Set(rows.map((row) => text(row['id']))).size !== rows.length)
     throw new Error('Duplicate observation');
@@ -293,14 +293,14 @@ export function agentMetrics(value: unknown) {
 }
 
 type Observation = ReturnType<typeof record>;
-function observationWindow(source: Observation) {
+export function observationWindow(source: Observation) {
   const from = count(source['fromMs']);
   const to = count(source['toMs']);
   if (from >= to) throw new Error('Empty observation window');
   return { from, to };
 }
 
-function inWindow(
+export function inWindow(
   value: unknown,
   window: ReturnType<typeof observationWindow>
 ) {

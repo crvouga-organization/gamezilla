@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { criticalTestMetrics } from './critical-test-history';
+import { feedbackMetrics } from './factory-feedback';
 import {
   agentMetrics,
   ciHistoryMetrics,
@@ -86,6 +87,7 @@ export function collectFactoryMetrics(root: string) {
       join(observations, 'deployments.json'),
       deploymentMetrics
     ),
+    feedback: optional(join(observations, 'feedback.json'), feedbackMetrics),
     merges: optional(join(observations, 'merges.json'), mergeMetrics),
     quality: optional(join(observations, 'quality.json'), qualityMetrics),
     agentTasks: optional(join(observations, 'agent-tasks.json'), agentMetrics),
@@ -116,8 +118,45 @@ function coverageRows(
   ];
 }
 
+function latencyRows(
+  label: string,
+  times: { p50: number | null; p95: number | null } | undefined
+) {
+  return [
+    `| ${label} p50 (ms) | ${times?.p50 ?? 'Unavailable'} |`,
+    `| ${label} p95 (ms) | ${times?.p95 ?? 'Unavailable'} |`,
+  ];
+}
+
+function feedbackRows(
+  feedback: ReturnType<typeof collectFactoryMetrics>['feedback']
+) {
+  return [
+    `| Merged reports without production evidence | ${feedback?.mergedWithoutProductionEvidence ?? 'Unavailable'} |`,
+    ...latencyRows(
+      'Client-reported submission to issue',
+      feedback?.reportToIssueMs
+    ),
+    ...latencyRows(
+      'In-app feedback merge to production',
+      feedback?.mergeToProductionMs
+    ),
+    `| Client-reported submission to production samples | ${feedback?.reportToProductionMs.samples ?? 'Unavailable'} |`,
+    ...latencyRows(
+      'Client-reported submission to production',
+      feedback?.reportToProductionMs
+    ),
+    ...latencyRows('In-app feedback issue to merge', feedback?.issueToMergeMs),
+    ...latencyRows(
+      'In-app feedback issue to production',
+      feedback?.issueToProductionMs
+    ),
+  ];
+}
+
 function historyRows(result: ReturnType<typeof collectFactoryMetrics>) {
   return [
+    ...feedbackRows(result.feedback),
     `| Integration eligibility p95 (ms) | ${result.merges?.timeToEligibilityMs.p95 ?? 'Unavailable'} |`,
     `| Successful automated merges among resolved attempts | ${observed(result.merges?.automatedMergeSuccess)} |`,
     `| Pending automated merges | ${result.merges?.pending ?? 'Unavailable'} |`,
