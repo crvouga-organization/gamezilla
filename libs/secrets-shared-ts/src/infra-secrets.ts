@@ -69,6 +69,7 @@ export const FEEDBACK_GITHUB_TOKEN = new Secret({
     'Dedicated token for bug reports with Issues write permission only on ' +
     GITHUB_REPOSITORY +
     '.',
+  optional: true,
   pushToApiWorker: true,
   validate: async (input) => {
     await validateMinLength(input, 'FEEDBACK_GITHUB_TOKEN', 20);

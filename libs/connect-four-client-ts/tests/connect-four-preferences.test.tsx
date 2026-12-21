@@ -150,6 +150,48 @@ describe('confirm before dropping, as the position changes', () => {
   });
 });
 
+describe('what the board shows the eye before a drop', () => {
+  const notice = (view: { getByTestId: (id: string) => HTMLElement }) =>
+    view.getByTestId('board-prompt').getAttribute('data-notice');
+
+  test('a chosen column says over the rack that it waits for a second selection', async () => {
+    const view = board({ confirmDrop: true });
+    await settled();
+    expect(notice(view)).toBe('false');
+    click(column(view, 5));
+    flush();
+    expect(notice(view)).toBe('true');
+    expect(prompt(view)).toBe('Select column 5 again to drop');
+    click(column(view, 5));
+    flush();
+    expect(view.drops).toEqual([4]);
+    expect(notice(view)).toBe('false');
+    view.unmount();
+  });
+
+  test('without confirming, no notice covers the rack', async () => {
+    const view = board({});
+    await settled();
+    click(column(view, 5));
+    flush();
+    expect(notice(view)).toBe('false');
+    view.unmount();
+  });
+
+  test('the board marks the columns that can take a disc, on the mover’s turn only', async () => {
+    const markers = (view: { getByTestId: (id: string) => HTMLElement }) =>
+      view.getByTestId('board').getAttribute('data-drop-markers');
+    const playing = board({});
+    await settled();
+    expect(markers(playing)).toBe('true');
+    playing.unmount();
+    const waiting = board({}, { interactive: false });
+    await settled();
+    expect(markers(waiting)).toBeNull();
+    waiting.unmount();
+  });
+});
+
 describe('marking the last disc played', () => {
   test('is on by default and rings the newest disc', async () => {
     const view = board({});

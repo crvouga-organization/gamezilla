@@ -9,7 +9,6 @@ import type { JSX } from '@solidjs/web';
 import { AccountDeviceCurrentBadge } from './account-device-current-badge';
 import { AccountDeviceListCaptionText } from './account-device-list-caption-text';
 import { AccountDeviceListTitleText } from './account-device-list-title-text';
-import { AccountDeviceSessionCaptionText } from './account-device-session-caption-text';
 import type { AccountDeviceView } from './account-device-view';
 
 export type AccountDeviceMenuRowProps = {
@@ -34,11 +33,7 @@ export function AccountDeviceMenuRow(
       }
       description={
         <Section purpose="unit">
-          <AccountDeviceListCaptionText
-            device={props.device}
-            context="directory"
-          />
-          <AccountDeviceSessionCaptionText device={props.device} />
+          <AccountDeviceListCaptionText device={props.device} />
         </Section>
       }
       identity={<Subject subject="device" />}

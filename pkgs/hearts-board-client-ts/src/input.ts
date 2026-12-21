@@ -1,6 +1,7 @@
 import { onSettled } from 'solid-js';
 import './board.css';
 import './deal-motion.css';
+import './moon-choice.css';
 
 type Point = { x: number; y: number };
 const point = (e: PointerEvent): Point => ({

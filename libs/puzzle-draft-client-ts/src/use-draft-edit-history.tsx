@@ -4,6 +4,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createSignal, type Signal } from 'solid-js';
 import {
@@ -70,7 +71,7 @@ export function useDraftEditHistory(documentId: Accessor<string>) {
     );
     const source = data.content().drafts.find((draft) => draft.id === target);
     if (source === undefined)
-      throw new Error(
+      throw explained(
         t`That edit is no longer available here. Your kept copies remain below.`
       );
     const draftId = createId();
@@ -81,7 +82,7 @@ export function useDraftEditHistory(documentId: Accessor<string>) {
       draftId,
     });
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The edit could not be changed. Try again.`
       );

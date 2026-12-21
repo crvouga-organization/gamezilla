@@ -1,5 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { SignInMethods } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
 import { useEmailSignIn } from './sign-in-capabilities-context';
@@ -26,6 +27,12 @@ export function SignInModalBody(props: {
       email={email()}
       onSelect={props.onPress}
       unavailableReason={props.signInUnavailableReason}
+      benefit={
+        <Trans>
+          Play on any device with your username, friends and progress. Your
+          guest progress is kept the first time you sign in.
+        </Trans>
+      }
       testId={signInMethodTestId}
     />
   );

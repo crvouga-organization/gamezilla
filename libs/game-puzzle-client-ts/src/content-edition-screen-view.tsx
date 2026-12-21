@@ -1,4 +1,5 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
+import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -7,12 +8,7 @@ import {
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Alert,
-  Alerts,
-  Failure,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -69,17 +65,15 @@ function OwnerRows(props: {
 function WithdrawnNotice(props: { available: boolean }): JSX.Element {
   return (
     <Show when={!props.available}>
-      <Alerts scope="page" lifetime="event">
-        <Alert
-          severity="neutral"
-          dataSet={{ testid: 'content-edition-withdrawn' }}
-        >
-          <Trans>
-            This publication is withdrawn. You can continue saved attempts from
-            your library.
-          </Trans>
-        </Alert>
-      </Alerts>
+      <Alert
+        severity="neutral"
+        dataSet={{ testid: 'content-edition-withdrawn' }}
+      >
+        <Trans>
+          Its author withdrew this, so it cannot be started again. What you
+          already started stays in your history.
+        </Trans>
+      </Alert>
     </Show>
   );
 }
@@ -88,8 +82,9 @@ function WithdrawnNotice(props: { available: boolean }): JSX.Element {
  * One published puzzle or pack, presentational, as one small screen: what
  * it is (its title, difficulty, description and picture), continuing or
  * starting an attempt (a pack: its progress, the next puzzle and its
- * puzzles), and editing the working draft for its owner — or withdrawn,
- * denied and not-on-this-device states. The start control and the body
+ * puzzles), and editing the working draft for its owner — or withdrawn
+ * (said in place, above the start it disables), denied and
+ * not-on-this-device states. The start control and the body
  * arrive as slots.
  */
 export function ContentEditionScreenView(
@@ -117,12 +112,12 @@ export function ContentEditionScreenView(
             documentid: edition().documentId,
           }}
         >
-          <WithdrawnNotice available={props.available} />
           <Show when={edition().kind === 'puzzle' && edition().description}>
             {(description) => (
               <Narrative purpose="body">{description()}</Narrative>
             )}
           </Show>
+          <WithdrawnNotice available={props.available} />
           <Show
             when={props.playDenial}
             fallback={
@@ -146,14 +141,10 @@ export function ContentEditionScreenView(
 function UnavailableEdition(props: { onReturn: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Failure
-      scope="page"
-      title={t`This edition is not available on this device`}
-      body={t`Return to puzzles, reconnect and open it again. Saved attempts keep their original content.`}
-      secondary={{
-        label: t`Return to puzzles`,
-        onClick: () => props.onReturn(),
-      }}
+    <ContentUnavailable
+      cause="missing"
+      title={t`This has not reached this device`}
+      onReturnToLibrary={props.onReturn}
     />
   );
 }

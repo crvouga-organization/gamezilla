@@ -5,6 +5,7 @@ import {
   Outcome,
   type SessionVerdict,
 } from '@pkgs/game-ui-client-ts/game-result/completion';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { CompanionReviewStatus, reviewRead } from './companion-review-view';
@@ -124,6 +125,48 @@ function resultPrompt(
   };
 }
 
+function OutcomeReview(props: {
+  readonly session: Props;
+  readonly verdict: SessionVerdict;
+}): JSX.Element {
+  const space = useSpaceSessionStatus();
+  return (
+    <Show
+      when={
+        props.session.mode === 'vs-bot' &&
+        props.session.viewerSide !== null &&
+        !space?.following
+      }
+    >
+      <Show
+        when={props.session.companionReview}
+        fallback={
+          <Show when={props.session.result}>
+            <Guidance
+              prompt={resultPrompt(props.session, props.verdict)}
+              message={resultTip(props.verdict)}
+              purpose="outcome"
+            />
+          </Show>
+        }
+      >
+        {(review) => (
+          <CompanionReviewStatus review={review()}>
+            <Guidance
+              prompt={resultPrompt(props.session, props.verdict, true)}
+              message={review().summary.message}
+              mood={review().summary.mood}
+              contextKey={`${review().id}:result`}
+              purpose="summary"
+              settled={reviewRead(review())}
+            />
+          </CompanionReviewStatus>
+        )}
+      </Show>
+    </Show>
+  );
+}
+
 export function FrameOutcomeCard(props: {
   readonly session: Props;
 }): JSX.Element {
@@ -144,35 +187,7 @@ export function FrameOutcomeCard(props: {
       titleId="game-session-result-headline"
       testId="game-session-outcome"
       players={duelists(contest(), props.session.people)}
-      review={
-        <Show when={props.session.mode === 'vs-bot'}>
-          <Show
-            when={props.session.companionReview}
-            fallback={
-              <Show when={props.session.result}>
-                <Guidance
-                  prompt={resultPrompt(props.session, verdict())}
-                  message={resultTip(verdict())}
-                  purpose="outcome"
-                />
-              </Show>
-            }
-          >
-            {(review) => (
-              <CompanionReviewStatus review={review()}>
-                <Guidance
-                  prompt={resultPrompt(props.session, verdict(), true)}
-                  message={review().summary.message}
-                  mood={review().summary.mood}
-                  contextKey={`${review().id}:result`}
-                  purpose="summary"
-                  settled={reviewRead(review())}
-                />
-              </CompanionReviewStatus>
-            )}
-          </Show>
-        </Show>
-      }
+      review={<OutcomeReview session={props.session} verdict={verdict()} />}
       standings={
         <Show when={contest()}>
           {(result) => (

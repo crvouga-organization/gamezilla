@@ -38,6 +38,8 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       position={props.position}
       playedMoves={props.playedMoves}
       completedReplay={props.completedReplay}
+      replay={props.replay}
+      seats={props.seats}
       lastAction={props.lastAction}
       orientation={props.orientation}
       interactive={props.interactive}

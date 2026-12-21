@@ -7,6 +7,7 @@ import {
   type MultiplayerPlaceFrame,
 } from './multiplayer-place-frame';
 import {
+  MultiplayerSearchOutlook,
   type MultiplayerSearchView,
   type MultiplayerSearchYou,
   MultiplayerStopSearch,
@@ -17,8 +18,8 @@ import {
  * A search under way: what will be played (in the search's own one-line
  * card: ranked, rated), then the wait drawn where the board will be
  * (`Searching…`, what is sought, how long) over the person's seat with
- * the clock they chose, and the one command, stopping it, held at the foot
- * of the screen. An opponent found changes the stage, and the game's board
+ * the clock they chose, what happens when someone is found, and the one
+ * command, stopping it, held at the foot of the screen. An opponent found changes the stage, and the game's board
  * takes this place once setup is complete.
  */
 export function MultiplayerSearchingView(
@@ -42,7 +43,6 @@ export function MultiplayerSearchingView(
         <Show when={!props.search.watching}>
           <PreparationStep task="stop-search">
             <MultiplayerStopSearch
-              multiple={props.search.players > 2}
               disabled={props.offline === true || props.devicePending === true}
               onStop={props.onStop}
             />
@@ -61,6 +61,9 @@ export function MultiplayerSearchingView(
         you={props.search.watching ? undefined : props.you}
         offline={props.offline}
       />
+      <Show when={props.offline !== true}>
+        <MultiplayerSearchOutlook players={props.search.players} />
+      </Show>
     </MultiplayerLobbyPlace>
   );
 }

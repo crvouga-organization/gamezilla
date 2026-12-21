@@ -29,3 +29,19 @@ export const FailureWithRetry: StoryObj = {
     );
   },
 };
+
+/** What failed comes first; the reason the person can act on is under it. */
+export const FailureWithReason: StoryObj = {
+  parameters: { controls: { disable: true } },
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: 'Failure with a reason',
+      })
+    );
+    await waitFor(() =>
+      expect(within(document.body).getByTestId('toast-reason')).toBeVisible()
+    );
+  },
+};

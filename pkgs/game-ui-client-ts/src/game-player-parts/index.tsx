@@ -5,6 +5,7 @@ import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
 import type { JSX } from '@solidjs/web';
+import styles from '../game-ui.module.css';
 
 export type GameSeatStat = { label: string; value: string };
 
@@ -69,7 +70,9 @@ export function GameSeatStatValue(props: {
 
 /**
  * A seat's figure on one line, its label before its value (`Wins 3`), for
- * a compact chip whose width belongs to the player's name.
+ * a compact chip whose width belongs to the player's name. The value is a
+ * size up in the body ink, so a score reads from across the table, and the
+ * line keeps its height.
  */
 export function GameSeatStatInline(props: {
   stat: GameSeatStat;
@@ -85,7 +88,15 @@ export function GameSeatStatInline(props: {
       {...dataAttrs({ component: 'GameSeatStat', value: props.stat.value })}
     >
       {props.stat.label}{' '}
-      <span class="textNumeral font-semibold">{props.stat.value}</span>
+      <span
+        class={[
+          'textNumeral',
+          styles['seatStatGlance'],
+          { 'text-text': !props.active },
+        ]}
+      >
+        {props.stat.value}
+      </span>
     </span>
   );
 }

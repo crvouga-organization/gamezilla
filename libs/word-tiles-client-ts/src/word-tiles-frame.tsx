@@ -3,6 +3,7 @@ import {
   type WordTilesPosition,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
+  RULESET,
   seatOf,
   seatSides,
   WORD_TILES_IDS,
@@ -43,16 +44,41 @@ function tableStatus(
   const side = seatSides(position.seats)[position.turn];
   const resolved = side === undefined ? '' : (nameOf(side)?.trim() ?? '');
   const name = resolved === '' ? null : resolved;
-  const turn =
-    side !== undefined && side === viewer
-      ? t`Your turn`
-      : t`${name ?? seatName(position.turn)} to play`;
-  const bag = t`${position.bag} tiles in the bag`;
-  const scoreless =
-    position.scoreless > 0
-      ? ` · ${t`${position.scoreless} of 6 scoreless turns`}`
-      : '';
-  return `${turn} · ${bag}${scoreless}`;
+  const mine = side !== undefined && side === viewer;
+  const player = name ?? seatName(position.turn);
+  return [
+    turnText(position, mine, player),
+    endingText(position),
+    bagText(position),
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
+}
+
+function turnText(
+  position: WordTilesPosition,
+  mine: boolean,
+  player: string
+): string {
+  if (position.pending !== undefined)
+    return mine ? t`Accept or challenge` : t`${player} to accept or challenge`;
+  return mine ? t`Your turn` : t`${player} to play`;
+}
+
+function bagText(position: WordTilesPosition): string {
+  return position.bag === 0
+    ? t`Bag empty`
+    : t`${position.bag} tiles in the bag`;
+}
+
+const SCORELESS_WARNING = RULESET.scorelessTurnLimit / 2;
+
+function endingText(position: WordTilesPosition): string | null {
+  const left = RULESET.scorelessTurnLimit - position.scoreless;
+  if (position.scoreless < SCORELESS_WARNING) return null;
+  return left === 1
+    ? t`1 more scoreless turn ends the game`
+    : t`${left} more scoreless turns end the game`;
 }
 
 export function wordTilesFrame(

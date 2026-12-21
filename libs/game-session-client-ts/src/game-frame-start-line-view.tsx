@@ -103,6 +103,24 @@ function StartButton(props: { readonly session: StartProps }): JSX.Element {
   );
 }
 
+function lastToGetReady(start: FrameStart): string {
+  return start.canStart
+    ? t`Everyone else is in. Get ready to start.`
+    : t`Everyone else is ready. Get ready to play.`;
+}
+
+function reasonLine(
+  start: FrameStart,
+  reason: FrameStart['reason'],
+  invitedTo: string | undefined
+): string {
+  if (reason?.kind === 'invitations' && invitedTo !== undefined)
+    return t`Accept to play ${invitedTo}, or decline.`;
+  const last =
+    reason?.kind === 'unready' && reason.count === 1 && mustGetReady(start);
+  return last ? lastToGetReady(start) : frameStartLine(reason);
+}
+
 function startLine(
   start: FrameStart,
   invitedTo?: string,
@@ -110,16 +128,11 @@ function startLine(
   atOnce?: boolean
 ): string {
   const reason = atOnce === true ? null : start.reason;
+  if (mustGetReady(start) && start.readiness?.blocked === true)
+    return t`Finish your private setup to get ready.`;
   if (reason === null && offline === true)
     return t`Ready to start once you're back online.`;
-  if (reason?.kind === 'invitations' && invitedTo !== undefined)
-    return t`Accept to play ${invitedTo}, or decline.`;
-  const last =
-    reason?.kind === 'unready' && reason.count === 1 && mustGetReady(start);
-  if (!last) return frameStartLine(reason);
-  return start.canStart
-    ? t`Everyone else is in. Get ready to start.`
-    : t`Everyone else is ready. Get ready to play.`;
+  return reasonLine(start, reason, invitedTo);
 }
 
 type StartFacts = StartProps & {
@@ -205,18 +218,27 @@ export function FrameStartView(
      * They are told the host moves the game on.
      */
     readonly watching?: boolean | undefined;
+    /**
+     * Nobody else is waiting on the viewer (every other seat is a bot):
+     * once ready there is only Start, with no readiness to take back.
+     */
+    readonly alone?: boolean | undefined;
   }
 ): JSX.Element {
   return (
     <PreparationStep task="start" progress={<StartStatus session={props} />}>
       {props.seat}
       <StartButton session={props} />
-      <FrameReadinessButton
-        start={props.start}
-        onChoose={props.onChoose}
-        onReady={props.onReady}
-        onStart={props.onStart}
-      />
+      <Show
+        when={!(props.alone === true && props.start.readiness?.ready === true)}
+      >
+        <FrameReadinessButton
+          start={props.start}
+          onChoose={props.onChoose}
+          onReady={props.onReady}
+          onStart={props.onStart}
+        />
+      </Show>
     </PreparationStep>
   );
 }

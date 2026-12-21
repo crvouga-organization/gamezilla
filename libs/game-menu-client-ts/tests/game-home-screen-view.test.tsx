@@ -32,19 +32,16 @@ const PLAY_CHOICES: readonly GameMenuChoiceView[] = [
   {
     screen: 'vs-human',
     title: 'Play with friends',
-    caption: 'Play the people in this space',
   },
   {
     screen: 'history',
     title: 'History and stats',
-    caption: 'Review your games, wins and draws',
   },
 ];
 
 const FIND_AN_OPPONENT: GameMenuChoiceView = {
   screen: 'multiplayer',
   title: 'Find opponents',
-  caption: 'Meet another Connect Four player',
 };
 
 function menu(options: {
@@ -55,6 +52,8 @@ function menu(options: {
   onOpen?: (place: GameMenuPlace) => void;
   onChoose?: (screen: string) => void;
   choices?: readonly GameMenuChoiceView[];
+  players?: number;
+  finished?: readonly string[];
 }) {
   const { clock, timers } = createHarnessClock();
   return renderWithI18n(() => (
@@ -68,7 +67,14 @@ function menu(options: {
           gameId="test-game"
           title="Connect Four"
           subtitle={TAGLINE}
+          players={options.players}
           lesson={options.lesson}
+          progress={
+            options.finished && {
+              completed: (id) => options.finished?.includes(id) === true,
+              finish: () => undefined,
+            }
+          }
           choices={options.choices ?? PLAY_CHOICES}
           onChoose={options.onChoose ?? (() => undefined)}
           place={options.place}
@@ -126,12 +132,10 @@ test('play and puzzle statistics remain peers in the supplied catalog order', ()
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
     title: 'Solve puzzles',
-    caption: 'Solve rated puzzles and climb the ladder',
   };
   const stats: GameMenuChoiceView = {
     screen: 'stats',
     title: 'History and stats',
-    caption: 'Puzzle rating trend and game log',
   };
   const destinations = (choices: readonly GameMenuChoiceView[]): string[] => {
     const view = menu({
@@ -179,7 +183,67 @@ test('play and puzzle statistics remain peers in the supplied catalog order', ()
   ]);
 });
 
-test('the other ways to play are full-width rows with their captions', () => {
+test('a row says what is happening behind it, and stays a peer of the others', () => {
+  const view = menu({
+    width: 390,
+    lesson: LESSON,
+    place: { screen: 'home' },
+    choices: [
+      { ...FIND_AN_OPPONENT, status: 'Searching for an opponent…' },
+      ...PLAY_CHOICES,
+    ],
+  });
+  const searching = view.getByTestId('game-choice-multiplayer');
+  expect(searching.textContent).toBe(
+    'Find opponentsSearching for an opponent…'
+  );
+  const quiet = view.getByTestId('game-choice-vs-human');
+  expect(quiet.textContent).toBe('Play with friends');
+  expect(quiet.className).toBe(searching.className);
+  expect(searching.children).toHaveLength(quiet.children.length);
+  view.unmount();
+});
+
+test('the how to play row counts finished lessons once there are any', () => {
+  const standing = (finished: readonly string[] | undefined) => {
+    const view = menu({
+      width: 390,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      ...(finished && { finished }),
+    });
+    const text = view.getByTestId('game-choice-how-to-play').textContent;
+    view.unmount();
+    return text;
+  };
+  expect(standing(undefined)).toBe('How to play');
+  expect(standing([])).toBe('How to play');
+  expect(standing(['drop-a-disc'])).toBe('How to play1 of 2 lessons complete');
+  expect(standing(['drop-a-disc', 'line-up-discs'])).toBe(
+    'How to playCourse complete'
+  );
+});
+
+test('the heading says how many play, and stays quiet for a game played alone', () => {
+  const fact = (players: number | undefined) => {
+    const view = menu({
+      width: 390,
+      lesson: undefined,
+      place: { screen: 'home' },
+      ...(players !== undefined && { players }),
+    });
+    const text = view.container.querySelector('[data-fact="players"]');
+    const said = text?.textContent ?? null;
+    view.unmount();
+    return said;
+  };
+  expect(fact(4)).toBe('4 players');
+  expect(fact(2)).toBe('2 players');
+  expect(fact(1)).toBeNull();
+  expect(fact(undefined)).toBeNull();
+});
+
+test('the other ways to play are full-width rows', () => {
   const view = menu({
     width: 390,
     lesson: LESSON,
@@ -204,7 +268,7 @@ test.each([390, 1440])(
       choices: [
         FIND_AN_OPPONENT,
         ...PLAY_CHOICES,
-        { screen: 'settings', title: 'Settings', caption: 'Board and pieces' },
+        { screen: 'settings', title: 'Settings' },
       ],
     });
     expect(
@@ -305,7 +369,6 @@ test('both puzzle destinations show the puzzle-piece artwork', () => {
     choices: ['puzzle', 'puzzle-library'].map((screen) => ({
       screen,
       title: 'Solve puzzles',
-      caption: undefined,
     })),
   });
   for (const screen of ['puzzle', 'puzzle-library']) {

@@ -1,4 +1,4 @@
-import { Plural } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Narrative,
   Phrase,
@@ -26,8 +26,8 @@ export type MiniplayerSpaceSummaryViewProps = {
 
 /**
  * One live space at a glance inside the miniplayer and its sheet: the
- * space's own mark, its title, then who hosts it and how many people are
- * there: the people its People list counts. A device that is not in touch
+ * space's own mark, its title, then "Hosted by <name>" and "3 people here":
+ * who hosts it and how many people its People list counts. A device that is not in touch
  * with the space (a guest who stepped out of it) gives no number.
  */
 export function MiniplayerSpaceSummaryView(
@@ -39,7 +39,14 @@ export function MiniplayerSpaceSummaryView(
       <Section purpose="workspace">
         <Phrase purpose="item">{props.title}</Phrase>
         <Section purpose="heading">
-          <Section purpose="name">{props.host}</Section>
+          <Section purpose="name">
+            <Section purpose="attribute">
+              <Narrative purpose="byline">
+                <Trans comment="Followed by the host's name">Hosted by</Trans>
+              </Narrative>
+              {props.host}
+            </Section>
+          </Section>
           <Show when={props.peopleCount !== null && props.peopleCount > 0}>
             <Section purpose="unit">
               <Narrative purpose="byline">

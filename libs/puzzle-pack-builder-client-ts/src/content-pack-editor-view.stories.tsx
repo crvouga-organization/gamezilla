@@ -1,3 +1,4 @@
+import type { PackGap } from '@libs/puzzle-publication-client-ts/content-publication-steps';
 import {
   AUTHOR_STORY_ARGS,
   AUTHOR_STORY_PACK,
@@ -31,6 +32,11 @@ type EditorSlots = {
   readonly loadMore?: JSX.Element;
 };
 
+function storyGap(args: ContentPackEditorViewProps): PackGap | null {
+  if (!args.readable) return 'unreadable';
+  return args.count === 0 ? 'empty' : null;
+}
+
 function renderInBuilder(
   args: ContentPackEditorViewProps,
   slots: EditorSlots = {},
@@ -42,16 +48,21 @@ function renderInBuilder(
       ...AUTHOR_STORY_ARGS,
       ...AUTHOR_STORY_PACK,
       disabled: args.addDisabled,
+      previewable: args.readable,
+      copies: args.onChooseCopy === undefined ? 1 : 2,
     },
     {
       ...options,
       publication: {
         waitingOn: args.readable ? packStoryWaitingOn(puzzles) : [],
+        packGap: storyGap(args),
       },
       slots: () => ({
         stage: (
           <ContentPackEditorView
             readable={args.readable}
+            onChooseCopy={args.onChooseCopy}
+            onReturnToLibrary={args.onReturnToLibrary}
             count={args.count}
             candidates={args.candidates}
             addDisabled={args.addDisabled}
@@ -61,7 +72,12 @@ function renderInBuilder(
             }
             renderPreview={renderCountingPreview}
             create={
-              slots.create ?? <StoryPackCreate disabled={args.addDisabled} />
+              slots.create ?? (
+                <StoryPackCreate
+                  disabled={args.addDisabled}
+                  first={args.count === 0}
+                />
+              )
             }
             loadMore={slots.loadMore}
           />
@@ -85,6 +101,8 @@ const meta = {
     candidates: PACK_STORY_CANDIDATES,
     addDisabled: false,
     onAdd: fn(),
+    onChooseCopy: fn(),
+    onReturnToLibrary: fn(),
   },
 } satisfies Meta<typeof ContentPackEditorView>;
 export default meta;
@@ -183,7 +201,29 @@ export const NoMatch: Story = {
 export const Busy: Story = { args: { addDisabled: true } };
 
 /** The working pack cannot be read: a kept draft copy is the way on. */
-export const Unreadable: Story = { args: { readable: false } };
+export const Unreadable: Story = {
+  args: { readable: false },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Choose a copy' })
+    );
+    await expect(args.onChooseCopy).toHaveBeenCalledOnce();
+  },
+};
+
+/** The pack does not open and no other copy is kept: the way out is the puzzles. */
+export const UnreadableOnlyCopy: Story = {
+  args: { readable: false },
+  render: ({ onChooseCopy: _, ...args }) => renderInBuilder(args),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Return to puzzles' })
+    );
+    await expect(args.onReturnToLibrary).toHaveBeenCalledOnce();
+  },
+};
 
 const MIXED_PUZZLES: readonly StoryPackPuzzle[] = [
   {

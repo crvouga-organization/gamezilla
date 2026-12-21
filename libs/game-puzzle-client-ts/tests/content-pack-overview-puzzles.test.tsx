@@ -66,7 +66,9 @@ test('a numbered pack is a grid: a check on solved puzzles, the next one current
     false,
   ]);
   expect(tiles[0]?.getAttribute('aria-label')).toBe('1. Dock 01, Completed');
-  expect(tiles[3]?.getAttribute('aria-label')).toBe('4. Dock 04, Unplayed');
+  expect(tiles[3]?.getAttribute('aria-label')).toBe(
+    '4. Dock 04, Unplayed, final puzzle'
+  );
   fireEvent.click(screen.getByTestId('content-pack-puzzle-revision-Dock 04'));
   expect(opened).toEqual(['revision-Dock 04']);
 });
@@ -101,7 +103,7 @@ test('named puzzles are tiles too, each heard by its name and where it stands', 
   const tiles = [...grid.querySelectorAll('button')];
   expect(tiles.map((tile) => tile.getAttribute('aria-label'))).toEqual([
     '1. Count to five, Completed',
-    '2. Count to seven, In progress',
+    '2. Count to seven, In progress, final puzzle',
   ]);
   fireEvent.click(
     screen.getByTestId('content-pack-puzzle-revision-Count to seven')
@@ -147,6 +149,6 @@ test('pack progress totals stars separately from puzzle completions', () => {
     '4 of 9 stars'
   );
   expect(screen.getByTestId('content-pack-progress').textContent).toBe(
-    '2 of 3 puzzles completed'
+    '2 of 3 solved'
   );
 });

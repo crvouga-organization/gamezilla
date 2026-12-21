@@ -38,7 +38,7 @@ function reconnectingPong(state: RematchState): Driver {
         state.online = true;
       },
       tap: async () => {
-        if (!state.online) throw new Error('This action needs a connection.');
+        if (!state.online) throw new Error('needs a connection.');
         expect(id).toBe('multiplayer-accept-rematch');
         state.accepted = true;
       },

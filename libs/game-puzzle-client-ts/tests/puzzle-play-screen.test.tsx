@@ -124,3 +124,20 @@ test('only a solved line shows stars alongside the rating', () => {
   });
   expect(screen.queryByRole('img', { name: /of 3 stars/ })).toBeNull();
 });
+
+test("a finished puzzle's rating change sits on the title's line, not in the scrolling row of moves", () => {
+  mountPlay(SOLVED);
+  const title = region('PuzzleTitle');
+  const change = screen.getByTestId('chess-puzzle-summary-delta');
+  expect(change.textContent).toBe('+16');
+  expect(title.contains(change)).toBe(true);
+  expect(
+    title.contains(screen.getByTestId('chess-puzzle-summary-rating'))
+  ).toBe(true);
+  expect(region('PuzzleInfo').contains(change)).toBe(false);
+});
+
+test('while solving, the title carries no rating', () => {
+  mountPlay();
+  expect(screen.queryByTestId('chess-puzzle-summary-rating')).toBeNull();
+});

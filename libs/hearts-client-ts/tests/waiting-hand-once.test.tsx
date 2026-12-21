@@ -54,7 +54,7 @@ test('every card West cannot follow suit with points to one shared rule, not its
       onAction={() => undefined}
     />
   ));
-  const rule = 'You must follow suit with a card of the suit led.';
+  const rule = 'You must follow suit: clubs were led.';
   const ids = new Set(
     ['4D', 'QS', '2H', 'JH'].map((card) =>
       byTestId(`hearts-card-${card}`).getAttribute('aria-describedby')

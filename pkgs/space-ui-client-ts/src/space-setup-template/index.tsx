@@ -209,6 +209,7 @@ export function SpaceSetupTemplate(
       backLabel={props.backLabel}
       backDisabled={props.backDisabled}
       onMembers={props.onMembers}
+      presentCount={props.presentCount}
       onActivity={props.onActivity}
       activity={props.activity}
       onSettings={props.onSettings}

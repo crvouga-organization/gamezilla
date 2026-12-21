@@ -29,6 +29,7 @@ import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
@@ -104,10 +105,11 @@ function useSharedClassroom(props: {
     () => spaceId() ?? '',
     PERMISSION.spacesLeadClassroom
   );
+  const session = useSpaceSessionStatus();
   const board = useSpaceRoomSelector(ClassroomBoard.from);
   const dispatch = useSpaceRoomDispatch();
   const progress = useMyLessonProgress(() => props.gameId);
-  const watching = () => !leads();
+  const watching = () => !leads() || session?.following === true;
   const choose = (lesson: string | null): void => {
     if (watching()) return;
     dispatch(
@@ -159,6 +161,8 @@ function lessonOpen(
 export function GameClassroomScreen(props: {
   readonly gameId: string;
   readonly title: string;
+  /** One line saying what the game is, shown over the list of lessons. */
+  readonly summary?: JSX.Element | undefined;
   readonly lesson: GameLesson;
   readonly cues?: GameCues | undefined;
   readonly onBack: () => void;
@@ -180,6 +184,7 @@ export function GameClassroomScreen(props: {
       />
       <ClassroomView
         title={props.title}
+        summary={props.summary}
         lesson={props.lesson}
         cues={props.cues}
         onCue={cuePort.play}

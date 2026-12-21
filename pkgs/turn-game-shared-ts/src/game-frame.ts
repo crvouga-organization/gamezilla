@@ -1,4 +1,4 @@
-import type { GameBoardProps } from './game-presentation';
+import type { GameBoardProps, GameBoardSeat } from './game-presentation';
 import type { GameSide, GameWinner } from './game-rules';
 import { winningSides } from './game-rules';
 
@@ -72,10 +72,7 @@ export type GameOutlineStep = {
 
 export type GamePlayerName = (side: GameSide) => string | null;
 
-export type GameFrameSeat = {
-  readonly side: GameSide;
-  readonly name?: string | undefined;
-};
+export type GameFrameSeat = GameBoardSeat;
 
 export type GameFrameBoardProps = GameBoardProps & {
   readonly viewer: GameSide | null;

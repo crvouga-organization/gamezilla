@@ -23,8 +23,7 @@
 }
 .body > [data-component="GameResultCard"] > :first-child [role="status"] p {
   inline-size: 100%;
-  min-block-size: 3lh;
-  text-align: start;
+  min-block-size: 2lh;
 }
 .body
   > [data-component="GameResultCard"]

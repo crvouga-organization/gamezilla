@@ -250,17 +250,23 @@ function createSelectionCommands(
     if (action === null || proposal.selectedRefusal() !== null) return;
     place(action);
   };
+  const propose = (wall: string): void => {
+    record(wall);
+    if (tool() !== 'move') props.state.setTool(wall.endsWith('h') ? 'h' : 'v');
+  };
+  const refuse = (wall: string, reason: ReturnType<typeof wallRefusal>) => {
+    cue('selection-cancelled');
+    gameCues.play('refused');
+    if (tool() === 'move') {
+      cancel();
+      props.state.setRefusal(wallMessage(game(), wall, reason));
+    } else propose(wall);
+  };
   const chooseWall = (wall: string) => {
     const reason = wallRefusal(game(), wall);
-    if (reason === null) {
-      if (confirmWalls()) record(wall);
-      else place(wall);
-    } else {
-      cancel();
-      cue('selection-cancelled');
-      gameCues.play('refused');
-      props.state.setRefusal(wallMessage(game(), wall, reason));
-    }
+    if (reason !== null) refuse(wall, reason);
+    else if (confirmWalls()) propose(wall);
+    else place(wall);
   };
   return { activate, commit, chooseWall, confirmWalls };
 }

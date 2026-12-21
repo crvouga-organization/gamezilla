@@ -19,18 +19,18 @@ import {
 } from 'solid-js';
 import { SpaceShellClaimFrame, useClaimSpaceShell } from './private-ownership';
 import {
+  BoardViewActions,
+  useBoardView,
+  useLiveBoardControls,
+} from './space-in-game-template/space-action-bar';
+import {
   SpaceLauncher,
   type SpaceLauncherAction,
   type SpaceLauncherGame,
+  type SpaceLauncherInvite,
   type SpaceLauncherPerson,
 } from './space-launcher';
-import {
-  BoardViewActions,
-  type SpaceScreenChrome,
-  SpaceShell,
-  useBoardView,
-  useLiveBoardControls,
-} from './space-shell';
+import { type SpaceScreenChrome, SpaceShell } from './space-shell';
 import { SpaceStageTemplate } from './space-stage-template';
 import type { SpaceViewerCan } from './space-types';
 
@@ -110,6 +110,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
             backLabel={props.visit.backLabel}
             backDisabled={props.visit.backDisabled}
             onMembers={props.visit.onMembers}
+            presentCount={props.visit.presentCount}
             onActivity={props.visit.onActivity}
             activity={props.visit.activity}
             onSettings={props.visit.onSettings}
@@ -174,6 +175,8 @@ type Gathering = Room & {
   people?: readonly SpaceLauncherPerson[] | undefined;
   games: readonly SpaceLauncherGame[];
   quickActions: readonly SpaceLauncherAction[];
+  /** Offered to a host who is alone: opens the space link. */
+  invite?: SpaceLauncherInvite | undefined;
   prepare?: (key: string) => void;
   choose: (key: string) => void;
   /** The tile or shortcut tapped and on its way open (its `key`). */
@@ -213,6 +216,7 @@ function GatherBody(props: {
           onMembers={props.gathering.visit.onMembers}
           games={props.gathering.games}
           quickActions={props.gathering.quickActions}
+          invite={props.gathering.invite}
           onPrepare={props.gathering.prepare}
           onChoose={props.gathering.choose}
           opening={props.gathering.opening}
@@ -272,6 +276,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       backLabel={props.visit.backLabel}
       backDisabled={props.visit.backDisabled}
       onMembers={props.visit.onMembers}
+      presentCount={props.visit.presentCount}
       onActivity={props.visit.onActivity}
       activity={props.visit.activity}
       onSettings={props.visit.onSettings}

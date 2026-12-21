@@ -65,7 +65,7 @@ export const Quiet: Story = {
 export const Chance: Story = {
   args: {
     message: "They've left something loose. Can you find it?",
-    move: { label: 'g6', grade: 'inaccuracy', score: '+0.9' },
+    move: { label: 'g6', grade: 'inaccuracy', score: 'White better' },
     mood: 'surprised',
   },
   play: async ({ args, canvasElement }) => {
@@ -79,7 +79,7 @@ export const Chance: Story = {
 export const Praise: Story = {
   args: {
     message: 'Nice find. That was the strongest move here.',
-    move: { label: 'Nc3', grade: 'great', score: '+1.4' },
+    move: { label: 'Nc3', grade: 'great', score: 'White ahead' },
     mood: 'pleased',
   },
 };
@@ -88,7 +88,7 @@ export const Praise: Story = {
 export const Slip: Story = {
   args: {
     message: 'What can they take after that move?',
-    move: { label: 'Nc3', grade: 'mistake', score: '0.0' },
+    move: { label: 'Nc3', grade: 'mistake', score: 'Even' },
     mood: 'concerned',
   },
 };

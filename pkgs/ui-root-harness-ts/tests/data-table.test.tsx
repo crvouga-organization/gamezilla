@@ -34,6 +34,7 @@ function table(
     ],
     rows: WORKERS,
     rowKey: (w) => w.id,
+    compactRow: (w) => `${w.id} · ${w.active} active`,
     loading: false,
     loadingLabel: 'Reading workers…',
     empty: { title: 'No workers', body: 'Workers appear once they report.' },
@@ -78,18 +79,20 @@ describe('DataTable', () => {
     const user = userEvent.setup();
     const retry = mock(() => undefined);
     const failure = {
-      title: 'Workers could not be loaded.',
-      body: 'Check your connection and try again.',
+      title: 'Workers could not be loaded',
       onRetry: retry,
     };
     const [rows, setRows] = createSignal<readonly Worker[] | undefined>();
     renderUi(() => <DataTable {...table({ rows: rows(), failure })} />);
     expect(screen.queryByRole('table')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledTimes(1);
     setRows(WORKERS);
     flush();
-    expect(screen.getByText('Workers could not be loaded.')).toBeTruthy();
+    expect(screen.queryByText('Workers could not be loaded')).toBeNull();
+    expect(screen.getByText('This may be out of date')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
@@ -179,10 +182,33 @@ describe('DataTable paging and phone', () => {
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  test('phone: rows become cards headed by the primary column', () => {
+  test('phone: each row is its one-line summary', () => {
     renderUi(() => <DataTable {...table()} />, { width: 390 });
     expect(screen.queryByRole('table')).toBeNull();
     const list = screen.getByRole('list', { name: 'Workers' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    const items = within(list).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'worker-a · 3 active',
+      'worker-b · 7 active',
+    ]);
+  });
+
+  test('empty: the next step out of an empty result is a button', async () => {
+    const user = userEvent.setup();
+    const showAll = mock(() => undefined);
+    renderUi(() => (
+      <DataTable
+        {...table({
+          rows: [],
+          empty: {
+            title: 'No busy workers',
+            body: 'Every worker is idle.',
+            action: { label: 'Show every worker', onPress: showAll },
+          },
+        })}
+      />
+    ));
+    await user.click(screen.getByRole('button', { name: 'Show every worker' }));
+    expect(showAll).toHaveBeenCalledTimes(1);
   });
 });

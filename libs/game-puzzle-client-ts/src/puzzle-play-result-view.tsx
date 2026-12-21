@@ -13,7 +13,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
-import { PuzzleShareButton } from './puzzle-play-solve-view';
+import { puzzleShareRun } from './puzzle-play-solve-view';
 import { PuzzleRating } from './puzzle-rating';
 import { finishedAfterFailing } from './puzzle-status-line';
 import { PuzzleSummaryCard } from './puzzle-summary-card';
@@ -91,13 +91,15 @@ function ResultFacts(props: {
 }
 
 /**
- * The rating the finished puzzle made, in the one line over the board.
+ * What the finished puzzle did to the solver's rating and streak, on the
+ * title's line: the first thing read on every size, never scrolled away
+ * with the moves.
  */
-export function PuzzleResultInfo(props: {
+export function PuzzleResultStanding(props: {
   readonly attempt: PuzzleStageScreenViewProps;
 }): JSX.Element {
   return (
-    <Section purpose="outcome">
+    <>
       <Show
         when={
           props.attempt.status === 'solved' &&
@@ -116,6 +118,16 @@ export function PuzzleResultInfo(props: {
           />
         )}
       </Show>
+    </>
+  );
+}
+
+/** What the finished puzzle was: its rating and themes, over the moves. */
+export function PuzzleResultInfo(props: {
+  readonly attempt: PuzzleStageScreenViewProps;
+}): JSX.Element {
+  return (
+    <Section purpose="outcome">
       <ResultFacts attempt={props.attempt} />
     </Section>
   );
@@ -157,7 +169,7 @@ export function PuzzleResultSummary(props: {
             ? props.attempt.line.nav
             : undefined
         }
-        sharing={<PuzzleShareButton attempt={props.attempt} />}
+        onShare={puzzleShareRun(props.attempt)}
       />
     </Section>
   );

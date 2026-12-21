@@ -10,11 +10,14 @@ import { Subject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { type OnlineNowGlance, useOnlineNowSummary } from './live-labels';
 import { ObservatoryDenial } from './observatory-denial';
 
 export type UserObservatoryScreenViewProps = {
   /** Set when the person may not open the User Observatory; replaces the screen. */
   readonly denial?: DenialView | undefined;
+  /** Who is online now, counted; the Online now row leads with it. */
+  readonly online: OnlineNowGlance;
   /** Opens Online now: everyone using the app, as a table. */
   readonly onOpenOnlineNow: () => void;
   /** Offers the Synthetic Population panel, the Synthetic Users' own part. */
@@ -26,6 +29,7 @@ function UserObservatoryLinks(props: {
   readonly administration: UserObservatoryScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
+  const summary = useOnlineNowSummary();
   return (
     <Page
       purpose="settings"
@@ -35,38 +39,38 @@ function UserObservatoryLinks(props: {
         { name: <Trans>User Observatory</Trans> },
       ]}
     >
-      <Collection scope="topic" title={<Trans>Using the app</Trans>}>
+      <Collection scope="topic">
         <Entry
           behavior="open"
           identity={<Subject subject="stats" />}
           title={t`Online now`}
-          description={t`Everyone using the app now, people and Synthetic Users, and watching them live`}
+          description={summary.glance(props.administration.online)}
           run={() => props.administration.onOpenOnlineNow()}
           dataSet={{ testid: 'observatory-online-now' }}
         />
-      </Collection>
-      <Show when={props.administration.canOpenSyntheticUsers}>
-        <Collection scope="topic" title={<Trans>Synthetic Population</Trans>}>
+        <Show when={props.administration.canOpenSyntheticUsers}>
           <Entry
             behavior="open"
             identity={<Subject subject="automation" />}
             title={t`Synthetic Population`}
-            description={t`The Synthetic Users, their workers, events and the desired synthetic population`}
+            description={t`Synthetic Users, workers, events and the desired population`}
             run={() => props.administration.onOpenSyntheticUsers()}
             dataSet={{ testid: 'observatory-synthetic-users' }}
           />
-        </Collection>
-      </Show>
+        </Show>
+      </Collection>
     </Page>
   );
 }
 
 /**
- * `/admin/observatory`, presentational: the User Observatory's hub. It
- * only links onward: to Online now (whoever is using the app, as a table,
- * each opening a live view) and, for those who may, to the Synthetic
- * Population panel. Its denied state replaces it.
- * `UserObservatoryScreen` wires it.
+ * `/admin/observatory`, presentational: the User Observatory's hub. Its
+ * Online now row answers before it is opened: how many are online now, how
+ * many of each kind and how many playing or looking for an opponent (or
+ * that the count is on its way, or could not be read). It links onward to
+ * Online now (whoever is using the app, as a table, each opening a live
+ * view) and, for those who may, to the Synthetic Population panel. Its
+ * denied state replaces it. `UserObservatoryScreen` wires it.
  */
 export function UserObservatoryScreenView(
   props: UserObservatoryScreenViewProps

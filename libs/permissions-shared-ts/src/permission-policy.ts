@@ -12,7 +12,7 @@ import type {
 import { ACTION, LIMIT, PERMISSION, ROLE } from './permission-catalog';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
-export const PERMISSION_POLICY_VERSION = '2026-12-19.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-20.1';
 
 export const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -86,6 +86,33 @@ const PRIVACY_UNLOCK = {
   },
 } as const;
 
+function notGranted(topic: string) {
+  return {
+    not_granted: {
+      titleKey: `unlock.${topic}.title`,
+      bodyKey: `unlock.${topic}.body`,
+    },
+  } as const;
+}
+
+function sameWhenBlocked(topic: string) {
+  const { not_granted } = notGranted(topic);
+  return { not_granted, restricted: not_granted } as const;
+}
+
+function explainedAs(
+  permissions: readonly AppPermission[],
+  topic: string
+): Record<string, ReturnType<typeof notGranted>> {
+  return Object.fromEntries(
+    permissions.map((permission) => [permission, notGranted(topic)])
+  );
+}
+
+const TEAM_PAGES = ADMIN_PERMISSIONS.filter(
+  (permission) => permission !== PERMISSION.puzzlesManage
+);
+
 const MATCHMAKING_PERMISSIONS: readonly AppPermission[] = [
   PERMISSION.matchmakingUse,
   PERMISSION.matchmakingView,
@@ -142,6 +169,45 @@ function audienceRoles(section: ProfileSection): readonly [string, Role][] {
     ],
   ];
 }
+
+const SPACE_MEMBER_PERMISSIONS: readonly AppPermission[] = [
+  PERMISSION.spacesParticipate,
+  PERMISSION.spacesLeave,
+  PERMISSION.gameSessionJoin,
+  PERMISSION.gameSessionWatch,
+  PERMISSION.gameMultiplayerWatch,
+  PERMISSION.gameSessionPlay,
+];
+
+const SPACE_HOST_PERMISSIONS: readonly AppPermission[] = [
+  PERMISSION.spacesRename,
+  PERMISSION.spacesStop,
+  PERMISSION.spacesEnd,
+  PERMISSION.spacesManageMembers,
+  PERMISSION.spacesSelectGame,
+  PERMISSION.spacesShowScreen,
+  PERMISSION.spacesLeadPuzzle,
+  PERMISSION.spacesLeadClassroom,
+  PERMISSION.spacesRunRoom,
+  PERMISSION.gameSessionCreate,
+  PERMISSION.gameMultiplayerControl,
+  PERMISSION.matchmakingSeekForSpace,
+];
+
+const GAME_CREATOR_PERMISSIONS: readonly AppPermission[] = [
+  PERMISSION.gameSessionConfigure,
+  PERMISSION.gameSessionInvite,
+  PERMISSION.gameSessionBot,
+  PERMISSION.gameSessionStart,
+  PERMISSION.gameSessionCancel,
+  PERMISSION.gameSessionRunLocal,
+];
+
+const PUZZLE_AUTHOR_PERMISSIONS: readonly AppPermission[] = [
+  PERMISSION.puzzlesEditContent,
+  PERMISSION.puzzlesPublishContent,
+  PERMISSION.puzzlesPlaytestContent,
+];
 
 type Role = RoleSpec<AppPolicyKey, AppLimit>;
 
@@ -241,11 +307,7 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
       },
     },
     [ROLE.puzzleAuthor]: {
-      permissions: [
-        PERMISSION.puzzlesEditContent,
-        PERMISSION.puzzlesPublishContent,
-        PERMISSION.puzzlesPlaytestContent,
-      ],
+      permissions: PUZZLE_AUTHOR_PERMISSIONS,
     },
     [ROLE.puzzlePlayer]: {
       permissions: [PERMISSION.puzzlesEditAttempt],
@@ -256,41 +318,14 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
       permissions: [...ADMIN_PERMISSIONS],
     },
     [ROLE.spaceMember]: {
-      permissions: [
-        PERMISSION.spacesParticipate,
-        PERMISSION.spacesLeave,
-        PERMISSION.gameSessionJoin,
-        PERMISSION.gameSessionWatch,
-        PERMISSION.gameMultiplayerWatch,
-        PERMISSION.gameSessionPlay,
-      ],
+      permissions: SPACE_MEMBER_PERMISSIONS,
     },
     [ROLE.spaceHost]: {
       grants: [ROLE.spaceMember],
-      permissions: [
-        PERMISSION.spacesRename,
-        PERMISSION.spacesStop,
-        PERMISSION.spacesEnd,
-        PERMISSION.spacesManageMembers,
-        PERMISSION.spacesSelectGame,
-        PERMISSION.spacesShowScreen,
-        PERMISSION.spacesLeadPuzzle,
-        PERMISSION.spacesLeadClassroom,
-        PERMISSION.spacesRunRoom,
-        PERMISSION.gameSessionCreate,
-        PERMISSION.gameMultiplayerControl,
-        PERMISSION.matchmakingSeekForSpace,
-      ],
+      permissions: SPACE_HOST_PERMISSIONS,
     },
     [ROLE.gameSessionCreator]: {
-      permissions: [
-        PERMISSION.gameSessionConfigure,
-        PERMISSION.gameSessionInvite,
-        PERMISSION.gameSessionBot,
-        PERMISSION.gameSessionStart,
-        PERMISSION.gameSessionCancel,
-        PERMISSION.gameSessionRunLocal,
-      ],
+      permissions: GAME_CREATOR_PERMISSIONS,
     },
   },
   restrictions: {
@@ -330,6 +365,18 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
     },
   },
   unlockRefs: {
+    ...explainedAs(SPACE_HOST_PERMISSIONS, 'host-only'),
+    ...explainedAs(SPACE_MEMBER_PERMISSIONS, 'members-only'),
+    ...explainedAs(GAME_CREATOR_PERMISSIONS, 'game-creator-only'),
+    ...explainedAs(PUZZLE_AUTHOR_PERMISSIONS, 'author-only'),
+    ...explainedAs(TEAM_PAGES, 'team-only'),
+    ...Object.fromEntries(
+      PROFILE_VIEWS.map((view) => [view, sameWhenBlocked('profile-private')])
+    ),
+    [PERMISSION.spacesJoin]: notGranted('space-private'),
+    [PERMISSION.spacesInviteUser]: sameWhenBlocked('space-invite'),
+    [PERMISSION.puzzlesEditAttempt]: notGranted('attempt-owner'),
+    [PERMISSION.billingView]: notGranted('billing-off'),
     [PERMISSION.friendsUse]: {
       requires_account: {
         titleKey: 'unlock.friends.title',
@@ -356,23 +403,36 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
         titleKey: 'unlock.billing-subscribe.title',
         ctaTarget: 'signup',
       },
+      ...notGranted('subscribe-unavailable'),
     },
-    [PERMISSION.billingManage]: SIGN_UP_UNLOCK,
+    [PERMISSION.billingManage]: {
+      ...SIGN_UP_UNLOCK,
+      ...notGranted('billing-off'),
+    },
     [PERMISSION.profileDeleteAccount]: PRIVACY_UNLOCK,
     [PERMISSION.profileExportData]: PRIVACY_UNLOCK,
     [LIMIT.unfinishedMultiplayerGames]: {
-      limit_reached: { titleKey: 'unlock.multiplayer.finish.title' },
-      restricted: { titleKey: 'unlock.game-session.finish.title' },
+      limit_reached: {
+        titleKey: 'unlock.multiplayer.finish.title',
+        bodyKey: 'unlock.multiplayer.finish.body',
+      },
+      restricted: {
+        titleKey: 'unlock.game-session.finish.title',
+        bodyKey: 'unlock.game-session.finish.body',
+      },
     },
     [PERMISSION.puzzlesCustomizeFeed]: SIGN_UP_UNLOCK,
     [PERMISSION.profileReact]: SIGN_UP_UNLOCK,
-    [PERMISSION.friendsSendRequest]: SIGN_UP_UNLOCK,
+    [PERMISSION.friendsSendRequest]: {
+      ...SIGN_UP_UNLOCK,
+      ...sameWhenBlocked('friend-request'),
+    },
     [PERMISSION.friendsCancelRequest]: SIGN_UP_UNLOCK,
     [PERMISSION.friendsAnswerRequest]: SIGN_UP_UNLOCK,
-    [PERMISSION.adminAccess]: SIGN_UP_UNLOCK,
+    [PERMISSION.adminAccess]: { ...SIGN_UP_UNLOCK, ...notGranted('team-only') },
     [PERMISSION.puzzlesManage]: {
       ...SIGN_UP_UNLOCK,
-      not_granted: { titleKey: 'unlock.puzzle-management.title' },
+      ...notGranted('puzzle-management'),
     },
     [LIMIT.hostedSpaces]: {
       limit_reached: {

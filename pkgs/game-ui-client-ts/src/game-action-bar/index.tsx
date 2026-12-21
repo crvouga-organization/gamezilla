@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { IconComponent } from '@pkgs/ui-root-client-ts/create-icon';
 import {
@@ -6,6 +7,7 @@ import {
   CheckIcon,
   ChevronsRightIcon,
   CompassIcon,
+  EllipsisIcon,
   PlayIcon,
   RedoIcon,
   ShuffleIcon,
@@ -16,7 +18,7 @@ import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import styles from '../game-session-layout/command-bar.module.css';
 
 export type GameActionIconName =
@@ -106,10 +108,27 @@ function ActionButton(props: {
   );
 }
 
+function destructive(node: unknown): boolean {
+  return (
+    node instanceof Element &&
+    (node.matches('[data-intent="danger"]') ||
+      node.querySelector('[data-intent="danger"]') !== null)
+  );
+}
+
+export function destructiveLast<T>(nodes: readonly T[]): T[] {
+  return [
+    ...nodes.filter((node) => !destructive(node)),
+    ...nodes.filter(destructive),
+  ];
+}
+
 /**
  * `GameActionBar` -- what a person can do in the game right now, as one
  * wrapping row of buttons: the game's own actions (`items`) and then the
- * frame's commands (`children`: resign, offer a draw). Secondary (outlined)
+ * frame's commands (`children`: resign, offer a draw). A destructive command
+ * (`intent="danger"`: resign, cancel the game) always comes last, after every
+ * helper, whatever order the caller wrote. Secondary (outlined)
  * by default; `emphasis: 'primary'` for the one next step; `pressed` makes an
  * item a tool toggle (`aria-pressed`), so the chosen tool is announced, not
  * only colored. No margins of its own, so it sits in a sticky footer as well
@@ -130,6 +149,7 @@ function ActionButton(props: {
  */
 export function GameActionBar(props: GameActionBarProps): JSX.Element {
   const commands = createScreenSlot(() => props.children);
+  const ordered = createMemo(() => destructiveLast(commands.content.toArray()));
   const items = createMemo(
     () => new Map(props.items.map((item) => [item.id, item]))
   );
@@ -148,10 +168,163 @@ export function GameActionBar(props: GameActionBarProps): JSX.Element {
         <For each={ids()}>
           {(id) => <ActionButton item={items().get(id)} />}
         </For>
-        <Show when={commands.present()}>{commands.content()}</Show>
+        <Show when={commands.present()}>{ordered()}</Show>
       </div>
     </Show>
   );
+}
+
+export function fitCommands<Id>(
+  ids: readonly Id[],
+  slots: number,
+  rankOf: (id: Id) => number
+): { direct: Id[]; more: Id[] } {
+  if (ids.length <= slots) return { direct: [...ids], more: [] };
+  const kept = new Set<Id>();
+  let room = slots - 1;
+  for (const rank of [...new Set(ids.map(rankOf))].sort((a, b) => a - b)) {
+    const tier = ids.filter((id) => rankOf(id) === rank);
+    if (tier.length > room) break;
+    for (const id of tier) kept.add(id);
+    room -= tier.length;
+  }
+  return {
+    direct: ids.filter((id) => kept.has(id)),
+    more: ids.filter((id) => !kept.has(id)),
+  };
+}
+
+const MORE_COMMANDS = 'game-command-more';
+const COMMAND_MIN_WIDTH = 60;
+const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
+
+function commandRank(command: HTMLElement, at: number): number {
+  const given = Number(command.dataset['barRank'] ?? Number.NaN);
+  if (!Number.isNaN(given)) return given;
+  if (destructive(command)) return RANK.destructive + at;
+  if (command.matches('[aria-haspopup]')) return RANK.menu;
+  return command.matches('[data-variant="solid"][data-intent="primary"]')
+    ? RANK.step + at
+    : RANK.command + at;
+}
+
+function naturalWidths(row: HTMLElement, commands: readonly HTMLElement[]) {
+  for (const command of commands) command.removeAttribute('data-bar-overflow');
+  row.dataset['measuring'] = 'true';
+  const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
+  row.removeAttribute('data-measuring');
+  return widths;
+}
+
+function overflowingCommands(row: HTMLElement): readonly HTMLElement[] {
+  const commands = [...row.querySelectorAll<HTMLElement>('.btn')].filter(
+    (command) => command.dataset['testid'] !== MORE_COMMANDS
+  );
+  const widths = naturalWidths(row, commands);
+  const style = getComputedStyle(row);
+  if (style.flexWrap !== 'nowrap' || row.clientWidth === 0) return [];
+  const gap = Number.parseFloat(style.columnGap) || 0;
+  const ranks = new Map(
+    commands.map((each, at) => [each, commandRank(each, at)])
+  );
+  const drawn = (direct: readonly HTMLElement[], menu: boolean): number =>
+    direct.reduce((sum, each) => sum + (widths.get(each) ?? 0) + gap, 0) +
+    (menu ? COMMAND_MIN_WIDTH : -gap);
+  for (let slots = commands.length; slots > 1; slots -= 1) {
+    const fit = fitCommands(commands, slots, (each) => ranks.get(each) ?? 0);
+    if (drawn(fit.direct, fit.more.length > 0) <= row.clientWidth)
+      return fit.more;
+  }
+  return commands.slice(1);
+}
+
+function MoreCommands(props: {
+  open: boolean;
+  toggle: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Button
+      title={t`More`}
+      icon={EllipsisIcon}
+      variant="outline"
+      intent="neutral"
+      aria-expanded={props.open}
+      onClick={() => props.toggle()}
+      dataSet={{ testid: MORE_COMMANDS, 'more-commands': '' }}
+    />
+  );
+}
+
+function createDismissal(
+  opened: () => HTMLElement | undefined,
+  close: () => void
+): void {
+  createEffect(opened, (element) => {
+    if (element === undefined) return;
+    const leave = (event: Event): void => {
+      const target = event.target instanceof Element ? event.target : null;
+      const command = target?.closest<HTMLElement>('.btn');
+      if (
+        event.type === 'click'
+          ? command?.dataset['testid'] !== MORE_COMMANDS
+          : !element.contains(target)
+      )
+        close();
+    };
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      close();
+    };
+    element.addEventListener('click', leave);
+    element.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', leave);
+    return () => {
+      element.removeEventListener('click', leave);
+      element.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', leave);
+    };
+  });
+}
+
+function createRowOverflow() {
+  const [row, setRow] = createSignal<HTMLElement>();
+  const [more, setMore] = createSignal(false);
+  const [open, setOpen] = createSignal(false);
+  createEffect(row, (element) => {
+    if (element === undefined || typeof ResizeObserver === 'undefined') return;
+    const fit = (): void => {
+      const over = overflowingCommands(element);
+      for (const command of over) command.dataset['barOverflow'] = 'true';
+      setMore(over.length > 0);
+      if (over.length === 0) setOpen(false);
+    };
+    fit();
+    const resized = new ResizeObserver(fit);
+    const changed = new MutationObserver(fit);
+    resized.observe(element);
+    changed.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => {
+      resized.disconnect();
+      changed.disconnect();
+    };
+  });
+  createDismissal(
+    () => (open() ? row() : undefined),
+    () => setOpen(false)
+  );
+  const toggle = (): void => {
+    const element = row();
+    if (element !== undefined && !open())
+      element.style.setProperty('--row-height', `${element.offsetHeight}px`);
+    setOpen((now) => !now);
+  };
+  return { setRow, more, open, toggle };
 }
 
 export type GameCommandBarProps = {
@@ -170,12 +343,17 @@ export type GameCommandBarProps = {
 /**
  * `GameCommandBar` -- consistent action bar shared across game sessions,
  * matchmaking, puzzle packs, and chess puzzles: an optional promoted primary
- * CTA above a single horizontal row of icon-equipped actions.
+ * CTA above a single horizontal row of icon-equipped actions. On a phone the
+ * row stays one line and never scrolls sideways: commands that do not fit go
+ * behind a "More" button that lifts them over the row, last written first and
+ * destructive ones before any other. `data-bar-rank` on a command says how
+ * long it keeps its place (0 always stays); equal ranks leave together.
  */
 export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
   const primary = createScreenSlot(() => props.primary);
   const row = createScreenSlot(() => props.children);
   const footer = createScreenSlot(() => props.footer);
+  const overflow = createRowOverflow();
   return (
     <Show when={primary.present() || row.present() || footer.present()}>
       <div
@@ -192,8 +370,16 @@ export function GameCommandBar(props: GameCommandBarProps): JSX.Element {
           </div>
         </Show>
         <Show when={row.present()}>
-          <div class={styles['row']} data-command-part="row">
+          <div
+            ref={overflow.setRow}
+            class={styles['row']}
+            data-command-part="row"
+            data-expanded={overflow.open() ? 'true' : undefined}
+          >
             {row.content()}
+            <Show when={overflow.more()}>
+              <MoreCommands open={overflow.open()} toggle={overflow.toggle} />
+            </Show>
           </div>
         </Show>
         <Show when={footer.present()}>

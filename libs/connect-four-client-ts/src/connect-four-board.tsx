@@ -115,6 +115,7 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
       poppableColumns={poppable()}
       control={control()}
       preferences={{ lastDisc: recent(), followDrops: follow() }}
+      dropMarkers
       suggested={props.suggested}
       onAim={() => cues.feel?.('select')}
       onRefuseDrop={() => cues.play('refused')}

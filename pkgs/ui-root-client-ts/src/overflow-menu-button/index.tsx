@@ -225,7 +225,7 @@ function TriggerFace(props: {
       }
     >
       <SdkButton
-        class="clickable clickableTint rounded-full overflow-hidden"
+        class="clickable clickableTint hitTarget rounded-full"
         {...dataAttrs(props.dataSet)}
         type="button"
         onClick={() => props.onOpen()}
@@ -233,7 +233,9 @@ function TriggerFace(props: {
         aria-haspopup="menu"
         aria-expanded={props.menu.open() ? 'true' : 'false'}
       >
-        {props.trigger}
+        <span class="box shrink max-w-full rounded-full overflow-hidden">
+          {props.trigger}
+        </span>
       </SdkButton>
     </Show>
   );

@@ -44,6 +44,8 @@ export function FrameChoiceRow(props: {
   readonly choice?: string | undefined;
   readonly title: JSX.Element;
   readonly caption?: JSX.Element | undefined;
+  /** What a press does, in full, where the row shows a name alone. */
+  readonly name?: string | undefined;
   readonly leading?: JSX.Element | undefined;
   readonly subject?: EntrySubject | undefined;
   /** The choice the seat or game holds now. */
@@ -63,6 +65,7 @@ export function FrameChoiceRow(props: {
       behavior="choose"
       title={props.title}
       description={props.caption}
+      name={props.name}
       identity={props.leading}
       subject={props.subject}
       selected={props.selected}

@@ -50,6 +50,11 @@ test('a nested account screen offers Back while it loads', () => {
   expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
 });
 
+test('an account screen says what it is loading while its code arrives', () => {
+  renderChrome(() => <AccountDevicesLoading />);
+  expect(screen.getByText('Loading your devices…')).toBeTruthy();
+});
+
 // regression: account-loading-screen-id-builds-text-on-read
 test('a nested account screen that arrives replaces its loading view cleanly', async () => {
   const pending = pendingScreen();

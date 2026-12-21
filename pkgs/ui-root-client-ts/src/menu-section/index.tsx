@@ -24,9 +24,9 @@ export type MenuSectionProps = {
    */
   footerInside?: boolean | undefined;
   /**
-   * What the group is for, in one short line under its label. Shown only
-   * where the label has a column of its own (a desktop menu screen); a
-   * phone keeps to the label, so nothing here may be needed to use a row.
+   * What the group is for, in one short line under its label, at every
+   * width: in the label's own column on a desktop menu screen, between the
+   * label and the rows elsewhere. Leave it out when the label says it all.
    */
   description?: JSX.Element | undefined;
   children: JSX.Element;
@@ -81,9 +81,7 @@ function MenuSectionRows(
 export function MenuSection(props: MenuSectionProps): JSX.Element {
   const layout = useMenuSectionLayout();
   const title = createScreenSlot(() => props.title);
-  const description = createScreenSlot(() =>
-    layout() === 'aside' ? props.description : undefined
-  );
+  const description = createScreenSlot(() => props.description);
   const rows = (): JSX.Element => (
     <MenuSectionRows
       separator={props.separator}
@@ -102,10 +100,17 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           class="box gap-2"
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
-          <Show when={title.present()}>
-            <h3 class="text textSectionLabel line-clamp-1 px-1">
-              {title.content()}
-            </h3>
+          <Show when={title.present() || description.present()}>
+            <div class="box gap-1 px-1">
+              <Show when={title.present()}>
+                <h3 class="text textSectionLabel line-clamp-1">
+                  {title.content()}
+                </h3>
+              </Show>
+              <Show when={description.present()}>
+                <p class="text textCaption">{description.content()}</p>
+              </Show>
+            </div>
           </Show>
           {rows()}
         </section>

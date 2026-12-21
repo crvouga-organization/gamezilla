@@ -100,11 +100,11 @@ describe('the settings of every Light Cycles mode', () => {
     ]);
   });
 
-  test('are kept per device for the family, with today’s behaviour as the default', () => {
+  test('are kept per device for the family, each starting from the screen’s own best fit', () => {
     expect(String(lightCyclesCameraPreference.storageKey)).toBe(
       'ui.prefs/game-light-cycles-camera'
     );
-    expect(lightCyclesCameraPreference.default).toBe('follow');
+    expect(lightCyclesCameraPreference.default).toBe('automatic');
     expect(lightCyclesRiderSizePreference.default).toBe('automatic');
 
     expect(lightCyclesTurnPreviewPreference.default).toBe(true);
@@ -126,6 +126,21 @@ describe('the arena', () => {
         .getByTestId('arena-arena-rider-0')
         .querySelector('[data-turn-preview="up"]')
     ).not.toBeNull();
+  });
+
+  test('shows the whole arena on a wide screen by default, and follows there when asked', async () => {
+    const wide = await arena([], 1440);
+    expect(wide.getByTestId('arena-arena').getAttribute('data-follow')).toBe(
+      'arena'
+    );
+    wide.unmount();
+    const following = await arena(
+      [[lightCyclesCameraPreference, 'follow']],
+      1440
+    );
+    expect(
+      following.getByTestId('arena-arena').getAttribute('data-follow')
+    ).toBe('0');
   });
 
   test('shows the whole arena when the camera preference says so', async () => {

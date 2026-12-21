@@ -36,6 +36,7 @@ import {
 } from './lesson-complete-dialog';
 import { useLessonCues } from './lesson-cues';
 import { LessonExplanation } from './lesson-explanation';
+import { lessonPrompt, namedMistake } from './lesson-prompt';
 import { nextIncompleteStep } from './navigation';
 import { Syllabus } from './syllabus';
 
@@ -151,31 +152,6 @@ function LessonControls(
         />
       </Show>
     </>
-  );
-}
-
-function namedMistake(
-  step: LessonStep,
-  wrong: string | null,
-  position: string,
-  count: number
-): string | undefined {
-  if (wrong === null) return undefined;
-  const specific = step.mistakePrompt?.(wrong, position, count);
-  return specific ?? undefined;
-}
-
-function lessonPrompt(
-  step: LessonStep,
-  position: string,
-  count: number,
-  challenge: string | undefined
-): string {
-  if (count === 0 && challenge !== undefined) return challenge;
-  return (
-    step.nextPrompt?.(position, count, challenge === undefined) ??
-    challenge ??
-    step.prompt()
   );
 }
 
@@ -473,6 +449,7 @@ function Practice(props: PracticeProps): JSX.Element {
 
 export function ClassroomView(props: {
   title: string;
+  summary?: JSX.Element | undefined;
   lesson: GameLesson;
   speaker?: CompanionSpeaker | undefined;
   cues?: GameCues | undefined;
@@ -492,7 +469,12 @@ export function ClassroomView(props: {
       when={selected()}
       keyed
       fallback={
-        <Syllabus title={props.title} lesson={props.lesson} room={props.room} />
+        <Syllabus
+          title={props.title}
+          summary={props.summary}
+          lesson={props.lesson}
+          room={props.room}
+        />
       }
     >
       {(_run) => {
@@ -524,6 +506,7 @@ export function ClassroomView(props: {
 
 export function GameHowToPlayView(props: {
   title: string;
+  summary?: JSX.Element | undefined;
   gameId: string;
   lesson: GameLesson;
   activeId: string | undefined;
@@ -538,6 +521,7 @@ export function GameHowToPlayView(props: {
   return (
     <ClassroomView
       title={props.title}
+      summary={props.summary}
       lesson={props.lesson}
       speaker={props.speaker}
       cues={props.cues}

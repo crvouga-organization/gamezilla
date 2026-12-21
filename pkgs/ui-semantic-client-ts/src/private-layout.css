@@ -1,0 +1,37 @@
+[data-related="fit"] > * {
+  flex: 1 1 0;
+  min-inline-size: fit-content;
+}
+
+[data-placeholder] {
+  display: inline-block;
+  vertical-align: middle;
+  block-size: 0.75em;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface-muted);
+}
+
+[data-placeholder="short"] {
+  inline-size: 6rem;
+}
+
+[data-placeholder="medium"] {
+  inline-size: 9rem;
+}
+
+[data-placeholder="long"] {
+  inline-size: 12rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-placeholder] {
+    animation: semantic-placeholder-pulse var(--ui-duration-breathe)
+      var(--ui-easing-standard) infinite;
+  }
+}
+
+@keyframes semantic-placeholder-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

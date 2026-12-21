@@ -28,8 +28,14 @@ export function Preferences(props: Access) {
         summary={t`On this device`}
       >
         <ThemePreferenceRow />
-        <SoundPreferenceRows />
         <HapticsPreferenceRow />
+      </Collection>
+      <Collection
+        scope="topic"
+        title={t`Sound`}
+        summary={t`Volume and what plays`}
+      >
+        <SoundPreferenceRows channels="disclosed" />
         {props.children}
       </Collection>
     </Show>

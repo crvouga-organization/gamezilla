@@ -142,22 +142,7 @@ const workspaceSections = {
     align: 'center',
     gap: 'md',
   },
-  resourceActions: {
-    direction: 'horizontal',
-    paddingX: 'lg',
-    paddingY: 'sm',
-    align: 'center',
-    justify: 'between',
-    gap: 'sm',
-  },
   resource: { direction: 'vertical', kind: 'panel', grow: true },
-  resourceSummary: {
-    direction: 'vertical',
-    grow: true,
-    padding: 'lg',
-    gap: 'md',
-    justify: 'between',
-  },
   guests: {
     direction: 'horizontal',
     wrap: true,
@@ -165,7 +150,12 @@ const workspaceSections = {
     justify: 'between',
     gap: 'xs',
   },
-  resourceLink: { direction: 'horizontal', align: 'center', width: 'full' },
+  resourceLink: {
+    direction: 'horizontal',
+    align: 'center',
+    width: 'full',
+    grow: true,
+  },
   resourceIdentity: {
     direction: 'horizontal',
     padding: 'lg',
@@ -281,10 +271,13 @@ export function sectionPlan(purpose: SectionPurpose): SectionPlan {
   return sections[purpose];
 }
 
+const fittedRelationships = {
+  statistics: { gap: 'sm' },
+  totals: { gap: 'md' },
+} as const satisfies Record<string, Pick<GridProps, 'gap'>>;
+
 const relationships = {
-  statistics: { columns: 3, gap: 'sm' },
   catalog: { columns: { base: 1, md: 2 }, gap: 'sm' },
-  totals: { columns: 3, gap: 'md' },
   observer: { columns: { base: 1, lg: 2 }, gap: 'xl', align: 'start' },
   settings: { columns: { base: 1, lg: 2 }, align: 'start', gap: 'lg' },
   address: { columns: 2, gap: 'sm' },
@@ -292,8 +285,21 @@ const relationships = {
   spaces: { columns: 2, gap: 'md' },
 } as const satisfies Record<string, GridProps>;
 
-export type Relationship = keyof typeof relationships;
-export function relatedPlan(relationship: Relationship): GridProps {
+export type Relationship =
+  | keyof typeof relationships
+  | keyof typeof fittedRelationships;
+export type RelatedPlan =
+  | (GridProps & { fit?: never })
+  | (Pick<GridProps, 'gap'> & { fit: true; columns?: never; align?: never });
+function fitsContent(
+  relationship: Relationship
+): relationship is keyof typeof fittedRelationships {
+  return relationship in fittedRelationships;
+}
+
+export function relatedPlan(relationship: Relationship): RelatedPlan {
+  if (fitsContent(relationship))
+    return { ...fittedRelationships[relationship], fit: true };
   return relationships[relationship];
 }
 

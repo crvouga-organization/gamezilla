@@ -5,26 +5,12 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { Show } from 'solid-js';
+import { PuzzleLogOutcome } from './puzzle-log-outcome';
 
 function formatSignedDelta(delta: number): string {
   if (delta > 0) return `+${delta}`;
   return String(delta);
-}
-
-function GameLogOutcome(props: {
-  outcome: PuzzleGameLogEntry['outcome'];
-}): JSX.Element {
-  return (
-    <Switch fallback={<Trans>Abandoned</Trans>}>
-      <Match when={props.outcome === 'solved'}>
-        <Trans>Solved</Trans>
-      </Match>
-      <Match when={props.outcome === 'failed'}>
-        <Trans>Failed</Trans>
-      </Match>
-    </Switch>
-  );
 }
 
 function GameLogChange(props: { entry: PuzzleGameLogEntry }): JSX.Element {
@@ -60,15 +46,10 @@ export function PuzzleGameLogRow(props: PuzzleGameLogRowProps): JSX.Element {
       run={props.onClick}
       topic={solved() ? 'solved' : 'unsolved'}
       title={
-        <Phrase
-          purpose="citation"
+        <PuzzleLogOutcome
+          entry={props.entry}
           testId={`chess-game-log-row-${props.entry.puzzleId}-title`}
-        >
-          <GameLogOutcome outcome={props.entry.outcome} />{' '}
-          <Phrase purpose="reference" meaning="inactive">
-            {props.entry.puzzleRating}
-          </Phrase>
-        </Phrase>
+        />
       }
       description={timeLabel()}
       value={<GameLogChange entry={props.entry} />}

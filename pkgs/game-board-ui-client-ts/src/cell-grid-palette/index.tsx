@@ -33,6 +33,11 @@ export type CellGridPaletteItem<K extends string = string> = {
 export type CellGridPaletteProps<K extends string = string> = {
   /** Names the group, shown above it (`Tool`). */
   readonly label: string;
+  /**
+   * Keeps the name in view on a phone too, where a lone palette hides it:
+   * for one of several palettes that only their names tell apart.
+   */
+  readonly labelAlwaysShown?: boolean | undefined;
   /** The board's palette, so each swatch matches the board it paints. */
   readonly boardTheme?: CellGridBoardProps['boardTheme'];
   readonly items: readonly CellGridPaletteItem<K>[];
@@ -139,6 +144,7 @@ export function CellGridPalette<K extends string = string>(
   return (
     <div
       class={styles['palette']}
+      data-label={props.labelAlwaysShown === true ? 'always' : undefined}
       {...dataAttrs({ component: 'CellGridPalette' })}
     >
       <span

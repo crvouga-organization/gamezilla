@@ -17,14 +17,15 @@ export function StoryStartAttempt(props: {
         <Action
           scope="step"
           run={() => undefined}
-          label="Continue saved attempt"
+          label="Continue"
           task="play"
         />
       </Show>
       <Action
         scope="step"
         run={() => undefined}
-        label="Start a new attempt"
+        label={props.continuing ? 'Start over' : 'Play'}
+        task={props.continuing ? undefined : 'play'}
         purpose={props.continuing ? 'alternative' : 'primary'}
         disabled={props.disabled}
       />
@@ -70,18 +71,13 @@ export function StoryKeptPositions(): JSX.Element {
     <Collection
       scope="topic"
       title="Saved positions"
-      note="Choose a saved position to continue. Your other positions stay kept."
+      note="This puzzle was continued in more than one place, so each position was saved. Choose one to carry on from; the others stay saved."
     >
-      <Entry
-        behavior="choose"
-        title="Saved position 1"
-        value="Kept"
-        run={() => undefined}
-      />
+      <Entry behavior="choose" title="Saved position 1" run={() => undefined} />
       <Entry
         behavior="read"
         title="Saved position 2"
-        value="Current"
+        value="On the board"
         disabled
       />
     </Collection>

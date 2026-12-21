@@ -1,0 +1,4 @@
+{
+  "summary": "On a 390px phone the puzzle command row held a wide primary plus up to seven 60px buttons (Reveal, Skip, Start, Previous, Next, End, Latest, Share), so End and Share sat behind a sideways scroll nobody could see. The row now draws only the commands that fit and puts the least used behind one labelled More menu.",
+  "regressionTest": "pkgs/game-companion-client-ts/tests/puzzle-bar-fit.test.ts"
+}

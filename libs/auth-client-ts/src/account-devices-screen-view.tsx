@@ -9,13 +9,17 @@ import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { AccountDeviceMenuRow } from './account-device-menu-row';
 import type { AccountDeviceView } from './account-device-view';
 import { AccountSyncErrorNotice } from './account-sync-error-notice';
+import {
+  SignOutEverywhereConfirm,
+  SignOutEverywhereRow,
+} from './sign-out-everywhere';
 
 export type AccountDevicesStatus = 'signedOut' | 'loading' | 'ready';
 
@@ -30,6 +34,12 @@ export type AccountDevicesScreenViewProps = {
   readonly onOpenDevice: (deviceId: string) => void;
   /** Writes the account id to the clipboard. */
   readonly copy: ClipboardCopy;
+  /** The sign-out-everywhere confirmation is open. */
+  readonly signingOutEverywhere: boolean;
+  readonly onSignOutEverywhere: () => void;
+  readonly onCancelSignOutEverywhere: () => void;
+  /** Ends every session; rejects when it could not. */
+  readonly onConfirmSignOutEverywhere: () => Promise<void>;
 };
 
 function DevicesSignInPrompt(props: { onSignIn: () => void }): JSX.Element {
@@ -40,11 +50,33 @@ function DevicesSignInPrompt(props: { onSignIn: () => void }): JSX.Element {
       subject="device"
       title={<Trans>Sign in to see your devices</Trans>}
       body={
-        <Trans>Every install signed into your account shows up here.</Trans>
+        <Trans>
+          Every phone, tablet and browser signed in to your account is listed
+          here.
+        </Trans>
       }
       action={{ label: t`Sign in`, onClick: () => props.onSignIn() }}
       dataSet={{ testid: Handles.accountDevicesSignIn }}
     />
+  );
+}
+
+function UnrecognisedDeviceRemedy(props: {
+  readonly onSignOutEverywhere: () => void;
+}): JSX.Element {
+  return (
+    <Collection
+      scope="topic"
+      title={<Trans>Don't recognise a device?</Trans>}
+      note={
+        <Trans>
+          This signs out every device, including this one. Then sign in again on
+          the devices you use.
+        </Trans>
+      }
+    >
+      <SignOutEverywhereRow onOpen={props.onSignOutEverywhere} />
+    </Collection>
   );
 }
 
@@ -70,7 +102,7 @@ function AccountDevicesList(props: {
             />
           </Phrase>
         }
-        note={<Trans>Tap a device for details.</Trans>}
+        summary={<Trans>Signed in to your account</Trans>}
       >
         <For each={props.account.devices}>
           {(device) => (
@@ -81,13 +113,16 @@ function AccountDevicesList(props: {
           )}
         </For>
       </Collection>
+      <UnrecognisedDeviceRemedy
+        onSignOutEverywhere={props.account.onSignOutEverywhere}
+      />
       <CollectionContext>
         <Transfer
           purpose="identifier"
           label={<Trans>Account ID</Trans>}
           value={props.account.accountId}
           copy={(text) => props.account.copy(text)}
-          explanation={t`Tap to copy`}
+          explanation={t`Support may ask for this. Tap to copy.`}
         />
       </CollectionContext>
     </Section>
@@ -105,29 +140,29 @@ function DevicesPlaceholder(props: {
   readonly account: Pick<AccountDevicesScreenViewProps, 'status' | 'onSignIn'>;
 }): JSX.Element {
   return (
-    <Switch
-      fallback={
-        <Empty
-          scope="page"
-          subject="device"
-          title={<Trans>No devices yet</Trans>}
-          body={<Trans>Devices appear here after they sign in.</Trans>}
-        />
-      }
+    <Show
+      when={props.account.status !== 'signedOut'}
+      fallback={<DevicesSignInPrompt onSignIn={props.account.onSignIn} />}
     >
-      <Match when={props.account.status === 'signedOut'}>
-        <DevicesSignInPrompt onSignIn={props.account.onSignIn} />
-      </Match>
-      <Match when={props.account.status === 'loading'}>
-        <Loading scope="page" caption={<Trans>Loading your devices…</Trans>} />
-      </Match>
-    </Switch>
+      <Empty
+        scope="page"
+        read={{ pending: props.account.status === 'loading' }}
+        subject="device"
+        title={<Trans>No devices to show yet</Trans>}
+        body={
+          <Trans>
+            This list fills in once this device has finished syncing.
+          </Trans>
+        }
+      />
+    </Show>
   );
 }
 
 /**
- * `/more/account/devices`, presentational: every install signed into the
- * account, or why none are listed (signed out, loading, none yet).
+ * `/more/account/devices`, presentational: every device signed in to the
+ * account and what to do about one that is not recognised, or why none are
+ * listed (signed out, loading, none yet).
  * `AccountDevicesScreen` reads the devices from sync.
  */
 export function AccountDevicesScreenView(
@@ -141,6 +176,11 @@ export function AccountDevicesScreenView(
       >
         <AccountDevicesList account={props} />
       </Show>
+      <SignOutEverywhereConfirm
+        confirming={props.signingOutEverywhere}
+        onClose={props.onCancelSignOutEverywhere}
+        onConfirm={props.onConfirmSignOutEverywhere}
+      />
     </Page>
   );
 }

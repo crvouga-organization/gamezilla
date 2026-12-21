@@ -3,7 +3,7 @@ import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
 import { mistakeMark, solutionArrow } from './actions/annotations';
 import { accounts, open } from './actions/people';
-import { setup, solve, start, training } from './puzzles';
+import { reach, setup, solve, start, training } from './puzzles';
 
 const teachingPuzzle = '00QF0';
 const assistant = 'puzzle-assistant';
@@ -430,7 +430,7 @@ async function lookBack(d: Director) {
         .locator(square + '[aria-label*="Solution destination"]')
         .press('Enter');
       await a.see(H.chessPuzzleMovePly(1));
-      await a.see(H.chessPuzzleMoveNav('start'));
+      await reach(a, H.chessPuzzleMoveNav('start'));
     }
   );
   await d.step(
@@ -449,6 +449,7 @@ async function lookBack(d: Director) {
     'Jump back to the current move',
     'The review warning clears and the most recent position returns',
     async () => {
+      await reach(a, H.chessPuzzleMoveNav('end'));
       await a.hit(H.chessPuzzleMoveNav('end'));
       await a.see(H.chessPuzzleBoard);
       await expect(a.loc(assistant)).not.toContainText(

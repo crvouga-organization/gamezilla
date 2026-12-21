@@ -10,6 +10,7 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 export type ContentPublicationProps = {
   document: ContentDocument;
@@ -47,7 +48,7 @@ async function runPublication(
     args
   );
   if (!result.ok)
-    throw new Error(result.failures[0]?.message ?? ports.notChecked());
+    throw explained(result.failures[0]?.message ?? ports.notChecked());
 }
 
 export function useContentPublication(

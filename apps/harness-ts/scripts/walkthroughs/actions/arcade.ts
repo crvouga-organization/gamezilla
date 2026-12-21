@@ -164,6 +164,8 @@ async function privacy(d: Director) {
       return 'Only own fleet and public shots';
     });
 }
+const press = (p: Player, name: string) =>
+  p.page.getByRole('button', { name, exact: true }).click();
 export async function fleets(d: Director, openingShots = true) {
   await find(d, 'battleship');
   await d.step(
@@ -174,11 +176,9 @@ export async function fleets(d: Director, openingShots = true) {
       d.together(d.all, async (p) => {
         const choose = p.loc('multiplayer-setup-choose');
         await expect(choose).toBeDisabled();
-        await p.page.getByRole('button', { name: /Preset.*Perimeter/ }).click();
-        if (p.id === 'B')
-          await p.page
-            .getByRole('button', { name: 'Mirror', exact: true })
-            .click();
+        await press(p, 'More tools');
+        await press(p, 'Perimeter fleet');
+        if (p.id === 'B') await press(p, 'Mirror sideways');
         await p.verify('All ships placed', async () => {
           await expect(choose).toBeEnabled();
           return await p.loc('multiplayer-setup-progress').innerText();

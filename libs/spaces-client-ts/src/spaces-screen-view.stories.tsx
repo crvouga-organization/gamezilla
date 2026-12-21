@@ -85,10 +85,11 @@ type Story = StoryObj<typeof meta>;
 /**
  * An active person's lobby: under "Hosting 2 spaces" the one open here
  * and their other (both "Open"), then under "Shared with you" four
- * friends' spaces, from filling up to "No one else here", each "Join". Every
- * space wears its own mark (its colour and initial), the host's face is
- * secondary, and every row has the same anatomy: name, host and guests,
- * with what pressing it does at its trailing edge.
+ * friends' spaces, from filling up to "No one else here", each "Join".
+ * Every space reads the same on a phone row and a desktop card: its name
+ * with what pressing it does, whose it is and what is being played, then
+ * who is there and since when. A space the viewer hosts does not repeat
+ * "Hosted by you" under "Hosting".
  */
 export const Populated: Story = {};
 
@@ -97,7 +98,10 @@ export const Loading: Story = {
   args: { status: 'loading', hostedCount: 0, spaces: [] },
 };
 
-/** The lobby has answered with nothing: the empty state offers to start one. */
+/**
+ * The lobby has answered with nothing: what a space is for, that shared
+ * spaces arrive here too, and New space to start one.
+ */
 export const Empty: Story = { args: { hostedCount: 0, spaces: [] } };
 
 /**
@@ -208,7 +212,10 @@ export const LongArchive: Story = {
   },
 };
 
-/** A long name gets two lines; a long host name ends in an ellipsis. */
+/**
+ * A long name gets two lines; a long host name ends in an ellipsis, and the
+ * line of faces under it keeps its place.
+ */
 export const LongContent: Story = {
   args: {
     hostedCount: 0,
@@ -327,33 +334,24 @@ async function openCardActions(
   exit: 'stop' | 'leave'
 ): Promise<void> {
   const canvas = within(canvasElement);
-  const menuId = SpaceCardTestIds.menu(space.spaceId);
-  const exitId =
-    exit === 'stop'
-      ? SpaceCardTestIds.stop(space.spaceId)
-      : SpaceCardTestIds.leave(space.spaceId);
-  const trigger = await waitFor(() => {
-    const found = canvas.queryByTestId(menuId) ?? canvas.queryByTestId(exitId);
-    if (found === null) throw new Error('card actions not rendered yet');
-    return found;
-  });
-  if (trigger.getAttribute('data-testid') !== menuId) {
-    await expect(trigger).toBeVisible();
-    return;
-  }
-  await userEvent.click(trigger);
+  await userEvent.click(
+    await canvas.findByTestId(SpaceCardTestIds.menu(space.spaceId))
+  );
   const body = within(canvasElement.ownerDocument.body);
   await expect(
     await body.findByRole('menuitem', {
       name: exit === 'stop' ? 'Stop space' : 'Leave space',
     })
   ).toBeVisible();
+  await expect(
+    await body.findByRole('menuitem', { name: 'Copy link' })
+  ).toBeVisible();
 }
 
 /**
- * The host's quick actions on a space they host: on a phone the row's "…"
- * menu opens with Copy link, Rename and Stop space; a wide screen shows
- * them as the card's footer.
+ * The host's quick actions on a space they host, the same on a phone row
+ * and a desktop card: the "more" menu opens with Copy link, Rename and Stop
+ * space, so nothing destructive sits beside Open.
  */
 export const HostCardActions: Story = {
   play: async ({ canvasElement }) => {
@@ -416,5 +414,75 @@ export const WithMinimizedSpace: Story = {
         await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
       }
     }
+  },
+};
+
+/**
+ * The Discover tab with spaces to find: each says why it is suggested and
+ * has its own Join, apart from the viewer's own spaces.
+ */
+export const DiscoverSpaces: Story = {
+  ...WithRecommendedSpaces,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tab = await canvas.findByRole('tab', { name: /Discover/ });
+    await userEvent.click(tab);
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(await canvas.findByText('Hearts on Thursdays')).toBeVisible();
+  },
+};
+
+const SHARED_SPACES = STORY_LOBBY_SPACES.filter(
+  (space) => !space.hostedByViewer
+);
+const MORE_SPACES = [
+  { title: 'Lunch break hearts', gameTitle: 'Hearts', gameId: games.hearts },
+  { title: 'Numberlink sprint', ...PLAYING[1] },
+  { title: 'Late night chess', ...PLAYING[0] },
+  { title: 'Family game hour', ...PLAYING[3] },
+  { title: 'Office ladder', gameTitle: 'Pong', gameId: games.pong },
+  { title: 'Puzzle warm-up', gameTitle: 'Sokoban', gameId: games.sokoban },
+  { title: 'Sunday tournament', ...PLAYING[0] },
+  { title: 'Beginners’ table', ...PLAYING[3] },
+  { title: 'Rematch room', gameTitle: 'Battleship', gameId: games.battleship },
+  { title: 'Word tiles duel', ...PLAYING[4] },
+  {
+    title: 'Light Cycles arena',
+    gameTitle: 'Light Cycles',
+    gameId: games.lightCycles,
+  },
+  { title: 'Study break', gameTitle: 'Quoridor', gameId: games.quoridor },
+] as const;
+
+const MANY_SPACES: readonly SpaceCardData[] = [
+  ...STORY_LOBBY_SPACES,
+  ...MORE_SPACES.flatMap((playing, index) => {
+    const like = SHARED_SPACES[index % SHARED_SPACES.length];
+    return like === undefined
+      ? []
+      : [
+          {
+            ...like,
+            ...playing,
+            spaceId: `5bace000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
+            startedAt: minutesAgo((index + 7) * 12),
+          },
+        ];
+  }),
+];
+
+/**
+ * A regular with many friends' spaces: the list scrolls under the tabs, the
+ * viewer's own spaces stay first, and New space stays in reach.
+ */
+export const ManySpaces: Story = {
+  args: { spaces: MANY_SPACES },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cards = await canvas.findAllByRole('button', {
+      name: /^(Open|Join) space /,
+    });
+    await expect(cards).toHaveLength(MANY_SPACES.length);
+    await expect(canvas.getByTestId(Handles.spaceStart)).toBeVisible();
   },
 };

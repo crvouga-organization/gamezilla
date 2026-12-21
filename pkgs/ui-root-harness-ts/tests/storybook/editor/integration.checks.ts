@@ -118,7 +118,7 @@ test('storybook integration: disabled and empty Numberlink placement states stay
     height: 844,
   });
   await expect(page.getByTestId('numberlink-board-cell-0')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Board tool' })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: 'New pair' })).toBeDisabled();
   await open(page, 'screens-games-numberlink-editor--no-pairs', {
     width: 390,
     height: 844,
@@ -126,8 +126,7 @@ test('storybook integration: disabled and empty Numberlink placement states stay
   await expect(page.getByRole('textbox', { name: 'Pair label' })).toHaveCount(
     0
   );
-  await page.getByRole('button', { name: 'Board tool' }).click();
-  await expect(page.getByRole('option', { name: 'New pair' })).toBeEnabled();
+  await expect(page.getByRole('radio', { name: 'New pair' })).toBeChecked();
 });
 
 // regression: sokoban-palette-lift-crate-truncated

@@ -401,32 +401,6 @@ button.card:focus-visible {
   font-size: var(--ui-font-size-sm);
   font-weight: var(--ui-font-weight-semibold);
 }
-.refusal {
-  margin: 0;
-  text-align: center;
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-font-size-sm);
-}
-.refusal:empty,
-.refusal[data-spoken-only="true"] {
-  margin-top: calc(-1 * var(--ui-space-3));
-}
-.refusal[data-spoken-only="true"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.guidance[data-emphasis="true"] {
-  font-weight: var(--ui-font-weight-semibold);
-  text-decoration: underline;
-  text-decoration-color: var(--ui-color-warning);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
@@ -439,4 +413,7 @@ button.card:focus-visible {
   color: var(--ui-color-text);
   font-size: var(--ui-font-size-sm);
   text-align: center;
+}
+.guidance[data-said="true"] {
+  visibility: hidden;
 }

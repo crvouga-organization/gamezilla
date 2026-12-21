@@ -25,6 +25,7 @@ import {
   StoryFriendsCount,
   StoryFriendsPlaying,
   StoryFriendsStats,
+  StoryStandings,
 } from './profile-story.example';
 import type { ProfileTabKey } from './social-profile-tabs-view';
 
@@ -256,7 +257,6 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
       tabsContent={profile.tabsContent}
       onSelectTab={profile.onSelectTab}
       onOpenFriends={profile.onOpenFriends}
-      onOpenPrivacy={profile.onOpenPrivacy}
       onShareProfile={profile.onShareProfile}
       onChangeAvatar={profile.onChangeAvatar}
       onEditProfile={profile.onEditProfile}
@@ -274,6 +274,7 @@ function SocialProfile(props: {
   readonly friendCount?: number;
   readonly feed?: StoryFeed;
   readonly friends?: StoryFriendsTab;
+  readonly standings?: boolean;
   readonly onRetry?: () => void;
   readonly onFindFriends?: () => void;
 }) {
@@ -300,6 +301,9 @@ function SocialProfile(props: {
           onRetry={props.onRetry ?? props.args.onRetry}
           onFindFriends={props.onFindFriends}
           friendsPlaying={count() > 0 ? <StoryFriendsPlaying /> : undefined}
+          leaderboard={
+            props.standings === false ? undefined : <StoryStandings />
+          }
         />
       }
     />
@@ -308,16 +312,16 @@ function SocialProfile(props: {
 
 const SOCIAL_ARGS = {
   onOpenFriends: fn(),
-  onOpenPrivacy: fn(),
   onShareProfile: fn(),
 };
 
 /**
  * `/profile` as a signed-in person sees it: the identity band with their
- * display name, bio, location and play-style badges, favorite games and
- * interests, and the Friends / Matches / Win rate counts; Edit profile,
- * Privacy and Share; then the Activity tab: the status composer over a
- * day-grouped timeline of posts, matches, new friends and spaces.
+ * name, friends count and join date, Edit profile and Share; their place and
+ * play style and the Matches / Wins / Win rate counts; then the Activity
+ * tab's day-grouped timeline of matches, new friends, spaces and puzzles. On
+ * a desktop the place, play style and counts head a second column beside the
+ * tabs.
  */
 export const Social: Story = {
   args: SOCIAL_ARGS,
@@ -349,7 +353,11 @@ export const SocialTabScroll: Story = {
   },
 };
 
-/** A brand-new account: nothing filled in, no friends, and an empty activity feed. */
+/**
+ * A brand-new account: nothing filled in, no friends, an empty activity
+ * feed, and a record that says it starts with the first match rather than
+ * counting zeros.
+ */
 export const SocialFirstRun: Story = {
   args: SOCIAL_ARGS,
   render: (args) => (
@@ -498,11 +506,32 @@ export const SocialFriendsTabLoading: Story = {
   ),
 };
 
-/** The Stats tab: matches, wins and win rate summed up in three cards. */
+/**
+ * The Stats tab: where the person stands among the people they play. The
+ * totals stay in the summary over the tabs and are not repeated here.
+ */
 export const SocialStatsTab: Story = {
   args: SOCIAL_ARGS,
   render: (args) => (
     <SocialProfile args={args} view={STORY_PROFILE_VIEW} tab="stats" />
+  ),
+  play: async ({ canvasElement }) => {
+    const tabs = within(within(canvasElement).getByTestId('profile-tabs'));
+    await expect(await tabs.findByText('Standings')).toBeVisible();
+    await expect(tabs.queryByText('Win rate')).toBeNull();
+  },
+};
+
+/** A profile composed without standings shows the totals in the Stats tab instead. */
+export const SocialStatsTabTotalsOnly: Story = {
+  args: SOCIAL_ARGS,
+  render: (args) => (
+    <SocialProfile
+      args={args}
+      view={STORY_PROFILE_VIEW}
+      tab="stats"
+      standings={false}
+    />
   ),
 };
 

@@ -85,6 +85,11 @@
   .cell[data-disc="0"]:not([data-preview="true"])::after {
   opacity: 0.56;
 }
+.board[data-drop-markers="true"][data-preview-cell="-1"]
+  .drop
+  + .cell[data-disc="0"]::after {
+  opacity: 0.36;
+}
 .board[data-playable="true"] .column[data-full="true"] {
   background: var(--ui-color-game-connect-four-canvas);
   cursor: not-allowed;
@@ -139,15 +144,13 @@
 }
 .keyboardHelp {
   visibility: hidden;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .board[data-keyboard-help="true"] .keyboardHelp {
   visibility: visible;
 }
 .board[data-aiming="true"] .keyboardHelp,
-.prompt[data-notice="true"] ~ .keyboardHelp {
+.prompt:not([data-notice="false"]) ~ .keyboardHelp {
   visibility: hidden;
 }
 .cell {

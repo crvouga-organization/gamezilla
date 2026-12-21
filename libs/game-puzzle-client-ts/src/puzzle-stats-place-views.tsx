@@ -4,7 +4,10 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
@@ -14,8 +17,9 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { PuzzleGameLog } from './puzzle-game-log';
+import { PuzzleLogOutcome } from './puzzle-log-outcome';
 import { PuzzleRatingCard } from './puzzle-rating-card';
 import { PuzzleRatingHistory } from './puzzle-rating-history';
 import { PuzzleStatsCards } from './puzzle-stats-cards';
@@ -26,26 +30,6 @@ function titleOf(
   title: () => JSX.Element
 ): JSX.Element | undefined {
   return props.titled === false ? undefined : title();
-}
-
-function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
-  return (
-    <Phrase
-      purpose="citation"
-      testId="chess-stats-latest"
-      dataSet={{ puzzle: props.entry.puzzleId }}
-    >
-      <Switch fallback={<Trans>Abandoned</Trans>}>
-        <Match when={props.entry.outcome === 'solved'}>
-          <Trans>Solved</Trans>
-        </Match>
-        <Match when={props.entry.outcome === 'failed'}>
-          <Trans>Failed</Trans>
-        </Match>
-      </Switch>{' '}
-      {props.entry.puzzleRating}
-    </Phrase>
-  );
 }
 
 function filteredPuzzles(
@@ -173,7 +157,7 @@ function StatsRows(props: StatsRowsProps): JSX.Element {
         behavior="open"
         identity={<Subject subject="history" />}
         title={<Trans>Game log</Trans>}
-        value={
+        description={
           <Show
             when={props.stats.gameLog[0]}
             keyed
@@ -183,7 +167,9 @@ function StatsRows(props: StatsRowsProps): JSX.Element {
               </Phrase>
             }
           >
-            {(latest) => <LatestPuzzle entry={latest} />}
+            {(latest) => (
+              <PuzzleLogOutcome entry={latest} testId="chess-stats-latest" />
+            )}
           </Show>
         }
         run={() => props.stats.onOpen({ screen: 'log' })}
@@ -214,6 +200,14 @@ export function PuzzleStatsSummaryView(
             stats={props.stats}
             ratingTestId="chess-stats-elo"
           />
+          <Show when={props.stats.totalPlayed === 0}>
+            <Narrative purpose="guidance" testId="chess-stats-first-run">
+              <Trans>
+                Solve your first rated puzzle and your rating, accuracy and
+                streak start counting here.
+              </Trans>
+            </Narrative>
+          </Show>
           <PuzzleStatsCards stats={props.stats} />
           <StatsRows stats={props} />
         </Section>

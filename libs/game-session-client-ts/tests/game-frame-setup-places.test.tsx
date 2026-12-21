@@ -151,11 +151,11 @@ function theLobbyPart5(): void {
     expect(shown('game-session-setup-options')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(shown('game-session-setup-options')).toBe(true);
+    const minutes = screen.getByTestId('game-session-minutes');
     expect(
-      screen
-        .getByTestId('game-session-minutes')
-        .closest('[data-testid="game-session-content"]')
+      minutes.closest('[data-component="GameLobbyScreen"]')
     ).not.toBeNull();
+    expect(minutes.closest('[role="dialog"]')).toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-options-close'));
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(

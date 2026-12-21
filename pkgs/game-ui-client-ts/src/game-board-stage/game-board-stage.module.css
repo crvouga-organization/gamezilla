@@ -12,15 +12,16 @@
 .region[data-has-feedback="true"] {
   position: relative;
 }
-.feedback {
+.feedback,
+[data-game-surface] > .refusal {
   --ui-color-destructive: var(--ui-color-coral);
   position: absolute;
   z-index: 2;
-  inset-block-end: var(--ui-space-2);
+  inset-block-end: calc(var(--feedback-inset, 0px) + var(--ui-space-2));
   inset-inline: var(--ui-space-2);
   width: fit-content;
   max-width: calc(100% - (var(--ui-space-2) * 2));
-  margin-inline: auto;
+  margin: 0 auto;
   padding: var(--ui-space-1) var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-finish-surface) var(--ui-color-surface);
@@ -28,7 +29,18 @@
   text-align: center;
   pointer-events: none;
 }
+.feedback {
+  --feedback-overhang: 0.375rem;
+  inset-block-end: calc(var(--feedback-inset, 0px) - var(--feedback-overhang));
+}
+.feedback[data-edge="top"] {
+  inset-block: calc(var(--feedback-inset, 0px) - var(--feedback-overhang)) auto;
+}
+:is(.feedback, .refusal)[data-board-refusal] {
+  color: var(--ui-color-destructive);
+}
 .content {
+  isolation: isolate;
   flex: none;
   width: 100%;
   min-width: 0;

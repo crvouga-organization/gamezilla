@@ -5,71 +5,128 @@ import {
   HOSTED_SPACE,
   JOINED_SPACE,
 } from '@libs/spaces-client-ts/spaces-story.example';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function metaLine(space: SpaceCardData): {
-  captions: string[];
-  faces: number;
-  overflow: string | null;
-  oneRow: boolean;
-} {
+const NOW_MS = Date.parse('2026-12-09T06:00:00.000Z');
+const TWELVE_MINUTES_AGO = '2026-12-09T05:48:00.000Z';
+const PHONE = 390;
+const DESKTOP = 1280;
+
+type Line = {
+  readonly words: readonly string[];
+  readonly faces: number;
+  readonly overflow: string | null;
+};
+
+const words = (...said: string[]): Line => ({
+  words: said,
+  faces: 0,
+  overflow: null,
+});
+
+async function linesUnderTitle(
+  space: SpaceCardData,
+  width: number = PHONE
+): Promise<Line[]> {
+  const time = createHarnessClock({ startMs: NOW_MS });
   const { container } = renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <SpacesList spaces={[space]} onOpenSpace={() => undefined} />
-    </TaskContext>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width, height: 844 }}>
+        <SpacesList spaces={[space]} onOpenSpace={() => undefined} />
+      </TaskContext>
+    </ClockProvider>
   ));
-  const captions = [...container.querySelectorAll('p.textCaption')].filter(
-    (p) =>
-      p.parentElement?.closest('p.textCaption') === null &&
-      p.closest('[data-component="AvatarGroup"]') === null
+  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+  flush();
+  const record = container.querySelector(
+    `[data-testid="${Handles.spaceLobbyCard(space.spaceId)}"]`
   );
-  const group = container.querySelector('[data-component="AvatarGroup"]');
-  const row = captions[0]?.parentElement?.parentElement ?? null;
-  const parts = [...captions, ...(group === null ? [] : [group])];
-  return {
-    captions: captions.map((p) => (p.textContent ?? '').trim()),
-    faces: group?.querySelectorAll('[data-component="Avatar"]').length ?? 0,
-    overflow:
-      group === null
-        ? null
-        : (group.lastElementChild?.textContent ?? '').trim() || null,
-    oneRow: row !== null && parts.every((part) => row.contains(part)),
-  };
+  const [, ...lines] = [...(record?.lastElementChild?.children ?? [])];
+  return lines.map((line) => {
+    const group = line.querySelector('[data-component="AvatarGroup"]');
+    return {
+      words: [...line.querySelectorAll('p.textCaption')]
+        .filter((p) => p.closest('[data-component="AvatarGroup"]') === null)
+        .map((p) => (p.textContent ?? '').trim()),
+      faces: group?.querySelectorAll('[data-component="Avatar"]').length ?? 0,
+      overflow:
+        group === null
+          ? null
+          : (group.lastElementChild?.textContent ?? '').trim() || null,
+    };
+  });
 }
 
 // regression: space-lobby-card-three-grey-lines
-test('the host and the guests share one line under the title', () => {
-  const line = metaLine(HOSTED_SPACE);
-  expect(line.captions).toEqual(['Hosted by you']);
-  expect(line.faces).toBe(HOSTED_SPACE.guests.length);
-  expect(line.oneRow).toBe(true);
+test('a space the viewer hosts shows only who is in it under its title, never "Hosted by you"', async () => {
+  expect(await linesUnderTitle(HOSTED_SPACE)).toEqual([
+    { words: [], faces: HOSTED_SPACE.guests.length, overflow: null },
+  ]);
 });
 
-test('a space with only its host in it says so on the same line', () => {
-  const line = metaLine(FRIEND_SPACE);
-  expect(line.captions).toEqual(['Hosted by robin_42', 'No one else here']);
-  expect(line.faces).toBe(0);
-  expect(line.oneRow).toBe(true);
+// regression: space-lobby-card-three-grey-lines
+test('the game joins the host line and the start time joins the faces, so a card never grows a third line', async () => {
+  const playing = { gameTitle: 'Chess', startedAt: TWELVE_MINUTES_AGO };
+  expect(await linesUnderTitle({ ...HOSTED_SPACE, ...playing })).toEqual([
+    words('Chess'),
+    {
+      words: ['Started 12m ago'],
+      faces: HOSTED_SPACE.guests.length,
+      overflow: null,
+    },
+  ]);
+  cleanup();
+  expect(await linesUnderTitle({ ...JOINED_SPACE, ...playing })).toEqual([
+    words('Hosted by sam · Chess'),
+    { words: ['Started 12m ago'], faces: 3, overflow: '+3' },
+  ]);
 });
 
-test('a card that cannot say who is in its space says nothing about it', () => {
-  const line = metaLine({ ...FRIEND_SPACE, hostHere: false });
-  expect(line.captions).toEqual(['Hosted by robin_42']);
-  expect(line.faces).toBe(0);
+test('a space with only its host in it says so; a phone row has no room for the start time beside it', async () => {
+  const alone = { ...FRIEND_SPACE, startedAt: TWELVE_MINUTES_AGO };
+  expect(await linesUnderTitle(alone)).toEqual([
+    words('Hosted by robin_42'),
+    words('No one else here'),
+  ]);
+  cleanup();
+  expect(await linesUnderTitle(alone, DESKTOP)).toEqual([
+    words('Hosted by robin_42'),
+    words('No one else here', 'Started 12m ago'),
+  ]);
+});
+
+test('a card that cannot say who is in its space says nothing about it', async () => {
+  expect(await linesUnderTitle({ ...FRIEND_SPACE, hostHere: false })).toEqual([
+    words('Hosted by robin_42'),
+  ]);
 });
 
 // regression: space-lobby-guest-line-breaks-mid-list
 // regression: space-lobby-host-and-guests-truncate-together
-test('the host is its own phrase; the guests are a few faces and a count', () => {
-  const line = metaLine(JOINED_SPACE);
-  expect(line.captions).toEqual(['Hosted by sam']);
-  expect(line.faces).toBe(3);
-  expect(line.overflow).toBe(`+${JOINED_SPACE.guests.length - 1 - 3}`);
-  expect(line.oneRow).toBe(true);
+test('the host is its own line; the guests are a few faces and a count', async () => {
+  expect(await linesUnderTitle(JOINED_SPACE)).toEqual([
+    words('Hosted by sam'),
+    {
+      words: [],
+      faces: 3,
+      overflow: `+${JOINED_SPACE.guests.length - 1 - 3}`,
+    },
+  ]);
+});
+
+test('a desktop card has room to name who is there beside their faces', async () => {
+  expect(await linesUnderTitle(JOINED_SPACE, DESKTOP)).toEqual([
+    words('Hosted by sam'),
+    { words: ['jordan_plays and 5 others'], faces: 3, overflow: '+3' },
+  ]);
 });

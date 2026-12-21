@@ -83,7 +83,6 @@ export function ProfileScreen(): JSX.Element {
       leaderboard={slots.leaderboard?.()}
       profileView={profileView()}
       onSelectTab={setActiveTab}
-      onOpenPrivacy={() => router.push('/profile/social-privacy')}
       onShareProfile={share}
       tabsContent={
         socialEnabled && myId().length > 0 ? (

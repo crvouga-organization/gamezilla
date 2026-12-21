@@ -67,6 +67,24 @@ function ClientConfigSnapshot(props: {
   );
 }
 
+function ServerValuesNote(props: { readonly synced: boolean }): JSX.Element {
+  return (
+    <Show
+      when={props.synced}
+      fallback={
+        <Trans>
+          Nothing has arrived from the server yet. These are the defaults.
+        </Trans>
+      }
+    >
+      <Trans>
+        Set on the server and the same on every device. They can’t be changed
+        here.
+      </Trans>
+    </Show>
+  );
+}
+
 function ClientConfigEntityCard(props: {
   readonly config: ClientConfigScreenViewProps;
 }): JSX.Element {
@@ -75,28 +93,24 @@ function ClientConfigEntityCard(props: {
     <Show
       when={props.config.status === 'ready'}
       fallback={
-        <Loading scope="page" caption={<Trans>Loading client config…</Trans>} />
+        <Loading
+          scope="page"
+          caption={<Trans>Loading app configuration…</Trans>}
+        />
       }
     >
       <Section purpose="directory">
         <Collection
           scope="topic"
-          title={<Trans>Sign-in</Trans>}
-          note={
-            <Trans>
-              Synced from the server on first request. Values come from server
-              secrets, not from this device.
-            </Trans>
-          }
+          title={<Trans>From the server</Trans>}
+          note={<ServerValuesNote synced={props.config.rows.length > 0} />}
         >
           <Entry
             behavior="read"
-            title={<Trans>Google</Trans>}
+            title={<Trans>Google sign-in</Trans>}
             value={onOff(props.config.config.google_enabled, t`On`, t`Off`)}
             description={props.config.config.google_web_client_id ?? undefined}
           />
-        </Collection>
-        <Collection scope="topic" title={<Trans>Features</Trans>}>
           <Entry
             behavior="read"
             title={<Trans>Billing</Trans>}
@@ -107,8 +121,6 @@ function ClientConfigEntityCard(props: {
             title={<Trans>Text to speech</Trans>}
             value={onOff(props.config.config.tts_enabled, t`On`, t`Off`)}
           />
-        </Collection>
-        <Collection scope="topic" title={<Trans>Infrastructure</Trans>}>
           <Entry
             behavior="read"
             title={<Trans>Live updates</Trans>}
@@ -122,9 +134,9 @@ function ClientConfigEntityCard(props: {
 }
 
 /**
- * `/more/client-config`, presentational: the synced runtime configuration —
- * sign-in, features, infrastructure and a JSON snapshot — or a loading state
- * until local SQLite hydrates. `ClientConfigScreen` reads the rows.
+ * `/more/client-config`, presentational: the synced runtime configuration as
+ * one list to scan and a JSON snapshot to copy, or a loading state until
+ * local SQLite hydrates. `ClientConfigScreen` reads the rows.
  */
 export function ClientConfigScreenView(
   props: ClientConfigScreenViewProps
@@ -140,7 +152,7 @@ export function ClientConfigScreenView(
           name: <Trans>Connection status</Trans>,
           href: '/more/troubleshooting',
         },
-        { name: <Trans>Client config</Trans> },
+        { name: <Trans>App configuration</Trans> },
       ]}
     >
       <ClientConfigEntityCard config={props} />

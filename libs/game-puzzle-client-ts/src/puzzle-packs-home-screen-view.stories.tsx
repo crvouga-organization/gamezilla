@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   COUNT_TO_SEVEN,
   COUNTING_STARTER,
+  CREATE_DENIAL,
   LIBRARY_STORY_ARGS,
   LIBRARY_STORY_EMPTY,
   LIBRARY_STORY_PARAMETERS,
@@ -32,9 +33,30 @@ export const Populated: Story = {};
 /** The stored library has not been read yet: one activity indicator. */
 export const Loading: Story = { args: { status: 'loading' } };
 
-/** Nothing at all yet: no packs and nothing published, so the one empty state with its art. */
+/** Nothing at all yet: no packs and nothing published, so the one empty state with its art and the first thing to do. */
 export const Empty: Story = {
   args: { ...LIBRARY_STORY_EMPTY, bundledPacks: [] },
+};
+
+/** The empty state's button opens Build puzzles. */
+export const BuildFirst: Story = {
+  args: { ...LIBRARY_STORY_EMPTY, bundledPacks: [] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('content-library-build-first')
+    );
+    await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'creations' });
+  },
+};
+
+/** Nothing to play and someone who may not build: the empty state without a button it could not honour. */
+export const EmptySignedOut: Story = {
+  args: {
+    ...LIBRARY_STORY_EMPTY,
+    bundledPacks: [],
+    createDenial: CREATE_DENIAL,
+  },
 };
 
 /** A first visit: only the shipped packs; no empty art under a list that has rows. */

@@ -18,6 +18,7 @@ export function useSyntheticUser(id: Accessor<string>) {
     shown,
     loading: record.loading,
     failed: () => record.failed() || missing(),
+    missing,
     snapshot: () => shown()?.inspection ?? null,
     command: (value: UserCommand) => operations.commandUser(id(), value),
     reread: record.reread,

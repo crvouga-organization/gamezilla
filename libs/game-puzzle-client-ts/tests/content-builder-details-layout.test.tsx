@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentPublicationControlsView } from '@libs/puzzle-publication-client-ts/content-publication-controls-view';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import type { Place } from './content-builder-fixtures';
 import {
@@ -131,10 +131,11 @@ test('the shell shows on every place: the title, where it is, and the save line'
   ).not.toBeNull();
 });
 
-test('the save line names saving, unsaved and saved', () => {
+test('the save line names saving, unsaved, not saved and saved', () => {
   const lines = [
     [{ saving: true, dirty: true, error: null }, 'Saving…'],
     [{ saving: false, dirty: true, error: null }, 'Unsaved changes'],
+    [{ saving: false, dirty: true, error: 'No room left.' }, 'Not saved'],
     [{ saving: false, dirty: false, error: null }, 'Saved on this device.'],
   ] as const;
   for (const [save, line] of lines) {
@@ -169,7 +170,8 @@ test('a failed save and a refused publication float over every place; the confli
     expect(alerts?.contains(screen.getByText('No room left.'))).toBe(true);
     expect(alerts?.contains(screen.getByTestId('refusal'))).toBe(true);
     expect(root.contains(screen.getByTestId('refusal'))).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Save again' }));
+    if (!(alerts instanceof HTMLElement)) throw new Error('no alerts');
+    fireEvent.click(within(alerts).getByRole('button', { name: 'Save again' }));
     expect(retried).toBe(1);
     expect(screen.getByTestId('content-author-conflict').textContent).toContain(
       'Another device saved a different copy of this draft.'
@@ -204,7 +206,7 @@ test('loading, denied, gone and missing are states of their own, each with a way
   let returned = 0;
   for (const [status, title] of [
     ['gone', 'This draft is no longer here'],
-    ['missing', 'This draft is not available on this device'],
+    ['missing', 'This draft has not reached this device'],
   ] as const) {
     mount(() =>
       builder({
@@ -291,6 +293,27 @@ test('a failed save or a conflicting copy leads the bar instead of the next step
     ),
   ];
   expect(filled.map((button) => button.textContent)).toEqual(['Save again']);
+});
+
+test('the bar keeps the retry of a failed save, whatever becomes of its notice', () => {
+  let retried = 0;
+  mount(() =>
+    builder({
+      standing: { kind: 'playtest' },
+      save: { saving: false, dirty: true, error: 'Offline.' },
+      onSaveAgain: () => {
+        retried += 1;
+      },
+    })
+  );
+  const bar = screen.getByRole('group', { name: 'Building commands' });
+  const retry = within(bar).getByTestId('content-author-save-again');
+  expect(retry.textContent).toBe('Save again');
+  expect(screen.getByTestId('content-author-standing').textContent).toBe(
+    'Not saved yet. Your changes are still here.'
+  );
+  fireEvent.click(retry);
+  expect(retried).toBe(1);
 });
 
 test('the board leads out of the builder and the preview back to the board', () => {
