@@ -221,13 +221,34 @@ export const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
 const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
 const MUTATIONS_PATH = '/api/mutations';
+const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
 const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
 const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
 
-function skipsClientConfigMaterialization(pathname: string): boolean {
+function isBlobsPath(pathname: string): boolean {
+  return pathname === BLOBS_PATH || pathname.startsWith(`${BLOBS_PATH}/`);
+}
+
+function defersClientConfigMaterialization(
+  pathname: string,
+  waitUntil: WaitUntil | undefined
+): boolean {
+  if (waitUntil === undefined) return false;
   return (
+    pathname === MUTATIONS_PATH ||
+    pathname === QUERY_PATH ||
+    isBlobsPath(pathname)
+  );
+}
+
+function skipsClientConfigMaterialization(
+  pathname: string,
+  defer: boolean
+): boolean {
+  return (
+    defer ||
     pathname === READINESS_PATH ||
     pathname === MUTATIONS_PATH ||
     pathname.startsWith('/api/auth/') ||
@@ -308,16 +329,14 @@ async function releaseRequestSqlClient(
 }
 
 function deferClientConfigIfNeeded(args: {
-  readonly pathname: string;
-  readonly waitUntil: WaitUntil | undefined;
+  readonly defer: boolean;
   readonly sqlClient: SqlClient;
   readonly options: RequestDbMiddlewareOptions;
   readonly clientConfigLatch: ClientConfigLatch;
   readonly followOns: ReturnType<typeof afterResponseWork>;
 }): void {
   if (
-    (args.pathname !== MUTATIONS_PATH && args.pathname !== QUERY_PATH) ||
-    args.waitUntil === undefined ||
+    !args.defer ||
     args.clientConfigLatch.done ||
     args.options.desiredClientConfig === null
   ) {
@@ -332,25 +351,15 @@ function deferClientConfigIfNeeded(args: {
   );
 }
 
-function shouldSkipBlockingClientConfig(
-  pathname: string,
-  waitUntil: WaitUntil | undefined
-): boolean {
-  return (
-    skipsClientConfigMaterialization(pathname) ||
-    (pathname === QUERY_PATH && waitUntil !== undefined)
-  );
-}
-
-function createRequestStore(args: {
+function buildRequestStore(args: {
   readonly options: RequestDbMiddlewareOptions;
+  readonly secretStore: SecretStore;
   readonly sqlClient: SqlClient;
   readonly sessionAuth: ObservedSessionAuth;
-  readonly secretStore: SecretStore;
   readonly waitUntil: WaitUntil | undefined;
   readonly followOns: ReturnType<typeof afterResponseWork>;
 }) {
-  const { options, sqlClient, sessionAuth, secretStore, waitUntil, followOns } =
+  const { options, secretStore, sqlClient, sessionAuth, waitUntil, followOns } =
     args;
   return {
     objectStore: options.objectStore,
@@ -373,10 +382,8 @@ async function attachRequestDatabase(
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const { pathname } = new URL(c.req.url);
   const waitUntil = requestWaitUntil(c);
-  const skipConfigMaterialization = shouldSkipBlockingClientConfig(
-    pathname,
-    waitUntil
-  );
+  const deferConfig = defersClientConfigMaterialization(pathname, waitUntil);
+  const skipConfig = skipsClientConfigMaterialization(pathname, deferConfig);
   const sqlClient = await openRequestSqlClient(
     options,
     await requestConnections(
@@ -386,11 +393,11 @@ async function attachRequestDatabase(
   );
   const sessionAuth = createSessionAuth(options);
   const followOns = afterResponseWork();
-  const store = createRequestStore({
+  const store = buildRequestStore({
     options,
+    secretStore,
     sqlClient,
     sessionAuth,
-    secretStore,
     waitUntil,
     followOns,
   });
@@ -400,7 +407,7 @@ async function attachRequestDatabase(
       c.set('sessionAuth', sessionAuth);
       c.set('authServer', options.authServer);
       try {
-        if (!skipConfigMaterialization) {
+        if (!skipConfig) {
           await materializeClientConfigIfNeeded(
             sqlClient,
             options,
@@ -409,8 +416,7 @@ async function attachRequestDatabase(
         }
         const response = await next();
         deferClientConfigIfNeeded({
-          pathname,
-          waitUntil,
+          defer: deferConfig,
           sqlClient,
           options,
           clientConfigLatch,
