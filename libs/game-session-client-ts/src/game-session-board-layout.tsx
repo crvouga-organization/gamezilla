@@ -80,7 +80,6 @@ type SessionPlay = {
   readonly session: FramePlayProps;
   readonly facts: JSX.Element;
   readonly statusLine: JSX.Element;
-  readonly turnExplained?: boolean | undefined;
   readonly actions: JSX.Element;
 };
 export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
@@ -109,11 +108,6 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
           >
             {props.statusLine}
           </Show>
-        }
-        turnExplained={
-          active() &&
-          props.session.viewerSide !== null &&
-          props.turnExplained === true
         }
         companion={
           <Show

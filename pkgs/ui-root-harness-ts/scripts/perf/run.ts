@@ -178,10 +178,7 @@ function printTraces(allRuns: readonly (readonly StepSample[])[]): void {
   }
 }
 
-async function runSinglePass(
-  url: string,
-  options: CliOptions
-): Promise<readonly StepSample[]> {
+async function runSinglePass(url: string, options: CliOptions) {
   const browser = await chromium.launch({
     executablePath,
     headless: true,
@@ -208,9 +205,9 @@ async function runSinglePass(
       tracePattern: options.tracePattern,
       samples: [],
     };
-    await runFullPerformanceJourney(ctx, url);
+    const retention = await runFullPerformanceJourney(ctx, url);
     await context.close();
-    return ctx.samples;
+    return { samples: ctx.samples, retention };
   } finally {
     await browser.close();
   }
@@ -268,12 +265,15 @@ async function main(): Promise<void> {
     assetDelayMs: options.assetDelayMs,
   });
   const allRuns: (readonly StepSample[])[] = [];
+  const retention = [];
   try {
     for (let run = 0; run < options.runs; run++) {
       process.stderr.write(
         `[perf] run ${String(run + 1)}/${String(options.runs)} (${options.dist}, ${options.viewport}, ${String(options.cpuRate)}x CPU)...\n`
       );
-      allRuns.push(await runSinglePass(server.url, options));
+      const pass = await runSinglePass(server.url, options);
+      allRuns.push(pass.samples);
+      retention.push(pass.retention);
     }
   } finally {
     await server.close();
@@ -285,6 +285,7 @@ async function main(): Promise<void> {
     dist: options.dist,
     runs: options.runs,
     steps: aggregateRuns(allRuns),
+    retention,
   };
   emitReportOutputs(report, allRuns, options);
   const failures = evaluatePerfBudgets(report);

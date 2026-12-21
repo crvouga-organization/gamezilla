@@ -13,7 +13,6 @@ import { Show } from 'solid-js';
 import { FramePlayMenu, useBarFacts } from './game-frame-commands-view';
 import { FramePlayLine } from './game-frame-play-line';
 import { showPlayers } from './game-frame-stage';
-import { frameStageHeldUp } from './game-frame-status-view';
 import {
   FrameFacts,
   GameSessionBoardLayout,
@@ -72,14 +71,6 @@ function companionItems(
       enabled: companion.canHint,
     },
   ];
-}
-
-function companionExplainsTurn(props: Props): boolean {
-  return (
-    props.companion != null &&
-    props.status?.plainTurn === true &&
-    !frameStageHeldUp(props)
-  );
 }
 
 function PlayActions(props: { readonly session: Props }): JSX.Element {
@@ -156,7 +147,6 @@ export function PlayBotsStagePlace(props: {
           opponent={unseatedBot(props.session)}
         />
       }
-      turnExplained={companionExplainsTurn(props.session)}
       statusLine={<FramePlayLine session={props.session} />}
       actions={<PlayActions session={props.session} />}
     />

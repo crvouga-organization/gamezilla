@@ -223,3 +223,33 @@ test('a spectator of a bot game hears a connection hold before the next turn', (
   ).toContain('connection');
   expect(screen.queryByTestId('game-session-watching')).toBeNull();
 });
+
+test('a companion greeting does not replace the player’s visible turn', () => {
+  mountFrame(
+    () => {
+      const session = botSessionProps(true);
+      return {
+        ...session,
+        viewerSide: 'white' as const,
+        status: session.status && {
+          ...session.status,
+          actor: 'viewer' as const,
+        },
+        companion: {
+          line: { message: 'Take your time.' },
+          canHint: true,
+          onHint: () => undefined,
+        },
+      };
+    },
+    1440,
+    'vs-bot'
+  );
+  const turn = screen.getByTestId('game-session-status');
+  expect(turn).toHaveTextContent('Your turn.');
+  expect(turn.closest('[data-stage-status]')).not.toBeNull();
+  expect(turn.closest('.sr-only')).toBeNull();
+  expect(screen.getByTestId('companion-line')).toHaveTextContent(
+    'Take your time.'
+  );
+});

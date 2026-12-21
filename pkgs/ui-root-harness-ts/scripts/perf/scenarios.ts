@@ -169,12 +169,12 @@ async function runProfileAndSettingsScenarios(
 export async function runFullPerformanceJourney(
   ctx: MeasureContext,
   url: string
-): Promise<void> {
+) {
   await measureColdLaunch(ctx, url, () =>
     waitVisible(byTestId(ctx.page, 'space-start'))
   );
   await ctx.page.waitForTimeout(400);
   await runTabScenarios(ctx);
   await runProfileAndSettingsScenarios(ctx);
-  await runSpaceScenarios(ctx);
+  return runSpaceScenarios(ctx);
 }
