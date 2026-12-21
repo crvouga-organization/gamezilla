@@ -65,10 +65,12 @@ function useResumeMessage(props: ReturnRequest) {
     title,
     turn,
     description,
-    action: () =>
-      props.kind === 'custom'
-        ? t`Return to your game`
-        : t`Return to your matched game`,
+    action: (compact = false) => {
+      if (props.kind === 'custom') return t`Return to your game`;
+      return compact && props.scope === 'matchmaking'
+        ? t`Return to your match`
+        : t`Return to your matched game`;
+    },
   };
 }
 
@@ -97,7 +99,8 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
   const row = (): boolean => !inline() && mode() === 'wide';
   const command = (): JSX.Element => (
     <Button
-      title={words.action()}
+      title={words.action(mode() === 'compact')}
+      aria-label={words.action()}
       onClick={() => props.onReturn()}
       startIcon={<PlayIcon size="sm" />}
       intent="primary"

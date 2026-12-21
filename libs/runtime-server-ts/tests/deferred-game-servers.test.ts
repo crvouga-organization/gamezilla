@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
 import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
 import { matchSpeedOf } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { createMatchControlCatalog } from '@libs/game-session-server-ts/match-control-catalog';
 import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
@@ -9,9 +10,17 @@ import {
   type AppSubServerDeps,
   appSubServerCore,
 } from '@libs/runtime-server-ts/app-sub-servers-core';
-import { createDeferredGameServers } from '@libs/runtime-server-ts/deferred-game-servers';
+import {
+  createDeferredGameServers,
+  DEFERRED_FOREGROUND_OUTBOX_TYPES,
+} from '@libs/runtime-server-ts/deferred-game-servers';
 import { SHIPPED_MATCH_CONTROLS } from '@libs/runtime-server-ts/shipped-match-controls';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
+import {
+  spaceRoomJoined,
+  spaceRoomMembershipChanged,
+} from '@libs/spaces-shared-ts/space-withdrawal';
+import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
 import { flattenSubs } from '@libs/sub-shared-ts/flatten';
 import type { SubServer } from '@libs/sub-shared-ts/server';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -115,6 +124,65 @@ test('server account privacy matches the full app contributions', () => {
   for (const [index, contribution] of APP.accountPrivacy.entries()) {
     expect(APP_ACCOUNT_PRIVACY[index]).toBe(contribution);
   }
+});
+
+test('deferred foreground outbox types cover every omitted non-background game consumer and match rooms are registered eagerly', async () => {
+  const deps: AppSubServerDeps = { rooms, billing: null };
+  const full = composeSubServers(appSubServers(deps));
+  const parts = appSubServerCore(deps);
+  const deferred = createDeferredGameServers(deps);
+  const cold = composeSubServers([
+    ...parts.beforeGames,
+    deferred.server,
+    ...parts.afterGames,
+  ]);
+  deferred.attach(cold.outboxConsumers, () => undefined);
+
+  const coldIds = new Set(cold.outboxConsumers.all().map((c) => c.id));
+  expect(coldIds.has('chess.match-room-state')).toBe(true);
+  expect(coldIds.has('chess.match-room-membership')).toBe(true);
+
+  const omittedForegroundTypes = [
+    ...new Set(
+      full.outboxConsumers
+        .all()
+        .filter(
+          (consumer) =>
+            !coldIds.has(consumer.id) &&
+            consumer.delivery !== 'background' &&
+            !consumer.id.startsWith('telemetry:')
+        )
+        .map((consumer) => consumer.on.type)
+    ),
+  ].sort();
+  expect([...DEFERRED_FOREGROUND_OUTBOX_TYPES].sort()).toEqual(
+    omittedForegroundTypes
+  );
+
+  await deferred.prepare([
+    spaceRoomJoined.type,
+    spaceRoomMembershipChanged.type,
+    MultiplayerGameChanged.type,
+  ]);
+  expect(
+    cold.outboxConsumers
+      .all()
+      .map((c) => c.id)
+      .sort()
+  ).toEqual([...coldIds].sort());
+
+  await deferred.prepare();
+  expect(
+    cold.outboxConsumers
+      .all()
+      .map((c) => c.id)
+      .sort()
+  ).toEqual(
+    full.outboxConsumers
+      .all()
+      .map((c) => c.id)
+      .sort()
+  );
 });
 
 test('SHIPPED_MATCH_CONTROLS matches TURN_GAMES offered choices, control routing, and speed pools', () => {
