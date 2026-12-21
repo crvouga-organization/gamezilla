@@ -142,7 +142,7 @@ async function checkQuickActions(page: Page) {
 
 async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await exact(page, 'New space').click();
-  await expect(exact(page, 'Quick actions')).toBeVisible();
+  await expect(exact(page, 'Play now')).toBeVisible();
   await expect(page.getByText(/matchmaking/i)).toHaveCount(0);
   if (game === 'bot') await checkQuickActions(page);
   await capture(page, game + '-choices');

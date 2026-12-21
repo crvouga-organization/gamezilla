@@ -44,8 +44,7 @@
   min-width: 0;
 }
 .pair[data-switch-placement="below"][data-has-actions="true"] .segments {
-  flex: 1 1 11rem;
-  max-width: 16rem;
+  flex: 1 1 max-content;
 }
 .actions {
   display: flex;
