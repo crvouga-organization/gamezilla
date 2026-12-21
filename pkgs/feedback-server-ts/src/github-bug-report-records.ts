@@ -14,17 +14,40 @@ export const BUG_REPORT_LABELS: readonly string[] = ['bug', 'bug-report'];
 
 const GITHUB_API_ORIGIN = 'https://api.github.com';
 const MAX_ISSUE_BODY = 65_536;
+const FIRST_PAGE = 25;
 const PAGE = 100;
-const FIND_RECENT_PAGE = 10;
 const MAX_PAGES = 6;
 const MARKER =
   /^<!-- bug-report id=([0-9a-fA-F-]{36}) reporter=([0-9a-fA-F-]{36}) -->/;
+const reposWithHistoryByScope = new WeakMap<object, Set<string>>();
 
 function daySince(day: string): string | undefined {
   const startMs = Date.parse(`${day}T00:00:00.000Z`);
   return Number.isNaN(startMs)
     ? undefined
     : new Date(startMs - 1_000).toISOString();
+}
+
+function countIssuesOnDay(
+  issues: readonly Issue[],
+  day: string,
+  reporterId: string
+): {
+  readonly fromDevice: number;
+  readonly total: number;
+  readonly reachedPriorDay: boolean;
+} {
+  let fromDevice = 0;
+  let total = 0;
+  for (const issue of issues) {
+    const created =
+      typeof issue.created_at === 'string' ? issue.created_at.slice(0, 10) : '';
+    if (created < day) return { fromDevice, total, reachedPriorDay: true };
+    if (created !== day) continue;
+    total++;
+    if (markerOf(issue)?.reporterId === reporterId) fromDevice++;
+  }
+  return { fromDevice, total, reachedPriorDay: false };
 }
 
 export type GitHubBugReportRecordsOptions = {
@@ -36,6 +59,7 @@ export type GitHubBugReportRecordsOptions = {
   readonly reportBaseUrl?: string;
   readonly notes?: BugReportIssueOptions['notes'];
   readonly labels?: (report: BugReport) => readonly string[];
+  readonly historyScope?: object;
 };
 
 type Issue = {
@@ -136,6 +160,40 @@ export class GitHubBugReportRecords implements BugReportRecords {
     );
   }
 
+  private historyKey(): string {
+    return `${this.options.apiOrigin ?? GITHUB_API_ORIGIN}|${this.options.repository}|${this.options.environment}`;
+  }
+
+  private historySet(): Set<string> {
+    const scope = this.options.historyScope ?? this;
+    let set = reposWithHistoryByScope.get(scope);
+    if (!set) {
+      set = new Set();
+      reposWithHistoryByScope.set(scope, set);
+    }
+    return set;
+  }
+
+  private remembersHistory(): boolean {
+    return this.historySet().has(this.historyKey());
+  }
+
+  private rememberHistory(hasHistory: boolean): void {
+    const set = this.historySet();
+    if (hasHistory) set.add(this.historyKey());
+    else set.delete(this.historyKey());
+  }
+
+  readForSubmission(): Pick<BugReportRecords, 'find' | 'countOnDay'> {
+    let pending: Promise<readonly Issue[]> | undefined;
+    const firstPage = () => (pending ??= this.newest(1, FIRST_PAGE));
+    return {
+      find: (id) => this.find(id, firstPage),
+      countOnDay: (day, reporterId) =>
+        this.countOnDay(day, reporterId, firstPage),
+    };
+  }
+
   private async searchIssue(id: string): Promise<ReceivedBugReport | null> {
     const query = [
       `repo:${this.options.repository}`,
@@ -158,39 +216,57 @@ export class GitHubBugReportRecords implements BugReportRecords {
     }
   }
 
-  async find(id: string): Promise<ReceivedBugReport | null> {
+  async find(
+    id: string,
+    firstPage: () => Promise<readonly Issue[]> = () =>
+      this.newest(1, FIRST_PAGE)
+  ): Promise<ReceivedBugReport | null> {
     if (!BUG_REPORT_ID.test(id)) return null;
-    const [recentResult, searchResult] = await Promise.allSettled([
-      this.newest(1, FIND_RECENT_PAGE),
-      this.searchIssue(id),
-    ]);
-    if (recentResult.status === 'rejected') throw recentResult.reason;
-    const found = recentResult.value
-      .map((issue) => received(issue, id))
-      .find(Boolean);
+    if (this.remembersHistory()) {
+      const [recentResult, searchResult] = await Promise.allSettled([
+        firstPage(),
+        this.searchIssue(id),
+      ]);
+      if (recentResult.status === 'rejected') throw recentResult.reason;
+      const hasHistory = recentResult.value.length >= FIRST_PAGE;
+      this.rememberHistory(hasHistory);
+      const found = recentResult.value
+        .map((issue) => received(issue, id))
+        .find(Boolean);
+      if (found) return found;
+      if (!hasHistory) return null;
+      if (searchResult.status === 'rejected') throw searchResult.reason;
+      return searchResult.value;
+    }
+    const recent = await firstPage();
+    const hasHistory = recent.length >= FIRST_PAGE;
+    this.rememberHistory(hasHistory);
+    const found = recent.map((issue) => received(issue, id)).find(Boolean);
     if (found) return found;
-    if (recentResult.value.length < FIND_RECENT_PAGE) return null;
-    if (searchResult.status === 'rejected') throw searchResult.reason;
-    return searchResult.value;
+    if (!hasHistory) return null;
+    return this.searchIssue(id);
   }
 
-  async countOnDay(day: string, reporterId: string): Promise<DailyBugReports> {
+  async countOnDay(
+    day: string,
+    reporterId: string,
+    firstPage: () => Promise<readonly Issue[]> = () =>
+      this.newest(1, FIRST_PAGE)
+  ): Promise<DailyBugReports> {
+    const initial = await firstPage();
+    const counted = countIssuesOnDay(initial, day, reporterId);
+    if (counted.reachedPriorDay || initial.length < FIRST_PAGE) {
+      return { fromDevice: counted.fromDevice, total: counted.total };
+    }
     let fromDevice = 0;
     let total = 0;
     const since = daySince(day);
     for (let page = 1; page <= MAX_PAGES; page++) {
       const issues = await this.newest(page, PAGE, since);
-      for (const issue of issues) {
-        const created =
-          typeof issue.created_at === 'string'
-            ? issue.created_at.slice(0, 10)
-            : '';
-        if (created < day) return { fromDevice, total };
-        if (created !== day) continue;
-        total++;
-        if (markerOf(issue)?.reporterId === reporterId) fromDevice++;
-      }
-      if (issues.length < PAGE) break;
+      const pageCount = countIssuesOnDay(issues, day, reporterId);
+      fromDevice += pageCount.fromDevice;
+      total += pageCount.total;
+      if (pageCount.reachedPriorDay || issues.length < PAGE) break;
     }
     return { fromDevice, total };
   }

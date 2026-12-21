@@ -21,6 +21,7 @@ export const MAX_REQUEST_BYTES =
   1_000_000;
 
 type Options = {
+  readonly requestScope?: object;
   readonly store: BugReportStore;
   readonly clock: Clock;
   readonly allowedOrigins: readonly string[];

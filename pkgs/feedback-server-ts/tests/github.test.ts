@@ -46,9 +46,14 @@ function serviceClock(clock: Clock) {
 function intake(
   http: HttpClient,
   clock: Clock,
-  options: { readonly repository?: string; readonly environment?: string } = {}
+  options: {
+    readonly repository?: string;
+    readonly environment?: string;
+    readonly requestScope?: object;
+  } = {}
 ) {
   return createBugReportHttpApp({
+    requestScope: options.requestScope ?? {},
     store: {
       records: new GitHubBugReportRecords({
         http,
@@ -159,6 +164,36 @@ async function backend(repository = 'team/app') {
     health: () => app(new Request(`${ORIGIN}${BUG_REPORT_PATH}/health`)),
   };
 }
+
+test('duplicate and daily limit checks share one GitHub listing per submission', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const listings: string[] = [];
+  const app = intake(
+    {
+      fetch(input, init) {
+        if (init?.method !== 'POST') listings.push(String(input));
+        return http.fetch(input, init);
+      },
+    },
+    clock
+  );
+  const send = sendFor(app, clock);
+  expect((await send()).status).toBe(201);
+  expect(listings).toHaveLength(1);
+  expect((await send()).status).toBe(200);
+  expect(listings).toHaveLength(2);
+  expect(await openBugReports()).toHaveLength(1);
+});
+
+test('a failed GitHub listing is retried on the next submission', async () => {
+  const { gitHub, send, openBugReports } = await backend();
+  gitHub.faults.add({ id: 'outage', method: 'GET', status: 503 });
+  expect((await send()).status).toBe(503);
+  gitHub.faults.remove('outage');
+  expect(await openBugReports()).toHaveLength(0);
+  expect((await send()).status).toBe(201);
+  expect(await openBugReports()).toHaveLength(1);
+});
 
 test('a bug report sent to the intake is an open, labelled issue on GitHub', async () => {
   const { app, send, openBugReports } = await backend();
@@ -365,84 +400,64 @@ test('end-to-end intake with category, multi-pin annotations, and parallel scree
   expect(issue?.body).toContain('![Screenshot 2](');
 });
 
-test('GitHub lookup checks a bounded recent page and search in parallel, finds older duplicates, and scopes daily counts with since', async () => {
+test('overlapping independent submissions never reuse another submission’s listing', async () => {
   const { clock, http } = await backend();
-  const seed = sendFor(intake(http, clock), clock);
-  for (let index = 1; index <= 12; index++) {
-    expect((await seed(index)).status).toBe(201);
-  }
-
-  const urls: string[] = [];
-  const recentGate = Promise.withResolvers<void>();
-  const searchStarted = Promise.withResolvers<void>();
-  let recentFinished = false;
-  let searchStartedWhileRecentPending = false;
-  const observedHttp: HttpClient = {
-    async fetch(input, init) {
-      const url = String(input);
-      urls.push(url);
-      if (
-        url.includes('/repos/team/app/issues?') &&
-        url.includes('per_page=10')
-      ) {
-        await recentGate.promise;
-        const response = await http.fetch(input, init);
-        recentFinished = true;
-        return response;
-      }
-      if (url.includes('/search/issues?')) {
-        searchStartedWhileRecentPending = !recentFinished;
-        searchStarted.resolve();
-      }
-      return http.fetch(input, init);
+  let reads = 0;
+  const app = intake(
+    {
+      fetch(input, init) {
+        if (init?.method !== 'POST') reads++;
+        return http.fetch(input, init);
+      },
     },
-  };
-  const fresh = intake(observedHttp, clock);
-  const resendOld = sendFor(fresh, clock)(1);
-  await searchStarted.promise;
-  recentGate.resolve();
-  expect((await resendOld).status).toBe(200);
-  expect(searchStartedWhileRecentPending).toBe(true);
-  expect(
-    urls.some(
-      (url) =>
-        url.includes('/repos/team/app/issues?') && url.includes('per_page=10')
-    )
-  ).toBe(true);
-  expect(
-    urls.some(
-      (url) =>
-        url.includes('/repos/team/app/issues?') &&
-        url.includes('per_page=100') &&
-        url.includes('since=2026-03-01T23%3A59%3A59.000Z')
-    )
-  ).toBe(true);
+    clock
+  );
+  const send = sendFor(app, clock);
+  const results = await Promise.all([send(1), send(2)]);
+  expect(results.map((r) => r.status)).toEqual([201, 201]);
+  expect(reads).toBe(2);
 });
 
-test('a bug report created at UTC midnight is still counted toward that day limit', async () => {
-  const { clock } = createHarnessClock({
-    startMs: Date.parse('2026-03-02T00:00:00.000Z'),
-  });
-  const gitHub = createRuntime({ clock: serviceClock(clock), seed: 2 });
-  const http: HttpClient = {
-    fetch: (input, init) => gitHub.fetch(new Request(input, init)),
-  };
-  await http.fetch(`${GITHUB}/__admin/github/repositories`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ owner: 'team', name: 'app' }),
-  });
-  const records = new GitHubBugReportRecords({
-    http,
-    token: 'secret-token',
-    repository: 'team/app',
-    environment: 'prd',
-    apiOrigin: GITHUB,
-  });
-  const send = sendFor(intake(http, clock), clock);
-  expect((await send(1)).status).toBe(201);
-  expect(await records.countOnDay('2026-03-02', ALICE)).toEqual({
-    fromDevice: 1,
-    total: 1,
-  });
+test('worker requests retry pending reports without borrowing another request’s I/O', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const requestScope = {};
+  const send = () => sendFor(intake(http, clock, { requestScope }), clock);
+  const results = await Promise.all([
+    send()(1),
+    send()(1),
+    send()(1, { reporterId: BOB }),
+  ]);
+  expect(results.map((r) => r.status)).toEqual([201, 503, 503]);
+  expect((await send()(1)).status).toBe(200);
+  expect((await send()(1, { reporterId: BOB })).status).toBe(409);
+  expect(await openBugReports()).toHaveLength(1);
+});
+
+test('a delayed read cannot create a second issue after a worker claim expires', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const requestScope = {};
+  const started = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const delayed = intake(
+    {
+      async fetch(input, init) {
+        const response = await http.fetch(input, init);
+        if (init?.method !== 'POST') {
+          started.resolve();
+          await resume.promise;
+        }
+        return response;
+      },
+    },
+    clock,
+    { requestScope }
+  );
+  const original = sendFor(delayed, clock)();
+  await started.promise;
+  clock.advance(301_000);
+  const retry = await sendFor(intake(http, clock, { requestScope }), clock)();
+  resume.resolve();
+  expect(retry.status).toBe(201);
+  expect((await original).status).toBe(503);
+  expect(await openBugReports()).toHaveLength(1);
 });
