@@ -10,7 +10,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     appViewport: true,
-    controls: { exclude: ['feed', 'denial', 'notices', 'probe'] },
+    controls: { exclude: ['feed', 'notices', 'probe'] },
   },
   args: {
     stage: 'ready',
@@ -38,18 +38,11 @@ export const Loading: Story = { args: { stage: 'loading' } };
 /** Nothing synced and no connection: the feed waits to come back online. */
 export const Offline: Story = { args: { stage: 'offline' } };
 
-/** The rated limit is reached: the denial says what unlocks more. */
+/** The rated limit is reached: Solve stays clickable so tapping it opens the limit modal. */
 export const RatedLimitDenied: Story = {
   args: {
     stage: 'limited',
     allowanceLabel: '0 rated puzzles remaining today',
-    denial: {
-      subject: 'quota',
-      title: "You've hit today's puzzle limit",
-      body: 'Resets in 5 hours.',
-      action: { label: 'See plans', onPress: fn() },
-      dataSet: { testid: 'chess-puzzle-limit', reason: 'quota_exhausted' },
-    },
   },
 };
 

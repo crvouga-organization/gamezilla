@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="daily-bug-report-limit-decisions" name="The daily bug report limit" namespace="urn:product:decisions">
+  <decision id="daily-bug-report-limit" name="May this person submit another bug report today?">
+    <description>A guest may submit at most 20 bug reports per UTC day, a free account or Plus member at most 100 per UTC day, and an authorized administrator has no daily limit.</description>
+    <decisionTable id="daily-bug-report-limit-table" hitPolicy="UNIQUE">
+      <input id="who" label="who is asking">
+        <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
+        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+      </input>
+      <input id="authorized" label="authorized for administration">
+        <inputExpression id="authorized-expression" typeRef="string"><text>authorized for administration</text></inputExpression>
+        <inputValues id="authorized-values"><text>"yes","no"</text></inputValues>
+      </input>
+      <input id="today" label="bug reports submitted today">
+        <inputExpression id="today-expression" typeRef="number"><text>bug reports submitted today</text></inputExpression>
+        <inputValues id="today-values"><text>[0..120]</text></inputValues>
+      </input>
+      <output id="answer" name="answer" typeRef="string">
+        <outputValues id="answer-values"><text>"yes","no"</text></outputValues>
+      </output>
+      <output id="reason" name="reason" typeRef="string">
+        <outputValues id="reason-values"><text>"none","daily bug report limit reached"</text></outputValues>
+      </output>
+      <rule id="admin-unlimited">
+        <description>An authorized administrator has no daily bug report limit.</description>
+        <inputEntry id="admin-unlimited-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="admin-unlimited-in-2"><text>"yes"</text></inputEntry>
+        <inputEntry id="admin-unlimited-in-3"><text>-</text></inputEntry>
+        <outputEntry id="admin-unlimited-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="admin-unlimited-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-below-limit">
+        <description>A guest who submitted fewer than 20 bug reports today may submit another.</description>
+        <inputEntry id="guest-below-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-below-limit-in-2"><text>-</text></inputEntry>
+        <inputEntry id="guest-below-limit-in-3"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="guest-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="guest-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-at-limit">
+        <description>A guest who submitted 20 bug reports today has reached the daily bug report limit.</description>
+        <inputEntry id="guest-at-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-at-limit-in-2"><text>-</text></inputEntry>
+        <inputEntry id="guest-at-limit-in-3"><text>&gt;= 20</text></inputEntry>
+        <outputEntry id="guest-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="guest-at-limit-out-2"><text>"daily bug report limit reached"</text></outputEntry>
+      </rule>
+      <rule id="account-below-limit">
+        <description>A non-administrator with a free account or Plus member access who submitted fewer than 100 bug reports today may submit another.</description>
+        <inputEntry id="account-below-limit-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="account-below-limit-in-2"><text>"no"</text></inputEntry>
+        <inputEntry id="account-below-limit-in-3"><text>&lt; 100</text></inputEntry>
+        <outputEntry id="account-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="account-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="account-at-limit">
+        <description>A non-administrator with a free account or Plus member access who submitted 100 bug reports today has reached the daily bug report limit.</description>
+        <inputEntry id="account-at-limit-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="account-at-limit-in-2"><text>"no"</text></inputEntry>
+        <inputEntry id="account-at-limit-in-3"><text>&gt;= 100</text></inputEntry>
+        <outputEntry id="account-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="account-at-limit-out-2"><text>"daily bug report limit reached"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

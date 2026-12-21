@@ -1,13 +1,12 @@
-import { isArenaResignation } from '@libs/game-session-shared-ts/arena-fixture';
 import {
-  gameSessionPersonSide,
+  gameSessionAwaitingSetup,
+  gameSessionSetupReadySides,
   gameSessionSharesBoard,
   type PlayMode,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
-import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { useSpaceScreenChrome } from '@libs/spaces-client-ts/space-screen-chrome';
@@ -15,9 +14,7 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import {
@@ -34,7 +31,11 @@ import {
 } from './game-frame-play';
 import { useFrameResult } from './game-frame-result';
 import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
-import type { FrameConnection, FramePeople } from './game-frame-view-types';
+import type {
+  FrameConnection,
+  FramePeople,
+  FramePlaySetup,
+} from './game-frame-view-types';
 import { useFrameWatcherCount } from './game-frame-watchers';
 import { useRefusalText } from './game-session-error';
 import { useOtherGame } from './game-session-other-game';
@@ -58,12 +59,12 @@ import { useFrameOpponents, useFrameTable } from './use-frame-seats';
 import { useFrameSetup } from './use-frame-setup';
 import { useGameSessionReview } from './use-game-session-review';
 import type { GameSessionScreenModel } from './use-game-session-screen';
-import {
-  followsSessionResult,
-  useGameSessionScreen,
-} from './use-game-session-screen';
+import { useGameSessionScreen } from './use-game-session-screen';
+import { useLeavePlay } from './use-leave-play';
 import { useLiveCompanion } from './use-live-companion';
 import { useSessionCues } from './use-session-cues';
+
+export { useLeavePlay } from './use-leave-play';
 
 const views = {
   'vs-human': PlayFriendScreenView,
@@ -123,53 +124,10 @@ function useStageStatus(
   model: GameSessionScreenModel,
   board: ReturnType<typeof useFrameBoard>
 ) {
-  return useBoardLineStatus(
-    useFrameStatus(model),
-    board,
-    () => model.current()?.status === 'active'
-  );
-}
-
-export function useLeavePlay(
-  model: Pick<GameSessionScreenModel, 'current' | 'resignCurrent' | 'myId'>,
-  canResign: () => boolean,
-  backFromBoard: FrameProps['onBackFromBoard'],
-  options?: { setupBack: () => void; draw: () => boolean }
-) {
-  const { t } = useLingui();
-  const withdraws = useSpaceRoomSelector((state) =>
-    isArenaResignation(state, model.current())
-  );
-  const resignMessage = () =>
-    withdraws()
-      ? t`Resigning withdraws you from this Arena. This game is void and no one earns points for it. You keep your previous points.`
-      : undefined;
-  const navigation = usePlayNavigation(
-    () => {
-      const game = model.current();
-      if (!game || !framePlays(game.status)) return { phase: 'setup' };
-      const watching = {
-        phase: 'watching',
-        leave: () => backFromBoard(true),
-      } as const;
-      if (followsSessionResult(game, model.myId())) return watching;
-      if (game.status !== 'active') return { phase: 'finished', id: game.id };
-      if (canResign())
-        return {
-          phase: 'playing',
-          id: game.id,
-          action: 'resign',
-          draw: options?.draw() ?? false,
-          resignMessage: resignMessage(),
-          submit: () => model.resignCurrent(game.id),
-        };
-      return gameSessionPersonSide(game, model.myId()) === null
-        ? watching
-        : { phase: 'locked' };
-    },
-    { menu: () => backFromBoard(false), setupBack: options?.setupBack }
-  );
-  return { ...navigation, resignMessage };
+  return useBoardLineStatus(useFrameStatus(model), board, () => {
+    const game = model.current();
+    return game?.status === 'active' && !gameSessionAwaitingSetup(game);
+  });
 }
 
 function useShownConnection(model: GameSessionScreenModel) {
@@ -193,7 +151,7 @@ function useBoardTip(
   return createMemo(() => {
     const current = model.current();
     const side = model.mySide();
-    if (!current || !side) return null;
+    if (!current || !side || gameSessionAwaitingSetup(current)) return null;
     const playing = current.status === 'active';
     if (playing && current.mode !== 'vs-bot') return null;
     const position = review.reviewing() ? review.fen() : heard.position();
@@ -228,6 +186,7 @@ function useFrameNavigation(
         model.back();
       },
       draw: () => model.sides().length > 2,
+      canCancel: () => play().canCancel,
     }
   );
 }
@@ -251,6 +210,27 @@ function useBoardConfirm(model: GameSessionScreenModel) {
   return confirm;
 }
 
+function useFramePlaySetup(model: GameSessionScreenModel) {
+  return createMemo((): FramePlaySetup | null => {
+    const game = model.current();
+    if (game === null || !gameSessionAwaitingSetup(game)) return null;
+    const side = model.mySide();
+    const ready =
+      side !== null && gameSessionSetupReadySides(game).includes(side);
+    return {
+      showBoard: side !== null,
+      choosing: model.privateSetup.choosing(),
+      complete: model.privateSetup.complete(),
+      ready,
+      allReady: game.sides.every((s) =>
+        gameSessionSetupReadySides(game).includes(s)
+      ),
+      locked: ready || !model.connected(),
+      manyPlayers: game.sides.length > 2,
+    };
+  });
+}
+
 function useFrameState(props: FrameProps) {
   const model = props.model;
   const review = useGameSessionReview(model);
@@ -267,6 +247,7 @@ function useFrameState(props: FrameProps) {
   const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
   const play = useFramePlay(model, board, review.live);
+  const playSetup = useFramePlaySetup(model);
   const result = useFrameResult(model);
   const next = useFrameNext(model);
   const record = useFrameRecord(model, review);
@@ -293,6 +274,7 @@ function useFrameState(props: FrameProps) {
     opponents,
     table,
     play,
+    playSetup,
     result,
     next,
     record,
@@ -314,8 +296,7 @@ type FrameScreenViewProps = {
 };
 
 function shuffleSetup(model: GameSessionScreenModel): Promise<void> {
-  if (model.current() === null) model.privateSetup.preview()?.random();
-  else model.privateSetup.random();
+  model.privateSetup.random();
   return Promise.resolve();
 }
 
@@ -354,7 +335,6 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       status={frame.status()}
       canCreate={model.canCreate()}
       quickStart={model.quickStart()}
-      previewComplete={model.privateSetup.preview()?.complete()}
       onShare={chrome.onShare}
       entry={model.entry()}
       sides={model.sides()}
@@ -362,6 +342,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       setup={frame.setup()}
       table={frame.table()}
       play={frame.play()}
+      playSetup={frame.playSetup()}
       result={frame.leave.exiting() ? null : frame.result()}
       next={frame.next()}
       record={frame.record()}
@@ -383,6 +364,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onStartBots={frame.draft.start}
       onChallenge={frame.draft.challenge}
       onRandomSetup={() => shuffleSetup(model)}
+      onChooseSetup={model.chooseSetup}
       onBack={frame.leave.back}
       onSeek={frame.reviewed.seek}
       onReturnLive={frame.review.returnLive}

@@ -78,7 +78,7 @@ function AccountDiscoverability(props: {
       />
       <PreferenceToggle
         title={t`Discoverable in search`}
-        description={t`People who are not your friends can find you by username.`}
+        description={t`People who are not your friends can find you in search.`}
         value={props.settings.discoverableInSearch}
         change={(discoverableInSearch) =>
           props.onPatch({ discoverableInSearch })
