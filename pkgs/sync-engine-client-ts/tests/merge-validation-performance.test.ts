@@ -10,17 +10,20 @@ import { fakeSqlClient } from './fake-sql-client';
 function fixture(held: readonly string[] = []) {
   const reads: Sql<unknown>[] = [];
   const db = fakeSqlClient({
-    query: async (statement) => {
-      if (statement.text.startsWith('PRAGMA'))
-        return ['id', 'body', 'deleted_at', 'created_at', 'updated_at'].map(
-          (name) => ({ name })
-        );
-      reads.push(statement);
-      return held.map((id) => ({ id }));
-    },
-    run: async () => {
-      throw new Error('merge validation must not write');
-    },
+    query: (statement) =>
+      new Promise((resolve) => {
+        if (statement.text.startsWith('PRAGMA')) {
+          resolve(
+            ['id', 'body', 'deleted_at', 'created_at', 'updated_at'].map(
+              (name) => ({ name })
+            )
+          );
+          return;
+        }
+        reads.push(statement);
+        resolve(held.map((id) => ({ id })));
+      }),
+    run: () => Promise.reject(new Error('merge validation must not write')),
   });
   return { db, reads };
 }

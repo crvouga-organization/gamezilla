@@ -25,11 +25,12 @@ function offlineBoot() {
     serverUrl: 'https://api.test',
     clock,
     timers,
-    fetch: async () => {
-      if (!reachable)
-        throw harnessPartitionedError('charlie', HARNESS_PRIMARY_SERVER_ID);
-      return Response.json({ status: 'ok' });
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        if (!reachable)
+          throw harnessPartitionedError('charlie', HARNESS_PRIMARY_SERVER_ID);
+        resolve(Response.json({ status: 'ok' }));
+      }),
   });
   const env: object = {};
   setOriginAvailability(env, server.availability);
@@ -40,7 +41,7 @@ function offlineBoot() {
     ]),
     runtime: { launchActor: unwired },
     harness: {
-      client: async () => env,
+      client: () => Promise.resolve(env),
       heal: (...ids: string[]) => fabricHeals.push(ids),
     },
     session: {

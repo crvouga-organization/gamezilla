@@ -59,7 +59,7 @@ function resolvePieceId(args: ResolvePieceArgs): string {
     return mover.id;
   }
   const castle = lastMove.castle;
-  if (castle && sq === castle.rookTo) {
+  if (sq === castle?.rookTo) {
     const rook = active.find((r) => r.square === castle.rookFrom);
     return rook ? rook.id : allocId();
   }

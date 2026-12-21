@@ -56,7 +56,7 @@ export function createFetchRequestHandler(http: HttpClient): S3RequestHandler {
         },
       };
     },
-    updateHttpClientConfig: () => {},
+    updateHttpClientConfig: () => undefined,
     httpHandlerConfigs: () => ({}),
   };
   return handler;

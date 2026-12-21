@@ -65,12 +65,12 @@ export function createAlwaysAvailableOrigin(args?: {
     subscribe: () => () => undefined,
     start: () => undefined,
     stop: () => undefined,
-    waitUntilAvailable: async () => undefined,
+    waitUntilAvailable: () => Promise.resolve(undefined),
     noteNetworkFailure: () => undefined,
     noteSuccess: () => undefined,
     isHealthProbeUrl: () => false,
     matchesOrigin: () => false,
-    refresh: async () => undefined,
+    refresh: () => Promise.resolve(undefined),
   };
 }
 

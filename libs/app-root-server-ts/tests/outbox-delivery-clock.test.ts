@@ -52,12 +52,7 @@ function slowToMark(db: SqlClient, takes: () => void): SqlClient {
   };
 }
 
-async function deliveryOutcomes({
-  deviceSkewMs = 0,
-  roomCallMs = 0,
-  markMs = 0,
-}: DeliveryTiming): Promise<string[]> {
-  const outcomes: string[] = [];
+function recordDeliveryOutcomes(outcomes: string[]): void {
   metrics.setGlobalMeterProvider(
     recordingMeterProvider((instrument, attrs) => {
       const target = attrs['app.sync.target'];
@@ -65,6 +60,15 @@ async function deliveryOutcomes({
         outcomes.push(`${target}:${attrs['app.outcome']}`);
     })
   );
+}
+
+async function deliveryOutcomes({
+  deviceSkewMs = 0,
+  roomCallMs = 0,
+  markMs = 0,
+}: DeliveryTiming): Promise<string[]> {
+  const outcomes: string[] = [];
+  recordDeliveryOutcomes(outcomes);
   let elapsedMs = 0;
   const clock = { now: () => SERVER_MS + elapsedMs };
   const stop = installSyncPerformance(clock.now, {
@@ -170,7 +174,7 @@ async function replayAnnouncedMove(args: {
   const outcome = await replayMutation(
     {
       serverDb: args.db,
-      rewind: async () => undefined,
+      rewind: () => Promise.resolve(undefined),
       registry: mutationRegistry([announce]),
       auth: {
         actorId: 'alice',

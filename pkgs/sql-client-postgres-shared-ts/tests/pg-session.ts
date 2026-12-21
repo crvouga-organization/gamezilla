@@ -33,7 +33,7 @@ export function session(options: SessionOptions = {}) {
   const pool: Pool = {
     totalCount: 1,
     query,
-    connect: async () => connection,
+    connect: () => Promise.resolve(connection),
     end,
   };
   const db = options.pool
@@ -42,7 +42,7 @@ export function session(options: SessionOptions = {}) {
         {
           query,
           end,
-          connect: async () => {},
+          connect: () => Promise.resolve(),
           pipeline: options.pipeline ?? false,
         },
         scope,

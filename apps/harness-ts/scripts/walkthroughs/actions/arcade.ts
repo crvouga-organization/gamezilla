@@ -32,7 +32,7 @@ export async function mover(d: Director) {
   return d.actor((await turns()).join(''));
 }
 export async function turn(d: Director, n: number) {
-  await d.together(d.all, (p) => p.see('multiplayer-move-' + n));
+  await d.together(d.all, (p) => p.see(`multiplayer-move-${n}`));
 }
 async function rack(d: Director) {
   await find(d, 'word-tiles');
@@ -172,7 +172,7 @@ export async function fleets(d: Director, openingShots = true) {
     ['arrange', 'Fleets', d.all],
     'Choose a perimeter formation and mirror Basil’s fleet',
     'Each player has five ships and can confirm a private setup',
-    () =>
+    async () =>
       d.together(d.all, async (p) => {
         const choose = p.loc('multiplayer-setup-choose');
         await expect(choose).toBeDisabled();
@@ -202,7 +202,7 @@ export async function fleets(d: Director, openingShots = true) {
     'Both captains see their own ships and no hidden enemy ships',
     async () => {
       await d.actor('B').hit('multiplayer-setup-choose');
-      await d.together(d.all, (p) => p.see('multiplayer-board'));
+      await d.together(d.all, async (p) => p.see('multiplayer-board'));
       await privacy(d);
     }
   );
@@ -210,7 +210,7 @@ export async function fleets(d: Director, openingShots = true) {
   for (const [i, cell] of ['f2', 'a2'].entries()) {
     const p = await mover(d);
     await d.step(
-      ['shot-' + (i + 1), 'First exchange', p.id],
+      [`shot-${i + 1}`, 'First exchange', p.id],
       'Fire at ' + cell.toUpperCase(),
       'Both move lists update without revealing unhit ships',
       async () => {
@@ -260,7 +260,7 @@ async function hearts(d: Director) {
   for (let i = 1; i <= 4; i++) {
     const p = await mover(d);
     await d.step(
-      ['card-' + i, 'First trick', p.id],
+      [`card-${i}`, 'First trick', p.id],
       p.meta.name + ' plays a legal card',
       'Exactly one card leaves this hand',
       async () => {
@@ -274,7 +274,7 @@ async function hearts(d: Director) {
           q.verify('Correct remaining hand size', async () => {
             const expected = played.has(q.id) ? 12 : 13;
             await expect(hand(q)).toHaveCount(expected);
-            return expected + ' cards';
+            return `${expected} cards`;
           })
         );
       }

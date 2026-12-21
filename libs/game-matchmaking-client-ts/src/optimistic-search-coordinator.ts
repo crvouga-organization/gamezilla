@@ -100,9 +100,7 @@ function matchedNewGame(
   previousGameId: string | null
 ): boolean {
   const game = reads.rawGame();
-  return (
-    game !== null && game.outcome === 'ongoing' && game.id !== previousGameId
-  );
+  return game?.outcome === 'ongoing' && game.id !== previousGameId;
 }
 
 function stopTargetAfterRefresh(
@@ -221,24 +219,28 @@ async function refreshStaleWaiting(
   return isSuperseded(queue, goal) ? 'superseded' : 'proceed';
 }
 
-async function clearPriorSearchForBegin(
+function clearPriorSearchForBegin(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: SearchingGoal
 ): Promise<'proceed' | 'reuse' | 'superseded'> {
-  const session = optimistic.searchSession;
-  const waiting = liveWaitingRaw(session, goal.reads);
-  const tracked = liveActiveSession(session.active, goal.reads);
-  if (waiting === null && tracked === null) {
-    return refreshStaleWaiting(queue, goal);
-  }
-  const existingControl =
-    waiting?.time_control ??
-    (tracked?.unconfirmed ? null : tracked?.timeControl);
-  if (goal.mode === 'find' && existingControl === goal.ticket.timeControl) {
-    return 'reuse';
-  }
-  return stopMismatchedSearch(optimistic, queue, goal);
+  return new Promise<'proceed' | 'reuse' | 'superseded'>((resolve) => {
+    const session = optimistic.searchSession;
+    const waiting = liveWaitingRaw(session, goal.reads);
+    const tracked = liveActiveSession(session.active, goal.reads);
+    if (waiting === null && tracked === null) {
+      resolve(refreshStaleWaiting(queue, goal));
+      return;
+    }
+    const existingControl =
+      waiting?.time_control ??
+      (tracked?.unconfirmed ? null : tracked?.timeControl);
+    if (goal.mode === 'find' && existingControl === goal.ticket.timeControl) {
+      resolve('reuse');
+      return;
+    }
+    resolve(stopMismatchedSearch(optimistic, queue, goal));
+  });
 }
 
 async function sendStartMutation(goal: SearchingGoal): Promise<void> {

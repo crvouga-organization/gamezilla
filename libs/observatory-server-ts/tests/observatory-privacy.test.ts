@@ -11,27 +11,13 @@ import { observatoryFixture } from './observatory-fixture';
 type RoomsArg = Parameters<typeof OBSERVATORY_PRIVACY.snapshot>[1];
 
 const NO_ROOMS: RoomsArg = {
-  read: async () => {
-    throw new Error('unused');
-  },
-  setAvailability: async () => {
-    throw new Error('unused');
-  },
-  hasAuthority: async () => {
-    throw new Error('unused');
-  },
-  send: async () => {
-    throw new Error('unused');
-  },
-  disconnect: async () => {
-    throw new Error('unused');
-  },
-  sendAndDisconnect: async () => {
-    throw new Error('unused');
-  },
-  eraseIdentity: async () => {
-    throw new Error('unused');
-  },
+  read: () => Promise.reject(new Error('unused')),
+  setAvailability: () => Promise.reject(new Error('unused')),
+  hasAuthority: () => Promise.reject(new Error('unused')),
+  send: () => Promise.reject(new Error('unused')),
+  disconnect: () => Promise.reject(new Error('unused')),
+  sendAndDisconnect: () => Promise.reject(new Error('unused')),
+  eraseIdentity: () => Promise.reject(new Error('unused')),
 };
 
 function readPrivacySnapshot(raw: unknown): {

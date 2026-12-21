@@ -35,7 +35,7 @@ function createCoalescedTestTx(db: SqlTx) {
   let inFlight = 0;
   let waves = 0;
   const statements: string[] = [];
-  const pendingWrites: Array<() => Promise<void>> = [];
+  const pendingWrites: (() => Promise<void>)[] = [];
   const track = async <T>(
     sqlText: string,
     exec: () => Promise<T>

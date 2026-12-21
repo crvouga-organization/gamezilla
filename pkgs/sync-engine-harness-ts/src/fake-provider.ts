@@ -166,18 +166,20 @@ function createReads(
 ) {
   let reads = 0;
   return {
-    readSummary: async (accountId: string): Promise<ProviderSummary> => {
-      behaviors.failWith(behaviors.next('readSummary'));
-      reads += 1;
-      return book.summaryOf(accountId);
-    },
-    findEffect: async (key: string): Promise<unknown | null> => {
-      behaviors.failWith(behaviors.next('findEffect'));
-      const remembered = memos
-        .map((memo) => memo.get(key))
-        .find((stored) => stored !== undefined);
-      return remembered === undefined ? null : remembered.result;
-    },
+    readSummary: (accountId: string): Promise<ProviderSummary> =>
+      new Promise<ProviderSummary>((resolve) => {
+        behaviors.failWith(behaviors.next('readSummary'));
+        reads += 1;
+        resolve(book.summaryOf(accountId));
+      }),
+    findEffect: (key: string): Promise<unknown | null> =>
+      new Promise<unknown | null>((resolve) => {
+        behaviors.failWith(behaviors.next('findEffect'));
+        const remembered = memos
+          .map((memo) => memo.get(key))
+          .find((stored) => stored !== undefined);
+        resolve(remembered === undefined ? null : remembered.result);
+      }),
     readCount: () => reads,
   };
 }
@@ -186,19 +188,20 @@ function createPerformer(
   behaviors: Behaviors,
   log: ReturnType<typeof createEffectLog>
 ) {
-  return async <T>(
+  return <T>(
     memo: Memo<T>,
     call: ProviderCall,
     idempotencyKey: string,
     effect: () => T
-  ): Promise<T> => {
-    const behavior = behaviors.next(call);
-    behaviors.failWith(behavior);
-    const result = log.perform(memo, call, idempotencyKey, effect);
-    if (behavior === 'lose_response')
-      throw new ProviderError({ kind: 'timeout' });
-    return result;
-  };
+  ): Promise<T> =>
+    new Promise<T>((resolve) => {
+      const behavior = behaviors.next(call);
+      behaviors.failWith(behavior);
+      const result = log.perform(memo, call, idempotencyKey, effect);
+      if (behavior === 'lose_response')
+        throw new ProviderError({ kind: 'timeout' });
+      resolve(result);
+    });
 }
 
 export function createFakeProvider(options: FakeProviderOptions): FakeProvider {

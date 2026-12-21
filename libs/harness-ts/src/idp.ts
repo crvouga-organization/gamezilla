@@ -294,18 +294,23 @@ export function harnessBrowserFetch(args: {
 }): ServerHttp {
   const toIdp = harnessIdpFetchFrom(args);
   const billing = args.billing;
-  return async (input, init) => {
-    const href = requestHref(input);
-    if (harnessIdpOf(href) !== null) return toIdp(input, init);
-    const provider = billing?.at(href);
-    if (provider !== undefined) {
-      const hop = harnessBillingFetchFrom({
-        billing: provider,
-        net: args.net,
-        from: args.from,
-      });
-      return hop(input, init);
-    }
-    return args.server(input, init);
-  };
+  return (input, init) =>
+    new Promise((resolve) => {
+      const href = requestHref(input);
+      if (harnessIdpOf(href) !== null) {
+        resolve(toIdp(input, init));
+        return;
+      }
+      const provider = billing?.at(href);
+      if (provider !== undefined) {
+        const hop = harnessBillingFetchFrom({
+          billing: provider,
+          net: args.net,
+          from: args.from,
+        });
+        resolve(hop(input, init));
+        return;
+      }
+      resolve(args.server(input, init));
+    });
 }

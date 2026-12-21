@@ -12,20 +12,22 @@ function inMemoryOrders(pageSize: number) {
   };
   const source: AuthoritativeSource<string, Order> = {
     authority: 'orders',
-    readAuthoritative: async (id) => {
-      reachable();
-      return orders.get(id) ?? null;
-    },
-    discover: async (cursor) => {
-      reachable();
-      const ids = [...orders.keys()].sort();
-      const start = cursor === null ? 0 : Number(cursor);
-      const end = start + pageSize;
-      return {
-        keys: ids.slice(start, end),
-        next: end < ids.length ? String(end) : null,
-      };
-    },
+    readAuthoritative: (id) =>
+      new Promise((resolve) => {
+        reachable();
+        resolve(orders.get(id) ?? null);
+      }),
+    discover: (cursor) =>
+      new Promise((resolve) => {
+        reachable();
+        const ids = [...orders.keys()].sort();
+        const start = cursor === null ? 0 : Number(cursor);
+        const end = start + pageSize;
+        resolve({
+          keys: ids.slice(start, end),
+          next: end < ids.length ? String(end) : null,
+        });
+      }),
   };
   return {
     source,
@@ -34,7 +36,7 @@ function inMemoryOrders(pageSize: number) {
         orders.set(`o${n}`, { id: `o${n}`, paid: true });
       return 'o3';
     },
-    absent: async () => 'o-missing',
+    absent: () => Promise.resolve('o-missing'),
     setUnavailable: (value: boolean) => {
       unavailable = value;
     },
@@ -42,7 +44,12 @@ function inMemoryOrders(pageSize: number) {
 }
 
 describe('an in-memory order book satisfies the authoritative source contract', () => {
-  describeAuthoritativeSourceContract(async () => inMemoryOrders(2), {
-    discovers: true,
-  });
+  describeAuthoritativeSourceContract(
+    async () => {
+      return inMemoryOrders(2);
+    },
+    {
+      discovers: true,
+    }
+  );
 });

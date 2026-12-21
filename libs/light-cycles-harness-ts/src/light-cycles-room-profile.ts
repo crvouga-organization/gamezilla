@@ -69,7 +69,7 @@ function addPeer(profile: LightCyclesProfile, id: string): ProfilePeer {
         ? null
         : simulationDeviceRoom(room, id).live.send(message);
     },
-    measure: () => {},
+    measure: () => undefined,
   });
   const peer: ProfilePeer = { id, seat: seatOf(id), replica, ages: [] };
   const room = present(

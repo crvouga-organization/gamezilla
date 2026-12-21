@@ -29,7 +29,7 @@ function socketPubSub() {
     for (const listener of listeners) listener(next);
   };
   const pubsub: PubSub = {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => {
       set('connecting');
       return () => undefined;
@@ -63,7 +63,7 @@ function topicQuery(name: string): QueryDef<unknown> {
     storage: 'entities',
     authority: 'server',
     name,
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: [],
     entryChannel: () => [`room:${name}`],
   };
@@ -96,10 +96,11 @@ async function openApp() {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db,
-    postQueries: async (batch) => {
-      loads.push(batch.map((query) => query.name));
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        loads.push(batch.map((query) => query.name));
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: () => undefined,
     onSynced: () => undefined,

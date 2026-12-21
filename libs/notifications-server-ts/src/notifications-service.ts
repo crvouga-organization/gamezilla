@@ -17,16 +17,22 @@ export type NotificationsCtx = {
 export class Notifications {
   constructor(private readonly ctx: NotificationsCtx) {}
 
-  async send(input: PublishNotificationInput): Promise<Notification> {
-    return publishNotification(
-      this.ctx.tx,
-      input,
-      this.ctx.clock.now,
-      this.ctx.createId
-    );
+  send(input: PublishNotificationInput): Promise<Notification> {
+    return new Promise<Notification>((resolve) => {
+      resolve(
+        publishNotification(
+          this.ctx.tx,
+          input,
+          this.ctx.clock.now,
+          this.ctx.createId
+        )
+      );
+    });
   }
 
-  async deactivate(input: DeactivateNotificationInput): Promise<boolean> {
-    return deactivateNotification(this.ctx.tx, input, this.ctx.clock.now);
+  deactivate(input: DeactivateNotificationInput): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      resolve(deactivateNotification(this.ctx.tx, input, this.ctx.clock.now));
+    });
   }
 }

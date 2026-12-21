@@ -26,16 +26,17 @@ function serialization(): Error {
 function conflicting(failures: number) {
   let attempts = 0;
   return {
-    work: async (): Promise<string> => {
-      attempts += 1;
-      if (attempts <= failures) throw serialization();
-      return 'saved';
-    },
+    work: (): Promise<string> =>
+      new Promise<string>((resolve) => {
+        attempts += 1;
+        if (attempts <= failures) throw serialization();
+        resolve('saved');
+      }),
     attempts: () => attempts,
   };
 }
 
-const noWait = { wait: async () => {}, random: () => 0 };
+const noWait = { wait: async () => Promise.resolve(), random: () => 0 };
 
 describe('withConflictRetry', () => {
   // regression: mutation-hot-topic-seq-conflict-500
@@ -43,9 +44,12 @@ describe('withConflictRetry', () => {
     const waits: number[] = [];
     const run = conflicting(5);
     const value = await withConflictRetry(run.work, {
-      wait: async (ms) => {
-        waits.push(ms);
-      },
+      wait: (ms) =>
+        new Promise<void>((resolve) => {
+          waits.push(ms);
+
+          resolve();
+        }),
       random: () => 0.999,
     });
     expect(value).toBe('saved');
@@ -100,13 +104,13 @@ describe('retryConflictingTransaction', () => {
 
 function clientOver(onStatement: () => void = () => {}): SqlClient {
   const client: SqlClient = {
-    connect: async () => {},
-    disconnect: async () => {},
+    connect: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
     query: async () => {
       onStatement();
       throw serialization();
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },

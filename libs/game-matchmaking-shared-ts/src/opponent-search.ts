@@ -89,15 +89,19 @@ async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
   await Promise.all(updatedGames.map((game) => publishMatchGame(ctx, game)));
 }
 
-async function searchedRatingFor(
+function searchedRatingFor(
   ctx: MutationCtx,
   control: MatchChoice,
   rules: TurnGames
 ): Promise<number> {
-  return searchRating(ctx.tx, {
-    ownerId: ctx.env.actorId,
-    ratingPool: control.ratingPool,
-    poolSignature: opponentPoolSignature(control.id, rules),
+  return new Promise<number>((resolve) => {
+    resolve(
+      searchRating(ctx.tx, {
+        ownerId: ctx.env.actorId,
+        ratingPool: control.ratingPool,
+        poolSignature: opponentPoolSignature(control.id, rules),
+      })
+    );
   });
 }
 

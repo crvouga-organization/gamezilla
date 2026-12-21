@@ -96,7 +96,7 @@ async function revisitComputerLine(
   const path = ui.get('companion-analysis-path');
   const start = ui.get('companion-opponent-start');
   const step = ui.get('companion-analysis-step-1');
-  const tip = ui.get('companion-analysis-step-' + line.split(' · ').length);
+  const tip = ui.get(`companion-analysis-step-${line.split(' · ').length}`);
   expect(await tip.attribute('aria-current')).toBe('step');
   expect(await step.attribute('aria-label')).toContain(first);
   await step.key('enter');

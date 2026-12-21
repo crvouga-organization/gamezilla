@@ -256,8 +256,8 @@ export async function openObservatoryEngine(options: {
     clock: time.clock,
     createId: ports.createId,
     population: options.population,
-    presenceChanged: async () => undefined,
-    frameChanged: async () => undefined,
+    presenceChanged: () => Promise.resolve(undefined),
+    frameChanged: () => Promise.resolve(undefined),
   });
   return {
     db,

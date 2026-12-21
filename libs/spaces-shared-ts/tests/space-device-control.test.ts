@@ -350,9 +350,8 @@ test('puzzle path previews are sent only by the controlling device and only to i
   const runtime = deviceControlledRuntime()({
     ...runtimePorts(),
     broadcast: (payload, audience) => published.push({ payload, audience }),
-    commitCommand: async () => {
-      throw new Error('A preview must never be committed');
-    },
+    commitCommand: () =>
+      Promise.reject(new Error('A preview must never be committed')),
   });
   runtime.stateChanged(r.state);
   const preview = PreviewPuzzlePath({
@@ -387,9 +386,9 @@ function runtimePorts(): LiveRoomPorts {
       setInterval: () => 0,
       clearInterval: () => {},
     },
-    saveLiveState: async () => false,
+    saveLiveState: () => Promise.resolve(false),
     broadcast: () => {},
-    commitCommand: async () => {},
+    commitCommand: () => Promise.resolve(),
     enqueue: (work) => work(),
     onError: (error) => {
       throw error;

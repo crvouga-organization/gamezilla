@@ -10,8 +10,10 @@ import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
 
 const PACKAGE = join(import.meta.dir, '..');
 
-async function read(name: string): Promise<string> {
-  return Bun.file(join(PACKAGE, name)).text();
+function read(name: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(Bun.file(join(PACKAGE, name)).text());
+  });
 }
 
 describe('the physical model', () => {

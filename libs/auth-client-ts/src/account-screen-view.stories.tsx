@@ -54,13 +54,13 @@ const meta = {
     onOpenDeletion: fn(),
     onSignIn: fn(),
     onSignOut: fn(),
-    onConnectMethod: fn(async () => undefined),
+    onConnectMethod: fn(() => Promise.resolve(undefined)),
     onRemoveMethod: fn(),
     onCancelRemoveMethod: fn(),
-    onConfirmRemoveMethod: fn(async () => undefined),
+    onConfirmRemoveMethod: fn(() => Promise.resolve(undefined)),
     onSignOutEverywhere: fn(),
     onCancelSignOutEverywhere: fn(),
-    onConfirmSignOutEverywhere: fn(async () => undefined),
+    onConfirmSignOutEverywhere: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof AccountScreenView>;
 export default meta;
@@ -183,9 +183,9 @@ export const ConnectFailed: Story = {
 export const RemoveMethodFailed: Story = {
   args: {
     ...ConfirmRemoveMethod.args,
-    onConfirmRemoveMethod: fn(async () => {
-      throw new Error('fetch failed: 503');
-    }),
+    onConfirmRemoveMethod: fn(() =>
+      Promise.reject(new Error('fetch failed: 503'))
+    ),
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -202,9 +202,9 @@ export const RemoveMethodFailed: Story = {
 export const SignOutEverywhereFailed: Story = {
   args: {
     signingOutEverywhere: true,
-    onConfirmSignOutEverywhere: fn(async () => {
-      throw new Error('fetch failed: 503');
-    }),
+    onConfirmSignOutEverywhere: fn(() =>
+      Promise.reject(new Error('fetch failed: 503'))
+    ),
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);

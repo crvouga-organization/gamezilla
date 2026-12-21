@@ -150,13 +150,17 @@ async function findMissingDeliveries(
   limit = DELIVERIES_PER_CONSUMER_PER_PASS * deps.registry.all().length
 ): Promise<readonly DeliveryCandidate[]> {
   const types: readonly string[] = deps.registry.messageTypes();
-  if (types.length === 0 || limit <= 0) return [];
+  if (types.length === 0 || limit <= 0) {
+    return [];
+  }
   const pairs = types.flatMap((type) =>
     deps.registry
       .consumersForType(type)
       .map((consumer) => ({ type, consumerId: consumer.id }))
   );
-  if (pairs.length === 0) return [];
+  if (pairs.length === 0) {
+    return [];
+  }
   const eventIds: readonly string[] = deps.eventIds ?? [];
   const causationIds: readonly string[] = deps.causationIds ?? [];
   const sinceIso = new Date(

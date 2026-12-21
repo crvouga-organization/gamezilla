@@ -8,14 +8,24 @@ import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/se
 
 class InMemorySecureStorage implements SecureStorage {
   private readonly map = new Map<string, string>();
-  async getItem(key: string): Promise<string | null> {
-    return this.map.get(key) ?? null;
+  getItem(key: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      resolve(this.map.get(key) ?? null);
+    });
   }
-  async setItem(key: string, value: string): Promise<void> {
-    this.map.set(key, value);
+  setItem(key: string, value: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.map.set(key, value);
+
+      resolve();
+    });
   }
-  async deleteItem(key: string): Promise<void> {
-    this.map.delete(key);
+  deleteItem(key: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.map.delete(key);
+
+      resolve();
+    });
   }
 }
 

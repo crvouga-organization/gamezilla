@@ -49,19 +49,23 @@ function selfAdvancingHarnessClock(): { clock: Clock; timers: Timers } {
 
 runPubSubContractTests(
   'in-memory',
-  async () => {
-    const bus = createInMemoryBus();
-    return {
-      make: async () => createInMemoryPubSub({ bus, logger }),
-      injectMalformedInbound: async (subscriber, topic) => {
-        if (!(subscriber instanceof InMemoryPubSub)) {
-          throw new Error('expected InMemoryPubSub');
-        }
-        subscriber.deliverRawForTest(topic, 'not-json{{{');
-      },
-      ...selfAdvancingHarnessClock(),
-      teardown: async () => undefined,
-    };
-  },
+  () =>
+    new Promise((resolve) => {
+      const bus = createInMemoryBus();
+      resolve({
+        make: () => Promise.resolve(createInMemoryPubSub({ bus, logger })),
+        injectMalformedInbound: (subscriber, topic) =>
+          new Promise<void>((resolve) => {
+            if (!(subscriber instanceof InMemoryPubSub)) {
+              throw new Error('expected InMemoryPubSub');
+            }
+            subscriber.deliverRawForTest(topic, 'not-json{{{');
+
+            resolve();
+          }),
+        ...selfAdvancingHarnessClock(),
+        teardown: () => Promise.resolve(undefined),
+      });
+    }),
   { supportsDisruptTransport: false }
 );

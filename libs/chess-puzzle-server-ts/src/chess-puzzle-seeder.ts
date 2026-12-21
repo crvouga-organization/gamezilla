@@ -219,10 +219,14 @@ export class ChessPuzzleSeeder {
     try {
       await new PuzzleRowIterator().iterate(
         resolved,
-        async (row) => {
-          if (tally.accept(row) === null) return true;
-          return cli.limit === null || tally.accepted < cli.limit;
-        },
+        (row) =>
+          new Promise((resolve) => {
+            if (tally.accept(row) === null) {
+              resolve(true);
+              return;
+            }
+            resolve(cli.limit === null || tally.accepted < cli.limit);
+          }),
         this.#iterateProgressOptions(reporter)
       );
     } finally {

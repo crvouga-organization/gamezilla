@@ -13,7 +13,9 @@ function memoryStore(files: Readonly<Record<string, string>>): ObjectStore {
   return {
     async get(key): Promise<StoredObject | null> {
       const value = values.get(key);
-      if (value === undefined) return null;
+      if (value === undefined) {
+        return null;
+      }
       const bytes = new TextEncoder().encode(value);
       return {
         body: new Blob([bytes]).stream(),
@@ -33,8 +35,8 @@ function memoryStore(files: Readonly<Record<string, string>>): ObjectStore {
     async deleteMany(keys) {
       for (const key of keys) values.delete(key);
     },
-    async getUri() {
-      return null;
+    getUri() {
+      return Promise.resolve(null);
     },
     async listKeys(prefix = '') {
       return [...values.keys()].filter((key) => key.startsWith(prefix)).sort();
@@ -218,9 +220,11 @@ async function tempoSearchesAreBoundedByTimeAndResultCount(): Promise<void> {
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => 2_000,
-    async fetch(input) {
-      requested = input;
-      return Response.json({ traces: [] });
+    fetch(input) {
+      return new Promise((resolve) => {
+        requested = input;
+        resolve(Response.json({ traces: [] }));
+      });
     },
   });
   await store.recent({ startMs: 1_000, endMs: 2_000 });
@@ -236,9 +240,11 @@ async function tempoMutationSearchCoversSpanResourceAndEventAttributes(): Promis
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => 2_000,
-    async fetch(input) {
-      requested = input;
-      return Response.json({ traces: [] });
+    fetch(input) {
+      return new Promise((resolve) => {
+        requested = input;
+        resolve(Response.json({ traces: [] }));
+      });
     },
   });
   await store.findByMutation('offline-1');
@@ -255,9 +261,11 @@ async function tempoUsesBasicAuthForGrafanaCloudUserAndReadToken(): Promise<void
     now: () => 2_000,
     username: 'stack-123',
     token: 'read-only-token',
-    async fetch(_input, init) {
-      authorization = new Headers(init?.headers).get('authorization') ?? '';
-      return Response.json({ traces: [] });
+    fetch(_input, init) {
+      return new Promise((resolve) => {
+        authorization = new Headers(init?.headers).get('authorization') ?? '';
+        resolve(Response.json({ traces: [] }));
+      });
     },
   });
   await store.recent({ startMs: 1_000, endMs: 2_000 });
@@ -270,9 +278,11 @@ async function tempoFindSkipsDirectTraceLookupForNonTraceIdentifiers(): Promise<
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => 2_000,
-    async fetch(input) {
-      requests.push(input);
-      return Response.json({ traces: [] });
+    fetch(input) {
+      return new Promise((resolve) => {
+        requests.push(input);
+        resolve(Response.json({ traces: [] }));
+      });
     },
   });
   expect(
@@ -290,22 +300,30 @@ async function tempoSchemaDiscoversLiveSpanAndEventNames(): Promise<void> {
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => 2_000,
-    async fetch(input) {
-      const url = new URL(input);
-      if (url.pathname === '/api/v2/search/tags') {
-        return Response.json({ scopes: [{ tags: ['span.db.system.name'] }] });
-      }
-      if (url.pathname === '/api/search') {
-        return Response.json({ traces: [{ traceID: TRACE_ID }] });
-      }
-      return Response.json({
-        traceId: TRACE_ID,
-        spanId: '9999999999999999',
-        name: 'db.query',
-        startTimeMs: 1_000,
-        durationMs: 4,
-        attributes: { 'db.system.name': 'postgresql' },
-        events: [{ name: 'app.query.plan', timeMs: 1_001 }],
+    fetch(input) {
+      return new Promise((resolve) => {
+        const url = new URL(input);
+        if (url.pathname === '/api/v2/search/tags') {
+          resolve(
+            Response.json({ scopes: [{ tags: ['span.db.system.name'] }] })
+          );
+          return;
+        }
+        if (url.pathname === '/api/search') {
+          resolve(Response.json({ traces: [{ traceID: TRACE_ID }] }));
+          return;
+        }
+        resolve(
+          Response.json({
+            traceId: TRACE_ID,
+            spanId: '9999999999999999',
+            name: 'db.query',
+            startTimeMs: 1_000,
+            durationMs: 4,
+            attributes: { 'db.system.name': 'postgresql' },
+            events: [{ name: 'app.query.plan', timeMs: 1_001 }],
+          })
+        );
       });
     },
   });
@@ -366,16 +384,18 @@ function localExplorerRows(): Response {
   });
 }
 
-async function localExplorerFetch(
+function localExplorerFetch(
   requests: { url: string; body?: string }[],
   input: string,
   init?: RequestInit
 ): Promise<Response> {
-  requests.push({
-    url: input,
-    ...(typeof init?.body === 'string' ? { body: init.body } : {}),
+  return new Promise<Response>((resolve) => {
+    requests.push({
+      url: input,
+      ...(typeof init?.body === 'string' ? { body: init.body } : {}),
+    });
+    resolve(init === undefined ? localExplorerOpenApi() : localExplorerRows());
   });
-  return init === undefined ? localExplorerOpenApi() : localExplorerRows();
 }
 
 async function localExplorerDiscoversSqlEndpointAndMapsTabularRows(): Promise<void> {

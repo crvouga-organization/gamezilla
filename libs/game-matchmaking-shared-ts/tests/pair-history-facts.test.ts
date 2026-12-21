@@ -24,9 +24,7 @@ test('one history read preserves unfinished counts and completed colour balances
         reads++;
         return db.query(query);
       },
-      run: async () => {
-        throw new Error('history reads must not write');
-      },
+      run: () => Promise.reject(new Error('history reads must not write')),
     };
     const facts = await new MultiplayerGameRepository(tx).matchmakingFacts([
       'alice',

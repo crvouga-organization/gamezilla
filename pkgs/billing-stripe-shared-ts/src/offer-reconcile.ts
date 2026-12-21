@@ -46,14 +46,14 @@ export type OfferReconcileContext = {
 };
 
 export type OfferReconcileResult = {
-  readonly products: ReadonlyArray<{
+  readonly products: readonly {
     readonly key: string;
     readonly productId: string;
-  }>;
-  readonly prices: ReadonlyArray<{
+  }[];
+  readonly prices: readonly {
     readonly key: string;
     readonly priceId: string;
-  }>;
+  }[];
   readonly portalConfigurationId: string;
   readonly webhookEndpointId: string;
 };
@@ -501,7 +501,7 @@ export async function reconcileStripeOffer(
 ): Promise<OfferReconcileResult> {
   const product = await ensureProduct(stripe, offer, log);
 
-  const prices: Array<{ key: string; priceId: string }> = [];
+  const prices: { key: string; priceId: string }[] = [];
   const priceIdsByKey: Record<string, string> = {};
   for (const [priceKey, spec] of Object.entries(offer.prices)) {
     const priceId = await reconcileOnePrice({

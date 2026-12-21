@@ -109,10 +109,12 @@ test('signals reuse room authorization and never write the event log or command 
 test('denied, expired and unregistered connections cannot deliver transient controls', async () => {
   let calls = 0;
   const rig = await startServer({
-    authorize: async (identity) =>
-      identity === 'bob'
-        ? { ok: false, reason: 'watching only' }
-        : { ok: true },
+    authorize: (identity) =>
+      Promise.resolve(
+        identity === 'bob'
+          ? { ok: false, reason: 'watching only' }
+          : { ok: true }
+      ),
     module: {
       ...gameRoomModule,
       live: {

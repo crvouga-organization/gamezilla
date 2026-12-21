@@ -102,8 +102,8 @@ function wrapWaveTracker(inner: SqlClient): WaveTracker {
 
 test('scopeMutationOutbox preserves RequestReadScope so permission reads stay cached', () => {
   const baseTx: SqlTx = {
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
   const scopedBase = attachRequestReadScope(baseTx);
   const expectedScope = getRequestReadScope(scopedBase);
@@ -153,12 +153,12 @@ test('drainCommittedMutationOutbox skips SQL when captured events are only backg
     registry.register({
       id: 'telemetry:event',
       on: TelemetryEvent,
-      handler: async () => undefined,
+      handler: () => Promise.resolve(undefined),
     });
     registry.register({
       id: 'scheduled:future',
       on: ScheduledEvent,
-      handler: async () => undefined,
+      handler: () => Promise.resolve(undefined),
     });
     const tracked = wrapWaveTracker(rawDb);
 

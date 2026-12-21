@@ -15,7 +15,7 @@ const meta = {
   args: {
     status: 'ready',
     device: PHONE,
-    copy: fn(async () => undefined),
+    copy: fn(() => Promise.resolve(undefined)),
     onOpenDevices: fn(),
   },
 } satisfies Meta<typeof AccountDeviceDetailScreenView>;

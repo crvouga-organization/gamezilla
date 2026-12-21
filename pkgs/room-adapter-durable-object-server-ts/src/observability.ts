@@ -49,32 +49,36 @@ export function observeRoomLiveError(
   );
 }
 
-export async function observeRoomUpgrade(
+export function observeRoomUpgrade(
   request: Request,
   details: UpgradeDetails,
   run: (span: Span) => Promise<Response>
 ): Promise<Response> {
-  return context.with(extractRequestContext(request.headers), () =>
-    withSpan(
-      'room.websocket.upgrade',
-      async (span) => {
-        const response = await run(span);
-        span.setAttribute(ATTR.HTTP_RESPONSE_STATUS_CODE, response.status);
-        span.setAttribute(
-          ATTR.APP_ROOM_OUTCOME,
-          response.status === 101 ? 'accepted' : 'rejected'
-        );
-        return response;
-      },
-      {
-        [ATTR.HTTP_REQUEST_METHOD]: request.method,
-        [ATTR.HTTP_ROUTE]: '/room',
-        [ATTR.APP_ROOM_MODULE]: details.moduleName,
-        [ATTR.APP_ROOM_TOPIC]: details.topic,
-      },
-      { kind: SpanKind.SERVER }
-    )
-  );
+  return new Promise<Response>((resolve) => {
+    resolve(
+      context.with(extractRequestContext(request.headers), () =>
+        withSpan(
+          'room.websocket.upgrade',
+          async (span) => {
+            const response = await run(span);
+            span.setAttribute(ATTR.HTTP_RESPONSE_STATUS_CODE, response.status);
+            span.setAttribute(
+              ATTR.APP_ROOM_OUTCOME,
+              response.status === 101 ? 'accepted' : 'rejected'
+            );
+            return response;
+          },
+          {
+            [ATTR.HTTP_REQUEST_METHOD]: request.method,
+            [ATTR.HTTP_ROUTE]: '/room',
+            [ATTR.APP_ROOM_MODULE]: details.moduleName,
+            [ATTR.APP_ROOM_TOPIC]: details.topic,
+          },
+          { kind: SpanKind.SERVER }
+        )
+      )
+    );
+  });
 }
 
 export async function observeRoomMessage<Identity>(

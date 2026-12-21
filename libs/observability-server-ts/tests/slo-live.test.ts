@@ -228,12 +228,11 @@ describe('a product that is silent', () => {
         nowMs: () => NOW,
         measure: metricMeasures({
           client: {
-            instant: async () => {
-              throw new Error(
-                'Prometheus answered 401 (token lacks metrics:read)'
-              );
-            },
-            series: async () => [],
+            instant: () =>
+              Promise.reject(
+                new Error('Prometheus answered 401 (token lacks metrics:read)')
+              ),
+            series: () => Promise.resolve([]),
           },
           environment: ENV,
           slis: SUCCESS_SLIS,
@@ -290,8 +289,8 @@ describe('asking the backend', () => {
   test('never reads a negative count as a count', async () => {
     const measures = metricMeasures({
       client: {
-        instant: async () => [{ labels: {}, value: -1 }],
-        series: async () => [],
+        instant: () => Promise.resolve([{ labels: {}, value: -1 }]),
+        series: () => Promise.resolve([]),
       },
       environment: ENV,
       slis: ['people-requests-served'],

@@ -41,9 +41,8 @@ function sweepContextOver(
 ): SubscriptionSweepContext {
   return {
     db,
-    postQueries: async () => {
-      throw new Error('No second request belongs to this example');
-    },
+    postQueries: () =>
+      Promise.reject(new Error('No second request belongs to this example')),
     getMergeDeps: onMergeDeps,
     onError: (error) => {
       throw error;

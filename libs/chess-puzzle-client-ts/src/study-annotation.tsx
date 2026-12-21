@@ -44,13 +44,12 @@ export function moveLabel(
 ) {
   const fields = position.trim().split(/\s+/);
   const ply = Number(fields[1] === 'b') + index;
-  const number =
-    Number(fields[5]) + Math.floor(ply / 2) + (ply % 2 ? '...' : '.');
+  const number = `${Number(fields[5]) + Math.floor(ply / 2)}${ply % 2 ? '...' : '.'}`;
   const glyphs =
     note?.nags
       .map((nag, i) => {
         const glyph = GLYPHS[nag - 1];
-        return glyph ? (i ? ' ' : '') + glyph : ' $' + nag;
+        return glyph ? (i ? ' ' : '') + glyph : ` $${nag}`;
       })
       .join('') ?? '';
   const move = number + ' ' + san + glyphs;

@@ -27,10 +27,14 @@ export async function validatePuzzleArchive(
   resolved: ResolvedSource,
   report: PuzzleValidationReport
 ): Promise<void> {
-  await new PuzzleRowIterator().iterate(resolved, async (record) => {
-    report.add(resolved.displayPath, record);
-    return true;
-  });
+  await new PuzzleRowIterator().iterate(
+    resolved,
+    (record) =>
+      new Promise((resolve) => {
+        report.add(resolved.displayPath, record);
+        resolve(true);
+      })
+  );
 }
 
 export async function validatePuzzleTable(

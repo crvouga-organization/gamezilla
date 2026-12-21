@@ -5,10 +5,10 @@ export type ResolvedIdentity = {
   readonly matchedAs: 'user_id' | 'username' | 'email' | 'name';
 };
 
-export interface IdentityResolver {
+export type IdentityResolver = {
   resolve(identifier: string): Promise<ResolvedIdentity | null>;
   resolvePeople?(name: string): Promise<readonly ResolvedIdentity[]>;
-}
+};
 
 export type IdentityLookup = (value: string) => Promise<string | null>;
 

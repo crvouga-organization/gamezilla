@@ -252,8 +252,7 @@ function InvitationAnswer(
 ): JSX.Element {
   const seat = () =>
     props.setup.seats.find(
-      (each) =>
-        each.invitation?.mine === true && each.invitation.canAnswer === true
+      (each) => each.invitation?.mine === true && each.invitation.canAnswer
     );
   return (
     <Show when={seat()}>

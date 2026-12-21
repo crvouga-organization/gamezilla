@@ -23,16 +23,19 @@ test('a new engine has the write code loaded, so no first write waits to downloa
     }),
     getClientId: () => 'device',
     sessionQueries: [],
-    postQueries: async (requests) =>
-      requests.map(() => ({ status: 'not_modified' as const })),
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        resolve(requests.map(() => ({ status: 'not_modified' as const })));
+      }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',

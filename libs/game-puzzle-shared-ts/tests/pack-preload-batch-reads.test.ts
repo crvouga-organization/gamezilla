@@ -98,12 +98,15 @@ async function oneBatch(fixture: ContentFixture) {
     return read(statement);
   };
   const app = createSyncApp({
-    resolveAuth: async () => fixture.env,
+    resolveAuth: () =>
+      new Promise((resolve) => {
+        resolve(fixture.env);
+      }),
     getSql: () => fixture.db,
     queries: queryRegistry(CONTENT_QUERIES),
     mutations: mutationRegistry([]),
     pubsub: {
-      publish: async () => undefined,
+      publish: () => Promise.resolve(undefined),
       subscribe: () => () => undefined,
       status: () => 'connected',
       onStatus: () => () => undefined,

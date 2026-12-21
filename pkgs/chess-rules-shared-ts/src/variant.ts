@@ -35,7 +35,7 @@ function winner(board: Chess, mode: Variant, checks: Counts): Winner {
 function repetitionKey(board: Chess, checks: Counts, variant: Variant) {
   const key = board.fen().split(' ', 4).join(' ');
   return variant === 'Three-check'
-    ? key + ' ' + checks.w + ' ' + checks.b
+    ? `${`${key + ' '}${checks.w}` + ' '}${checks.b}`
     : key;
 }
 

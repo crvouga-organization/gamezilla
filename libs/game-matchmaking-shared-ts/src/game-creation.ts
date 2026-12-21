@@ -56,17 +56,19 @@ export async function readShownRatings(
   );
 }
 
-async function shownRatings(
+function shownRatings(
   tx: SqlTx,
   input: NewMultiplayerGame
 ): Promise<ReadonlyMap<string, string>> {
-  const people = [
-    input.whiteId,
-    input.blackId,
-    input.redId,
-    input.blueId,
-  ].filter((person): person is string => Boolean(person));
-  return readShownRatings(tx, people, input.timeControl);
+  return new Promise<ReadonlyMap<string, string>>((resolve) => {
+    const people = [
+      input.whiteId,
+      input.blackId,
+      input.redId,
+      input.blueId,
+    ].filter((person): person is string => Boolean(person));
+    resolve(readShownRatings(tx, people, input.timeControl));
+  });
 }
 
 function startingPosition(
@@ -86,7 +88,7 @@ function requireRecognizedPosition(
 ): void {
   if (
     !gameRules.recognizes(position) ||
-    (simulation !== undefined && simulation.codec.decode(position) === null)
+    simulation?.codec.decode(position) === null
   )
     throw new Error('invalid initial multiplayer position');
 }

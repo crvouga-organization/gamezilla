@@ -19,11 +19,15 @@ export function CancellationFeedbackExample(props: {
       saved={saved()}
       online={props.online ?? true}
       delivery={props.delivery ?? null}
-      onSave={async (answer) => {
-        if (props.fail)
-          throw new Error('Feedback storage is temporarily unavailable');
-        setSaved(answer);
-      }}
+      onSave={(answer) =>
+        new Promise<void>((resolve) => {
+          if (props.fail)
+            throw new Error('Feedback storage is temporarily unavailable');
+          setSaved(answer);
+
+          resolve();
+        })
+      }
     />
   );
 }

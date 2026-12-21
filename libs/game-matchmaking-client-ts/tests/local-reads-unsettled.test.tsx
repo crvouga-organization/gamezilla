@@ -110,12 +110,10 @@ test('only the submitting player sees an accepted setup while the private row is
   local.answer();
   if (!read) throw new Error('Setup probe did not mount');
   await expect(
-    read.choose('rejected', async () => {
-      throw new Error('refused');
-    })
+    read.choose('rejected', () => Promise.reject(new Error('refused')))
   ).rejects.toThrow('refused');
   expect(read.own()).toBeNull();
-  await read.choose('accepted', async () => undefined);
+  await read.choose('accepted', () => Promise.resolve(undefined));
   flush();
   expect(read.own()).toBe('accepted');
   setOwner('bob');

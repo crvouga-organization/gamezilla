@@ -40,13 +40,16 @@ test('early applicationErrorEvent before feedback boot is buffered and recorded 
     endpoint: 'https://api.example/api/bug-reports',
     applicationErrorEvent: 'product-crash',
     http: {
-      fetch: async (_input, init) => {
-        submittedJson = readReportJson(init?.body);
-        return new Response(JSON.stringify({ id: 'report-1' }), {
-          status: 201,
-          headers: { 'content-type': 'application/json' },
-        });
-      },
+      fetch: (_input, init) =>
+        new Promise((resolve) => {
+          submittedJson = readReportJson(init?.body);
+          resolve(
+            new Response(JSON.stringify({ id: 'report-1' }), {
+              status: 201,
+              headers: { 'content-type': 'application/json' },
+            })
+          );
+        }),
     },
     startApplication: async () => {
       document.dispatchEvent(

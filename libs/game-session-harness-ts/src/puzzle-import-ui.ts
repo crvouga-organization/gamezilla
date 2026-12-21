@@ -117,8 +117,7 @@ export async function readPuzzleImport(s: ProductHarness, actor = 'alice') {
   const text = (await read('puzzle-load-status')) ?? 'Ready';
   const number = async (name: string) =>
     Number(
-      ((await read(name)) ?? '0').match(/\d[\d,]*/)?.[0]?.replaceAll(',', '') ??
-        0
+      /\d[\d,]*/.exec((await read(name)) ?? '0')?.[0]?.replaceAll(',', '') ?? 0
     );
   const startShown = await ui.get('puzzle-load-start').isVisible();
   const stopOffered = await ui.get('puzzle-load-stop').isVisible();

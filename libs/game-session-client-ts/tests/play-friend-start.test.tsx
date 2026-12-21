@@ -12,9 +12,12 @@ function mountUnseated(canStart: boolean, sent: GameSessionInput[] = []) {
   mountFrame(() =>
     setupProps({
       viewerSide: null,
-      onChoose: async (input) => {
-        sent.push(input);
-      },
+      onChoose: (input) =>
+        new Promise<void>((resolve) => {
+          sent.push(input);
+
+          resolve();
+        }),
       play: { ...FRAME_NO_PLAY, canCancel: canStart },
       setup: hostSetup({
         seats: [

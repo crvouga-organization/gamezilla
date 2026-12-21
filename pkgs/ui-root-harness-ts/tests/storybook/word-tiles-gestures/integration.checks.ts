@@ -18,8 +18,8 @@ import {
 import { measureGestures, saveGestures } from './gesture-evidence';
 
 test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
-test.beforeEach(async ({ page }) => observeInput(page));
-test.afterEach(async ({ page }, info) => recordEvidence(page, info));
+test.beforeEach(({ page }) => observeInput(page));
+test.afterEach(({ page }, info) => recordEvidence(page, info));
 
 test.describe('desktop', () => {
   test.use({

@@ -16,11 +16,12 @@ describe('createSqlWatchRegistry warm snapshot cache', () => {
     let reads = 0;
     let rows: Record<string, unknown>[] = [{ id: 'a' }];
     const db = fakeSqlClient({
-      query: async () => {
-        reads += 1;
-        return rows;
-      },
-      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+      query: () =>
+        new Promise((resolve) => {
+          reads += 1;
+          resolve(rows);
+        }),
+      run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     });
     const registry = createSqlWatchRegistry({
       db,

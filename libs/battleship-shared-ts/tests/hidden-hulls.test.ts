@@ -11,7 +11,7 @@ function transcript(shots: string[], mode: string) {
     const action = single + shot;
     return i === shots.length - 1 || mode === 'streak' || mode === 'combo'
       ? [action]
-      : [action, single + 'j' + (i + 1) + ':miss'];
+      : [action, `${single + 'j'}${i + 1}` + ':miss'];
   });
 }
 

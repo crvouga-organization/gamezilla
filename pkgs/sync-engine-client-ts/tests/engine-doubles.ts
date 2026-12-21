@@ -6,13 +6,13 @@ export function unexpectedCall(): never {
   throw new Error('test double: this member was not expected to be called');
 }
 
-const settled = async (): Promise<void> => undefined;
+const settled = (): Promise<void> => Promise.resolve(undefined);
 
 export function emptySql(onRun: () => Promise<void> = settled): SqlClient {
   return {
     connect: unexpectedCall,
     disconnect: settled,
-    query: async () => [],
+    query: () => Promise.resolve([]),
     run: async () => {
       await onRun();
       return { changes: 1, lastInsertRowid: 0 };

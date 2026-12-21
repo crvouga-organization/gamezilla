@@ -16,13 +16,17 @@ function failingAttemptView(
   state: { failed: boolean; clicks: number }
 ): BunWebView {
   return {
-    navigate: async () => undefined,
-    press: async () => undefined,
-    screenshot: async () => new Uint8Array(),
+    navigate: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
     evaluate: async (script: string) => {
-      if (script.includes('__uiTestingPointerCounts'))
+      if (script.includes('__uiTestingPointerCounts')) {
         return [0, 0, 0, 1, true];
+      }
       return window.eval(script);
     },
     click: async () => {
@@ -86,7 +90,11 @@ test('a selected attempt button timeout retains its cause and bounded geometry e
 test('diagnosis has a virtual one-second deadline even when browser frames stop', async () => {
   const { clock, timers } = createHarnessClock();
   const result = diagnosePress(
-    { evaluate: () => new Promise(() => undefined) },
+    {
+      evaluate: async () => {
+        return new Promise(() => undefined);
+      },
+    },
     '[data-testid="content-start-attempt"]',
     timers
   );
@@ -100,9 +108,7 @@ test('diagnosis failures disclose no raw browser exception and release the timer
   expect(
     await diagnosePress(
       {
-        evaluate: async () => {
-          throw new Error('secret-token');
-        },
+        evaluate: () => Promise.reject(new Error('secret-token')),
       },
       '[data-testid="content-start-attempt"]',
       timers
@@ -114,7 +120,7 @@ test('diagnosis failures disclose no raw browser exception and release the timer
 test('diagnosis caps the browser response and releases its deadline', async () => {
   const { clock, timers } = createHarnessClock();
   const result = await diagnosePress(
-    { evaluate: async () => 'x'.repeat(3000) },
+    { evaluate: () => Promise.resolve('x'.repeat(3000)) },
     '[data-testid="content-start-attempt"]',
     timers
   );

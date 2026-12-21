@@ -12,7 +12,10 @@ function createRaceState(payload: ReturnType<typeof ChangeGameSession>) {
   const definition = defineGame({
     rules,
     capabilities: { 'vs-bot': { bots }, 'vs-human': {} },
-    turnAutomation: { choose: () => null, perform: async () => undefined },
+    turnAutomation: {
+      choose: () => null,
+      perform: () => Promise.resolve(undefined),
+    },
   });
   const module = createSpaceModule(
     assertRoomModuleName('create-difficulty-room'),

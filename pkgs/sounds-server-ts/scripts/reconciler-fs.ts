@@ -33,11 +33,14 @@ async function listAudioFiles(
   return files.sort();
 }
 
-export async function readOptionalText(
-  filePath: string
-): Promise<string | null> {
-  if (!existsSync(filePath)) return null;
-  return readFile(filePath, 'utf8');
+export function readOptionalText(filePath: string): Promise<string | null> {
+  return new Promise<string | null>((resolve) => {
+    if (!existsSync(filePath)) {
+      resolve(null);
+      return;
+    }
+    resolve(readFile(filePath, 'utf8'));
+  });
 }
 
 export async function writeIfChanged(

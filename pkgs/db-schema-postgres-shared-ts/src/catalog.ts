@@ -191,11 +191,13 @@ export async function readPostgresCatalogForTables(
   return { tables, indexes, allTableNames };
 }
 
-export async function readPostgresCatalog(
+export function readPostgresCatalog(
   client: CatalogReader,
   declared: ReadonlyDeclaredSchema
 ): Promise<IntrospectedCatalog> {
-  return readPostgresCatalogForTables(client, Object.keys(declared.tables));
+  return new Promise<IntrospectedCatalog>((resolve) => {
+    resolve(readPostgresCatalogForTables(client, Object.keys(declared.tables)));
+  });
 }
 
 export function sliceCatalogForSchema(

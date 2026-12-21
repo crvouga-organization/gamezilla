@@ -47,22 +47,26 @@ test('concurrent readers share one provider call and one cached value', async ()
 
 test('the as-of time is when the provider answered, not when the cache was read', async () => {
   const { reads, time } = open();
-  const first = await reads.read({ key: 'k', ...FRESH }, async () => 1);
+  const first = await reads.read({ key: 'k', ...FRESH }, () =>
+    Promise.resolve(1)
+  );
   time.clock.advance(5_000);
-  const cached = await reads.read({ key: 'k', ...FRESH }, async () => 2);
+  const cached = await reads.read({ key: 'k', ...FRESH }, () =>
+    Promise.resolve(2)
+  );
   expect(cached.value).toBe(1);
   expect(cached.asOfMs).toBe(first.asOfMs);
 });
 
 test('a provider failure serves the stale value with its true age', async () => {
   const { reads, time } = open();
-  const first = await reads.read({ key: 'k', ...FRESH }, async () => 'old');
+  const first = await reads.read({ key: 'k', ...FRESH }, () =>
+    Promise.resolve('old')
+  );
   time.clock.advance(20_000);
   const stale = await reads.read(
     { key: 'k', ...FRESH },
-    async (): Promise<string> => {
-      throw new Error('down');
-    }
+    (): Promise<string> => Promise.reject(new Error('down'))
   );
   expect(stale).toEqual({
     value: 'old',
@@ -74,10 +78,11 @@ test('a provider failure serves the stale value with its true age', async () => 
 test('a failure without a usable stale value becomes a retryable refusal and backs off', async () => {
   const { reads, time } = open({ failureBackoffMs: 5_000 });
   let calls = 0;
-  const failing = async (): Promise<string> => {
-    calls += 1;
-    throw new Error('down');
-  };
+  const failing = (): Promise<string> =>
+    new Promise<never>(() => {
+      calls += 1;
+      throw new Error('down');
+    });
   const first = reads.read({ key: 'k', ...FRESH }, failing);
   await expect(first).rejects.toBeInstanceOf(RetryableQueryError);
   await expect(
@@ -96,10 +101,11 @@ test('a failure without a usable stale value becomes a retryable refusal and bac
 test('a provider retry-after hint sets the backoff', async () => {
   const { reads, time } = open({ failureBackoffMs: 100 });
   let calls = 0;
-  const limited = async (): Promise<string> => {
-    calls += 1;
-    throw Object.assign(new Error('429'), { retryAfterMs: 30_000 });
-  };
+  const limited = (): Promise<string> =>
+    new Promise<never>(() => {
+      calls += 1;
+      throw Object.assign(new Error('429'), { retryAfterMs: 30_000 });
+    });
   await expect(
     reads.read({ key: 'k', ...FRESH }, limited)
   ).rejects.toMatchObject({
@@ -121,7 +127,9 @@ test('a slow provider is cut off at the deadline while the load keeps warming th
   slow.resolve('late');
   await Promise.resolve();
   await Promise.resolve();
-  const warmed = await reads.read({ key: 'k', ...FRESH }, async () => 'unused');
+  const warmed = await reads.read({ key: 'k', ...FRESH }, () =>
+    Promise.resolve('unused')
+  );
   expect(warmed).toMatchObject({ value: 'late', origin: 'cache' });
 });
 
@@ -140,7 +148,7 @@ test('too many distinct provider reads in flight are refused instead of queued',
 test('invalidating a key forces the next read to the provider', async () => {
   const { reads } = open();
   let calls = 0;
-  const load = async () => (calls += 1);
+  const load = () => Promise.resolve((calls += 1));
   await reads.read({ key: 'k', ...FRESH }, load);
   reads.invalidate('k');
   const second = await reads.read({ key: 'k', ...FRESH }, load);

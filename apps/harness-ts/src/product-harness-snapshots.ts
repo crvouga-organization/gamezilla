@@ -52,10 +52,12 @@ function defaultSnapshotLabel(now: number): string {
   return `Snapshot ${formatSnapshotStamp(now)}`;
 }
 
-export async function listProductHarnessSnapshots(
+export function listProductHarnessSnapshots(
   store: ObjectStore
 ): Promise<readonly ProductHarnessSnapshotInfo[]> {
-  return pruneInvalidProductHarnessSnapshots(store);
+  return new Promise<readonly ProductHarnessSnapshotInfo[]>((resolve) => {
+    resolve(pruneInvalidProductHarnessSnapshots(store));
+  });
 }
 
 export async function deleteProductHarnessSnapshot(
@@ -85,10 +87,12 @@ export async function deleteProductHarnessSnapshots(
   });
 }
 
-export async function purgeIncompatibleProductHarnessSnapshotsFromStore(
+export function purgeIncompatibleProductHarnessSnapshotsFromStore(
   store: ObjectStore
 ): Promise<number> {
-  return purgeIncompatibleProductHarnessSnapshots(store);
+  return new Promise<number>((resolve) => {
+    resolve(purgeIncompatibleProductHarnessSnapshots(store));
+  });
 }
 
 async function writeHarnessSnapshot(
@@ -136,27 +140,35 @@ async function writeHarnessSnapshot(
   return info;
 }
 
-export async function saveProductHarnessSnapshot(
+export function saveProductHarnessSnapshot(
   ctx: SnapshotSessionCtx,
   label?: string
 ): Promise<ProductHarnessSnapshotInfo> {
-  const now = ctx.clock.now();
-  const displayLabel = label?.trim() || defaultSnapshotLabel(now);
-  return writeHarnessSnapshot(ctx, {
-    id: slugLabel(label, now),
-    label: displayLabel,
-    createdAtMs: now,
+  return new Promise<ProductHarnessSnapshotInfo>((resolve) => {
+    const now = ctx.clock.now();
+    const displayLabel = label?.trim() || defaultSnapshotLabel(now);
+    resolve(
+      writeHarnessSnapshot(ctx, {
+        id: slugLabel(label, now),
+        label: displayLabel,
+        createdAtMs: now,
+      })
+    );
   });
 }
 
-export async function saveProductHarnessStickySnapshot(
+export function saveProductHarnessStickySnapshot(
   ctx: SnapshotSessionCtx
 ): Promise<ProductHarnessSnapshotInfo> {
-  const now = ctx.clock.now();
-  return writeHarnessSnapshot(ctx, {
-    id: PRODUCT_HARNESS_STICKY_SNAPSHOT_ID,
-    label: 'Latest (auto)',
-    createdAtMs: now,
+  return new Promise<ProductHarnessSnapshotInfo>((resolve) => {
+    const now = ctx.clock.now();
+    resolve(
+      writeHarnessSnapshot(ctx, {
+        id: PRODUCT_HARNESS_STICKY_SNAPSHOT_ID,
+        label: 'Latest (auto)',
+        createdAtMs: now,
+      })
+    );
   });
 }
 

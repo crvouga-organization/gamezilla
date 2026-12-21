@@ -60,7 +60,9 @@ function renderSession(
   source: ReturnType<typeof configSource>,
   children: () => JSX.Element
 ) {
-  const pool = createAppSyncEnginePool({ loadMutations: async () => ({}) });
+  const pool = createAppSyncEnginePool({
+    loadMutations: () => Promise.resolve({}),
+  });
   return render(() => (
     <ClientEnvProvider env={clientEnvDouble()} syncEnginePool={pool}>
       <SyncEngineProvider value={source.engine}>

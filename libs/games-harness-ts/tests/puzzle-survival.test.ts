@@ -47,7 +47,7 @@ const press = scenarioAction({
 async function shown(s: OpenHarness, label: string) {
   await s.until(
     async (world) =>
-      (await actorPage(world, actor)).textContent?.includes(label) === true,
+      (await actorPage(world, actor)).textContent?.includes(label),
     { maxMs: 5000 }
   );
 }

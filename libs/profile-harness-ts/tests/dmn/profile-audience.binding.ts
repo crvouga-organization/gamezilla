@@ -59,7 +59,7 @@ const viewProfile: ServerOperation = async (c) => {
     },
     { userId: personTargetOf(c.input) }
   );
-  if (!('userId' in view) || view[flagOf(c.input)] !== true) {
+  if (!('userId' in view) || !view[flagOf(c.input)]) {
     throw new OperationRefused('the profile hides this part');
   }
 };

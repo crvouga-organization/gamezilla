@@ -200,8 +200,8 @@ test('speed rankings use completed, registered matches and preserve a tied leade
     for (let i = 0; i < 26; i++) {
       await db.run(sql`INSERT INTO chess_multiplayer_games
         (id, created_at, fen, time_control, white_id, black_id, outcome)
-        VALUES (${'rapid-' + i}, '2026-10-29', 'game-a-fen', ${i % 2 ? '10+5' : '15+10'},
-          'me', ${'rival-' + i}, 'black')`);
+        VALUES (${`rapid-${i}`}, '2026-10-29', 'game-a-fen', ${i % 2 ? '10+5' : '15+10'},
+          'me', ${`rival-${i}`}, 'black')`);
     }
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, created_at, fen, time_control, white_id, black_id, outcome)

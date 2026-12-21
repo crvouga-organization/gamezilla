@@ -134,8 +134,8 @@ export class BoardContacts {
         grip.cell.dataset['lifted'] = 'true';
         this.input.onPawnLift?.();
       }
-      grip.cell.style.setProperty('--lift-x', p.x - grip.origin.x + 'px');
-      grip.cell.style.setProperty('--lift-y', p.y - grip.origin.y + 'px');
+      grip.cell.style.setProperty('--lift-x', `${p.x - grip.origin.x}px`);
+      grip.cell.style.setProperty('--lift-y', `${p.y - grip.origin.y}px`);
     }
   }
 

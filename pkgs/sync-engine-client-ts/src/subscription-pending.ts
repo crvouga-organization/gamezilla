@@ -15,7 +15,7 @@ export function mergePending(
   return set;
 }
 
-export function resolveWaiters(waiters: Array<() => void>): void {
+export function resolveWaiters(waiters: (() => void)[]): void {
   if (waiters.length === 0) return;
   const pending = waiters.splice(0);
   for (const resolve of pending) resolve();

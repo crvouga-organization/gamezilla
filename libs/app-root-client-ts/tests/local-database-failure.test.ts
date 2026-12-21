@@ -349,9 +349,12 @@ test('a second owner loss reaches recovery without looping or resetting saved da
   let failedReads = 0;
   const w = world(() =>
     Promise.resolve({
-      connect: async () => {
-        connects += 1;
-      },
+      connect: () =>
+        new Promise<void>((resolve) => {
+          connects += 1;
+
+          resolve();
+        }),
       disconnect: () => Promise.resolve(),
       query: async () => {
         failedReads += 1;

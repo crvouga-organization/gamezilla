@@ -59,7 +59,7 @@ type Diagnosis = {
 function attemptedFen(fen: string, wrongUci: string | null): string | null {
   if (wrongUci === null) return null;
   const attempted = applyUci(fen, wrongUci);
-  return attempted.ok === true ? attempted.fen : null;
+  return attempted.ok ? attempted.fen : null;
 }
 
 function hangingDiagnosis(

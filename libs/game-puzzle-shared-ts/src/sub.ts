@@ -51,7 +51,7 @@ export const GAME_PUZZLE_SUB = defineSub({
     'chessPuzzleRatingEvents',
   ],
   queries: PUZZLE_QUERIES,
-  mutations: async () => PUZZLE_MUTATIONS,
+  mutations: () => Promise.resolve(PUZZLE_MUTATIONS),
 });
 
 export type PuzzleGameOffering = Pick<
@@ -73,10 +73,10 @@ export function gamePuzzleSubs(
     defineSub({
       ...GAME_PUZZLE_SUB,
       puzzleContents,
-      mutations: async () => [
-        ...PUZZLE_MUTATIONS,
-        ...createContentMutations(catalog),
-      ],
+      mutations: () =>
+        new Promise((resolve) => {
+          resolve([...PUZZLE_MUTATIONS, ...createContentMutations(catalog)]);
+        }),
     }),
   ];
 }
@@ -100,16 +100,17 @@ export function createDeferredGamePuzzleSub(args: {
 }): SubManifest {
   return defineSub({
     ...GAME_PUZZLE_SUB,
-    mutations: async () => {
-      const contentMutations: readonly Mutation<unknown>[] =
-        createContentMutations(args.catalog);
-      return [
-        ...PUZZLE_MUTATIONS,
-        ...contentMutations.map((mutation) =>
-          withDeferredCatalog(mutation, args.ensureCatalog)
-        ),
-      ];
-    },
+    mutations: () =>
+      new Promise((resolve) => {
+        const contentMutations: readonly Mutation<unknown>[] =
+          createContentMutations(args.catalog);
+        resolve([
+          ...PUZZLE_MUTATIONS,
+          ...contentMutations.map((mutation) =>
+            withDeferredCatalog(mutation, args.ensureCatalog)
+          ),
+        ]);
+      }),
   });
 }
 

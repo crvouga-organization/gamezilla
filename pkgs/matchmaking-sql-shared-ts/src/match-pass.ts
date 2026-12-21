@@ -69,15 +69,16 @@ function toWaitingSnapshot(row: WaitingRow): WaitingSnapshot {
   };
 }
 
-async function waitingRows(
-  tx: SqlTx,
-  args: FormationPorts
-): Promise<WaitingRow[]> {
-  return tx.query(sql<WaitingRow>`SELECT w.id, w.owner_id, w.joined_at, w.data, w.formulas, w.metadata
+function waitingRows(tx: SqlTx, args: FormationPorts): Promise<WaitingRow[]> {
+  return new Promise<WaitingRow[]>((resolve) => {
+    resolve(
+      tx.query(sql<WaitingRow>`SELECT w.id, w.owner_id, w.joined_at, w.data, w.formulas, w.metadata
     FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
     WHERE w.partition_signature = ${args.partitionSignature} AND w.group_size = ${args.groupSize}
       AND w.deleted_at IS NULL AND o.available = ${true} AND o.current_id = w.id
-    ORDER BY w.accepted_order ASC`);
+    ORDER BY w.accepted_order ASC`)
+    );
+  });
 }
 
 function partitionRestrictionRows(tx: SqlTx, args: FormationPorts) {
@@ -182,7 +183,7 @@ export async function formMatches(
   return groups.length;
 }
 
-export async function runFormation(
+export function runFormation(
   args: FormationPorts & { readonly sqlClient: SqlClient }
 ): Promise<number> {
   return matchmakingTransaction(args.sqlClient, (tx) => formMatches(tx, args));

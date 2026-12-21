@@ -83,8 +83,8 @@ export function paintMove(
     const to = cell(move.to);
     if (!from || !to) return;
     const travel = pawnTravel(from, to, move, pitch);
-    to.style.setProperty('--travel-x', travel.x + 'px');
-    to.style.setProperty('--travel-y', travel.y + 'px');
+    to.style.setProperty('--travel-x', `${travel.x}px`);
+    to.style.setProperty('--travel-y', `${travel.y}px`);
     to.dataset['arriving'] = 'pawn';
     return () => {
       delete to.dataset['arriving'];

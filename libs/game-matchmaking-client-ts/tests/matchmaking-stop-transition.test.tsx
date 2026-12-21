@@ -17,7 +17,7 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-const noopAsync = async () => undefined;
+const noopAsync = () => Promise.resolve(undefined);
 
 const NOOP_COMMANDS: MatchmakingScreenViewProps['commands'] = {
   offerDraw: noopAsync,

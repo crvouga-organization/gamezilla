@@ -31,10 +31,13 @@ test('the automated forced pass uses the sole available control', async () => {
         text: unused,
         isVisible: unused,
         expect: { visible: unused, hidden: unused, text: unused },
-        wait: async () => {},
-        key: async (key) => {
-          pressed.push(key);
-        },
+        wait: () => Promise.resolve(),
+        key: (key) =>
+          new Promise<void>((resolve) => {
+            pressed.push(key);
+
+            resolve();
+          }),
       };
     },
   };

@@ -12,8 +12,11 @@ import {
 } from './room-gateway.fixture';
 
 const TOPIC = 'space:the-space';
-const app = createRoomApp(async ({ actor }) =>
-  actor.accountId === ACCOUNT_ID ? ['spaces:participate'] : []
+const app = createRoomApp(
+  ({ actor }) =>
+    new Promise((resolve) => {
+      resolve(actor.accountId === ACCOUNT_ID ? ['spaces:participate'] : []);
+    })
 );
 
 async function issueTicket() {

@@ -77,7 +77,9 @@ test('a failed commit notification never announces a rollback for already commit
   using store = accounts('A');
   const { db, events } = observed(store.client, 'transaction:commit');
   await expect(
-    db.transaction(async (tx) => tx.run(sql`UPDATE accounts SET balance=400`))
+    db.transaction(async (tx) => {
+      return tx.run(sql`UPDATE accounts SET balance=400`);
+    })
   ).rejects.toMatchObject({
     committed: true,
     notificationError: { message: 'observer unavailable' },

@@ -86,16 +86,22 @@ const timers: Timers = {
 function harness() {
   const stored = new Map<string, unknown>();
   const storage: MetricsAggregateStorage = {
-    list: async ({ prefix }) =>
-      new Map([...stored].filter(([key]) => key.startsWith(prefix))),
+    list: async ({ prefix }) => {
+      return new Map([...stored].filter(([key]) => key.startsWith(prefix)));
+    },
     delete: async (keys) => {
       for (const key of keys) stored.delete(key);
     },
-    get: async (key) => stored.get(key),
-    put: async (entries) => {
-      for (const [key, value] of Object.entries(entries))
-        stored.set(key, structuredClone(value));
+    get: async (key) => {
+      return stored.get(key);
     },
+    put: (entries) =>
+      new Promise<void>((resolve) => {
+        for (const [key, value] of Object.entries(entries))
+          stored.set(key, structuredClone(value));
+
+        resolve();
+      }),
   };
   const sent: string[] = [];
   const warned: string[] = [];
@@ -110,10 +116,11 @@ function harness() {
       clock: { now: () => 2_000_000 },
       timers,
       http: {
-        fetch: async (_url: string, init?: RequestInit) => {
-          sent.push(String(init?.body ?? ''));
-          return new Response(null, { status: 204 });
-        },
+        fetch: (_url: string, init?: RequestInit) =>
+          new Promise((resolve) => {
+            sent.push(String(init?.body ?? ''));
+            resolve(new Response(null, { status: 204 }));
+          }),
       },
       onWarn: (message) => warned.push(message),
     });

@@ -66,7 +66,7 @@ const WRITING: PuzzleMoveWriting = {
   },
 };
 
-const noop = (): void => {};
+const noop = (): void => undefined;
 
 export const withScreenFrame = createJSXDecorator((Story) => (
   <Section purpose="body">

@@ -37,11 +37,14 @@ test('an object store is not built until something is stored or read', async () 
 test('a store that fails to build is tried again on the next use', async () => {
   const inner = new ObjectStoreImplInMemory();
   let attempts = 0;
-  const store = lazyObjectStore(async () => {
-    attempts += 1;
-    if (attempts === 1) throw new Error('storage unavailable');
-    return inner;
-  });
+  const store = lazyObjectStore(
+    () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        if (attempts === 1) throw new Error('storage unavailable');
+        resolve(inner);
+      })
+  );
   await expect(store.head('a')).rejects.toThrow('storage unavailable');
   await writeUtf8(store, 'a', 'kept');
   expect(await readUtf8(inner, 'a')).toBe('kept');

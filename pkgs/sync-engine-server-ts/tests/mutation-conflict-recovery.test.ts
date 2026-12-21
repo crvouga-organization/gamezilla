@@ -67,9 +67,7 @@ test.each([
 );
 
 test('a post-commit listener failure never replays the committed transaction', async () => {
-  const host = await conflictHost([], async () => {
-    throw serialization;
-  });
+  const host = await conflictHost([], () => Promise.reject(serialization));
   try {
     expect((await host.post()).status).toBe(500);
     expect(host.attempts()).toBe(1);
@@ -90,7 +88,11 @@ test('a request client that already retries uses one save retry budget', async (
   const host = await conflictHost(
     Array.from({ length: 36 }, () => serialization),
     undefined,
-    (db) => retryingConflicts(db, { wait: async () => {}, random: () => 0 })
+    (db) =>
+      retryingConflicts(db, {
+        wait: () => Promise.resolve(),
+        random: () => 0,
+      })
   );
   try {
     expect((await host.post()).status).toBe(500);

@@ -263,12 +263,26 @@ await scenario('welcome apply, 512 entries', async () => {
   };
 });
 
-await scenario('hashRoomState, 60-key nested state', async () => {
-  const state = bigState();
-  return { iters: 20_000, run: () => void hashRoomState(state) };
-});
+await scenario(
+  'hashRoomState, 60-key nested state',
+  () =>
+    new Promise((resolve) => {
+      const state = bigState();
+      resolve({
+        iters: 20_000,
+        run: () => void hashRoomState(state),
+      });
+    })
+);
 
-await scenario('canonicalRoomJson, 60-key nested state', async () => {
-  const state = bigState();
-  return { iters: 20_000, run: () => void canonicalRoomJson(state) };
-});
+await scenario(
+  'canonicalRoomJson, 60-key nested state',
+  () =>
+    new Promise((resolve) => {
+      const state = bigState();
+      resolve({
+        iters: 20_000,
+        run: () => void canonicalRoomJson(state),
+      });
+    })
+);

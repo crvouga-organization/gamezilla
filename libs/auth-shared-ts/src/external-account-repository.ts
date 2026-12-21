@@ -198,14 +198,15 @@ export class ExternalAccountRepository {
     `);
   }
 
-  async findUserIdByPrimaryAuthExternalId(
+  findUserIdByPrimaryAuthExternalId(
     primaryAuthProvider: string,
     externalUserId: string
   ): Promise<string | null> {
-    return this.findUserIdByProviderExternalId(
-      primaryAuthProvider,
-      externalUserId
-    );
+    return new Promise<string | null>((resolve) => {
+      resolve(
+        this.findUserIdByProviderExternalId(primaryAuthProvider, externalUserId)
+      );
+    });
   }
 
   async replaceExternalAccountId(args: {

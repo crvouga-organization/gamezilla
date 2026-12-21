@@ -23,10 +23,14 @@ type Row = {
   kept_away_since: string | Date | null;
 };
 
-async function rows(s: ProductHarness): Promise<Row[]> {
-  return s.harness.serverSql.sqlClient.query(
-    sql<Row>`SELECT id, username, personality, kept_away_since FROM population_users WHERE deleted_at IS NULL ORDER BY created_at, id`
-  );
+function rows(s: ProductHarness): Promise<Row[]> {
+  return new Promise<Row[]>((resolve) => {
+    resolve(
+      s.harness.serverSql.sqlClient.query(
+        sql<Row>`SELECT id, username, personality, kept_away_since FROM population_users WHERE deleted_at IS NULL ORDER BY created_at, id`
+      )
+    );
+  });
 }
 function personaOf(row: Row): Persona {
   const raw = row.personality;

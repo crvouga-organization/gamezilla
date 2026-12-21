@@ -69,8 +69,10 @@ export class MatchmakingImplSql implements Matchmaking {
     this.bootPromise = undefined;
   }
 
-  async ready(): Promise<void> {
-    return this.ensureBooted();
+  ready(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      resolve(this.ensureBooted());
+    });
   }
 
   async join(input: JoinInput): Promise<JoinResult> {

@@ -36,17 +36,19 @@ test('a delivery whose commit is retried in place runs its post-commit work once
     h.registerConsumer({
       id: 'ping-worker',
       on: Ping,
-      handler: async () => {
-        attempt += 1;
-        failCommit = attempt === 1;
-        const label = `attempt-${String(attempt)}`;
-        return {
-          notifyUserIds: [label],
-          afterCommit: async () => {
-            observed.push(label);
-          },
-        };
-      },
+      handler: () =>
+        new Promise((resolve) => {
+          attempt += 1;
+          failCommit = attempt === 1;
+          const label = `attempt-${String(attempt)}`;
+          resolve({
+            notifyUserIds: [label],
+            afterCommit: () => {
+              observed.push(label);
+              return Promise.resolve();
+            },
+          });
+        }),
     });
     await h.append({ id: 'first' });
     const db = retryingConflicts(
@@ -55,7 +57,7 @@ test('a delivery whose commit is retried in place runs its post-commit work once
         failCommit = false;
         return fail;
       }),
-      { wait: async () => undefined, random: () => 0 }
+      { wait: () => Promise.resolve(undefined), random: () => 0 }
     );
     const result = await drainOutbox({ ...h.deps, db });
     expect(attempt).toBe(2);

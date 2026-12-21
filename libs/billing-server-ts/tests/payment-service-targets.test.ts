@@ -46,12 +46,12 @@ function stubProvider(read: () => Promise<CallbackResult>): MembershipBilling {
     openPortal: outside,
     cancelMembership: outside,
     refundPayment: outside,
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
     readCallback: read,
   };
 }
@@ -63,9 +63,10 @@ const PAYMENT: CallbackResult = {
   paidAtMs: PAID,
 };
 
-const UNVERIFIED: () => Promise<CallbackResult> = async () => ({
-  kind: 'unverified',
-});
+const UNVERIFIED: () => Promise<CallbackResult> = () =>
+  Promise.resolve({
+    kind: 'unverified',
+  });
 
 async function openBilling() {
   const db = SqlClientImplBunSqlite.open(':memory:');
@@ -103,7 +104,7 @@ function appFor(
     createId,
     log: createNoopLogger(),
     billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
-    notifyUser: async () => {},
+    notifyUser: () => Promise.resolve(),
   })
     .build()
     .onError((error, ctx) => ctx.json({ error: error.message }, 500));
@@ -146,7 +147,7 @@ async function judgePayment(args: {
     });
     if (args.grantedAt !== null && args.grantedAt <= args.confirmedAt)
       await grantAccess(db, args.grantedAt);
-    const provider = stubProvider(async () => PAYMENT);
+    const provider = stubProvider(() => Promise.resolve(PAYMENT));
     const app = appFor(db, provider, args.confirmedAt, createId);
     expect((await callback(app)).status).toBe(200);
     expect((await callback(app)).status).toBe(200);
@@ -239,13 +240,11 @@ async function confirmEveryAnswer(
   db: SqlClient,
   createId: () => string
 ): Promise<void> {
-  const answers: Array<() => Promise<CallbackResult>> = [
+  const answers: (() => Promise<CallbackResult>)[] = [
     UNVERIFIED,
-    async () => ({ kind: 'ignored' }),
-    async () => PAYMENT,
-    async () => {
-      throw new Error('provider unreachable');
-    },
+    () => Promise.resolve({ kind: 'ignored' }),
+    () => Promise.resolve(PAYMENT),
+    () => Promise.reject(new Error('provider unreachable')),
   ];
   for (const answer of answers)
     await callback(appFor(db, stubProvider(answer), PAID, createId));

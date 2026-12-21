@@ -51,9 +51,10 @@ function drawOfferMenu(answer: 'accepted' | 'refused') {
   };
   const ui = {
     get: (id: string) => ({
-      layout: async () => null,
+      layout: () => Promise.resolve(null),
       isVisible: async () => visible(id),
-      attribute: async (name: string) => (name === 'data-place' ? place : null),
+      attribute: (name: string) =>
+        Promise.resolve(name === 'data-place' ? place : null),
       text: async () => JSON.stringify(drawOfferProbe(answer, settled)),
       tap: async () => {
         taps.push(id);
@@ -71,7 +72,7 @@ function drawOfferMenu(answer: 'accepted' | 'refused') {
         },
       },
     }),
-    snapshotHtml: async () => null,
+    snapshotHtml: () => Promise.resolve(null),
   };
   const s = fakeProductHarness({
     actors: new Map([['alice', { ui }]]),

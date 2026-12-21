@@ -31,7 +31,7 @@ defineParameterType({
 
 export function useRoomWorld(): void {
   setWorld<RoomWorld>({
-    create: async (ctx) => ({ ctx, harness: null }),
+    create: (ctx) => Promise.resolve({ ctx, harness: null }),
     dispose: async (w) => {
       await w.harness?.[Symbol.asyncDispose]();
     },

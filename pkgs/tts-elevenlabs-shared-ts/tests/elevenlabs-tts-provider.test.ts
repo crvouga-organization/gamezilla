@@ -6,17 +6,21 @@ test('requests mp3_44100_192 first and falls back to mp3_44100_128 on 403', asyn
   const formats: string[] = [];
   const provider = new ElevenLabsTtsProvider({
     apiKey: 'test-key',
-    fetch: async (input) => {
-      const url = new URL(String(input));
-      const format = url.searchParams.get('output_format') ?? '';
-      formats.push(format);
-      if (format === 'mp3_44100_192') {
-        return new Response('tier restricted', { status: 403 });
-      }
-      return new Response(new Uint8Array([255, 251, 144, 0]), {
-        headers: { 'Content-Type': 'audio/mpeg' },
-      });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = new URL(String(input));
+        const format = url.searchParams.get('output_format') ?? '';
+        formats.push(format);
+        if (format === 'mp3_44100_192') {
+          resolve(new Response('tier restricted', { status: 403 }));
+          return;
+        }
+        resolve(
+          new Response(new Uint8Array([255, 251, 144, 0]), {
+            headers: { 'Content-Type': 'audio/mpeg' },
+          })
+        );
+      }),
   });
 
   const output = await provider.synthesize({
@@ -34,14 +38,17 @@ test('returns 192 kbps directly when permitted without retrying', async () => {
   const formats: string[] = [];
   const provider = new ElevenLabsTtsProvider({
     apiKey: 'test-key',
-    fetch: async (input) => {
-      formats.push(
-        new URL(String(input)).searchParams.get('output_format') ?? ''
-      );
-      return new Response(new Uint8Array([255, 251, 144, 1]), {
-        headers: { 'Content-Type': 'audio/mpeg' },
-      });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        formats.push(
+          new URL(String(input)).searchParams.get('output_format') ?? ''
+        );
+        resolve(
+          new Response(new Uint8Array([255, 251, 144, 1]), {
+            headers: { 'Content-Type': 'audio/mpeg' },
+          })
+        );
+      }),
   });
 
   const output = await provider.synthesize({
@@ -58,12 +65,13 @@ test('does not fall back on non-tier errors such as 429', async () => {
   const formats: string[] = [];
   const provider = new ElevenLabsTtsProvider({
     apiKey: 'test-key',
-    fetch: async (input) => {
-      formats.push(
-        new URL(String(input)).searchParams.get('output_format') ?? ''
-      );
-      return new Response('rate limit', { status: 429 });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        formats.push(
+          new URL(String(input)).searchParams.get('output_format') ?? ''
+        );
+        resolve(new Response('rate limit', { status: 429 }));
+      }),
   });
 
   await expect(

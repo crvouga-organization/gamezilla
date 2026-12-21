@@ -51,11 +51,15 @@ function disconnect(): Command {
   return {
     check: () => true,
     toString: () => 'transport-failure',
-    async run(model, connection) {
-      const failure = new Error(`Connection failed ${model.faults}`);
-      model.faults += 1;
-      expect(() => connection.fail(failure)).not.toThrow();
-      model.failure ??= failure;
+    run(model, connection) {
+      return new Promise<void>((resolve) => {
+        const failure = new Error(`Connection failed ${model.faults}`);
+        model.faults += 1;
+        expect(() => connection.fail(failure)).not.toThrow();
+        model.failure ??= failure;
+
+        resolve();
+      });
     },
   };
 }

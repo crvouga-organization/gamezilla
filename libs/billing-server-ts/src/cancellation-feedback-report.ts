@@ -8,24 +8,28 @@ type FeedbackReportWindow = {
   readonly afterId?: string | undefined;
 };
 
-async function cancellationFeedbackReport(
+function cancellationFeedbackReport(
   tx: SqlTx,
   window: FeedbackReportWindow
 ): Promise<readonly CancellationFeedbackRow[]> {
-  const from = Date.parse(window.from);
-  const until = Date.parse(window.until);
-  if (!Number.isFinite(from) || !Number.isFinite(until) || from >= until)
-    throw new Error(
-      'Supply a valid UTC reporting window with from before until'
-    );
-  return tx.query(sql<CancellationFeedbackRow>`
+  return new Promise<readonly CancellationFeedbackRow[]>((resolve) => {
+    const from = Date.parse(window.from);
+    const until = Date.parse(window.until);
+    if (!Number.isFinite(from) || !Number.isFinite(until) || from >= until)
+      throw new Error(
+        'Supply a valid UTC reporting window with from before until'
+      );
+    resolve(
+      tx.query(sql<CancellationFeedbackRow>`
     SELECT id, account_id, subscription_id, reason, comment, updated_at
     FROM billing_cancellation_feedback
     WHERE deleted_at IS NULL AND updated_at >= ${new Date(from).toISOString()}
       AND updated_at < ${new Date(until).toISOString()}
       AND id > ${window.afterId ?? ''}
     ORDER BY id ASC LIMIT 100
-  `);
+  `)
+    );
+  });
 }
 
 export async function cancellationFeedbackReportCommand(

@@ -37,7 +37,10 @@ test('a 204 telemetry response with a stream body does not flip origin availabil
   const { clock, timers } = createHarnessClock();
   const availability = createHealthOriginAvailability({
     healthUrl: 'https://api.example.test/api/health',
-    fetch: async () => Response.json({ status: 'ok' }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ status: 'ok' }));
+      }),
     timers,
     clock,
   });
@@ -46,14 +49,17 @@ test('a 204 telemetry response with a stream body does not flip origin availabil
 
   const trackedFetch = createOriginAwareFetch({
     availability,
-    fetch: async () => {
-      const controller = new AbortController();
-      return trackAbortableResponse(
-        response204WithStreamBody(() => undefined),
-        controller.signal,
-        () => undefined
-      );
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        const controller = new AbortController();
+        resolve(
+          trackAbortableResponse(
+            response204WithStreamBody(() => undefined),
+            controller.signal,
+            () => undefined
+          )
+        );
+      }),
   });
 
   const res = await trackedFetch(

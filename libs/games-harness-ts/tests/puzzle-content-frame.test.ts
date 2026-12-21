@@ -74,7 +74,7 @@ function unlabelled(
     const status = frame.turnStatus(puzzle.definition, state);
     return [
       ...missingLabels(frame, figures),
-      ...(status !== null && status.trim() === '' ? ['status'] : []),
+      ...(status?.trim() === '' ? ['status'] : []),
     ].map((what) => `${puzzle.id}: ${what}`);
   });
 }

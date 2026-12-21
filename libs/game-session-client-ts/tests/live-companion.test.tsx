@@ -132,7 +132,7 @@ function presentationWith(
   return {
     id: 'fixture',
     name: () => 'Fixture',
-    companion: async () => companion,
+    companion: () => Promise.resolve(companion),
     canFlip: true,
     Board: () => null,
     sideLabel: (side) => side,

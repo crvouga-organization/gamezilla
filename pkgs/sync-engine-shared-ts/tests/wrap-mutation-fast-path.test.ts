@@ -25,14 +25,16 @@ function testEnv() {
 function recordingTx() {
   const seen: Recorded[] = [];
   const tx: MutationDb = {
-    query: async <T>(q: Sql<T>): Promise<T[]> => {
-      seen.push({ sql: q.sql, values: q.values });
-      return [];
-    },
-    run: async (q) => {
-      seen.push({ sql: q.sql, values: q.values });
-      return { changes: 1, lastInsertRowid: 0 };
-    },
+    query: <T>(q: Sql<T>): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        seen.push({ sql: q.sql, values: q.values });
+        resolve([]);
+      }),
+    run: (q) =>
+      new Promise((resolve) => {
+        seen.push({ sql: q.sql, values: q.values });
+        resolve({ changes: 1, lastInsertRowid: 0 });
+      }),
   };
   return { tx, seen };
 }

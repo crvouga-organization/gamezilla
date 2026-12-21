@@ -35,7 +35,7 @@ function paginationOf(
   const next = pagination['next'];
   return {
     pagination: {
-      has_more: pagination['has_more'] === true,
+      has_more: pagination['has_more'],
       next: typeof next === 'string' ? next : null,
     },
   };

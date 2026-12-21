@@ -21,12 +21,13 @@ const worlds: World[] = [];
 const { Given, Then } = stepsFor<World>();
 
 setWorld<World>({
-  create: async (ctx: ScenarioContext) => {
-    const world = { variant: ctx.variant?.id ?? 'none', testId: ctx.testId };
-    worlds.push(world);
-    return world;
-  },
-  dispose: async () => {},
+  create: (ctx: ScenarioContext) =>
+    new Promise((resolve) => {
+      const world = { variant: ctx.variant?.id ?? 'none', testId: ctx.testId };
+      worlds.push(world);
+      resolve(world);
+    }),
+  dispose: () => Promise.resolve(),
 });
 
 defineScenarioVariants((ctx) =>

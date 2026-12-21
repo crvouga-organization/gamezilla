@@ -23,8 +23,8 @@ function controlRig(readRoom?: () => Promise<RoomState>) {
       ...time,
       ...(readRoom ? { readRoom } : {}),
       enqueue: (work) => queued.push(work),
-      saveLiveState: async () => true,
-      commitCommand: async () => undefined,
+      saveLiveState: () => Promise.resolve(true),
+      commitCommand: () => Promise.resolve(undefined),
       broadcast: () => undefined,
       onError: (error) => {
         throw error;
@@ -67,7 +67,7 @@ test('source read failure rejects input and releases an already held controller'
 test('slow source reads coalesce, do not queue tick work, and cannot reset after disposal', async () => {
   let reads = 0;
   let finish: (state: RoomState) => void = () => undefined;
-  const rig = controlRig(() => {
+  const rig = controlRig(async () => {
     reads += 1;
     return reads === 1
       ? Promise.resolve(source)

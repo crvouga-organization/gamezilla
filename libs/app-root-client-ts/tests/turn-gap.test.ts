@@ -20,9 +20,12 @@ test('the environment, the client, and the paint each get their own turn', async
   let turn = 0;
   const seen: number[] = [];
   const ready = await stageFullRuntime({
-    yieldTurn: async () => {
-      turn += 1;
-    },
+    yieldTurn: () =>
+      new Promise<void>((resolve) => {
+        turn += 1;
+
+        resolve();
+      }),
     createEnv: () => {
       seen.push(turn);
       return 'env';

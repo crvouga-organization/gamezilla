@@ -105,17 +105,19 @@ function rejectedBatch(db: AttemptDb, restart: KeptMutation | undefined) {
     onError: () => undefined,
     retainsLocalRows: (name) =>
       retainsLocalRowsOnRejection(name === restart?.name ? restart : undefined),
-    postBatch: async (rows) => ({
-      ok: true,
-      serverTimeMs: clock.now(),
-      ackSeq: rows.at(-1)?.seq ?? 0,
-      verdicts: rows.map((row) => ({
-        mutationId: row.id,
-        status: 'rejected' as const,
-        code: 'PUZZLE_ATTEMPT_UNAVAILABLE',
-        message: 'Open one of your saved puzzle attempts.',
-      })),
-    }),
+    postBatch: async (rows) => {
+      return {
+        ok: true,
+        serverTimeMs: clock.now(),
+        ackSeq: rows.at(-1)?.seq ?? 0,
+        verdicts: rows.map((row) => ({
+          mutationId: row.id,
+          status: 'rejected' as const,
+          code: 'PUZZLE_ATTEMPT_UNAVAILABLE',
+          message: 'Open one of your saved puzzle attempts.',
+        })),
+      };
+    },
   });
   return { clock, queue };
 }

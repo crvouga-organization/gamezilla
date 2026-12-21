@@ -31,34 +31,41 @@ const ENDED: Membership = {
 function membershipProvider(read: () => Membership): MembershipBilling {
   return {
     provider: 'stub',
-    startCheckout: async () => ({
-      kind: 'checkout',
-      customerId: 'cus_alice',
-      url: 'https://pay.test',
-    }),
-    openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
-    refundPayment: async () => {},
-    readMembership: async () => ({
-      provider: 'stub',
-      customerId: 'cus_alice',
-      subscriptionId: 'sub_alice',
-      offerPriceKey: null,
-      membership: read(),
-    }),
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    readCallback: async () => ({
-      kind: 'membership',
-      provider: 'stub',
-      customerId: 'cus_alice',
-      subscriptionId: 'sub_alice',
-      offerPriceKey: null,
-      membership: read(),
-    }),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
+    startCheckout: () =>
+      Promise.resolve({
+        kind: 'checkout',
+        customerId: 'cus_alice',
+        url: 'https://pay.test',
+      }),
+    openPortal: () => Promise.resolve({ url: 'https://pay.test' }),
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () => Promise.resolve(),
+    readMembership: () =>
+      new Promise((resolve) => {
+        resolve({
+          provider: 'stub',
+          customerId: 'cus_alice',
+          subscriptionId: 'sub_alice',
+          offerPriceKey: null,
+          membership: read(),
+        });
+      }),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    readCallback: () =>
+      new Promise((resolve) => {
+        resolve({
+          kind: 'membership',
+          provider: 'stub',
+          customerId: 'cus_alice',
+          subscriptionId: 'sub_alice',
+          offerPriceKey: null,
+          membership: read(),
+        });
+      }),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
   };
 }
 
@@ -99,7 +106,7 @@ test('a callback read before a newer one committed never overwrites it', async (
         all: [membershipProvider(() => current)],
         checkout: 'stub',
       }),
-      notifyUser: async () => {},
+      notifyUser: () => Promise.resolve(),
     }).build();
     const first = await app.request('/billing/callback/stub', {
       method: 'POST',

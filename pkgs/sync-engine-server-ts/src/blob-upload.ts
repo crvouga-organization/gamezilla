@@ -63,39 +63,41 @@ function assertChunk(chunk: BlobChunkUpload): void {
     throw new BlobRefusedError('blob_corrupt');
 }
 
-async function declareBlob(
+function declareBlob(
   deps: BlobServiceDeps,
   actorId: string,
   chunk: BlobChunkUpload
 ): Promise<'ready' | 'uploading'> {
-  return deps.db.transaction(async (tx) => {
-    const existing = await readBlobRecord(tx, chunk.id);
-    const { size, contentType, sha256 } = chunk.declaration;
-    if (existing !== undefined) {
-      if (existing.actor_id !== actorId)
-        throw new BlobRefusedError('blob_missing');
-      if (
-        Number(existing.size) !== size ||
-        existing.content_type !== contentType ||
-        existing.sha256 !== sha256
-      )
-        throw new BlobRefusedError('blob_conflict');
-      return existing.state;
-    }
-    const [usage] = await tx.query(sql<{
-      blobs: number | string;
-      bytes: number | string;
-    }>`
+  return new Promise<'ready' | 'uploading'>((resolve) => {
+    resolve(
+      deps.db.transaction(async (tx) => {
+        const existing = await readBlobRecord(tx, chunk.id);
+        const { size, contentType, sha256 } = chunk.declaration;
+        if (existing !== undefined) {
+          if (existing.actor_id !== actorId)
+            throw new BlobRefusedError('blob_missing');
+          if (
+            Number(existing.size) !== size ||
+            existing.content_type !== contentType ||
+            existing.sha256 !== sha256
+          )
+            throw new BlobRefusedError('blob_conflict');
+          return existing.state;
+        }
+        const [usage] = await tx.query(sql<{
+          blobs: number | string;
+          bytes: number | string;
+        }>`
       SELECT COUNT(*) AS blobs, COALESCE(SUM(size), 0) AS bytes
       FROM sync_engine_blobs WHERE actor_id = ${actorId}
     `);
-    if (
-      Number(usage?.blobs ?? 0) >= MAX_ACTOR_BLOBS ||
-      Number(usage?.bytes ?? 0) + size > MAX_ACTOR_BLOB_BYTES
-    )
-      throw new BlobRefusedError('blob_quota');
-    const at = isoOf(deps.now());
-    await tx.run(sql`
+        if (
+          Number(usage?.blobs ?? 0) >= MAX_ACTOR_BLOBS ||
+          Number(usage?.bytes ?? 0) + size > MAX_ACTOR_BLOB_BYTES
+        )
+          throw new BlobRefusedError('blob_quota');
+        const at = isoOf(deps.now());
+        await tx.run(sql`
       INSERT INTO sync_engine_blobs (
         id, blob_id, actor_id, size, content_type, sha256, state,
         received_bytes, expires_at, ready_at, created_at, updated_at, deleted_at
@@ -107,7 +109,9 @@ async function declareBlob(
       )
       ON CONFLICT (blob_id) DO NOTHING
     `);
-    return 'uploading';
+        return 'uploading';
+      })
+    );
   });
 }
 

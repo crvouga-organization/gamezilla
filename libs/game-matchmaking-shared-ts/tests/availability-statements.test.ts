@@ -12,10 +12,11 @@ test.each([true, false])(
         statements.push(query.sql);
         return [];
       },
-      run: async (query) => {
-        statements.push(query.sql);
-        return { changes: 1, lastInsertRowid: 0 };
-      },
+      run: (query) =>
+        new Promise((resolve) => {
+          statements.push(query.sql);
+          resolve({ changes: 1, lastInsertRowid: 0 });
+        }),
     };
     await changeAvailability(tx, { ownerId: 'alice', available, nowMs: 1_000 });
     expect(

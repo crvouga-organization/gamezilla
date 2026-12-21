@@ -38,8 +38,12 @@ export const poolActivate = defineAction({
     pool: SyncEnginePoolApi,
     activation: PoolActivation
   ) => {
-    const engine = await pool.getOrCreate(activation.identity, async () =>
-      engineOf(s, activation.clientId)
+    const engine = await pool.getOrCreate(
+      activation.identity,
+      () =>
+        new Promise((resolve) => {
+          resolve(engineOf(s, activation.clientId));
+        })
     );
     verdicts(s).matched.set(
       activation.identity,
@@ -59,15 +63,15 @@ export const poolActivateConcurrently = defineAction({
     const bag = verdicts(s);
     let inFlight = 0;
     await Promise.all(
-      activations.map(async (activation) =>
-        pool.getOrCreate(activation.identity, async () => {
+      activations.map(async (activation) => {
+        return pool.getOrCreate(activation.identity, async () => {
           inFlight += 1;
           if (inFlight > 1) bag.overlappingCreates += 1;
           await s.advance(delayMs);
           inFlight -= 1;
           return engineOf(s, activation.clientId);
-        })
-      )
+        });
+      })
     );
     for (const activation of activations) {
       const ready = pool.peekReady(activation.identity);

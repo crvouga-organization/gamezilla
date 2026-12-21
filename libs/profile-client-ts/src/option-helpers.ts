@@ -15,7 +15,7 @@ export function buildThumbnailEnumOptions(
   const field = fields.find((f) => f.kind === 'enum' && f.key === fieldKey);
   const defaults = getDefaultOptionsFromSchema(style);
   const merged = { ...defaults, ...baseOptions };
-  if (!field || field.kind !== 'enum') {
+  if (field?.kind !== 'enum') {
     return merged;
   }
   if (variant === null) {

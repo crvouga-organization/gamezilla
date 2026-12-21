@@ -15,7 +15,7 @@ function ports(s: ProductHarness) {
   return {
     clock: s.harness.clock,
     createId: runScopedCreateId(s),
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   };
 }
 export const givenDesiredSyntheticPopulation = scenarioAction({

@@ -83,13 +83,20 @@ function extractResponses(body: unknown): unknown {
     : undefined;
 }
 
-export async function postQueriesVia(
+export function postQueriesVia(
   postAuthedJson: (path: string, body: string) => Promise<unknown>,
   path: string,
   requests: readonly QueryRequestItem[]
 ): Promise<readonly QueryResponse[]> {
-  return postQueryBatch(async (chunk) => {
-    const body = await postAuthedJson(path, JSON.stringify({ queries: chunk }));
-    return validateWireQueryBatch(extractResponses(body), chunk.length);
-  }, requests);
+  return new Promise<readonly QueryResponse[]>((resolve) => {
+    resolve(
+      postQueryBatch(async (chunk) => {
+        const body = await postAuthedJson(
+          path,
+          JSON.stringify({ queries: chunk })
+        );
+        return validateWireQueryBatch(extractResponses(body), chunk.length);
+      }, requests)
+    );
+  });
 }

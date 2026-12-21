@@ -19,8 +19,12 @@ function delayedSql() {
   const executed: string[] = [];
   let pending: Promise<unknown> | undefined;
   const client: SqlClient = {
-    async connect() {},
-    async disconnect() {},
+    connect() {
+      return Promise.resolve();
+    },
+    disconnect() {
+      return Promise.resolve();
+    },
     async query(query) {
       if (!query.sql.includes('sqlite_master')) {
         executed.push(query.sql);
@@ -28,8 +32,8 @@ function delayedSql() {
       }
       return [];
     },
-    async run() {
-      throw new Error('Unexpected write');
+    run() {
+      return Promise.reject(new Error('Unexpected write'));
     },
     prepare() {
       throw new Error('Unexpected prepare');

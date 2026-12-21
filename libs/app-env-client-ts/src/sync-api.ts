@@ -30,7 +30,7 @@ function httpClient(args: {
   });
 }
 
-export async function postAppQueries(args: {
+export function postAppQueries(args: {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
@@ -39,10 +39,12 @@ export async function postAppQueries(args: {
   readonly timers: Timers;
   readonly requests: readonly QueryRequest[];
 }): Promise<readonly QueryResponse[]> {
-  return httpClient(args).postQueries(args.requests);
+  return new Promise<readonly QueryResponse[]>((resolve) => {
+    resolve(httpClient(args).postQueries(args.requests));
+  });
 }
 
-export async function postMutationBatch(args: {
+export function postMutationBatch(args: {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
@@ -51,7 +53,9 @@ export async function postMutationBatch(args: {
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
 }): Promise<unknown> {
-  return httpClient(args).postMutations(args.mutations);
+  return new Promise<unknown>((resolve) => {
+    resolve(httpClient(args).postMutations(args.mutations));
+  });
 }
 
 type PrimeArgs = {

@@ -33,11 +33,15 @@ afterEach(engines.closeAll);
 
 function returning(paid: PaidCheckout | null, throws = false) {
   return stubProvider({
-    readMembership: async () => (paid === null ? null : paid.change),
-    readPaidCheckout: async () => {
-      if (throws) throw new Error('provider down');
-      return paid;
-    },
+    readMembership: () =>
+      new Promise((resolve) => {
+        resolve(paid === null ? null : paid.change);
+      }),
+    readPaidCheckout: () =>
+      new Promise((resolve) => {
+        if (throws) throw new Error('provider down');
+        resolve(paid);
+      }),
   });
 }
 
@@ -99,12 +103,14 @@ async function refreshWith(reading: Reading, linked: boolean) {
   const engine = await engines.open({
     adapters: [
       stubProvider({
-        readMembership: async () => (reading === 'down' ? null : reading),
-        readLiveMembership: async (customerId) => {
-          asked.push(customerId);
-          if (reading === 'down') throw new Error('provider down');
-          return reading;
-        },
+        readMembership: () =>
+          Promise.resolve(reading === 'down' ? null : reading),
+        readLiveMembership: (customerId) =>
+          new Promise((resolve) => {
+            asked.push(customerId);
+            if (reading === 'down') throw new Error('provider down');
+            resolve(reading);
+          }),
       }),
     ],
   });
@@ -156,25 +162,30 @@ test('Google Play confirms post-commit acknowledgement and allows resubscribing 
   const google = (customerId: string, liveOld = false): MembershipBilling =>
     stubProvider({
       provider: 'google',
-      readLiveMembership: async (held) =>
-        liveOld && held === 'tok_old'
+      readLiveMembership: async (held) => {
+        return liveOld && held === 'tok_old'
           ? { ...TRIALING, provider: 'google', customerId: held }
-          : null,
-      readMembership: async (sub) => ({
-        ...TRIALING,
-        provider: 'google',
-        customerId: sub,
-        subscriptionId: sub,
-      }),
-      readPaidCheckout: async (sessionId) => ({
-        accountId: 'acc_1',
-        change: {
+          : null;
+      },
+      readMembership: async (sub) => {
+        return {
           ...TRIALING,
           provider: 'google',
-          customerId,
-          subscriptionId: sessionId,
-        },
-      }),
+          customerId: sub,
+          subscriptionId: sub,
+        };
+      },
+      readPaidCheckout: async (sessionId) => {
+        return {
+          accountId: 'acc_1',
+          change: {
+            ...TRIALING,
+            provider: 'google',
+            customerId,
+            subscriptionId: sessionId,
+          },
+        };
+      },
       acknowledgePaidCheckout: async (sessionId) => {
         acked.push(sessionId);
       },
@@ -249,25 +260,30 @@ test('Google Play confirms post-commit acknowledgement and allows resubscribing 
   const google = (customerId: string, liveOld = false): MembershipBilling =>
     stubProvider({
       provider: 'google',
-      readLiveMembership: async (held) =>
-        liveOld && held === 'tok_old'
+      readLiveMembership: async (held) => {
+        return liveOld && held === 'tok_old'
           ? { ...TRIALING, provider: 'google', customerId: held }
-          : null,
-      readMembership: async (sub) => ({
-        ...TRIALING,
-        provider: 'google',
-        customerId: sub,
-        subscriptionId: sub,
-      }),
-      readPaidCheckout: async (sessionId) => ({
-        accountId: 'acc_1',
-        change: {
+          : null;
+      },
+      readMembership: async (sub) => {
+        return {
           ...TRIALING,
           provider: 'google',
-          customerId,
-          subscriptionId: sessionId,
-        },
-      }),
+          customerId: sub,
+          subscriptionId: sub,
+        };
+      },
+      readPaidCheckout: async (sessionId) => {
+        return {
+          accountId: 'acc_1',
+          change: {
+            ...TRIALING,
+            provider: 'google',
+            customerId,
+            subscriptionId: sessionId,
+          },
+        };
+      },
       acknowledgePaidCheckout: async (sessionId) => {
         acked.push(sessionId);
       },

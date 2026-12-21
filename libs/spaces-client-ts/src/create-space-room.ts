@@ -76,7 +76,7 @@ export class SpaceRoomFactory {
       clientId?.()
     );
 
-    let stopSchedules = (): void => {};
+    let stopSchedules = (): void => undefined;
     const prepare = (
       state: RoomState,
       payload: RoomCommandPayload,

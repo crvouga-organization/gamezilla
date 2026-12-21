@@ -8,7 +8,7 @@ export function openConnection() {
   const connection = {
     on: (event: 'error', listener: (error: Error) => void) =>
       events.on(event, listener),
-    connect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
     query: async () => {
       queries += 1;
       return { rows: [{ value: 1 }], rowCount: 1 };

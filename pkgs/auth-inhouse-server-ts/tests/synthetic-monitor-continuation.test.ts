@@ -13,18 +13,22 @@ import {
   TOKEN,
 } from './synthetic-monitor-fixture';
 
-async function request(
+function request(
   booted: Awaited<ReturnType<typeof boot>>,
   body: { callbackUrl: string; continuationToken?: string },
   bearer = TOKEN
 ): Promise<Response> {
-  return booted.http.fetch(`${API}${PREFIX}${SYNTHETIC_MONITOR_CODE_PATH}`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${bearer}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
+  return new Promise<Response>((resolve) => {
+    resolve(
+      booted.http.fetch(`${API}${PREFIX}${SYNTHETIC_MONITOR_CODE_PATH}`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${bearer}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      })
+    );
   });
 }
 

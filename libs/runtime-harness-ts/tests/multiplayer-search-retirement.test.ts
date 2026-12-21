@@ -18,12 +18,13 @@ test('an ongoing rematch can reach its score target as cleanup opens commands', 
   let outcome = 'ongoing';
   ui.get = (id) => ({
     ...get(id),
-    attribute: async () => outcome,
-    tap: async () => {
-      expect(id).toBe('multiplayer-open-commands');
-      outcome = 'black';
-      throw new Error('the element is gone');
-    },
+    attribute: () => Promise.resolve(outcome),
+    tap: () =>
+      new Promise<never>(() => {
+        expect(id).toBe('multiplayer-open-commands');
+        outcome = 'black';
+        throw new Error('the element is gone');
+      }),
   });
   await retirePreviousMultiplayer(ui);
   expect(outcome).toBe('black');
@@ -42,8 +43,14 @@ test('cleanup resigns a game whose Abort was refused because play began', async 
   const get = ui.get.bind(ui);
   ui.get = (id) => ({
     ...get(id),
-    attribute: async () => view.outcome,
-    isVisible: async () => abortRefusedVisible(id, view),
+    attribute: () =>
+      new Promise((resolve) => {
+        resolve(view.outcome);
+      }),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(abortRefusedVisible(id, view));
+      }),
     expect: {
       ...get(id).expect,
       visible: async () => {
@@ -51,7 +58,7 @@ test('cleanup resigns a game whose Abort was refused because play began', async 
           throw new Error(`${id} is not visible`);
       },
     },
-    wait: async () => {},
+    wait: () => Promise.resolve(),
     tap: async () => {
       taps.push(id);
       if (id === 'multiplayer-open-commands') view.commands = true;
@@ -121,7 +128,10 @@ test('retiring a rematch stops its space without waiting for another search to b
     const node = get(id);
     return {
       ...node,
-      isVisible: async () => id === Handles.spaceStop || node.isVisible(),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(id === Handles.spaceStop || node.isVisible());
+        }),
       expect: {
         ...node.expect,
         visible: async (options) => {
@@ -149,10 +159,12 @@ test.each(['black', 'ongoing', null])(
       const node = get(id);
       return {
         ...node,
-        attribute: async () => (confirmed ? outcome : 'ongoing'),
-        isVisible: async () =>
-          id === 'multiplayer-dismiss' ? false : node.isVisible(),
-        wait: async () => {},
+        attribute: () => Promise.resolve(confirmed ? outcome : 'ongoing'),
+        isVisible: () =>
+          new Promise((resolve) => {
+            resolve(id === 'multiplayer-dismiss' ? false : node.isVisible());
+          }),
+        wait: () => Promise.resolve(),
         tap: async () => {
           if (id === 'multiplayer-confirm') confirmed = true;
           if (id === 'multiplayer-dismiss')
@@ -190,13 +202,21 @@ test('cleanup waits for an outcome while pending confirmation still shows Cancel
     const node = get(id);
     return {
       ...node,
-      isVisible: async () =>
-        id === 'multiplayer-dismiss' ? settled : node.isVisible(),
-      attribute: async () => (settled ? 'aborted' : 'ongoing'),
-      wait: async (_state, options) => {
-        if (options?.visibleOr?.includes('multiplayer-cancel')) return;
-        settled = true;
-      },
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(id === 'multiplayer-dismiss' ? settled : node.isVisible());
+        }),
+      attribute: () => Promise.resolve(settled ? 'aborted' : 'ongoing'),
+      wait: (_state, options) =>
+        new Promise<void>((resolve) => {
+          if (options?.visibleOr?.includes('multiplayer-cancel')) {
+            resolve();
+            return;
+          }
+          settled = true;
+
+          resolve();
+        }),
     };
   };
   await retirePreviousMultiplayer(ui);

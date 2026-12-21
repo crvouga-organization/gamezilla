@@ -15,7 +15,9 @@ async function recover(fault: Fault, size: number, index: number) {
   try {
     const result = await drain(db, async (rows) => {
       calls.push(rows.map((row) => row.id));
-      if (calls.length > 1) return applied(rows);
+      if (calls.length > 1) {
+        return applied(rows);
+      }
       const at = index % rows.length;
       const good = applied(rows);
       const verdicts: unknown[] = [...good.verdicts];
@@ -74,7 +76,9 @@ test('malformed batch verdicts preserve every queued write until a complete retr
       ),
       fc.integer({ min: 2, max: 4 }),
       fc.nat({ max: 3 }),
-      async (fault, size, position) => recover(fault, size, position % size)
+      async (fault, size, position) => {
+        return recover(fault, size, position % size);
+      }
     )
   );
 });
@@ -105,7 +109,9 @@ test('malformed topicPushSeqs and rejection meta reject the response before reti
     try {
       const result = await drain(db, async (rows) => {
         calls += 1;
-        if (calls > 1) return applied(rows);
+        if (calls > 1) {
+          return applied(rows);
+        }
         return badResponse(applied(rows));
       });
       expect(calls).toBe(2);

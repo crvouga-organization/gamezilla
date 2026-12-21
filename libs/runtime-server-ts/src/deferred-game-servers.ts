@@ -113,11 +113,14 @@ function deferredResultServer(
 ): SubServer {
   return defineSubServer({
     name: 'deferred-game-results',
-    pubsubTopics: async () => [
-      puzzleCatalogueTopic(),
-      puzzleContentTopic,
-      puzzlePlatformContentTopic,
-    ],
+    pubsubTopics: () =>
+      new Promise((resolve) => {
+        resolve([
+          puzzleCatalogueTopic(),
+          puzzleContentTopic,
+          puzzlePlatformContentTopic,
+        ]);
+      }),
     queryRunners: [
       snapshotRunner(matchmakingStats, loadRunner),
       snapshotRunner(matchRecord, loadRunner),

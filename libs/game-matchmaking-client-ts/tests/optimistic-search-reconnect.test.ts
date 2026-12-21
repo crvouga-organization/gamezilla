@@ -165,10 +165,13 @@ test('a refresh finishing offline cannot send a queued Stop or retry it on recon
     const stop = runOptimisticStop(h.reads, {
       ...h.commands,
       online: () => online,
-      refresh: async () => {
-        online = false;
-        h.syncLocal();
-      },
+      refresh: () =>
+        new Promise<void>((resolve) => {
+          online = false;
+          h.syncLocal();
+
+          resolve();
+        }),
     });
     await expect(stop).rejects.toThrow('Offline');
     flush();

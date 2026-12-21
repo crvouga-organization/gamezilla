@@ -44,7 +44,7 @@ test('Chess history opens the numbered PGN move, including a later occurrence of
   ] as const) {
     await search.clear();
     await search.input(query);
-    await record.expect.text('Move ' + ply, { exact: false });
+    await record.expect.text(`Move ${ply}`, { exact: false });
     await record.tap();
     await ui.get('game-history-review-move').expect.visible();
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(

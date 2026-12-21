@@ -58,9 +58,13 @@ function createMemoryPlayer(source: unknown, played: unknown[]): MemPlayer {
       status.current = { ...status.current, playing: false };
       emit(player);
     },
-    async seekTo(seconds) {
-      status.current = { ...status.current, currentTime: seconds };
-      emit(player);
+    seekTo(seconds) {
+      return new Promise<void>((resolve) => {
+        status.current = { ...status.current, currentTime: seconds };
+        emit(player);
+
+        resolve();
+      });
     },
     replace(source) {
       player.__source = source;
@@ -128,8 +132,8 @@ export function createInMemoryAudioPlaybackPort(): InMemoryAudioPlaybackPort {
         mem.__listeners.delete(listener);
       };
     },
-    async setAudioModeAsync() {
-      return undefined;
+    setAudioModeAsync() {
+      return Promise.resolve(undefined);
     },
     players() {
       return created;

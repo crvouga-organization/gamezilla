@@ -28,15 +28,22 @@ function providerControls(
   return {
     get: (id: string) =>
       unwiredDriverNode({
-        attribute: async () => null,
-        isVisible: async () => id === 'oauth-mock-' + walk.phase,
-        input: async (value: string) => {
-          record.inputs.push(value);
-        },
-        text: async () => {
-          expect(id).toBe('oauth-mock-signup-error');
-          return rejection ?? null;
-        },
+        attribute: () => Promise.resolve(null),
+        isVisible: () =>
+          new Promise((resolve) => {
+            resolve(id === 'oauth-mock-' + walk.phase);
+          }),
+        input: (value: string) =>
+          new Promise<void>((resolve) => {
+            record.inputs.push(value);
+
+            resolve();
+          }),
+        text: () =>
+          new Promise((resolve) => {
+            expect(id).toBe('oauth-mock-signup-error');
+            resolve(rejection ?? null);
+          }),
         tap: async () => {
           record.taps.push(id);
           if (id === 'oauth-mock-create-account') walk.phase = 'signup';
@@ -46,7 +53,7 @@ function providerControls(
       }),
     visibleRegion: async () =>
       walk.phase === 'consent' ? 'oauth-mock-consent' : 'oauth-mock-signup',
-    exposedControl: async () => false,
+    exposedControl: () => Promise.resolve(false),
   };
 }
 
@@ -68,7 +75,7 @@ function providerSession(walk: Walk, rejection: string | undefined) {
     advanceTime: async () => {
       if (walk.phase === 'submitted' && !rejection) walk.phase = 'consent';
     },
-    waitForIdle: async () => {},
+    waitForIdle: async () => Promise.resolve(),
   };
 }
 
@@ -90,7 +97,10 @@ function signup(rejection?: string) {
     ui,
     actorId: 'alice',
     answers: { provider: 'google', email: 'alice@example.com' },
-    done: async () => walk.phase === 'app',
+    done: () =>
+      new Promise((resolve) => {
+        resolve(walk.phase === 'app');
+      }),
   });
   return { result, taps: record.taps, inputs: record.inputs };
 }

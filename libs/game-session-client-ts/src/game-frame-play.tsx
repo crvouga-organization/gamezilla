@@ -196,7 +196,7 @@ export function useDeviceBoardProps(
       paused: controls.paused,
       stale: controls.stale,
       sides: [],
-      onInput: () => {},
+      onInput: () => undefined,
       onRelease: controls.onRelease,
     };
   });

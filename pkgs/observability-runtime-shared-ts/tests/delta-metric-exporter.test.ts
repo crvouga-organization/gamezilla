@@ -9,10 +9,13 @@ import { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-share
 
 test('delta JSON metric exporter requests delta temporality and serializes OTLP JSON histograms', async () => {
   const sent: string[] = [];
-  const exporter = createDeltaJsonMetricExporter(async (body) => {
-    sent.push(new TextDecoder().decode(body));
-    return new Response(null, { status: 204 });
-  });
+  const exporter = createDeltaJsonMetricExporter(
+    (body) =>
+      new Promise((resolve) => {
+        sent.push(new TextDecoder().decode(body));
+        resolve(new Response(null, { status: 204 }));
+      })
+  );
   expect(exporter.selectAggregationTemporality?.(InstrumentType.COUNTER)).toBe(
     AggregationTemporality.DELTA
   );

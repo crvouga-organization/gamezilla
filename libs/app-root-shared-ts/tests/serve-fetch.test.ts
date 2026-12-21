@@ -22,9 +22,7 @@ test('serveFetch materializes JSON bodies so callers can read text()', async () 
 });
 
 test('serveFetch maps handler throws to a 500 Response', async () => {
-  const fetch = serveFetch(async () => {
-    throw new Error('boom');
-  });
+  const fetch = serveFetch(() => Promise.reject(new Error('boom')));
   const res = await fetch('http://harness.local/x');
   expect(res.status).toBe(500);
   const text = await res.text();

@@ -120,7 +120,7 @@ export class BunWebviewPopups {
     const raw = await this.opener.evaluate(
       `JSON.stringify((window.__bunWebviewPopups || { open: [] }).open.map(function(e){ var taken = e.taken; e.taken = true; return { id: e.id, url: e.url, name: e.name, closed: e.closed, taken: taken }; }))`
     );
-    const entries = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : [];
+    const entries = typeof raw === 'string' ? JSON.parse(raw) : [];
     if (!isEntries(entries)) return;
     for (const entry of entries) await this.reconcile(entry);
   }
@@ -141,9 +141,13 @@ export class BunWebviewPopups {
     return answer?.value === true ? popup.view : null;
   }
 
-  async closeAll(): Promise<void> {
-    for (const popup of this.open.values()) popup.view.close();
-    this.open.clear();
+  closeAll(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      for (const popup of this.open.values()) popup.view.close();
+      this.open.clear();
+
+      resolve();
+    });
   }
 
   private async reconcile(entry: PopupEntry): Promise<void> {

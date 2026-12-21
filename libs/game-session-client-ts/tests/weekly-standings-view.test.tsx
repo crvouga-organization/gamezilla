@@ -64,34 +64,31 @@ function click(text: string) {
   flush();
 }
 for (const width of [320, 1280])
-  test(
-    'review scoring games across weeks and filter by game at ' + width,
-    () => {
-      const { opened, view } = mount(width);
-      expect(screen.getAllByTestId('weekly-player')[0]?.textContent).toContain(
-        '6 points'
-      );
-      fireEvent.click(screen.getByText('6 points'));
-      flush();
-      expect(screen.getAllByTestId('weekly-result')).toHaveLength(2);
-      click('Pong');
-      expect(opened).toEqual(['b']);
-      click('All players');
-      click('Only Chess');
-      click('3 points');
-      expect(screen.getAllByTestId('weekly-result')).toHaveLength(1);
-      click('Chess');
-      click('Previous active week');
-      click('3 points');
-      click('Chess');
-      expect(opened).toEqual(['b', 'a', 'old']);
-      click('Newer week');
-      click('Show all games');
-      expect(screen.getByText('6 points')).toBeTruthy();
-      click('Back to history');
-      expect(view()).toBeNull();
-    }
-  );
+  test(`review scoring games across weeks and filter by game at ${width}`, () => {
+    const { opened, view } = mount(width);
+    expect(screen.getAllByTestId('weekly-player')[0]?.textContent).toContain(
+      '6 points'
+    );
+    fireEvent.click(screen.getByText('6 points'));
+    flush();
+    expect(screen.getAllByTestId('weekly-result')).toHaveLength(2);
+    click('Pong');
+    expect(opened).toEqual(['b']);
+    click('All players');
+    click('Only Chess');
+    click('3 points');
+    expect(screen.getAllByTestId('weekly-result')).toHaveLength(1);
+    click('Chess');
+    click('Previous active week');
+    click('3 points');
+    click('Chess');
+    expect(opened).toEqual(['b', 'a', 'old']);
+    click('Newer week');
+    click('Show all games');
+    expect(screen.getByText('6 points')).toBeTruthy();
+    click('Back to history');
+    expect(view()).toBeNull();
+  });
 test('current standings roll over to a new week and retain the previous results', () => {
   const { time } = mount(320);
   time.clock.advance(1);

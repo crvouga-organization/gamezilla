@@ -80,7 +80,9 @@ function renderNotices(
   engine: SyncEngine,
   toldElsewhere: readonly string[] = []
 ) {
-  const mutate = mock(async () => ({ ok: true as const, mutationId: 'ack' }));
+  const mutate = mock(() =>
+    Promise.resolve({ ok: true as const, mutationId: 'ack' })
+  );
   const client = mutationClientDouble({ mutate });
   const time = createHarnessClock();
   renderWithI18n(() => (

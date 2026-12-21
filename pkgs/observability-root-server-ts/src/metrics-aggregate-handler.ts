@@ -196,15 +196,19 @@ export function createMetricsAggregator(config: MetricsAggregatorConfig) {
     droppedPoints: 0,
   };
   return {
-    async fetch(request: Request): Promise<Response> {
-      const path = new URL(request.url).pathname;
-      if (path === METRICS_INGEST_PATH && request.method === 'POST') {
-        return handleIngestRequest({ request, box, highWater, config });
-      }
-      if (path === METRICS_FLUSH_PATH && request.method === 'POST') {
-        return handleFlushRequest(box, highWater, config);
-      }
-      return new Response(null, { status: 404 });
+    fetch(request: Request): Promise<Response> {
+      return new Promise<Response>((resolve) => {
+        const path = new URL(request.url).pathname;
+        if (path === METRICS_INGEST_PATH && request.method === 'POST') {
+          resolve(handleIngestRequest({ request, box, highWater, config }));
+          return;
+        }
+        if (path === METRICS_FLUSH_PATH && request.method === 'POST') {
+          resolve(handleFlushRequest(box, highWater, config));
+          return;
+        }
+        resolve(new Response(null, { status: 404 }));
+      });
     },
   };
 }

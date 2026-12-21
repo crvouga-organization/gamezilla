@@ -148,7 +148,9 @@ function captureRooms(
       detachClientsForSnapshotLoad: () => Promise.resolve(),
       notify: () => undefined,
       endSnapshotRestoring: () => undefined,
-      runQuiet: async (fn) => fn(),
+      runQuiet: async (fn) => {
+        return fn();
+      },
     },
     roomTopics
   );

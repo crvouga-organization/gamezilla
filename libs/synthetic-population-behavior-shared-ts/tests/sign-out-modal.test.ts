@@ -12,11 +12,16 @@ test('sign-out waits for the dismissed success surface to release the screen', a
   let modalVisible = true;
   const driver = stubDriver((id) =>
     stubNode({
-      isVisible: async () =>
-        id === Handles.authSignOutModal
-          ? modalVisible
-          : (id === Handles.accountSignIn || id === Handles.authSignOutDone) &&
-            signedOut,
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(
+            id === Handles.authSignOutModal
+              ? modalVisible
+              : (id === Handles.accountSignIn ||
+                  id === Handles.authSignOutDone) &&
+                  signedOut
+          );
+        }),
       tap: async () => {
         if (id === Handles.authSignOutConfirm) signedOut = true;
         if (id === Handles.authSignOutDone) dismissed = true;
@@ -52,10 +57,16 @@ test('the signed-out screen can replace the pending confirmation', async () => {
   let modalVisible = true;
   const driver = stubDriver((id) =>
     stubNode({
-      isVisible: async () => id === Handles.authSignOutModal && modalVisible,
-      tap: async () => {
-        expect(id).not.toBe(Handles.authSignOutDone);
-      },
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(id === Handles.authSignOutModal && modalVisible);
+        }),
+      tap: () =>
+        new Promise<void>((resolve) => {
+          expect(id).not.toBe(Handles.authSignOutDone);
+
+          resolve();
+        }),
       wait: async (state, options) => {
         if (id === Handles.authSignOutModal && modalVisible) {
           expect(state).toBe('hidden');
@@ -88,7 +99,7 @@ test.each([true, false])(
             throw failedTap;
           }
         },
-        wait: async () => {},
+        wait: () => Promise.resolve(),
       })
     );
     const operation = logOutThroughUi(driver);

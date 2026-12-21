@@ -35,20 +35,18 @@ async function portAnswering(
     callbackUrl: CALLBACK,
     ...createHarnessClock(),
     bearerStore,
-    fetch: async (input, init) => {
-      const headers = new Headers(init?.headers);
-      sent.push({
-        url: String(input),
-        body:
-          typeof init?.body === 'string'
-            ? (JSON.parse(init.body) as unknown)
-            : null,
-        authorization: headers.get('authorization'),
-      });
-      const answer = answers[sent.length - 1];
-      if (answer === undefined) throw new Error('Unexpected request');
-      return answer();
-    },
+    fetch: (input, init) =>
+      new Promise((resolve) => {
+        const headers = new Headers(init?.headers);
+        sent.push({
+          url: String(input),
+          body: typeof init?.body === 'string' ? JSON.parse(init.body) : null,
+          authorization: headers.get('authorization'),
+        });
+        const answer = answers[sent.length - 1];
+        if (answer === undefined) throw new Error('Unexpected request');
+        resolve(answer());
+      }),
   });
   return { port, sent, bearerStore };
 }

@@ -47,7 +47,7 @@ function number(
 ) {
   const n = value === undefined ? fallback : Number(value);
   if (!Number.isInteger(n) || n < min || n > max)
-    throw Error('Expected an integer in ' + min + '..' + max);
+    throw Error(`${`Expected an integer in ${min}` + '..'}${max}`);
   return n;
 }
 const port = number(v.port, 4318, 1024, 65535);
@@ -269,7 +269,7 @@ export async function workers(
   jobs: number,
   options: Options & { actors: string | undefined }
 ) {
-  const extra = ['--pace=' + options.pace, '--crf=' + options.crf];
+  const extra = [`--pace=${options.pace}`, `--crf=${options.crf}`];
   if (options.small) extra.push('--small');
   if (options.actors) extra.push('--actors=' + options.actors);
   const work = Array.from({ length: Math.min(jobs, ids.length) }, (_, i) =>

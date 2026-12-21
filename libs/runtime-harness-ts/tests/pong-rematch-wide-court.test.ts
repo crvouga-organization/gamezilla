@@ -55,7 +55,10 @@ function wideCourt(
           expect(active).toBe(true);
         }
       },
-      attribute: async (name) => attribute(id, name),
+      attribute: (name) =>
+        new Promise((resolve) => {
+          resolve(attribute(id, name));
+        }),
     }),
   };
   return (_name, gestures) => gestures(ui);

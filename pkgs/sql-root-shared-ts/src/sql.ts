@@ -4,7 +4,7 @@ import { assertSqlIdentifier } from './assert-sql-identifier';
 
 export type Value =
   | Record<string, unknown>
-  | Array<unknown>
+  | unknown[]
   | Date
   | Uint8Array
   | string
@@ -303,7 +303,7 @@ export function join(
 }
 
 export function bulk(
-  data: ReadonlyArray<ReadonlyArray<RawValue>>,
+  data: readonly ReadonlyArray<RawValue>[],
   separator = DEFAULT_LIST_SEPARATOR,
   prefix = DEFAULT_LIST_PREFIX,
   suffix = DEFAULT_LIST_SUFFIX
@@ -344,7 +344,7 @@ export function bulk(
 }
 
 function atRawRow(
-  data: ReadonlyArray<ReadonlyArray<RawValue>>,
+  data: readonly ReadonlyArray<RawValue>[],
   index: number
 ): readonly RawValue[] {
   const row = data[index];

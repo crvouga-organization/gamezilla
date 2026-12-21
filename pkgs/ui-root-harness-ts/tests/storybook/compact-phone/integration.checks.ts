@@ -41,33 +41,37 @@ async function open(page: Page, story: string) {
   expect(violations).toEqual([]);
 }
 
-async function describeTable(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const table = document.querySelector<HTMLElement>(
-      '[data-component="CardTable"] [role="group"]'
+function describeTable(page: Page): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        const table = document.querySelector<HTMLElement>(
+          '[data-component="CardTable"] [role="group"]'
+        );
+        if (!table) return 'no table';
+        const style = getComputedStyle(table);
+        const rect = (el: Element) => {
+          const box = el.getBoundingClientRect();
+          return `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)}`;
+        };
+        const kids = [...table.children].map((child) => {
+          const css = getComputedStyle(child);
+          return `${child.localName}[${child.getAttribute('data-position') ?? child.getAttribute('data-component') ?? child.className.slice(0, 30)}] ${rect(child)} w=${css.width} cols=${css.gridColumnStart}/${css.gridColumnEnd} area=${css.gridArea} player=${child.getAttribute('data-player')}`;
+        });
+        const chain: string[] = [];
+        let up: HTMLElement = table;
+        for (let step = 0; step < 9; step += 1) {
+          const next = up.parentElement;
+          if (!next) break;
+          up = next;
+          const css = getComputedStyle(up);
+          chain.push(
+            `${up.localName}[${up.getAttribute('data-component') ?? up.getAttribute('data-testid') ?? ''}] ${rect(up)} display=${css.display} align=${css.alignItems} justify=${css.justifyContent} width=${css.width} ctype=${css.containerType}`
+          );
+        }
+        return `chain ${chain.join(' ^ ')} || table ${rect(table)} columns=${style.gridTemplateColumns} rows=${style.gridTemplateRows} areas=${style.gridTemplateAreas} | ${kids.join(' | ')}`;
+      })
     );
-    if (!table) return 'no table';
-    const style = getComputedStyle(table);
-    const rect = (el: Element) => {
-      const box = el.getBoundingClientRect();
-      return `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)}`;
-    };
-    const kids = [...table.children].map((child) => {
-      const css = getComputedStyle(child);
-      return `${child.localName}[${child.getAttribute('data-position') ?? child.getAttribute('data-component') ?? child.className.slice(0, 30)}] ${rect(child)} w=${css.width} cols=${css.gridColumnStart}/${css.gridColumnEnd} area=${css.gridArea} player=${child.getAttribute('data-player')}`;
-    });
-    const chain: string[] = [];
-    let up: HTMLElement = table;
-    for (let step = 0; step < 9; step += 1) {
-      const next = up.parentElement;
-      if (!next) break;
-      up = next;
-      const css = getComputedStyle(up);
-      chain.push(
-        `${up.localName}[${up.getAttribute('data-component') ?? up.getAttribute('data-testid') ?? ''}] ${rect(up)} display=${css.display} align=${css.alignItems} justify=${css.justifyContent} width=${css.width} ctype=${css.containerType}`
-      );
-    }
-    return `chain ${chain.join(' ^ ')} || table ${rect(table)} columns=${style.gridTemplateColumns} rows=${style.gridTemplateRows} areas=${style.gridTemplateAreas} | ${kids.join(' | ')}`;
   });
 }
 

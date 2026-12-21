@@ -74,8 +74,10 @@ export async function expectShellShown(
 
 const SPACE_WAIT_MS = 15_000;
 
-export async function spaceBarShown(ui: Driver): Promise<boolean> {
-  return ui.get(Handles.spaceClose).isVisible();
+export function spaceBarShown(ui: Driver): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(ui.get(Handles.spaceClose).isVisible());
+  });
 }
 
 const MINIMIZE_SETTLE_MS = 2_000;

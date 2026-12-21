@@ -54,13 +54,17 @@ test('a breath hands the thread back only once a frame of work has passed', asyn
 test('a request breathes on the way in and on the way out', async () => {
   const breaths: string[] = [];
   const send = breathingFetch(
-    async () => {
-      breaths.push('request');
-      return new Response('ok');
-    },
-    async () => {
-      breaths.push('breath');
-    }
+    () =>
+      new Promise((resolve) => {
+        breaths.push('request');
+        resolve(new Response('ok'));
+      }),
+    () =>
+      new Promise<void>((resolve) => {
+        breaths.push('breath');
+
+        resolve();
+      })
   );
   expect(await (await send('http://harness.local/api')).text()).toBe('ok');
   expect(breaths).toEqual(['breath', 'request', 'breath']);

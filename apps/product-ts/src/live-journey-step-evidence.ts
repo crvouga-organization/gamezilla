@@ -74,9 +74,8 @@ export function createJourneyBoardCapture(
       store,
       () => view
     );
-    await record(
-      { keyword: 'Board after', text: action },
-      async () => undefined
+    await record({ keyword: 'Board after', text: action }, () =>
+      Promise.resolve(undefined)
     );
     await captureLiveBoardGeometry(view, store, scenarioId);
   };

@@ -19,16 +19,19 @@ test('conformance evaluates the observation that established convergence', async
       states: [{ action: 'init', picks: {}, vars: { state: 'open' } }],
     },
     world: {
-      create: async () => ({}),
-      dispose: async () => {},
+      create: () => Promise.resolve({}),
+      dispose: () => Promise.resolve(),
       settle: async (_world, matches) => {
         await matches();
       },
     },
     binding: {
       model: 'door',
-      actions: { init: async () => {} },
-      observe: async () => ({ state: ++reads === 2 ? 'open' : 'closed' }),
+      actions: {
+        init: () => Promise.resolve(),
+      },
+      observe: () =>
+        Promise.resolve({ state: ++reads === 2 ? 'open' : 'closed' }),
     },
   });
   expect(reads).toBe(2);

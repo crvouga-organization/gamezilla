@@ -56,9 +56,9 @@ test('a person is not reported as browsing until their local searches and games 
   const device = slowLocalDatabase();
   const Router = createRouter({ routes: [], history: memoryHistory() });
   const storage = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   render(() => (
     <Router>

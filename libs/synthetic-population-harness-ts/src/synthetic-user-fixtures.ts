@@ -26,7 +26,7 @@ export function syntheticPopulationPorts(s: ProductHarness) {
   return {
     clock: s.harness.clock,
     createId: runScopedCreateId(s),
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   };
 }
 export async function cedarUser(s: ProductHarness) {

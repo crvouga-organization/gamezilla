@@ -113,12 +113,12 @@ function epPawnFromAndVictim(
 ): { fromCand: CellChange; victim: CellChange } | null {
   const fromCand = empties.find((e) => {
     const p = e.prev;
-    return p !== null && p.color === moverColor && p.type === 'p';
+    return p?.color === moverColor && p.type === 'p';
   });
   if (!fromCand) return null;
   const victim = empties.find((e) => e !== fromCand);
   const vp = victim?.prev;
-  if (!victim || !vp || vp.type !== 'p' || vp.color === moverColor) return null;
+  if (!victim || vp?.type !== 'p' || vp.color === moverColor) return null;
   return { fromCand, victim };
 }
 
@@ -127,7 +127,7 @@ function tryParseEpTriple(ch: CellChange[]): EpTriple | null {
   if (!head) return null;
   const { empties, toCh } = head;
   const mover = toCh.next;
-  if (!mover || mover.type !== 'p') return null;
+  if (mover?.type !== 'p') return null;
   const pair = epPawnFromAndVictim(empties, mover.color);
   if (!pair) return null;
   return { fromCand: pair.fromCand, toCh, victim: pair.victim };

@@ -14,32 +14,33 @@ test('auth composition trusts both configured web hosts, without trusting other 
     createAuthProvider({
       module: {
         provider: 'configuration-probe',
-        create: async (env) => {
-          const trusted = buildAuthTrustedOrigins({
-            apiBaseURL: env.apiOrigin,
-            clientWebOrigins: env.clientOrigins,
-            clientSchemes: env.clientSchemes,
-          });
-          expect(
-            isTrustedCallbackUrl(
-              'https://dev.example.test/sso-callback',
-              trusted
-            )
-          ).toBe(true);
-          expect(
-            isTrustedCallbackUrl(
-              'https://www-dev.example.test/sso-callback',
-              trusted
-            )
-          ).toBe(true);
-          expect(
-            isTrustedCallbackUrl(
-              'https://attacker.example.test/sso-callback',
-              trusted
-            )
-          ).toBe(false);
-          throw captured;
-        },
+        create: (env) =>
+          new Promise<never>(() => {
+            const trusted = buildAuthTrustedOrigins({
+              apiBaseURL: env.apiOrigin,
+              clientWebOrigins: env.clientOrigins,
+              clientSchemes: env.clientSchemes,
+            });
+            expect(
+              isTrustedCallbackUrl(
+                'https://dev.example.test/sso-callback',
+                trusted
+              )
+            ).toBe(true);
+            expect(
+              isTrustedCallbackUrl(
+                'https://www-dev.example.test/sso-callback',
+                trusted
+              )
+            ).toBe(true);
+            expect(
+              isTrustedCallbackUrl(
+                'https://attacker.example.test/sso-callback',
+                trusted
+              )
+            ).toBe(false);
+            throw captured;
+          }),
       },
       secretStore: new RecordSecretStore({
         WEB_CLIENT_ORIGIN: 'https://www-dev.example.test',
@@ -50,12 +51,13 @@ test('auth composition trusts both configured web hosts, without trusting other 
       clock: createHarnessClock({ startMs: 0 }).clock,
       createId: () => 'unused',
       http: {
-        fetch: async () => {
-          throw new Error('unexpected HTTP');
-        },
+        fetch: () => Promise.reject(new Error('unexpected HTTP')),
       },
-      onUserChanged: async () => async () => {},
-      onProviderTokenReleased: async () => {},
+      onUserChanged: () =>
+        new Promise((resolve) => {
+          resolve(() => Promise.resolve());
+        }),
+      onProviderTokenReleased: () => Promise.resolve(),
     })
   ).rejects.toBe(captured);
 });

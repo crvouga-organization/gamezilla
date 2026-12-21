@@ -229,9 +229,8 @@ export async function watchEndedShown(
   return (await actorUi(s, watcher)).get('live-watch-ended').isVisible();
 }
 
-export async function emailOf(
-  s: ProductHarness,
-  actor: string
-): Promise<string> {
-  return actorEmail(s, actor);
+export function emailOf(s: ProductHarness, actor: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(actorEmail(s, actor));
+  });
 }

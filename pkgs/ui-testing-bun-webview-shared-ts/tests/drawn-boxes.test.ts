@@ -15,11 +15,16 @@ async function seen(drawnBoxes: boolean, width: number, height: number) {
   );
   board.getBoundingClientRect = () => new window.DOMRect(0, 0, width, height);
   const view: BunWebView = {
-    navigate: async () => undefined,
-    click: async () => undefined,
-    press: async () => undefined,
-    evaluate: async (script) => window.eval(script),
-    screenshot: async () => new Uint8Array(),
+    navigate: () => Promise.resolve(undefined),
+    click: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
+    evaluate: async (script) => {
+      return window.eval(script);
+    },
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
   };
   const driver = new BunWebviewDriver({

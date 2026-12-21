@@ -46,7 +46,7 @@ async function move(
 ) {
   const [from, to, notation, ply] = spec;
   await d.step(
-    ['ply-' + ply, 'Chess', player.id],
+    [`ply-${ply}`, 'Chess', player.id],
     'Play ' + notation + ' by keyboard',
     'Both players see ' +
       notation +
@@ -57,7 +57,7 @@ async function move(
       const before = listeners.map((c) => c.mark());
       await cell(player, to).press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-' + ply, notation);
+        await p.see(`multiplayer-move-${ply}`, notation);
       });
       await Promise.all(listeners.map((c, i) => c.heard(before[i] ?? 0)));
     }
@@ -283,12 +283,13 @@ async function offlineFlag(d: Director) {
     ['disconnect', 'Connection', d.all],
     'Disconnect both devices after e4 and e5',
     'Both browsers signal a lost connection on the same game',
-    () =>
-      d.together(d.all, async (p) => {
+    async () => {
+      return d.together(d.all, async (p) => {
         await p.page.context().setOffline(true);
         await p.see(H.statusConnectionMissing);
         await p.attribute('multiplayer-game', 'data-game-id', key);
-      })
+      });
+    }
   );
   const disconnected = d.time();
   await d.step(
@@ -302,7 +303,9 @@ async function offlineFlag(d: Director) {
           timeout: 70000,
         })
         .toBeGreaterThanOrEqual(60);
-      await d.together(d.all, (p) => p.see(H.statusConnectionMissing));
+      await d.together(d.all, async (p) => {
+        return p.see(H.statusConnectionMissing);
+      });
     }
   );
   await d.step(

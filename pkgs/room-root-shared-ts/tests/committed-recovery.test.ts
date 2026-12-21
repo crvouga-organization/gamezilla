@@ -11,23 +11,41 @@ function storage() {
   const segments = new Map<number, LogEntry[]>();
   let manifest: CommittedLogManifest | null = null;
   const blobs: CommittedLogBlobs = {
-    async readManifest() {
-      return manifest;
+    readManifest() {
+      return Promise.resolve(manifest);
     },
-    async writeManifest(next) {
-      manifest = next;
+    writeManifest(next) {
+      return new Promise<void>((resolve) => {
+        manifest = next;
+
+        resolve();
+      });
     },
-    async removeManifest() {
-      manifest = null;
+    removeManifest() {
+      return new Promise<void>((resolve) => {
+        manifest = null;
+
+        resolve();
+      });
     },
-    async readSegment(index) {
-      return segments.get(index)?.slice() ?? null;
+    readSegment(index) {
+      return new Promise((resolve) => {
+        resolve(segments.get(index)?.slice() ?? null);
+      });
     },
-    async writeSegment(index, entries) {
-      segments.set(index, entries.slice());
+    writeSegment(index, entries) {
+      return new Promise<void>((resolve) => {
+        segments.set(index, entries.slice());
+
+        resolve();
+      });
     },
-    async removeSegment(index) {
-      segments.delete(index);
+    removeSegment(index) {
+      return new Promise<void>((resolve) => {
+        segments.delete(index);
+
+        resolve();
+      });
     },
   };
   return { blobs, segments, open: () => createSegmentedCommittedLog(blobs, 2) };

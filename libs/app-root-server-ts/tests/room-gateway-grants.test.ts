@@ -192,10 +192,8 @@ async function askAdmission(
 }
 
 class RejectingSessionAuth extends SessionAuth {
-  override async resolveAuthContext(): Promise<
-    Readonly<Record<string, unknown>>
-  > {
-    throw new Error('auth:expired');
+  override resolveAuthContext(): Promise<Readonly<Record<string, unknown>>> {
+    return Promise.reject(new Error('auth:expired'));
   }
 }
 
@@ -263,13 +261,13 @@ function requestTicket(
     'Content-Type': 'application/json',
   });
   if (authorization !== undefined) headers.set('Authorization', authorization);
-  return apiRequestAsyncLocalStorage.run(store, async () =>
-    app.request('/room/ticket', {
+  return apiRequestAsyncLocalStorage.run(store, async () => {
+    return app.request('/room/ticket', {
       method: 'POST',
       headers,
       body: JSON.stringify({ topic }),
-    })
-  );
+    });
+  });
 }
 
 async function issueTicket(

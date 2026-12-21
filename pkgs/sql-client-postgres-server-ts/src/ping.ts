@@ -41,12 +41,14 @@ const PERMANENT_MESSAGE_SNIPPETS = [
   'no pg_hba.conf entry',
 ] as const;
 
-export async function pingPostgres(
+export function pingPostgres(
   connectionString: string,
   timers: Timers
 ): Promise<void> {
-  const sanitized = sanitizePostgresUrlForNodePg(connectionString);
-  return connectPostgresProbe(() => pingPostgresOnce(sanitized), timers);
+  return new Promise<void>((resolve) => {
+    const sanitized = sanitizePostgresUrlForNodePg(connectionString);
+    resolve(connectPostgresProbe(() => pingPostgresOnce(sanitized), timers));
+  });
 }
 
 export async function connectPostgresProbe<T>(

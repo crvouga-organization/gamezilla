@@ -102,6 +102,8 @@ export async function readPuzzleFileGames(
   actor: string
 ): ReturnType<typeof readOfferedPuzzleFileGames> {
   const other = elsewhere.get(s);
-  if (other !== undefined) return other.read(readOfferedPuzzleFileGames, actor);
+  if (other !== undefined) {
+    return other.read(readOfferedPuzzleFileGames, actor);
+  }
   return readOfferedPuzzleFileGames(s, actor);
 }

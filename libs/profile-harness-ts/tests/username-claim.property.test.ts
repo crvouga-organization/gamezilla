@@ -224,8 +224,12 @@ const arbTick = fc
     (ms): fc.AsyncCommand<Model, Real> => ({
       check: () => true,
       toString: () => `tick(${ms})`,
-      async run(m) {
-        m.nowMs += ms;
+      run(m) {
+        return new Promise<void>((resolve) => {
+          m.nowMs += ms;
+
+          resolve();
+        });
       },
     })
   );

@@ -28,7 +28,7 @@ type WebStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 function readJson(raw: string | null): unknown {
   if (raw === null || raw.length === 0) return null;
   try {
-    return JSON.parse(raw) as unknown;
+    return JSON.parse(raw);
   } catch {
     return null;
   }
@@ -75,25 +75,40 @@ function webCommittedLogBlobs(
   const manifestKey = `${prefix}:committed`;
   const segmentKey = (i: number): string => `${prefix}:committed.${String(i)}`;
   return {
-    readManifest: async () => {
-      const parsed = parseManifest(readJson(storage.getItem(manifestKey)));
-      if (parsed === null) storage.removeItem(manifestKey);
-      return parsed;
-    },
-    writeManifest: async (manifest) => {
-      storage.setItem(manifestKey, JSON.stringify(manifest));
-    },
-    removeManifest: async () => {
-      storage.removeItem(manifestKey);
-    },
-    readSegment: async (i) =>
-      parseEntries(readJson(storage.getItem(segmentKey(i)))),
-    writeSegment: async (i, entries) => {
-      storage.setItem(segmentKey(i), JSON.stringify(entries));
-    },
-    removeSegment: async (i) => {
-      storage.removeItem(segmentKey(i));
-    },
+    readManifest: () =>
+      new Promise((resolve) => {
+        const parsed = parseManifest(readJson(storage.getItem(manifestKey)));
+        if (parsed === null) storage.removeItem(manifestKey);
+        resolve(parsed);
+      }),
+    writeManifest: (manifest) =>
+      new Promise<void>((resolve) => {
+        storage.setItem(manifestKey, JSON.stringify(manifest));
+
+        resolve();
+      }),
+    removeManifest: () =>
+      new Promise<void>((resolve) => {
+        storage.removeItem(manifestKey);
+
+        resolve();
+      }),
+    readSegment: (i) =>
+      new Promise((resolve) => {
+        resolve(parseEntries(readJson(storage.getItem(segmentKey(i)))));
+      }),
+    writeSegment: (i, entries) =>
+      new Promise<void>((resolve) => {
+        storage.setItem(segmentKey(i), JSON.stringify(entries));
+
+        resolve();
+      }),
+    removeSegment: (i) =>
+      new Promise<void>((resolve) => {
+        storage.removeItem(segmentKey(i));
+
+        resolve();
+      }),
   };
 }
 
@@ -125,34 +140,51 @@ export class WebClientStorage implements ClientRoomStorage {
     this.storage.removeItem(`${this.prefix}:live-checkpoint`);
   }
 
-  async loadQueued(): Promise<QueuedCommand[]> {
-    const parsed = readJson(this.storage.getItem(this.queueKey));
-    return Array.isArray(parsed) && parsed.every(isQueuedCommand) ? parsed : [];
+  loadQueued(): Promise<QueuedCommand[]> {
+    return new Promise<QueuedCommand[]>((resolve) => {
+      const parsed = readJson(this.storage.getItem(this.queueKey));
+      resolve(
+        Array.isArray(parsed) && parsed.every(isQueuedCommand) ? parsed : []
+      );
+    });
   }
 
-  async saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
-    this.storage.setItem(this.queueKey, JSON.stringify(queue));
+  saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.storage.setItem(this.queueKey, JSON.stringify(queue));
+
+      resolve();
+    });
   }
 
-  async loadLiveState(): Promise<RoomLiveState | null> {
-    return parseRoomLiveState(
-      readJson(this.storage.getItem(`${this.prefix}:live-checkpoint`))
-    );
+  loadLiveState(): Promise<RoomLiveState | null> {
+    return new Promise<RoomLiveState | null>((resolve) => {
+      resolve(
+        parseRoomLiveState(
+          readJson(this.storage.getItem(`${this.prefix}:live-checkpoint`))
+        )
+      );
+    });
   }
 
-  async replaceLiveState(
+  replaceLiveState(
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean> {
-    const liveState =
-      payload === null ? null : roomLiveState(expectedSeq, payload);
-    const manifest = parseManifest(
-      readJson(this.storage.getItem(`${this.prefix}:committed`))
-    );
-    if ((manifest?.lastSeq ?? 0) !== expectedSeq) return false;
-    const key = `${this.prefix}:live-checkpoint`;
-    if (liveState === null) this.storage.removeItem(key);
-    else this.storage.setItem(key, JSON.stringify(liveState));
-    return true;
+    return new Promise<boolean>((resolve) => {
+      const liveState =
+        payload === null ? null : roomLiveState(expectedSeq, payload);
+      const manifest = parseManifest(
+        readJson(this.storage.getItem(`${this.prefix}:committed`))
+      );
+      if ((manifest?.lastSeq ?? 0) !== expectedSeq) {
+        resolve(false);
+        return;
+      }
+      const key = `${this.prefix}:live-checkpoint`;
+      if (liveState === null) this.storage.removeItem(key);
+      else this.storage.setItem(key, JSON.stringify(liveState));
+      resolve(true);
+    });
   }
 }

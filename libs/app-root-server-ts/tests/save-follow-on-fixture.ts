@@ -80,29 +80,31 @@ function requestDatabase(db: SqlClient, ports: Ports, events: string[]) {
   return createRequestDbMiddleware(new RecordSecretStore({}), {
     ...ports,
     http: {
-      fetch: async () => {
-        throw new Error('unexpected HTTP');
-      },
+      fetch: () => Promise.reject(new Error('unexpected HTTP')),
     },
     objectStore: new ObjectStoreImplInMemory(),
     authServer: {
       provider: 'idp',
-      verifySessionToken: async () => null,
-      getUser: async () => null,
-      deleteUser: async () => {},
+      verifySessionToken: () => Promise.resolve(null),
+      getUser: () => Promise.resolve(null),
+      deleteUser: () => Promise.resolve(),
     },
     protection: 'standard',
     skipDatabaseUrlPolicy: true,
-    openSqlClient: async () => ({
-      connect: () => db.connect(),
-      disconnect: async () => {
-        events.push('disconnected');
-      },
-      query: (q) => db.query(q),
-      run: (q) => db.run(q),
-      transaction: (fn, mode) => db.transaction(fn, mode),
-      prepare: (q) => db.prepare(q),
-    }),
+    openSqlClient: () =>
+      new Promise((resolve) => {
+        resolve({
+          connect: () => db.connect(),
+          disconnect: () => {
+            events.push('disconnected');
+            return Promise.resolve();
+          },
+          query: (q) => db.query(q),
+          run: (q) => db.run(q),
+          transaction: (fn, mode) => db.transaction(fn, mode),
+          prepare: (q) => db.prepare(q),
+        });
+      }),
     desiredClientConfig: null,
   });
 }
@@ -114,7 +116,7 @@ async function syncRoutes(ports: Ports, events: string[], deliver: Deliver) {
       tables: [],
       topicMap: {},
       queries: [],
-      mutations: async () => [ensureDevice],
+      mutations: () => Promise.resolve([ensureDevice]),
     },
   ]);
   const consumers = new OutboxConsumerRegistry();

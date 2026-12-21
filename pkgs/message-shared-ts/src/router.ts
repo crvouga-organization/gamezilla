@@ -23,7 +23,7 @@ type CompiledHandler<TState, TCtx, TOutput> = (
   msg: Message
 ) => TOutput;
 
-export interface MessageRouter<TState, TCtx, TOutput> {
+export type MessageRouter<TState, TCtx, TOutput> = {
   on<P>(
     tag: MessageTag<P>,
     handler: Handler<TState, TCtx, TOutput, P>
@@ -35,9 +35,9 @@ export interface MessageRouter<TState, TCtx, TOutput> {
     fallback: (state: TState, ctx: TCtx, msg: Message) => TOutput
   ): TOutput;
   has(msg: Message): boolean;
-}
+};
 
-export interface ComposedMessageRouter<TState, TCtx, TOutput> {
+export type ComposedMessageRouter<TState, TCtx, TOutput> = {
   dispatch(
     state: TState,
     ctx: TCtx,
@@ -45,7 +45,7 @@ export interface ComposedMessageRouter<TState, TCtx, TOutput> {
     fallback: (state: TState, ctx: TCtx, msg: Message) => TOutput
   ): TOutput;
   has(msg: Message): boolean;
-}
+};
 
 function assertRoutedPayload<P>(
   validatePayload: MessagePayloadValidator<P>,
@@ -144,10 +144,10 @@ export function createMessageRouter<TState, TCtx, TOutput>(
 }
 
 export function createComposedMessageRouter<TState, TCtx, TOutput>(
-  children: ReadonlyArray<{
+  children: readonly {
     namespace: MessageNamespace;
     router: MessageRouter<TState, TCtx, TOutput>;
-  }>
+  }[]
 ): ComposedMessageRouter<TState, TCtx, TOutput> {
   const seen = new Set<string>();
   const prefixes: string[] = [];

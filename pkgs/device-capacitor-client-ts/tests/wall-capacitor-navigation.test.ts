@@ -22,10 +22,11 @@ test('native sign-in delivers the one-time response to the waiting client', asyn
     policy,
     { pending: undefined },
     {
-      open: async ({ url }) => {
-        expect(url).toBe(launch);
-        return result;
-      },
+      open: ({ url }) =>
+        new Promise((resolve) => {
+          expect(url).toBe(launch);
+          resolve(result);
+        }),
     }
   );
   expect(await open(launch, callbackUrl)).toEqual(result);
@@ -36,7 +37,7 @@ test('a native cancellation or concurrent sign-in never launches a second browse
     const open = createAuthSessionOpener(
       policy,
       { pending: undefined },
-      { open: async () => ({ type }) }
+      { open: () => Promise.resolve({ type }) }
     );
     expect(await open(launch, callbackUrl)).toEqual({ type });
   }
@@ -51,7 +52,7 @@ test('sign-in rejects an unexpected destination or callback', async () => {
     const open = createAuthSessionOpener(
       policy,
       { pending: undefined },
-      { open: async () => ({ type: 'success', url }) }
+      { open: () => Promise.resolve({ type: 'success', url }) }
     );
     expect(() => open(launch + 'x', callbackUrl)).toThrow('destination');
     await expect(open(launch, callbackUrl)).rejects.toThrow('response');
@@ -124,10 +125,11 @@ test('browserFinished resolves cancel once grace window elapses with no callback
 test('createShareLink forwards title, text, and resolved url to native Share', async () => {
   const calls: unknown[] = [];
   const shareLink = createShareLink(policy, {
-    share: async (options) => {
-      calls.push(options);
-      return {};
-    },
+    share: (options) =>
+      new Promise((resolve) => {
+        calls.push(options);
+        resolve({});
+      }),
   });
   await shareLink('/space/abc', {
     title: 'Friday game night',
@@ -144,9 +146,7 @@ test('createShareLink forwards title, text, and resolved url to native Share', a
 
 test('createShareLink treats user cancellation as a clean no-op', async () => {
   const shareLink = createShareLink(policy, {
-    share: async () => {
-      throw new Error('Share canceled');
-    },
+    share: () => Promise.reject(new Error('Share canceled')),
   });
   await expect(shareLink('/space/abc')).resolves.toBeUndefined();
 });

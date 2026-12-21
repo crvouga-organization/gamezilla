@@ -118,15 +118,20 @@ export class HttpResponseScope implements HttpClient {
     });
   }
 
-  async finish(forwarded?: Response): Promise<void> {
-    this.#closed = true;
-    if (forwarded?.body !== null && forwarded?.body !== undefined)
-      this.#bodies.delete(forwarded.body);
-    const leaked = [...this.#bodies.values()];
-    if (leaked.length === 0 && this.#requests === 0) return;
-    void Promise.allSettled(leaked.map((entry) => entry.cancel()));
-    throw new Error(
-      `HTTP response body leak: ${leaked.map((entry) => entry.label).join(', ')}; ${this.#requests} unfinished requests. Read every body to EOF or cancel it.`
-    );
+  finish(forwarded?: Response): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.#closed = true;
+      if (forwarded?.body !== null && forwarded?.body !== undefined)
+        this.#bodies.delete(forwarded.body);
+      const leaked = [...this.#bodies.values()];
+      if (leaked.length === 0 && this.#requests === 0) {
+        resolve();
+        return;
+      }
+      void Promise.allSettled(leaked.map((entry) => entry.cancel()));
+      throw new Error(
+        `HTTP response body leak: ${leaked.map((entry) => entry.label).join(', ')}; ${this.#requests} unfinished requests. Read every body to EOF or cancel it.`
+      );
+    });
   }
 }

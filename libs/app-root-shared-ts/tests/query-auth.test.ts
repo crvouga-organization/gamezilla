@@ -8,29 +8,26 @@ test('a database serialization failure never becomes an expired-session verdict'
     new Error('could not serialize access due to concurrent update'),
     { code: '40001' }
   );
-  await expect(
-    resolveWith(async () => {
-      throw failure;
-    })
-  ).rejects.toBe(failure);
+  await expect(resolveWith(() => Promise.reject(failure))).rejects.toBe(
+    failure
+  );
 });
 
 test('an unavailable authentication store remains an infrastructure failure', async () => {
   const failure = new Error('connection lost');
-  await expect(
-    resolveWith(async () => {
-      throw failure;
-    })
-  ).rejects.toBe(failure);
+  await expect(resolveWith(() => Promise.reject(failure))).rejects.toBe(
+    failure
+  );
 });
 
 test('an empty bearer token is refused before the auth resolver assertion', async () => {
   let calls = 0;
   const result = await resolveWith(
-    async () => {
-      calls++;
-      throw new Error('Bearer token must be non-empty');
-    },
+    () =>
+      new Promise<never>(() => {
+        calls++;
+        throw new Error('Bearer token must be non-empty');
+      }),
     {
       authorization: 'Bearer \u00a0',
       'x-anon-id': DEVICE,
@@ -41,21 +38,28 @@ test('an empty bearer token is refused before the auth resolver assertion', asyn
 });
 
 test('missing credentials and deleted accounts remain authentication refusals', async () => {
-  const missing = await resolveWith(async () => ({}));
+  const missing = await resolveWith(() => Promise.resolve({}));
   expect(missing).toEqual({ error: 'auth', reason: 'expired' });
-  const deleted = await resolveWith(async () => ({ accountDeleted: true }));
+  const deleted = await resolveWith(() =>
+    Promise.resolve({ accountDeleted: true })
+  );
   expect(deleted).toMatchObject({ error: 'auth', reason: 'revoked' });
 });
 
 test('a valid resolved account retains its actor and device', async () => {
   const account = '31c02d7e-de4f-4a64-a4fe-402318f44717';
-  const resolved = await resolveWith(async () =>
-    buildAppAuthContext({
-      accountId: account,
-      myId: account,
-      deviceId: DEVICE,
-      isAnon: false,
-    })
+  const resolved = await resolveWith(
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          buildAppAuthContext({
+            accountId: account,
+            myId: account,
+            deviceId: DEVICE,
+            isAnon: false,
+          })
+        );
+      })
   );
   expect(resolved).toMatchObject({
     accountId: account,
@@ -69,10 +73,11 @@ test.each(['', 'not-a-device'])(
   async (device) => {
     let calls = 0;
     const result = await resolveWith(
-      async () => {
-        calls++;
-        return {};
-      },
+      () =>
+        new Promise((resolve) => {
+          calls++;
+          resolve({});
+        }),
       {
         authorization: 'Bearer token',
         'x-anon-id': device,

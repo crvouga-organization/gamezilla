@@ -82,7 +82,7 @@ function matchesOutcomes(fleet: Fleet, shots: readonly Shot[]) {
 export function revealedFleets(battle: BattleshipPosition) {
   if (!battle.winner) return null;
   const parts = battle.actions.at(-1)?.split('~');
-  if (!parts || parts.length !== 3) return null;
+  if (parts?.length !== 3) return null;
   const white = unpack(parts[1] ?? '', battle.mode);
   const black = unpack(parts[2] ?? '', battle.mode);
   if (!white || !black) return null;

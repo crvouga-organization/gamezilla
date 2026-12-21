@@ -22,22 +22,16 @@ test.each([
     const ui = unwiredDriver({
       get: () =>
         unwiredDriverNode({
-          isVisible: async () => {
-            throw new Error(failure);
-          },
+          isVisible: () => Promise.reject(new Error(failure)),
         }),
     });
     const browser = providerBrowser({
       documentControls: () => ({
         get: ui.get,
-        visibleRegion: async () => {
-          throw new Error(failure);
-        },
-        exposedControl: async () => {
-          throw new Error(failure);
-        },
+        visibleRegion: () => Promise.reject(new Error(failure)),
+        exposedControl: () => Promise.reject(new Error(failure)),
       }),
-      readyDocument: async () => ({ origin: google, title }),
+      readyDocument: () => Promise.resolve({ origin: google, title }),
     });
     const s = providerHarness({
       actorId: 'bob',
@@ -52,7 +46,7 @@ test.each([
         ui,
         actorId: 'bob',
         answers: { provider: 'google', email: 'bob@example.com' },
-        done: async () => false,
+        done: () => Promise.resolve(false),
       })
     ).rejects.toThrow(
       new Error(
@@ -91,12 +85,21 @@ type TimedOutRun = {
 
 function timedOutNode(run: TimedOutRun, id: string) {
   return unwiredDriverNode({
-    attribute: async () => harnessIdpAccountId('bob@example.com'),
-    isVisible: async () => run.index === 0,
-    tap: async () => {
-      run.taps.push(id);
-      run.index += 1;
-    },
+    attribute: () =>
+      new Promise((resolve) => {
+        resolve(harnessIdpAccountId('bob@example.com'));
+      }),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(run.index === 0);
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        run.taps.push(id);
+        run.index += 1;
+
+        resolve();
+      }),
   });
 }
 
@@ -104,10 +107,16 @@ function timedOutBrowser(run: TimedOutRun, ui: Driver) {
   return providerBrowser({
     documentControls: () => ({
       get: ui.get,
-      visibleRegion: async () => null,
-      exposedControl: async () => run.index === 0,
+      visibleRegion: () => Promise.resolve(null),
+      exposedControl: () =>
+        new Promise((resolve) => {
+          resolve(run.index === 0);
+        }),
     }),
-    readyDocument: async () => TIMED_OUT_PAGES[run.index] ?? null,
+    readyDocument: () =>
+      new Promise((resolve) => {
+        resolve(TIMED_OUT_PAGES[run.index] ?? null);
+      }),
   });
 }
 
@@ -119,9 +128,12 @@ function timedOutHarness(run: TimedOutRun, ui: Driver): ProviderHarness {
     app: TIMED_OUT_APP,
     google: TIMED_OUT_GOOGLE,
     api: TIMED_OUT_API,
-    advanceTime: async () => {
-      run.index = Math.min(run.index + 1, TIMED_OUT_PAGES.length - 1);
-    },
+    advanceTime: () =>
+      new Promise<void>((resolve) => {
+        run.index = Math.min(run.index + 1, TIMED_OUT_PAGES.length - 1);
+
+        resolve();
+      }),
   });
 }
 
@@ -135,7 +147,7 @@ test('a timed-out sign-in identifies the person, submitted screen and recent nat
       ui,
       actorId: 'bob',
       answers: { provider: 'google', email: 'bob@example.com' },
-      done: async () => false,
+      done: () => Promise.resolve(false),
     })
   ).rejects.toThrow(
     new Error(

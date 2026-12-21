@@ -26,7 +26,6 @@ export type TlcOutcome =
 export const TLC_TIMEOUT_MS = 300_000;
 export const NIGHTLY_TLC_TIMEOUT_MS = 30 * 60_000;
 
-const PASS = /Model checking completed\. No error has been found\./;
 const VIOLATION =
   /Error: (?:Invariant|Action property) (\w+) is violated\.|Error: (Temporal properties) were violated\./;
 const COUNTS = /(\d[\d,]*) states generated, (\d[\d,]*) distinct states found/g;
@@ -44,7 +43,8 @@ function interpretTlcOutput(output: string): TlcOutcome {
       output,
     };
   }
-  if (!PASS.test(output)) return { kind: 'error', output };
+  if (!output.includes('Model checking completed. No error has been found.'))
+    return { kind: 'error', output };
   const counts = [...output.matchAll(COUNTS)].at(-1);
   return {
     kind: 'pass',

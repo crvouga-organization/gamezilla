@@ -127,7 +127,12 @@ export function unmeasuredLayout(
   const problem = `  not measured: ${reason}`;
   return {
     problems: () => (host.mustMeasure ? [problem] : []),
-    settle: async () => host.report(`layout stability ${problem.trim()}`),
+    settle: () =>
+      new Promise<void>((resolve) => {
+        host.report(`layout stability ${problem.trim()}`);
+
+        resolve();
+      }),
   };
 }
 

@@ -16,7 +16,7 @@ const meta = {
   args: {
     user: userDetail(),
     result: null,
-    onReplay: fn(async () => undefined),
+    onReplay: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof SyntheticUserReplayScreenView>;
 export default meta;
@@ -98,9 +98,11 @@ export const Replaying: Story = {
 /** The replay failed: a toast says so and offers Try again. */
 export const ReplayFailed: Story = {
   args: {
-    onReplay: fn(async () => {
-      throw new Error('The change could not be made. Refresh and try again.');
-    }),
+    onReplay: fn(() =>
+      Promise.reject(
+        new Error('The change could not be made. Refresh and try again.')
+      )
+    ),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -61,7 +61,9 @@ function restoredSolvedAttempt() {
       text: unused,
       isVisible: async () => shown(id),
       wait: async (_state, options) => {
-        if (shown(id) || options?.visibleOr?.some(shown)) return;
+        if (shown(id) || options?.visibleOr?.some(shown)) {
+          return;
+        }
         throw new Error(`${id} is not on ${screen}`);
       },
       tap: async () => {

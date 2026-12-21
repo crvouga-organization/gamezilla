@@ -65,7 +65,7 @@ function peerOutcomes(): Record<string, string>[] {
 }
 
 const pubsub: PubSub = {
-  publish: async () => undefined,
+  publish: () => Promise.resolve(undefined),
   subscribe: () => () => undefined,
   status: () => 'connected',
   onStatus: () => () => undefined,
@@ -176,7 +176,7 @@ const movesQuery: QueryDef<unknown> = {
   authority: 'server',
   name: 'activeMoves',
   hydrates: ['moves'],
-  run: async () => ({ moves: [] }),
+  run: () => Promise.resolve({ moves: [] }),
 };
 
 async function openMovesDb() {
@@ -210,7 +210,9 @@ type PostQueries = ConstructorParameters<
   typeof SubscriptionRuntime
 >[0]['postQueries'];
 
-async function fanoutHearingDevice(answer: PostQueries = async () => []) {
+const emptyQueries: PostQueries = () => Promise.resolve([]);
+
+async function fanoutHearingDevice(answer: PostQueries = emptyQueries) {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const stop = installSyncPerformance(clock.now, {
     timers,

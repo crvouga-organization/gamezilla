@@ -24,8 +24,7 @@ test('a Synthetic User never plays more than 3 games in a row against one oppone
         let streak: OpponentStreak | null = null;
         for (const [opponent, draw] of games) {
           if (
-            streak !== null &&
-            streak.opponent === opponent &&
+            streak?.opponent === opponent &&
             !wantsRematch(streak, weight, draw)
           )
             continue;

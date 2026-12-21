@@ -5,7 +5,9 @@ import { MemberOfSpaceIdsLoader } from './load-member-of-space-ids-sql';
 export class MemberOfSpaceIdsService {
   constructor(private readonly tx: SqlTx) {}
 
-  async load(myId: string): Promise<string[]> {
-    return new MemberOfSpaceIdsLoader(this.tx).load(myId);
+  load(myId: string): Promise<string[]> {
+    return new Promise<string[]>((resolve) => {
+      resolve(new MemberOfSpaceIdsLoader(this.tx).load(myId));
+    });
   }
 }

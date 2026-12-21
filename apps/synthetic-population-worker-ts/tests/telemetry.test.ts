@@ -16,12 +16,17 @@ test('worker transport exports correlated, credential-free spans to the applicat
   );
   try {
     const observed: { correlation: string | null } = { correlation: null };
-    const http = observedSyntheticPopulationHttp(async (_input, init) => {
-      const headers = new Headers(init?.headers);
-      expect(headers.get('authorization')).toBe('Bearer private-credential');
-      observed.correlation = headers.get('traceparent');
-      return new Response('{}');
-    });
+    const http = observedSyntheticPopulationHttp(
+      (_input, init) =>
+        new Promise((resolve) => {
+          const headers = new Headers(init?.headers);
+          expect(headers.get('authorization')).toBe(
+            'Bearer private-credential'
+          );
+          observed.correlation = headers.get('traceparent');
+          resolve(new Response('{}'));
+        })
+    );
     await http('https://example.test/api/synthetic-population-worker/renew', {
       method: 'POST',
       headers: { authorization: 'Bearer private-credential' },

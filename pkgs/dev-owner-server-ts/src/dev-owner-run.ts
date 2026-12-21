@@ -23,7 +23,12 @@ export async function openOwnerRun(rootPath: string): Promise<{
     inheritedBoot &&
     ownerBootRecords(root).some((entry) => entry.id === inheritedBoot)
   )
-    return { env: process.env, async close() {} };
+    return {
+      env: process.env,
+      close() {
+        return Promise.resolve();
+      },
+    };
   await gcDevOwner(root);
   const supervisor = ownerProcess(process.pid);
   if (!supervisor) throw new Error('Cannot identify run supervisor');

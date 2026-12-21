@@ -14,7 +14,7 @@ const DENIED: Decision = {
 function mountGate(permission: Decision, loading = false) {
   const [can, setPermission] = createSignal(permission);
   const [isLoading, setLoading] = createSignal(loading);
-  const consume = mock(async () => DENIED);
+  const consume = mock(() => Promise.resolve(DENIED));
   const fixture = createRoot((dispose) => ({
     gate: createRatedStartGate(
       { can, isLoading, consume },

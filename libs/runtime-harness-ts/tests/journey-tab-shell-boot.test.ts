@@ -29,7 +29,7 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async () => null,
+      attribute: () => Promise.resolve(null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -40,7 +40,10 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
       scroll: unused,
       wait: unused,
       text: unused,
-      isVisible: async () => visible(id),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(visible(id));
+        }),
       tap: async () => {
         if (booting) tappedWhileBooting = true;
         taps.push(id);

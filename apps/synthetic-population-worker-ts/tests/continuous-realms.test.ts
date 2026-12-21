@@ -34,8 +34,7 @@ async function awaitTargetedPaddles(backend: Backend): Promise<void> {
     return checkpoints.some((game) => {
       const state = game === null ? null : pongPositionCodec.decode(game.fen);
       return (
-        state !== null &&
-        state.paddles.left.input.kind === 'target' &&
+        state?.paddles.left.input.kind === 'target' &&
         state.paddles.right.input.kind === 'target'
       );
     });

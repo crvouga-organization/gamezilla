@@ -87,7 +87,7 @@ async function applyOperation(
 ): Promise<void> {
   const { w, alice, ledger } = context;
   const at = new Date(w.time.clock.now()).toISOString();
-  const handlers: { readonly [K in Operation['kind']]: () => Promise<void> } = {
+  const handlers: Readonly<Record<Operation['kind'], () => Promise<void>>> = {
     write: () =>
       writeNote(w, ledger, step.kind === 'write' ? step.owner : 0, at),
     remove: () =>
@@ -95,10 +95,30 @@ async function applyOperation(
     notify: () => w.serverNotify(['user:notes-all'], ['notes']),
     deliver: () => w.push.deliver(),
     deliverTwice: () => deliverLast(w),
-    dropPushes: async () => w.push.clearLog(),
-    offline: async () => alice.link.offline(),
-    online: async () => alice.link.online(),
-    tick: async () => w.time.clock.advance(step.kind === 'tick' ? step.ms : 0),
+    dropPushes: () =>
+      new Promise<void>((resolve) => {
+        w.push.clearLog();
+
+        resolve();
+      }),
+    offline: () =>
+      new Promise<void>((resolve) => {
+        alice.link.offline();
+
+        resolve();
+      }),
+    online: () =>
+      new Promise<void>((resolve) => {
+        alice.link.online();
+
+        resolve();
+      }),
+    tick: () =>
+      new Promise<void>((resolve) => {
+        w.time.clock.advance(step.kind === 'tick' ? step.ms : 0);
+
+        resolve();
+      }),
   };
   await handlers[step.kind]();
   await alice.settle();

@@ -171,8 +171,13 @@ export function workerFixture() {
     clock,
     timers,
     log: createNoopLogger(),
-    rpc: createWorkerRpc('http://localhost', 'fixture', async (input, init) =>
-      server.fetch(new Request(input, init))
+    rpc: createWorkerRpc(
+      'http://localhost',
+      'fixture',
+      (input, init) =>
+        new Promise((resolve) => {
+          resolve(server.fetch(new Request(input, init)));
+        })
     ),
     blockRelease: () => {
       state.holdRelease = true;

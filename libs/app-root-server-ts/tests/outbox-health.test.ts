@@ -72,9 +72,7 @@ test('a delivery parked after its last attempt is counted for the environment', 
     id: 'always-fails',
     on: Ping,
     retryPolicy: { maxAttempts: 1, backoffMs: [1_000] },
-    handler: async () => {
-      throw new Error('provider down');
-    },
+    handler: () => Promise.reject(new Error('provider down')),
   });
   await new Outbox({
     tx: db,
@@ -101,11 +99,11 @@ test('a delivery parked after its last attempt is counted for the environment', 
 test('a scheduled drain that fails is counted as a failure, apart from the heartbeat', async () => {
   const { runtime, points } = telemetry();
   await expect(
-    observeScheduledOutboxDrain(() =>
-      Promise.reject(new Error('database unavailable'))
-    )
+    observeScheduledOutboxDrain(async () => {
+      return Promise.reject(new Error('database unavailable'));
+    })
   ).rejects.toThrow('database unavailable');
-  expect(await observeScheduledOutboxDrain(async () => 3)).toBe(3);
+  expect(await observeScheduledOutboxDrain(() => Promise.resolve(3))).toBe(3);
 
   expect(await points('outbox.drain.runs')).toEqual([
     {
@@ -136,7 +134,7 @@ test('a drain taking several batches reports the longest wait it found', async (
   consumerRegistry.register({
     id: 'work',
     on: Ping,
-    handler: async () => undefined,
+    handler: () => Promise.resolve(undefined),
   });
   for (const [id, waitedMs] of [
     ['older', 400_000],

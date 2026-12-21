@@ -13,12 +13,15 @@ test('downloads once by hash without sending text or requesting synthesis', asyn
   const client = new TtsClient({
     apiUrl: 'https://example.test/',
     objectStore: new ObjectStoreImplInMemory(),
-    fetch: async (url, init) => {
-      expect(init?.method ?? 'GET').toBe('GET');
-      expect(init?.body).toBeUndefined();
-      calls.push(String(url));
-      return new Response('mp3', { headers: { 'Content-Type': 'audio/mpeg' } });
-    },
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        expect(init?.method ?? 'GET').toBe('GET');
+        expect(init?.body).toBeUndefined();
+        calls.push(String(url));
+        resolve(
+          new Response('mp3', { headers: { 'Content-Type': 'audio/mpeg' } })
+        );
+      }),
   });
   const result = await client.loadRecording(request);
   expect(
@@ -33,10 +36,11 @@ test('missing recordings stay silent without a generation fallback', async () =>
   const client = new TtsClient({
     apiUrl: '',
     objectStore: new ObjectStoreImplInMemory(),
-    fetch: async () => {
-      calls++;
-      return new Response(null, { status: 404 });
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        calls++;
+        resolve(new Response(null, { status: 404 }));
+      }),
   });
   await expect(client.loadRecording(request)).rejects.toThrow('unavailable');
   expect(calls).toBe(1);
@@ -47,10 +51,11 @@ test('localRecordings returns an empty set on 404 for localhost without firing a
   const client = new TtsClient({
     apiUrl: 'http://127.0.0.1:4173',
     objectStore: new ObjectStoreImplInMemory(),
-    fetch: async (url) => {
-      urls.push(String(url));
-      return new Response('{"error":"not_found"}', { status: 404 });
-    },
+    fetch: (url) =>
+      new Promise((resolve) => {
+        urls.push(String(url));
+        resolve(new Response('{"error":"not_found"}', { status: 404 }));
+      }),
   });
   const available = await client.localRecordings(new AbortController().signal);
   expect(available).toBeDefined();

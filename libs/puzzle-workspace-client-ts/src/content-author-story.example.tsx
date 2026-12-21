@@ -110,8 +110,8 @@ function publicationProps(
     pending: null,
     published: false,
     disabled: false,
-    onValidate: fn(async () => undefined),
-    onPublish: fn(async () => undefined),
+    onValidate: fn(() => Promise.resolve(undefined)),
+    onPublish: fn(() => Promise.resolve(undefined)),
     onViewPublication: fn(),
     onWithdraw: fn(),
     ...overrides,
@@ -131,14 +131,14 @@ function StoryConfirms(props: {
         visible={props.withdrawing()}
         title={props.title}
         onClose={() => props.setWithdrawing(false)}
-        onWithdraw={fn(async () => undefined)}
+        onWithdraw={fn(() => Promise.resolve(undefined))}
       />
       <ContentCopyConfirm
         visible={props.copying()}
         title="Count to five"
         disabled={false}
         onClose={() => props.setCopying(false)}
-        onChoose={fn(async () => undefined)}
+        onChoose={fn(() => Promise.resolve(undefined))}
       />
     </>
   );

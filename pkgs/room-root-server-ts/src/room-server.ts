@@ -1,16 +1,14 @@
 import { Assert } from '@pkgs/assert-root-shared-ts/assert';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type {
-  CommandFrame,
-  CommitArgs,
-  RoomAttachment,
-  RoomConnection,
-  RoomPeer,
-  RoomServerConfig,
-} from '@pkgs/room-root-shared-ts/room-server-types';
 import {
+  type CommandFrame,
+  type CommitArgs,
   NO_GRANTS,
+  type RoomAttachment,
+  type RoomConnection,
+  type RoomPeer,
+  type RoomServerConfig,
   rejectedFrame,
 } from '@pkgs/room-root-shared-ts/room-server-types';
 import type {
@@ -66,7 +64,7 @@ import {
 } from './room-server-welcome';
 
 const crash: Assert = Assert.crash();
-const detached: RoomPeer = { receive: async () => {}, close: () => {} };
+const detached: RoomPeer = { receive: () => Promise.resolve(), close: noop };
 type Attached = RoomConnection & { readonly peer: RoomPeer };
 
 export class RoomServer<

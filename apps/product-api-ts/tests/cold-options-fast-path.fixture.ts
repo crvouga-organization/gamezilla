@@ -14,7 +14,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
     },
     default: {
       fetch: async () => new Response('unexpected product server'),
-      scheduled: async () => {},
+      scheduled: async () => Promise.resolve(),
     },
   };
 });
@@ -35,7 +35,7 @@ const ctx = {
   waitUntil: (work: Promise<unknown>) => {
     background.push(work);
   },
-  passThroughOnException: () => {},
+  passThroughOnException: () => undefined,
 };
 const env = {
   SECRETS_ENV: 'prd',

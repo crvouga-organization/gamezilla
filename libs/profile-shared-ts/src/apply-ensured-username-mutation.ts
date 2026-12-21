@@ -8,10 +8,12 @@ export const applyEnsuredUsernameMutation = defineMutation({
   args: z.object({
     username: userTextArg('username', z.string().min(1)),
   }),
-  async run() {
-    throw new MutationError(
-      'USERNAME_CHANGE_DISABLED',
-      'Choose a username on your profile.'
-    );
+  run() {
+    return new Promise<never>(() => {
+      throw new MutationError(
+        'USERNAME_CHANGE_DISABLED',
+        'Choose a username on your profile.'
+      );
+    });
   },
 });

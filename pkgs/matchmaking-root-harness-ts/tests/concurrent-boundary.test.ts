@@ -96,9 +96,7 @@ async function failedHandoffRollsBack(
   backend: MatchmakingHarnessBackend
 ): Promise<void> {
   await using lobby = await adapters(backend, {
-    onFormed: async () => {
-      throw new Error('handoff refused');
-    },
+    onFormed: () => Promise.reject(new Error('handoff refused')),
   });
   await present(lobby.replicas[0], 'lobby.replicas[0]').join(
     begin('alice', 'alice-1')
@@ -118,7 +116,7 @@ async function consumerRestrictionsApply(
   backend: MatchmakingHarnessBackend
 ): Promise<void> {
   await using lobby = await adapters(backend, {
-    restrictionsFor: async () => [['alice', 'bob']],
+    restrictionsFor: () => Promise.resolve([['alice', 'bob']]),
   });
   await present(lobby.replicas[0], 'lobby.replicas[0]').join(
     begin('alice', 'alice-1')

@@ -35,17 +35,20 @@ export function createAppSyncEnginePool(options: {
     traceBrowserStartup('client.boot.registry', options.loadMutations)
   );
   return {
-    getOrCreate: async (args) => {
-      return traceBrowserStartup('client.boot.pool', () =>
-        pool.getOrCreate(args.databaseName, async () => {
-          const engine = await LOCAL_ENGINE.load();
-          return engine.createAppLocalSyncEngine({
-            ...args,
-            loadMutationRegistry: loadMutations,
-          });
-        })
-      );
-    },
+    getOrCreate: (args) =>
+      new Promise((resolve) => {
+        resolve(
+          traceBrowserStartup('client.boot.pool', () =>
+            pool.getOrCreate(args.databaseName, async () => {
+              const engine = await LOCAL_ENGINE.load();
+              return engine.createAppLocalSyncEngine({
+                ...args,
+                loadMutationRegistry: loadMutations,
+              });
+            })
+          )
+        );
+      }),
     mutationRegistry: () => loadMutations(),
     peekReady: (databaseName) => pool.peekReady(databaseName),
     releaseAll: () => pool.releaseAll(),

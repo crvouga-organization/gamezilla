@@ -18,11 +18,11 @@ export async function readPuzzleAssistant(s: ProductHarness, actor: string) {
   if (tag === '') return null;
   const start = present(html, 'html').indexOf(tag);
   const words =
-    present(html, 'html')
-      .slice(start)
-      .match(/<p[^>]*role="status"[^>]*>(.*?)<\/p>/s)?.[1] ?? '';
+    /<p[^>]*role="status"[^>]*>(.*?)<\/p>/s.exec(
+      present(html, 'html').slice(start)
+    )?.[1] ?? '';
   const attr = (name: string) =>
-    tag.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? '';
+    new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1] ?? '';
   return {
     text: words.replace(/<[^>]*>/g, ''),
     kind: attr('data-observation'),

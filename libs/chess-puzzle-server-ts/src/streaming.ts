@@ -300,7 +300,7 @@ export class PuzzleArchiveCache {
     this.sourceStore = options.sourceStore;
   }
 
-  async ensureCachedArchive(args: {
+  ensureCachedArchive(args: {
     source: string;
     cacheDir: string;
     onDownloadProgress?: (p: {
@@ -308,19 +308,24 @@ export class PuzzleArchiveCache {
       totalBytes: number | null;
     }) => void;
   }): Promise<ResolvedSource> {
-    if (isHttpUrl(args.source)) {
-      return resolveHttpArchiveSource({
-        source: args.source,
-        cacheDir: args.cacheDir,
-        cacheStore: this.cacheStore,
-        log: this.log,
-        http: this.http,
-        now: this.now,
-        ...(args.onDownloadProgress !== undefined
-          ? { onDownloadProgress: args.onDownloadProgress }
-          : {}),
-      });
-    }
-    return resolveLocalFileArchive(args.source, this.sourceStore, this.log);
+    return new Promise<ResolvedSource>((resolve) => {
+      if (isHttpUrl(args.source)) {
+        resolve(
+          resolveHttpArchiveSource({
+            source: args.source,
+            cacheDir: args.cacheDir,
+            cacheStore: this.cacheStore,
+            log: this.log,
+            http: this.http,
+            now: this.now,
+            ...(args.onDownloadProgress !== undefined
+              ? { onDownloadProgress: args.onDownloadProgress }
+              : {}),
+          })
+        );
+        return;
+      }
+      resolve(resolveLocalFileArchive(args.source, this.sourceStore, this.log));
+    });
   }
 }

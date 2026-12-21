@@ -77,7 +77,7 @@ import {
   SPACES_FOREIGN_TOPICS,
   SPACES_TOPIC_MAP,
 } from '@libs/spaces-shared-ts/topic-map';
-import { type ComposedSubs, composeSubs } from '@libs/sub-shared-ts/compose';
+import { composeSubs } from '@libs/sub-shared-ts/compose';
 import { defineSub, type SubManifest } from '@libs/sub-shared-ts/manifest';
 import { SYNTHETIC_POPULATION_QUERIES } from '@libs/synthetic-population-shared-ts/population-queries';
 import { SYNTHETIC_POPULATION_TABLES } from '@libs/synthetic-population-shared-ts/tables';
@@ -284,7 +284,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
 
 const composed = composeSubs(BOOT_SUBS);
 
-export const APP: typeof FullApp & ComposedSubs = {
+export const APP: typeof FullApp = {
   ...composed,
   turnGames: BOOT_TURN_GAMES,
   puzzleContents: BOOT_PUZZLE_CONTENTS,

@@ -25,11 +25,14 @@ function createDeviceNode() {
     {
       games: [],
       gateway: {
-        roomGrants: async () => [
-          PERMISSION.spacesParticipate,
-          PERMISSION.spacesSelectGame,
-          PERMISSION.spacesRunRoom,
-        ],
+        roomGrants: () =>
+          new Promise((resolve) => {
+            resolve([
+              PERMISSION.spacesParticipate,
+              PERMISSION.spacesSelectGame,
+              PERMISSION.spacesRunRoom,
+            ]);
+          }),
       },
     }
   );

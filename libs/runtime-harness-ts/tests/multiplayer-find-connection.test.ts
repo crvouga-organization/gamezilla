@@ -31,22 +31,31 @@ test('Find observes connection readiness after the multiplayer screen mounts', a
       clear: unused,
       scroll: unused,
       key: unused,
-      isVisible: async () => false,
+      isVisible: () => Promise.resolve(false),
       text: unused,
-      wait: async (state) => {
-        expect(id).toBe('multiplayer-find');
-        expect(state).toBe('enabled');
-        controlled = online;
-      },
-      tap: async () => {
-        mounted = true;
-        accepted = online && controlled;
-      },
-      expect: {
-        visible: async () => {
+      wait: (state) =>
+        new Promise<void>((resolve) => {
           expect(id).toBe('multiplayer-find');
+          expect(state).toBe('enabled');
+          controlled = online;
+
+          resolve();
+        }),
+      tap: () =>
+        new Promise<void>((resolve) => {
           mounted = true;
-        },
+          accepted = online && controlled;
+
+          resolve();
+        }),
+      expect: {
+        visible: () =>
+          new Promise<void>((resolve) => {
+            expect(id).toBe('multiplayer-find');
+            mounted = true;
+
+            resolve();
+          }),
         text: unused,
         hidden: async () => {
           expect(id).toBe('multiplayer-offline');

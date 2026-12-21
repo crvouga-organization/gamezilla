@@ -74,9 +74,10 @@ export type SliceOptions = {
 
 const ATTEMPT_BUDGET_MS = 20_000;
 
-const notRecorded = async (): Promise<{ readonly found: false }> => ({
-  found: false,
-});
+const notRecorded = (): Promise<{ readonly found: false }> =>
+  Promise.resolve({
+    found: false,
+  });
 
 type SliceLoop = {
   readonly operation: OperationHandle;

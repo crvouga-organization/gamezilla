@@ -73,23 +73,30 @@ function isTransformableBody(
   );
 }
 
-async function bodyToBytes(body: unknown): Promise<Uint8Array> {
-  if (body === null || body === undefined) {
-    return new Uint8Array();
-  }
-  if (isTransformableBody(body)) {
-    return readTransformableBody(body);
-  }
-  if (body instanceof ReadableStream) {
-    return readStreamBytes(body);
-  }
-  if (body instanceof Uint8Array) {
-    return body;
-  }
-  if (body instanceof ArrayBuffer) {
-    return new Uint8Array(body);
-  }
-  throw new Error('ObjectStoreImplS3: unsupported S3 response body type');
+function bodyToBytes(body: unknown): Promise<Uint8Array> {
+  return new Promise<Uint8Array>((resolve) => {
+    if (body === null || body === undefined) {
+      resolve(new Uint8Array());
+      return;
+    }
+    if (isTransformableBody(body)) {
+      resolve(readTransformableBody(body));
+      return;
+    }
+    if (body instanceof ReadableStream) {
+      resolve(readStreamBytes(body));
+      return;
+    }
+    if (body instanceof Uint8Array) {
+      resolve(body);
+      return;
+    }
+    if (body instanceof ArrayBuffer) {
+      resolve(new Uint8Array(body));
+      return;
+    }
+    throw new Error('ObjectStoreImplS3: unsupported S3 response body type');
+  });
 }
 
 async function readStreamBytes(
@@ -243,21 +250,23 @@ class ObjectStoreImplS3 implements ObjectStore {
       );
   }
 
-  async getUri(_key: string): Promise<string | null> {
-    return null;
+  getUri(_key: string): Promise<string | null> {
+    return Promise.resolve(null);
   }
 
-  async listKeys(prefix = ''): Promise<readonly string[]> {
-    const listPrefix = prefix.length > 0 ? prefix : this.namespace;
-    if (
-      !listPrefix.startsWith(this.namespace) &&
-      listPrefix !== this.namespace
-    ) {
-      throw new Error(
-        `ObjectStoreImplS3: listKeys prefix must start with "${this.namespace}": ${listPrefix}`
-      );
-    }
-    return listS3Keys(this.client, this.bucket, listPrefix);
+  listKeys(prefix = ''): Promise<readonly string[]> {
+    return new Promise<readonly string[]>((resolve) => {
+      const listPrefix = prefix.length > 0 ? prefix : this.namespace;
+      if (
+        !listPrefix.startsWith(this.namespace) &&
+        listPrefix !== this.namespace
+      ) {
+        throw new Error(
+          `ObjectStoreImplS3: listKeys prefix must start with "${this.namespace}": ${listPrefix}`
+        );
+      }
+      resolve(listS3Keys(this.client, this.bucket, listPrefix));
+    });
   }
 
   withPrefix(_prefix: string): ObjectStore {

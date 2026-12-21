@@ -117,7 +117,7 @@ export function createFailureHandler(timers: Timers): CrashHandler {
       const count = document.getElementById('assert-suppressed-count');
       if (count) {
         suppressed++;
-        count.textContent = '+' + suppressed + ' more';
+        count.textContent = `+${suppressed}` + ' more';
         return;
       }
       suppressed = 0;

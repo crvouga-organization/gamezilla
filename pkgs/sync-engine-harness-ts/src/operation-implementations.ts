@@ -166,7 +166,7 @@ function scanExecutor(policy: ProviderPolicy) {
         const from = checkpoint;
         checkpoint = await operation.step(`slice:${String(slice)}`, {
           result: scanCheckpoint,
-          reconcile: async () => ({ found: false }),
+          reconcile: () => Promise.resolve({ found: false }),
           run: async () => {
             ran += 1;
             policy.sliceRuns.push(slice);

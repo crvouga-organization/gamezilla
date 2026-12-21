@@ -40,12 +40,13 @@ function slowProviderApp(
 ) {
   const never = new Promise<number>(() => undefined);
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'device',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'device',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([gameCount, providerBalance]),
     queryRunners: resultRunnerRegistry([
@@ -100,7 +101,7 @@ async function withGamesDb(
   }
 }
 
-test('one slow provider-backed query is bounded and never holds an unrelated result hostage', async () =>
+test('one slow provider-backed query is bounded and never holds an unrelated result hostage', () =>
   withGamesDb(async (db) => {
     await insertGame(db, 'g1', 'alice');
     const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });

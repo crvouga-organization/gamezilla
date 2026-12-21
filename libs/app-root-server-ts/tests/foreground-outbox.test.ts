@@ -107,7 +107,12 @@ test('a capped root-to-child upload does not probe after its final allowed pass'
   const host = await openForegroundOutbox();
   try {
     await host.seed();
-    host.onCommitted((batch) => host.drain(batch, 2));
+    host.onCommitted(
+      (batch) =>
+        new Promise<void>((resolve) => {
+          resolve(host.drain(batch, 2));
+        })
+    );
     const start = host.statements.length;
     expect((await host.send()).status).toBe(200);
     expect(host.seen).toEqual([1, 2]);
@@ -159,7 +164,7 @@ for (const interruptedAfterRoot of [false, true])
     try {
       await host.seed();
       host.onCommitted(async (batch) => {
-        if (interruptedAfterRoot === true) await host.drain(batch, 1);
+        if (interruptedAfterRoot) await host.drain(batch, 1);
         throw new Error('Lost acknowledgement');
       });
       expect((await host.send()).status).toBe(503);

@@ -23,15 +23,16 @@ async function refusedRequest(reason: string, token = 'stored-token') {
       refreshes += 1;
       return `${token}-fresh`;
     },
-    fetchFn: async () => {
-      requests += 1;
-      const response =
-        requests === 1 || reason === 'upgrade_required'
-          ? Response.json({ reason }, { status: 401 })
-          : Response.json({ verdicts: [], topics: [] });
-      if (response.status === 401) refusals.push(response);
-      return response;
-    },
+    fetchFn: () =>
+      new Promise((resolve) => {
+        requests += 1;
+        const response =
+          requests === 1 || reason === 'upgrade_required'
+            ? Response.json({ reason }, { status: 401 })
+            : Response.json({ verdicts: [], topics: [] });
+        if (response.status === 401) refusals.push(response);
+        resolve(response);
+      }),
     now: clock.now,
     timers,
   });

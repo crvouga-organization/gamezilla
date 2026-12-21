@@ -114,11 +114,12 @@ function snapshotCtx(
 ): QueryCtx {
   return {
     db: propagateRequestMeta(deps.db, {
-      query: async (statement: Sql<unknown>) => {
-        const enforced = enforceResultSql(statement, def.name, def.sources);
-        for (const table of enforced.sources) sources.add(table);
-        return query(enforced.query);
-      },
+      query: (statement: Sql<unknown>) =>
+        new Promise((resolve) => {
+          const enforced = enforceResultSql(statement, def.name, def.sources);
+          for (const table of enforced.sources) sources.add(table);
+          resolve(query(enforced.query));
+        }),
     }),
     env: runtimeEnv(deps),
   };
@@ -242,7 +243,7 @@ async function boundedValue(
       def.name,
       `returned ${String(bytes)} bytes, over its ${String(def.maxBytes)} byte bound`
     );
-  return JSON.parse(canonical) as unknown;
+  return JSON.parse(canonical);
 }
 
 function sourceAsOfIso(

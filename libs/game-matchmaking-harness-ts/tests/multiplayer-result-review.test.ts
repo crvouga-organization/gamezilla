@@ -7,14 +7,16 @@ test('a watcher opens Review when the result dialog covers the first move', asyn
   let place = 'result';
   const ui = {
     get: (id: string) => ({
-      isVisible: async () =>
-        id === 'multiplayer-screen' ||
-        id === 'multiplayer-move-list' ||
-        (place === 'moves' && id === 'multiplayer-moves-close') ||
-        (place === 'result' &&
-          (id === 'game-result-close' || id === 'multiplayer-open-moves')),
-      attribute: async (name: string) =>
-        name === 'data-stage' ? 'finished' : place,
+      isVisible: () =>
+        Promise.resolve(
+          id === 'multiplayer-screen' ||
+            id === 'multiplayer-move-list' ||
+            (place === 'moves' && id === 'multiplayer-moves-close') ||
+            (place === 'result' &&
+              (id === 'game-result-close' || id === 'multiplayer-open-moves'))
+        ),
+      attribute: (name: string) =>
+        Promise.resolve(name === 'data-stage' ? 'finished' : place),
       tap: async () => {
         expect(id).toBe('multiplayer-open-moves');
         place = 'moves';
@@ -36,13 +38,15 @@ test('a visible stage history container does not replace opening the readable mo
   const presses: string[] = [];
   const ui = {
     get: (id: string) => ({
-      isVisible: async () =>
-        id === 'multiplayer-screen' ||
-        id === 'multiplayer-move-list' ||
-        (place === 'moves' && id === 'multiplayer-moves-close') ||
-        (place === 'stage' && id === 'multiplayer-open-moves'),
-      attribute: async (name: string) =>
-        name === 'data-stage' ? 'playing' : place,
+      isVisible: () =>
+        Promise.resolve(
+          id === 'multiplayer-screen' ||
+            id === 'multiplayer-move-list' ||
+            (place === 'moves' && id === 'multiplayer-moves-close') ||
+            (place === 'stage' && id === 'multiplayer-open-moves')
+        ),
+      attribute: (name: string) =>
+        Promise.resolve(name === 'data-stage' ? 'playing' : place),
       tap: async () => {
         presses.push(id);
         place = 'moves';

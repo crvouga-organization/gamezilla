@@ -49,13 +49,14 @@ const LEADS: Readonly<Record<string, string>> = {
   'success:content-withdraw-dismiss': 'publish',
 };
 
+const unused = (): never => {
+  throw new Error('Unexpected cleanup operation');
+};
+
 export function cleanupDriver() {
   let screen = 'library';
   let withdrawn = false;
   const visited: string[] = [];
-  const unused = (): never => {
-    throw new Error('Unexpected cleanup operation');
-  };
   const shown = (id: string): boolean =>
     id === 'nav-back' ||
     (!(withdrawn && id === 'content-withdraw') &&
@@ -98,9 +99,13 @@ export function cleanupDriver() {
         visited.push(next);
       },
       expect: {
-        visible: async () => requireVisible(id),
+        visible: async () => {
+          requireVisible(id);
+        },
         hidden: unused,
-        text: async () => requireVisible(id),
+        text: async () => {
+          requireVisible(id);
+        },
       },
     }),
   };

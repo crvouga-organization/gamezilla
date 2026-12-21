@@ -41,8 +41,8 @@ async function openedPage(read: unknown, url = `${APP}/home`) {
     {
       url,
       addEventListener: events.addEventListener.bind(events),
-      evaluate: async () => read,
-      cdp: async () => ({}),
+      evaluate: () => Promise.resolve(read),
+      cdp: () => Promise.resolve({}),
     },
     APP,
     createHarnessClock().timers
@@ -50,15 +50,18 @@ async function openedPage(read: unknown, url = `${APP}/home`) {
   let closed = false;
   const device: BrowserDevice = {
     view: { url },
-    driver: fakeDriver(() => fakeNode(async () => true)),
+    driver: fakeDriver(() => fakeNode(() => Promise.resolve(true))),
     layout,
-    close: async () => {
-      closed = true;
-    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        closed = true;
+
+        resolve();
+      }),
   };
   const replies: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => device,
+    () => Promise.resolve(device),
     (reply) => replies.push(reply)
   );
   await handler.handle({ id: 1, open: {} });

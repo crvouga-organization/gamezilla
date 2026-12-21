@@ -52,20 +52,30 @@ function pageTotals(loads: number, page: string) {
   };
 }
 
-function harness() {
-  const stored = new Map<string, unknown>();
-  const storage: MetricsAggregateStorage = {
-    get: async (key) => structuredClone(stored.get(key)),
-    put: async (entries) => {
+function memoryAggregateStorage(
+  stored: Map<string, unknown>
+): MetricsAggregateStorage {
+  return {
+    get: (key) => Promise.resolve(structuredClone(stored.get(key))),
+    put: (entries) => {
       for (const [key, value] of Object.entries(entries))
         stored.set(key, structuredClone(value));
+      return Promise.resolve();
     },
-    list: async ({ prefix }) =>
-      new Map([...stored].filter(([key]) => key.startsWith(prefix))),
-    delete: async (keys) => {
+    list: ({ prefix }) =>
+      Promise.resolve(
+        new Map([...stored].filter(([key]) => key.startsWith(prefix)))
+      ),
+    delete: (keys) => {
       for (const key of keys) stored.delete(key);
+      return Promise.resolve();
     },
   };
+}
+
+function harness() {
+  const stored = new Map<string, unknown>();
+  const storage = memoryAggregateStorage(stored);
   let now = 1_000_000;
   const start = () => {
     const aggregator = createMetricsAggregator({
@@ -77,7 +87,12 @@ function harness() {
       collectorToken: 't',
       clock: { now: () => now },
       timers,
-      http: { fetch: async () => new Response(null, { status: 204 }) },
+      http: {
+        fetch: () =>
+          new Promise((resolve) => {
+            resolve(new Response(null, { status: 204 }));
+          }),
+      },
     });
     const stub = (request: Request) => aggregator.fetch(request);
     return {

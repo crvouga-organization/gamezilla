@@ -105,16 +105,15 @@ function RouteProviders(props: {
 }): JSX.Element {
   const { clock, timers } = createHarnessClock();
   const store = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const mutations = {
     query: props.engine.db.query,
-    mutate: async () => {
-      throw new Error('A stopped space must not be reopened');
-    },
-    drain: async () => undefined,
+    mutate: () =>
+      Promise.reject(new Error('A stopped space must not be reopened')),
+    drain: () => Promise.resolve(undefined),
   };
   return (
     <ClockProvider clock={clock} timers={timers}>
@@ -141,7 +140,7 @@ function RouteProviders(props: {
 }
 
 test('spaces sub-client prefetch stays lightweight while /space/:id still preloads on demand', async () => {
-  const loadGames = mock(async () => ({ games: [], clients: [] }));
+  const loadGames = mock(() => Promise.resolve({ games: [], clients: [] }));
   const client = createSpacesClient({
     registry: createDeferredGameRegistry(loadGames),
   });

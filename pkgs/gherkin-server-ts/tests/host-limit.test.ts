@@ -13,8 +13,8 @@ const seen: string[] = [];
 const { Given, When, Then } = stepsFor<World>();
 
 setWorld<World>({
-  create: async () => ({ seen }),
-  dispose: async () => {},
+  create: () => Promise.resolve({ seen }),
+  dispose: () => Promise.resolve(),
 });
 
 Given('the host-limit world starts', (w) => {

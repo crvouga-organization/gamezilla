@@ -330,9 +330,7 @@ function whenShown(
 }
 
 function pageIsShown(): boolean {
-  return (
-    typeof document === 'undefined' || document.visibilityState !== 'hidden'
-  );
+  return globalThis.document?.visibilityState !== 'hidden';
 }
 
 function decodeWithContext(

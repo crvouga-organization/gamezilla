@@ -14,8 +14,8 @@ export type FakeSqlHandlers = {
 
 export function fakeSqlClient(handlers: FakeSqlHandlers): SqlClient {
   const client: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: async <T extends Record<string, unknown>>(statement: Sql<T>) => {
       const rows = await handlers.query(statement);
       if (!isRowRecords<T>(rows)) {
@@ -24,7 +24,9 @@ export function fakeSqlClient(handlers: FakeSqlHandlers): SqlClient {
       return rows;
     },
     run: handlers.run,
-    transaction: async (fn) => fn(client),
+    transaction: async (fn) => {
+      return fn(client);
+    },
     prepare: () => {
       throw new Error('fake SQL client does not prepare statements');
     },

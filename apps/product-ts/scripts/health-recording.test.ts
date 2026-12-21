@@ -42,10 +42,11 @@ describe('the results a health run records', () => {
       sources: {
         now: clock.now,
         evidence: () => LANES.map(passed),
-        fetch: async (_url, init) => {
-          bodies.push(String(init?.body));
-          return new Response('{}', { status: 200 });
-        },
+        fetch: (_url, init) =>
+          new Promise((resolve) => {
+            bodies.push(String(init?.body));
+            resolve(new Response('{}', { status: 200 }));
+          }),
       },
     });
 

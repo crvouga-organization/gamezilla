@@ -40,10 +40,10 @@ function slowFriendshipRead() {
     }
   );
   const storage = new SecureStorageStore({
-    getItem: async (key: string) =>
-      key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      Promise.resolve(key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   function Probe() {
     const status = useFriendshipStatus(() => ALICE);

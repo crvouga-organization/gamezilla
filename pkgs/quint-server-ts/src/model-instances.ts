@@ -26,12 +26,12 @@ import {
   type TraceRun,
 } from './trace-runs';
 
-type ModelInstance = {
+export type ModelInstance = {
   readonly parameters: ModelParameters;
   readonly runs: readonly TraceRun[];
 };
 
-function modelInstances(input: {
+export function modelInstances(input: {
   readonly specPath: string;
   readonly specUri: string;
   readonly model: string;
@@ -75,7 +75,7 @@ function modelInstances(input: {
     .map(([, group]) => group);
 }
 
-type DrawnInstance = ModelInstance & {
+export type DrawnInstance = ModelInstance & {
   readonly drawn: SimulateResult;
   readonly outDir: string;
 };

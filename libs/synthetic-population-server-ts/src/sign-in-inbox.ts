@@ -45,31 +45,35 @@ export class SignInInbox {
     });
   }
 
-  async take(lease: Omit<Lease, 'expiresAt'>): Promise<TakenSignInLink> {
-    const now = isoAt(this.ports.clock.now());
-    return this.db.transaction(async (tx) => {
-      const owners = await tx.query(
-        sql<{
-          email: string;
-        }>`SELECT email FROM population_users WHERE id = ${lease.userId} AND worker_id = ${lease.workerId} AND generation = ${lease.generation} AND lease_until > ${now} AND deleted_at IS NULL`
+  take(lease: Omit<Lease, 'expiresAt'>): Promise<TakenSignInLink> {
+    return new Promise<TakenSignInLink>((resolve) => {
+      const now = isoAt(this.ports.clock.now());
+      resolve(
+        this.db.transaction(async (tx) => {
+          const owners = await tx.query(
+            sql<{
+              email: string;
+            }>`SELECT email FROM population_users WHERE id = ${lease.userId} AND worker_id = ${lease.workerId} AND generation = ${lease.generation} AND lease_until > ${now} AND deleted_at IS NULL`
+          );
+          const owner = owners[0];
+          if (owner === undefined) return { owned: false };
+          const newest = await tx.query(
+            sql<{
+              id: string;
+              link: string | null;
+            }>`SELECT id, link FROM population_sign_in_mail WHERE email = ${owner.email} AND expires_at > ${now} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 1`
+          );
+          const erased = await tx.query(
+            sql<{
+              id: string;
+            }>`UPDATE population_sign_in_mail SET link = ${null}, deleted_at = ${now}, updated_at = ${now} WHERE email = ${owner.email} AND deleted_at IS NULL RETURNING id`
+          );
+          const mail = newest[0];
+          const claimed =
+            mail !== undefined && erased.some((row) => row.id === mail.id);
+          return { owned: true, link: claimed ? mail.link : null };
+        })
       );
-      const owner = owners[0];
-      if (owner === undefined) return { owned: false };
-      const newest = await tx.query(
-        sql<{
-          id: string;
-          link: string | null;
-        }>`SELECT id, link FROM population_sign_in_mail WHERE email = ${owner.email} AND expires_at > ${now} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 1`
-      );
-      const erased = await tx.query(
-        sql<{
-          id: string;
-        }>`UPDATE population_sign_in_mail SET link = ${null}, deleted_at = ${now}, updated_at = ${now} WHERE email = ${owner.email} AND deleted_at IS NULL RETURNING id`
-      );
-      const mail = newest[0];
-      const claimed =
-        mail !== undefined && erased.some((row) => row.id === mail.id);
-      return { owned: true, link: claimed ? mail.link : null };
     });
   }
 }

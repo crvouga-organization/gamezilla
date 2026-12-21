@@ -113,7 +113,7 @@ function conflictingOnce(db: SqlClient, armed: () => boolean): SqlClient {
           return result;
         }, mode),
     },
-    { wait: async () => undefined, random: () => 0 }
+    { wait: () => Promise.resolve(undefined), random: () => 0 }
   );
 }
 
@@ -211,9 +211,12 @@ test('a telemetry export runs outside a transaction and is not a change passed o
         ],
       },
       {
-        deliverBusinessEvent: async () => {
-          openDuringExport.push(tracked.open());
-        },
+        deliverBusinessEvent: () =>
+          new Promise<void>((resolve) => {
+            openDuringExport.push(tracked.open());
+
+            resolve();
+          }),
       }
     );
     await outbox.enqueue(
@@ -342,9 +345,12 @@ test('a scheduled consumer delivers its foreground child ahead of backlog, yield
       objectStore: new ObjectStoreImplInMemory(),
       limit: 1,
       shouldYield: () => yielded,
-      afterBatch: async () => {
-        closed = true;
-      },
+      afterBatch: () =>
+        new Promise<void>((resolve) => {
+          closed = true;
+
+          resolve();
+        }),
     });
     expect(processed).toBe(2);
     expect(order).toEqual(['settle:1', 'pass-on:1']);

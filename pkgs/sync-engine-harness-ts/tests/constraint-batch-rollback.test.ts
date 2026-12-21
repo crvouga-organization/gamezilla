@@ -39,12 +39,13 @@ const BatchVerdicts = z.object({
 function openRollbackApp(host: RollbackHost) {
   let id = 0;
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => host.db,
     queries: {},
     mutations: mutationRegistry([pendingNote, duplicateNote]),

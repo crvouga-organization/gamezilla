@@ -8,11 +8,12 @@ function instrument(inner: ObjectStore) {
   let reads = 0;
   let failReads = false;
   const store: ObjectStore = {
-    get: async (key) => {
-      reads += 1;
-      if (failReads) throw new Error('remote unavailable');
-      return inner.get(key);
-    },
+    get: (key) =>
+      new Promise((resolve) => {
+        reads += 1;
+        if (failReads) throw new Error('remote unavailable');
+        resolve(inner.get(key));
+      }),
     put: (key, bytes, type) => inner.put(key, bytes, type),
     head: (key) => inner.head(key),
     delete: (key) => inner.delete(key),

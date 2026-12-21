@@ -413,35 +413,37 @@ export class AppleMembershipBilling implements MembershipBilling {
     };
   }
 
-  async openPortal(_input: OpenPortalInput): Promise<{ readonly url: string }> {
-    return { url: APPLE_MANAGE_URL };
+  openPortal(_input: OpenPortalInput): Promise<{ readonly url: string }> {
+    return Promise.resolve({ url: APPLE_MANAGE_URL });
   }
 
   async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
     return await this.readLiveMembership(customerId);
   }
 
-  async startCheckout(
-    _input: StartCheckoutInput
-  ): Promise<StartCheckoutResult> {
-    throw new Error(
-      'Apple StoreKit subscriptions must be initiated from the iOS app'
+  startCheckout(_input: StartCheckoutInput): Promise<StartCheckoutResult> {
+    return Promise.reject(
+      new Error(
+        'Apple StoreKit subscriptions must be initiated from the iOS app'
+      )
     );
   }
 
-  async cancelMembership(_subscriptionId: string): Promise<void> {}
-
-  async readPayments(
-    _customerId: string
-  ): Promise<readonly MembershipPayment[]> {
-    return [];
+  cancelMembership(_subscriptionId: string): Promise<void> {
+    return Promise.resolve();
   }
 
-  async refundPayment(_paymentId: string): Promise<void> {}
+  readPayments(_customerId: string): Promise<readonly MembershipPayment[]> {
+    return Promise.resolve([]);
+  }
 
-  async listMemberships(
+  refundPayment(_paymentId: string): Promise<void> {
+    return Promise.resolve();
+  }
+
+  listMemberships(
     _request: MembershipListRequest
   ): Promise<MembershipListPage> {
-    return { memberships: [], cursor: null };
+    return Promise.resolve({ memberships: [], cursor: null });
   }
 }

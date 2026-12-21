@@ -13,7 +13,7 @@ function chainSettle<R>(result: R, onSettled: () => void): R {
 
 export class StackAsyncLocalStorage<T> {
   private store: T | undefined;
-  private readonly stack: Array<T | undefined> = [];
+  private readonly stack: (T | undefined)[] = [];
 
   disable(): void {}
 

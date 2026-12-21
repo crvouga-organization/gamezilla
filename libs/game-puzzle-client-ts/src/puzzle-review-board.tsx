@@ -19,7 +19,7 @@ import { usePuzzleReviewBoard } from './use-puzzle-review-board';
 
 const NO_MARKS: PuzzleBoardMarks = { wrong: null, hint: null, solution: null };
 
-const ignoreAction = (): void => {};
+const ignoreAction = (): void => undefined;
 
 function ReviewBoardSurface(props: {
   model: PuzzleReviewBoardModel;

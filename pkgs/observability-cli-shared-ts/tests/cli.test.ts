@@ -10,27 +10,26 @@ function storeWith(line?: string): NdjsonTraceStore {
   const bytes = line === undefined ? undefined : new TextEncoder().encode(line);
   return new NdjsonTraceStore(
     {
-      async get() {
-        return bytes === undefined
-          ? null
-          : {
-              body: new Blob([bytes]).stream(),
-              contentType: 'application/x-ndjson',
-              size: bytes.byteLength,
-            };
+      get() {
+        return new Promise((resolve) => {
+          resolve(
+            bytes === undefined
+              ? null
+              : {
+                  body: new Blob([bytes]).stream(),
+                  contentType: 'application/x-ndjson',
+                  size: bytes.byteLength,
+                }
+          );
+        });
       },
-      async put() {},
-      async head() {
-        return bytes !== undefined;
-      },
-      async delete() {},
-      async deleteMany() {},
-      async getUri() {
-        return null;
-      },
-      async listKeys() {
-        return bytes === undefined ? [] : ['trace.ndjson'];
-      },
+      put: () => Promise.resolve(),
+      head: () => Promise.resolve(bytes !== undefined),
+      delete: () => Promise.resolve(),
+      deleteMany: () => Promise.resolve(),
+      getUri: () => Promise.resolve(null),
+      listKeys: () =>
+        Promise.resolve(bytes === undefined ? [] : ['trace.ndjson']),
       withPrefix() {
         return this;
       },
@@ -86,28 +85,27 @@ function lineAt(
 
 function manifestStore(files: Readonly<Record<string, string>>): ObjectStore {
   return {
-    async get(key) {
-      const value = files[key];
-      if (value === undefined) return null;
-      const bytes = new TextEncoder().encode(value);
-      return {
-        body: new Blob([bytes]).stream(),
-        contentType: 'application/json',
-        size: bytes.byteLength,
-      };
+    get(key) {
+      return new Promise((resolve) => {
+        const value = files[key];
+        if (value === undefined) {
+          resolve(null);
+          return;
+        }
+        const bytes = new TextEncoder().encode(value);
+        resolve({
+          body: new Blob([bytes]).stream(),
+          contentType: 'application/json',
+          size: bytes.byteLength,
+        });
+      });
     },
-    async put() {},
-    async head(key) {
-      return files[key] !== undefined;
-    },
-    async delete() {},
-    async deleteMany() {},
-    async getUri() {
-      return null;
-    },
-    async listKeys() {
-      return Object.keys(files).sort();
-    },
+    put: () => Promise.resolve(),
+    head: (key) => Promise.resolve(files[key] !== undefined),
+    delete: () => Promise.resolve(),
+    deleteMany: () => Promise.resolve(),
+    getUri: () => Promise.resolve(null),
+    listKeys: () => Promise.resolve(Object.keys(files).sort()),
     withPrefix() {
       return this;
     },
@@ -177,7 +175,10 @@ describe('obs identity resolution', () => {
         identityResolver: {
           async resolve(value) {
             expect(value).toBe('person@example.com');
-            return { userId: 'durable-user', matchedAs: 'email' };
+            return {
+              userId: 'durable-user',
+              matchedAs: 'email',
+            };
           },
         },
       },
@@ -211,8 +212,11 @@ describe('obs identity resolution', () => {
         store: storeWith(lineWith({ 'user.id': 'durable-user' })),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
         identityResolver: {
-          async resolve() {
-            return { userId: 'durable-user', matchedAs: 'username' };
+          resolve() {
+            return Promise.resolve({
+              userId: 'durable-user',
+              matchedAs: 'username',
+            });
           },
         },
       },
@@ -230,9 +234,14 @@ describe('obs error and database commands', () => {
         store: storeWith(lineWith({ 'user.id': 'durable-user' })),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
         identityResolver: {
-          async resolve(value) {
-            expect(value).toBe('Alice');
-            return { userId: 'durable-user', matchedAs: 'username' };
+          resolve(value) {
+            return new Promise((resolve) => {
+              expect(value).toBe('Alice');
+              resolve({
+                userId: 'durable-user',
+                matchedAs: 'username',
+              });
+            });
           },
         },
       },
@@ -250,8 +259,11 @@ describe('obs error and database commands', () => {
         store: storeWith(database),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
         pgStats: {
-          async slowest() {
-            return { available: false, note: 'extension unavailable' };
+          slowest() {
+            return Promise.resolve({
+              available: false,
+              note: 'extension unavailable',
+            });
           },
         },
       },
@@ -352,10 +364,12 @@ describe('obs person lookups', () => {
         nowMs: Date.parse('2026-09-29T02:00:00.000Z'),
         identityResolver: {
           resolve: () => Promise.resolve(null),
-          async resolvePeople(name) {
-            return name === 'Chris Vouga'
-              ? [{ userId: 'user-chris', matchedAs: 'name' }]
-              : [];
+          resolvePeople(name) {
+            return Promise.resolve(
+              name === 'Chris Vouga'
+                ? [{ userId: 'user-chris', matchedAs: 'name' }]
+                : []
+            );
           },
         },
       },

@@ -30,10 +30,14 @@ function readsProfile(query: Sql<unknown>): boolean {
 function engineQuery(
   db: SqlClient
 ): (query: Sql<unknown>) => Promise<QueryRow[]> {
-  return async (query) => {
-    if (readsProfile(query)) return [];
-    return db.query(sql<QueryRow>`${query}`);
-  };
+  return (query) =>
+    new Promise((resolve) => {
+      if (readsProfile(query)) {
+        resolve([]);
+        return;
+      }
+      resolve(db.query(sql<QueryRow>`${query}`));
+    });
 }
 
 async function seedGames(db: SqlClient): Promise<void> {

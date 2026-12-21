@@ -28,10 +28,11 @@ async function asked(
     ...(permissions === undefined ? {} : { permissions }),
     population: {
       ...population.port,
-      syntheticUsersOf: async (tx, ids) => {
-        reads.push('population');
-        return population.port.syntheticUsersOf(tx, ids);
-      },
+      syntheticUsersOf: (tx, ids) =>
+        new Promise((resolve) => {
+          reads.push('population');
+          resolve(population.port.syntheticUsersOf(tx, ids));
+        }),
     },
   });
   await engine.live.heartbeat(

@@ -68,8 +68,8 @@ test('interleaved duplicate attempts agree with the serial first-result ledger a
         try {
           for (const [i, { puzzleRating, solved }] of attempts.entries()) {
             const attempt: Attempt = {
-              attemptKey: 'first-' + i,
-              puzzleId: 'p' + i,
+              attemptKey: `first-${i}`,
+              puzzleId: `p${i}`,
               puzzleRating,
               outcome: solved ? 'solved' : 'failed',
               scorePermille: solved ? 1000 : 0,
@@ -105,11 +105,15 @@ test('concurrent first ratings of different puzzles roll back a lost profile ins
       db.transaction((tx) =>
         rate(
           {
-            run: (query) => tx.run(query),
-            query: async (query) =>
-              query.sql.includes('FROM chess_puzzle_profiles')
+            run: (query) =>
+              new Promise((resolve) => {
+                resolve(tx.run(query));
+              }),
+            query: async (query) => {
+              return query.sql.includes('FROM chess_puzzle_profiles')
                 ? []
-                : tx.query(query),
+                : tx.query(query);
+            },
           },
           attempt
         )
@@ -238,7 +242,9 @@ test('a losing concurrent attempt sorts after the rated outcome even with the sa
           }
           return result;
         },
-        query: (query) => db.query(query),
+        query: async (query) => {
+          return db.query(query);
+        },
       },
       loser
     );
@@ -276,8 +282,9 @@ test('a lost interaction during concurrent ordering rolls back the unranked atte
               if (
                 query.sql.includes('FROM chess_puzzle_rating_events') ||
                 query.sql.includes('UPDATE chess_puzzle_interactions')
-              )
+              ) {
                 return [];
+              }
               return tx.query(query);
             },
           },

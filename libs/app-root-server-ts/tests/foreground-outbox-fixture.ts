@@ -60,9 +60,12 @@ function deliveryPorts() {
   });
   const publications: { topic: string; payload: unknown }[] = [];
   const pubsub: PubSub = {
-    publish: async (topic, payload) => {
-      publications.push({ topic, payload });
-    },
+    publish: (topic, payload) =>
+      new Promise<void>((resolve) => {
+        publications.push({ topic, payload });
+
+        resolve();
+      }),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,
@@ -160,12 +163,15 @@ function foregroundSyncApp(
   onCommitted: (batch: CommittedMutations) => ReturnType<typeof drainBatch>
 ) {
   const app = createSyncApp({
-    resolveAuth: async (request) => ({
-      actorId: request.headers.get('x-test-actor') ?? 'alice',
-      deviceId: 'device',
-      accountId: 'account',
-      isAnon: false,
-    }),
+    resolveAuth: (request) =>
+      new Promise((resolve) => {
+        resolve({
+          actorId: request.headers.get('x-test-actor') ?? 'alice',
+          deviceId: 'device',
+          accountId: 'account',
+          isAnon: false,
+        });
+      }),
     getSql: () => db,
     queries: {},
     mutations,

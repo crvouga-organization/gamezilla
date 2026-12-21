@@ -34,8 +34,11 @@ async function open(current: () => MembershipChange) {
   const engine = await engines.open({
     adapters: [
       stubProvider({
-        readMembership: async () => current(),
-        readLiveMembership: async () => null,
+        readMembership: () =>
+          new Promise((resolve) => {
+            resolve(current());
+          }),
+        readLiveMembership: () => Promise.resolve(null),
       }),
     ],
   });

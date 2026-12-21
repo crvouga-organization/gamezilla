@@ -101,7 +101,7 @@ export function journey({
     features,
     actors: roles.map((role, i) => ({
       id: String.fromCharCode(65 + i),
-      name: names[i] ?? 'Player' + i,
+      name: names[i] ?? `Player${i}`,
       role,
     })),
     states,

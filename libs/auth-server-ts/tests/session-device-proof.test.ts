@@ -21,9 +21,9 @@ test('an install header cannot authenticate its signed-in owner', async () => {
     const auth = new SessionAuth(
       {
         provider: 'idp',
-        verifySessionToken: async () => null,
-        getUser: async () => null,
-        deleteUser: async () => {},
+        verifySessionToken: () => Promise.resolve(null),
+        getUser: () => Promise.resolve(null),
+        deleteUser: () => Promise.resolve(),
       },
       ports
     );

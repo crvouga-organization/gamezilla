@@ -29,7 +29,7 @@ type SpacesNavContextValue = {
   readonly setHandler: (
     id: string,
     handler: SpacesNavBackHandler | null,
-    label?: string | undefined
+    label?: string
   ) => void;
 };
 

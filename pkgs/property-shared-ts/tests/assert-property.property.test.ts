@@ -135,7 +135,9 @@ test('async failures retain the minimized input and replay settings', async () =
   await expect(
     assertProperty(
       'async defect',
-      fc.asyncProperty(fc.integer({ min: 5, max: 1000 }), async (n) => n < 5)
+      fc.asyncProperty(fc.integer({ min: 5, max: 1000 }), (n) =>
+        Promise.resolve(n < 5)
+      )
     )
   ).rejects.toThrow(
     /async defect[\s\S]*FC_SEED=-?\d+ PBT_NUM_RUNS=\d+[\s\S]*Counterexample: \[5\]/

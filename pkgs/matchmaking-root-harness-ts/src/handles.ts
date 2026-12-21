@@ -85,10 +85,14 @@ export function resolveReplica(
   return r;
 }
 
-export async function joinOnReplica(
+export function joinOnReplica(
   deps: FacadeDeps,
   input: HarnessJoinInput,
   replicaId?: string
 ): Promise<HarnessParticipant> {
-  return resolveReplica(deps.replicas, replicaId ?? deps.firstId).join(input);
+  return new Promise<HarnessParticipant>((resolve) => {
+    resolve(
+      resolveReplica(deps.replicas, replicaId ?? deps.firstId).join(input)
+    );
+  });
 }

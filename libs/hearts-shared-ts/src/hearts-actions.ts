@@ -310,11 +310,7 @@ export function replayStart(actions: readonly string[]): HeartsPosition {
   const first = parseHeartsAction(actions[0] ?? '');
   if (first?.kind === 'pass' && first.rules !== undefined)
     return initialHearts(first.rules);
-  if (
-    first?.kind === 'card' &&
-    first.rules !== undefined &&
-    first.rules.passing === 'none'
-  )
+  if (first?.kind === 'card' && first.rules?.passing === 'none')
     return initialHearts(first.rules);
   return initialHearts();
 }

@@ -96,18 +96,6 @@ function cellText(
     .join(' ');
 }
 
-/**
- * `SpacePersonCell` -- one entry of a space's people row, a fixed 64 x 88
- * button: the avatar with its badges (the host's crown, a status badge
- * whose shape says the status, the muted microphone), one name line ("You"
- * for the viewer) and one data line that stays reserved when empty.
- *
- * Out of game the host wears the accent ring; in game every player's ring
- * is their color (`seat.color`) and the crown alone marks the host. Whoever
- * plays now gets the turn badge and their data line in full ink. The
- * button's accessible name and tooltip say every badge in words; pressing
- * it opens that entry's actions (`SpacePersonMenu`) against the avatar.
- */
 function SpacePersonCell(props: SpacePersonCellProps): JSX.Element {
   const words = useSpacePersonWords();
   const turn = () => props.phase === 'inGame' && props.seat?.turn === true;

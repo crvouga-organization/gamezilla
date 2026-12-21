@@ -204,36 +204,40 @@ function unreplayedBatch(): MutationNotification {
   };
 }
 
-async function replayMutationsOnce(input: {
+function replayMutationsOnce(input: {
   readonly c: MutationsContext;
   readonly deps: MountMutationsRouteDeps;
   readonly db: SqlClient;
   readonly parsed: MutationsBatchBody;
   readonly rememberAuth: (auth: SyncAppAuth) => void;
 }): Promise<MutationNotification> {
-  const { c, deps, db, parsed, rememberAuth } = input;
-  let attempt = 0;
-  return retryMutationTransaction(db, async (tx) => {
-    attempt += 1;
-    const scoped = withScopedRequestCache(
-      tx,
-      attempt === 1 ? getRequestReadScope(db) : undefined
+  return new Promise<MutationNotification>((resolve) => {
+    const { c, deps, db, parsed, rememberAuth } = input;
+    let attempt = 0;
+    resolve(
+      retryMutationTransaction(db, async (tx) => {
+        attempt += 1;
+        const scoped = withScopedRequestCache(
+          tx,
+          attempt === 1 ? getRequestReadScope(db) : undefined
+        );
+        const authHint =
+          attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
+        const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
+          if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+          return auth;
+        });
+        const notified = await prepareMutationNotifyIn({
+          deps,
+          auth: authP,
+          authHint,
+          mutationRows: parsed.mutations,
+          tx: scoped,
+        });
+        rememberAuth(await authP);
+        return notified;
+      })
     );
-    const authHint =
-      attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
-    const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
-      if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
-      return auth;
-    });
-    const notified = await prepareMutationNotifyIn({
-      deps,
-      auth: authP,
-      authHint,
-      mutationRows: parsed.mutations,
-      tx: scoped,
-    });
-    rememberAuth(await authP);
-    return notified;
   });
 }
 

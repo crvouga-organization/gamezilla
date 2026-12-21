@@ -31,13 +31,16 @@ test('Chrome can present a recorded frame while processing a navigation command'
   const view = recordingView(commands);
   const messages: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => ({
-      view,
-      screencast: chromeScreencast(view),
-      driver: fakeDriver(),
-      layout: stillLayout,
-      close: async () => {},
-    }),
+    () =>
+      new Promise((resolve) => {
+        resolve({
+          view,
+          screencast: chromeScreencast(view),
+          driver: fakeDriver(),
+          layout: stillLayout,
+          close: () => Promise.resolve(),
+        });
+      }),
     (message) => messages.push(message)
   );
   await handler.handle({ id: 1, open: {} });

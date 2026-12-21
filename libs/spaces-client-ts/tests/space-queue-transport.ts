@@ -2,7 +2,7 @@ import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type { ServerToClientWire } from '@pkgs/room-root-shared-ts/wire';
 
 export function queueTransport() {
-  let receive = (_raw: unknown): void => {};
+  let receive = (_raw: unknown): void => undefined;
   const sent: unknown[] = [];
   const transport: ClientTransport = {
     isConnected: true,
@@ -13,11 +13,11 @@ export function queueTransport() {
     subscribe: (handler) => {
       receive = handler;
       return () => {
-        receive = () => {};
+        receive = () => undefined;
       };
     },
-    onHandlers: () => () => {},
-    destroy: () => {},
+    onHandlers: () => () => undefined,
+    destroy: () => undefined,
   };
   return {
     transport,

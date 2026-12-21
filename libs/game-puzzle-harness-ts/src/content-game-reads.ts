@@ -18,11 +18,13 @@ import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 
-export async function contentOnDevice(
+export function contentOnDevice(
   s: ContentHarness,
   clientId: string
 ): Promise<ContentLibrary> {
-  return readContentLibrary(contentClient(s, clientId).db);
+  return new Promise<ContentLibrary>((resolve) => {
+    resolve(readContentLibrary(contentClient(s, clientId).db));
+  });
 }
 
 export function playOnDevice(

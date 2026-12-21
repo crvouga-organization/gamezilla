@@ -54,7 +54,10 @@ export const offerRematchTo = scenarioAction({
         offer.answeredAt = s.harness.clock.now();
         offer.accepted = shown === 'accepted';
       },
-      settled: async () => offer.answeredAt !== null,
+      settled: () =>
+        new Promise((resolve) => {
+          resolve(offer.answeredAt !== null);
+        }),
     });
   },
 });

@@ -84,7 +84,13 @@ function invalidShapesAreRefused(): void {
     result,
     action: { kind: 'open_url', lifetimeMs: 1000 },
   });
-  defineMutation({ name: 'plain', args, async run() {} });
+  defineMutation({
+    name: 'plain',
+    args,
+    run() {
+      return Promise.resolve();
+    },
+  });
   type Server = { name: 'x'; execution: 'server'; args: typeof args };
   assertType<
     Refuses<Input, Server & { result: typeof result; run: () => Promise<void> }>
@@ -102,7 +108,7 @@ function implementationsAreChecked(): void {
     { planId: string; version: number }
   >;
   implementMutation(changePlan, {
-    execute: async () => ({ planId: 'pro', version: 1 }),
+    execute: () => Promise.resolve({ planId: 'pro', version: 1 }),
   });
   assertType<
     Refuses<Contract, { execute: () => Promise<{ planId: string }> }>
@@ -123,7 +129,7 @@ function implementationsAreChecked(): void {
     { planId: string; version: number }
   >;
   implementQuery(subscriptionSummary, {
-    compose: async () => ({ planId: 'pro', version: 1 }),
+    compose: () => Promise.resolve({ planId: 'pro', version: 1 }),
   });
   assertType<
     Refuses<Composed, { compose: () => Promise<{ planId: number }> }>

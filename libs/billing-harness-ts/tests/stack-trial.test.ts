@@ -41,7 +41,7 @@ test('ending the browser payer’s trial charges that customer at the checkout p
       harness: {
         billing: { all: () => [localProvider], checkout: () => localProvider },
         serverSql: {
-          sqlClient: { query: async () => [{ external_id: alice }] },
+          sqlClient: { query: () => Promise.resolve([{ external_id: alice }]) },
         },
       },
     });
@@ -72,14 +72,20 @@ test('the billing phone can go offline and return on the native host', async () 
         {
           network: {
             isOffline: () => offline,
-            cut: async () => {
-              offline = true;
-            },
-            restore: async () => {
-              offline = false;
-            },
+            cut: () =>
+              new Promise<void>((resolve) => {
+                offline = true;
+
+                resolve();
+              }),
+            restore: () =>
+              new Promise<void>((resolve) => {
+                offline = false;
+
+                resolve();
+              }),
           },
-          ui: { get: () => ({ isVisible: async () => offline }) },
+          ui: { get: () => ({ isVisible: () => Promise.resolve(offline) }) },
         },
       ],
     ]),
@@ -90,7 +96,7 @@ test('the billing phone can go offline and return on the native host', async () 
       },
       caps: new Set(),
     },
-    harness: { serverSql: { sqlClient: { query: async () => [] } } },
+    harness: { serverSql: { sqlClient: { query: () => Promise.resolve([]) } } },
   });
   expect(await legalStimuli(world)).toContain('second_device_offline');
   offline = true;

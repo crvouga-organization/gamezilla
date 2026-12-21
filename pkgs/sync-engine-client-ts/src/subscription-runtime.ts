@@ -133,7 +133,7 @@ export class SubscriptionRuntime {
   private inFlightScopes: readonly string[] = [];
   private flushWaiters: FlushWaiter[] = [];
   private sweepsDone = 0;
-  private inFlightDrain: Array<() => void> = [];
+  private inFlightDrain: (() => void)[] = [];
   private readonly cleanScopes = new Set<string>();
   private dataVersion = 0;
   private readonly tableVersions = new Map<string, number>();
@@ -359,7 +359,7 @@ export class SubscriptionRuntime {
     this.emitSubscriptionsChange();
     const stopNotice =
       spec.onQueryNotice === undefined
-        ? () => {}
+        ? () => undefined
         : this.queryOutcomes.subscribe(entry.scope, spec.onQueryNotice);
     return {
       waitForFirstSync: () => entry.firstSync,

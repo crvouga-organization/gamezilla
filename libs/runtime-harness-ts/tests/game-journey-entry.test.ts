@@ -8,6 +8,46 @@ import type {
   DriverNode,
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 
+function unusedGesture(): never {
+  throw new Error('Unexpected gesture');
+}
+
+function scriptedNode(
+  id: string,
+  hooks: {
+    readonly visible: (id: string) => boolean;
+    readonly wait: (id: string) => Promise<void>;
+    readonly onChessReady: (state: unknown) => void;
+    readonly onTap: (id: string) => Promise<void>;
+  }
+): DriverNode {
+  return {
+    get: unusedGesture,
+    attribute: unusedGesture,
+    tapAt: unusedGesture,
+    drag: unusedGesture,
+    layout: unusedGesture,
+    selectFile: unusedGesture,
+    input: unusedGesture,
+    clear: unusedGesture,
+    key: unusedGesture,
+    scroll: unusedGesture,
+    wait: (state) => {
+      if (id !== Handles.gameMenu('chess')) return hooks.wait(id);
+      hooks.onChessReady(state);
+      return Promise.resolve();
+    },
+    isVisible: () => Promise.resolve(hooks.visible(id)),
+    text: unusedGesture,
+    tap: () => hooks.onTap(id),
+    expect: {
+      visible: () => hooks.wait(id),
+      hidden: () => Promise.resolve(),
+      text: unusedGesture,
+    },
+  };
+}
+
 function device(
   initial: string,
   transitions: Record<string, string>,
@@ -16,52 +56,37 @@ function device(
   let screen = initial;
   const taps: string[] = [];
   let chessReady = false;
-  const unused = (): never => {
-    throw new Error('Unexpected gesture');
-  };
   const visible = (id: string): boolean =>
     id === Handles.spaceClose ||
     id === Handles.spaceStart ||
     id === Handles.tabSpaces ||
     id === screen ||
     (id === Handles.navBack && screen === 'play-friend-mode');
-  const wait = async (id: string): Promise<void> => {
+  const wait = (id: string): Promise<void> =>
+    new Promise<void>((resolve) => {
+      screen = transitions[id] ?? screen;
+      expect(visible(id) || id === Handles.spacesListReady).toBe(true);
+
+      resolve();
+    });
+  const onChessReady = (state: unknown): void => {
+    expect(state).toBe('enabled');
+    expect(screen).toBe('space-games');
+    chessReady = true;
+  };
+  const onTap = async (id: string): Promise<void> => {
+    if (id === Handles.gameMenu('chess')) expect(chessReady).toBe(true);
+    taps.push(id);
+    if (id === choiceAfterPaint && !visible(id)) await wait(id);
     screen = transitions[id] ?? screen;
-    expect(visible(id) || id === Handles.spacesListReady).toBe(true);
   };
   const ui: Driver = {
     kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: async (state) => {
-        if (id !== Handles.gameMenu('chess')) return wait(id);
-        expect(state).toBe('enabled');
-        expect(screen).toBe('space-games');
-        chessReady = true;
-      },
-      isVisible: async () => visible(id),
-      text: unused,
-      tap: async () => {
-        if (id === Handles.gameMenu('chess')) expect(chessReady).toBe(true);
-        taps.push(id);
-        if (id === choiceAfterPaint && !visible(id)) await wait(id);
-        screen = transitions[id] ?? screen;
-      },
-      expect: { visible: () => wait(id), hidden: async () => {}, text: unused },
-    }),
+    launch: unusedGesture,
+    close: unusedGesture,
+    key: unusedGesture,
+    snapshotHtml: unusedGesture,
+    get: (id) => scriptedNode(id, { visible, wait, onChessReady, onTap }),
   };
   return { ui, taps };
 }

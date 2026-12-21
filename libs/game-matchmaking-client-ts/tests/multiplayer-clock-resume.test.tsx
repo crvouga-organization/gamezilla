@@ -96,10 +96,13 @@ function mount(initial: MultiplayerGame, first = false) {
       game,
       stored: game,
       online: () => sync.status().online,
-      settle: async (id) => {
-        requests.push(id);
-      },
-      refresh: async () => {},
+      settle: (id) =>
+        new Promise<void>((resolve) => {
+          requests.push(id);
+
+          resolve();
+        }),
+      refresh: () => Promise.resolve(),
     });
     return (
       <>

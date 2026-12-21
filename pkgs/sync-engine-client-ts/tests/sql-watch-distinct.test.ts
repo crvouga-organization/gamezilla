@@ -82,7 +82,7 @@ test('a table change with the same Alice row keeps its snapshot and notification
 test('an empty first read still hydrates once; irrelevant and identical changes stay quiet', async () => {
   const bus = createTableChangeBus();
   const watch = createSqlWatch({
-    db: { query: async () => [] },
+    db: { query: () => Promise.resolve([]) },
     bus,
     query: sql<Row>`SELECT id, value FROM people`,
     timers: createHarnessClock().timers,
@@ -251,7 +251,9 @@ test('SQL watches preserve deep equality for nested columns and reordered keys, 
   let row: Record<string, unknown> = { id: 'a', value: { count: 1 }, score: 0 };
   const watch = createSqlWatch({
     db: {
-      query: async <T extends Record<string, unknown>>() => answered<T>([row]),
+      query: async <T extends Record<string, unknown>>() => {
+        return answered<T>([row]);
+      },
     },
     bus,
     query: sql<Record<string, unknown>>`SELECT id, value, score FROM people`,

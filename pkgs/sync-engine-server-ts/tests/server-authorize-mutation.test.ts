@@ -67,30 +67,35 @@ async function openHost(
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, syncEngineServerSchema);
-  const ran: Array<{ readonly args: unknown; readonly env: MutationEnv }> = [];
+  const ran: { readonly args: unknown; readonly env: MutationEnv }[] = [];
   const ping = defineMutation<{ readonly n: number }>({
     name: 'ping',
     args: pingArgs,
     ...(contentRulesTime === undefined ? {} : { contentRulesTime }),
-    async run({ env }, args) {
-      if (
-        env.contentRules?.checkWrite('note', 'changed rule').allowed === false
-      )
-        throw new MutationError(
-          'not_allowed',
-          'This note is no longer allowed.'
-        );
-      ran.push({ args, env });
+    run({ env }, args) {
+      return new Promise<void>((resolve) => {
+        if (
+          env.contentRules?.checkWrite('note', 'changed rule').allowed === false
+        )
+          throw new MutationError(
+            'not_allowed',
+            'This note is no longer allowed.'
+          );
+        ran.push({ args, env });
+
+        resolve();
+      });
     },
   });
   let id = 0;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'actor',
-      deviceId: 'device',
-      accountId: null,
-      isAnon: true,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'actor',
+        deviceId: 'device',
+        accountId: null,
+        isAnon: true,
+      }),
     getSql: () => db,
     queries: {},
     mutations: mutationRegistry([ping]),
@@ -123,7 +128,7 @@ async function hookRejectsBeforeBodyRuns() {
 
 async function hookSeesClientClockAndServerClock() {
   // regression: sync-server-clock-missing-from-body
-  const seen: Array<{ readonly client: string; readonly server: number }> = [];
+  const seen: { readonly client: string; readonly server: number }[] = [];
   const host = await openHost(async ({ env, serverNow }) => {
     seen.push({
       client: env.now().toISOString(),

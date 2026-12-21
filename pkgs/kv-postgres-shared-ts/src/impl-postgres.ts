@@ -107,10 +107,14 @@ export class KvImplPostgres implements Kv {
     );
   }
 
-  async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
-    return this.sqlClient.transaction(async (sqlTx) => {
-      const adapter = new KvImplPostgresTx(sqlTx, this.now);
-      return fn(adapter);
+  tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      resolve(
+        this.sqlClient.transaction(async (sqlTx) => {
+          const adapter = new KvImplPostgresTx(sqlTx, this.now);
+          return fn(adapter);
+        })
+      );
     });
   }
 }

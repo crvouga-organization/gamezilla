@@ -8,7 +8,7 @@ export type QueuedCommand = {
   payload: RoomCommandPayload;
 };
 
-export interface ClientRoomStorage {
+export type ClientRoomStorage = {
   loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }>;
   appendCommitted(entries: readonly LogEntry[]): Promise<void>;
   resetCommitted(): Promise<void>;
@@ -19,4 +19,4 @@ export interface ClientRoomStorage {
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean>;
-}
+};

@@ -46,9 +46,12 @@ function pendingPairing() {
                 hostStarts: false,
               },
             }),
-            onChoose: async (input) => {
-              sent.push(input);
-            },
+            onChoose: (input) =>
+              new Promise<void>((resolve) => {
+                sent.push(input);
+
+                resolve();
+              }),
           })
         }
       />

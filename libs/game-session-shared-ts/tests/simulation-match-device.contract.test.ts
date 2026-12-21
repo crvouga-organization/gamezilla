@@ -55,13 +55,15 @@ test('a partitioned source space releases held motion and fences delayed control
   const rig = await liveSessionRoom(false, heldGame, true, {
     storage: new InMemoryRoomStorage(),
     at: 0,
-    readSource: async (topic, states) => {
-      if (partitioned && topic === 'space:alice') {
-        heldReads++;
-        return blocked.promise;
-      }
-      return states.get(topic) ?? {};
-    },
+    readSource: (topic, states) =>
+      new Promise((resolve) => {
+        if (partitioned && topic === 'space:alice') {
+          heldReads++;
+          resolve(blocked.promise);
+          return;
+        }
+        resolve(states.get(topic) ?? {});
+      }),
   });
   try {
     const alice = await rig.connect('alice');

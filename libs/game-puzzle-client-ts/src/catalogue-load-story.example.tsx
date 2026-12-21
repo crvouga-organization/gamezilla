@@ -79,8 +79,8 @@ export const STORY_LOAD_ARGS = {
   job: null,
   source: STORY_SOURCE_SAVED,
   onSelectFile: fn(),
-  onSave: fn(async () => undefined),
+  onSave: fn(() => Promise.resolve(undefined)),
   onRecheck: fn(),
-  onStart: fn(async () => undefined),
-  onStop: fn(async () => undefined),
+  onStart: fn(() => Promise.resolve(undefined)),
+  onStop: fn(() => Promise.resolve(undefined)),
 } satisfies CatalogueLoadScreenViewProps;

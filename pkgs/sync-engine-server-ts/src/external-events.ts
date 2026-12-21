@@ -63,13 +63,15 @@ type EventRow = {
   readonly attempts: number;
 };
 
-async function claimEvents(
+function claimEvents(
   deps: ExternalEventsDeps,
   source: string,
   limit: number
 ): Promise<readonly EventRow[]> {
-  const nowIso = iso(deps.now());
-  return deps.db.query(sql<EventRow>`
+  return new Promise<readonly EventRow[]>((resolve) => {
+    const nowIso = iso(deps.now());
+    resolve(
+      deps.db.query(sql<EventRow>`
     UPDATE sync_engine_external_events
     SET lease_until = ${iso(deps.now() + EXTERNAL_EVENT_LEASE_MS)},
         attempts = attempts + 1, updated_at = ${nowIso}
@@ -85,7 +87,9 @@ async function claimEvents(
     AND status = ${'received'}
     AND (lease_until IS NULL OR lease_until <= ${nowIso})
     RETURNING id, source, event_id, order_key, payload, attempts
-  `);
+  `)
+    );
+  });
 }
 
 async function settleEvent(

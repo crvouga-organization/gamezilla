@@ -32,7 +32,9 @@ async function heldJoin(
   await ui.get(Handles.spaceJoin).tap({ timeoutMs: 15_000 });
   await pollUntil(
     s,
-    async () => (barrier.requestsStarted() > 0 ? true : null),
+    async () => {
+      return barrier.requestsStarted() > 0 ? true : null;
+    },
     {
       maxMs: 5_000,
       description: 'join submitted without an answer',

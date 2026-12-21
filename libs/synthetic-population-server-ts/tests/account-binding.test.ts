@@ -33,10 +33,10 @@ async function bindingFixture() {
     email: assignment.email,
     expireOnResolution: false,
   };
-  const notified: Array<{
+  const notified: {
     readonly id: string;
     readonly profileRow: Record<string, unknown> | undefined;
-  }> = [];
+  }[] = [];
   const deps = {
     db: f.db,
     ports: f.ports,
@@ -93,22 +93,25 @@ function bindingAuthServer(
 ): AuthServerPort {
   return {
     provider: 'binding-port',
-    verifySessionToken: async (token) => {
-      state.checks += 1;
-      if (state.expireOnResolution && state.checks === 2)
-        f.clock.advance(identity.leaseMs);
-      return token === 'verified-session'
-        ? {
-            externalUserId: identity.externalId,
-            accountId: identity.accountId,
-            email: state.email,
-            expiresAt: null,
-            authenticatedAt: null,
-          }
-        : null;
-    },
-    getUser: async () => null,
-    deleteUser: async () => undefined,
+    verifySessionToken: (token) =>
+      new Promise((resolve) => {
+        state.checks += 1;
+        if (state.expireOnResolution && state.checks === 2)
+          f.clock.advance(identity.leaseMs);
+        resolve(
+          token === 'verified-session'
+            ? {
+                externalUserId: identity.externalId,
+                accountId: identity.accountId,
+                email: state.email,
+                expiresAt: null,
+                authenticatedAt: null,
+              }
+            : null
+        );
+      }),
+    getUser: () => Promise.resolve(null),
+    deleteUser: () => Promise.resolve(undefined),
   };
 }
 

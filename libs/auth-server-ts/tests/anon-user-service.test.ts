@@ -46,8 +46,8 @@ function idpAuthServer(): AuthServerPort {
     provider: 'idp',
     deleteUser: () =>
       Promise.reject(new Error('deleteUser is outside this fixture')),
-    verifySessionToken: async () => null,
-    getUser: async () => null,
+    verifySessionToken: () => Promise.resolve(null),
+    getUser: () => Promise.resolve(null),
   };
 }
 

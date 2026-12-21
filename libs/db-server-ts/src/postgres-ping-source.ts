@@ -6,12 +6,12 @@ import { SqlClientImplBunPostgres as SqlClientImplPostgresTcp } from '@pkgs/sql-
 import { raw, unsafe } from '@pkgs/sql-root-shared-ts/sql';
 import { fetchSecret } from './secret-io';
 
-export interface DatabasePingResult {
+export type DatabasePingResult = {
   readonly ok: boolean;
   readonly host?: string;
   readonly durationMs: number;
   readonly error?: string;
-}
+};
 
 type ProbeResult =
   | { readonly ok: true }

@@ -160,27 +160,34 @@ function pushOptions(
   };
 }
 
-async function openAppLocalDb(
+function openAppLocalDb(
   args: CreateAppLocalSyncEngineArgs
 ): Promise<SqlClient> {
-  if (
-    args.openSqlClient === undefined &&
-    args.databaseName.startsWith('harness_')
-  ) {
-    throw new Error(
-      `createAppLocalSyncEngine: refusing OPFS open for harness database "${args.databaseName}" — inject openSqlClient`
+  return new Promise<SqlClient>((resolve) => {
+    if (
+      args.openSqlClient === undefined &&
+      args.databaseName.startsWith('harness_')
+    ) {
+      throw new Error(
+        `createAppLocalSyncEngine: refusing OPFS open for harness database "${args.databaseName}" — inject openSqlClient`
+      );
+    }
+    if (args.openSqlClient === undefined) {
+      resolve(
+        openMainSqlClient(
+          args.userId,
+          args.timers,
+          createLogger({ name: 'sqlite-web', now: args.clock.now })
+        )
+      );
+      return;
+    }
+    resolve(
+      args.openSqlClient({
+        userId: args.userId,
+        databaseName: args.databaseName,
+      })
     );
-  }
-  if (args.openSqlClient === undefined) {
-    return openMainSqlClient(
-      args.userId,
-      args.timers,
-      createLogger({ name: 'sqlite-web', now: args.clock.now })
-    );
-  }
-  return args.openSqlClient({
-    userId: args.userId,
-    databaseName: args.databaseName,
   });
 }
 

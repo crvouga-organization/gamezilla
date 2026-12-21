@@ -131,7 +131,11 @@ export class TrailRecordExporter implements SpanExporter {
     }
   }
 
-  async forceFlush(): Promise<void> {}
+  forceFlush(): Promise<void> {
+    return Promise.resolve();
+  }
 
-  async shutdown(): Promise<void> {}
+  shutdown(): Promise<void> {
+    return Promise.resolve();
+  }
 }

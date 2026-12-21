@@ -81,6 +81,25 @@ function wrapConflictingTransactions(
   };
 }
 
+function conflictAuth() {
+  return Promise.resolve({
+    actorId: 'alice',
+    deviceId: 'phone',
+    accountId: 'alice',
+    isAnon: false,
+  });
+}
+
+function conflictRegistry() {
+  return mutationRegistry([
+    defineMutation({
+      name: 'save',
+      args: z.object({}),
+      run: () => Promise.resolve(),
+    }),
+  ]);
+}
+
 export async function conflictHost(
   failures: readonly unknown[],
   afterCommit?: () => Promise<void>,
@@ -99,17 +118,10 @@ export async function conflictHost(
   });
   const client = wrapClient(wrapper);
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: conflictAuth,
     getSql: () => client,
     queries: {},
-    mutations: mutationRegistry([
-      defineMutation({ name: 'save', args: z.object({}), async run() {} }),
-    ]),
+    mutations: conflictRegistry(),
     now: () => Date.parse(AT),
     createId: () => `id-${++ids}`,
     onCommittedMutations: async () => {

@@ -70,7 +70,7 @@ export function prepareOfflinePlay(
     return;
   }
   const workers = navigator.serviceWorker;
-  const connected = !preference.isOffline() && navigator.onLine !== false;
+  const connected = !preference.isOffline() && navigator.onLine;
   setAvailability(
     workers.controller?.scriptURL.endsWith('/offline-play.js')
       ? 'ready'

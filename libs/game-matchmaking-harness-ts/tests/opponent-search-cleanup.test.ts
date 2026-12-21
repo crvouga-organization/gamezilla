@@ -29,7 +29,13 @@ test('owned search cancellation reaches the server before its browser is dispose
   };
   const harness = partialProductHarness({
     actors: new Map([
-      ['alice', { ui, localSql: () => ({ query: async () => [{ pending }] }) }],
+      [
+        'alice',
+        {
+          ui,
+          localSql: () => ({ query: () => Promise.resolve([{ pending }]) }),
+        },
+      ],
     ]),
     session: {
       scheduler: { virtual: true, starvedAdvances: () => 0 },
@@ -37,7 +43,7 @@ test('owned search cancellation reaches the server before its browser is dispose
         pending = 0;
         events.push('acknowledged');
       },
-      waitForIdle: async () => {},
+      waitForIdle: async () => Promise.resolve(),
     },
   });
   await Promise.resolve(
@@ -46,9 +52,12 @@ test('owned search cancellation reaches the server before its browser is dispose
   const run = withOpponentSearchCleanup(
     fakeOpenHarness({
       surface: harness,
-      dispose: async () => {
-        events.push('disposed');
-      },
+      dispose: () =>
+        new Promise<void>((resolve) => {
+          events.push('disposed');
+
+          resolve();
+        }),
     })
   );
   await run[Symbol.asyncDispose]();

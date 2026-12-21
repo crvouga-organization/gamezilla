@@ -59,14 +59,16 @@ const noRooms = {
 
 const { clock, timers } = createHarnessClock({ startMs: 0 });
 const db: SqlClient = attachRequestReadScope<SqlClient>({
-  connect: async () => undefined,
-  disconnect: async () => undefined,
-  query: async () => [],
-  run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  connect: () => Promise.resolve(undefined),
+  disconnect: () => Promise.resolve(undefined),
+  query: () => Promise.resolve([]),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   prepare: () => {
     throw new Error('unused');
   },
-  transaction: async (fn) => fn(db),
+  transaction: async (fn) => {
+    return fn(db);
+  },
 });
 
 const mounted = mountProductApp({
@@ -78,7 +80,7 @@ const mounted = mountProductApp({
     createId: () => 'id',
     random: () => 0.5,
     seed: 1n,
-    openSqlClient: async () => db,
+    openSqlClient: () => Promise.resolve(db),
     events: null,
     kv: null,
     blob: new ObjectStoreImplInMemory(),

@@ -73,7 +73,7 @@ function fakeAuthPort(): AuthClientPort {
     session: {
       getSnapshot: () => AUTH_SESSION_INITIAL,
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
     signIn: unused,
     requestEmailLink: unused,
@@ -91,8 +91,8 @@ function fakeAuthPort(): AuthClientPort {
 
 function createLobbyEnvironment(mutations: string[]) {
   const mutationClient: MutationClient = {
-    query: async () => [],
-    drain: async () => undefined,
+    query: () => Promise.resolve([]),
+    drain: () => Promise.resolve(undefined),
     mutate: async (mutation) => {
       mutations.push(mutation.name);
       return { ok: true, mutationId: 'mut-1' };
@@ -112,9 +112,12 @@ function createLobbyEnvironment(mutations: string[]) {
     [SESSION_TOKEN_KEY]: 'session-token',
   };
   const storage = new SecureStorageStore({
-    getItem: async (key: string) => stored[key] ?? null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      new Promise((resolve) => {
+        resolve(stored[key] ?? null);
+      }),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const Router = createRouter({
     history: memoryHistory(),

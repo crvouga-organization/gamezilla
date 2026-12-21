@@ -13,11 +13,7 @@ function isDueForegroundEvent(
   filter: OutboxScopeFilter | undefined
 ): boolean {
   if (filter === undefined) return true;
-  if (
-    filter.consumers !== undefined &&
-    filter.consumers.consumersForType(type).length === 0
-  )
-    return false;
+  if (filter.consumers?.consumersForType(type).length === 0) return false;
   if (filter.nowMs === undefined) return true;
   const availableAt = row['available_at'];
   if (typeof availableAt !== 'string') return true;

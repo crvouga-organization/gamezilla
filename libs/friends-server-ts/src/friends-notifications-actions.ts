@@ -126,10 +126,12 @@ export class FriendsNotificationsActionHandler {
     };
   }
 
-  private async readFriendProfiles(
+  private readFriendProfiles(
     request: FriendRequest
   ): Promise<readonly QueryRow[]> {
-    return this.tx.query(sql<QueryRow>`
+    return new Promise<readonly QueryRow[]>((resolve) => {
+      resolve(
+        this.tx.query(sql<QueryRow>`
       SELECT
         id,
         created_at,
@@ -143,7 +145,9 @@ export class FriendsNotificationsActionHandler {
       FROM profile
       WHERE id IN (${request.fromUserId}, ${request.toUserId})
       ORDER BY id
-    `);
+    `)
+      );
+    });
   }
 
   async handle(

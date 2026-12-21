@@ -24,7 +24,7 @@ const binding = (
   model: 'parameterized-door',
   regressions,
   actions: {},
-  observe: async () => ({}),
+  observe: () => Promise.resolve({}),
 });
 
 test('unscoped pins apply everywhere and scoped pins preserve their input case and order', () => {

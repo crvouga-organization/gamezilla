@@ -42,7 +42,7 @@ async function race(d: Director) {
         expect(scores).toHaveLength(4);
         const [top = 0, next = 0] = [...scores].sort((x, y) => y - x);
         expect(round === 15 || (top === 3 && next < top)).toBe(true);
-        return 'Round ' + round + ' · ' + scores.join(' / ');
+        return `Round ${round}` + ' · ' + scores.join(' / ');
       });
       await a.see('game-result-close');
     }
@@ -245,8 +245,8 @@ async function searches(d: Director) {
   const a = d.actor('A');
   for (let i = 1; i <= 10; i++) {
     await d.step(
-      ['cancel-' + i, 'Guest allowance', 'A'],
-      'Stop search ' + i,
+      [`cancel-${i}`, 'Guest allowance', 'A'],
+      `Stop search ${i}`,
       'A cancellation returns the guest to setup without a game',
       async () => {
         await a.hit('multiplayer-stop');
@@ -256,8 +256,8 @@ async function searches(d: Director) {
       }
     );
     await d.step(
-      ['restart-' + i, 'Guest allowance', 'A'],
-      'Start another search after ' + i + ' cancellations',
+      [`restart-${i}`, 'Guest allowance', 'A'],
+      `Start another search after ${i}` + ' cancellations',
       'The guest can wait again and can still stop',
       async () => {
         await a.hit('multiplayer-find');

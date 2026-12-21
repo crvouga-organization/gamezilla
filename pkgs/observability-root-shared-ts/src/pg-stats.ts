@@ -15,6 +15,6 @@ export type PgStatsResult =
     }
   | { readonly available: false; readonly note: string };
 
-export interface PgStatsSource {
+export type PgStatsSource = {
   slowest(limit: number): Promise<PgStatsResult>;
-}
+};

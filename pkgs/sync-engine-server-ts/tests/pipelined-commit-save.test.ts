@@ -37,8 +37,8 @@ const saveItem = defineMutation({
 
 function stubPubSub(): PubSub {
   return {
-    publish: async () => undefined,
-    publishBatch: async () => undefined,
+    publish: () => Promise.resolve(undefined),
+    publishBatch: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,
@@ -176,12 +176,13 @@ test('POST /mutations pipelines COMMIT in the same wave as observability log and
     const tracked = pipelinedCommitDatabase(raw);
     let ids = 0;
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: 'alice',
+          deviceId: 'phone',
+          accountId: 'alice',
+          isAnon: false,
+        }),
       getSql: () => retryingConflicts(tracked.client, NO_WAIT_BACKOFF),
       queries: {},
       mutations: mutationRegistry([saveItem]),
@@ -224,12 +225,13 @@ test('POST /mutations pipelines COMMIT with observability log even without pubsu
     const tracked = pipelinedCommitDatabase(raw);
     let ids = 0;
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: 'alice',
+          deviceId: 'phone',
+          accountId: 'alice',
+          isAnon: false,
+        }),
       getSql: () => retryingConflicts(tracked.client, NO_WAIT_BACKOFF),
       queries: {},
       mutations: mutationRegistry([saveItem]),
@@ -257,12 +259,13 @@ test('POST /mutations retries cleanly when a final-wave topic sequence write con
     });
     let ids = 0;
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: 'alice',
+          deviceId: 'phone',
+          accountId: 'alice',
+          isAnon: false,
+        }),
       getSql: () => retryingConflicts(tracked.client, NO_WAIT_BACKOFF),
       queries: {},
       mutations: mutationRegistry([saveItem]),

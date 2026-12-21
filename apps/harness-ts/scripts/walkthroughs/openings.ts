@@ -66,7 +66,7 @@ async function measure(a: Player, path: string) {
       .toBe(true);
     const seen = await readOpening(a);
     expect(movedScreens([{ ...seen, path }])).toEqual([]);
-    return path + ' · settled · ' + seen.layoutShift + ' layout shift';
+    return `${path + ' · settled · '}${seen.layoutShift}` + ' layout shift';
   });
 }
 export async function checkLobbyNavigation(d: Director) {
@@ -104,7 +104,10 @@ async function revisit(d: Director) {
         ['reopen-' + key, 'Screen openings', 'A'],
         'Reopen ' + path,
         'The opening settles without moving any content',
-        () => measure(a, path)
+        () =>
+          new Promise<void>((resolve) => {
+            resolve(measure(a, path));
+          })
       );
     } catch (error) {
       if (a.page.isClosed()) throw error;
@@ -126,10 +129,14 @@ async function revisit(d: Director) {
     'Review the screen inventory',
     'Every screen was measured and stayed still',
     () =>
-      a.verify('No unsettled or shifted screens', async () => {
-        expect(failed).toEqual([]);
-        return paths.length + ' screens measured';
-      })
+      a.verify(
+        'No unsettled or shifted screens',
+        () =>
+          new Promise((resolve) => {
+            expect(failed).toEqual([]);
+            resolve(`${paths.length} screens measured`);
+          })
+      )
   );
 }
 export const openings: Plan = {

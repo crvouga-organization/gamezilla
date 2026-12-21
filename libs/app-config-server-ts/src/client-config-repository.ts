@@ -14,12 +14,16 @@ export class ClientConfigRepository {
     private readonly clock: Clock
   ) {}
 
-  async listAll(): Promise<readonly ClientConfigStoredRow[]> {
-    return this.tx.query(sql<ClientConfigStoredRow>`
+  listAll(): Promise<readonly ClientConfigStoredRow[]> {
+    return new Promise<readonly ClientConfigStoredRow[]>((resolve) => {
+      resolve(
+        this.tx.query(sql<ClientConfigStoredRow>`
       SELECT id, value, deleted_at
       FROM client_config
       ORDER BY id
-    `);
+    `)
+      );
+    });
   }
 
   async upsert(args: {

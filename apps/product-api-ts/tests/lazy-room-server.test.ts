@@ -11,19 +11,30 @@ function fakeState(): DurableObjectInstanceState {
     acceptWebSocket: () => {},
     getWebSockets: () => [],
     storage: {
-      get: async () => undefined,
-      put: async () => {},
-      delete: async () => false,
-      list: async () => new Map(),
-      transaction: async (body) =>
-        body({
-          get: async () => undefined,
-          put: async () => {},
-          delete: async () => false,
-          list: async () => new Map(),
-        }),
+      get: () => Promise.resolve(undefined),
+      put: async () => {
+        return Promise.resolve();
+      },
+      delete: () => Promise.resolve(false),
+      list: async () => {
+        return new Map();
+      },
+      transaction: async (body) => {
+        return body({
+          get: () => Promise.resolve(undefined),
+          put: async () => {
+            return Promise.resolve();
+          },
+          delete: () => Promise.resolve(false),
+          list: async () => {
+            return new Map();
+          },
+        });
+      },
     },
-    blockConcurrencyWhile: async (fn) => fn(),
+    blockConcurrencyWhile: async (fn) => {
+      return fn();
+    },
     waitUntil: () => {},
   };
 }
@@ -33,21 +44,35 @@ function makeFakeRoomClass(
   fetchBody: string
 ): DurableObjectClass<Record<string, never>> {
   return class FakeRoom implements DurableObjectInstance {
-    async fetch(request: Request): Promise<Response> {
-      calls.push(`fetch:${new URL(request.url).pathname}`);
-      return new Response(fetchBody);
+    fetch(request: Request): Promise<Response> {
+      return new Promise<Response>((resolve) => {
+        calls.push(`fetch:${new URL(request.url).pathname}`);
+        resolve(new Response(fetchBody));
+      });
     }
-    async alarm(): Promise<void> {
-      calls.push('alarm');
+    alarm(): Promise<void> {
+      return new Promise<void>((resolve) => {
+        calls.push('alarm');
+
+        resolve();
+      });
     }
-    async webSocketMessage(
+    webSocketMessage(
       _ws: WebSocket,
       message: string | ArrayBuffer
     ): Promise<void> {
-      calls.push(`message:${String(message)}`);
+      return new Promise<void>((resolve) => {
+        calls.push(`message:${String(message)}`);
+
+        resolve();
+      });
     }
-    async webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
-      calls.push(`error:${String(error)}`);
+    webSocketError(_ws: WebSocket, error: unknown): Promise<void> {
+      return new Promise<void>((resolve) => {
+        calls.push(`error:${String(error)}`);
+
+        resolve();
+      });
     }
     webSocketClose(_ws: WebSocket, code: number, reason: string): void {
       calls.push(`close:${String(code)}:${reason}`);

@@ -20,8 +20,8 @@ const pending = {
 };
 const ctx = {
   tx: {
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   },
   clock: { now: () => 2000 },
   createId: () => 'id-1',
@@ -56,8 +56,12 @@ test('partial OTLP rejection fails durable delivery despite HTTP 200', async () 
     'https://collector.example/v1/logs',
     {},
     {
-      fetch: async () =>
-        Response.json({ partialSuccess: { rejectedLogRecords: '1' } }),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(
+            Response.json({ partialSuccess: { rejectedLogRecords: '1' } })
+          );
+        }),
     },
     ports.timers
   );

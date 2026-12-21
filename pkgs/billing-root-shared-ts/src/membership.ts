@@ -98,7 +98,7 @@ export type MembershipListPage = {
   readonly cursor: string | null;
 };
 
-export interface MembershipBilling {
+export type MembershipBilling = {
   readonly provider: string;
   cancelMembership(subscriptionId: string): Promise<void>;
   readPayments(customerId: string): Promise<readonly MembershipPayment[]>;
@@ -112,4 +112,4 @@ export interface MembershipBilling {
   listMemberships(request: MembershipListRequest): Promise<MembershipListPage>;
   readPaidCheckout(sessionId: string): Promise<PaidCheckout | null>;
   acknowledgePaidCheckout?(sessionId: string): Promise<void>;
-}
+};

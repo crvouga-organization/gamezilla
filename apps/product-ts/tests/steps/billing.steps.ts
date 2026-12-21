@@ -11,7 +11,7 @@ import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { Then } from './define';
 import { liveSecretOrEmpty, liveSecrets } from './live-secrets';
 
-const LIVE_PREFIX: ReadonlyArray<readonly [string, string]> = [
+const LIVE_PREFIX: readonly (readonly [string, string])[] = [
   [StripeSecretKeys.secretKey, 'sk_live_'],
   [StripeSecretKeys.publishableKey, 'pk_live_'],
   [PaddleSecretKeys.apiKey, 'pdl_live_'],

@@ -12,7 +12,7 @@ const PERIOD_END_S = NOW_MS / 1000 + 7 * 86_400;
 const ENDED_EARLY_S = NOW_MS / 1000 - 86_400;
 const WEBHOOK_SECRET = 'whsec_matrix';
 
-const STATUS: ReadonlyArray<readonly [string, MembershipStatus]> = [
+const STATUS: readonly (readonly [string, MembershipStatus])[] = [
   ['incomplete', 'incomplete'],
   ['incomplete_expired', 'ended'],
   ['trialing', 'trialing'],
@@ -24,22 +24,23 @@ const STATUS: ReadonlyArray<readonly [string, MembershipStatus]> = [
   ['some_future_status', 'ended'],
 ];
 
-const ENDED_AT: ReadonlyArray<readonly [string, number | null, number]> = [
+const ENDED_AT: readonly (readonly [string, number | null, number])[] = [
   ['none', null, PERIOD_END_S * 1000],
   ['before the period end', ENDED_EARLY_S, ENDED_EARLY_S * 1000],
   ['at the period end', PERIOD_END_S, PERIOD_END_S * 1000],
 ];
 
-const PRICES: ReadonlyArray<readonly [string | null, string | null]> = [
+const PRICES: readonly (readonly [string | null, string | null])[] = [
   ['subscription_monthly', 'subscription_monthly'],
   ['subscription_yearly', 'subscription_yearly'],
   ['legacy_price', null],
   [null, null],
 ];
 
-const EVENTS: ReadonlyArray<
-  readonly [string, 'project' | 'project_ended' | 'ignore']
-> = [
+const EVENTS: readonly (readonly [
+  string,
+  'project' | 'project_ended' | 'ignore',
+])[] = [
   ['customer.subscription.created', 'project'],
   ['customer.subscription.updated', 'project'],
   ['customer.subscription.paused', 'project'],

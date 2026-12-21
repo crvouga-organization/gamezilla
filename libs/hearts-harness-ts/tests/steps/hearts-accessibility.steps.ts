@@ -135,8 +135,9 @@ Then(
   async (w, actor: string) => {
     const view = await seesOnce(w, actor, (v) => v.hand.length > 0);
     for (const shown of view.hand) {
-      const rank =
-        shown.card[0] === 'T' ? '10' : present(shown.card[0], 'shown.card[0]');
+      const rank = shown.card.startsWith('T')
+        ? '10'
+        : present(shown.card[0], 'shown.card[0]');
       const suit = present(shown.card[1], 'shown.card[1]');
       expect(shown.face).toEqual([
         rank,

@@ -171,9 +171,12 @@ function theLobbyPart6(): void {
     const chosen: unknown[] = [];
     mountFrame(() =>
       setupProps({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
         setup: hostSetup({
           options: {
             players: null,
@@ -257,9 +260,12 @@ function theLobbyPart9(): void {
       setupProps({
         viewerSide: null,
         play: FRAME_NO_PLAY,
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
         setup: hostSetup({
           seats: [
             setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
@@ -380,9 +386,12 @@ function aSeatPart4(): void {
     const chosen: unknown[] = [];
     mountFrame(() =>
       setupProps({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
@@ -451,9 +460,12 @@ test.each([0, 5])(
     mountFrame(
       () =>
         setupProps({
-          onChoose: async (input) => {
-            chosen.push(input);
-          },
+          onChoose: (input) =>
+            new Promise<void>((resolve) => {
+              chosen.push(input);
+
+              resolve();
+            }),
           setup: hostSetup({
             options: {
               players: null,

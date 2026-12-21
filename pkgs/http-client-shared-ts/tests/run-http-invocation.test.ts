@@ -4,7 +4,10 @@ import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-
 
 function http() {
   return createScopedHttpClient({
-    fetch: async () => Response.json({ ok: true }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ ok: true }));
+      }),
   });
 }
 

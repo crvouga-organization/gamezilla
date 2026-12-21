@@ -32,9 +32,12 @@ function reconnectingSetup(side: 'white' | 'black') {
       const node = base.get(id);
       return {
         ...node,
-        isVisible: async () => false,
-        wait: async () => {},
-        attribute: async (name) => setupAttribute(id, name, selected, side),
+        isVisible: () => Promise.resolve(false),
+        wait: () => Promise.resolve(),
+        attribute: (name) =>
+          new Promise((resolve) => {
+            resolve(setupAttribute(id, name, selected, side));
+          }),
         tap: async () => {
           if (!online) throw new Error(`node ${id} tap: waiting for visible`);
           events.push(id);
@@ -68,8 +71,14 @@ test('both people reconnect before arranging the private setup', async () => {
   expect(
     await readyKnownSetups(
       {
-        act: async (_name, gestures) => gestures(host.ui),
-        actAsGuest: async (_name, gestures) => gestures(peer.ui),
+        act: (_name, gestures) =>
+          new Promise<void>((resolve) => {
+            resolve(gestures(host.ui));
+          }),
+        actAsGuest: (_name, gestures) =>
+          new Promise<void>((resolve) => {
+            resolve(gestures(peer.ui));
+          }),
       },
       BATTLESHIP_PLAYABLE
     )

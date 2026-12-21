@@ -70,7 +70,7 @@ const LOAD_FAILURE =
   /Cannot find module|Unhandled error between tests|error: Could not resolve/;
 
 function failedOnAssertion(output: string): boolean {
-  return /\(fail\) /.test(output) && !LOAD_FAILURE.test(output);
+  return output.includes('(fail) ') && !LOAD_FAILURE.test(output);
 }
 
 export function runMutant(mutant: Mutant): MutantRun {

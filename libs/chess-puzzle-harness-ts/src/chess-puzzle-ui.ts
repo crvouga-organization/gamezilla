@@ -66,40 +66,45 @@ async function waitBoardReady(
   );
 }
 
-async function waitExpectedUci(
-  s: ProductHarness,
-  actorId: string
-): Promise<string> {
-  return pollUntil(
-    s,
-    async () => {
-      if (await isPuzzleSolved(s, actorId)) {
-        throw new Error('expected UCI but puzzle already solved');
-      }
-      const uci = await expectedMove(s, actorId);
-      return uci.length >= 4 ? uci : null;
-    },
-    { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'expected uci' }
-  );
+function waitExpectedUci(s: ProductHarness, actorId: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(
+      pollUntil(
+        s,
+        async () => {
+          if (await isPuzzleSolved(s, actorId)) {
+            throw new Error('expected UCI but puzzle already solved');
+          }
+          const uci = await expectedMove(s, actorId);
+          return uci.length >= 4 ? uci : null;
+        },
+        { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'expected uci' }
+      )
+    );
+  });
 }
 
-async function waitAfterHumanMove(
+function waitAfterHumanMove(
   s: ProductHarness,
   actorId: string,
   playedUci: string
 ): Promise<boolean> {
-  const played = playedUci.trim().toLowerCase();
-  return finishedWithin(
-    pollUntil(
-      s,
-      async () => {
-        if (await isPuzzleSolved(s, actorId)) return true;
-        const uci = await expectedMove(s, actorId);
-        return uci.length >= 4 && uci !== played ? true : null;
-      },
-      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'next expected uci' }
-    )
-  );
+  return new Promise<boolean>((resolve) => {
+    const played = playedUci.trim().toLowerCase();
+    resolve(
+      finishedWithin(
+        pollUntil(
+          s,
+          async () => {
+            if (await isPuzzleSolved(s, actorId)) return true;
+            const uci = await expectedMove(s, actorId);
+            return uci.length >= 4 && uci !== played ? true : null;
+          },
+          { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'next expected uci' }
+        )
+      )
+    );
+  });
 }
 
 async function playExpectedMove(
@@ -137,14 +142,15 @@ export async function suggestPuzzleMove(
   await board.drag(from, to);
 }
 
-async function readDisplayFen(
-  s: ProductHarness,
-  actorId: string
-): Promise<string> {
-  return pollUntil(s, () => readPuzzleBoardPosition(s, actorId), {
-    maxMs: WAIT_MS,
-    stepMs: POLL_MS,
-    description: 'display fen',
+function readDisplayFen(s: ProductHarness, actorId: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(
+      pollUntil(s, () => readPuzzleBoardPosition(s, actorId), {
+        maxMs: WAIT_MS,
+        stepMs: POLL_MS,
+        description: 'display fen',
+      })
+    );
   });
 }
 

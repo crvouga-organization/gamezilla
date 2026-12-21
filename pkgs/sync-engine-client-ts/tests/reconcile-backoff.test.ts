@@ -20,7 +20,7 @@ function queryOn(name: string, topics: readonly string[]): QueryDef<unknown> {
     storage: 'entities',
     authority: 'server',
     name,
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: [],
     entryChannel: () => topics.map((topic) => `user:${topic}` as const),
   };
@@ -50,7 +50,7 @@ async function openDb() {
 function liveUpdates() {
   const live: { status: PubSubStatus } = { status: 'connected' };
   const pubsub: PubSub = {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => live.status,
     onStatus: () => () => undefined,
@@ -62,17 +62,20 @@ function liveUpdates() {
 function countingServer() {
   const server = { version: 1 };
   const asked: string[] = [];
-  const postQueries = async (
+  const postQueries = (
     batch: readonly { readonly name: string }[]
-  ): Promise<QueryResponse[]> => {
-    asked.push(...batch.map((query) => query.name));
-    return batch.map(() => ({
-      status: 'ok',
-      tables: {},
-      hash: `v${server.version}`,
-      checkpoint: String(server.version),
-    }));
-  };
+  ): Promise<QueryResponse[]> =>
+    new Promise<QueryResponse[]>((resolve) => {
+      asked.push(...batch.map((query) => query.name));
+      resolve(
+        batch.map(() => ({
+          status: 'ok',
+          tables: {},
+          hash: `v${server.version}`,
+          checkpoint: String(server.version),
+        }))
+      );
+    });
   return { server, asked, postQueries };
 }
 

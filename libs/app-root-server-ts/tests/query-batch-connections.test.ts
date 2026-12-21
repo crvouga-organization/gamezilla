@@ -21,8 +21,8 @@ async function openedFor(
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const opened: Parameters<OpenSqlClient>[0][] = [];
   const client: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: unused,
     run: unused,
     prepare: unused,
@@ -46,10 +46,11 @@ async function openedFor(
       createId: () => 'id',
       desiredClientConfig: null,
       skipDatabaseUrlPolicy: true,
-      openSqlClient: async (args) => {
-        opened.push(args);
-        return client;
-      },
+      openSqlClient: (args) =>
+        new Promise((resolve) => {
+          opened.push(args);
+          resolve(client);
+        }),
     })
   );
   app.post('*', async (c) => c.text(await c.req.text()));
@@ -86,12 +87,14 @@ test('other requests and unreadable batches open the database as before', async 
 function sessionRouteApp(opened: Parameters<OpenSqlClient>[0][]) {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const client: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: unused,
-    transaction: async (fn) => fn(client),
+    transaction: async (fn) => {
+      return fn(client);
+    },
   };
   return new Hono<ApiHonoEnv<AuthContext>>()
     .use(
@@ -122,10 +125,11 @@ function sessionRouteApp(opened: Parameters<OpenSqlClient>[0][]) {
           billingGracePeriodMs: 0,
         },
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async (args) => {
-          opened.push(args);
-          return client;
-        },
+        openSqlClient: (args) =>
+          new Promise((resolve) => {
+            opened.push(args);
+            resolve(client);
+          }),
       })
     )
     .get('/api/auth/session', (c) => c.json({ ok: true }))

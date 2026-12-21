@@ -47,7 +47,7 @@ function workerRoutes(f: Fixture, authorize: () => Promise<void>) {
     getDb: () => f.db,
     ports: f.ports,
     authorize,
-    bindAccount: async () => false,
+    bindAccount: () => Promise.resolve(false),
   });
 }
 
@@ -155,7 +155,7 @@ test('the leased worker takes the newest link once and the row keeps no link', a
       null,
       link('newest'),
     ]);
-    const app = workerRoutes(f, async () => undefined);
+    const app = workerRoutes(f, () => Promise.resolve(undefined));
     const first = await takeOver(app, assignment.lease);
     expect(first).toEqual({
       status: 200,
@@ -189,7 +189,7 @@ test('an expired link is never handed out', async () => {
     });
     f.clock.advance(1_000);
     const taken = await takeOver(
-      workerRoutes(f, async () => undefined),
+      workerRoutes(f, () => Promise.resolve(undefined)),
       assignment.lease
     );
     expect(taken).toMatchObject({ status: 200, body: { link: null } });
@@ -211,7 +211,7 @@ test('a worker reads only the inbox of the Synthetic User it holds the lease for
       link: link('cedar'),
       expiresAt: f.clock.now() + LINK_TTL_MS,
     });
-    const app = workerRoutes(f, async () => undefined);
+    const app = workerRoutes(f, () => Promise.resolve(undefined));
     for (const lease of [
       { ...cedar.lease, workerId: birch.lease.workerId },
       { ...cedar.lease, generation: cedar.lease.generation + 1 },
@@ -257,12 +257,13 @@ test('the inbox RPC rejects an unauthenticated caller before reading any mail', 
             throw new Error('Denied RPC reached the database');
           },
           ports: f.ports,
-          bindAccount: async () => false,
-          authorize: async () => {
-            throw new UnauthorizedError(
-              'Synthetic Population Worker authentication required'
-            );
-          },
+          bindAccount: () => Promise.resolve(false),
+          authorize: () =>
+            new Promise<never>(() => {
+              throw new UnauthorizedError(
+                'Synthetic Population Worker authentication required'
+              );
+            }),
         })
       );
     const response = await app.request('/take-sign-in-link', {

@@ -21,13 +21,14 @@ function gestureStrictOpenAuthSession(
   inner: OpenAuthSession,
   openedBeforeAwait: { value: boolean }
 ): OpenAuthSession {
-  return async (authorizationUrl, callbackUrl) => {
-    if (openedBeforeAwait.value) {
-      throw new Error(AUTH_SSO_POPUP_BLOCKED_ERROR);
-    }
-    openedBeforeAwait.value = true;
-    return inner(authorizationUrl, callbackUrl);
-  };
+  return (authorizationUrl, callbackUrl) =>
+    new Promise((resolve) => {
+      if (openedBeforeAwait.value) {
+        throw new Error(AUTH_SSO_POPUP_BLOCKED_ERROR);
+      }
+      openedBeforeAwait.value = true;
+      resolve(inner(authorizationUrl, callbackUrl));
+    });
 }
 
 describe('createInhouseAuthClient / oauth', () => {
@@ -37,23 +38,27 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () => {
-        fetchCalled = true;
-        return new Response(JSON.stringify({ token: 'session-token' }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      },
+      fetch: () =>
+        new Promise((resolve) => {
+          fetchCalled = true;
+          resolve(
+            new Response(JSON.stringify({ token: 'session-token' }), {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+            })
+          );
+        }),
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
-      openAuthSession: async (authorizationUrl) => {
-        openCalledBeforeFetch = !fetchCalled;
-        expect(authorizationUrl).toContain('/auth/oauth/launch');
-        return {
-          type: 'success',
-          url: `${CALLBACK}?code=exchange-code`,
-        };
-      },
+      openAuthSession: (authorizationUrl) =>
+        new Promise((resolve) => {
+          openCalledBeforeFetch = !fetchCalled;
+          expect(authorizationUrl).toContain('/auth/oauth/launch');
+          resolve({
+            type: 'success',
+            url: `${CALLBACK}?code=exchange-code`,
+          });
+        }),
     });
 
     await port.signIn('google');
@@ -64,7 +69,7 @@ describe('createInhouseAuthClient / oauth', () => {
   test('await-before-open is blocked by gesture-strict session', async () => {
     const openedBeforeAwait = { value: true };
     const session = gestureStrictOpenAuthSession(
-      async () => ({ type: 'success', url: `${CALLBACK}?code=x` }),
+      () => Promise.resolve({ type: 'success', url: `${CALLBACK}?code=x` }),
       openedBeforeAwait
     );
     await expect(session('http://launch', CALLBACK)).rejects.toThrow(
@@ -78,14 +83,15 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () =>
-        new Response(JSON.stringify({ token: 't' }), {
+      fetch: async () => {
+        return new Response(JSON.stringify({ token: 't' }), {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }),
+        });
+      },
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
-      openAuthSession: async () => ({ type: 'cancel' }),
+      openAuthSession: () => Promise.resolve({ type: 'cancel' }),
     });
 
     await expect(port.signIn('google')).rejects.toThrow(
@@ -97,12 +103,13 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () => new Response('{}', { status: 404 }),
+      fetch: async () => {
+        return new Response('{}', { status: 404 });
+      },
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
-      openAuthSession: async () => {
-        throw new Error(AUTH_SSO_POPUP_BLOCKED_ERROR);
-      },
+      openAuthSession: () =>
+        Promise.reject(new Error(AUTH_SSO_POPUP_BLOCKED_ERROR)),
     });
 
     await expect(port.signIn('google')).rejects.toThrow(
@@ -114,17 +121,19 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () =>
-        new Response(JSON.stringify({ token: 't' }), {
+      fetch: async () => {
+        return new Response(JSON.stringify({ token: 't' }), {
           status: 200,
           headers: { 'content-type': 'application/json' },
-        }),
+        });
+      },
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
-      openAuthSession: async () => ({
-        type: 'success',
-        url: `${CALLBACK}?state=missing-code`,
-      }),
+      openAuthSession: () =>
+        Promise.resolve({
+          type: 'success',
+          url: `${CALLBACK}?state=missing-code`,
+        }),
     });
 
     await expect(port.signIn('google')).rejects.toThrow(

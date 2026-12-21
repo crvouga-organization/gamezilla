@@ -169,7 +169,7 @@ async function render(clip: Clip, output: string) {
   function footer(t: number) {
     const caption =
       t < reveal
-        ? 'Reveal in ' + (reveal - t) + 's'
+        ? `Reveal in ${reveal - t}` + 's'
         : t < 8
           ? 'Watch closely'
           : clip.answer;

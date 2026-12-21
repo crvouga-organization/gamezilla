@@ -44,19 +44,20 @@ export const controlMatchedGame: ServerOperation = async (c) => {
   const control = new MatchSimulationControl(
     {
       ...createHarnessClock({ startMs: c.nowMs }),
-      readRoom: async (topic) => {
-        readTopic = topic;
-        return room;
-      },
+      readRoom: (topic) =>
+        new Promise((resolve) => {
+          readTopic = topic;
+          resolve(room);
+        }),
       enqueue: (work) => work(),
-      saveLiveState: async () => true,
-      commitCommand: async () => undefined,
+      saveLiveState: () => Promise.resolve(true),
+      commitCommand: () => Promise.resolve(undefined),
       broadcast: () => undefined,
       onError: (error) => {
         throw error;
       },
     },
-    () => {}
+    () => undefined
   );
   try {
     const accepted = await control.accept(id, proof);

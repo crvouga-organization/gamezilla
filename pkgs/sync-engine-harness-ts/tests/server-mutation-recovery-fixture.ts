@@ -10,10 +10,12 @@ import { createWorldTracker } from './operation-world-fixture';
 
 export const worlds = createWorldTracker();
 
-export async function open(
+export function open(
   options: Parameters<ReturnType<typeof createWorldTracker>['open']>[0] = {}
 ): Promise<OperationWorld> {
-  return worlds.open(options);
+  return new Promise<OperationWorld>((resolve) => {
+    resolve(worlds.open(options));
+  });
 }
 
 export function phaseOf<D extends AnyServerMutation>(

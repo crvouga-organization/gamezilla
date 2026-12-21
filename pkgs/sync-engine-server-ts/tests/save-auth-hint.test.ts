@@ -105,7 +105,7 @@ function connectedPubsub(): NonNullable<
   Parameters<typeof createSyncApp>[0]['pubsub']
 > {
   return {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,

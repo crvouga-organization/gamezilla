@@ -61,7 +61,7 @@ export class PuzzleSeedReporter {
   }) {
     this.#now = args.now;
     this.#logger = args.logger;
-    this.#tty = args.pretty === true && process.stderr.isTTY === true;
+    this.#tty = args.pretty && process.stderr.isTTY;
   }
 
   phase(title: string, detail?: Record<string, unknown>): void {

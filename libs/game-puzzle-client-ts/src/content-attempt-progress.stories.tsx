@@ -195,7 +195,7 @@ export const ConfirmContinuation: Story = {
           choice={{
             visible: () => true,
             close: fn(),
-            choose: fn(async () => undefined),
+            choose: fn(() => Promise.resolve(undefined)),
           }}
         />
       ),

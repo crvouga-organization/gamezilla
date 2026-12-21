@@ -56,9 +56,7 @@ describe('the last resort', () => {
 
   test('a replacement that cannot be readied is closed and not used', async () => {
     const { client, faulty } = await world({
-      prepareFallback: async () => {
-        throw new Error('schema failed');
-      },
+      prepareFallback: () => Promise.reject(new Error('schema failed')),
     });
     faulty.breakWith(STORAGE_FAULTS.io);
     await expect(client.query(READ_ALL)).rejects.toThrow('schema failed');

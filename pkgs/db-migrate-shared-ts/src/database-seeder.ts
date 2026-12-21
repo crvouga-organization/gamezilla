@@ -6,6 +6,6 @@ export type DatabaseSeederContext = {
   readonly logger: Logger;
 };
 
-export interface DatabaseSeeder {
+export type DatabaseSeeder = {
   seed(ctx: DatabaseSeederContext): Promise<void>;
-}
+};

@@ -59,18 +59,24 @@ export async function waitPuzzleHelp(
   );
 }
 
-export async function waitSolverMayMove(
+export function waitSolverMayMove(
   s: ProductHarness,
   actorId: string
 ): Promise<PuzzleProbe> {
-  return pollUntil(
-    s,
-    async () => {
-      const probe = await readPuzzleProbe(s, actorId);
-      return probe?.status === 'solving' && probe.interactive ? probe : null;
-    },
-    { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'the solver may move' }
-  );
+  return new Promise<PuzzleProbe>((resolve) => {
+    resolve(
+      pollUntil(
+        s,
+        async () => {
+          const probe = await readPuzzleProbe(s, actorId);
+          return probe?.status === 'solving' && probe.interactive
+            ? probe
+            : null;
+        },
+        { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'the solver may move' }
+      )
+    );
+  });
 }
 
 async function boardReadyNow(

@@ -14,15 +14,16 @@ function conflicting(db: SqlClient, failures: number, code: string) {
     connect: () => db.connect(),
     disconnect: () => db.disconnect(),
     query: (query) => db.query(query),
-    run: async (query) => {
-      attempts += 1;
-      if (attempts <= failures)
-        throw Object.assign(
-          new Error('could not serialize access due to concurrent update'),
-          { code }
-        );
-      return db.run(query);
-    },
+    run: (query) =>
+      new Promise((resolve) => {
+        attempts += 1;
+        if (attempts <= failures)
+          throw Object.assign(
+            new Error('could not serialize access due to concurrent update'),
+            { code }
+          );
+        resolve(db.run(query));
+      }),
     prepare: (query) => db.prepare(query),
     transaction: (body, mode) => db.transaction(body, mode),
   };
@@ -82,9 +83,7 @@ test('a notification failure never replays a committed heartbeat', async () => {
     });
     const live = new UserObservatory(race.client, {
       ...f.ports,
-      presenceChanged: async () => {
-        throw failure;
-      },
+      presenceChanged: () => Promise.reject(failure),
     });
     await expect(
       live.heartbeat({ accountId: f.createId(), deviceId: f.createId() }, VALUE)

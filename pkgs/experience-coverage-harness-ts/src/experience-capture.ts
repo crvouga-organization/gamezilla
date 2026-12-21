@@ -192,7 +192,7 @@ export async function capture(run: Run) {
         );
       rows.set(row.key, row);
       if (rows.size % 200 === 0)
-        run.report?.(rows.size + '/' + run.selected.length + '\n');
+        run.report?.(`${`${rows.size}/`}${run.selected.length}` + '\n');
     },
   };
   try {

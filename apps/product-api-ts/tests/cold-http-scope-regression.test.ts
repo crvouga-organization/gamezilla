@@ -5,7 +5,10 @@ import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-
 test('cold server entry isolates overlapping HTTP owners before lazy product boot', async () => {
   // regression: cold-server-http-scope-overlap
   const http = createScopedHttpClient({
-    fetch: async () => Response.json({ ok: true }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ ok: true }));
+      }),
   });
   const entered = Promise.withResolvers<void>();
   const completed = Promise.withResolvers<void>();

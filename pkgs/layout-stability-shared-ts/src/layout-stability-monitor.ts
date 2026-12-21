@@ -140,7 +140,7 @@ function noteDroppedLayoutShifts(state: MonitorState, options: unknown): void {
 
 function observeLayoutShifts(state: MonitorState): void {
   const Observer = state.window.PerformanceObserver;
-  if (Observer?.supportedEntryTypes?.includes('layout-shift') !== true) {
+  if (!Observer?.supportedEntryTypes?.includes('layout-shift')) {
     state.unmeasured = 'this browser does not report layout-shift entries';
     return;
   }

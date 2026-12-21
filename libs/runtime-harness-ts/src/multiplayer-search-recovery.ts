@@ -40,8 +40,10 @@ async function stopSearch(ui: Driver): Promise<void> {
   }
 }
 
-async function gameOutcome(ui: Driver): Promise<string | null> {
-  return ui.get('multiplayer-game').attribute('data-outcome');
+function gameOutcome(ui: Driver): Promise<string | null> {
+  return new Promise<string | null>((resolve) => {
+    resolve(ui.get('multiplayer-game').attribute('data-outcome'));
+  });
 }
 
 async function isOngoingGame(ui: Driver): Promise<boolean> {

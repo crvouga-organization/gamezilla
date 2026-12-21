@@ -40,10 +40,10 @@ test('known people report loading until the local profile read answers', () => {
     },
   });
   const storage = new SecureStorageStore({
-    getItem: async (key: string) =>
-      key === LAST_LOCAL_ACCOUNT_ID_KEY ? ME : null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      Promise.resolve(key === LAST_LOCAL_ACCOUNT_ID_KEY ? ME : null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   let read: ReturnType<typeof useKnownUserProfiles> | undefined;
   const Probe = () => {

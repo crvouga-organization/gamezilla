@@ -29,8 +29,8 @@ export type RaceCourtOptions = {
 
 export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
   const listeners: { receive: Receive; roomChanged: () => void } = {
-    receive: () => {},
-    roomChanged: () => {},
+    receive: () => undefined,
+    roomChanged: () => undefined,
   };
   const connection = connectSimulationPresentation({
     watching: options.watching ?? (() => false),
@@ -55,14 +55,14 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     },
     subscribeSignal: (listener) => {
       listeners.receive = listener;
-      return () => {};
+      return () => undefined;
     },
     subscribeRoom: (listener) => {
       listeners.roomChanged = listener;
-      return () => {};
+      return () => undefined;
     },
-    measure: () => {},
-    changed: options.changed ?? (() => {}),
+    measure: () => undefined,
+    changed: options.changed ?? (() => undefined),
   });
   return { connection, listeners };
 }

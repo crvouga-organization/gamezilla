@@ -57,14 +57,15 @@ test('a delivery does not wait for an earlier one to be announced', async () => 
     registry.register({
       id,
       on: Moved,
-      handler: async () => {
-        delivered.push(id);
-        return { notifyUserIds: [id] };
-      },
+      handler: () =>
+        new Promise((resolve) => {
+          delivered.push(id);
+          resolve({ notifyUserIds: [id] });
+        }),
     });
   const world = await openWorld();
   const published: string[] = [];
-  const answers: Array<() => void> = [];
+  const answers: (() => void)[] = [];
   const pubsub: PubSub = {
     publish: (topic) => {
       published.push(topic);
@@ -139,7 +140,7 @@ test('a delivery that only passes a change on is marked without waiting for its 
   registry.register({
     id: 'pass-on',
     on: Moved,
-    handler: async () => undefined,
+    handler: () => Promise.resolve(undefined),
   });
   const world = await openWorld();
   try {
@@ -163,7 +164,10 @@ test('a delivery that only passes a change on is marked without waiting for its 
   }
 });
 
-async function drainPassOns(ids: readonly string[], passOn = async () => {}) {
+async function drainPassOns(
+  ids: readonly string[],
+  passOn = async () => Promise.resolve()
+) {
   const registry = new OutboxConsumerRegistry();
   for (const id of ids)
     registry.register(defineOutboxPassOn({ id, on: Moved, passOn }));
@@ -214,10 +218,10 @@ test('a delivery with nothing to write is marked by one statement', async () => 
 
 // regression: outbox-room-told-only-after-the-other-room
 test('two rooms are told of one change side by side', async () => {
-  const answers: Array<() => void> = [];
+  const answers: (() => void)[] = [];
   const run = await drainPassOns(
     ['first-room', 'second-room'],
-    () => new Promise<void>((resolve) => answers.push(resolve))
+    async () => new Promise<void>((resolve) => answers.push(resolve))
   );
   try {
     await settle();

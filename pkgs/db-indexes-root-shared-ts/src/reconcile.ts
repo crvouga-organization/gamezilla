@@ -351,7 +351,9 @@ async function runPlanActions(args: {
     if (!safe) continue;
     if (repairIncomplete(args.state, action)) {
       args.state.remaining.push(action);
-      args.state.notes.push('create waiting for repair of ' + action.name);
+      args.state.notes.push(
+        `create waiting for repair of ${String(action.name)}`
+      );
       continue;
     }
     if (

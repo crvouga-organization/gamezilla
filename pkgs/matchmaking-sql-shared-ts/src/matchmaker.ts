@@ -172,13 +172,17 @@ export class Matchmaker {
     );
   }
 
-  async updateFormulas(
+  updateFormulas(
     input: SearchRequest,
     formulas: readonly DistanceFormula[]
   ): Promise<UpdateFormulasResult> {
-    assertDistanceFormulasInput(formulas, 'Matchmaker.updateFormulas');
-    return this.updateFormulasRaw(input, {
-      formulas: formulas.map(serializeFormula),
+    return new Promise<UpdateFormulasResult>((resolve) => {
+      assertDistanceFormulasInput(formulas, 'Matchmaker.updateFormulas');
+      resolve(
+        this.updateFormulasRaw(input, {
+          formulas: formulas.map(serializeFormula),
+        })
+      );
     });
   }
 
@@ -192,35 +196,53 @@ export class Matchmaker {
     );
   }
 
-  async status(
-    ownerId: string,
-    participantId: string
-  ): Promise<StatusResult | null> {
-    return matchmakingTransaction(this.sqlClient, (tx) =>
-      readSearch(tx, ownerId, participantId)
-    );
+  status(ownerId: string, participantId: string): Promise<StatusResult | null> {
+    return new Promise<StatusResult | null>((resolve) => {
+      resolve(
+        matchmakingTransaction(this.sqlClient, (tx) =>
+          readSearch(tx, ownerId, participantId)
+        )
+      );
+    });
   }
 
-  async current(ownerId: string): Promise<CurrentSearch | null> {
-    return matchmakingTransaction(this.sqlClient, (tx) =>
-      readCurrent(tx, ownerId, this.now())
-    );
+  current(ownerId: string): Promise<CurrentSearch | null> {
+    return new Promise<CurrentSearch | null>((resolve) => {
+      resolve(
+        matchmakingTransaction(this.sqlClient, (tx) =>
+          readCurrent(tx, ownerId, this.now())
+        )
+      );
+    });
   }
 
-  async setAvailable(ownerId: string, available: boolean): Promise<void> {
-    return matchmakingTransaction(this.sqlClient, (tx) =>
-      changeAvailability(tx, { ownerId, available, nowMs: this.now() })
-    );
+  setAvailable(ownerId: string, available: boolean): Promise<void> {
+    return new Promise<void>((resolve) => {
+      resolve(
+        matchmakingTransaction(this.sqlClient, (tx) =>
+          changeAvailability(tx, { ownerId, available, nowMs: this.now() })
+        )
+      );
+    });
   }
 
-  async setRestriction(
+  setRestriction(
     ownerA: string,
     ownerB: string,
     restricted: boolean
   ): Promise<void> {
-    return matchmakingTransaction(this.sqlClient, (tx) =>
-      changeRestriction(tx, { ownerA, ownerB, restricted, nowMs: this.now() })
-    );
+    return new Promise<void>((resolve) => {
+      resolve(
+        matchmakingTransaction(this.sqlClient, (tx) =>
+          changeRestriction(tx, {
+            ownerA,
+            ownerB,
+            restricted,
+            nowMs: this.now(),
+          })
+        )
+      );
+    });
   }
 
   private searchPorts(): SearchPorts {
@@ -230,16 +252,20 @@ export class Matchmaker {
     };
   }
 
-  async canPair(ownerA: string, ownerB: string): Promise<boolean> {
-    return matchmakingTransaction(this.sqlClient, (tx) =>
-      canPair(tx, {
-        ownerA,
-        ownerB,
-        radius: this.radius,
-        nowMs: this.now(),
-        restrictionsFor: this.restrictionsFor,
-      })
-    );
+  canPair(ownerA: string, ownerB: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      resolve(
+        matchmakingTransaction(this.sqlClient, (tx) =>
+          canPair(tx, {
+            ownerA,
+            ownerB,
+            radius: this.radius,
+            nowMs: this.now(),
+            restrictionsFor: this.restrictionsFor,
+          })
+        )
+      );
+    });
   }
 
   async runMatchPass(

@@ -30,9 +30,10 @@ test('the local client starts despite the retained database and API failing', as
   const outcome = await start({
     plan: DEVELOPMENT_PLAN,
     repoRoot: '/workspace',
-    need: async () => {
-      throw new Error('Invalid mix of BigInt and other type in addition.');
-    },
+    need: () =>
+      Promise.reject(
+        new Error('Invalid mix of BigInt and other type in addition.')
+      ),
   }).catch((error: unknown) => error);
   expect(outcome).toBe(spawnObserved);
   expect(apiOrigin === DEVELOPMENT_PLAN.apiOrigin).toBe(true);

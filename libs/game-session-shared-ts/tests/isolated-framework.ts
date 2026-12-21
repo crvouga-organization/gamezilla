@@ -13,7 +13,10 @@ export function isolatedFrameworkProof() {
   const definition = defineGame({
     rules,
     capabilities: { 'vs-human': {}, 'vs-bot': { bots } },
-    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance-token',
+      perform: () => Promise.resolve(),
+    },
   });
   const games = createTurnGames([definition.turnGame]);
   const rooms = composeRoomModules(

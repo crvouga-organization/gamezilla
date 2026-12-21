@@ -32,7 +32,7 @@ const notice = {
 const history = { record: String };
 const automation: TurnGame['turnAutomation'] = {
   choose: () => null,
-  perform: async () => {},
+  perform: () => Promise.resolve(),
 };
 const game = (capabilities: TurnGameCapabilities, id = 'race'): TurnGame => ({
   rules: rulesOf(id),

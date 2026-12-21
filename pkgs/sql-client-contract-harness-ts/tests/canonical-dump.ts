@@ -90,7 +90,7 @@ function canonReal(value: unknown): SqlDumpValue | undefined {
 function canonJson(value: unknown): SqlDumpValue | undefined {
   if (typeof value !== 'string') return undefined;
   try {
-    return encodeSqlDumpCell(JSON.parse(value) as unknown);
+    return encodeSqlDumpCell(JSON.parse(value));
   } catch {
     return value;
   }

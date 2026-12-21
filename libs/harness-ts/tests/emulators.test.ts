@@ -12,7 +12,10 @@ test('every vendor emulator is listed and answers its own administration', async
   const idps = createHarnessIdps({
     clock,
     appleKeys: await harnessAppleClientKeys(),
-    toApi: () => async () => new Response(null, { status: 204 }),
+    toApi: () => () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 204 }));
+      }),
   });
   const emulators = harnessEmulators({
     idps,

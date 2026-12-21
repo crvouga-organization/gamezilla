@@ -304,8 +304,8 @@ test('a structured non-lock failure takes precedence over a misleading lock time
   const client = createRecordingPostgresClient(
     createPostgresDbScope('public'),
     {
-      async run() {
-        throw failure;
+      run() {
+        return Promise.reject(failure);
       },
     }
   );
@@ -321,8 +321,8 @@ test('sustained lock contention stops after five transactions without DDL', asyn
   const client = createRecordingPostgresClient(
     createPostgresDbScope('public'),
     {
-      async run() {
-        throw new Error('could not obtain lock');
+      run() {
+        return Promise.reject(new Error('could not obtain lock'));
       },
     }
   );

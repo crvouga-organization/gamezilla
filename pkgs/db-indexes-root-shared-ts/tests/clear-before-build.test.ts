@@ -128,12 +128,15 @@ test('a failed or deferred repair never counts a dependent create as successful'
     );
     const execute = db.execute.bind(db);
     const attempts: string[] = [];
-    db.execute = async (action, deadline) => {
-      attempts.push(action.kind);
-      if (action.kind === 'repair_invalid' && status !== 'ok')
-        return { status, reason: 'locked' };
-      return execute(action, deadline);
-    };
+    db.execute = (action, deadline) =>
+      new Promise((resolve) => {
+        attempts.push(action.kind);
+        if (action.kind === 'repair_invalid' && status !== 'ok') {
+          resolve({ status, reason: 'locked' });
+          return;
+        }
+        resolve(execute(action, deadline));
+      });
     const report = await reconcileIndexes({
       manifest: MANIFEST,
       db,

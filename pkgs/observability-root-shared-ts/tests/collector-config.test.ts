@@ -9,8 +9,10 @@ const ROOM_ATTRIBUTES = [
   'app.room.topic',
 ] as const;
 
-async function config(name: string): Promise<string> {
-  return Bun.file(new URL(name, CONFIG_ROOT)).text();
+function config(name: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(Bun.file(new URL(name, CONFIG_ROOT)).text());
+  });
 }
 
 describe('Collector environment contracts', () => {

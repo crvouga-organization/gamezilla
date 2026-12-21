@@ -18,8 +18,8 @@ import { DEFAULT_OUTBOX_RETRY_POLICY } from './types';
 
 function txAsPrepareDb(tx: SqlTx): SqlClient {
   const db: SqlClient = {
-    connect: async () => {},
-    disconnect: async () => {},
+    connect: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
     query: (query) => tx.query(query),
     run: (query) => tx.run(query),
     transaction: (fn) => fn(db),
@@ -138,7 +138,7 @@ export function defineOutboxPassOn<P>({
     ...defineOutboxConsumer({
       ...def,
       prepare: passOn,
-      handler: async (_ctx, _payload, passedOn) => passedOn,
+      handler: (_ctx, _payload, passedOn) => Promise.resolve(passedOn),
     }),
     writesNothing: true,
   };
@@ -189,7 +189,7 @@ export class OutboxConsumerRegistry {
     this.byType.set(erased.on.type, list);
   }
 
-  registerAll(consumers: ReadonlyArray<OutboxConsumerDef>): void {
+  registerAll(consumers: readonly OutboxConsumerDef[]): void {
     for (const c of consumers) this.register(c);
   }
 

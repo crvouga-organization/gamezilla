@@ -53,10 +53,15 @@ export class RecordingPort implements DbPort {
     this.leaseOwner = seed.leaseHeldBy ?? null;
   }
 
-  async holdReconcileLease(owner: string, _ttlMs: number): Promise<boolean> {
-    if (this.leaseOwner !== null && this.leaseOwner !== owner) return false;
-    this.leaseOwner = owner;
-    return true;
+  holdReconcileLease(owner: string, _ttlMs: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      if (this.leaseOwner !== null && this.leaseOwner !== owner) {
+        resolve(false);
+        return;
+      }
+      this.leaseOwner = owner;
+      resolve(true);
+    });
   }
 
   async releaseReconcileLease(owner: string): Promise<void> {
@@ -71,20 +76,28 @@ export class RecordingPort implements DbPort {
     return parseWithNodeSqlParser(sql, 'Sqlite');
   }
 
-  async introspectIndexes(): Promise<IndexInfo[]> {
-    return this.indexes.map((i) => ({ ...i }));
+  introspectIndexes(): Promise<IndexInfo[]> {
+    return new Promise<IndexInfo[]>((resolve) => {
+      resolve(this.indexes.map((i) => ({ ...i })));
+    });
   }
 
-  async introspectTables(): Promise<TableInfo[]> {
-    return this.tables.map((t) => ({ ...t }));
+  introspectTables(): Promise<TableInfo[]> {
+    return new Promise<TableInfo[]>((resolve) => {
+      resolve(this.tables.map((t) => ({ ...t })));
+    });
   }
 
-  async readIndexUsage(): Promise<UsageInfo[]> {
-    return this.usage.map((u) => ({ ...u }));
+  readIndexUsage(): Promise<UsageInfo[]> {
+    return new Promise<UsageInfo[]>((resolve) => {
+      resolve(this.usage.map((u) => ({ ...u })));
+    });
   }
 
-  async readOwnedMeta(): Promise<OwnedMeta[]> {
-    return this.metas.map((m) => ({ ...m }));
+  readOwnedMeta(): Promise<OwnedMeta[]> {
+    return new Promise<OwnedMeta[]>((resolve) => {
+      resolve(this.metas.map((m) => ({ ...m })));
+    });
   }
 
   async writeOwnedMeta(m: OwnedMeta): Promise<void> {
@@ -99,50 +112,57 @@ export class RecordingPort implements DbPort {
     else this.metas.push(m);
   }
 
-  async evaluateCandidates(
+  evaluateCandidates(
     _stmts: readonly Stmt[],
     cands: readonly Candidate[]
   ): Promise<Eval[]> {
-    const out: Eval[] = [];
-    for (let i = 0; i < cands.length; i++) {
-      const c = present(cands[i], 'cands[i]');
-      const canned = this.evals.get(c.name);
-      if (canned !== undefined) {
-        out.push(canned);
-        continue;
+    return new Promise<Eval[]>((resolve) => {
+      const out: Eval[] = [];
+      for (let i = 0; i < cands.length; i++) {
+        const c = present(cands[i], 'cands[i]');
+        const canned = this.evals.get(c.name);
+        if (canned !== undefined) {
+          out.push(canned);
+          continue;
+        }
+        const improvement = this.defaultImprovement;
+        out.push({
+          candidateName: c.name,
+          improvement,
+          baselineCost: 1000,
+          withIndexCost: 1000 / Math.max(improvement, 0.001),
+          lowConfidence: false,
+        });
       }
-      const improvement = this.defaultImprovement;
-      out.push({
-        candidateName: c.name,
-        improvement,
-        baselineCost: 1000,
-        withIndexCost: 1000 / Math.max(improvement, 0.001),
-        lowConfidence: false,
-      });
-    }
-    return out;
+      resolve(out);
+    });
   }
 
-  async execute(action: PlanAction, _deadline: number): Promise<ActionResult> {
-    this.executed.push(action);
-    if (!this.mutable) return { status: 'ok' };
-    if (action.kind === 'create' && action.definition !== null) {
-      this.indexes.push({
-        name: action.name,
-        table: action.definition.table,
-        columns: action.definition.columns.map((c) => c.name),
-        include: [...action.definition.include],
-        predicate: action.definition.predicate,
-        isUnique: false,
-        isPrimary: false,
-        isValid: true,
-        isOwned: true,
-      });
-    }
-    if (action.kind === 'drop' || action.kind === 'repair_invalid') {
-      this.indexes = this.indexes.filter((i) => i.name !== action.name);
-    }
-    return { status: 'ok' };
+  execute(action: PlanAction, _deadline: number): Promise<ActionResult> {
+    return new Promise<ActionResult>((resolve) => {
+      this.executed.push(action);
+      if (!this.mutable) {
+        resolve({ status: 'ok' });
+        return;
+      }
+      if (action.kind === 'create' && action.definition !== null) {
+        this.indexes.push({
+          name: action.name,
+          table: action.definition.table,
+          columns: action.definition.columns.map((c) => c.name),
+          include: [...action.definition.include],
+          predicate: action.definition.predicate,
+          isUnique: false,
+          isPrimary: false,
+          isValid: true,
+          isOwned: true,
+        });
+      }
+      if (action.kind === 'drop' || action.kind === 'repair_invalid') {
+        this.indexes = this.indexes.filter((i) => i.name !== action.name);
+      }
+      resolve({ status: 'ok' });
+    });
   }
 }
 

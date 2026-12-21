@@ -35,8 +35,8 @@ function createMockPgClient(
 ): PostgresSqlClient {
   const client: PostgresSqlClient = {
     dbScope,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: async <T extends Record<string, unknown>>(
       q: Parameters<SqlClient['query']>[0]
     ) => {
@@ -47,7 +47,7 @@ function createMockPgClient(
       }
       return out;
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },
@@ -58,10 +58,10 @@ function createMockPgClient(
 
 test('leaves non-Postgres clients untouched', () => {
   const sqliteLike: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },
@@ -72,10 +72,13 @@ test('leaves non-Postgres clients untouched', () => {
 
 test('passes small concurrent waves (<= lanes) straight through without wrapping', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    return [{ id: 'ok' }];
-  });
+  const rawClient = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        seen.push(text);
+        resolve([{ id: 'ok' }]);
+      })
+  );
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
   const results = await Promise.all([
     db.query(sql<{ id: string }>`SELECT id FROM a`),
@@ -152,15 +155,18 @@ test('coalesces a large wave across lanes into one combined statement per lane a
 });
 
 test('falls back to individual queries when a combined statement errors so valid siblings succeed', async () => {
-  const rawClient = createMockPgClient(async (text) => {
-    if (text.startsWith('WITH _b0 AS MATERIALIZED')) {
-      throw new Error('column "id" specified more than once');
-    }
-    if (text.includes('broken_table')) {
-      throw new Error('relation "broken_table" does not exist');
-    }
-    return [{ ok: 1 }];
-  });
+  const rawClient = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        if (text.startsWith('WITH _b0 AS MATERIALIZED')) {
+          throw new Error('column "id" specified more than once');
+        }
+        if (text.includes('broken_table')) {
+          throw new Error('relation "broken_table" does not exist');
+        }
+        resolve([{ ok: 1 }]);
+      })
+  );
   const db = withPostgresReadBatching(rawClient, { lanes: 1 });
   const settled = await Promise.allSettled([
     db.query(sql<{ ok: number }>`SELECT 1 AS ok FROM good_a`),
@@ -188,7 +194,7 @@ test('rejects writes, locking reads, and commented SQL from coalescing and prese
 
   const scope = createRequestReadScope();
   const base = attachRequestReadScope(
-    createMockPgClient(async () => []),
+    createMockPgClient(() => Promise.resolve([])),
     scope
   );
   const wrapped = withPostgresReadBatching(base);
@@ -197,14 +203,20 @@ test('rejects writes, locking reads, and commented SQL from coalescing and prese
 
 test('coalesces reads separated by authorize and prepareQuery microtask hops into one wave', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    const count = (text.match(/AS _r\d+/g) ?? []).length;
-    if (count === 0) return [{ id: 'direct' }];
-    const row: Record<string, unknown> = {};
-    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-    return [row];
-  });
+  const rawClient = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        seen.push(text);
+        const count = (text.match(/AS _r\d+/g) ?? []).length;
+        if (count === 0) {
+          resolve([{ id: 'direct' }]);
+          return;
+        }
+        const row: Record<string, unknown> = {};
+        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+        resolve([row]);
+      })
+  );
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
   const authorizeReads = [
@@ -281,16 +293,20 @@ test('coalesces a follow-up wave into available lanes while earlier statements a
 
 test('write barrier flushes queued reads synchronously before executing run without double-dispatch', async () => {
   const order: string[] = [];
-  const base = createMockPgClient(async (text) => {
-    order.push(`query:${text}`);
-    return [{ id: 'r1' }];
-  });
+  const base = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        order.push(`query:${text}`);
+        resolve([{ id: 'r1' }]);
+      })
+  );
   const rawClient: PostgresSqlClient = {
     ...base,
-    run: async (q) => {
-      order.push(`run:${q.sql}`);
-      return { changes: 1, lastInsertRowid: 0 };
-    },
+    run: (q) =>
+      new Promise((resolve) => {
+        order.push(`run:${q.sql}`);
+        resolve({ changes: 1, lastInsertRowid: 0 });
+      }),
   };
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
@@ -307,14 +323,20 @@ test('write barrier flushes queued reads synchronously before executing run with
 
 test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    const count = (text.match(/AS _r\d+/g) ?? []).length;
-    if (count === 0) return [{ id: 'direct' }];
-    const row: Record<string, unknown> = {};
-    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-    return [row];
-  });
+  const rawClient = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        seen.push(text);
+        const count = (text.match(/AS _r\d+/g) ?? []).length;
+        if (count === 0) {
+          resolve([{ id: 'direct' }]);
+          return;
+        }
+        const row: Record<string, unknown> = {};
+        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+        resolve([row]);
+      })
+  );
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
   async function afterTicks(ticks: number): Promise<void> {
@@ -357,14 +379,20 @@ test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave
 
 test('dispatches large bulk-parameter queries directly instead of wrapping them into jsonb_agg statements', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    const count = (text.match(/AS _r\d+/g) ?? []).length;
-    if (count === 0) return [{ id: 'bulk' }];
-    const row: Record<string, unknown> = {};
-    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-    return [row];
-  });
+  const rawClient = createMockPgClient(
+    (text) =>
+      new Promise((resolve) => {
+        seen.push(text);
+        const count = (text.match(/AS _r\d+/g) ?? []).length;
+        if (count === 0) {
+          resolve([{ id: 'bulk' }]);
+          return;
+        }
+        const row: Record<string, unknown> = {};
+        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+        resolve([row]);
+      })
+  );
   const db = withPostgresReadBatching(rawClient, { lanes: 1 });
   const ids = Array.from({ length: 80 }, (_, i) => `rev-${String(i)}`);
   const manyValues = sql<{

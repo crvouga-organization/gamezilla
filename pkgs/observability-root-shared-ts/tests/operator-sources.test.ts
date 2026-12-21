@@ -5,13 +5,17 @@ describe('operator query sources', () => {
   test('identity lookup normalizes facts and returns only durable user ids', async () => {
     const seen: string[] = [];
     const resolver = new LookupIdentityResolver({
-      async byUsername(value) {
-        seen.push(`username:${value}`);
-        return 'user-1';
+      byUsername(value) {
+        return new Promise((resolve) => {
+          seen.push(`username:${value}`);
+          resolve('user-1');
+        });
       },
-      async byEmail(value) {
-        seen.push(`email:${value}`);
-        return 'user-2';
+      byEmail(value) {
+        return new Promise((resolve) => {
+          seen.push(`email:${value}`);
+          resolve('user-2');
+        });
       },
     });
     expect(await resolver.resolve(' Alice ')).toEqual({
@@ -28,16 +32,20 @@ describe('operator query sources', () => {
   test('a display name resolves every matching account and leaves a username alone', async () => {
     const seen: string[] = [];
     const resolver = new LookupIdentityResolver({
-      async byUsername(value) {
-        seen.push(`username:${value}`);
-        return value === 'alice' ? 'user-1' : null;
+      byUsername(value) {
+        return new Promise((resolve) => {
+          seen.push(`username:${value}`);
+          resolve(value === 'alice' ? 'user-1' : null);
+        });
       },
-      async byEmail() {
-        return null;
+      byEmail() {
+        return Promise.resolve(null);
       },
-      async byName(value) {
-        seen.push(`name:${value}`);
-        return value === 'chris vouga' ? ['user-chris', 'user-other'] : [];
+      byName(value) {
+        return new Promise((resolve) => {
+          seen.push(`name:${value}`);
+          resolve(value === 'chris vouga' ? ['user-chris', 'user-other'] : []);
+        });
       },
     });
     expect(await resolver.resolve(' Alice ')).toEqual({

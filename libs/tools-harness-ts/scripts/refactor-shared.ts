@@ -434,6 +434,12 @@ function dotNotationEdit(
   const name = node.argumentExpression.text;
   if (!VALID_IDENT_RE.test(name)) return undefined;
   if (
+    ts.isPropertyAccessExpression(node.expression) &&
+    node.expression.name.text === 'env'
+  ) {
+    return undefined;
+  }
+  if (
     !hasDeclaredProperty(
       checker.getTypeAtLocation(node.expression),
       name,

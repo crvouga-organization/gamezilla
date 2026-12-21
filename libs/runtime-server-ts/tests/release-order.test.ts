@@ -9,10 +9,13 @@ import {
 function memoryStore(): SequenceStore {
   let record: Awaited<ReturnType<SequenceStore['get']>> = null;
   return {
-    get: async () => record,
-    put: async (_key, value) => {
-      record = value;
-    },
+    get: () => Promise.resolve(record),
+    put: (_key, value) =>
+      new Promise<void>((resolve) => {
+        record = value;
+
+        resolve();
+      }),
   };
 }
 
@@ -118,10 +121,8 @@ test('an invalid claim or damaged sequence cannot reset the release order', asyn
   }
   expect(await recordedSequence(store)).toBe(9);
   const damaged: SequenceStore = {
-    get: async () => ({}),
-    put: async () => {
-      throw new Error('unexpected write');
-    },
+    get: () => Promise.resolve({}),
+    put: () => Promise.reject(new Error('unexpected write')),
   };
   await expect(claimDataRelease(damaged, 1)).rejects.toThrow(
     'invalid stored release sequence'

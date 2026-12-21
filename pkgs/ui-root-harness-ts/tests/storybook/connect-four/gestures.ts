@@ -130,13 +130,13 @@ async function cancelSwipe(page: Page, touch: boolean) {
 
 export function defineGestures(width: number) {
   test.describe(`Connect Four rack ${width}`, () => {
-    test('storybook integration: connect-four keyboard takes over a pending slide', async ({
+    test('storybook integration: connect-four keyboard takes over a pending slide', ({
       page,
     }) => switchToKeyboard(page, width === 390));
-    test('storybook integration: connect-four vertical swipe and multi-touch cancellation', async ({
+    test('storybook integration: connect-four vertical swipe and multi-touch cancellation', ({
       page,
     }) => cancelSwipe(page, width === 390));
-    test('storybook integration: connect-four canceled aim and keyboard recovery', async ({
+    test('storybook integration: connect-four canceled aim and keyboard recovery', ({
       page,
     }) => cancelAim(page, width === 390));
     test('storybook integration: connect-four slide and release one disc', async ({

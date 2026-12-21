@@ -77,8 +77,7 @@ function membershipCacheFor(scope: RequestReadScope): SpaceMembershipCache {
   const membersVersion = requestReadVersion(scope, 'spaces_users');
   const existing = prefetchedMemberships.get(scope);
   if (
-    existing !== undefined &&
-    existing.spacesVersion === spacesVersion &&
+    existing?.spacesVersion === spacesVersion &&
     existing.membersVersion === membersVersion
   ) {
     return existing;

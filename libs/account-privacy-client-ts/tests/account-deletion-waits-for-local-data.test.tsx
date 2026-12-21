@@ -40,11 +40,11 @@ function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
     },
     watch: unusedMember,
     openQuery: unusedMember,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unusedMember,
     subscribeQueries: unusedMember,
     status: {
@@ -125,7 +125,7 @@ function fakeAuthPort(): AuthClientPort {
     session: {
       getSnapshot: () => AUTH_SESSION_INITIAL,
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
     signIn: unusedMember,
     requestEmailLink: unusedMember,
@@ -152,9 +152,9 @@ function fakeMutationClient(): MutationClient {
 function mount(engine: SyncEngine) {
   const time = createHarnessClock();
   const storage = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>

@@ -184,11 +184,13 @@ export type UnackedWriteRejection = {
   readonly meta: string | null;
 };
 
-export async function listUnackedWriteRejections(
+export function listUnackedWriteRejections(
   db: Pick<SqlClient, 'query'>,
   clientId: string
 ): Promise<readonly UnackedWriteRejection[]> {
-  return db.query(sql<UnackedWriteRejection>`
+  return new Promise<readonly UnackedWriteRejection[]>((resolve) => {
+    resolve(
+      db.query(sql<UnackedWriteRejection>`
     SELECT
       wr.id AS id,
       wr.mutation_id AS "mutationId",
@@ -199,7 +201,9 @@ export async function listUnackedWriteRejections(
     WHERE wr.client_id = ${clientId}
       AND wr.acknowledged = ${0}
       AND wr.deleted_at IS NULL
-  `);
+  `)
+    );
+  });
 }
 
 export async function pendingMutationCount(

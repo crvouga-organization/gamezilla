@@ -27,26 +27,27 @@ export type CreateHarnessHttpRpcArgs = {
 export function createHarnessHttpRpc(
   args: CreateHarnessHttpRpcArgs
 ): (req: HarnessHttpRequestBody) => Promise<HarnessHttpResponse> {
-  return async (req) => {
-    const correlationId = req.correlationId;
-    const response = new Promise<HarnessHttpResponse>((resolve, reject) => {
-      args.pending.set(correlationId, { resolve, reject });
-      args.scheduler.scheduleAfter(args.timeoutMs, () => {
-        if (!args.pending.has(correlationId)) return;
-        args.pending.delete(correlationId);
-        reject(
-          new HttpNetworkError(
-            `harness http rpc timeout correlationId=${correlationId}`
-          )
-        );
+  return (req) =>
+    new Promise((resolve) => {
+      const correlationId = req.correlationId;
+      const response = new Promise<HarnessHttpResponse>((resolve, reject) => {
+        args.pending.set(correlationId, { resolve, reject });
+        args.scheduler.scheduleAfter(args.timeoutMs, () => {
+          if (!args.pending.has(correlationId)) return;
+          args.pending.delete(correlationId);
+          reject(
+            new HttpNetworkError(
+              `harness http rpc timeout correlationId=${correlationId}`
+            )
+          );
+        });
       });
+      args.network.send(args.clientId, args.serverId, {
+        ...req,
+        replyTo: args.clientId,
+      });
+      resolve(response);
     });
-    args.network.send(args.clientId, args.serverId, {
-      ...req,
-      replyTo: args.clientId,
-    });
-    return response;
-  };
 }
 
 export function abortAllPending(

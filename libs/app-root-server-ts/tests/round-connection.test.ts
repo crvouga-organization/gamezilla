@@ -40,10 +40,11 @@ function serverThatDropsIdleConnections(db: SqlClient) {
         alive();
         return db.query(query);
       },
-      run: async (query) => {
-        alive();
-        return db.run(query);
-      },
+      run: (query) =>
+        new Promise((resolve) => {
+          alive();
+          resolve(db.run(query));
+        }),
       prepare: (query) => db.prepare(query),
       transaction: async (fn, mode) => {
         alive();
@@ -53,9 +54,10 @@ function serverThatDropsIdleConnections(db: SqlClient) {
     return {
       sqlClient,
       ping: async () => alive(),
-      close: async () => {
+      close: () => {
         open.delete(socket);
         alive();
+        return Promise.resolve();
       },
     };
   };
@@ -209,7 +211,7 @@ test('busy rounds release the session between completed delivery batches and kee
         open: server.connect,
         dbScope: h.db.dbScope,
         now: h.clock.now,
-        wait: async () => {},
+        wait: () => Promise.resolve(),
       },
       (db, pause, afterBatch) =>
         runScheduledOutboxRound({

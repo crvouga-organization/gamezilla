@@ -179,9 +179,8 @@ describe('room Durable Object observability', () => {
       roomDoKeyNs(gameRoomModule.name).topic,
       'space:friday'
     );
-    testState.state.storage.list = async () => {
-      throw new Error('literal alarm storage failure');
-    };
+    testState.state.storage.list = () =>
+      Promise.reject(new Error('literal alarm storage failure'));
     await alarmRestorationFailure(started, testState);
   });
 

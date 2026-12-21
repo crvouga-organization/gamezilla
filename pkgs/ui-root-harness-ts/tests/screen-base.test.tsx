@@ -232,7 +232,7 @@ function hoistedLargeTitleHidesTheTopBarTitleUntilThe() {
 
 async function hoistedPrimaryActionRendersAFABThatRunsThe() {
   const user = userEvent.setup();
-  const operation = mock(async () => {});
+  const operation = mock(async () => Promise.resolve());
   renderUi(
     () => (
       <Screen

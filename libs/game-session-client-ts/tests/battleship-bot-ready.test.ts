@@ -40,16 +40,17 @@ test('Bot setup waits for an arranged fleet before confirming readiness', async 
           draft,
           complete: () => draft() === fleet,
         },
-        send: async (choice) => {
-          sent.push(choice);
-          if (choice.operation === 'create')
-            current = newGameSession({
-              id: gameId,
-              creator: 'alice',
-              position: 'initial',
-            });
-          return gameId;
-        },
+        send: (choice) =>
+          new Promise((resolve) => {
+            sent.push(choice);
+            if (choice.operation === 'create')
+              current = newGameSession({
+                id: gameId,
+                creator: 'alice',
+                position: 'initial',
+              });
+            resolve(gameId);
+          }),
       }),
     };
   });

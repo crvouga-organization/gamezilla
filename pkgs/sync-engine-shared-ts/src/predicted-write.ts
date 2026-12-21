@@ -19,7 +19,7 @@ export type PredictedWriteSlot = {
   real: QueryRow[] | null;
   readonly ready: Promise<QueryRow[]>;
   readonly resolveReady: (rows: QueryRow[]) => void;
-  readonly follows: Array<(rows: readonly QueryRow[]) => void>;
+  readonly follows: ((rows: readonly QueryRow[]) => void)[];
 };
 
 type Quote = "'" | '"' | null;

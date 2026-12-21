@@ -15,17 +15,23 @@ function createMemoryHubState(): HubDurableObjectState {
   const map = new Map<string, unknown>();
   return {
     storage: {
-      get: async (key) => map.get(key),
-      put: async (entries) => {
-        for (const [k, v] of Object.entries(entries)) map.set(k, v);
+      get: async (key) => {
+        return map.get(key);
       },
-      delete: async (keys) => {
-        let count = 0;
-        for (const k of keys) {
-          if (map.delete(k)) count += 1;
-        }
-        return count;
-      },
+      put: (entries) =>
+        new Promise<void>((resolve) => {
+          for (const [k, v] of Object.entries(entries)) map.set(k, v);
+
+          resolve();
+        }),
+      delete: (keys) =>
+        new Promise((resolve) => {
+          let count = 0;
+          for (const k of keys) {
+            if (map.delete(k)) count += 1;
+          }
+          resolve(count);
+        }),
       list: async ({ prefix }) => {
         const out = new Map<string, unknown>();
         for (const [k, v] of map) {
@@ -49,10 +55,11 @@ test('createHubPublisher batches multi-topic publishes into a single Durable Obj
   const namespace: HubNamespace = {
     idFromName: (name) => ({ name }),
     get: () => ({
-      fetch: async (request) => {
-        fetchCount += 1;
-        return hub.fetch(request);
-      },
+      fetch: (request) =>
+        new Promise((resolve) => {
+          fetchCount += 1;
+          resolve(hub.fetch(request));
+        }),
     }),
   };
   const pubsub = createHubPublisher(namespace);

@@ -21,7 +21,9 @@ for (const mode of ['commit', 'rollback']) {
     try {
       const captured = Promise.withResolvers<ReturnType<typeof capture>>();
       const task = db.transaction(async (tx) => {
-        const handles = await tx.transaction(async (nested) => capture(nested));
+        const handles = await tx.transaction(async (nested) => {
+          return capture(nested);
+        });
         expect(await handles.prepared.query()).toEqual([]);
         captured.resolve(handles);
         if (mode === 'rollback') throw new Error('abort');
@@ -31,7 +33,9 @@ for (const mode of ['commit', 'rollback']) {
       const { tx, prepared, write } = await captured.promise;
       await expect(tx.run(insert)).rejects.toThrow('closed');
       await expect(tx.query(read)).rejects.toThrow('closed');
-      await expect(tx.transaction(async () => 1)).rejects.toThrow('closed');
+      await expect(tx.transaction(() => Promise.resolve(1))).rejects.toThrow(
+        'closed'
+      );
       expect(() => tx.prepare(read)).toThrow('closed');
       await expect(prepared.query()).rejects.toThrow('closed');
       await expect(write.run()).rejects.toThrow('closed');
@@ -79,7 +83,9 @@ test('a restore cannot swap a live session or run a queued write against another
   try {
     expect(() => db.importDatabaseBytes(copy)).toThrow('busy');
     await expect(db.disconnect()).rejects.toThrow('busy');
-    const queued = db.transaction(async (tx) => tx.run(insert));
+    const queued = db.transaction(async (tx) => {
+      return tx.run(insert);
+    });
     lease.release();
     expect(() => db.importDatabaseBytes(copy)).toThrow('busy');
     await queued;

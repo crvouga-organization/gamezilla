@@ -8,7 +8,7 @@ export function assertDatabaseName(name: unknown): asserts name is string {
     'Database name must be less than 255 characters'
   );
   assert.ok(
-    Boolean(name.match(/^[a-zA-Z0-9_]+$/)),
+    Boolean(/^[a-zA-Z0-9_]+$/.exec(name)),
     'Database name must contain only letters, numbers, and underscores'
   );
 }

@@ -28,20 +28,29 @@ function pendingOpponent(): { ui: Driver; gestures: string[] } {
       input: unused,
       clear: unused,
       scroll: unused,
-      wait: async () => {
-        gestures.push(`${id}:enabled`);
-      },
+      wait: () =>
+        new Promise<void>((resolve) => {
+          gestures.push(`${id}:enabled`);
+
+          resolve();
+        }),
       isVisible: unused,
       text: unused,
       tap: unused,
-      key: async () => {
-        if (!received) throw new Error('opponent update has not arrived');
-        gestures.push(id);
-      },
+      key: () =>
+        new Promise<void>((resolve) => {
+          if (!received) throw new Error('opponent update has not arrived');
+          gestures.push(id);
+
+          resolve();
+        }),
       expect: {
-        hidden: async () => {
-          gestures.push(`${id}:hidden`);
-        },
+        hidden: () =>
+          new Promise<void>((resolve) => {
+            gestures.push(`${id}:hidden`);
+
+            resolve();
+          }),
         text: unused,
         visible: async () => {
           gestures.push(id);
@@ -75,10 +84,13 @@ test('visible history does not trigger a drop while its column is still disabled
     const node = get(id);
     return {
       ...node,
-      wait: async () => {
-        enabled = true;
-        gestures.push(`${id}:enabled`);
-      },
+      wait: () =>
+        new Promise<void>((resolve) => {
+          enabled = true;
+          gestures.push(`${id}:enabled`);
+
+          resolve();
+        }),
       key: async (key) => {
         if (!enabled)
           throw new Error(

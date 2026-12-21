@@ -23,7 +23,7 @@ test('keyboard activation waits for a delayed rematch control to become visible 
   const harness = partialProductHarness({
     session: {
       scheduler: { virtual: true },
-      waitForIdle: async () => undefined,
+      waitForIdle: () => Promise.resolve(undefined),
     },
     actors: new Map([['alice', { ui }]]),
   });

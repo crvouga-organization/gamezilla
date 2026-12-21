@@ -235,28 +235,34 @@ test('paging follows a complete customer history, never a truncated result', asy
   const api = new PaddleApi({
     origin: 'https://paddle.test',
     apiKey: 'fixture',
-    fetch: async (input) => {
-      const url = new URL(String(input));
-      const index = calls.length;
-      calls.push(url);
-      const has_more = index === 0 || url.pathname === '/endless';
-      return Response.json({
-        data: [
-          {
-            id: 'ctm_' + String(index),
-            email: 'member@test.invalid',
-            custom_data: null,
-          },
-        ],
-        meta: {
-          pagination: {
-            has_more,
-            next:
-              'https://paddle.test' + url.pathname + '?after=' + String(index),
-          },
-        },
-      });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = new URL(String(input));
+        const index = calls.length;
+        calls.push(url);
+        const has_more = index === 0 || url.pathname === '/endless';
+        resolve(
+          Response.json({
+            data: [
+              {
+                id: 'ctm_' + String(index),
+                email: 'member@test.invalid',
+                custom_data: null,
+              },
+            ],
+            meta: {
+              pagination: {
+                has_more,
+                next:
+                  'https://paddle.test' +
+                  url.pathname +
+                  '?after=' +
+                  String(index),
+              },
+            },
+          })
+        );
+      }),
   });
   const page = await api.list('/customers', isPaddleCustomer);
   expect(page.map((row) => row.id)).toEqual(['ctm_0', 'ctm_1']);

@@ -31,8 +31,10 @@ async function started(
   });
 }
 
-async function today(w: HarnessWorld): Promise<number> {
-  return w.s.read(startOfToday);
+function today(w: HarnessWorld): Promise<number> {
+  return new Promise<number>((resolve) => {
+    resolve(w.s.read(startOfToday));
+  });
 }
 
 Given(

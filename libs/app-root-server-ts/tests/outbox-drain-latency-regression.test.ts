@@ -32,7 +32,7 @@ function wrapTracker(inner: SqlClient) {
   let statements = 0;
   let inFlight = 0;
   let waves = 0;
-  const waveOf: Array<{ readonly sql: string; readonly wave: number }> = [];
+  const waveOf: { readonly sql: string; readonly wave: number }[] = [];
   const track = async <T>(text: string, work: () => Promise<T>): Promise<T> => {
     statements += 1;
     if (inFlight === 0) waves += 1;
@@ -203,10 +203,13 @@ test('a delivery written with its event is claimed, and its event read, without 
     defineOutboxConsumer({
       id: 'room',
       on: Ping,
-      prepare: async (_ctx, ping) => {
-        handled.push(ping.n);
-      },
-      handler: async () => undefined,
+      prepare: (_ctx, ping) =>
+        new Promise<void>((resolve) => {
+          handled.push(ping.n);
+
+          resolve();
+        }),
+      handler: () => Promise.resolve(undefined),
     })
   );
   const { raw, createId } = await announcedWithItsDelivery(registry, clock);
@@ -242,7 +245,11 @@ test('a delivery written with its event is claimed, and its event read, without 
 test('a claim is let go when the check for missing deliveries fails', async () => {
   const clock = { now: () => Date.UTC(2026, 11, 9) };
   const registry = new OutboxConsumerRegistry();
-  registry.register({ id: 'worker', on: Ping, handler: async () => undefined });
+  registry.register({
+    id: 'worker',
+    on: Ping,
+    handler: () => Promise.resolve(undefined),
+  });
   const { raw, createId } = await announcedWithItsDelivery(registry, clock);
   try {
     const db: SqlClient = {

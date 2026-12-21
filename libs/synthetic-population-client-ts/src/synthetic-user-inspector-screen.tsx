@@ -39,7 +39,7 @@ export function SyntheticUserInspectorScreen(): JSX.Element {
           loading={false}
           failed={false}
           onRefresh={() => undefined}
-          onInspect={async () => undefined}
+          onInspect={() => Promise.resolve(undefined)}
         />
       )}
     >

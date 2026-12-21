@@ -33,6 +33,13 @@ function wrapRecordingDb(inner: SqlClient) {
   return { db, recordedSql };
 }
 
+type SeededItem = {
+  id: string;
+  status: string;
+  updated_at: string;
+  deleted_at: null;
+};
+
 async function openSeededFixture() {
   const inner = SqlClientImplEmulatesSqlite.open();
   const { db, recordedSql } = wrapRecordingDb(inner);
@@ -48,11 +55,13 @@ async function openSeededFixture() {
     sampleParams: { id: 'doc-1' },
     entryChannel: () => [TOPIC],
     sharedCacheTopic: TOPIC,
-    async run(_ctx, { id }) {
-      executions += 1;
-      return {
-        items: [{ id, status, updated_at: String(now), deleted_at: null }],
-      };
+    run(_ctx, { id }) {
+      return new Promise<{ items: SeededItem[] }>((resolve) => {
+        executions += 1;
+        resolve({
+          items: [{ id, status, updated_at: String(now), deleted_at: null }],
+        });
+      });
     },
   });
   const cache = createSharedQueryCache();
@@ -145,9 +154,15 @@ test('shared query cache bypasses safely when no sync_engine_topic_seq row exist
   const query = defineQuery({
     name: 'unseededContent',
     sharedCacheTopic: TOPIC,
-    async run() {
-      calls += 1;
-      return { items: [{ id: String(calls), deleted_at: null }] };
+    run() {
+      return new Promise<{ items: { id: string; deleted_at: null }[] }>(
+        (resolve) => {
+          calls += 1;
+          resolve({
+            items: [{ id: String(calls), deleted_at: null }],
+          });
+        }
+      );
     },
   });
   const cache = createSharedQueryCache();

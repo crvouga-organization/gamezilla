@@ -14,7 +14,10 @@ export const SYNTHETIC_POPULATION_HARNESS_SLICE: HarnessSlice = {
   name: 'synthetic-population',
   sub: SYNTHETIC_POPULATION_SUB,
   client: createSyntheticPopulationClient({
-    loadGames: async () => HARNESS_GAMES.map((game) => game.client),
+    loadGames: () =>
+      new Promise((resolve) => {
+        resolve(HARNESS_GAMES.map((game) => game.client));
+      }),
   }),
   server: () => ({
     ...SYNTHETIC_POPULATION_SERVER,
@@ -32,7 +35,7 @@ export const SYNTHETIC_POPULATION_HARNESS_SLICE: HarnessSlice = {
     retireEarlierPopulation(s.harness.serverSql.sqlClient, {
       clock: s.harness.clock,
       createId: runScopedCreateId(s),
-      notify: async () => undefined,
+      notify: () => Promise.resolve(undefined),
     }),
   emailLinks: (env) =>
     syntheticPopulationSignInMail({

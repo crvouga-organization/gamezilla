@@ -38,20 +38,22 @@ const snapshotQuery = defineQuery({
   params: z.object({
     order: z.enum(['a-first', 'b-first']).default('a-first'),
   }),
-  async run(_ctx, params) {
-    const order = params.order;
-    const notes = makeRows(order).map((row) => {
-      if (order === 'b-first') {
-        return {
-          deleted_at: row.deleted_at,
-          body: row.body,
-          id: row.id,
-          ...(row.extra !== undefined ? { extra: row.extra } : {}),
-        };
-      }
-      return row;
+  run(_ctx, params) {
+    return new Promise((resolve) => {
+      const order = params.order;
+      const notes = makeRows(order).map((row) => {
+        if (order === 'b-first') {
+          return {
+            deleted_at: row.deleted_at,
+            body: row.body,
+            id: row.id,
+            ...(row.extra !== undefined ? { extra: row.extra } : {}),
+          };
+        }
+        return row;
+      });
+      resolve({ notes });
     });
-    return { notes };
   },
 });
 
@@ -59,10 +61,14 @@ const timestampQuery = defineQuery({
   name: 'publicApiTimestamp',
   limit: 100,
   params: z.object({ as: z.enum(['date', 'iso']) }),
-  async run(_ctx, params) {
-    const iso = '2026-09-28T04:04:33.306Z';
-    const createdAt = params.as === 'date' ? new Date(iso) : iso;
-    return { notes: [{ id: 'a', created_at: createdAt, deleted_at: null }] };
+  run(_ctx, params) {
+    return new Promise((resolve) => {
+      const iso = '2026-09-28T04:04:33.306Z';
+      const createdAt = params.as === 'date' ? new Date(iso) : iso;
+      resolve({
+        notes: [{ id: 'a', created_at: createdAt, deleted_at: null }],
+      });
+    });
   },
 });
 
@@ -104,12 +110,13 @@ const storedTypesQuery = defineQuery({
 function snapshotApp(db: SqlClient) {
   let cp = 0;
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'actor',
-      deviceId: 'device',
-      accountId: 'acct',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'actor',
+        deviceId: 'device',
+        accountId: 'acct',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([snapshotQuery, timestampQuery, storedTypesQuery]),
     mutations: mutationRegistry([]),

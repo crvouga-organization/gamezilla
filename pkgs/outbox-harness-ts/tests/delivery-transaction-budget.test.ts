@@ -48,10 +48,13 @@ test('each delivery releases its transaction before the next consumer runs', asy
         await drainOutbox({
           ...h.deps,
           db,
-          afterDelivery: async () => {
-            expect(trace.insideTransaction).toBe(false);
-            notifiedIn.push(trace.transactions);
-          },
+          afterDelivery: () =>
+            new Promise<void>((resolve) => {
+              expect(trace.insideTransaction).toBe(false);
+              notifiedIn.push(trace.transactions);
+
+              resolve();
+            }),
         })
       ).processed
     ).toBe(30);
@@ -62,10 +65,13 @@ test('each delivery releases its transaction before the next consumer runs', asy
         await drainOutbox({
           ...h.deps,
           db,
-          afterDelivery: async () => {
-            expect(trace.insideTransaction).toBe(false);
-            notifiedIn.push(trace.transactions);
-          },
+          afterDelivery: () =>
+            new Promise<void>((resolve) => {
+              expect(trace.insideTransaction).toBe(false);
+              notifiedIn.push(trace.transactions);
+
+              resolve();
+            }),
         })
       ).processed
     ).toBe(0);
@@ -93,16 +99,23 @@ test('a later transaction failure cannot roll back or hide an earlier committed 
     },
   };
   try {
-    h.registerConsumer({ id: 'consumer', on: Ping, handler: async () => {} });
+    h.registerConsumer({
+      id: 'consumer',
+      on: Ping,
+      handler: () => Promise.resolve(),
+    });
     await h.append({ id: 'first' });
     await h.append({ id: 'second' });
     await expect(
       drainOutbox({
         ...h.deps,
         db,
-        afterDelivery: async () => {
-          notifications += 1;
-        },
+        afterDelivery: () =>
+          new Promise<void>((resolve) => {
+            notifications += 1;
+
+            resolve();
+          }),
       })
     ).rejects.toThrow('second delivery lost its connection');
     expect(notifications).toBe(1);
@@ -116,7 +129,11 @@ test('outbox telemetry separates candidate creation, selection and committed pro
   const h = await openDueWork();
   const phases: string[] = [];
   try {
-    h.registerConsumer({ id: 'consumer', on: Ping, handler: async () => {} });
+    h.registerConsumer({
+      id: 'consumer',
+      on: Ping,
+      handler: () => Promise.resolve(),
+    });
     await h.append({ id: 'measured' });
     await drainOutbox({
       ...h.deps,
@@ -180,9 +197,12 @@ test('delivery measurements include eligibility and finish after commit, not aft
           events.push('committed');
         };
       },
-      afterDelivery: async () => {
-        events.push('notify');
-      },
+      afterDelivery: () =>
+        new Promise<void>((resolve) => {
+          events.push('notify');
+
+          resolve();
+        }),
     });
     expect(Number.isFinite(eligibleAt)).toBe(true);
     expect(events).toEqual([

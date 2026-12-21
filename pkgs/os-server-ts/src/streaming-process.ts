@@ -2,21 +2,21 @@
 import { spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
 
-export interface StreamingProcess {
+export type StreamingProcess = {
   readonly stdout: Readable;
   readonly stderr: Readable;
   readonly completed: Promise<number | null>;
   stop(): void;
   terminate(): void;
-}
+};
 
-export interface ProcessRequest {
+export type ProcessRequest = {
   readonly command: string;
   readonly args: readonly string[];
   readonly signal?: AbortSignal;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly cwd?: string;
-}
+};
 
 export function startProcess(request: ProcessRequest): StreamingProcess {
   request.signal?.throwIfAborted();

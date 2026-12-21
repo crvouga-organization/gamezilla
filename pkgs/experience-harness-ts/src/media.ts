@@ -160,18 +160,17 @@ export function compose(dir: string, m: Manifest, crf: number) {
   const width = columns * w,
     height = rows * (h + header) + header;
   const { inputs, cells, filters } = gridInputs(m);
-  const labels = m.media.map((_, i) => '[c' + i + ']').join('');
+  const labels = m.media.map((_, i) => `[c${i}` + ']').join('');
   const stack =
     m.media.length === 1
       ? 'null'
-      : 'xstack=inputs=' +
-        m.media.length +
+      : `xstack=inputs=${m.media.length}` +
         ':layout=' +
         cells.join('|') +
         ':fill=0x0c1019';
   const title = m.timeline.map(
     (s, i) =>
-      `drawtext=fontsize=${Math.min(24, Math.floor(((width - 120) * 1.7) / (s.action.length + s.chapter.length + 8)))}:fontcolor=white:x=14:y=12:text='${safe(i + 1 + '   ' + s.chapter + '   /   ' + s.action)}':enable='gte(t,${s.start})*lt(t,${s.end})'`
+      `drawtext=fontsize=${Math.min(24, Math.floor(((width - 120) * 1.7) / (s.action.length + s.chapter.length + 8)))}:fontcolor=white:x=14:y=12:text='${safe(`${i + 1}   ` + s.chapter + '   /   ' + s.action)}':enable='gte(t,${s.start})*lt(t,${s.end})'`
   );
   filters.push(
     labels +
@@ -238,8 +237,7 @@ export async function thumbnails(dir: string, m: Manifest) {
     '-i',
     'thumbs.txt',
     '-vf',
-    'scale=300:172:force_original_aspect_ratio=decrease,pad=300:172:(ow-iw)/2:(oh-ih)/2,tile=4x' +
-      Math.ceil(sample.length / 4),
+    `scale=300:172:force_original_aspect_ratio=decrease,pad=300:172:(ow-iw)/2:(oh-ih)/2,tile=4x${Math.ceil(sample.length / 4)}`,
     '-frames:v',
     '1',
     'contact.jpg',
@@ -259,7 +257,7 @@ function gridInputs(m: Manifest) {
     const active =
       m.timeline
         .filter((s) => s.active.includes(rec.actor))
-        .map((s) => 'between(t,' + s.start + ',' + s.end + ')')
+        .map((s) => `${`between(t,${s.start}` + ','}${s.end}` + ')')
         .join('+') || '0';
     const label = safe(
       rec.actor + '    ' + meta?.name + '    /    ' + meta?.role
@@ -269,7 +267,7 @@ function gridInputs(m: Manifest) {
       `[${i}:v]trim=start=${Math.max(0, rec.offset)},setpts=PTS-STARTPTS,fps=25,tpad=start_mode=clone:start_duration=${Math.max(0, -rec.offset)}:stop_mode=clone:stop_duration=${m.duration},trim=duration=${m.duration},pad=iw:ih+44:0:44:color=0x151a25,drawbox=x=0:y=0:w=iw:h=44:c=0x076a60:t=fill:enable='${active}',drawtext=text='${label}':x=14:y=10:fontsize=${w < 640 ? 16 : 22}:fontcolor=white[c${i}]`
     );
     cells.push(
-      (i % columns) * w + '_' + Math.floor(i / columns) * (h + header)
+      `${`${(i % columns) * w}_`}${Math.floor(i / columns) * (h + header)}`
     );
   }
   return { inputs, cells, filters };

@@ -142,7 +142,7 @@ function splitDropSuffixes(body: string, allowDrops: boolean) {
   const withSpawn = stripSpawnSuffix(body, allowDrops);
   if (!withSpawn) return null;
   const withEarn = stripEarnSuffix(withSpawn.rest, allowDrops);
-  if (!withEarn || !withEarn.core) return null;
+  if (!withEarn?.core) return null;
   return {
     body: withEarn.core,
     ...(withEarn.earned === undefined ? {} : { earned: withEarn.earned }),

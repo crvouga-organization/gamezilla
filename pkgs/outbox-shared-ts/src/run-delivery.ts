@@ -106,21 +106,27 @@ export function sideBySide(
   return groups;
 }
 
-async function runDelivery(args: DeliveryArgs): Promise<DeliveryResult> {
-  const { consumer, event } = args;
-  const policy = resolveRetryPolicy(consumer);
-  const parsed = parseEventPayload(event.payload);
-  if (!parsed.ok) {
-    return parkUndeliverable(args, policy, {
-      error: parsed.error,
-      failure: 'payload is not valid JSON',
-    });
-  }
-  if (!consumer.on.validatePayload(parsed.payload)) {
-    const failure = `invalid payload for ${event.type}`;
-    return parkUndeliverable(args, policy, { error: failure, failure });
-  }
-  return invokeConsumerHandler(args, policy, parsed.payload);
+function runDelivery(args: DeliveryArgs): Promise<DeliveryResult> {
+  return new Promise<DeliveryResult>((resolve) => {
+    const { consumer, event } = args;
+    const policy = resolveRetryPolicy(consumer);
+    const parsed = parseEventPayload(event.payload);
+    if (!parsed.ok) {
+      resolve(
+        parkUndeliverable(args, policy, {
+          error: parsed.error,
+          failure: 'payload is not valid JSON',
+        })
+      );
+      return;
+    }
+    if (!consumer.on.validatePayload(parsed.payload)) {
+      const failure = `invalid payload for ${event.type}`;
+      resolve(parkUndeliverable(args, policy, { error: failure, failure }));
+      return;
+    }
+    resolve(invokeConsumerHandler(args, policy, parsed.payload));
+  });
 }
 
 async function parkUndeliverable(

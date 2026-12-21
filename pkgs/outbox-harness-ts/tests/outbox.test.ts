@@ -176,15 +176,16 @@ function trackTransactions(db: SqlClient): {
       query: (q) => db.query(q),
       run: (q) => db.run(q),
       prepare: (q) => db.prepare(q),
-      transaction: async (fn) =>
-        db.transaction(async (tx) => {
+      transaction: async (fn) => {
+        return db.transaction(async (tx) => {
           inTx = true;
           try {
             return await fn(tx);
           } finally {
             inTx = false;
           }
-        }),
+        });
+      },
     },
   };
 }
@@ -205,9 +206,11 @@ async function prepareRunsOutsideTransaction(): Promise<void> {
     defineOutboxConsumer({
       id: 'prepared-io',
       on: Ping,
-      async prepare(_ctx, payload) {
-        state.prepareInTx = tracked.isInTx();
-        return `fetched:${String(payload.n)}`;
+      prepare(_ctx, payload) {
+        return new Promise<string>((resolve) => {
+          state.prepareInTx = tracked.isInTx();
+          resolve(`fetched:${String(payload.n)}`);
+        });
       },
       async handler(_ctx, _payload, prepared) {
         state.handlerInTx = tracked.isInTx();

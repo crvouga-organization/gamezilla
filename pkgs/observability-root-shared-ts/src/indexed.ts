@@ -45,8 +45,10 @@ export class IndexedTraceStore implements TraceStore {
     private readonly load: () => Promise<readonly NarrateSpan[]>
   ) {}
 
-  private async all(): Promise<readonly NarrateSpan[]> {
-    return this.load();
+  private all(): Promise<readonly NarrateSpan[]> {
+    return new Promise<readonly NarrateSpan[]>((resolve) => {
+      resolve(this.load());
+    });
   }
 
   async recent(

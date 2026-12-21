@@ -25,27 +25,28 @@ function requestApp(
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...ports,
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => ({
-          connect: () => db.connect(),
-          disconnect: async () => {},
-          query: (q) => db.query(q),
-          run: (q) => db.run(q),
-          transaction: (fn, mode) => db.transaction(fn, mode),
-          prepare: (q) => db.prepare(q),
-        }),
+        openSqlClient: () =>
+          new Promise((resolve) => {
+            resolve({
+              connect: () => db.connect(),
+              disconnect: () => Promise.resolve(),
+              query: (q) => db.query(q),
+              run: (q) => db.run(q),
+              transaction: (fn, mode) => db.transaction(fn, mode),
+              prepare: (q) => db.prepare(q),
+            });
+          }),
         desiredClientConfig,
       })
     )
@@ -193,20 +194,21 @@ function readyApp(db: SqlClientImplBunSqlite, statements: string[]) {
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...createHarnessAdapters({ seed: 1 }),
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => recordingSqlClient(db, statements),
+        openSqlClient: () =>
+          new Promise((resolve) => {
+            resolve(recordingSqlClient(db, statements));
+          }),
         desiredClientConfig: COMPLETE_CONFIG,
       })
     )
@@ -247,23 +249,22 @@ test('the pubsub health probe answers without opening a database connection', as
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...createHarnessAdapters({ seed: 1 }),
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => {
-          opens += 1;
-          throw new Error('database must not open');
-        },
+        openSqlClient: () =>
+          new Promise<never>(() => {
+            opens += 1;
+            throw new Error('database must not open');
+          }),
         desiredClientConfig: COMPLETE_CONFIG,
       })
     )
@@ -282,23 +283,22 @@ test('the auth providers route answers without opening a database connection', a
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...createHarnessAdapters({ seed: 1 }),
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => {
-          opens += 1;
-          throw new Error('database must not open');
-        },
+        openSqlClient: () =>
+          new Promise<never>(() => {
+            opens += 1;
+            throw new Error('database must not open');
+          }),
         desiredClientConfig: COMPLETE_CONFIG,
       })
     )
@@ -318,36 +318,37 @@ function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...createHarnessAdapters({ seed: 1 }),
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => ({
-          connect: () => db.connect(),
-          disconnect: async () => {},
-          query: (q) => {
-            statements.push(q.sql);
-            return db.query(q);
-          },
-          run: (q) => {
-            statements.push(q.sql);
-            return db.run(q);
-          },
-          transaction: (fn, mode) => {
-            statements.push('transaction');
-            return db.transaction(fn, mode);
-          },
-          prepare: (q) => db.prepare(q),
-        }),
+        openSqlClient: () =>
+          new Promise((resolve) => {
+            resolve({
+              connect: () => db.connect(),
+              disconnect: () => Promise.resolve(),
+              query: (q) => {
+                statements.push(q.sql);
+                return db.query(q);
+              },
+              run: (q) => {
+                statements.push(q.sql);
+                return db.run(q);
+              },
+              transaction: (fn, mode) => {
+                statements.push('transaction');
+                return db.transaction(fn, mode);
+              },
+              prepare: (q) => db.prepare(q),
+            });
+          }),
         desiredClientConfig: COMPLETE_CONFIG,
       })
     )

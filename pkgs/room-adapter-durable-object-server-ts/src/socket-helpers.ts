@@ -6,7 +6,7 @@ export const utf8Encoder = new TextEncoder();
 
 export function parseJsonOrNull(text: string): unknown {
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(text);
   } catch {
     return null;
   }

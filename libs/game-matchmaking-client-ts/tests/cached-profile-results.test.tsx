@@ -87,54 +87,68 @@ function okResponse(value: unknown, checkpoint: string): QueryResponse {
   return { status: 'ok', checkpoint, hash: hashResultSnapshot(result), result };
 }
 
-async function openEngine(
+function openEngine(
   db: Db,
   postQueries: (
     requests: readonly QueryRequestItem[]
   ) => Promise<readonly QueryResponse[]>
 ): Promise<SyncEngine> {
-  const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
-  return createLocalSyncEngine({
-    db,
-    localSchema: { domainSchema: syncEngineLocalSchema, cacheTableNames: [] },
-    mutationRegistry: {},
-    getMutationEnv: () => ({
-      actorId: ME,
-      deviceId: 'device',
-      accountId: ME,
-      isAnon: false,
-      now: () => new Date(time.clock.now()),
-      createId: () => 'id',
-    }),
-    getClientId: () => 'device',
-    sessionQueries: [
-      sessionQuery(matchRecord, { userId: ME }),
-      sessionQuery(matchActivity, { userId: ME }),
-      sessionQuery(matchLeaderboard, { userId: ME }),
-    ],
-    postQueries,
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
-    isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
-    now: time.clock.now,
-    timers: time.timers,
-    createId: () => 'id',
-    reconcileIntervalMs: 0,
-    enableMutationUpload: false,
-    queryRegistry: REGISTRY,
+  return new Promise<SyncEngine>((resolve) => {
+    const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
+    resolve(
+      createLocalSyncEngine({
+        db,
+        localSchema: {
+          domainSchema: syncEngineLocalSchema,
+          cacheTableNames: [],
+        },
+        mutationRegistry: {},
+        getMutationEnv: () => ({
+          actorId: ME,
+          deviceId: 'device',
+          accountId: ME,
+          isAnon: false,
+          now: () => new Date(time.clock.now()),
+          createId: () => 'id',
+        }),
+        getClientId: () => 'device',
+        sessionQueries: [
+          sessionQuery(matchRecord, { userId: ME }),
+          sessionQuery(matchActivity, { userId: ME }),
+          sessionQuery(matchLeaderboard, { userId: ME }),
+        ],
+        postQueries,
+        postMutations: () =>
+          Promise.resolve({
+            ok: true,
+            serverTimeMs: 0,
+            verdicts: [],
+            ackSeq: 0,
+          }),
+        isAuthRevoked: () => false,
+        deleteDatabase: () => Promise.resolve(undefined),
+        now: time.clock.now,
+        timers: time.timers,
+        createId: () => 'id',
+        reconcileIntervalMs: 0,
+        enableMutationUpload: false,
+        queryRegistry: REGISTRY,
+      })
+    );
   });
 }
 
 async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
-  const engine = await openEngine(db, async (requests) =>
-    requests.map(({ name }, index) =>
-      okResponse(values[name], `${String(index + 1)}`.padStart(4, '0'))
-    )
+  const engine = await openEngine(
+    db,
+    (requests) =>
+      new Promise((resolve) => {
+        resolve(
+          requests.map(({ name }, index) =>
+            okResponse(values[name], String(index + 1).padStart(4, '0'))
+          )
+        );
+      })
   );
   await engine.connect();
   await engine.waitForFirstSync();
@@ -169,13 +183,13 @@ async function chooseSpeed(speed: string) {
 }
 
 function mode(players: number, name = 'Fleet') {
-  const id = 'fleet-' + players;
+  const id = `fleet-${players}`;
   return {
     id,
     players,
     bots: false,
-    title: 'Fleet for ' + players,
-    mode: { game: 'Fleet', name: players + ' players' },
+    title: `Fleet for ${players}`,
+    mode: { game: 'Fleet', name: `${players} players` },
     presentation: {
       ...presentationFixture(frameFixture()),
       id,
@@ -212,13 +226,18 @@ test('same-name modes have distinct leaderboard choices, speed requests and rati
   };
   const engine = await openEngine(
     SqlClientImplBunSqlite.openMemory(),
-    async (batch) =>
-      batch.map(({ name, params }) => {
-        if (name !== 'matchLeaderboard') return okResponse(EMPTY[name], '0001');
-        const filter = params['filter'];
-        if (!filter) return okResponse(board, '0002');
-        requests.push(filter);
-        return okResponse({ overall, filter, games: [] }, '0003');
+    (batch) =>
+      new Promise((resolve) => {
+        resolve(
+          batch.map(({ name, params }) => {
+            if (name !== 'matchLeaderboard')
+              return okResponse(EMPTY[name], '0001');
+            const filter = params['filter'];
+            if (!filter) return okResponse(board, '0002');
+            requests.push(filter);
+            return okResponse({ overall, filter, games: [] }, '0003');
+          })
+        );
       })
   );
   const view = mountLeaderboard(engine, games);
@@ -266,13 +285,20 @@ test('one game offers speeds on demand and a mismatched response cannot show ano
     },
     games: [],
   };
-  const engine = await openEngine(db, async (batch) =>
-    batch.map(({ name, params }) => {
-      if (name !== 'matchLeaderboard') return okResponse(EMPTY[name], '0001');
-      if (!params['filter']) return okResponse(board, '0002');
-      requests.push(params);
-      return okResponse(blitz, '0003');
-    })
+  const engine = await openEngine(
+    db,
+    (batch) =>
+      new Promise((resolve) => {
+        resolve(
+          batch.map(({ name, params }) => {
+            if (name !== 'matchLeaderboard')
+              return okResponse(EMPTY[name], '0001');
+            if (!params['filter']) return okResponse(board, '0002');
+            requests.push(params);
+            return okResponse(blitz, '0003');
+          })
+        );
+      })
   );
   const view = mountLeaderboard(engine);
   try {

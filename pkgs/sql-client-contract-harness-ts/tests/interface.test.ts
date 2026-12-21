@@ -23,37 +23,43 @@ async function applyTables(
   await reconcileSqliteSchema(client, registerTables(tables));
 }
 
-async function loadImplementations(): Promise<
+function loadImplementations(): Promise<
   { name: string; createClient: ClientFactory }[]
 > {
-  const impls: { name: string; createClient: ClientFactory }[] = [
-    {
-      name: 'SqlClientImplBunSqlite',
-      createClient: () =>
-        Promise.resolve(SqlClientImplBunSqlite.open(':memory:')),
-    },
-    {
-      name: 'SqlClientImplEmulatesSqlite',
-      createClient: async () => {
-        const client = SqlClientImplEmulatesSqlite.open();
-        await client.connect();
-        return client;
-      },
-    },
-    {
-      name: 'SqlClientWithPubSub',
-      createClient: () =>
-        Promise.resolve(
-          new SqlClientWithPubSub(
-            SqlClientImplBunSqlite.open(':memory:'),
-            createInMemoryPubSub({ logger: createNoopLogger() }),
-            adapters.clock.now
-          )
-        ),
-    },
-  ];
+  return new Promise<{ name: string; createClient: ClientFactory }[]>(
+    (resolvePromise) => {
+      const impls: { name: string; createClient: ClientFactory }[] = [
+        {
+          name: 'SqlClientImplBunSqlite',
+          createClient: () =>
+            new Promise((resolve) => {
+              resolve(SqlClientImplBunSqlite.open(':memory:'));
+            }),
+        },
+        {
+          name: 'SqlClientImplEmulatesSqlite',
+          createClient: async () => {
+            const client = SqlClientImplEmulatesSqlite.open();
+            await client.connect();
+            return client;
+          },
+        },
+        {
+          name: 'SqlClientWithPubSub',
+          createClient: () =>
+            Promise.resolve(
+              new SqlClientWithPubSub(
+                SqlClientImplBunSqlite.open(':memory:'),
+                createInMemoryPubSub({ logger: createNoopLogger() }),
+                adapters.clock.now
+              )
+            ),
+        },
+      ];
 
-  return impls;
+      resolvePromise(impls);
+    }
+  );
 }
 
 const implementations = await loadImplementations();

@@ -32,7 +32,7 @@ function mount(ui: () => JSX.Element) {
     </ClockProvider>
   ));
 }
-const done = async () => undefined;
+const done = () => Promise.resolve(undefined);
 
 // regression: privacy-current-access-obsolete-actions
 test('an idle export uses its current permission and recovers when permission changes', () => {
@@ -44,9 +44,13 @@ test('an idle export uses its current permission and recovers when permission ch
       row={null}
       phase="none"
       replacing={false}
-      onRequest={async () => {
-        requests += 1;
-      }}
+      onRequest={() =>
+        new Promise<void>((resolve) => {
+          requests += 1;
+
+          resolve();
+        })
+      }
       onReviewReplace={() => undefined}
       onCancelReplace={() => undefined}
     />
@@ -110,8 +114,9 @@ test('an existing replacement confirmation stays mounted when live access change
       row={null}
       phase="readyToReplace"
       replacing={true}
-      onRequest={async () => {
+      onRequest={() => {
         requests += 1;
+        return Promise.resolve();
       }}
       onReviewReplace={() => undefined}
       onCancelReplace={() => undefined}

@@ -28,10 +28,13 @@ test.each([390, 1440] as const)(
         frameProps({
           record: record(played() ? ['1'] : []),
           play: { ...FRAME_NO_PLAY, canResign: true, canTakeBack: played() },
-          onChoose: async (input) => {
-            chosen.push(input);
-            setPlayed(false);
-          },
+          onChoose: (input) =>
+            new Promise<void>((resolve) => {
+              chosen.push(input);
+              setPlayed(false);
+
+              resolve();
+            }),
         }),
       width
     );

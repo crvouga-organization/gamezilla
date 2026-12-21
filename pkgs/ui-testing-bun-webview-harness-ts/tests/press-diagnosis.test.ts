@@ -34,10 +34,10 @@ async function tapFailure(
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => runInThisContext(script),
-    click: async () => {
-      throw new Error(TIMEOUT);
+    evaluate: async (script: string) => {
+      return runInThisContext(script);
     },
+    click: () => Promise.reject(new Error(TIMEOUT)),
   });
   try {
     const ui = new BunWebviewDriver({
@@ -105,10 +105,13 @@ test('a control buried under a stacked screen names both screens', async () => {
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => runInThisContext(script),
-    click: async () => {
-      throw new Error('timeout waiting for \'[data-testid="nav-back"]\'');
+    evaluate: async (script: string) => {
+      return runInThisContext(script);
     },
+    click: () =>
+      Promise.reject(
+        new Error('timeout waiting for \'[data-testid="nav-back"]\'')
+      ),
   });
   try {
     const message = await new BunWebviewDriver({
@@ -154,10 +157,13 @@ test('a control under a modal names the modal by its components', async () => {
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => runInThisContext(script),
-    click: async () => {
-      throw new Error('timeout waiting for \'[data-testid="nav-back"]\'');
+    evaluate: async (script: string) => {
+      return runInThisContext(script);
     },
+    click: () =>
+      Promise.reject(
+        new Error('timeout waiting for \'[data-testid="nav-back"]\'')
+      ),
   });
   try {
     const message = await new BunWebviewDriver({

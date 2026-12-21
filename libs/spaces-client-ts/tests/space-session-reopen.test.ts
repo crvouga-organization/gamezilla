@@ -25,7 +25,10 @@ function persistentIdentities() {
   const values = new Map<string, string>();
   return createSessionIdentityPort({
     storage: {
-      read: async (key) => values.get(key) ?? null,
+      read: (key) =>
+        new Promise((resolve) => {
+          resolve(values.get(key) ?? null);
+        }),
       write: async (key, value) => {
         if (value === null) values.delete(key);
         else values.set(key, value);

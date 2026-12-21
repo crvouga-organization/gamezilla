@@ -27,7 +27,7 @@ export async function join(p: Player, owner: Player) {
 export async function presence(p: Player, total: number) {
   await p.hit(H.spaceMembersButton);
   await p.see(H.spaceMembersClose);
-  await p.verify('Present people: ' + total, async () => {
+  await p.verify(`Present people: ${total}`, async () => {
     await expect(p.loc(H.spacePresenceCount)).toHaveText(String(total), {
       timeout: 15000,
     });
@@ -114,8 +114,12 @@ async function playTable(d: Director, a: Player, b: Player) {
     'Both seats agree on the winner and reason',
     async () => {
       await session.resignGameSession(b.ui);
-      await d.together('AB', (p) =>
-        p.see('game-session-status', 'White wins by resignation')
+      await d.together(
+        'AB',
+        (p) =>
+          new Promise<void>((resolve) => {
+            resolve(p.see('game-session-status', 'White wins by resignation'));
+          })
       );
     }
   );
@@ -172,7 +176,10 @@ export async function queue(d: Director, ids: string, clock = '5+0') {
     ['pool', 'Matchmaking', ids],
     clock === '1d' ? 'Choose one day per move' : 'Choose ' + clock + ' chess',
     'Each host can search for an opponent',
-    () => d.together(ids, (p) => pool(p, clock))
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(d.together(ids, (p) => pool(p, clock)));
+      })
   );
   await d.step(
     ['wait', 'Matchmaking', 'A'],

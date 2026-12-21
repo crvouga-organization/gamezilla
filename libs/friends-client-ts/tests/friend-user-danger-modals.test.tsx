@@ -67,7 +67,7 @@ test('a failed remove shows a retryable error and keeps the confirmation open', 
       attempts += 1;
       if (attempts === 1) throw new Error('network down');
     },
-    onBlock: async () => {},
+    onBlock: () => Promise.resolve(),
     onClose: () => {
       closes += 1;
     },
@@ -94,11 +94,12 @@ test('a failed block shows a retryable error and keeps the confirmation open', a
   renderModals({
     removeOpen: false,
     blockOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {
-      attempts += 1;
-      throw new Error('network down');
-    },
+    onRemove: () => Promise.resolve(),
+    onBlock: () =>
+      new Promise<never>(() => {
+        attempts += 1;
+        throw new Error('network down');
+      }),
     onClose: () => {
       closes += 1;
     },
@@ -170,8 +171,8 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   renderModals({
     removeOpen: true,
     blockOpen: false,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onClose: () => {},
     cues: removed,
   });
@@ -184,8 +185,8 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   renderModals({
     removeOpen: false,
     blockOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onClose: () => {},
     cues: blocked,
   });
@@ -201,7 +202,7 @@ test('report and block requires confirmation and only confirms queuing', async (
     removeOpen: false,
     blockOpen: true,
     reporting: true,
-    onRemove: async () => {},
+    onRemove: () => Promise.resolve(),
     onBlock: async () => {
       sent++;
       await pending.promise;
@@ -226,7 +227,7 @@ test('a failed report offers standalone blocking and allows a retry', async () =
     removeOpen: false,
     blockOpen: true,
     reporting: true,
-    onRemove: async () => {},
+    onRemove: () => Promise.resolve(),
     onBlock: async () => {
       if (++attempts === 1) throw new Error('storage full');
     },

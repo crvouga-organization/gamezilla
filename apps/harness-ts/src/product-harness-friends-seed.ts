@@ -57,7 +57,7 @@ async function answered(what: string, response: Response): Promise<unknown> {
     throw new Error(
       `${what}: HTTP ${String(response.status)} ${text.slice(0, 200)}`
     );
-  return JSON.parse(text) as unknown;
+  return JSON.parse(text);
 }
 
 async function providerSession(

@@ -190,29 +190,41 @@ async function beginProbeWindow(page: Page): Promise<void> {
   await page.evaluate(() => globalThis.__perfProbe?.beginWindow());
 }
 
-async function markProbePainted(page: Page): Promise<number> {
-  return page.evaluate(
-    () => globalThis.__perfProbe?.markPainted() ?? Promise.resolve(0)
-  );
-}
-
-async function endProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
-  return page.evaluate(() => {
-    const probe = globalThis.__perfProbe;
-    if (probe === undefined) {
-      throw new Error('perf probe not installed on page');
-    }
-    return probe.endWindow();
+function markProbePainted(page: Page): Promise<number> {
+  return new Promise<number>((resolve) => {
+    resolve(
+      page.evaluate(
+        () => globalThis.__perfProbe?.markPainted() ?? Promise.resolve(0)
+      )
+    );
   });
 }
 
-async function readAllProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
-  return page.evaluate(() => {
-    const probe = globalThis.__perfProbe;
-    if (probe === undefined) {
-      throw new Error('perf probe not installed on page');
-    }
-    return probe.readAll();
+function endProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
+  return new Promise<WindowProbeSnapshot>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        const probe = globalThis.__perfProbe;
+        if (probe === undefined) {
+          throw new Error('perf probe not installed on page');
+        }
+        return probe.endWindow();
+      })
+    );
+  });
+}
+
+function readAllProbeWindow(page: Page): Promise<WindowProbeSnapshot> {
+  return new Promise<WindowProbeSnapshot>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        const probe = globalThis.__perfProbe;
+        if (probe === undefined) {
+          throw new Error('perf probe not installed on page');
+        }
+        return probe.readAll();
+      })
+    );
   });
 }
 

@@ -189,8 +189,8 @@ test('a failed rollback blocks queued and future statements on the uncertain ses
   const read = f.db.query(balances);
   await expect(failed).rejects.toBeInstanceOf(AggregateError);
   await expect(read).rejects.toBeInstanceOf(AggregateError);
-  await expect(f.db.transaction(async () => 42)).rejects.toBeInstanceOf(
-    AggregateError
-  );
+  await expect(
+    f.db.transaction(() => Promise.resolve(42))
+  ).rejects.toBeInstanceOf(AggregateError);
   expect(f.calls.at(-1)).toBe('ROLLBACK');
 });

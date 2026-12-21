@@ -20,21 +20,25 @@ export async function openDevices(s: FaultScenario['s']): Promise<void> {
   await s.apply(addClient, { id: 'laptop', actorId: 'bob' });
 }
 
-export async function sweepOnce(
+export function sweepOnce(
   name: FaultProfileName,
   seed: number,
   steps: readonly WorkloadStep[]
 ): Promise<FaultSweepOutcome> {
-  return runUnderFaultProfile({
-    profile: FAULT_PROFILES[name],
-    seed,
-    body: async ({ s, chaos, ledger }) => {
-      await openDevices(s);
-      for (const [n, step] of steps.entries()) {
-        await chaos();
-        await performWorkloadStep(s, DEVICES, step, { n, ledger });
-        await s.advanceTime(STEP_GAP_MS);
-      }
-    },
+  return new Promise<FaultSweepOutcome>((resolve) => {
+    resolve(
+      runUnderFaultProfile({
+        profile: FAULT_PROFILES[name],
+        seed,
+        body: async ({ s, chaos, ledger }) => {
+          await openDevices(s);
+          for (const [n, step] of steps.entries()) {
+            await chaos();
+            await performWorkloadStep(s, DEVICES, step, { n, ledger });
+            await s.advanceTime(STEP_GAP_MS);
+          }
+        },
+      })
+    );
   });
 }

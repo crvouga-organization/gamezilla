@@ -27,10 +27,13 @@ const trace: ItfTrace = {
 function replayWith(thrown: unknown, steps: string[]) {
   let disposed = false;
   const world: QuintWorld<unknown> = {
-    create: async () => ({}),
-    dispose: async () => {
-      disposed = true;
-    },
+    create: () => Promise.resolve({}),
+    dispose: () =>
+      new Promise<void>((resolve) => {
+        disposed = true;
+
+        resolve();
+      }),
     isHostLimit: (cause) =>
       typeof cause === 'object' && cause !== null && LIMIT in cause,
   };
@@ -41,18 +44,28 @@ function replayWith(thrown: unknown, steps: string[]) {
     binding: {
       model: 'clock',
       actions: {
-        init: async () => {
-          steps.push('init');
-        },
-        daysPass: async () => {
-          steps.push('daysPass');
-          throw thrown;
-        },
-        look: async () => {
-          steps.push('look');
-        },
+        init: () =>
+          new Promise<void>((resolve) => {
+            steps.push('init');
+
+            resolve();
+          }),
+        daysPass: () =>
+          new Promise<never>(() => {
+            steps.push('daysPass');
+            throw thrown;
+          }),
+        look: () =>
+          new Promise<void>((resolve) => {
+            steps.push('look');
+
+            resolve();
+          }),
       },
-      observe: async () => ({ day: steps.includes('daysPass') ? 1n : 0n }),
+      observe: () =>
+        new Promise((resolve) => {
+          resolve({ day: steps.includes('daysPass') ? 1n : 0n });
+        }),
     },
   });
   return { replay, disposed: () => disposed };

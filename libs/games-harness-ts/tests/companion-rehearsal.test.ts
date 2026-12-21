@@ -75,10 +75,10 @@ async function rehearse({
   await ui.get('companion-rehearse-play').expect.hidden();
   const complete = ui.get('companion-rehearse-complete');
   const prompt = ui.get('companion-rehearse-prompt');
-  await prompt.expect.text('Move 1 of ' + labels.length, { exact: false });
+  await prompt.expect.text(`Move 1 of ${labels.length}`, { exact: false });
   await play(first);
   await complete.expect.hidden();
-  await prompt.expect.text('Move ' + (seats + 1) + ' of ' + labels.length, {
+  await prompt.expect.text(`${`Move ${seats + 1}` + ' of '}${labels.length}`, {
     exact: false,
   });
   await play(second);

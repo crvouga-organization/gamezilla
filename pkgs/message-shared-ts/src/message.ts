@@ -12,18 +12,18 @@ export type Message<P = unknown> = { type: Keyword; payload: P };
 
 export type MessagePayloadValidator<P> = (payload: unknown) => payload is P;
 
-export interface MessageTag<P = unknown> {
+export type MessageTag<P = unknown> = {
   readonly type: Keyword;
   readonly validatePayload: MessagePayloadValidator<P>;
   (payload: unknown): Message<P>;
   is(msg: Message): msg is Message<P>;
-}
+};
 
-export interface MessageNamespace<Prefix extends string = string> {
+export type MessageNamespace<Prefix extends string = string> = {
   readonly prefix: Prefix;
   <P>(name: string, validatePayload: MessagePayloadValidator<P>): MessageTag<P>;
   owns(msg: Message): boolean;
-}
+};
 
 export function isPlainRecord(
   value: unknown

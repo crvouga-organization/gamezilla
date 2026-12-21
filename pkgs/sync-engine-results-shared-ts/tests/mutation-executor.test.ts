@@ -24,10 +24,16 @@ const archive = serverContract('archive');
 const rename = defineMutation({
   name: 'rename',
   args: idParams,
-  run: async () => {},
+  run: () => Promise.resolve(),
 });
-const publishExecutor = { contract: publish, execute: async () => 1 };
-const archiveExecutor = { contract: archive, execute: async () => 2 };
+const publishExecutor = {
+  contract: publish,
+  execute: () => Promise.resolve(1),
+};
+const archiveExecutor = {
+  contract: archive,
+  execute: () => Promise.resolve(2),
+};
 
 test('only server contracts require executors, indexed by mutation name', () => {
   const mutations = mutationRegistry([publish, rename, archive]);

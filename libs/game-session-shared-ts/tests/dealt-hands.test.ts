@@ -38,7 +38,10 @@ import { handDrawBots, handDrawRules } from './hand-draw';
 const handDraw = defineGame({
   rules: handDrawRules,
   capabilities: { 'vs-human': {}, 'vs-bot': { bots: handDrawBots } },
-  turnAutomation: { choose: () => null, perform: async () => {} },
+  turnAutomation: {
+    choose: () => null,
+    perform: () => Promise.resolve(),
+  },
 });
 
 function spaceModule(authority: boolean): SpaceModule {
@@ -311,7 +314,7 @@ test('with another person at the table, nobody but the room chooses a bot’s mo
       sides: ['white', 'black', 'red', 'blue'],
     },
     capabilities: { 'vs-human': {}, 'vs-bot': { bots: handDrawBots } },
-    turnAutomation: { choose: () => null, perform: async () => {} },
+    turnAutomation: { choose: () => null, perform: () => Promise.resolve() },
   });
   const room = createSpaceModule(
     assertRoomModuleName('hands-room'),

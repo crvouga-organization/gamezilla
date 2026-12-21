@@ -103,10 +103,10 @@ function legacyWirePrefix(type: string): string | undefined {
 }
 
 function legacyCreateComposedMessageRouter<TState, TCtx, TOutput>(
-  children: ReadonlyArray<{
+  children: readonly {
     namespace: MessageNamespace;
     router: MessageRouter<TState, TCtx, TOutput>;
-  }>
+  }[]
 ): ComposedMessageRouter<TState, TCtx, TOutput> {
   const byPrefix = new Map<string, MessageRouter<TState, TCtx, TOutput>>();
   for (const { namespace, router } of children) {
@@ -203,10 +203,10 @@ function buildSingle<TR extends MessageRouter<State, Ctx, number>>(
 function buildComposed(
   routerFactory: (ns: MessageNamespace) => MessageRouter<State, Ctx, number>,
   composeFactory: (
-    children: ReadonlyArray<{
+    children: readonly {
       namespace: MessageNamespace;
       router: MessageRouter<State, Ctx, number>;
-    }>
+    }[]
   ) => ComposedMessageRouter<State, Ctx, number>
 ): ComposedMessageRouter<State, Ctx, number> {
   const gameRouter = routerFactory(game)

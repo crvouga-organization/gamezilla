@@ -94,18 +94,20 @@ export function fixture(input: FixtureInput = {}) {
     offer: CONTRACT_OFFER,
     now: () => now,
     origin: 'https://paddle.test',
-    fetch: async (url, init) => {
-      const request = new URL(String(url));
-      if (init?.method === 'POST') {
-        writes.push({
-          path: request.pathname,
-          body: JSON.parse(String(init.body)),
-        });
-        return Response.json({ data: {} });
-      }
-      reads.push(request);
-      return read(input, request);
-    },
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        const request = new URL(String(url));
+        if (init?.method === 'POST') {
+          writes.push({
+            path: request.pathname,
+            body: JSON.parse(String(init.body)),
+          });
+          resolve(Response.json({ data: {} }));
+          return;
+        }
+        reads.push(request);
+        resolve(read(input, request));
+      }),
   });
   return { billing, reads, writes };
 }

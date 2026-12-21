@@ -25,14 +25,14 @@ const connection: RoomConnection = {
   send: () => {},
 };
 const storage: RoomStorage = {
-  loadLiveState: async () => null,
-  replaceLiveState: async () => false,
-  eraseIdentity: async () => {},
-  loadEventsAfter: async () => [],
-  getLastSeq: async () => 0,
-  commitCommand: async () => {},
-  getDedupOutcome: async () => null,
-  putDedupOutcome: async () => {},
+  loadLiveState: () => Promise.resolve(null),
+  replaceLiveState: () => Promise.resolve(false),
+  eraseIdentity: () => Promise.resolve(),
+  loadEventsAfter: () => Promise.resolve([]),
+  getLastSeq: () => Promise.resolve(0),
+  commitCommand: () => Promise.resolve(),
+  getDedupOutcome: () => Promise.resolve(null),
+  putDedupOutcome: () => Promise.resolve(),
 };
 
 test('command metadata is stamped from connection, never wire or payload clientId', async () => {
@@ -53,18 +53,17 @@ test('command metadata is stamped from connection, never wire or payload clientI
     parsed,
     now: () => 1,
     view: () => (entries) => entries,
-    authorize: async (command) => {
-      seen.push(command);
-      return null;
-    },
+    authorize: (command) =>
+      new Promise((resolve) => {
+        seen.push(command);
+        resolve(null);
+      }),
     handle: (command) => {
       seen.push(command);
       return { ok: true, events: [] };
     },
-    reject: async () => {
-      throw new Error('unexpected rejection');
-    },
-    commit: async () => {},
+    reject: () => Promise.reject(new Error('unexpected rejection')),
+    commit: () => Promise.resolve(),
   });
   expect(seen).toHaveLength(2);
   expect(seen.map((command) => command.clientId)).toEqual([
@@ -87,10 +86,11 @@ test('signals stamp connection metadata before both authorization and runtime di
       clientId: 'forged',
       payload: message({ clientId: 'forged' }),
     },
-    authorize: async (command) => {
-      seen.push(command);
-      return null;
-    },
+    authorize: (command) =>
+      new Promise((resolve) => {
+        seen.push(command);
+        resolve(null);
+      }),
     handler: (command) => {
       seen.push(command);
       return null;
@@ -143,7 +143,7 @@ test('presence callback receives device roster without altering member presence'
       pending = next.then(() => {});
       return next;
     },
-    inject: async () => ({ ok: true, state: {} }),
+    inject: () => Promise.resolve({ ok: true, state: {} }),
   });
   sync.note();
   await pending;

@@ -293,16 +293,20 @@ async function expectInsideBar(
   return box;
 }
 
-async function readBarChrome(
+function readBarChrome(
   barFrame: ReturnType<Page['locator']>
 ): Promise<BarChromeStyle> {
-  return barFrame.evaluate((el) => {
-    const style = getComputedStyle(el);
-    return {
-      backgroundColor: style.backgroundColor,
-      borderRadius: style.borderRadius,
-      boxShadow: style.boxShadow,
-    };
+  return new Promise<BarChromeStyle>((resolve) => {
+    resolve(
+      barFrame.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          backgroundColor: style.backgroundColor,
+          borderRadius: style.borderRadius,
+          boxShadow: style.boxShadow,
+        };
+      })
+    );
   });
 }
 

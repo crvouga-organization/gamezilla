@@ -52,7 +52,10 @@ function raceModule(time: HarnessTime) {
   const definition = defineGame({
     rules,
     capabilities: { 'vs-human': {}, 'vs-bot': { bots } },
-    turnAutomation: { choose: () => null, perform: async () => {} },
+    turnAutomation: {
+      choose: () => null,
+      perform: () => Promise.resolve(),
+    },
   });
   const composed = createSpaceModule(
     assertRoomModuleName('counting-race'),
@@ -101,7 +104,7 @@ function createRaceAuthority(
       ...time,
       snapshotRate: 20,
       publish,
-      measure: () => {},
+      measure: () => undefined,
       inputProcessed: (samples: readonly number[]) =>
         processingMs.push(...samples),
       onError: (error) => errors.push(error),
@@ -237,7 +240,7 @@ export function requestState(
   room: RoomClient<RoomState, Message, Message, string>
 ): Promise<SimulationSnapshotPayload> {
   return new Promise((resolve, reject) => {
-    let unsubscribeState = () => {};
+    let unsubscribeState: () => void = () => undefined;
     let requestId: string | null = null;
     const unsubscribe = room.live.watch((message) => {
       if (!SimulationStateChanged.is(message)) return;

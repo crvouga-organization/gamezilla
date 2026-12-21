@@ -9,7 +9,7 @@ import { cleanup, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
-const resolved = async (): Promise<void> => undefined;
+const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 // regression: puzzle-builder-pending-notice-shifts-view-edition
 test('the pending notice sits after the edition actions, so its removal moves none of them', () => {

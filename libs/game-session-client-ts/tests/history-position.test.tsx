@@ -97,25 +97,21 @@ function choose(...labels: string[]) {
   }
 }
 for (const width of [320, 1280])
-  test(
-    'compare other move orders, choose a reply and return to the original games at ' +
-      width,
-    () => {
-      const opened = mount(width);
-      choose('Explore moves', 'White', 'Nf3', 'd5', 'g3');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
-      choose('Include other move orders');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-      expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
-      choose('c5');
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['other order@4']);
-      choose('Back one step', 'Exact move order');
-      expect(screen.queryByText('c5')).toBeNull();
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['other order@4', 'original@3']);
-    }
-  );
+  test(`compare other move orders, choose a reply and return to the original games at ${width}`, () => {
+    const opened = mount(width);
+    choose('Explore moves', 'White', 'Nf3', 'd5', 'g3');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    choose('Include other move orders');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+    expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
+    choose('c5');
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['other order@4']);
+    choose('Back one step', 'Exact move order');
+    expect(screen.queryByText('c5')).toBeNull();
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['other order@4', 'original@3']);
+  });
 
 test('position reads are lazy and cached and never infer a match from missing or unreadable boards', () => {
   let reads = 0;
@@ -175,44 +171,40 @@ function repeated(plies: number[], moves: string[], id = 'repeat') {
 }
 
 for (const width of [320, 1280])
-  test(
-    'scan all moves and replay the actual reply from a repeated position at ' +
-      width,
-    () => {
-      const opened = mount(width, [
-        repeated(
-          [1, 5, 9],
-          ['a', 'b', 'c', 'd', 'e', 'b', 'f', 'g', 'h', 'j', 'k']
-        ),
-        repeated([2], ['x', 'y', 'b'], 'early'),
-        { ...repeated([1], ['a', 'wrong'], 'wrong'), side: 'Black' },
-      ]);
-      choose(
-        'Explore moves',
-        'White',
-        'Nf3',
-        'd5',
-        'g3',
-        'Include other move orders',
-        'Find at any move'
-      );
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(5);
-      const groups = screen.getAllByTestId('history-continuation');
-      expect(groups).toHaveLength(4);
-      expect(groups[0]?.textContent).toContain('2 losses');
-      choose('b');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
-      choose('f');
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['repeat@7']);
-      choose('Back one step', 'Back one step', 'j', 'k');
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['repeat@7', 'repeat@11']);
-      choose('Back one step', 'Back one step', 'Only move 3');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-      expect(screen.queryByText('j')).toBeNull();
-    }
-  );
+  test(`scan all moves and replay the actual reply from a repeated position at ${width}`, () => {
+    const opened = mount(width, [
+      repeated(
+        [1, 5, 9],
+        ['a', 'b', 'c', 'd', 'e', 'b', 'f', 'g', 'h', 'j', 'k']
+      ),
+      repeated([2], ['x', 'y', 'b'], 'early'),
+      { ...repeated([1], ['a', 'wrong'], 'wrong'), side: 'Black' },
+    ]);
+    choose(
+      'Explore moves',
+      'White',
+      'Nf3',
+      'd5',
+      'g3',
+      'Include other move orders',
+      'Find at any move'
+    );
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(5);
+    const groups = screen.getAllByTestId('history-continuation');
+    expect(groups).toHaveLength(4);
+    expect(groups[0]?.textContent).toContain('2 losses');
+    choose('b');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(2);
+    choose('f');
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['repeat@7']);
+    choose('Back one step', 'Back one step', 'j', 'k');
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['repeat@7', 'repeat@11']);
+    choose('Back one step', 'Back one step', 'Only move 3');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+    expect(screen.queryByText('j')).toBeNull();
+  });
 
 test('large position searches yield, cancel on changing scope and never link a stale result', () => {
   const time = createHarnessClock();

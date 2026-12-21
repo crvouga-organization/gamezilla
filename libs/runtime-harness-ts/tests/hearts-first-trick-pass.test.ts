@@ -28,8 +28,10 @@ function passingHand(ignoredCard?: string) {
       const card = id.slice(PREFIX.length);
       return {
         ...node,
-        attribute: async (name) =>
-          name === 'aria-pressed' ? String(chosen.has(card)) : null,
+        attribute: (name) =>
+          new Promise((resolve) => {
+            resolve(name === 'aria-pressed' ? String(chosen.has(card)) : null);
+          }),
         wait: async (state) => {
           expect(state).toBe('enabled');
           if (id === PASS) expect(chosen.size).toBe(3);
@@ -48,10 +50,13 @@ function passingHand(ignoredCard?: string) {
         },
         expect: {
           ...node.expect,
-          hidden: async () => {
-            expect(id).toBe(PASS);
-            expect(passed).toBe(true);
-          },
+          hidden: () =>
+            new Promise<void>((resolve) => {
+              expect(id).toBe(PASS);
+              expect(passed).toBe(true);
+
+              resolve();
+            }),
         },
       };
     },
@@ -82,15 +87,17 @@ test('a failed turn observation preserves the original browser failure', async (
   const { ui } = passingHand();
   const failure = new Error('Layout shifted');
   const result = observeHeartsFirstTrick({
-    act: async (_, gesture) =>
-      gesture({
-        ...ui,
-        get: (id) => ({
-          ...ui.get(id),
-          wait: async () => {
-            throw failure;
-          },
-        }),
+    act: (_, gesture) =>
+      new Promise<void>((resolve) => {
+        resolve(
+          gesture({
+            ...ui,
+            get: (id) => ({
+              ...ui.get(id),
+              wait: () => Promise.reject(failure),
+            }),
+          })
+        );
       }),
   });
   await expect(result).rejects.toBe(failure);

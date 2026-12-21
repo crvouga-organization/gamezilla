@@ -38,7 +38,7 @@ function validManifest(): ManifestObject {
 }
 
 export function manifestText(
-  edit: (m: ManifestObject) => void = () => {}
+  edit: (m: ManifestObject) => void = () => undefined
 ): string {
   const manifest = structuredClone(validManifest());
   edit(manifest);

@@ -20,36 +20,38 @@ function validSeed(seed: string, ownerId: string, rules: ContentRules) {
   );
 }
 
-export async function avatarConfigJson(
+export function avatarConfigJson(
   value: z.infer<typeof avatarConfigArg>,
   rules: ContentRules,
   ownerId: string
 ): Promise<string> {
-  const avatarConfig = parseAvatarConfig(value);
-  if (
-    avatarConfig === null ||
-    !isStyleKey(avatarConfig.style) ||
-    !validSeed(avatarConfig.seed, ownerId, rules) ||
-    JSON.stringify(avatarConfig.options).length > 8192
-  ) {
-    throw new MutationError(
-      'INVALID_AVATAR_CONFIG',
-      'Avatar configuration is invalid.'
-    );
-  }
-  const options = { ...avatarConfig.options };
-  if (avatarConfig.style === 'initials') delete options['chars'];
-  if (Object.keys(options).length > 0) {
-    const choices = approvedChoicesForStyle(avatarConfig.style, options);
-    if (Object.keys(choices).length !== Object.keys(options).length)
+  return new Promise<string>((resolve) => {
+    const avatarConfig = parseAvatarConfig(value);
+    if (
+      avatarConfig === null ||
+      !isStyleKey(avatarConfig.style) ||
+      !validSeed(avatarConfig.seed, ownerId, rules) ||
+      JSON.stringify(avatarConfig.options).length > 8192
+    ) {
       throw new MutationError(
         'INVALID_AVATAR_CONFIG',
         'Avatar configuration is invalid.'
       );
-    avatarConfig.options = choices;
-  }
-  if (avatarConfig.style === 'initials') {
-    avatarConfig.options = { ...avatarConfig.options, chars: 2 };
-  }
-  return serializeAvatarConfig(avatarConfig);
+    }
+    const options = { ...avatarConfig.options };
+    if (avatarConfig.style === 'initials') delete options['chars'];
+    if (Object.keys(options).length > 0) {
+      const choices = approvedChoicesForStyle(avatarConfig.style, options);
+      if (Object.keys(choices).length !== Object.keys(options).length)
+        throw new MutationError(
+          'INVALID_AVATAR_CONFIG',
+          'Avatar configuration is invalid.'
+        );
+      avatarConfig.options = choices;
+    }
+    if (avatarConfig.style === 'initials') {
+      avatarConfig.options = { ...avatarConfig.options, chars: 2 };
+    }
+    resolve(serializeAvatarConfig(avatarConfig));
+  });
 }

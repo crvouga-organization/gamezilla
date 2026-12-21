@@ -22,11 +22,11 @@ const schema = registerTables(
 
 const readNotes = defineQuery({
   name: 'fenceNotes',
-  run: async () => ({ fence_notes: [] }),
+  run: () => Promise.resolve({ fence_notes: [] }),
 });
 const readLabels = defineQuery({
   name: 'fenceLabels',
-  run: async () => ({ fence_labels: [] }),
+  run: () => Promise.resolve({ fence_labels: [] }),
 });
 
 const args = {
@@ -50,7 +50,9 @@ const addLabel = defineMutation({
 const sendReport = defineMutation({
   name: 'sendFenceReport',
   args,
-  async run() {},
+  run() {
+    return Promise.resolve();
+  },
 });
 
 const registry: MutationRegistry = {
@@ -95,6 +97,20 @@ function deviceEnv(createId: () => string, now: () => number) {
   };
 }
 
+function appliedMutations(
+  rows: readonly { readonly id: string; readonly seq: number }[]
+) {
+  return Promise.resolve({
+    ok: true,
+    serverTimeMs: 0,
+    ackSeq: rows.at(-1)?.seq ?? 0,
+    verdicts: rows.map((sent) => ({
+      mutationId: sent.id,
+      status: 'applied' as const,
+    })),
+  });
+}
+
 async function openLoadingDevice() {
   await Promise.all([readNotes, readLabels].map(resolveQueryHydrates));
   const db = SqlClientImplEmulatesSqlite.open();
@@ -120,22 +136,18 @@ async function openLoadingDevice() {
       { name: 'fenceNotes', params: {} },
       { name: 'fenceLabels', params: {} },
     ],
-    postQueries: async (requests) => {
-      asked.push(requests.map((request) => request.name));
-      if (asked.length === 1) return loading.promise;
-      return requests.map((request) => answer(request.name, 'fresh'));
-    },
-    postMutations: async (rows) => ({
-      ok: true,
-      serverTimeMs: 0,
-      ackSeq: rows.at(-1)?.seq ?? 0,
-      verdicts: rows.map((sent) => ({
-        mutationId: sent.id,
-        status: 'applied' as const,
-      })),
-    }),
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        asked.push(requests.map((request) => request.name));
+        if (asked.length === 1) {
+          resolve(loading.promise);
+          return;
+        }
+        resolve(requests.map((request) => answer(request.name, 'fresh')));
+      }),
+    postMutations: appliedMutations,
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId,

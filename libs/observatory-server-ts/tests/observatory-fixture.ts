@@ -18,16 +18,23 @@ export function testPopulation() {
   const syntheticUsers = new Map<string, SyntheticUserOfAccount>();
   const watchesStarted: Record<string, string>[] = [];
   const port: SyntheticPopulationPort = {
-    syntheticUsersOf: async (_tx, accountIds) =>
-      new Map(
-        accountIds.flatMap((id) => {
-          const user = syntheticUsers.get(id);
-          return user === undefined ? [] : [[id, user] as const];
-        })
-      ),
-    recordWatchStarted: async (_tx, watch) => {
-      watchesStarted.push({ ...watch });
-    },
+    syntheticUsersOf: (_tx, accountIds) =>
+      new Promise((resolve) => {
+        resolve(
+          new Map(
+            accountIds.flatMap((id) => {
+              const user = syntheticUsers.get(id);
+              return user === undefined ? [] : [[id, user] as const];
+            })
+          )
+        );
+      }),
+    recordWatchStarted: (_tx, watch) =>
+      new Promise<void>((resolve) => {
+        watchesStarted.push({ ...watch });
+
+        resolve();
+      }),
   };
   const factory: SyntheticPopulationPortFactory = () => port;
   return {
@@ -55,12 +62,18 @@ export async function observatoryFixture() {
     clock,
     createId,
     population: population.port,
-    presenceChanged: async () => {
-      notices.push('presence');
-    },
-    frameChanged: async () => {
-      notices.push('frame');
-    },
+    presenceChanged: () =>
+      new Promise<void>((resolve) => {
+        notices.push('presence');
+
+        resolve();
+      }),
+    frameChanged: () =>
+      new Promise<void>((resolve) => {
+        notices.push('frame');
+
+        resolve();
+      }),
   };
   return {
     db,

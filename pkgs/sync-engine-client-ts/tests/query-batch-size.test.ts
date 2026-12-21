@@ -8,14 +8,18 @@ import {
 
 async function sentBatches(requests: readonly QueryRequestItem[]) {
   const batches: number[] = [];
-  const responses = await postQueryBatch(async (chunk) => {
-    const body = JSON.stringify({ queries: chunk });
-    expect(new TextEncoder().encode(body).byteLength).toBeLessThanOrEqual(
-      MAX_QUERY_BODY_BYTES
-    );
-    batches.push(chunk.length);
-    return chunk.map(() => ({ status: 'not_modified' as const }));
-  }, requests);
+  const responses = await postQueryBatch(
+    (chunk) =>
+      new Promise((resolve) => {
+        const body = JSON.stringify({ queries: chunk });
+        expect(new TextEncoder().encode(body).byteLength).toBeLessThanOrEqual(
+          MAX_QUERY_BODY_BYTES
+        );
+        batches.push(chunk.length);
+        resolve(chunk.map(() => ({ status: 'not_modified' as const })));
+      }),
+    requests
+  );
   expect(responses).toHaveLength(requests.length);
   return batches;
 }

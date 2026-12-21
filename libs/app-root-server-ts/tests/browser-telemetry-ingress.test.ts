@@ -112,15 +112,19 @@ test.each([200, 503])(
   async (status) => {
     let canceled = false;
     const http = new HttpResponseScope({
-      fetch: async () =>
-        new Response(
-          new ReadableStream({
-            cancel() {
-              canceled = true;
-            },
-          }),
-          { status }
-        ),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(
+            new Response(
+              new ReadableStream({
+                cancel() {
+                  canceled = true;
+                },
+              }),
+              { status }
+            )
+          );
+        }),
     });
     const app = new Hono<ApiHonoEnv<AuthContext>>();
     mountBrowserTelemetryIngress(app, {
@@ -256,11 +260,15 @@ function buildBrowserMetricsEnv(ingested: ArrayBuffer[]): BrowserTelemetryEnv {
   return {
     serverUrl: 'https://api.example.com',
     protection: 'production',
-    fetch: async () => new Response(null, { status: 500 }),
-    ingestBrowserMetrics: async (payload) => {
-      ingested.push(payload);
-      return new Response(null, { status: 204 });
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 500 }));
+      }),
+    ingestBrowserMetrics: (payload) =>
+      new Promise((resolve) => {
+        ingested.push(payload);
+        resolve(new Response(null, { status: 204 }));
+      }),
     observabilityCollectorUrl: 'https://otlp.example/v1/traces',
     observabilityLogsUrl: 'https://otlp.example/v1/logs',
     observabilityMetricsUrl: null,

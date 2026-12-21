@@ -16,8 +16,8 @@ test('a worker that resumes after takeover skips external preparation', async ()
       defineOutboxConsumer({
         id: 'ping-worker',
         on: Ping,
-        prepare: async () => ++preparations,
-        handler: async () => {},
+        prepare: () => Promise.resolve(++preparations),
+        handler: () => Promise.resolve(),
       })
     );
     await h.append({ id: 'first' });
@@ -45,19 +45,21 @@ test('a notification failure still runs committed observers once and propagates'
     h.registerConsumer({
       id: 'ping-worker',
       on: Ping,
-      handler: async () => ({
-        afterCommit: async () => {
-          observed++;
-        },
-      }),
+      handler: () =>
+        new Promise((resolve) => {
+          resolve({
+            afterCommit: () => {
+              observed++;
+              return Promise.resolve();
+            },
+          });
+        }),
     });
     await h.append({ id: 'first' });
     await expect(
       drainOutbox({
         ...h.deps,
-        afterDelivery: async () => {
-          throw new Error('publish failed');
-        },
+        afterDelivery: () => Promise.reject(new Error('publish failed')),
       })
     ).rejects.toThrow('publish failed');
     expect((await drainOutbox(h.deps)).processed).toBe(0);
@@ -106,7 +108,7 @@ test('a write failure after room receipt does not finish the same measurement tw
       defineOutboxPassOn({
         id: 'ping-worker',
         on: Ping,
-        passOn: async () => {},
+        passOn: () => Promise.resolve(),
       })
     );
     await h.append({ id: 'first' });
@@ -116,9 +118,7 @@ test('a write failure after room receipt does not finish the same measurement tw
         measureDelivery: () => (success) => {
           measured.push(success);
         },
-        observeDelivery: async () => {
-          throw new Error('write failed');
-        },
+        observeDelivery: () => Promise.reject(new Error('write failed')),
       })
     ).rejects.toThrow('write failed');
     expect(measured).toEqual([true]);
@@ -134,10 +134,9 @@ test('a missing event counts as processed only for the worker holding its claim'
       defineOutboxConsumer({
         id: 'ping-worker',
         on: Ping,
-        prepare: async () => {
-          throw new Error('missing events must skip preparation');
-        },
-        handler: async () => {},
+        prepare: () =>
+          Promise.reject(new Error('missing events must skip preparation')),
+        handler: () => Promise.resolve(),
       })
     );
     await h.append({ id: 'removed', deleted: true });
@@ -167,12 +166,16 @@ test('a phase observer that fails after commit cannot drop notifications or post
     h.registerConsumer({
       id: 'ping-worker',
       on: Ping,
-      handler: async () => ({
-        notifyUserIds: ['user'],
-        afterCommit: async () => {
-          observed.push('committed');
-        },
-      }),
+      handler: () =>
+        new Promise((resolve) => {
+          resolve({
+            notifyUserIds: ['user'],
+            afterCommit: () => {
+              observed.push('committed');
+              return Promise.resolve();
+            },
+          });
+        }),
     });
     await h.append({ id: 'first' });
     await expect(
@@ -183,9 +186,12 @@ test('a phase observer that fails after commit cannot drop notifications or post
           if (phase === 'outbox-commit') throw new Error('observation failed');
           return result;
         },
-        afterDelivery: async (result) => {
-          observed.push(...result.notifyUserIds);
-        },
+        afterDelivery: (result) =>
+          new Promise<void>((resolve) => {
+            observed.push(...result.notifyUserIds);
+
+            resolve();
+          }),
       })
     ).rejects.toThrow('observation failed');
     expect((await drainOutbox(h.deps)).processed).toBe(0);
@@ -203,11 +209,15 @@ test('a pass-on that was marked complete keeps its callback when the delivery ob
       defineOutboxPassOn({
         id: 'ping-worker',
         on: Ping,
-        passOn: async () => ({
-          afterCommit: async () => {
-            committed++;
-          },
-        }),
+        passOn: () =>
+          new Promise((resolve) => {
+            resolve({
+              afterCommit: () => {
+                committed++;
+                return Promise.resolve();
+              },
+            });
+          }),
       })
     );
     await h.append({ id: 'first' });

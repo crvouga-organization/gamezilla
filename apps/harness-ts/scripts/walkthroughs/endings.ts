@@ -48,19 +48,19 @@ async function race(d: Director) {
     const next = await mover(d);
     await d.step(
       [
-        'advance-' + (i + 1),
+        `advance-${i + 1}`,
         i === 7 ? 'Jump' : i > 7 ? 'Finish' : 'Advance',
         next.id,
       ],
       i === 7
         ? 'Jump over the opposing pawn to e4'
         : 'Move to ' + square + ' with Enter',
-      'Both players see move ' + (i + 1) + ' to ' + square,
+      `Both players see move ${i + 1}` + ' to ' + square,
       async () => {
         expect(next.id === south.id).toBe(i % 2 === 0);
         await next.loc(board + 'action-' + square).press('Enter');
         await d.together(d.all, (p) =>
-          p.see('multiplayer-move-' + (i + 1), square)
+          p.see(`multiplayer-move-${i + 1}`, square)
         );
       }
     );
@@ -74,8 +74,8 @@ async function passes(d: Director) {
   for (let i = 1; i <= 6; i++) {
     const actor = await mover(d);
     await d.step(
-      ['pass-' + i, 'Scoreless turns', actor.id],
-      'Pass turn ' + i,
+      [`pass-${i}`, 'Scoreless turns', actor.id],
+      `Pass turn ${i}`,
       i === 6
         ? 'Six successive passes end play on both boards'
         : 'The pass is recorded for both players',
@@ -122,7 +122,7 @@ async function letters(p: Player) {
 }
 async function tradeRack(d: Director, p: Player, i: number) {
   await d.step(
-    ['trade-' + i, 'Rack', p.id],
+    [`trade-${i}`, 'Rack', p.id],
     'Exchange a rack without a short opening',
     'The rack changes and the turn passes',
     async () => {
@@ -206,7 +206,7 @@ async function sinking(d: Director) {
     const cell = target && targets.get(target.id)?.shift();
     if (!cell) throw Error('No target left');
     await d.step(
-      ['hit-' + i, 'Fleet battle', p.id],
+      [`hit-${i}`, 'Fleet battle', p.id],
       'Fire on the agreed formation at ' + cell.toUpperCase(),
       'Both shot histories update and the target reports damage',
       async () => {
@@ -229,8 +229,8 @@ async function hearts(d: Director) {
   for (let i = 0; i < 13; i++) {
     const played = new Set<string>();
     await d.step(
-      ['trick-' + (i + 1), 'Deal', d.all],
-      'Play trick ' + (i + 1) + ' using legal cards',
+      [`trick-${i + 1}`, 'Deal', d.all],
+      `Play trick ${i + 1}` + ' using legal cards',
       'Four different players contribute one card each',
       async () => {
         for (let n = 0; n < 4; n++) {
@@ -262,12 +262,16 @@ async function hearts(d: Director) {
     'Inspect the following deal',
     'Each participant receives a fresh hand of thirteen cards',
     () =>
-      d.together(d.all, (p) =>
-        p.verify('New hand', async () => {
-          await expect(hand(p)).toHaveCount(13, { timeout: 20000 });
-          return '13 cards';
-        })
-      )
+      new Promise<void>((resolve) => {
+        resolve(
+          d.together(d.all, (p) =>
+            p.verify('New hand', async () => {
+              await expect(hand(p)).toHaveCount(13, { timeout: 20000 });
+              return '13 cards';
+            })
+          )
+        );
+      })
   );
 }
 function ending(
@@ -441,7 +445,10 @@ async function challenge(d: Director) {
     ['oak', 'Attempt', 'A'],
     'Place OAK from g8 to i8',
     'The preview scores fourteen points',
-    () => placement(a, 'OAK', ['g8', 'h8', 'i8'], 14)
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(placement(a, 'OAK', ['g8', 'h8', 'i8'], 14));
+      })
   );
   await d.step(
     ['short', 'Attempt', 'A'],
@@ -458,7 +465,10 @@ async function challenge(d: Director) {
     ['zoo', 'Attempt', 'A'],
     'Place ZOO from f8 to h8',
     'The triple letter and double word yield 64 points',
-    () => placement(a, 'ZOO', ['f8', 'g8', 'h8'], 64)
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(placement(a, 'ZOO', ['f8', 'g8', 'h8'], 64));
+      })
   );
   await d.step(
     ['solved', 'Attempt', 'A'],

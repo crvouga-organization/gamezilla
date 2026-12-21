@@ -182,7 +182,7 @@ const passthroughDbOpen: DbOpenObserver = (work) => work();
 
 const NO_TELEMETRY: WorkerTelemetryRuntime = {
   flushWith: () => undefined,
-  forceFlush: async () => undefined,
+  forceFlush: () => Promise.resolve(undefined),
   traceFetch: ({ ctx, run }) => run(ctx, passthroughDbOpen),
 };
 

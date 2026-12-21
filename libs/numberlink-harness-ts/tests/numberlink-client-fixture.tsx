@@ -62,8 +62,8 @@ export function stubBoardGeometry(board: HTMLElement, size: number) {
     height: size,
     toJSON: () => ({}),
   });
-  board.setPointerCapture = () => {};
-  board.releasePointerCapture = () => {};
+  board.setPointerCapture = () => undefined;
+  board.releasePointerCapture = () => undefined;
 }
 
 export function pointerOn(board: HTMLElement) {

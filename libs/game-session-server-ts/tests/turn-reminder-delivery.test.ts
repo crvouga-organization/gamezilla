@@ -21,13 +21,13 @@ const STUB_RULES: GameRules = {
 const GAMES = createTurnGames([{ rules: STUB_RULES, capabilities: {} }]);
 
 const ROOMS: RoomServicePort = {
-  send: async () => ({ ok: true, state: {} }),
-  read: async () => ({}),
-  disconnect: async () => undefined,
-  sendAndDisconnect: async () => ({ ok: true, state: {} }),
-  hasAuthority: async () => false,
-  setAvailability: async () => undefined,
-  eraseIdentity: async () => undefined,
+  send: () => Promise.resolve({ ok: true, state: {} }),
+  read: () => Promise.resolve({}),
+  disconnect: () => Promise.resolve(undefined),
+  sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+  hasAuthority: () => Promise.resolve(false),
+  setAvailability: () => Promise.resolve(undefined),
+  eraseIdentity: () => Promise.resolve(undefined),
 };
 
 function deliveryOf(registry: OutboxConsumerRegistry, id: string) {

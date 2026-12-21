@@ -38,7 +38,7 @@ function wallName(column: Axis, row: Axis, size: number): string {
   const file = Math.max(1, Math.min(maxAnchor, column.line));
   const rank = size - Math.max(1, Math.min(maxAnchor, row.line));
   const orientation = row.gap <= column.gap ? 'h' : 'v';
-  return String.fromCharCode(96 + file) + rank + orientation;
+  return `${String.fromCharCode(96 + file)}${rank}` + orientation;
 }
 
 export function wallAtPoint(

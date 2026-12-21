@@ -147,17 +147,23 @@ function fakeChromeView(
   onClose: () => void
 ) {
   return Object.assign(new EventTarget(), {
-    navigate: async () => {},
+    navigate: () => Promise.resolve(),
     url: 'about:blank',
     addEventListener: () => {},
-    evaluate: async () => 'active',
-    click: async () => {},
-    press: async () => {},
-    screenshot: async () => Buffer.alloc(0),
-    cdp: async (method: string, params: unknown) => {
-      if (backend !== 'chrome') throw new Error('WebKit has no CDP');
-      commands.push({ method, params });
-    },
+    evaluate: () => Promise.resolve('active'),
+    click: () => Promise.resolve(),
+    press: () => Promise.resolve(),
+    screenshot: () =>
+      new Promise<Buffer>((resolve) => {
+        resolve(Buffer.alloc(0));
+      }),
+    cdp: (method: string, params: unknown) =>
+      new Promise<void>((resolve) => {
+        if (backend !== 'chrome') throw new Error('WebKit has no CDP');
+        commands.push({ method, params });
+
+        resolve();
+      }),
     close: onClose,
   });
 }
@@ -239,8 +245,12 @@ const SUCCESS_STEP = { keyword: 'When ', text: 'the person opens a space' };
 
 function successfulStepView(): JourneyStepView {
   return {
-    evaluate: async () => 'https://example.test/space/one?token=secret#secret',
-    screenshot: async () => new Uint8Array([137, 80, 78, 71]),
+    evaluate: () =>
+      Promise.resolve('https://example.test/space/one?token=secret#secret'),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array([137, 80, 78, 71]));
+      }),
   };
 }
 
@@ -284,9 +294,9 @@ test('successful journey step evidence follows completed actions and preserves o
   const store = new ObjectStoreImplInMemory();
   let shown: JourneyStepView | null = null;
   const record = createJourneyStepRecorder('space.open', store, () => shown);
-  expect(await record(SUCCESS_STEP, async () => 'before browser')).toBe(
-    'before browser'
-  );
+  expect(
+    await record(SUCCESS_STEP, () => Promise.resolve('before browser'))
+  ).toBe('before browser');
   const result = await record(SUCCESS_STEP, async () => {
     shown = successfulStepView();
     return 'completed';
@@ -326,7 +336,7 @@ test('successful journey step evidence follows completed actions and preserves o
     new Uint8Array([137, 80, 78, 71])
   );
   const other = createJourneyStepRecorder('space.leave', store, () => shown);
-  await other(SUCCESS_STEP, async () => undefined);
+  await other(SUCCESS_STEP, () => Promise.resolve(undefined));
   expect(await readUtf8(store, 'space.leave/steps/0001.json')).not.toBeNull();
 });
 
@@ -336,19 +346,15 @@ test('successful journey step evidence is inert when disabled and never captures
     throw new Error('must not read browser');
   };
   const disabled = createJourneyStepRecorder('disabled', null, unexpectedView);
-  expect(await disabled(SUCCESS_STEP, async () => 42)).toBe(42);
+  expect(await disabled(SUCCESS_STEP, () => Promise.resolve(42))).toBe(42);
   await expect(
-    disabled(SUCCESS_STEP, async () => {
-      throw cause;
-    })
+    disabled(SUCCESS_STEP, () => Promise.reject(cause))
   ).rejects.toBe(cause);
   const store = new ObjectStoreImplInMemory();
   const enabled = createJourneyStepRecorder('failed', store, unexpectedView);
-  await expect(
-    enabled(SUCCESS_STEP, async () => {
-      throw cause;
-    })
-  ).rejects.toBe(cause);
+  await expect(enabled(SUCCESS_STEP, () => Promise.reject(cause))).rejects.toBe(
+    cause
+  );
   expect(await readUtf8(store, 'failed/steps/0001.json')).toBeNull();
   expect(await readObjectBytes(store, 'failed/steps/0001.png')).toBeNull();
 });
@@ -358,13 +364,11 @@ test('successful journey step evidence cannot claim a screenshot when capture fa
   const captureFailure = new Error('browser capture unavailable');
   const record = createJourneyStepRecorder('capture', store, () => ({
     ...successfulStepView(),
-    screenshot: async () => {
-      throw captureFailure;
-    },
+    screenshot: () => Promise.reject(captureFailure),
   }));
-  await expect(record(SUCCESS_STEP, async () => undefined)).rejects.toBe(
-    captureFailure
-  );
+  await expect(
+    record(SUCCESS_STEP, () => Promise.resolve(undefined))
+  ).rejects.toBe(captureFailure);
   expect(await readUtf8(store, 'capture/steps/0001.json')).toBeNull();
 });
 

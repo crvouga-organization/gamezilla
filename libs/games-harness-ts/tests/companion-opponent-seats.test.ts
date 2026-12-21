@@ -76,7 +76,7 @@ async function awaitOpening(
   for (const [index, name] of names.slice(0, -1).entries()) {
     await ui.get('companion-analysis-legal').expect.hidden();
     await s.advanceTime(500);
-    const step = ui.get('companion-analysis-step-' + (index + 1));
+    const step = ui.get(`companion-analysis-step-${index + 1}`);
     expect(await step.attribute('aria-label')).toContain(name);
     expect(await step.attribute('aria-current')).toBe('step');
   }
@@ -97,7 +97,7 @@ async function playAndRewind(
   const move = ui.get('companion-analysis-choice');
   const label = present(await move.text(), 'legal move');
   await move.tap();
-  const step = ui.get('companion-analysis-step-' + names.length);
+  const step = ui.get(`companion-analysis-step-${names.length}`);
   expect(await step.attribute('aria-label')).toContain(
     present(names.at(-1), 'chosen seat')
   );

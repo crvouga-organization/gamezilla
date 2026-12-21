@@ -27,7 +27,12 @@ async function botTable(a: Player, name: string) {
     name + ' has an active board and all expected bots',
     async () => {
       await observeBotGameJourney(
-        { act: async (_name, act) => act(a.ui) },
+        {
+          act: (_name, act) =>
+            new Promise<void>((resolve) => {
+              resolve(act(a.ui));
+            }),
+        },
         name
       );
       return 'Board displayed with the selected seats';
@@ -130,21 +135,20 @@ function seats(family: 'word-tiles' | 'light-cycles', count: 3 | 4): Plan {
   const name = tiles
     ? 'Word Tiles for ' + (count === 3 ? 'three' : 'four')
     : 'Light Cycles ' + (count === 3 ? 'Trio' : 'Quad');
-  const mode = family + '-' + count;
+  const mode = `${family + '-'}${count}`;
   return {
     spec: journey({
       id: mode,
       title: name,
       description:
-        'Choose a ' +
-        count +
+        `Choose a ${count}` +
         '-seat table, check the selected mode and fill the other seats with bots.',
       roles: ['Host'],
       routes: spaceRoutes,
       features: ['games', family],
       states: [
         'mode selection',
-        count + ' seats',
+        `${count} seats`,
         'bots',
         tiles ? 'rack' : 'arena',
       ],
@@ -159,7 +163,7 @@ function seats(family: 'word-tiles' | 'light-cycles', count: 3 | 4): Plan {
       const a = d.actor('A');
       await d.step(
         ['mode', name, 'A'],
-        'Choose the ' + count + '-seat mode',
+        `Choose the ${count}` + '-seat mode',
         'Setup reflects the selected variant',
         async () => {
           await openGameSetupInSpace(a.ui, mode, 'vs-bot', family);
@@ -172,7 +176,7 @@ function seats(family: 'word-tiles' | 'light-cycles', count: 3 | 4): Plan {
       );
       await d.step(
         ['play', name, 'A'],
-        'Start with ' + (count - 1) + ' bots',
+        `Start with ${count - 1}` + ' bots',
         'There is exactly one seat per player and the board is active',
         async () => {
           await a.hit('game-session-start');
@@ -229,7 +233,7 @@ async function courtControls(a: Player, sides: string[]) {
           'data-controlled',
           String(sides.includes(side))
         );
-      return sides.length + ' paddle controls';
+      return `${sides.length} paddle controls`;
     }
   );
 }
@@ -480,14 +484,14 @@ async function connectBot(d: Director) {
     [6, 2],
   ] as const) {
     await d.step(
-      ['ply-' + move, 'Connect Four', 'A'],
-      'Place a disc in column ' + col,
+      [`ply-${move}`, 'Connect Four', 'A'],
+      `Place a disc in column ${col}`,
       'The bot responds and the human turn returns',
       async () => {
-        const column = a.loc('game-session-board-column-' + col);
+        const column = a.loc(`game-session-board-column-${col}`);
         await expect(column).toBeEnabled();
         await column.press('Enter');
-        await a.see('game-session-review-move-' + move);
+        await a.see(`game-session-review-move-${move}`);
         const state = await readPublicGameSession(a.ui);
         expect(state.ply).toBe(move);
         expect(state.status).toBe('active');

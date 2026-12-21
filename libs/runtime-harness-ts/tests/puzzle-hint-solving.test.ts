@@ -97,15 +97,31 @@ function puzzleNode(
   };
   return {
     get: unused,
-    attribute: async () =>
-      square === null ? null : labelOf(line, state, square),
-    tap: async () => takeHint(state, id),
+    attribute: () =>
+      new Promise((resolve) => {
+        resolve(square === null ? null : labelOf(line, state, square));
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        takeHint(state, id);
+
+        resolve();
+      }),
     tapAt: unused,
-    drag: async (start, end) => play(line, state, { start, end }),
-    layout: async () =>
-      square === null
-        ? { x: 0, y: 0, width: BOARD_PX, height: BOARD_PX }
-        : boxOf(square),
+    drag: (start, end) =>
+      new Promise<void>((resolve) => {
+        play(line, state, { start, end });
+
+        resolve();
+      }),
+    layout: () =>
+      new Promise((resolve) => {
+        resolve(
+          square === null
+            ? { x: 0, y: 0, width: BOARD_PX, height: BOARD_PX }
+            : boxOf(square)
+        );
+      }),
     input: unused,
     selectFile: unused,
     clear: unused,
@@ -113,8 +129,11 @@ function puzzleNode(
     scroll: unused,
     wait: check,
     expect: { visible: check, hidden: unused, text: unused },
-    isVisible: async () => shown(),
-    text: async () => '',
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(shown());
+      }),
+    text: () => Promise.resolve(''),
   };
 }
 

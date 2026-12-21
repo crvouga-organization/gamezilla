@@ -169,9 +169,7 @@ test('a failed party gesture retains its cause and bounded public board context'
             if (id.startsWith('game-session-board-action-'))
               return {
                 ...node,
-                wait: async () => {
-                  throw cause;
-                },
+                wait: () => Promise.reject(cause),
               };
             if (id !== 'game-session-public') return node;
             return {
@@ -227,9 +225,8 @@ test('a missing accepted move reports the chosen action and latest board', async
               ...node,
               expect: {
                 ...node.expect,
-                visible: async () => {
-                  throw new Error('Accepted move did not render');
-                },
+                visible: () =>
+                  Promise.reject(new Error('Accepted move did not render')),
               },
             };
           },

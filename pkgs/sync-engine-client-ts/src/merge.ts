@@ -84,20 +84,22 @@ function mergeGateFor(db: object): MergeGate {
   return created;
 }
 
-export async function withMergeSingleFlight<T>(
+export function withMergeSingleFlight<T>(
   db: object,
   write: () => Promise<T>
 ): Promise<T> {
-  const gate = mergeGateFor(db);
-  const previous = gate.chain;
-  const ready = observeSync('queue', () => previous);
-  const execute = () => observeSync('merge', write);
-  const run = ready.then(execute, execute);
-  gate.chain = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
+  return new Promise<T>((resolve) => {
+    const gate = mergeGateFor(db);
+    const previous = gate.chain;
+    const ready = observeSync('queue', () => previous);
+    const execute = () => observeSync('merge', write);
+    const run = ready.then(execute, execute);
+    gate.chain = run.then(
+      () => undefined,
+      () => undefined
+    );
+    resolve(run);
+  });
 }
 
 async function isStale(
@@ -243,7 +245,7 @@ async function rebasePending(
   const runnable = await collectRunnablePending(pending, deps);
   if (runnable.length > 0) {
     const { wrapMutationDbWithFallback } = await LOCAL_WRITE_CAPTURE.load();
-    const writes: Array<(db: SqlTx) => Promise<void>> = runnable.map(
+    const writes: ((db: SqlTx) => Promise<void>)[] = runnable.map(
       ({ mutation, value, env }) =>
         async (db) => {
           const wrapped = wrapMutationDbWithFallback(db, env, () =>
@@ -347,11 +349,13 @@ async function runMerge(
   return 'applied';
 }
 
-export async function applyFullMerge(
+export function applyFullMerge(
   deps: MergeApplierDeps,
   input: MergeFullInput
 ): Promise<'applied' | 'stale'> {
-  return withMergeSingleFlight(deps.db, () => runMerge(deps, input));
+  return new Promise<'applied' | 'stale'>((resolve) => {
+    resolve(withMergeSingleFlight(deps.db, () => runMerge(deps, input)));
+  });
 }
 
 function filterDeviceOwnedRows(

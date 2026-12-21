@@ -37,23 +37,27 @@ type CancelUnacceptedDeps = {
   readonly releaseBlobs: (mutationIds: readonly string[]) => Promise<void>;
 };
 
-async function withdrawQueuedServerMutation(
+function withdrawQueuedServerMutation(
   deps: CancelUnacceptedDeps,
   mutationId: string
 ): Promise<boolean> {
-  const at = new Date(deps.now()).toISOString();
-  return deps.db.transaction(async (tx) => {
-    const [row] = await tx.query(sql<{ name: string }>`
+  return new Promise<boolean>((resolve) => {
+    const at = new Date(deps.now()).toISOString();
+    resolve(
+      deps.db.transaction(async (tx) => {
+        const [row] = await tx.query(sql<{ name: string }>`
       SELECT name FROM sync_engine_mutations
       WHERE id = ${mutationId} AND client_id = ${deps.clientId()}
         AND deleted_at IS NULL
     `);
-    if (row === undefined) return false;
-    const registry = await resolveMutationRegistry(deps.registry);
-    const mutation = registry[row.name];
-    if (mutation === undefined || !isServerMutation(mutation)) return false;
-    await markMutationsDeleted(tx, [mutationId], at);
-    return true;
+        if (row === undefined) return false;
+        const registry = await resolveMutationRegistry(deps.registry);
+        const mutation = registry[row.name];
+        if (mutation === undefined || !isServerMutation(mutation)) return false;
+        await markMutationsDeleted(tx, [mutationId], at);
+        return true;
+      })
+    );
   });
 }
 

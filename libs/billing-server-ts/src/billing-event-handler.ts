@@ -53,8 +53,11 @@ export function billingEventHandler(
       readAtMs,
       readMembership:
         change.kind === 'membership'
-          ? () => provider.readMembership(change.subscriptionId)
-          : async () => null,
+          ? () =>
+              new Promise((resolve) => {
+                resolve(provider.readMembership(change.subscriptionId));
+              })
+          : () => Promise.resolve(null),
     });
     return outcome === 'unlinked'
       ? { kind: 'defer', retryAfterMs: UNLINKED_CUSTOMER_RETRY_MS }

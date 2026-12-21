@@ -19,27 +19,40 @@ function productionBoard(side: 'white' | 'black' | null): Driver {
       get: unused,
       tapAt: unused,
       drag: unused,
-      selectFile: async () => {},
+      selectFile: async () => {
+        return Promise.resolve();
+      },
       input: unused,
       clear: unused,
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => id === 'game-session-board',
+      isVisible: () => Promise.resolve(id === 'game-session-board'),
       text: unused,
       tap: unused,
-      expect: { visible: async () => {}, hidden: unused, text: unused },
+      expect: {
+        visible: async () => {
+          return Promise.resolve();
+        },
+        hidden: unused,
+        text: unused,
+      },
       layout: unused,
       attribute: async (name) => {
-        if (side === null) return null;
-        if (name !== 'style') return unused();
+        if (side === null) {
+          return null;
+        }
+        if (name !== 'style') {
+          return unused();
+        }
         if (
           ![
             'game-session-board-square-a1',
             'game-session-board-square-h8',
           ].includes(id)
-        )
+        ) {
           return unused();
+        }
         const bottomLeft = id.endsWith('-a1') === (side === 'white');
         return bottomLeft
           ? 'transform: translate(0cqw, 87.5cqw);'

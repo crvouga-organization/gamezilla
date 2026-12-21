@@ -87,24 +87,35 @@ async function find(ctx: Context, args: ObsArgs): Promise<CommandResult> {
 type Scope = { readonly args: ObsArgs; readonly range: TimeRange };
 type SearchWindow = { readonly range: TimeRange; readonly search: Search };
 
-async function unresolvedEmail(
+function unresolvedEmail(
   ctx: Context,
   scope: Scope,
   identifier: string,
   identity: ResolvedIdentity | null
 ): Promise<CommandResult | undefined> {
-  if (!identifier.includes('@')) return undefined;
-  if (ctx.identityResolver === undefined) return identityUnavailable();
-  if (identity === null) {
-    return emptyResult({
-      args: scope.args,
-      range: scope.range,
-      store: ctx.store,
-      subject: 'identity',
-      window: '7d',
-    });
-  }
-  return undefined;
+  return new Promise<CommandResult | undefined>((resolve) => {
+    if (!identifier.includes('@')) {
+      resolve(undefined);
+      return;
+    }
+    if (ctx.identityResolver === undefined) {
+      resolve(identityUnavailable());
+      return;
+    }
+    if (identity === null) {
+      resolve(
+        emptyResult({
+          args: scope.args,
+          range: scope.range,
+          store: ctx.store,
+          subject: 'identity',
+          window: '7d',
+        })
+      );
+      return;
+    }
+    resolve(undefined);
+  });
 }
 
 async function findMatch(
@@ -352,31 +363,38 @@ async function errors(ctx: Context, args: ObsArgs): Promise<CommandResult> {
   });
 }
 
-async function errorsRefusal(
+function errorsRefusal(
   ctx: Context,
   scope: Scope,
   requestedUser: string | undefined,
   resolved: ResolvedIdentity | null
 ): Promise<CommandResult | undefined> {
-  if (
-    requestedUser?.includes('@') === true &&
-    ctx.identityResolver === undefined
-  )
-    return identityUnavailable();
-  if (
-    requestedUser !== undefined &&
-    ctx.identityResolver !== undefined &&
-    resolved === null
-  ) {
-    return emptyResult({
-      args: scope.args,
-      range: scope.range,
-      store: ctx.store,
-      subject: 'identity',
-      window: '7d',
-    });
-  }
-  return undefined;
+  return new Promise<CommandResult | undefined>((resolve) => {
+    if (
+      requestedUser?.includes('@') === true &&
+      ctx.identityResolver === undefined
+    ) {
+      resolve(identityUnavailable());
+      return;
+    }
+    if (
+      requestedUser !== undefined &&
+      ctx.identityResolver !== undefined &&
+      resolved === null
+    ) {
+      resolve(
+        emptyResult({
+          args: scope.args,
+          range: scope.range,
+          store: ctx.store,
+          subject: 'identity',
+          window: '7d',
+        })
+      );
+      return;
+    }
+    resolve(undefined);
+  });
 }
 
 async function tail(ctx: Context, args: ObsArgs): Promise<CommandResult> {
@@ -463,11 +481,16 @@ const COMMANDS: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ['tail', tail],
 ]);
 
-export async function runCommand(
+export function runCommand(
   ctx: Context,
   args: ObsArgs
 ): Promise<CommandResult> {
-  const handler = COMMANDS.get(args.command);
-  if (handler !== undefined) return handler(ctx, args);
-  return { code: args.command === 'help' ? 0 : 2, text: HELP };
+  return new Promise<CommandResult>((resolve) => {
+    const handler = COMMANDS.get(args.command);
+    if (handler !== undefined) {
+      resolve(handler(ctx, args));
+      return;
+    }
+    resolve({ code: args.command === 'help' ? 0 : 2, text: HELP });
+  });
 }

@@ -164,48 +164,50 @@ function correctAndRun(w: AppWorld, getCopy: () => string): Transition[] {
   ];
 }
 
-export async function notebook(w: AppWorld): Promise<Path> {
-  let copy = '',
-    original = '';
-  const cells = async () => (await w.s.read(shownNotebook))?.cells;
-  return {
-    steps: [
-      openTools(w),
-      via('Opens data notebooks', 'Tools: Data notebook', async () => {
-        await w.s.apply(saveNotebookQuestion, 'alice', 'invalid');
-        await w.s.apply(openNotebook, 'alice');
-        original = (await cells())?.[0]?.sql ?? '';
-        expect(original).toBeTruthy();
-      }),
-      via(
-        'Duplicates a notebook question',
-        'Notebook: Copied question',
-        async () => {
-          await w.s.apply(editNotebookQuestion, 'duplicate');
-          const both = await cells();
-          expect(both).toHaveLength(2);
-          copy = both?.[1]?.id ?? '';
-          expect(copy).toBeTruthy();
-          expect(copy).not.toBe(both?.[0]?.id);
-          expect(both?.[1]?.sql).toBe(original);
+export function notebook(w: AppWorld): Promise<Path> {
+  return new Promise<Path>((resolve) => {
+    let copy = '',
+      original = '';
+    const cells = async () => (await w.s.read(shownNotebook))?.cells;
+    resolve({
+      steps: [
+        openTools(w),
+        via('Opens data notebooks', 'Tools: Data notebook', async () => {
+          await w.s.apply(saveNotebookQuestion, 'alice', 'invalid');
+          await w.s.apply(openNotebook, 'alice');
+          original = (await cells())?.[0]?.sql ?? '';
+          expect(original).toBeTruthy();
+        }),
+        via(
+          'Duplicates a notebook question',
+          'Notebook: Copied question',
+          async () => {
+            await w.s.apply(editNotebookQuestion, 'duplicate');
+            const both = await cells();
+            expect(both).toHaveLength(2);
+            copy = both?.[1]?.id ?? '';
+            expect(copy).toBeTruthy();
+            expect(copy).not.toBe(both?.[0]?.id);
+            expect(both?.[1]?.sql).toBe(original);
+            expect(await w.s.read(notebookAnswer)).toBeNull();
+          }
+        ),
+        ...correctAndRun(w, () => copy),
+        via('Returns to the notebook', 'Notebook: Notebook', async () => {
+          await w.s.apply(openNotebook, 'alice');
           expect(await w.s.read(notebookAnswer)).toBeNull();
-        }
-      ),
-      ...correctAndRun(w, () => copy),
-      via('Returns to the notebook', 'Notebook: Notebook', async () => {
-        await w.s.apply(openNotebook, 'alice');
-        expect(await w.s.read(notebookAnswer)).toBeNull();
-      }),
-    ],
-    ends: {
-      'Notebook: Notebook': async () => {
-        expect(await cells()).toMatchObject([
-          { id: 'original', sql: original },
-          { id: copy, sql: SPACES_QUESTION },
-        ]);
+        }),
+      ],
+      ends: {
+        'Notebook: Notebook': async () => {
+          expect(await cells()).toMatchObject([
+            { id: 'original', sql: original },
+            { id: copy, sql: SPACES_QUESTION },
+          ]);
+        },
       },
-    },
-  };
+    });
+  });
 }
 export async function permitted(w: AppWorld) {
   expect(await w.s.read(releaseResult)).toEqual({
@@ -214,47 +216,49 @@ export async function permitted(w: AppWorld) {
     problems: [],
   });
 }
-export async function release(w: AppWorld): Promise<Path> {
-  return {
-    steps: [
-      openTools(w),
-      via('Opens release evidence', 'Tools: Release check', async () => {
-        await w.s.apply(provideReleaseEvidence, 'earlier');
-        expect(await w.s.read(currentReleaseEvidence)).toHaveLength(0);
-      }),
-      via('Runs the release check', 'Release: Checking release', async () => {
-        await w.s.apply(runReleaseCheck);
-      }),
-      via(
-        'Any evidence is missing, unknown, skipped, stale, manual or for another edition',
-        'Release: Release refused',
-        async () => {
-          const result = await w.s.read(releaseResult);
-          expect(result?.status).toBe('fail');
-          expect(result?.problems).toContain('earlier-edition');
-        }
-      ),
-      via(
-        'Supplies new automated evidence and checks again',
-        'Release: Release evidence',
-        async () => {
-          await w.s.apply(provideReleaseEvidence, 'passing');
-          expect(await w.s.read(currentReleaseEvidence)).toMatchObject([
-            { edition: 'current', automated: true, status: 'pass' },
-          ]);
-        }
-      ),
-      via('Runs the release check', 'Release: Checking release', async () => {
-        await w.s.apply(runReleaseCheck);
-      }),
-      via(
-        'Every required obligation has a current automated pass',
-        'Release: Release permitted',
-        async () => {
-          await permitted(w);
-        }
-      ),
-    ],
-    ends: { 'Release: Release permitted': () => permitted(w) },
-  };
+export function release(w: AppWorld): Promise<Path> {
+  return new Promise<Path>((resolve) => {
+    resolve({
+      steps: [
+        openTools(w),
+        via('Opens release evidence', 'Tools: Release check', async () => {
+          await w.s.apply(provideReleaseEvidence, 'earlier');
+          expect(await w.s.read(currentReleaseEvidence)).toHaveLength(0);
+        }),
+        via('Runs the release check', 'Release: Checking release', async () => {
+          await w.s.apply(runReleaseCheck);
+        }),
+        via(
+          'Any evidence is missing, unknown, skipped, stale, manual or for another edition',
+          'Release: Release refused',
+          async () => {
+            const result = await w.s.read(releaseResult);
+            expect(result?.status).toBe('fail');
+            expect(result?.problems).toContain('earlier-edition');
+          }
+        ),
+        via(
+          'Supplies new automated evidence and checks again',
+          'Release: Release evidence',
+          async () => {
+            await w.s.apply(provideReleaseEvidence, 'passing');
+            expect(await w.s.read(currentReleaseEvidence)).toMatchObject([
+              { edition: 'current', automated: true, status: 'pass' },
+            ]);
+          }
+        ),
+        via('Runs the release check', 'Release: Checking release', async () => {
+          await w.s.apply(runReleaseCheck);
+        }),
+        via(
+          'Every required obligation has a current automated pass',
+          'Release: Release permitted',
+          async () => {
+            await permitted(w);
+          }
+        ),
+      ],
+      ends: { 'Release: Release permitted': () => permitted(w) },
+    });
+  });
 }

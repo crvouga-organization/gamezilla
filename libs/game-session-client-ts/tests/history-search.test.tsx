@@ -123,7 +123,7 @@ function mountHistory(
           records={records}
           statistics={{ wins: 2, losses: 1, draws: 1 }}
           names={new Map([['id', 'Jordan_e5']])}
-          onSelect={(id, ply) => opened.push(ply ? id + '@' + ply : id)}
+          onSelect={(id, ply) => opened.push(ply ? `${id + '@'}${ply}` : id)}
         />
       </TaskContext>
     </ClockProvider>
@@ -137,7 +137,7 @@ function mountHistory(
 }
 
 for (const width of [375, 1280])
-  test('find a game, narrow by result and open replay at ' + width, () => {
+  test(`find a game, narrow by result and open replay at ${width}`, () => {
     const { opened, search } = mountHistory(width);
     search('@jOrDaN');
     expect(screen.getAllByTestId('game-history-record')).toHaveLength(5);
@@ -186,80 +186,73 @@ for (const width of [375, 1280])
   });
 
 for (const width of [375, 1280])
-  test(
-    'explore personal moves and jump to the reached replay position at ' +
-      width,
-    () => {
-      const { opened, search } = mountHistory(width);
-      const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
-        flush();
-      };
-      click('Explore moves');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
-      click('My games');
-      expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
-      click('e4');
-      click('e5');
-      fireEvent.click(screen.getByTestId('game-history-record'));
+  test(`explore personal moves and jump to the reached replay position at ${width}`, () => {
+    const { opened, search } = mountHistory(width);
+    const click = (label: string) => {
+      fireEvent.click(screen.getByText(label));
       flush();
-      expect(opened).toEqual(['1@2']);
-      click('Back one step');
-      click('First move');
-      search('resignation');
-      expect(screen.queryByText('d4')).toBeNull();
-      click('Close explorer');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
-    }
-  );
+    };
+    click('Explore moves');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(4);
+    click('My games');
+    expect(screen.getAllByTestId('history-continuation')).toHaveLength(2);
+    click('e4');
+    click('e5');
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    flush();
+    expect(opened).toEqual(['1@2']);
+    click('Back one step');
+    click('First move');
+    search('resignation');
+    expect(screen.queryByText('d4')).toBeNull();
+    click('Close explorer');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+  });
 
 for (const width of [320, 1280])
-  test(
-    'compare results, filter by opponents and review a game at ' + width,
-    () => {
-      const { opened, search } = mountHistory(width);
-      const click = (label: string) => {
-        fireEvent.click(screen.getByText(label));
-        flush();
-      };
-      click('Compare results');
-      expect(screen.getByTestId('performance-group').textContent).toContain(
-        '4 games'
-      );
-      click('Players');
-      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
-      click('Jordan_e5');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-      search('Nf3');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
-      search('');
-      click('Format');
-      click('Pop Out');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
-      click('Clock');
-      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
-      click('15+0');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-      search('Nf3');
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['1@3']);
-      search('');
-      click('All groups');
-      click('Opponent');
-      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
-      click('Provisional rating');
-      expect(screen.getByTestId('game-history-record').textContent).toContain(
-        'Rating +7'
-      );
-      click('Ending');
-      click('By resignation');
-      expect(screen.getByTestId('game-history-record').textContent).toContain(
-        'Lost'
-      );
-      click('Close breakdown');
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
-    }
-  );
+  test(`compare results, filter by opponents and review a game at ${width}`, () => {
+    const { opened, search } = mountHistory(width);
+    const click = (label: string) => {
+      fireEvent.click(screen.getByText(label));
+      flush();
+    };
+    click('Compare results');
+    expect(screen.getByTestId('performance-group').textContent).toContain(
+      '4 games'
+    );
+    click('Players');
+    expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+    click('Jordan_e5');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+    search('Nf3');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    search('');
+    click('Format');
+    click('Pop Out');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
+    click('Clock');
+    expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+    click('15+0');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+    search('Nf3');
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['1@3']);
+    search('');
+    click('All groups');
+    click('Opponent');
+    expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+    click('Provisional rating');
+    expect(screen.getByTestId('game-history-record').textContent).toContain(
+      'Rating +7'
+    );
+    click('Ending');
+    click('By resignation');
+    expect(screen.getByTestId('game-history-record').textContent).toContain(
+      'Lost'
+    );
+    click('Close breakdown');
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
+  });
 
 test('local date search combines with opponents, ratings and replay moves', () => {
   const { opened, search } = mountHistory(375);

@@ -14,16 +14,17 @@ const DEVICE_ID = '00000000-0000-4000-8000-000000000001';
 
 const authServer: AuthServerPort = {
   provider: 'idp',
-  verifySessionToken: async () => ({
-    externalUserId: 'external-player',
-    accountId: null,
-    email: 'player@example.test',
-    expiresAt: null,
-    authenticatedAt: null,
-    synthetic: false,
-  }),
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () =>
+    Promise.resolve({
+      externalUserId: 'external-player',
+      accountId: null,
+      email: 'player@example.test',
+      expiresAt: null,
+      authenticatedAt: null,
+      synthetic: false,
+    }),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 function countingRoundTrips(db: SqlClient) {
@@ -126,17 +127,18 @@ function serverWithLinkedAccount(
 ): AuthServerPort {
   return {
     provider: 'idp',
-    verifySessionToken: async () => ({
-      externalUserId: 'external-player',
-      accountId: null,
-      email: 'player@example.test',
-      expiresAt: null,
-      authenticatedAt: null,
-      synthetic,
-      linkedAccount,
-    }),
-    getUser: async () => null,
-    deleteUser: async () => {},
+    verifySessionToken: () =>
+      Promise.resolve({
+        externalUserId: 'external-player',
+        accountId: null,
+        email: 'player@example.test',
+        expiresAt: null,
+        authenticatedAt: null,
+        synthetic,
+        linkedAccount,
+      }),
+    getUser: () => Promise.resolve(null),
+    deleteUser: () => Promise.resolve(),
   };
 }
 

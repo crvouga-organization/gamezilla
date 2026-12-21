@@ -262,7 +262,7 @@ async function recoverClaimConflict(
   return { processed: 0, exhausted: 0 };
 }
 
-async function commitLockedTx(
+function commitLockedTx(
   args: ClaimCommitArgs,
   onLocked: () => void,
   extra: Pick<ProcessClaimsArgs, 'preparedHandler' | 'preloadedEvent'> = {}
@@ -391,14 +391,17 @@ async function commitPreparedClaim(
   }
 }
 
-async function commitClaim(
+function commitClaim(
   args: ClaimCommitArgs
 ): Promise<{ processed: number; exhausted: number }> {
-  const consumer = args.deps.registry.get(args.claim.consumer_id);
-  if (consumer?.prepareAndBind !== undefined) {
-    return commitPreparedClaim(args, consumer);
-  }
-  return commitUnpreparedClaim(args);
+  return new Promise<{ processed: number; exhausted: number }>((resolve) => {
+    const consumer = args.deps.registry.get(args.claim.consumer_id);
+    if (consumer?.prepareAndBind !== undefined) {
+      resolve(commitPreparedClaim(args, consumer));
+      return;
+    }
+    resolve(commitUnpreparedClaim(args));
+  });
 }
 
 type ProcessClaimsArgs = {

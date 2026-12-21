@@ -39,32 +39,36 @@ class PgSessionGate {
     }
   }
 
-  async query<T>(work: () => Promise<T>): Promise<T> {
-    this.assertOpen();
-    const pending =
-      this.barrier !== undefined
-        ? this.barrier.then(() => this.dispatch(work))
-        : this.dispatch(work);
-    const release = () => {
-      this.concurrent.delete(done);
-    };
-    const done = pending.then(release, release);
-    this.concurrent.add(done);
-    return pending;
+  query<T>(work: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      this.assertOpen();
+      const pending =
+        this.barrier !== undefined
+          ? this.barrier.then(() => this.dispatch(work))
+          : this.dispatch(work);
+      const release = () => {
+        this.concurrent.delete(done);
+      };
+      const done = pending.then(release, release);
+      this.concurrent.add(done);
+      resolve(pending);
+    });
   }
 
-  async exclusive<T>(work: () => Promise<T>): Promise<T> {
-    this.assertOpen();
-    const previous = [...this.concurrent];
-    this.concurrent.clear();
-    if (this.barrier !== undefined) previous.push(this.barrier);
-    const pending = Promise.all(previous).then(() => this.dispatch(work));
-    const release = () => {
-      if (this.barrier === done) this.barrier = undefined;
-    };
-    const done = pending.then(release, release);
-    this.barrier = done;
-    return pending;
+  exclusive<T>(work: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      this.assertOpen();
+      const previous = [...this.concurrent];
+      this.concurrent.clear();
+      if (this.barrier !== undefined) previous.push(this.barrier);
+      const pending = Promise.all(previous).then(() => this.dispatch(work));
+      const release = () => {
+        if (this.barrier === done) this.barrier = undefined;
+      };
+      const done = pending.then(release, release);
+      this.barrier = done;
+      resolve(pending);
+    });
   }
 
   acquire() {

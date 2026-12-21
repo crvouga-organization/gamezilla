@@ -12,10 +12,10 @@ function offlineTransport(): ClientTransport {
   return {
     isConnected: false,
     connect: () => {},
-    sendJson: () => {},
-    subscribe: () => () => {},
-    onHandlers: () => () => {},
-    destroy: () => {},
+    sendJson: () => undefined,
+    subscribe: () => () => undefined,
+    onHandlers: () => () => undefined,
+    destroy: () => undefined,
   };
 }
 
@@ -45,7 +45,7 @@ export async function openSpaceRoom(
     identity: 'alice',
     ...time,
     createId: () => `stub-${String(++ids)}`,
-    onError: () => {},
+    onError: () => undefined,
   });
   return Object.assign(room, overrides);
 }

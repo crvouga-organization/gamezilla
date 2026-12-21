@@ -26,8 +26,8 @@ function freshProofAuthServer(): AuthServerPort {
             }
           : null
       ),
-    getUser: async () => null,
-    deleteUser: async () => {},
+    getUser: () => Promise.resolve(null),
+    deleteUser: () => Promise.resolve(),
   };
 }
 

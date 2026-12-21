@@ -207,15 +207,19 @@ async function openSheet(
   return 'unreachable';
 }
 
-export async function openMultiplayerPlace(
+export function openMultiplayerPlace(
   s: ProductHarness,
   actor: string,
   place: MultiplayerOpenedPlace,
   press: MultiplayerPress = 'tap'
 ): Promise<'shown' | 'opened' | 'unreachable'> {
-  if (place === 'commands' || place === 'moves')
-    return openSheet(s, actor, place, press);
-  return openSetup(s, actor);
+  return new Promise<'shown' | 'opened' | 'unreachable'>((resolve) => {
+    if (place === 'commands' || place === 'moves') {
+      resolve(openSheet(s, actor, place, press));
+      return;
+    }
+    resolve(openSetup(s, actor));
+  });
 }
 
 export async function onMultiplayerPlace<T>(

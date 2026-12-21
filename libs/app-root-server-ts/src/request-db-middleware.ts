@@ -135,15 +135,19 @@ type AttachRequestDatabaseArgs = {
 
 type RequestConnections = NonNullable<Parameters<OpenSqlClient>[0]>;
 
-async function openObservedSqlClient(
+function openObservedSqlClient(
   openSqlClient: OpenSqlClient,
   connections?: RequestConnections
 ): Promise<SqlClient> {
-  return withSpan('db.open', () => openSqlClient(connections), {
-    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
-    [ATTR.CODE_FILE_PATH]:
-      'libs/app-root-server-ts/src/request-db-middleware.ts',
-    [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
+  return new Promise<SqlClient>((resolve) => {
+    resolve(
+      withSpan('db.open', () => openSqlClient(connections), {
+        [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+        [ATTR.CODE_FILE_PATH]:
+          'libs/app-root-server-ts/src/request-db-middleware.ts',
+        [ATTR.CODE_FUNCTION_NAME]: 'openObservedSqlClient',
+      })
+    );
   });
 }
 

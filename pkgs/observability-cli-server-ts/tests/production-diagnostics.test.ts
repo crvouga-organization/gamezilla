@@ -80,6 +80,37 @@ test('catalog metadata and Tempo output omit raw comments, attributes, and malfo
   ).toHaveLength(20);
 });
 
+function diagnosticsFetchStub(requests: string[]) {
+  return (input: string | URL, init?: RequestInit) => {
+    const url = new URL(input);
+    requests.push(url.pathname);
+    expect(init?.method).toBeUndefined();
+    expect(init?.redirect).toBe('error');
+    const auth = new Headers(init?.headers).get('authorization');
+    if (url.hostname === 'tempo.example') {
+      expect(auth).toBe('Bearer tempo-token-value');
+      return Promise.resolve(Response.json({ traces: [] }));
+    }
+    expect(auth).toBe('test-token-id:test-token-value');
+    if (url.pathname.endsWith('/extensions')) {
+      return Promise.resolve(
+        new Response('private upstream error', { status: 403 })
+      );
+    }
+    return Promise.resolve(
+      Response.json([
+        {
+          name: 'shared_preload_libraries',
+          value: 'pginsights',
+          default_value: '',
+          restart: true,
+        },
+        { name: 'other_parameter', value: 'private override' },
+      ])
+    );
+  };
+}
+
 test('diagnostics use fixed authenticated GETs and isolate sanitized failures', async () => {
   const requests: string[] = [];
   const result = await collectProductionDiagnostics({
@@ -93,30 +124,7 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
     },
     now,
     signal: new AbortController().signal,
-    fetch: async (input, init) => {
-      const url = new URL(input);
-      requests.push(url.pathname);
-      expect(init.method).toBeUndefined();
-      expect(init.redirect).toBe('error');
-      const auth = new Headers(init.headers).get('authorization');
-      if (url.hostname === 'tempo.example') {
-        expect(auth).toBe('Bearer tempo-token-value');
-        return Response.json({ traces: [] });
-      }
-      expect(auth).toBe('test-token-id:test-token-value');
-      if (url.pathname.endsWith('/extensions')) {
-        return new Response('private upstream error', { status: 403 });
-      }
-      return Response.json([
-        {
-          name: 'shared_preload_libraries',
-          value: 'pginsights',
-          default_value: '',
-          restart: true,
-        },
-        { name: 'other_parameter', value: 'private override' },
-      ]);
-    },
+    fetch: diagnosticsFetchStub(requests),
   });
   const target = new URL(planetScaleTarget(identity)).pathname;
   expect(target).toBe(

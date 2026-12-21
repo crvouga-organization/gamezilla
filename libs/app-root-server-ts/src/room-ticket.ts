@@ -114,28 +114,32 @@ function validClaims(
   );
 }
 
-async function consumeRoomTicket(
+function consumeRoomTicket(
   claims: RoomTicketClaims,
   nowMs: number
 ): Promise<boolean> {
-  const { sqlClient } = requireRequestStore();
-  const retainedThrough = new Date(
-    nowMs - ROOM_TICKET_LIFETIME_MS
-  ).toISOString();
-  const expiresAt = new Date(claims.expiresAtMs).toISOString();
-  return sqlClient.transaction(async (tx) => {
-    await tx.run(sql`
+  return new Promise<boolean>((resolve) => {
+    const { sqlClient } = requireRequestStore();
+    const retainedThrough = new Date(
+      nowMs - ROOM_TICKET_LIFETIME_MS
+    ).toISOString();
+    const expiresAt = new Date(claims.expiresAtMs).toISOString();
+    resolve(
+      sqlClient.transaction(async (tx) => {
+        await tx.run(sql`
       DELETE FROM auth_consumed_room_tickets
       WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
     `);
-    const inserted = await tx.query(sql<{ id: string }>`
+        const inserted = await tx.query(sql<{ id: string }>`
       INSERT INTO auth_consumed_room_tickets (id, expires_at)
       VALUES (${claims.jti}, ${expiresAt})
       ON CONFLICT (id) DO NOTHING
       RETURNING id
     `);
-    return inserted.length === 1;
-  }, ROOM_TICKET_TRANSACTION_MODE);
+        return inserted.length === 1;
+      }, ROOM_TICKET_TRANSACTION_MODE)
+    );
+  });
 }
 
 async function readSignedClaims(ticket: string): Promise<unknown> {

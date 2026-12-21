@@ -132,7 +132,7 @@ function RecordBoard(props: {
       interactive={false}
       sound={false}
       syncKey={0}
-      onAction={() => {}}
+      onAction={() => undefined}
       testId="game-history-board"
       setup={props.record.setup}
       hand={props.record.hand}

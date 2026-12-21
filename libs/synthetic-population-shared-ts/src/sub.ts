@@ -8,5 +8,8 @@ export const SYNTHETIC_POPULATION_SUB = defineSub({
   tables: SYNTHETIC_POPULATION_TABLES,
   topicMap: {},
   queries: SYNTHETIC_POPULATION_QUERIES,
-  mutations: async () => [...SYNTHETIC_POPULATION_OPERATIONS],
+  mutations: () =>
+    new Promise((resolve) => {
+      resolve([...SYNTHETIC_POPULATION_OPERATIONS]);
+    }),
 });

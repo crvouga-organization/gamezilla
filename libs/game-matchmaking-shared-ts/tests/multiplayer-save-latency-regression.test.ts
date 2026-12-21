@@ -109,7 +109,7 @@ test('lockOwners reads all existing owners in one batched SELECT without INSERT 
 function createTrackedTx(db: SqlTx) {
   let inFlight = 0;
   let waves = 0;
-  const statements: Array<{ readonly sql: string; readonly wave: number }> = [];
+  const statements: { readonly sql: string; readonly wave: number }[] = [];
   const track = async <T>(text: string, work: () => Promise<T>): Promise<T> => {
     if (inFlight === 0) waves += 1;
     const wave = waves;

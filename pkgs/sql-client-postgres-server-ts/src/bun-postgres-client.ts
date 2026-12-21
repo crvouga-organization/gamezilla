@@ -32,23 +32,29 @@ type BunPinnedQueryArgs = {
   readonly mode: 'query' | 'run';
 };
 
-async function withBunSearchPathPin<T>(
+function withBunSearchPathPin<T>(
   args: BunPinnedQueryArgs,
   fn: (conn: BunSql, text: string, vals: unknown[]) => Promise<T>
 ): Promise<T> {
-  const { sql, options, querySql, params, mode } = args;
-  const [text, vals] = questionMarkParamsToDollarParams(querySql, params);
-  if (!options.pinSearchPathEachQuery) {
-    return fn(sql, text, vals);
-  }
-  if (vals.length === 0 && mode === 'run') {
-    return fn(sql, sqlBundledWithSearchPath(options.dbScope, text), vals);
-  }
-  return sql.begin(async (tx) => {
-    await tx.unsafe(
-      `SET LOCAL search_path TO ${quotePgIdent(options.dbScope.schema)}`
+  return new Promise<T>((resolve) => {
+    const { sql, options, querySql, params, mode } = args;
+    const [text, vals] = questionMarkParamsToDollarParams(querySql, params);
+    if (!options.pinSearchPathEachQuery) {
+      resolve(fn(sql, text, vals));
+      return;
+    }
+    if (vals.length === 0 && mode === 'run') {
+      resolve(fn(sql, sqlBundledWithSearchPath(options.dbScope, text), vals));
+      return;
+    }
+    resolve(
+      sql.begin(async (tx) => {
+        await tx.unsafe(
+          `SET LOCAL search_path TO ${quotePgIdent(options.dbScope.schema)}`
+        );
+        return fn(tx, text, vals);
+      })
     );
-    return fn(tx, text, vals);
   });
 }
 
@@ -93,8 +99,8 @@ export class BunPostgresSqlClient implements SqlClient {
   ): PreparedStatement<T> => {
     const querySql = query.sql;
     return {
-      query: async (params?: Value[]) =>
-        withBunSearchPathPin(
+      query: async (params?: Value[]) => {
+        return withBunSearchPathPin(
           {
             sql: this.sql,
             options: this.options,
@@ -103,36 +109,45 @@ export class BunPostgresSqlClient implements SqlClient {
             mode: 'query',
           },
           (conn, text, vals) => bunQueryRows<T>(conn, text, vals)
-        ),
-      run: async (params?: Value[]) =>
+        );
+      },
+      run: (params?: Value[]) =>
+        new Promise((resolve) => {
+          resolve(
+            withBunSearchPathPin(
+              {
+                sql: this.sql,
+                options: this.options,
+                querySql,
+                params,
+                mode: 'run',
+              },
+              (conn, text, vals) => bunRunStatement(conn, text, vals)
+            )
+          );
+        }),
+    };
+  };
+
+  readonly query = <T extends Record<string, unknown>>(
+    query: Sql<T>
+  ): Promise<T[]> =>
+    new Promise<T[]>((resolve) => {
+      resolve(
         withBunSearchPathPin(
           {
             sql: this.sql,
             options: this.options,
-            querySql,
-            params,
-            mode: 'run',
+            querySql: query.sql,
+            params: query.values,
+            mode: 'query',
           },
-          (conn, text, vals) => bunRunStatement(conn, text, vals)
-        ),
-    };
-  };
+          (conn, text, vals) => bunQueryRows<T>(conn, text, vals)
+        )
+      );
+    });
 
-  readonly query = async <T extends Record<string, unknown>>(
-    query: Sql<T>
-  ): Promise<T[]> =>
-    withBunSearchPathPin(
-      {
-        sql: this.sql,
-        options: this.options,
-        querySql: query.sql,
-        params: query.values,
-        mode: 'query',
-      },
-      (conn, text, vals) => bunQueryRows<T>(conn, text, vals)
-    );
-
-  readonly run = async (query: Sql<unknown>): Promise<RunResult> =>
+  readonly run = (query: Sql<unknown>): Promise<RunResult> =>
     withBunSearchPathPin(
       {
         sql: this.sql,

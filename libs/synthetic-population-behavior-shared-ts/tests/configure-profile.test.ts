@@ -41,8 +41,8 @@ test.each([true, false])(
             avatarReady = true;
           }
         },
-        clear: async () => {},
-        input: async () => {},
+        clear: async () => Promise.resolve(),
+        input: async () => Promise.resolve(),
         expect: {
           ...stubNode({}).expect,
           text: async (value) => {

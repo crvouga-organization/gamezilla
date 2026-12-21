@@ -56,11 +56,12 @@ async function seeded(args: SummaryArgs) {
   const time = args.time ?? createHarnessClock({ startMs: NOW });
   const asked = args.asked ?? [];
   const provider = stubProvider({
-    readLiveMembership: async (customerId) => {
-      asked.push(customerId);
-      if (args.reading === 'down') throw new Error('provider down');
-      return args.reading;
-    },
+    readLiveMembership: (customerId) =>
+      new Promise((resolve) => {
+        asked.push(customerId);
+        if (args.reading === 'down') throw new Error('provider down');
+        resolve(args.reading);
+      }),
   });
   const providers = createMembershipProviders({
     all: [provider],
@@ -253,10 +254,11 @@ describe('billingSummary, round trips', () => {
       all: ['first', 'second', 'third'].map((name) =>
         stubProvider({
           provider: name,
-          readLiveMembership: async (customerId) => {
-            asked.push(`${name}:${customerId}`);
-            return null;
-          },
+          readLiveMembership: (customerId) =>
+            new Promise((resolve) => {
+              asked.push(`${name}:${customerId}`);
+              resolve(null);
+            }),
         })
       ),
       checkout: 'first',
@@ -296,7 +298,7 @@ async function seedSharedStartupBilling() {
   );
   const time = createHarnessClock({ startMs: NOW });
   const providers = createMembershipProviders({
-    all: [stubProvider({ readLiveMembership: async () => null })],
+    all: [stubProvider({ readLiveMembership: () => Promise.resolve(null) })],
     checkout: 'stub',
   });
   const counted = byRound(db);

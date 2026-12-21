@@ -22,11 +22,13 @@ async function puzzleBoard(
   return new ChessBoardFlows(ui, Handles.chessPuzzleBoard);
 }
 
-async function puzzleBoardForMove(
+function puzzleBoardForMove(
   s: ProductHarness,
   actorId: string
 ): Promise<ChessBoardFlows> {
-  return puzzleBoard(s, actorId);
+  return new Promise<ChessBoardFlows>((resolve) => {
+    resolve(puzzleBoard(s, actorId));
+  });
 }
 
 export async function readPuzzleBoardProbe(

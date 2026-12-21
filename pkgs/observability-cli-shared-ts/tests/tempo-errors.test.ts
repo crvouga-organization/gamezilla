@@ -80,39 +80,48 @@ function busyTempo(): TempoTraceStore {
   return new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => BUSY_NOW_MS,
-    fetch: async (input) => {
-      const url = new URL(input);
-      if (url.pathname === '/api/search') {
-        const start = Number(url.searchParams.get('start'));
-        const end = Number(url.searchParams.get('end'));
-        const errorsOnly = url.searchParams.get('q') === '{ status = error }';
-        const page = all
-          .filter(
-            (item) => item.atMs / 1000 >= start && item.atMs / 1000 <= end
-          )
-          .filter((item) => !errorsOnly || item.error)
-          .sort((a, b) => a.atMs - b.atMs)
-          .slice(0, Number(url.searchParams.get('limit')));
-        return Response.json({
-          traces: page.map((item) => ({
-            traceID: item.id,
-            startTimeUnixNano: String(item.atMs * 1_000_000),
-          })),
-        });
-      }
-      const id = url.pathname.split('/').pop() ?? '';
-      const found = all.find((item) => item.id === id);
-      if (found === undefined) return new Response('', { status: 404 });
-      return Response.json({
-        traceId: id,
-        spanId: '00000000000000aa',
-        name: found.error ? 'outbox.drain' : 'worker.fetch',
-        startTimeMs: found.atMs,
-        durationMs: 3,
-        status: found.error ? 'error' : 'ok',
-        ...(found.error ? { statusMessage: 'drain failed' } : {}),
-      });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = new URL(input);
+        if (url.pathname === '/api/search') {
+          const start = Number(url.searchParams.get('start'));
+          const end = Number(url.searchParams.get('end'));
+          const errorsOnly = url.searchParams.get('q') === '{ status = error }';
+          const page = all
+            .filter(
+              (item) => item.atMs / 1000 >= start && item.atMs / 1000 <= end
+            )
+            .filter((item) => !errorsOnly || item.error)
+            .sort((a, b) => a.atMs - b.atMs)
+            .slice(0, Number(url.searchParams.get('limit')));
+          resolve(
+            Response.json({
+              traces: page.map((item) => ({
+                traceID: item.id,
+                startTimeUnixNano: String(item.atMs * 1_000_000),
+              })),
+            })
+          );
+          return;
+        }
+        const id = url.pathname.split('/').pop() ?? '';
+        const found = all.find((item) => item.id === id);
+        if (found === undefined) {
+          resolve(new Response('', { status: 404 }));
+          return;
+        }
+        resolve(
+          Response.json({
+            traceId: id,
+            spanId: '00000000000000aa',
+            name: found.error ? 'outbox.drain' : 'worker.fetch',
+            startTimeMs: found.atMs,
+            durationMs: 3,
+            status: found.error ? 'error' : 'ok',
+            ...(found.error ? { statusMessage: 'drain failed' } : {}),
+          })
+        );
+      }),
   });
 }
 

@@ -41,18 +41,21 @@ test('an identical retry retains the permanent rejection verdict', async () => {
     const deny = defineMutation({
       name: 'deniedChange',
       args: z.object({ value: z.number() }),
-      async run() {
-        runs += 1;
-        throw new MutationError('not_granted', 'This change is not allowed.');
+      run() {
+        return new Promise<never>(() => {
+          runs += 1;
+          throw new MutationError('not_granted', 'This change is not allowed.');
+        });
       },
     });
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: 'alice',
-        deviceId: 'alice-phone',
-        accountId: 'alice',
-        isAnon: false,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: 'alice',
+          deviceId: 'alice-phone',
+          accountId: 'alice',
+          isAnon: false,
+        }),
       getSql: () => db,
       queries: {},
       mutations: mutationRegistry([deny]),

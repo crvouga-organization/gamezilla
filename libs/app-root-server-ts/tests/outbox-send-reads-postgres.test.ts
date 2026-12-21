@@ -25,7 +25,11 @@ const READS_EVENTS = /\b(FROM|JOIN)\s+outbox_events\b/i;
 function registryOf(...ids: readonly string[]): OutboxConsumerRegistry {
   const registry = new OutboxConsumerRegistry();
   for (const id of ids)
-    registry.register({ id, on: Saved, handler: async () => {} });
+    registry.register({
+      id,
+      on: Saved,
+      handler: () => Promise.resolve(),
+    });
   return registry;
 }
 

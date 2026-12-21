@@ -314,8 +314,12 @@ export async function writePool(
   await w.s.apply(writeKnownPuzzlePool, puzzleGameId(w), pool);
 }
 
-export async function poolIds(w: HarnessWorld): Promise<readonly string[]> {
-  return w.s.read(readCataloguePuzzles, puzzleNamespaceOfGame(turnGameOf(w)));
+export function poolIds(w: HarnessWorld): Promise<readonly string[]> {
+  return new Promise<readonly string[]>((resolve) => {
+    resolve(
+      w.s.read(readCataloguePuzzles, puzzleNamespaceOfGame(turnGameOf(w)))
+    );
+  });
 }
 
 export function themesWith(

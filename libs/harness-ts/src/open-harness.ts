@@ -53,14 +53,18 @@ async function pinHarness(s: Run<ProductHarness>): Promise<ProductHarness> {
   return pin.current;
 }
 
-async function runSystemInMode(
+function runSystemInMode(
   system: ProductSystem,
   options: OpenHarnessOptions | undefined
 ): Promise<Run<ProductHarness>> {
-  const mode = resolveHarnessMode(options);
-  return system.run({
-    seed: options?.seed ?? (mode === 'stack' ? stackRunSeed() : 1),
-    runtime: harnessHost(mode),
+  return new Promise<Run<ProductHarness>>((resolve) => {
+    const mode = resolveHarnessMode(options);
+    resolve(
+      system.run({
+        seed: options?.seed ?? (mode === 'stack' ? stackRunSeed() : 1),
+        runtime: harnessHost(mode),
+      })
+    );
   });
 }
 

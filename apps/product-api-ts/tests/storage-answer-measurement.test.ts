@@ -105,9 +105,9 @@ test('each read, write and commit is judged, not the connection handshake', asyn
     expect(measured.outcomes.slice(3)).toEqual(['good', 'good']);
 
     await expect(
-      sqlClient.transaction((tx) =>
-        tx.run(sql`INSERT INTO answers (id) VALUES ('a')`)
-      )
+      sqlClient.transaction(async (tx) => {
+        return tx.run(sql`INSERT INTO answers (id) VALUES ('a')`);
+      })
     ).rejects.toThrow();
     expect(measured.outcomes.slice(5)).toEqual(['bad']);
   } finally {
@@ -149,7 +149,7 @@ test('a scheduled round is charged for no connection handshake before or after a
         }),
       dbScope,
       now: () => measured.clockMs,
-      wait: async () => undefined,
+      wait: () => Promise.resolve(undefined),
     },
     async (db, pause) => {
       await db.query(readOne);

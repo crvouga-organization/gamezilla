@@ -34,22 +34,23 @@ export function bindSqlDataSnapshot(client: SqlClient): SqlDataSnapshotPort {
   };
 }
 
-export async function listUserTables(
-  client: SqlClient
-): Promise<readonly string[]> {
-  return bindSqlDataSnapshot(client).listUserTables();
+export function listUserTables(client: SqlClient): Promise<readonly string[]> {
+  return new Promise<readonly string[]>((resolve) => {
+    resolve(bindSqlDataSnapshot(client).listUserTables());
+  });
 }
 
-export async function dumpData(
+export function dumpData(
   client: SqlClient,
   opts?: SqlDataDumpOptions
 ): Promise<SqlDataDump> {
-  return bindSqlDataSnapshot(client).dumpData(opts);
+  return new Promise<SqlDataDump>((resolve) => {
+    resolve(bindSqlDataSnapshot(client).dumpData(opts));
+  });
 }
 
-export async function loadData(
-  client: SqlClient,
-  dump: SqlDataDump
-): Promise<void> {
-  return bindSqlDataSnapshot(client).loadData(dump);
+export function loadData(client: SqlClient, dump: SqlDataDump): Promise<void> {
+  return new Promise<void>((resolve) => {
+    resolve(bindSqlDataSnapshot(client).loadData(dump));
+  });
 }

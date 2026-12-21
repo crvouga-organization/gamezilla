@@ -90,7 +90,7 @@ test('a listener can replace a failed write without losing its newer value', asy
 test('an observer rejection between a held write and removal cannot let the old value reappear on reopen', async () => {
   const storage = createInMemorySecureStorage();
   const gate = Promise.withResolvers<void>();
-  const operations: Array<string | null> = [];
+  const operations: (string | null)[] = [];
   const failure = new Error('observer unavailable');
   const store = createSecureStorageStore({
     ...storage,

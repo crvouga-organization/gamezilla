@@ -16,12 +16,13 @@ test('a native stack exposes browser observation with trusted provider and callb
       accountTag: 'literal-native-stack',
     },
     navigation: {
-      currentUrl: async () => href,
-      waitForNavigation: async (match) => {
-        seen.push(href);
-        if (!match(href)) throw new Error('wrong destination');
-        return href;
-      },
+      currentUrl: () => Promise.resolve(href),
+      waitForNavigation: (match) =>
+        new Promise((resolve) => {
+          seen.push(href);
+          if (!match(href)) throw new Error('wrong destination');
+          resolve(href);
+        }),
     },
   });
   expect(browser).not.toBeNull();

@@ -10,19 +10,20 @@ const now = () => 123;
 const log = createNoopLogger();
 
 function fixture(values: Record<string, string> = {}) {
-  const reconcile = mock(async () => ({ synced: true }));
+  const reconcile = mock(() => Promise.resolve({ synced: true }));
   const module: MembershipProviderModule = {
     provider: 'test',
     secrets: [],
-    create: async () => null,
+    create: () => Promise.resolve(null),
     reconcile,
   };
   const createSecretReader = mock(
-    async () => async (name: string) => values[name]?.trim() || null
+    async () => (name: string) => Promise.resolve(values[name]?.trim() || null)
   );
-  const fetch = mock(async (): Promise<Response> => {
-    throw new Error('Billing sync tests must not use the network');
-  });
+  const fetch = mock(
+    (): Promise<Response> =>
+      Promise.reject(new Error('Billing sync tests must not use the network'))
+  );
   const options: SyncBillingOfferOptions = {
     production: true,
     createSecretReader,
@@ -86,8 +87,8 @@ describe('billing deployment failures', () => {
           {
             provider: 'unconfigured',
             secrets: [],
-            create: async () => null,
-            reconcile: async () => null,
+            create: () => Promise.resolve(null),
+            reconcile: () => Promise.resolve(null),
           },
         ],
       })
@@ -110,8 +111,8 @@ test('provider discovery lists missing option names without contacting inactive 
     hint: 'required to enable the fixture',
     optional: true as const,
     pushToApiWorker: false,
-    async validate() {
-      throw new Error('unexpected validation');
+    validate() {
+      return Promise.reject(new Error('unexpected validation'));
     },
   }));
   await expect(
@@ -121,7 +122,7 @@ test('provider discovery lists missing option names without contacting inactive 
         {
           provider: 'inactive',
           secrets: definitions,
-          create: async () => null,
+          create: () => Promise.resolve(null),
         },
       ],
     })

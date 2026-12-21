@@ -54,11 +54,12 @@ function interruptibleMutations(
             env,
             tx: {
               query: tx.query.bind(tx),
-              run: async (query) => {
-                if (failInsideProfile(query.sql))
-                  throw new Error('interrupted while writing profile');
-                return tx.run(query);
-              },
+              run: (query) =>
+                new Promise((resolve) => {
+                  if (failInsideProfile(query.sql))
+                    throw new Error('interrupted while writing profile');
+                  resolve(tx.run(query));
+                }),
             },
           },
           args

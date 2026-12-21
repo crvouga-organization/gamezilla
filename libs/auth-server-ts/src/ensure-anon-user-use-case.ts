@@ -13,15 +13,19 @@ export class EnsureAnonUserUseCase {
     }
   ) {}
 
-  async execute(args: {
+  execute(args: {
     readonly deviceId: string;
     readonly forceNew?: boolean;
     readonly userId?: string;
     readonly now?: () => number;
     readonly createId?: CreateId;
   }): Promise<EnsureAnonUserResult> {
-    return this.db.transaction(async (tx) => {
-      return new AnonUserService(tx, this.time).ensureForDevice(args);
+    return new Promise<EnsureAnonUserResult>((resolve) => {
+      resolve(
+        this.db.transaction(async (tx) => {
+          return new AnonUserService(tx, this.time).ensureForDevice(args);
+        })
+      );
     });
   }
 }

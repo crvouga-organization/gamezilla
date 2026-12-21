@@ -41,16 +41,17 @@ function createStubClient(): SqlClient & {
   const log: string[] = [];
   const client: SqlClient & { prepare: SqlClient['prepare']; log: string[] } = {
     log,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: async <T extends Record<string, unknown>>(q: { sql: string }) => {
       log.push(`query:${q.sql}`);
       return parseRowList<T>([{ ok: 1 }]);
     },
-    run: async (q) => {
-      log.push(`run:${q.sql}`);
-      return { changes: 1, lastInsertRowid: 1 };
-    },
+    run: (q) =>
+      new Promise((resolve) => {
+        log.push(`run:${q.sql}`);
+        resolve({ changes: 1, lastInsertRowid: 1 });
+      }),
     prepare: <T extends Record<string, unknown>>(q: { sql: string }) => {
       log.push(`prepare:${q.sql}`);
       const stmt: PreparedStatement<T> = {
@@ -58,14 +59,17 @@ function createStubClient(): SqlClient & {
           log.push(`stmtQuery:${JSON.stringify(params ?? [])}`);
           return parseRowList<T>([{ v: 1 }]);
         },
-        run: async (params) => {
-          log.push(`stmtRun:${JSON.stringify(params ?? [])}`);
-          return { changes: 1, lastInsertRowid: 2 };
-        },
+        run: (params) =>
+          new Promise((resolve) => {
+            log.push(`stmtRun:${JSON.stringify(params ?? [])}`);
+            resolve({ changes: 1, lastInsertRowid: 2 });
+          }),
       };
       return stmt;
     },
-    transaction: async (fn) => fn(client),
+    transaction: async (fn) => {
+      return fn(client);
+    },
   };
   return client;
 }
@@ -86,7 +90,7 @@ function createDeps(
   const deps: OwnerHandlerDeps = {
     timers,
     runExclusive,
-    ensureOpen: async () => client,
+    ensureOpen: () => Promise.resolve(client),
     emitChanged: () => undefined,
     stmts,
     nextStmtId: () => `stmt_${++stmtN}`,
@@ -104,8 +108,11 @@ function createDeps(
         txGate = null;
       }
     },
-    exportBytes: async () => new Uint8Array([1, 2, 3]),
-    importBytes: async () => undefined,
+    exportBytes: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array([1, 2, 3]));
+      }),
+    importBytes: () => Promise.resolve(undefined),
     getActiveTx: () => activeTx,
     setActiveTx: (tx) => {
       activeTx = tx;
@@ -252,9 +259,7 @@ test('handleOwnerRequest: prepare / stmtQuery / stmtRun / finalize', async () =>
 
 test('handleOwnerRequest: thrown errors serialize to ok:false', async () => {
   const deps = createDeps({
-    ensureOpen: async () => {
-      throw new Error('boom');
-    },
+    ensureOpen: () => Promise.reject(new Error('boom')),
   });
   const res = await handleOwnerRequest(deps, {
     id: '1',

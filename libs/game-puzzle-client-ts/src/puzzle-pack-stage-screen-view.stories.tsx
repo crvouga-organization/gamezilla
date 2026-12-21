@@ -230,7 +230,7 @@ export const ConfirmRestart: Story = {
           tools={{
             asking: () => true,
             close: fn(),
-            restart: fn(async () => undefined),
+            restart: fn(() => Promise.resolve(undefined)),
             open: fn(),
           }}
         />

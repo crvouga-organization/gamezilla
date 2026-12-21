@@ -101,10 +101,10 @@ describe('production planner against the Lean reference', () => {
     test(`planServer(${selection}) yields the Lean operations or the same refusal`, () => {
       for (const [at, vector] of file.vectors.entries()) {
         const { plan } = plansFor(selection, vector);
-        const actual = plan.ok
+        const actual: unknown = plan.ok
           ? canonicalOps(plan.operations, indexKeysOf(vector.input))
           : 'drift';
-        expect({ at, selection, actual: actual as unknown }).toEqual({
+        expect({ at, selection, actual }).toEqual({
           at,
           selection,
           actual: comparable(vector[selection]),

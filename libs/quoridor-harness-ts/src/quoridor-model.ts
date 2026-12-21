@@ -4,13 +4,15 @@ import {
 } from '@libs/game-session-harness-ts/game-session-moves';
 import { chooseGameSession } from '@libs/game-session-harness-ts/game-session-ui';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import type { ProductHarness } from '@libs/harness-ts/harness';
 import type { QuoridorMode } from '@libs/quoridor-shared-ts/quoridor';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { QuintValue } from '@pkgs/quint-shared-ts/itf';
 import { establishQuoridor, quoridorView } from './quoridor-actions';
 
-const QUORIDOR_ACTORS = ['alice', 'bob', 'carol', 'dave'] as const;
+export const QUORIDOR_ACTORS = ['alice', 'bob', 'carol', 'dave'] as const;
 
-const establishQuoridorModel = scenarioAction({
+export const establishQuoridorModel = scenarioAction({
   name: 'establishQuoridorModel',
   act: (s, mode: QuoridorMode, beginning: string) =>
     establishQuoridor.act(s, {
@@ -19,7 +21,7 @@ const establishQuoridorModel = scenarioAction({
     }),
 });
 
-const placeQuoridorModelWall = scenarioAction({
+export const placeQuoridorModelWall = scenarioAction({
   name: 'placeQuoridorModelWall',
   act: async (
     s,
@@ -60,6 +62,28 @@ export const passQuoridorTurn = scenarioAction({
       });
   },
 });
+
+export async function quoridorModelState(s: ProductHarness) {
+  const view = await quoridorView(s);
+  return {
+    mode: view.game.mode,
+    pawns: new Map<QuintValue, QuintValue>(
+      view.game.pawns.map((cell, player) => [player, cell])
+    ),
+    remaining: new Map<QuintValue, QuintValue>(
+      view.game.remaining.map((count, player) => [player, count])
+    ),
+    walls: new Set<QuintValue>(
+      view.game.walls.map((wall) => [
+        wall.charCodeAt(0) - 97,
+        Number(wall[1]) - 1,
+        wall[2] === 'h' ? 0 : 1,
+      ])
+    ),
+    turn: view.game.turn,
+    winner: view.game.winner ?? -1,
+  };
+}
 
 export const QUORIDOR_MODEL_ACTIONS = [
   establishQuoridorModel,

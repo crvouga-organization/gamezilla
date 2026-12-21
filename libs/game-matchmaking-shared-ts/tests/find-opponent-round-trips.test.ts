@@ -89,8 +89,8 @@ async function findInWaves(rematch = false) {
       (id, owner_id, game_id) VALUES ('seat', ${env.actorId}, 'drawn')`);
     }
     const { record, stats } = roundTrips();
-    await db.transaction(async (tx) =>
-      findOpponentMutation.run(
+    await db.transaction(async (tx) => {
+      return findOpponentMutation.run(
         {
           env,
           tx: {
@@ -103,8 +103,8 @@ async function findInWaves(rematch = false) {
           requestId: 'find',
           timeControl: 'four-seat-reference/5+0',
         }
-      )
-    );
+      );
+    });
     const games = await db.query(
       sql<{
         payload: string;

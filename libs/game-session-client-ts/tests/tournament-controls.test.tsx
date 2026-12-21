@@ -60,10 +60,10 @@ function unusedMember(): never {
 
 const syncEngine: SyncEngine = {
   db: {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     transaction: (body) => body(syncEngine.db),
     prepare: unusedMember,
   },
@@ -73,11 +73,11 @@ const syncEngine: SyncEngine = {
     subscribe: () => () => undefined,
   }),
   openQuery: unusedMember,
-  connect: async () => undefined,
-  disconnect: async () => undefined,
-  clearLocalData: async () => undefined,
-  waitForFirstSync: async () => undefined,
-  refreshQueries: async () => undefined,
+  connect: () => Promise.resolve(undefined),
+  disconnect: () => Promise.resolve(undefined),
+  clearLocalData: () => Promise.resolve(undefined),
+  waitForFirstSync: () => Promise.resolve(undefined),
+  refreshQueries: () => Promise.resolve(undefined),
   subscribeQuery: unusedMember,
   subscribeQueries: unusedMember,
   status: {
@@ -164,9 +164,12 @@ function tournamentActions(
     fixture: createMemo(() => options.fixture),
     canPair: () => false,
     playing: createMemo(() => false),
-    send: async (request) => {
-      sent.push(request);
-    },
+    send: (request) =>
+      new Promise<void>((resolve) => {
+        sent.push(request);
+
+        resolve();
+      }),
     pending,
     error,
     synced: createMemo(() => true),
@@ -361,7 +364,7 @@ test('arena pairing and withdrawal controls render as outlined and danger-outlin
           me="alice"
           actions={{
             disabled: () => false,
-            send: async () => undefined,
+            send: () => Promise.resolve(undefined),
           }}
         />
       </RoomClientsProvider>

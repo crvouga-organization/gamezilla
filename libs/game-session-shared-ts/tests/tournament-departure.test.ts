@@ -98,7 +98,10 @@ function departure(options: {
   const definition = defineGame({
     rules: { ...rules, canWin: () => options.canWin ?? true },
     capabilities: { 'vs-human': {} },
-    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance-token',
+      perform: () => Promise.resolve(),
+    },
   });
   const module = createSpaceModule(
     assertRoomModuleName('departure-room'),

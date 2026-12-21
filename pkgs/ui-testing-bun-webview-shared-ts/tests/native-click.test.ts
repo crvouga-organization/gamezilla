@@ -26,9 +26,12 @@ test('a trusted nested-target click remains acknowledged after its handler remov
     present(button.parentElement, 'button.parentElement').remove();
   });
   const view: BunWebView = {
-    navigate: async () => undefined,
-    press: async () => undefined,
-    screenshot: async () => new Uint8Array(),
+    navigate: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
     evaluate: async (script: string) => window.eval(script),
     click: async () => {
@@ -78,8 +81,8 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
   };
   let sends = 0;
   const view: BunWebView = {
-    navigate: async () => undefined,
-    press: async () => undefined,
+    navigate: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
     screenshot: async () => new Uint8Array(),
     close: () => undefined,
     evaluate: async (script: string) => window.eval(script),

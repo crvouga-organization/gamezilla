@@ -11,9 +11,9 @@ import type {
 
 type TableNamesOf<Tables extends readonly TableDef[]> = Tables[number]['name'];
 
-type TopicMapFor<TableName extends string> = {
-  readonly [K in TableName]?: TopicMapEntry;
-};
+type TopicMapFor<TableName extends string> = Readonly<
+  Partial<Record<TableName, TopicMapEntry>>
+>;
 
 export type ForeignTopicMapEntry = Pick<
   TopicMapEntry,

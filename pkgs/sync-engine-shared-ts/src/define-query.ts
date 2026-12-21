@@ -132,7 +132,7 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
 
 const resolveStubCtx: QueryCtx = {
   db: {
-    query: async () => [],
+    query: () => Promise.resolve([]),
   },
   env: {
     actorId: 'actor_resolve',

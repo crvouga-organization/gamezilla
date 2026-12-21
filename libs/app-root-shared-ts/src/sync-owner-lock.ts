@@ -39,38 +39,45 @@ function heldLease(): {
   };
 }
 
-export async function tryAcquireSyncOwnerLease(
+export function tryAcquireSyncOwnerLease(
   dbName: string,
   requireLock = false
 ): Promise<SyncOwnerLease> {
-  const fallback = requireLock
-    ? { isOwner: false, release: () => undefined }
-    : OWNER_WITHOUT_LOCK;
-  const locks = readLockManager();
-  if (locks === null) return fallback;
-
   return new Promise<SyncOwnerLease>((resolve) => {
-    const ownAlone = (): void => resolve(fallback);
-    const onLock = (lock: unknown): Promise<void> | undefined => {
-      if (lock === null) {
-        resolve({ isOwner: false, release: () => undefined });
-        return undefined;
-      }
-      const held = heldLease();
-      resolve(held.lease);
-      return held.hold;
-    };
-    try {
-      locks
-        .request(
-          syncOwnerLockName(dbName),
-          { mode: 'exclusive', ifAvailable: true },
-          onLock
-        )
-        .catch(ownAlone);
-    } catch {
-      ownAlone();
+    const fallback = requireLock
+      ? { isOwner: false, release: () => undefined }
+      : OWNER_WITHOUT_LOCK;
+    const locks = readLockManager();
+    if (locks === null) {
+      resolve(fallback);
+      return;
     }
+
+    resolve(
+      new Promise<SyncOwnerLease>((resolve) => {
+        const ownAlone = (): void => resolve(fallback);
+        const onLock = (lock: unknown): Promise<void> | undefined => {
+          if (lock === null) {
+            resolve({ isOwner: false, release: () => undefined });
+            return undefined;
+          }
+          const held = heldLease();
+          resolve(held.lease);
+          return held.hold;
+        };
+        try {
+          locks
+            .request(
+              syncOwnerLockName(dbName),
+              { mode: 'exclusive', ifAvailable: true },
+              onLock
+            )
+            .catch(ownAlone);
+        } catch {
+          ownAlone();
+        }
+      })
+    );
   });
 }
 

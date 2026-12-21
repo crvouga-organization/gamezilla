@@ -14,11 +14,12 @@ test('Worker telemetry drains seven spans in one acknowledged HTTP batch', async
   let calls = 0;
   let encoded = '';
   const http = new HttpResponseScope({
-    fetch: async (_input, init) => {
-      calls++;
-      encoded = decodeRequestBody(init?.body);
-      return Response.json({});
-    },
+    fetch: (_input, init) =>
+      new Promise((resolve) => {
+        calls++;
+        encoded = decodeRequestBody(init?.body);
+        resolve(Response.json({}));
+      }),
   });
   const runtime = createWorkerTelemetry({
     serviceName: 'fixture',

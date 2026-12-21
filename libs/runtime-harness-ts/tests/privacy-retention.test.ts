@@ -6,14 +6,20 @@ test('simultaneous privacy fixtures only restore their own separately held recei
   const second = { generation: 'second' };
   const recovered: string[] = [];
   const checkpoint = fixtureRecovery((f: typeof first) => ({
-    async save() {
-      if (!f.generation) throw new Error('publication failed');
-      return f.generation;
+    save() {
+      return new Promise((resolve) => {
+        if (!f.generation) throw new Error('publication failed');
+        resolve(f.generation);
+      });
     },
-    async recover(key, ...pin) {
-      if (key !== 'before-trouble' || pin[0] !== f.generation)
-        throw new Error('wrong checkpoint');
-      recovered.push(f.generation);
+    recover(key, ...pin) {
+      return new Promise<void>((resolve) => {
+        if (key !== 'before-trouble' || pin[0] !== f.generation)
+          throw new Error('wrong checkpoint');
+        recovered.push(f.generation);
+
+        resolve();
+      });
     },
   }));
   await checkpoint.save(first);

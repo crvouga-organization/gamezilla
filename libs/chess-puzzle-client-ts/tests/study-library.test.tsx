@@ -22,7 +22,7 @@ async function library(entries: Entry[], result?: Entry) {
   const current = controls(kv);
   const { view, details, click } = current;
   await details();
-  click('Saved lines (' + (entries.length + Number(!!result)) + ')');
+  click(`Saved lines (${entries.length + Number(!!result)}` + ')');
   const search = (value: string) => {
     fireEvent.input(
       view.getByRole('searchbox', { name: 'Search saved lines' }),

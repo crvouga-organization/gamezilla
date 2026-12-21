@@ -61,7 +61,10 @@ for (const [body, outcome] of [
     const stop = installSyncPerformance(clock.now);
     const client = createSyncHttpClient({
       getBaseUrl: () => 'https://sync.test',
-      fetchFn: async () => Response.json(body),
+      fetchFn: () =>
+        new Promise((resolve) => {
+          resolve(Response.json(body));
+        }),
       auth: {
         getAccountId: () => null,
         getDeviceId: () => 'client',

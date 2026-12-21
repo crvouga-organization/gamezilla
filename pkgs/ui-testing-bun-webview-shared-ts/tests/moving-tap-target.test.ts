@@ -36,9 +36,9 @@ async function tapReplacedButton(control: string, frames: boolean) {
   });
   let clicks = 0;
   const view: BunWebView = {
-    navigate: async () => undefined,
+    navigate: () => Promise.resolve(undefined),
     close: () => undefined,
-    press: async () => undefined,
+    press: () => Promise.resolve(undefined),
     screenshot: async () => new Uint8Array(),
     evaluate: async (script) => {
       if (
@@ -101,6 +101,22 @@ function lateNoticeWindow() {
   return { window, target, other };
 }
 
+function assertSingleCreatedTap(
+  view: BunWebView,
+  window: ReturnType<typeof lateNoticeWindow>['window'],
+  counts: () => { created: number; unintended: number; clicks: number }
+): Promise<void> {
+  return new BunWebviewDriver({ view, timers: createHarnessClock().timers })
+    .get('content-create-pack')
+    .tap()
+    .then(() => {
+      expect(counts()).toEqual({ created: 1, unintended: 0, clicks: 1 });
+      expect(
+        window.document.querySelector('[data-ui-testing-press-target]')
+      ).toBeNull();
+    });
+}
+
 test('a late offline notice cannot redirect a draft creation tap', async () => {
   // regression: browser-tap-stale-target-coordinates
   const { window, target, other } = lateNoticeWindow();
@@ -117,10 +133,13 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
   let unintended = 0;
   let clicks = 0;
   const view: BunWebView = {
-    navigate: async () => undefined,
+    navigate: () => Promise.resolve(undefined),
     close: () => undefined,
-    press: async () => undefined,
-    screenshot: async () => new Uint8Array(),
+    press: () => Promise.resolve(undefined),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     evaluate: async (script) => {
       if (
         !script.includes('document.elementFromPoint') &&
@@ -137,7 +156,7 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
           ? window.document.querySelector(selectorOrX)
           : window.document.elementFromPoint(
               selectorOrX,
-              present(y, 'click y coordinate')
+              present(y, 'click y')
             );
       if (hit) trustedClick(window, hit);
       if (hit === target) created += 1;
@@ -146,17 +165,11 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
     },
   };
   try {
-    await new BunWebviewDriver({ view, timers: createHarnessClock().timers })
-      .get('content-create-pack')
-      .tap();
-    expect({ created, unintended, clicks }).toEqual({
-      created: 1,
-      unintended: 0,
-      clicks: 1,
-    });
-    expect(
-      window.document.querySelector('[data-ui-testing-press-target]')
-    ).toBeNull();
+    await assertSingleCreatedTap(view, window, () => ({
+      created,
+      unintended,
+      clicks,
+    }));
   } finally {
     await window.happyDOM.close();
   }

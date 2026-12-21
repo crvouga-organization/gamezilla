@@ -52,8 +52,8 @@ export function providerHarness(args: ProviderHarnessArgs): ProviderHarness {
         },
       },
       scheduler: args.scheduler ?? virtualScheduler(),
-      advanceTime: args.advanceTime ?? (async () => {}),
-      waitForIdle: async () => {},
+      advanceTime: args.advanceTime ?? (() => Promise.resolve()),
+      waitForIdle: () => Promise.resolve(),
     },
   };
 }

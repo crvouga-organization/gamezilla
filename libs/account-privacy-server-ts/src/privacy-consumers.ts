@@ -39,7 +39,7 @@ async function updateWithdrawalStatus(
   contributions: readonly AccountPrivacyContribution[]
 ) {
   const context = accountContext(ctx, accountId);
-  const states: Array<'pending' | 'complete'> = [];
+  const states: ('pending' | 'complete')[] = [];
   for (const contribution of contributions) {
     states.push(
       contribution.withdrawalStatus === undefined
@@ -160,8 +160,7 @@ async function eraseAccountData(
     sql`UPDATE profile_account_privacy SET erased_at = ${new Date(nowMs).toISOString()}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId}`
   );
   if (
-    before !== null &&
-    before.erased_at === null &&
+    before?.erased_at === null &&
     before.erase_by !== null &&
     nowMs <= new Date(before.erase_by).getTime()
   )

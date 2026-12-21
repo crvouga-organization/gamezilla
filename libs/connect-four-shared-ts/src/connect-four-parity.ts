@@ -121,7 +121,7 @@ function classifyColumnMoves(game: ConnectFour): {
   for (const column of legalColumns(game)) {
     if (landingCell(game, column) === null) continue;
     const next = dropDisc(game, column);
-    if (!next || next.result !== 0) continue;
+    if (next?.result !== 0) continue;
     if (winningDrops(next).length > 0) supportBlunderColumns.push(column);
     else if (winningDrops(next, game.turn).length >= 2)
       forkColumns.push(column);

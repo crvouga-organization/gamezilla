@@ -36,12 +36,18 @@ function consentReturnUi(run: ConsentReturnRun) {
   return unwiredDriver({
     get: (id: string) =>
       unwiredDriverNode({
-        isVisible: async () => probeConsentReturn(run, id),
-        tap: async () => {
-          expect(run.origin).toBe(google);
-          run.taps.push(id);
-          run.origin = run.origins.shift();
-        },
+        isVisible: () =>
+          new Promise((resolve) => {
+            resolve(probeConsentReturn(run, id));
+          }),
+        tap: () =>
+          new Promise<void>((resolve) => {
+            expect(run.origin).toBe(google);
+            run.taps.push(id);
+            run.origin = run.origins.shift();
+
+            resolve();
+          }),
       }),
   });
 }
@@ -53,13 +59,17 @@ function consentReturnHarness(
   const browser = providerBrowser({
     documentControls: () => ({
       get: ui.get,
-      visibleRegion: async () => 'oauth-mock-consent',
-      exposedControl: async () => false,
+      visibleRegion: () => Promise.resolve('oauth-mock-consent'),
+      exposedControl: () => Promise.resolve(false),
     }),
-    readyDocument: async () =>
-      run.origin
-        ? { origin: run.origin, title: 'Review access · OAuth · emulates' }
-        : null,
+    readyDocument: () =>
+      new Promise((resolve) => {
+        resolve(
+          run.origin
+            ? { origin: run.origin, title: 'Review access · OAuth · emulates' }
+            : null
+        );
+      }),
   });
   return providerHarness({
     actorId: 'alice',
@@ -67,10 +77,13 @@ function consentReturnHarness(
     ui,
     app,
     google,
-    advanceTime: async () => {
-      run.ready = run.origin === app;
-      run.origin = run.origins.shift();
-    },
+    advanceTime: () =>
+      new Promise<void>((resolve) => {
+        run.ready = run.origin === app;
+        run.origin = run.origins.shift();
+
+        resolve();
+      }),
   });
 }
 
@@ -89,7 +102,10 @@ test('Google sign-in reads Done on the returned app document after consent', asy
     ui,
     actorId: 'alice',
     answers: { provider: 'google', email: 'alice@example.com' },
-    done: () => ui.get(Handles.authSignedInDone).isVisible(),
+    done: () =>
+      new Promise((resolve) => {
+        resolve(ui.get(Handles.authSignedInDone).isVisible());
+      }),
   });
   expect(run.taps).toEqual(['oauth-mock-allow']);
   expect(run.outcomes).toEqual([false, true]);
@@ -100,10 +116,11 @@ test('the app can report a sign-in failure before it leaves for Google', async (
   const ui = unwiredDriver({
     get: (id: string) =>
       unwiredDriverNode({
-        isVisible: async () => {
-          reads.push(id);
-          return id === Handles.authSignInFailed;
-        },
+        isVisible: () =>
+          new Promise((resolve) => {
+            reads.push(id);
+            resolve(id === Handles.authSignInFailed);
+          }),
       }),
   });
   const s = providerHarness({
@@ -111,10 +128,10 @@ test('the app can report a sign-in failure before it leaves for Google', async (
     browser: providerBrowser({
       documentControls: () => ({
         get: ui.get,
-        visibleRegion: async () => null,
-        exposedControl: async () => false,
+        visibleRegion: () => Promise.resolve(null),
+        exposedControl: () => Promise.resolve(false),
       }),
-      readyDocument: async () => ({ origin: app, title: 'Account' }),
+      readyDocument: () => Promise.resolve({ origin: app, title: 'Account' }),
     }),
     ui,
     app,
@@ -147,20 +164,27 @@ function returnFromConsentControls(
   remainingMs: () => number
 ) {
   return {
-    visibleRegion: async () => 'oauth-mock-consent',
-    exposedControl: async () => false,
+    visibleRegion: () => Promise.resolve('oauth-mock-consent'),
+    exposedControl: () => Promise.resolve(false),
     get: (id: string) =>
       unwiredDriverNode({
-        isVisible: async () => {
-          if (id === 'oauth-mock-consent') return true;
-          expect(id).toBe(Handles.authSignedInDone);
-          run.budgets.push(remainingMs());
-          return run.time.clock.now() >= run.outcomeAt;
-        },
-        tap: async () => {
-          run.clicks.push(id);
-          run.submitted = true;
-        },
+        isVisible: () =>
+          new Promise((resolve) => {
+            if (id === 'oauth-mock-consent') {
+              resolve(true);
+              return;
+            }
+            expect(id).toBe(Handles.authSignedInDone);
+            run.budgets.push(remainingMs());
+            resolve(run.time.clock.now() >= run.outcomeAt);
+          }),
+        tap: () =>
+          new Promise<void>((resolve) => {
+            run.clicks.push(id);
+            run.submitted = true;
+
+            resolve();
+          }),
       }),
   };
 }
@@ -192,9 +216,12 @@ function returnFromConsentHarness(
       clock: run.time.clock,
       starvedAdvances: () => 0,
     },
-    advanceTime: async (ms: number) => {
-      run.time.clock.advance(ms);
-    },
+    advanceTime: (ms: number) =>
+      new Promise<void>((resolve) => {
+        run.time.clock.advance(ms);
+
+        resolve();
+      }),
   });
 }
 
@@ -209,11 +236,15 @@ function returnFromConsent(outcomeAt: number) {
   const browser = providerBrowser({
     documentControls: (remainingMs: () => number) =>
       returnFromConsentControls(run, remainingMs),
-    currentUrl: async () => app + '/sso-callback?code=private',
-    readyDocument: async () => returnFromConsentDocument(run),
+    currentUrl: () => Promise.resolve(app + '/sso-callback?code=private'),
+    readyDocument: () =>
+      new Promise((resolve) => {
+        resolve(returnFromConsentDocument(run));
+      }),
   });
   const ui = unwiredDriver({
-    snapshotHtml: async () => '<div data-testid="boot-loading"></div>',
+    snapshotHtml: () =>
+      Promise.resolve('<div data-testid="boot-loading"></div>'),
   });
   const result = completeProviderSignIn({
     s: returnFromConsentHarness(run, browser, ui),

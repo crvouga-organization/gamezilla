@@ -40,7 +40,7 @@ function makeDirHandle(node: DirNode): OpfsDirHandle {
   return {
     getFileHandle(name, options) {
       const existing = node.children.get(name);
-      if (existing !== undefined && existing.kind === 'file') {
+      if (existing?.kind === 'file') {
         return Promise.resolve(makeFileHandle(node, name));
       }
       if (options?.create === true) {
@@ -51,7 +51,7 @@ function makeDirHandle(node: DirNode): OpfsDirHandle {
     },
     getDirectoryHandle(name, options) {
       const existing = node.children.get(name);
-      if (existing !== undefined && existing.kind === 'dir') {
+      if (existing?.kind === 'dir') {
         return Promise.resolve(makeDirHandle(existing));
       }
       if (options?.create === true) {

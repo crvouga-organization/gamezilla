@@ -101,10 +101,10 @@ export function matchLocalAsset(args: {
   readonly excludedProviderIds: ReadonlySet<string>;
   readonly excludedSha256s: ReadonlySet<string>;
 }): LocalLibraryAsset | null {
-  const scored: Array<{
+  const scored: {
     readonly asset: LocalLibraryAsset;
     readonly score: number;
-  }> = [];
+  }[] = [];
   for (const asset of args.library) {
     if (args.excludedProviderIds.has(asset.providerId)) continue;
     if (args.excludedSha256s.has(asset.sourceSha256)) continue;

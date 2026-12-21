@@ -55,9 +55,9 @@ const unusedPorts: Pick<
 
 const NO_AUTH_SERVER: AuthServerPort = {
   provider: 'query-auth-fixture',
-  verifySessionToken: async () => null,
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () => Promise.resolve(null),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 const time: HarnessAdapters = createHarnessAdapters({

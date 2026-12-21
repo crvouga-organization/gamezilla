@@ -23,11 +23,13 @@ function tempo(
   const urls: URL[] = [];
   return {
     urls,
-    async fetch(input) {
-      const url = new URL(String(input));
-      urls.push(url);
-      const { status = 200, body } = answer(url);
-      return Response.json(body, { status });
+    fetch(input) {
+      return new Promise((resolve) => {
+        const url = new URL(String(input));
+        urls.push(url);
+        const { status = 200, body } = answer(url);
+        resolve(Response.json(body, { status }));
+      });
     },
   };
 }

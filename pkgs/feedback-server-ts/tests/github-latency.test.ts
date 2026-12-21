@@ -56,7 +56,7 @@ function intake(
     },
     clock,
     allowedOrigins: [ORIGIN],
-    dailyLimitFor: async () => null,
+    dailyLimitFor: () => Promise.resolve(null),
   });
 }
 

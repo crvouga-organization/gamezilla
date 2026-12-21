@@ -6,13 +6,14 @@ const adapters = createHarnessAdapters({ seed: 1 });
 
 describe('SessionBearerTokenResolver', () => {
   test('returns cached bearer without minting', async () => {
-    const calls: Array<boolean | undefined> = [];
+    const calls: (boolean | undefined)[] = [];
     const token = await new SessionBearerTokenResolver(adapters.timers).resolve(
       {
-        getFreshToken: async (options) => {
-          calls.push(options?.skipCache);
-          return 'cached';
-        },
+        getFreshToken: (options) =>
+          new Promise((resolve) => {
+            calls.push(options?.skipCache);
+            resolve('cached');
+          }),
       },
       { delaysMs: [0] }
     );
@@ -21,13 +22,14 @@ describe('SessionBearerTokenResolver', () => {
   });
 
   test('mints when cache is empty', async () => {
-    const calls: Array<boolean | undefined> = [];
+    const calls: (boolean | undefined)[] = [];
     const token = await new SessionBearerTokenResolver(adapters.timers).resolve(
       {
-        getFreshToken: async (options) => {
-          calls.push(options?.skipCache);
-          return options?.skipCache === true ? 'minted' : null;
-        },
+        getFreshToken: (options) =>
+          new Promise((resolve) => {
+            calls.push(options?.skipCache);
+            resolve(options?.skipCache === true ? 'minted' : null);
+          }),
       },
       { delaysMs: [0] }
     );
@@ -37,7 +39,7 @@ describe('SessionBearerTokenResolver', () => {
 
   test('returns null after retries exhaust', async () => {
     const token = await new SessionBearerTokenResolver(adapters.timers).resolve(
-      { getFreshToken: async () => null },
+      { getFreshToken: () => Promise.resolve(null) },
       { delaysMs: [0, 0] }
     );
     expect(token).toBeNull();

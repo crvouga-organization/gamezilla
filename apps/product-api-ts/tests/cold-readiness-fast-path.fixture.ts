@@ -19,15 +19,15 @@ const releaseDisconnect = Promise.withResolvers<void>();
 const mode = process.argv[2] ?? 'cold-untraced';
 
 const db = {
-  connect: async () => {},
+  connect: async () => Promise.resolve(),
   disconnect: async () => {
     if (mode === 'cold-untraced') {
       await releaseDisconnect.promise;
     }
     counts.dbDisconnects += 1;
   },
-  query: async () => [{ ok: 1 }],
-  run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  query: () => Promise.resolve([{ ok: 1 }]),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   transaction: async (work: (tx: unknown) => Promise<unknown>) => work(db),
   prepare: () => {
     throw new Error('unexpected prepared statement');
@@ -39,7 +39,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
   return {
     default: {
       fetch: async () => new Response('unexpected product server'),
-      scheduled: async () => {},
+      scheduled: async () => Promise.resolve(),
     },
   };
 });
@@ -79,9 +79,8 @@ if (mode === 'cold-untraced') {
 await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => {
   counts.openRequestDbLoaded += 1;
   return {
-    openRequestDb: async () => {
-      throw new Error('unexpected openRequestDb on cold readiness');
-    },
+    openRequestDb: () =>
+      Promise.reject(new Error('unexpected openRequestDb on cold readiness')),
   };
 });
 
@@ -121,7 +120,7 @@ if (mode === 'traced') {
         }
         throw new Error(`Unexpected fetch to ${request.url}`);
       },
-      { preconnect: () => {} }
+      { preconnect: () => undefined }
     )
   );
 }
@@ -152,7 +151,7 @@ const ctx = {
   waitUntil: (work: Promise<unknown>) => {
     background.push(work);
   },
-  passThroughOnException: () => {},
+  passThroughOnException: () => undefined,
 };
 const env = {
   SECRETS_ENV: 'prd',

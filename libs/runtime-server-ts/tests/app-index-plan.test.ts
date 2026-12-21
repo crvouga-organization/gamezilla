@@ -80,13 +80,18 @@ function unavailable(): never {
 function staticPort(indexes: readonly IndexInfo[]): DbPort {
   const tables = [...new Set(indexes.map((ix) => ix.table))];
   return {
-    introspectIndexes: async () => [...indexes],
-    introspectTables: async () =>
-      tables.map((name) => ({ name, estimatedRows: 1_000_000 })),
-    readIndexUsage: async () => [],
-    readOwnedMeta: async () => [],
+    introspectIndexes: () =>
+      new Promise((resolve) => {
+        resolve([...indexes]);
+      }),
+    introspectTables: () =>
+      new Promise((resolve) => {
+        resolve(tables.map((name) => ({ name, estimatedRows: 1_000_000 })));
+      }),
+    readIndexUsage: () => Promise.resolve([]),
+    readOwnedMeta: () => Promise.resolve([]),
     writeOwnedMeta: unavailable,
-    evaluateCandidates: async () => [],
+    evaluateCandidates: () => Promise.resolve([]),
     execute: unavailable,
     parseStatement: (sql) => parseWithNodeSqlParser(sql, 'PostgreSQL'),
     holdReconcileLease: unavailable,

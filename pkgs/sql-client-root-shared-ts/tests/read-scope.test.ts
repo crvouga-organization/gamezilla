@@ -36,21 +36,15 @@ test('statement reuse never crosses connections and evicts the least recently us
 
 test('distinct version keys cannot reuse the same row slot even when counters match', async () => {
   const scope = attachRequestReadScope({});
-  await requestReadSharing.shareRows(
-    scope,
-    'account-A',
-    'profile',
-    async () => [{ id: 'A' }]
+  await requestReadSharing.shareRows(scope, 'account-A', 'profile', () =>
+    Promise.resolve([{ id: 'A' }])
   );
   expect(
     requestReadSharing.getRows(scope, 'account-B', 'profile')
   ).toBeUndefined();
   expect(
-    await requestReadSharing.shareRows(
-      scope,
-      'account-B',
-      'profile',
-      async () => [{ id: 'B' }]
+    await requestReadSharing.shareRows(scope, 'account-B', 'profile', () =>
+      Promise.resolve([{ id: 'B' }])
     )
   ).toEqual([{ id: 'B' }]);
 });
@@ -64,9 +58,7 @@ test('stale request rejection cannot delete a newer in-flight read after invalid
     'profile',
     () => read.promise
   );
-  const unexpected = async () => {
-    throw new Error('duplicate query');
-  };
+  const unexpected = () => Promise.reject(new Error('duplicate query'));
   expect(
     requestReadSharing.shareRows(scope, 'accounts', 'profile', unexpected)
   ).toBe(old);
@@ -74,11 +66,8 @@ test('stale request rejection cannot delete a newer in-flight read after invalid
   expect(
     requestReadSharing.getRows(scope, 'accounts', 'profile')
   ).toBeUndefined();
-  const next = requestReadSharing.shareRows(
-    scope,
-    'accounts',
-    'profile',
-    async () => [{ id: 'new' }]
+  const next = requestReadSharing.shareRows(scope, 'accounts', 'profile', () =>
+    Promise.resolve([{ id: 'new' }])
   );
   read.reject(new Error('expired'));
   await expect(old).rejects.toThrow('expired');

@@ -59,7 +59,9 @@ function navigationDriver(state: NavigationState): Driver {
         state.screen = state.screen === 'games' ? 'numberlink' : 'library';
       },
       expect: {
-        visible: async () => visible(id),
+        visible: async () => {
+          visible(id);
+        },
         hidden: unused,
         text: unused,
       },
@@ -85,11 +87,17 @@ test.each([
     const ui = navigationDriver(state);
     const opening = openNumberlinkSpace(
       {
-        openLink: async (link) => {
-          expect(link).toBe('/space/saved-numberlink-space');
-          state.screen = landing;
-        },
-        act: async (_name, gestures) => gestures(ui),
+        openLink: (link) =>
+          new Promise<void>((resolve) => {
+            expect(link).toBe('/space/saved-numberlink-space');
+            state.screen = landing;
+
+            resolve();
+          }),
+        act: (_name, gestures) =>
+          new Promise<void>((resolve) => {
+            resolve(gestures(ui));
+          }),
       },
       '/space/saved-numberlink-space',
       'build'

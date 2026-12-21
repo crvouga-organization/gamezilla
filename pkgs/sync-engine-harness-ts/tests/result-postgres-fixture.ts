@@ -77,12 +77,13 @@ export async function insertNotes(
 export function resultApp(db: SqlClient, actorId: string, nowMs: number) {
   let checkpoint = 0;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId,
-      deviceId: 'device',
-      accountId: actorId,
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId,
+        deviceId: 'device',
+        accountId: actorId,
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: exampleQueryRegistry,
     queryRunners: exampleResultRunners,

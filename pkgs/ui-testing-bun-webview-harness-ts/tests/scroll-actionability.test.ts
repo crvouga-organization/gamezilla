@@ -36,23 +36,27 @@ function pointOf(x: string | number, y?: number): [number, number] | null {
   return [box.left + box.width / 2, box.top + box.height / 2];
 }
 
-async function pressGesture(
+function pressGesture(
   button: Element,
   state: FooterPress,
   x: string | number,
   y?: number
 ): Promise<void> {
-  const point = pointOf(x, y);
-  if (
-    point === null ||
-    document.elementFromPoint(point[0], point[1]) !== button
-  )
-    throw new Error('Find an opponent is covered by the sticky footer');
-  state.clicks++;
-  const counts = Reflect.get(window, '__uiTestingPointerCounts');
-  counts.down++;
-  counts.up++;
-  trustedClick(button);
+  return new Promise<void>((resolve) => {
+    const point = pointOf(x, y);
+    if (
+      point === null ||
+      document.elementFromPoint(point[0], point[1]) !== button
+    )
+      throw new Error('Find an opponent is covered by the sticky footer');
+    state.clicks++;
+    const counts = Reflect.get(window, '__uiTestingPointerCounts');
+    counts.down++;
+    counts.up++;
+    trustedClick(button);
+
+    resolve();
+  });
 }
 
 async function pressBelowFooter(
@@ -81,7 +85,9 @@ async function pressBelowFooter(
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => runInThisContext(script),
+    evaluate: async (script: string) => {
+      return runInThisContext(script);
+    },
     click: (x, y) => pressGesture(button, state, x, y),
   });
   try {

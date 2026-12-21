@@ -84,7 +84,7 @@ test('deliveries someone is waiting on write nothing to the database', async () 
     registerSpaceWithdrawal(registry, world.node.services);
     registerSpaceRestrictions(registry, world.node.services, {
       changed: BlockChanged,
-      blocks: async () => [],
+      blocks: () => Promise.resolve([]),
     });
     expect(
       registry
@@ -167,10 +167,11 @@ test('a join is passed on to its room without reading the room back', async () =
       },
       {
         changed: BlockChanged,
-        blocks: async (_tx, people) => {
-          blockLookups.push(people);
-          return [[world.memberId, other]];
-        },
+        blocks: (_tx, people) =>
+          new Promise((resolve) => {
+            blockLookups.push(people);
+            resolve([[world.memberId, other]]);
+          }),
       }
     );
     expect((await world.drain(registry)).processed).toBe(1);

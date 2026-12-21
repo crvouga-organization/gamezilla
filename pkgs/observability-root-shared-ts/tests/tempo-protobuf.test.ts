@@ -40,7 +40,10 @@ test('reads the spans and canonical ids in a Tempo protobuf JSON response', asyn
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example.test',
     now: () => 1790910108421,
-    fetch: async () => Response.json(DOCUMENT),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json(DOCUMENT));
+      }),
   });
   const trace = await store.getTrace(TRACE_ID);
   expect(trace?.spans).toHaveLength(1);

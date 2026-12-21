@@ -34,10 +34,18 @@ test('a second consumer of a recurring message is refused, so no slot runs twice
     'a recurring outbox consumer must be the only consumer of'
   );
   expect(() =>
-    registry.register({ id: 'listener', on: due, handler: async () => {} })
+    registry.register({
+      id: 'listener',
+      on: due,
+      handler: () => Promise.resolve(),
+    })
   ).toThrow('a recurring outbox consumer must be the only consumer of');
   const plain = new OutboxConsumerRegistry();
-  plain.register({ id: 'listener', on: due, handler: async () => {} });
+  plain.register({
+    id: 'listener',
+    on: due,
+    handler: () => Promise.resolve(),
+  });
   expect(() => plain.register(recurring('late', []))).toThrow(
     'a recurring outbox consumer must be the only consumer of'
   );
@@ -49,7 +57,11 @@ test('a recurring consumer runs once per slot however many rounds in that slot c
   try {
     const runs: string[] = [];
     h.registry.register(recurring('only', runs));
-    h.registry.register({ id: 'ping', on: Ping, handler: async () => {} });
+    h.registry.register({
+      id: 'ping',
+      on: Ping,
+      handler: () => Promise.resolve(),
+    });
     const deps = { clock: h.deps.clock, registry: h.registry };
     await syncOutboxSubscriptions(h.db, deps);
     await ensureRecurringOutboxEvents(h.db, deps);

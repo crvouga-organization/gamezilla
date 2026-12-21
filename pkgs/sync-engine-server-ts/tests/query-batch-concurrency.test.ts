@@ -111,12 +111,13 @@ const multiSnapshot = defineQuery({
 
 function createBatchTestApp(db: SqlClient) {
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([entityA, entityB, singleCount, multiSnapshot]),
     queryRunners: resultRunnerRegistry([
@@ -154,7 +155,7 @@ function createBatchTestApp(db: SqlClient) {
     ]),
     mutations: mutationRegistry([]),
     pubsub: {
-      publish: async () => undefined,
+      publish: () => Promise.resolve(undefined),
       subscribe: () => () => undefined,
       status: () => 'connected',
       onStatus: () => () => undefined,

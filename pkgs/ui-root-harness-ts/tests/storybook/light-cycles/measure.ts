@@ -111,9 +111,13 @@ export async function measureSteering(page: Page, cpuRate = 1) {
   return all;
 }
 
-export async function finishMeasurements(page: Page): Promise<Measurements> {
-  return page.evaluate(() => {
-    window.stopLightCyclesMeasurements();
-    return window.lightCyclesMeasurements;
+export function finishMeasurements(page: Page): Promise<Measurements> {
+  return new Promise<Measurements>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        window.stopLightCyclesMeasurements();
+        return window.lightCyclesMeasurements;
+      })
+    );
   });
 }

@@ -38,13 +38,16 @@ function missingAssetBinding(): { env: AppWorkerEnv; requested: string[] } {
     requested,
     env: {
       ASSETS: {
-        fetch: async (request) => {
-          const { pathname } = new URL(request.url);
-          requested.push(pathname);
-          return pathname === '/'
-            ? documentResponse()
-            : new Response(null, { status: 404 });
-        },
+        fetch: (request) =>
+          new Promise((resolve) => {
+            const { pathname } = new URL(request.url);
+            requested.push(pathname);
+            resolve(
+              pathname === '/'
+                ? documentResponse()
+                : new Response(null, { status: 404 })
+            );
+          }),
       },
     },
   };
@@ -113,7 +116,9 @@ describe('application Worker dispatch', () => {
     const response = new Response('export {}', {
       headers: { 'content-type': 'text/javascript' },
     });
-    const env: AppWorkerEnv = { ASSETS: { fetch: async () => response } };
+    const env: AppWorkerEnv = {
+      ASSETS: { fetch: () => Promise.resolve(response) },
+    };
     const request = new Request(`${APP_ORIGIN}/assets/app-1.js`);
     expect(await worker.fetch(request, env, context)).toBe(response);
   });
@@ -121,9 +126,7 @@ describe('application Worker dispatch', () => {
   test('API navigation reaches the API handler instead of the SPA fallback', async () => {
     const env: AppWorkerEnv = {
       ASSETS: {
-        fetch: async () => {
-          throw new Error('API request reached the SPA');
-        },
+        fetch: () => Promise.reject(new Error('API request reached the SPA')),
       },
     };
     const response = await worker.fetch(
@@ -151,9 +154,7 @@ test('ads.txt serves the declared publisher with ad serving disabled', async () 
   const request = new Request(`${APP_ORIGIN}/ads.txt`);
   const env: AppWorkerEnv = {
     ASSETS: {
-      fetch: async () => {
-        throw new Error('ads.txt reached the SPA');
-      },
+      fetch: () => Promise.reject(new Error('ads.txt reached the SPA')),
     },
     ADS_ENABLED: 'false',
   };
@@ -175,9 +176,7 @@ test('ads.txt serves the declared publisher with ad serving disabled', async () 
 test('robots.txt is a crawler policy, not the application document', async () => {
   const env: AppWorkerEnv = {
     ASSETS: {
-      fetch: async () => {
-        throw new Error('robots.txt reached the SPA');
-      },
+      fetch: () => Promise.reject(new Error('robots.txt reached the SPA')),
     },
   };
   const response = await worker.fetch(
@@ -272,9 +271,7 @@ describe('when the asset binding serves client routes', () => {
 function bugReportEnv(s3Endpoint: string, gitHubUrl: string): AppWorkerEnv {
   return {
     ASSETS: {
-      fetch: async () => {
-        throw new Error('API request reached the SPA');
-      },
+      fetch: () => Promise.reject(new Error('API request reached the SPA')),
     },
     S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY,
@@ -422,13 +419,14 @@ test('a bug report sent to the Worker is a labelled GitHub issue with its screen
 test('the updater POST reads only the matching native version without forwarding device data', async () => {
   const env: AppWorkerEnv = {
     ASSETS: {
-      fetch: async (request) => {
-        expect(request.url).toBe(WEB_APP + '/mobile-update/1.0.0.json');
-        expect(request.method).toBe('GET');
-        expect(request.body).toBeNull();
-        expect(request.headers.has('cookie')).toBe(false);
-        return Response.json({ version: '1.0.0+abc' });
-      },
+      fetch: (request) =>
+        new Promise((resolve) => {
+          expect(request.url).toBe(WEB_APP + '/mobile-update/1.0.0.json');
+          expect(request.method).toBe('GET');
+          expect(request.body).toBeNull();
+          expect(request.headers.has('cookie')).toBe(false);
+          resolve(Response.json({ version: '1.0.0+abc' }));
+        }),
     },
   };
   const response = await worker.fetch(
@@ -455,9 +453,7 @@ test('web sellers retain AdSense and mobile sellers carry only the approved rewa
   const sellers = 'google.com, pub-1234567890123457, DIRECT, f08c47fec0942fa0';
   const env: AppWorkerEnv = {
     ASSETS: {
-      fetch: async () => {
-        throw new Error('unexpected asset');
-      },
+      fetch: () => Promise.reject(new Error('unexpected asset')),
     },
     ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
     ADMOB_ANDROID_UNIT: 'ca-app-pub-1234567890123457/1234567890',
@@ -485,13 +481,17 @@ test('only approved H5 documents allow the Google script and keep isolation', as
         ADSENSE_H5_ENABLED: enabled,
         ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
         ASSETS: {
-          fetch: async () =>
-            new Response('<html></html>', {
-              headers: {
-                'content-security-policy': policy,
-                'content-type': 'text/html',
-                'cross-origin-embedder-policy': 'require-corp',
-              },
+          fetch: () =>
+            new Promise((resolve) => {
+              resolve(
+                new Response('<html></html>', {
+                  headers: {
+                    'content-security-policy': policy,
+                    'content-type': 'text/html',
+                    'cross-origin-embedder-policy': 'require-corp',
+                  },
+                })
+              );
             }),
         },
       },

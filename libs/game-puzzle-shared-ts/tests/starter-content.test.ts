@@ -67,10 +67,14 @@ function published(fixture: ContentFixture) {
   );
 }
 
-async function revisions(fixture: ContentFixture): Promise<unknown> {
-  return fixture.db.query(sql<QueryRow>`
+function revisions(fixture: ContentFixture): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    resolve(
+      fixture.db.query(sql<QueryRow>`
     SELECT id, edition, definition, rules_version FROM puzzle_content_revisions
-    WHERE owner_id = ${STARTER_CONTENT_OWNER} ORDER BY id`);
+    WHERE owner_id = ${STARTER_CONTENT_OWNER} ORDER BY id`)
+    );
+  });
 }
 
 test('starter content is proven, then published once for everyone, and seeding again changes nothing', async () => {

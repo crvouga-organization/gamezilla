@@ -10,8 +10,8 @@ export async function roomHistoryDisclosed(
   transport: ClientTransport,
   timers: Timers
 ): Promise<boolean> {
-  let finish: (value: boolean) => void = () => {};
-  let refuse: (cause: Error) => void = () => {};
+  let finish: (value: boolean) => void = () => undefined;
+  let refuse: (cause: Error) => void = () => undefined;
   const answer = new Promise<boolean>((resolve, reject) => {
     finish = resolve;
     refuse = reject;

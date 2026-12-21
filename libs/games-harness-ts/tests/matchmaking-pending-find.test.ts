@@ -68,7 +68,9 @@ async function stopPendingFindAndReconnect(
   try {
     await ui.get('multiplayer-find').tap();
     await ui.get('multiplayer-stop').wait('enabled');
-    await s.until(async () => held.requestsStarted() > 0, { maxMs: 5_000 });
+    await s.until(async () => held.requestsStarted() > 0, {
+      maxMs: 5_000,
+    });
     expect(held.requestsStarted()).toBeGreaterThan(0);
     expect(await s.read(waitingSearchCount)).toBe(pool.people.length - 1);
     expect((await s.read(storedMultiplayerSnapshot)).games).toHaveLength(0);

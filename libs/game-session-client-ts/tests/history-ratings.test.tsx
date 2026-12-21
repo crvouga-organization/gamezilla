@@ -82,42 +82,38 @@ function click(text: string) {
 }
 
 for (const width of [320, 1280])
-  test(
-    'compare real starting ratings in start order and open the highest-impact games at ' +
-      width,
-    () => {
-      const opened = mount(width);
-      click('Compare results');
-      click('Ratings');
-      expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
-      click('Daily');
-      expect(screen.getByTestId('history-rating-at-start').textContent).toBe(
-        '1480'
-      );
-      expect(
-        screen
-          .getByTestId('history-rating-chart')
-          .querySelector('polyline')
-          ?.getAttribute('points')
-      ).toBe('0,1 140,1 280,47');
-      expect(
-        screen.getByText('Net rating change in these games +30')
-      ).toBeTruthy();
-      expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
-      click('Review biggest gain (+26)');
-      click('Review biggest loss (-12)');
-      expect(opened).toEqual(['slow win', 'loss']);
-      click('All groups');
-      click('Rapid');
-      expect(screen.queryByTestId('history-rating-chart')).toBeNull();
-      expect(screen.getByTestId('history-rating-at-start').textContent).toBe(
-        '1700'
-      );
-      expect(screen.getByTestId('game-history-record').textContent).toContain(
-        'Started at 1700'
-      );
-    }
-  );
+  test(`compare real starting ratings in start order and open the highest-impact games at ${width}`, () => {
+    const opened = mount(width);
+    click('Compare results');
+    click('Ratings');
+    expect(screen.getAllByTestId('performance-group')).toHaveLength(2);
+    click('Daily');
+    expect(screen.getByTestId('history-rating-at-start').textContent).toBe(
+      '1480'
+    );
+    expect(
+      screen
+        .getByTestId('history-rating-chart')
+        .querySelector('polyline')
+        ?.getAttribute('points')
+    ).toBe('0,1 140,1 280,47');
+    expect(
+      screen.getByText('Net rating change in these games +30')
+    ).toBeTruthy();
+    expect(screen.getAllByTestId('game-history-record')).toHaveLength(3);
+    click('Review biggest gain (+26)');
+    click('Review biggest loss (-12)');
+    expect(opened).toEqual(['slow win', 'loss']);
+    click('All groups');
+    click('Rapid');
+    expect(screen.queryByTestId('history-rating-chart')).toBeNull();
+    expect(screen.getByTestId('history-rating-at-start').textContent).toBe(
+      '1700'
+    );
+    expect(screen.getByTestId('game-history-record').textContent).toContain(
+      'Started at 1700'
+    );
+  });
 
 test('narrow rating history without reusing pre-filter results', () => {
   mount(360);

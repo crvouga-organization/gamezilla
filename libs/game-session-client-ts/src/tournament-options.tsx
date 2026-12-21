@@ -227,7 +227,7 @@ export function TournamentVariant(props: { entry: Tournament }) {
               options={game()?.groups ?? []}
               position={fen()}
               editable={false}
-              apply={async () => undefined}
+              apply={() => Promise.resolve(undefined)}
             />
           )}
         </Show>

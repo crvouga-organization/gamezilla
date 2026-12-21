@@ -28,11 +28,12 @@ test('a trace whose test timed out stops at its next step and frees its world qu
   const timedOut = new AbortController();
   let disposed = false;
   const world: QuintWorld<unknown> = {
-    create: async () => ({}),
-    dispose: async () => {
-      disposed = true;
-      throw new Error('global action menu not visible');
-    },
+    create: () => Promise.resolve({}),
+    dispose: () =>
+      new Promise<never>(() => {
+        disposed = true;
+        throw new Error('global action menu not visible');
+      }),
   };
   const replay = replayTrace({
     ctx,
@@ -42,19 +43,29 @@ test('a trace whose test timed out stops at its next step and frees its world qu
     binding: {
       model: 'clock',
       actions: {
-        init: async () => {
-          steps.push('init');
-        },
-        daysPass: async () => {
-          steps.push('daysPass');
-          timedOut.abort();
-          throw new Error('the browser closed');
-        },
-        look: async () => {
-          steps.push('look');
-        },
+        init: () =>
+          new Promise<void>((resolve) => {
+            steps.push('init');
+
+            resolve();
+          }),
+        daysPass: () =>
+          new Promise<never>(() => {
+            steps.push('daysPass');
+            timedOut.abort();
+            throw new Error('the browser closed');
+          }),
+        look: () =>
+          new Promise<void>((resolve) => {
+            steps.push('look');
+
+            resolve();
+          }),
       },
-      observe: async () => ({ day: steps.includes('daysPass') ? 1n : 0n }),
+      observe: () =>
+        new Promise((resolve) => {
+          resolve({ day: steps.includes('daysPass') ? 1n : 0n });
+        }),
     },
   });
   expect(await replay).toBeNull();
@@ -64,8 +75,8 @@ test('a trace whose test timed out stops at its next step and frees its world qu
 
 test('a trace still in time reports its failures as before', async () => {
   const world: QuintWorld<unknown> = {
-    create: async () => ({}),
-    dispose: async () => {},
+    create: () => Promise.resolve({}),
+    dispose: () => Promise.resolve(),
   };
   const replay = replayTrace({
     ctx,
@@ -75,13 +86,11 @@ test('a trace still in time reports its failures as before', async () => {
     binding: {
       model: 'clock',
       actions: {
-        init: async () => {},
-        daysPass: async () => {
-          throw new Error('the product broke');
-        },
-        look: async () => {},
+        init: () => Promise.resolve(),
+        daysPass: () => Promise.reject(new Error('the product broke')),
+        look: () => Promise.resolve(),
       },
-      observe: async () => ({ day: 0n }),
+      observe: () => Promise.resolve({ day: 0n }),
     },
   });
   await expect(replay).rejects.toThrow('the product broke');
@@ -97,19 +106,15 @@ test('an unreadable browser at dispose preserves the billing step that failed', 
     ctx: { ...ctx, specUri: 'specs/billing/grace-and-refunds.qnt' },
     trace: { vars: [], states: [{ action: 'subscribe', picks: {}, vars: {} }] },
     world: {
-      create: async () => ({}),
-      dispose: async () => {
-        throw cleanup;
-      },
+      create: () => Promise.resolve({}),
+      dispose: () => Promise.reject(cleanup),
     },
     binding: {
       model: 'grace-and-refunds',
       actions: {
-        subscribe: async () => {
-          throw input;
-        },
+        subscribe: () => Promise.reject(input),
       },
-      observe: async () => ({}),
+      observe: () => Promise.resolve({}),
     },
   });
   const error = await replay.catch((cause: unknown) => cause);

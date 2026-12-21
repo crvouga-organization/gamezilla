@@ -17,7 +17,7 @@ afterEach(cleanup);
 
 const opponents = ['Avery', 'Morgan', 'Nico', 'Mona', 'José'].map(
   (plainName, index) => ({
-    person: 'user-' + index,
+    person: `user-${index}`,
     plainName,
     disabled: false,
   })
@@ -44,9 +44,12 @@ function mountEntry() {
       play: FRAME_NO_PLAY,
       record: null,
       opponents: profiles().slice(0, count()),
-      onChallenge: async (person) => {
-        sent.push(person);
-      },
+      onChallenge: (person) =>
+        new Promise<void>((resolve) => {
+          sent.push(person);
+
+          resolve();
+        }),
     })
   );
   return { sent, setCount, setProfiles };
@@ -73,9 +76,12 @@ function mountSeat() {
             }),
           ],
         }),
-        onChoose: async (input) => {
-          sent.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            sent.push(input);
+
+            resolve();
+          }),
       }),
     1440
   );

@@ -8,11 +8,9 @@ test('an authentication dependency failure never fabricates an expired session',
     'query-auth-preserves-infrastructure-failure',
     fc.asyncProperty(fc.string(), async (message) => {
       const failure = new Error(message);
-      await expect(
-        resolveWith(async () => {
-          throw failure;
-        })
-      ).rejects.toBe(failure);
+      await expect(resolveWith(() => Promise.reject(failure))).rejects.toBe(
+        failure
+      );
     })
   );
 });

@@ -58,7 +58,7 @@ export async function localFailure() {
     identity: 'alice',
     ...time,
     createId,
-    onError: () => {},
+    onError: () => undefined,
   });
   return {
     ...time,
@@ -95,10 +95,10 @@ function offlineTransport(): ClientTransport {
   return {
     isConnected: false,
     connect: () => {},
-    sendJson: () => {},
-    subscribe: () => () => {},
-    onHandlers: () => () => {},
-    destroy: () => {},
+    sendJson: () => undefined,
+    subscribe: () => () => undefined,
+    onHandlers: () => () => undefined,
+    destroy: () => undefined,
   };
 }
 

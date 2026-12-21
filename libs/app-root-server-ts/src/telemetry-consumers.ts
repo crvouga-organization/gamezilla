@@ -22,7 +22,7 @@ export function registerTelemetryConsumers(
             event: payload,
             observedAtMs: ctx.clock.now(),
           }),
-        handler: async () => undefined,
+        handler: () => Promise.resolve(undefined),
       })
     );
   }

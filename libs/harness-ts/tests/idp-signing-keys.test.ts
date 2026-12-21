@@ -10,7 +10,10 @@ async function providers() {
   return createHarnessIdps({
     clock: { now: () => 1_700_000_000_000 },
     appleKeys: await harnessAppleClientKeys(),
-    toApi: () => async () => new Response(null, { status: 204 }),
+    toApi: () => () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 204 }));
+      }),
   });
 }
 

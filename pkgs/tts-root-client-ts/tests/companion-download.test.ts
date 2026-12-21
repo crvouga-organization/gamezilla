@@ -23,16 +23,19 @@ test('interrupted companion download reopens locally and repairs only missing cu
     const client = new TtsClient({
       apiUrl: 'https://first-party.test',
       objectStore: store,
-      fetch: async (url) => {
-        calls.push(String(url));
-        return new Response(interrupted && calls.length === 1 ? 'x' : 'audio', {
-          headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '5' },
-        });
-      },
+      fetch: (url) =>
+        new Promise((resolve) => {
+          calls.push(String(url));
+          resolve(
+            new Response(interrupted && calls.length === 1 ? 'x' : 'audio', {
+              headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '5' },
+            })
+          );
+        }),
     });
     const reports: CompanionDownload[] = [];
     const download = createCompanionDownload(
-      async () => client,
+      () => Promise.resolve(client),
       (value) => reports.push(value)
     );
     return { client, download, reports };
@@ -77,13 +80,14 @@ test('an empty local store needs one index request and no missing audio requests
   const client = new TtsClient({
     apiUrl: 'http://localhost:5276',
     objectStore: new ObjectStoreImplInMemory(),
-    fetch: async (url) => {
-      calls.push(String(url));
-      return Response.json([]);
-    },
+    fetch: (url) =>
+      new Promise((resolve) => {
+        calls.push(String(url));
+        resolve(Response.json([]));
+      }),
   });
   const download = createCompanionDownload(
-    async () => client,
+    () => Promise.resolve(client),
     () => undefined
   );
   await download.refresh(false);

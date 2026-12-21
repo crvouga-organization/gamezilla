@@ -92,9 +92,14 @@ export function everyone(s: ProductHarness): string[] {
   ];
 }
 
-export async function everyoneSeeing(s: ProductHarness): Promise<string[]> {
-  if (lightCyclesLineup(s).practice) return everyone(s);
-  return everyone(s).filter((person) => !isAway(s, person));
+export function everyoneSeeing(s: ProductHarness): Promise<string[]> {
+  return new Promise<string[]>((resolve) => {
+    if (lightCyclesLineup(s).practice) {
+      resolve(everyone(s));
+      return;
+    }
+    resolve(everyone(s).filter((person) => !isAway(s, person)));
+  });
 }
 
 export function isAway(s: ProductHarness, person: string): boolean {

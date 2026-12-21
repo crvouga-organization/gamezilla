@@ -71,7 +71,10 @@ function claimRoom(current: GameSession) {
   const definition = defineGame({
     rules,
     capabilities: { 'vs-human': {} },
-    turnAutomation: { choose: () => null, perform: async () => {} },
+    turnAutomation: {
+      choose: () => null,
+      perform: () => Promise.resolve(),
+    },
   });
   const room = createSpaceModule(
     assertRoomModuleName('away-claim'),

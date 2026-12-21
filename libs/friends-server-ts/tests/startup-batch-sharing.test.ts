@@ -189,12 +189,13 @@ async function runBatchAndCount(
     },
   };
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => countingDb,
     queries: registry,
     queryRunners: runners,

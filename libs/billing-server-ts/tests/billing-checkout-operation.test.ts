@@ -26,15 +26,16 @@ type Answer = 'ok' | 'empty_url' | 'throws';
 async function checkoutFor(caller: Caller, answer: Answer) {
   const calls: string[] = [];
   const provider = stubProvider({
-    startCheckout: async (input) => {
-      calls.push(`checkout:${String(input.customerId)}`);
-      if (answer === 'throws') throw new Error('provider down');
-      return {
-        kind: 'checkout',
-        customerId: input.customerId ?? 'cus_new',
-        url: answer === 'empty_url' ? '' : 'https://pay.test/cs_1',
-      };
-    },
+    startCheckout: (input) =>
+      new Promise((resolve) => {
+        calls.push(`checkout:${String(input.customerId)}`);
+        if (answer === 'throws') throw new Error('provider down');
+        resolve({
+          kind: 'checkout',
+          customerId: input.customerId ?? 'cus_new',
+          url: answer === 'empty_url' ? '' : 'https://pay.test/cs_1',
+        });
+      }),
   });
   const engine = await engines.open({
     adapters: [provider],
@@ -114,10 +115,15 @@ describe('startCheckout, request validity', () => {
     const engine = await engines.open({
       adapters: [
         stubProvider({
-          startCheckout: async (input) => {
-            calls.push(String(input.customerId));
-            return { kind: 'checkout', customerId: 'c', url: 'https://x.test' };
-          },
+          startCheckout: (input) =>
+            new Promise((resolve) => {
+              calls.push(String(input.customerId));
+              resolve({
+                kind: 'checkout',
+                customerId: 'c',
+                url: 'https://x.test',
+              });
+            }),
         }),
       ],
     });
@@ -138,14 +144,15 @@ describe('two first checkouts at once', () => {
     // regression: billing-concurrent-first-checkout-500
     const calls: (string | null)[] = [];
     const provider = stubProvider({
-      startCheckout: async (input: StartCheckoutInput) => {
-        calls.push(input.customerId);
-        return {
-          kind: 'checkout',
-          customerId: input.customerId ?? 'cus_1',
-          url: `https://pay.test/${input.customerId ?? 'cus_1'}`,
-        };
-      },
+      startCheckout: (input: StartCheckoutInput) =>
+        new Promise((resolve) => {
+          calls.push(input.customerId);
+          resolve({
+            kind: 'checkout',
+            customerId: input.customerId ?? 'cus_1',
+            url: `https://pay.test/${input.customerId ?? 'cus_1'}`,
+          });
+        }),
     });
     const engine = await engines.open({ adapters: [provider] });
     const first = await engine.submit(startCheckout, RETURN);
@@ -193,6 +200,18 @@ describe('two first checkouts at once', () => {
   });
 });
 
+function pendingMembershipAdapter(live: MembershipChange) {
+  return stubProvider({
+    startCheckout: (): Promise<StartCheckoutResult> =>
+      Promise.resolve({
+        kind: 'live_membership',
+        customerId: 'cus_paid',
+        change: live,
+      }),
+    readMembership: () => Promise.resolve(live),
+  });
+}
+
 describe('a payment the provider has not confirmed to the app yet', () => {
   test('opens no second checkout and says the membership is pending', async () => {
     const live: MembershipChange = {
@@ -207,16 +226,7 @@ describe('a payment the provider has not confirmed to the app yet', () => {
       },
     };
     const engine = await engines.open({
-      adapters: [
-        stubProvider({
-          startCheckout: async (): Promise<StartCheckoutResult> => ({
-            kind: 'live_membership',
-            customerId: 'cus_paid',
-            change: live,
-          }),
-          readMembership: async () => live,
-        }),
-      ],
+      adapters: [pendingMembershipAdapter(live)],
     });
     await linkCustomer(engine.db, 'stub', 'cus_paid');
     const result = await engine.run(startCheckout, RETURN);
@@ -236,10 +246,15 @@ describe('a payment the provider has not confirmed to the app yet', () => {
     const engine = await engines.open({
       adapters: [
         stubProvider({
-          startCheckout: async () => {
-            calls.push('checkout');
-            return { kind: 'checkout', customerId: 'c', url: 'https://x.test' };
-          },
+          startCheckout: () =>
+            new Promise((resolve) => {
+              calls.push('checkout');
+              resolve({
+                kind: 'checkout',
+                customerId: 'c',
+                url: 'https://x.test',
+              });
+            }),
         }),
       ],
     });
@@ -259,18 +274,20 @@ function movingProvider(
 ): MembershipBilling {
   return stubProvider({
     provider: id,
-    startCheckout: async (input) => {
-      calls.push(`${id}:checkout`);
-      return {
-        kind: 'checkout',
-        customerId: input.customerId ?? `cus_${id}`,
-        url: `https://${id}.test/pay`,
-      };
-    },
-    closeCheckouts: async (customerId) => {
-      calls.push(`${id}:close:${customerId}`);
-      return null;
-    },
+    startCheckout: (input) =>
+      new Promise((resolve) => {
+        calls.push(`${id}:checkout`);
+        resolve({
+          kind: 'checkout',
+          customerId: input.customerId ?? `cus_${id}`,
+          url: `https://${id}.test/pay`,
+        });
+      }),
+    closeCheckouts: (customerId) =>
+      new Promise((resolve) => {
+        calls.push(`${id}:close:${customerId}`);
+        resolve(null);
+      }),
     ...over,
   });
 }
@@ -313,8 +330,8 @@ describe('moving between providers', () => {
       },
     };
     const { engine, result } = await checkoutAfterMovingFromOld(calls, {
-      closeCheckouts: async () => paid,
-      readMembership: async () => paid,
+      closeCheckouts: () => Promise.resolve(paid),
+      readMembership: () => Promise.resolve(paid),
     });
     expect(result.outcome).toMatchObject({
       phase: 'rejected',
@@ -327,9 +344,7 @@ describe('moving between providers', () => {
   test('an old provider that cannot be reached opens no checkout anywhere', async () => {
     const calls: string[] = [];
     const { result } = await checkoutAfterMovingFromOld(calls, {
-      closeCheckouts: async () => {
-        throw new Error('old provider down');
-      },
+      closeCheckouts: () => Promise.reject(new Error('old provider down')),
     });
     expect(result.outcome).toMatchObject({
       phase: 'rejected',

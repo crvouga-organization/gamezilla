@@ -101,7 +101,7 @@ export class SimulationDevice {
       rules: createTurnGames([raceGame.registration]),
       ...rig.time,
       frames: virtualFrames(rig.time),
-      visibility: { isVisible: () => true, subscribe: () => () => {} },
+      visibility: { isVisible: () => true, subscribe: () => () => undefined },
       createId: rig.nextId,
       changed: (next) => {
         this.presentation = next;

@@ -123,7 +123,7 @@ test('the refusal of a command with no device writes is available while unrelate
   const command = {
     ...pendingNote,
     name: 'serverDecision',
-    run: async () => {},
+    run: async () => Promise.resolve(),
   };
   const client = createMutationClient({
     db,
@@ -196,7 +196,11 @@ test('the waiting abort receives the refusal already read from SQLite', async ()
     await db.run(sql`INSERT INTO sync_engine_mutations (id, name, seq, args, optimistic_writes, created_at)
       VALUES (${id}, 'abortMultiplayer', 1, '{"requestId":"request-1"}', 0, '2026-11-27T05:52:11.880Z')`);
     const verdict = awaitMutationVerdict(
-      { db, watch, refreshQueries: async () => {} },
+      {
+        db,
+        watch,
+        refreshQueries: () => Promise.resolve(),
+      },
       id
     );
     await hydrated.promise;

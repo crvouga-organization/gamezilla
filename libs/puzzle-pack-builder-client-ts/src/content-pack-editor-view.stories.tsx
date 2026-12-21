@@ -293,7 +293,7 @@ export const ConfirmRemove: Story = {
         confirms: () => (
           <ContentPackRemoval
             puzzleId="puzzle-count-to-seven"
-            tools={{ run: fn(async () => undefined) }}
+            tools={{ run: fn(() => Promise.resolve(undefined)) }}
             onClose={fn()}
           />
         ),

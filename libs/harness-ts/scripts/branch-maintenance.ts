@@ -60,27 +60,33 @@ function ghJson(args: readonly string[]): unknown {
   return JSON.parse(ghText(args));
 }
 
-async function archiveTip(root: string, sha: string): Promise<void> {
-  const ref = `tags/recovery/${sha}`;
-  const current = capture('gh', ['api', `${root}/git/ref/${ref}`]);
-  if (current.status === 0) {
-    const saved = textField(
-      fieldOf(JSON.parse(current.stdout), 'object'),
-      'sha'
-    );
-    if (saved !== sha) throw new Error(`Recovery tag ${ref} points elsewhere`);
-    return;
-  }
-  if (!current.stderr.includes('(HTTP 404)'))
-    throw new Error(`GitHub maintenance failed: ${current.stderr}`);
-  ghText([
-    'api',
-    `${root}/git/refs`,
-    '-f',
-    `ref=refs/${ref}`,
-    '-f',
-    `sha=${sha}`,
-  ]);
+function archiveTip(root: string, sha: string): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const ref = `tags/recovery/${sha}`;
+    const current = capture('gh', ['api', `${root}/git/ref/${ref}`]);
+    if (current.status === 0) {
+      const saved = textField(
+        fieldOf(JSON.parse(current.stdout), 'object'),
+        'sha'
+      );
+      if (saved !== sha)
+        throw new Error(`Recovery tag ${ref} points elsewhere`);
+      resolve();
+      return;
+    }
+    if (!current.stderr.includes('(HTTP 404)'))
+      throw new Error(`GitHub maintenance failed: ${current.stderr}`);
+    ghText([
+      'api',
+      `${root}/git/refs`,
+      '-f',
+      `ref=refs/${ref}`,
+      '-f',
+      `sha=${sha}`,
+    ]);
+
+    resolve();
+  });
 }
 
 function toCleanupBranch(raw: unknown): CleanupBranch {
@@ -178,28 +184,42 @@ async function removeBranch(
 function githubPort(repo: string): BranchCleanupPort {
   const root = `repos/${repo}`;
   return {
-    async defaultBranch() {
-      return textField(ghJson(['api', root]), 'default_branch');
+    defaultBranch() {
+      return new Promise((resolve) => {
+        resolve(textField(ghJson(['api', root]), 'default_branch'));
+      });
     },
-    async branches() {
-      return readBranches(root);
+    branches() {
+      return new Promise((resolve) => {
+        resolve(readBranches(root));
+      });
     },
-    async pulls() {
-      return readPulls(root, repo);
+    pulls() {
+      return new Promise((resolve) => {
+        resolve(readPulls(root, repo));
+      });
     },
-    async compare(base, head) {
-      return branchComparison(
-        capture('gh', [
-          'api',
-          `${root}/compare/${encodeURIComponent(base)}...${head}`,
-        ])
-      );
+    compare(base, head) {
+      return new Promise((resolve) => {
+        resolve(
+          branchComparison(
+            capture('gh', [
+              'api',
+              `${root}/compare/${encodeURIComponent(base)}...${head}`,
+            ])
+          )
+        );
+      });
     },
-    async head(branch) {
-      return refHeadSha(root, branch);
+    head(branch) {
+      return new Promise((resolve) => {
+        resolve(refHeadSha(root, branch));
+      });
     },
-    async committedAt(sha) {
-      return commitTime(root, sha);
+    committedAt(sha) {
+      return new Promise((resolve) => {
+        resolve(commitTime(root, sha));
+      });
     },
     archive: (_branch, sha) => archiveTip(root, sha),
     now: () => Date.now(),

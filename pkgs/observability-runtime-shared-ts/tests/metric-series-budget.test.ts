@@ -17,8 +17,8 @@ function metricSink() {
       exported.push(metrics);
       done({ code: 0 });
     },
-    forceFlush: async () => {},
-    shutdown: async () => {},
+    forceFlush: () => Promise.resolve(),
+    shutdown: () => Promise.resolve(),
     selectAggregationTemporality: () => AggregationTemporality.CUMULATIVE,
   };
   return { exporter, exported };
@@ -35,8 +35,8 @@ const logSink: LogRecordExporter = {
     _logs: ReadableLogRecord[],
     done: (result: { code: number }) => void
   ) => done({ code: 0 }),
-  forceFlush: async () => {},
-  shutdown: async () => {},
+  forceFlush: () => Promise.resolve(),
+  shutdown: () => Promise.resolve(),
 };
 
 test("a Worker isolate stores none of the SDK's own metrics", async () => {

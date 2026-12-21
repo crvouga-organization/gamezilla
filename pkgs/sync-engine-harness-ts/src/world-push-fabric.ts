@@ -17,7 +17,7 @@ export function createPushFabric() {
   const subscribers = new Set<Subscriber>();
   const log: PushMessageLog[] = [];
   const clientPubSub = (): PubSub => ({
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: (topic, handler) => {
       const entry = { topic, handler };
       subscribers.add(entry);
@@ -28,9 +28,12 @@ export function createPushFabric() {
     close: () => undefined,
   });
   const serverPubSub: PubSub = {
-    publish: async (topic, data) => {
-      log.push({ topic, data });
-    },
+    publish: (topic, data) =>
+      new Promise<void>((resolve) => {
+        log.push({ topic, data });
+
+        resolve();
+      }),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,

@@ -97,7 +97,7 @@ function blockedAware(err: unknown): never {
 export async function runOauthSession(
   ctx: SignInCtx,
   launchUrl: string,
-  beforeWait: () => Promise<void> = async () => undefined
+  beforeWait: () => Promise<void> = () => Promise.resolve(undefined)
 ): Promise<CallbackOutcome> {
   const open = ctx.config.openAuthSession;
   if (open === undefined) {

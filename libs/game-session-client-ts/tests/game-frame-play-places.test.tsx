@@ -112,9 +112,12 @@ function thePlacePart2(): void {
     const chosen: unknown[] = [];
     const view = mountFrame(() =>
       frameProps({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     fireEvent.click(screen.getByTestId('game-session-offer-draw'));
@@ -137,9 +140,12 @@ function thePlacePart2(): void {
       finished()
         ? over()
         : frameProps({
-            onChoose: async () => {
-              setFinished(true);
-            },
+            onChoose: () =>
+              new Promise<void>((resolve) => {
+                setFinished(true);
+
+                resolve();
+              }),
           })
     );
     fireEvent.click(screen.getByTestId('game-session-resign-now'));

@@ -38,8 +38,10 @@ const DEFAULT_ENV: EnvFixture = {
   isAnon: false,
 };
 
-async function stubParams(query: QueryContract): Promise<unknown> {
-  return resolveQueryStubParams(query);
+function stubParams(query: QueryContract): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    resolve(resolveQueryStubParams(query));
+  });
 }
 
 type WorkloadTarget = {
@@ -87,10 +89,11 @@ function capturingCtx(env: EnvFixture): {
   const captured: Sql<unknown>[] = [];
   const ctx: QueryCtx = {
     db: {
-      query: async (q) => {
-        captured.push(q);
-        return [];
-      },
+      query: (q) =>
+        new Promise((resolve) => {
+          captured.push(q);
+          resolve([]);
+        }),
     },
     env: {
       actorId: env.actorId,

@@ -11,7 +11,7 @@ export async function playLine(
   for (const [n, [from, to, san]] of script.moves.entries()) {
     const [actor, opponent] = n % 2 === 0 ? [white, black] : [black, white];
     const ply = n + 1;
-    const moveId = 'multiplayer-move-' + ply;
+    const moveId = `multiplayer-move-${ply}`;
     const side = actor === black ? 'black' : 'white';
     const board = actor.ui.get('multiplayer-board');
     const move = async () => {
@@ -21,7 +21,7 @@ export async function playLine(
     const choice = san.split('=')[1]?.charAt(0).toLowerCase();
     if (choice)
       await d.step(
-        ['promote-' + ply, 'Promotion', actor.id],
+        [`promote-${ply}`, 'Promotion', actor.id],
         'Move the pawn to ' + to,
         'Only the moving player sees four promotion choices. The move is pending.',
         async () => {
@@ -29,13 +29,13 @@ export async function playLine(
           for (const piece of ['q', 'r', 'b', 'n'])
             await actor.see('multiplayer-board-promotion-' + piece);
           await opponent.absent('multiplayer-board-promotion-q');
-          await d.together(d.all, (p) => p.absent(moveId));
+          await d.together(d.all, async (p) => p.absent(moveId));
         }
       );
     await d.step(
-      ['move-' + ply, actor === white ? 'White' : 'Black', actor.id],
+      [`move-${ply}`, actor === white ? 'White' : 'Black', actor.id],
       'Play ' + san + ' from ' + from + ' to ' + to,
-      'Both move lists show ' + san + ' at ply ' + ply,
+      `${'Both move lists show ' + san + ' at ply '}${ply}`,
       async () => {
         if (choice) await actor.hit('multiplayer-board-promotion-' + choice);
         else await move();
@@ -54,7 +54,7 @@ export async function playLine(
       ['result', 'Draw', d.all],
       'Check the reason for the draw',
       'Both boards show an automatic draw by ' + script.ends,
-      () =>
+      async () =>
         d.together(d.all, async (p) => {
           await p.attribute(gameBoard, 'data-outcome', 'draw');
           await p.see('multiplayer-announcement', script.ends);
@@ -80,14 +80,14 @@ export async function checkmate(
     const p = i % 2 === 0 ? white : black;
     const side = p === white ? 'white' : 'black';
     await d.step(
-      ['ply-' + (i + 1), 'Blitz', p.id],
+      [`ply-${i + 1}`, 'Blitz', p.id],
       'Play ' + san + (i === 3 ? ' for checkmate' : ''),
       'All three boards receive ' + san,
       async () => {
         const board = p.ui.get('multiplayer-board');
         await board.tapAt(square(from, side));
         await board.tapAt(square(to, side));
-        await d.together(ids, (q) => q.see('multiplayer-move-' + (i + 1), san));
+        await d.together(ids, (q) => q.see(`multiplayer-move-${i + 1}`, san));
       }
     );
   }

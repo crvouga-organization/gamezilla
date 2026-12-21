@@ -27,10 +27,11 @@ async function capturedFrame(root: Element, secrets: readonly string[]) {
   const sent: unknown[] = [];
   const report = createLiveReport({
     baseUrl: 'https://api.example.test',
-    fetch: async (_input, init) => {
-      sent.push(JSON.parse(String(init?.body)));
-      return Response.json({ kept: true });
-    },
+    fetch: (_input, init) =>
+      new Promise((resolve) => {
+        sent.push(JSON.parse(String(init?.body)));
+        resolve(Response.json({ kept: true }));
+      }),
     headers: () => ({ 'content-type': 'application/json' }),
     screen: () => captureScreen(root, secrets),
   });

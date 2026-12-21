@@ -206,7 +206,7 @@ function isBlocked(paddleY: number, direction: -1 | 0 | 1): boolean {
 
 function playingShown(device: Device): PongState | null {
   const shown = device.shown;
-  return shown !== null && shown.phase === 'playing' ? shown : null;
+  return shown?.phase === 'playing' ? shown : null;
 }
 
 function reactionDue(

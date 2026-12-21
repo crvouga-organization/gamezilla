@@ -29,18 +29,30 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
     const node = get(id);
     return {
       ...node,
-      wait: async (state, options) => {
-        if (id !== 'game-menu-chess') return node.wait(state, options);
-        expect(state).toBe('enabled');
-        expect(choices).toBe(false);
-        chessReady = true;
-      },
-      isVisible: async () => {
-        if (id === 'game-choice-multiplayer' || id === Handles.navBack)
-          return choices;
-        if (id === 'game-menu-chess') return !choices;
-        return node.isVisible();
-      },
+      wait: (state, options) =>
+        new Promise<void>((resolve) => {
+          if (id !== 'game-menu-chess') {
+            resolve(node.wait(state, options));
+            return;
+          }
+          expect(state).toBe('enabled');
+          expect(choices).toBe(false);
+          chessReady = true;
+
+          resolve();
+        }),
+      isVisible: () =>
+        new Promise((resolve) => {
+          if (id === 'game-choice-multiplayer' || id === Handles.navBack) {
+            resolve(choices);
+            return;
+          }
+          if (id === 'game-menu-chess') {
+            resolve(!choices);
+            return;
+          }
+          resolve(node.isVisible());
+        }),
       tap: async () => {
         taps.push(id);
         if (id === Handles.navBack) choices = false;
@@ -103,7 +115,10 @@ test('a previous 2+1 choice is changed to the requested 5+0 before finding an op
 test('an unchanged 2+1 clock refuses to start a search requested at 5+0', async () => {
   const { ui, taps } = loadingScreen();
   const get = ui.get.bind(ui);
-  ui.get = (id) => ({ ...get(id), key: async () => {} });
+  ui.get = (id) => ({
+    ...get(id),
+    key: () => Promise.resolve(),
+  });
   await expect(startMultiplayerSearch('5+0')(ui)).rejects.toThrow(
     '5+0 was not selected'
   );
@@ -133,15 +148,25 @@ test.each(['result', 'setup', 'result dialog'])(
       const node = get(id);
       return {
         ...node,
-        isVisible: async () =>
-          id === Handles.navBack || (ready && id === destinationId()),
-        wait: async (state, options) => {
-          expect(state).toBe('visible');
-          const candidates = [id, ...(options?.visibleOr ?? [])];
-          if (candidates.includes(Handles.navBack)) return;
-          ready = true;
-          expect(candidates).toContain(destinationId());
-        },
+        isVisible: () =>
+          new Promise((resolve) => {
+            resolve(
+              id === Handles.navBack || (ready && id === destinationId())
+            );
+          }),
+        wait: (state, options) =>
+          new Promise<void>((resolve) => {
+            expect(state).toBe('visible');
+            const candidates = [id, ...(options?.visibleOr ?? [])];
+            if (candidates.includes(Handles.navBack)) {
+              resolve();
+              return;
+            }
+            ready = true;
+            expect(candidates).toContain(destinationId());
+
+            resolve();
+          }),
       };
     };
     await openMultiplayerFind(ui);

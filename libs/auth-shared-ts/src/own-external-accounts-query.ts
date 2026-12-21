@@ -26,7 +26,7 @@ function externalAccountsBucketFor(
   version: number
 ): Map<string, Promise<readonly Row[]>> {
   const existing = externalAccountsCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
+  if (existing?.version === version) {
     return existing.byActor;
   }
   const fresh: ExternalAccountsCacheEntry = { version, byActor: new Map() };

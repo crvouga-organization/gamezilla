@@ -35,7 +35,7 @@ export function corruptUnknownPayload(
     const json = JSON.stringify(data);
     const corrupted = corruptJsonString(json, variant);
     try {
-      return JSON.parse(corrupted) as unknown;
+      return JSON.parse(corrupted);
     } catch {
       return corrupted;
     }

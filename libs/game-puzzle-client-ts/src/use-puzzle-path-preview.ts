@@ -167,7 +167,7 @@ export function createPuzzlePathPreview(
       setRemote(action === null ? null : { target: current, action });
     });
   });
-  const ignore: ShowPath = () => {};
+  const ignore: ShowPath = () => undefined;
   return {
     get action() {
       const value = remote();

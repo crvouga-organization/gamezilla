@@ -222,7 +222,9 @@ async function attemptsOwnedMany(
   let next = 0;
   return Promise.all(
     requests.map(async (request) => {
-      if (!isUnfinishedPackRead(request)) return attemptsOwned(ctx, request);
+      if (!isUnfinishedPackRead(request)) {
+        return attemptsOwned(ctx, request);
+      }
       const answer = together[next++];
       assert.defined(answer, 'pack attempts read answered nothing');
       return answer;

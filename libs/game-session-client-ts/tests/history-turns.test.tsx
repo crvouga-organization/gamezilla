@@ -29,8 +29,8 @@ test('each game contributes the longest measured turn by the selected player', (
     reason: 'agreement',
     moves: ['e4', 'e5', 'Nf3'].map((label, i) => ({
       label,
-      before: 'fixture:' + i,
-      after: 'fixture:' + (i + 1),
+      before: `fixture:${i}`,
+      after: `fixture:${i + 1}`,
     })),
     turnTimes: [
       { side: 'white', spentMs: 2000, remainingMs: 58_000 },
@@ -104,32 +104,28 @@ function compare(width: number, records: GameHistoryRow[]) {
 }
 
 for (const width of [320, 1280])
-  test(
-    'the five longest personal turns open their exact game and move at ' +
-      width,
-    () => {
-      const opened = compare(width, [
-        record('shortest', 'lost', 2000, 6),
-        record('middle', 'draw', 19_000, 1),
-        ...excluded,
-        record('longest', 'lost', 35_000, 7),
-        record('fourth', 'won', 11_000, 5),
-        record('second', 'won', 26_000, 2),
-        record('fifth', 'draw', 7000, 4),
-      ]);
-      expect(screen.queryByTestId('history-turn-1')).toBeNull();
-      click('history-longest-turns');
-      expect(screen.queryByTestId('history-turn-6')).toBeNull();
-      for (let rank = 1; rank <= 5; rank++) click('history-turn-' + rank);
-      expect(opened).toEqual([
-        ['longest', 7],
-        ['second', 2],
-        ['middle', 1],
-        ['fourth', 5],
-        ['fifth', 4],
-      ]);
-    }
-  );
+  test(`the five longest personal turns open their exact game and move at ${width}`, () => {
+    const opened = compare(width, [
+      record('shortest', 'lost', 2000, 6),
+      record('middle', 'draw', 19_000, 1),
+      ...excluded,
+      record('longest', 'lost', 35_000, 7),
+      record('fourth', 'won', 11_000, 5),
+      record('second', 'won', 26_000, 2),
+      record('fifth', 'draw', 7000, 4),
+    ]);
+    expect(screen.queryByTestId('history-turn-1')).toBeNull();
+    click('history-longest-turns');
+    expect(screen.queryByTestId('history-turn-6')).toBeNull();
+    for (let rank = 1; rank <= 5; rank++) click(`history-turn-${rank}`);
+    expect(opened).toEqual([
+      ['longest', 7],
+      ['second', 2],
+      ['middle', 1],
+      ['fourth', 5],
+      ['fifth', 4],
+    ]);
+  });
 
 test('time left remains available without any measured personal turns to review', () => {
   compare(320, excluded);

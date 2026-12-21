@@ -28,7 +28,7 @@ import {
   type Validation,
 } from './numberlink-types';
 
-interface NumberlinkMemo {
+type NumberlinkMemo = {
   board(definition: string): Validation<NumberlinkDefinition>;
   progress(
     board: NumberlinkDefinition,
@@ -39,7 +39,7 @@ interface NumberlinkMemo {
     state: string,
     checked: Validation<NumberlinkState>
   ): void;
-}
+};
 
 function createNumberlinkMemo(): NumberlinkMemo {
   let lastBoard:

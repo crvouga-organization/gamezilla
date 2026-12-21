@@ -242,7 +242,7 @@ test('a single defensive drop stops the winning reply on every board, mode and s
     const target = board === '9' ? 4 : 3;
     for (const mode of ['c', 'p']) {
       for (const wins of [1, 2, 3]) {
-        const tag = mode + board + wins;
+        const tag = `${mode + board}${wins}`;
         const game =
           tag === 'c71'
             ? from(moves)

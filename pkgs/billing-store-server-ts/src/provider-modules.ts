@@ -35,16 +35,24 @@ const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
     hint: 'App Store Connect In-App Purchase API Key ID',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) =>
-      nonEmpty(AppleSecretKeys.keyId, secretValue),
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        nonEmpty(AppleSecretKeys.keyId, secretValue);
+
+        resolve();
+      }),
   },
   {
     name: AppleSecretKeys.issuerId,
     hint: 'App Store Connect Issuer ID UUID',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) =>
-      nonEmpty(AppleSecretKeys.issuerId, secretValue),
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        nonEmpty(AppleSecretKeys.issuerId, secretValue);
+
+        resolve();
+      }),
   },
   {
     name: AppleSecretKeys.privateKey,
@@ -64,8 +72,12 @@ const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
     hint: 'iOS application bundle identifier for StoreKit verification',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) =>
-      nonEmpty(AppleSecretKeys.bundleId, secretValue),
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        nonEmpty(AppleSecretKeys.bundleId, secretValue);
+
+        resolve();
+      }),
   },
   {
     name: AppleSecretKeys.environment,
@@ -88,25 +100,36 @@ const googleSecretDefs: readonly MembershipProviderSecretDef[] = [
     hint: 'Google Play Developer API service account JSON credentials',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) => {
-      parseGoogleServiceAccount(secretValue);
-    },
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        parseGoogleServiceAccount(secretValue);
+
+        resolve();
+      }),
   },
   {
     name: GoogleSecretKeys.packageName,
     hint: 'Android applicationId registered in Google Play Console',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) =>
-      nonEmpty(GoogleSecretKeys.packageName, secretValue),
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        nonEmpty(GoogleSecretKeys.packageName, secretValue);
+
+        resolve();
+      }),
   },
   {
     name: GoogleSecretKeys.pubsubToken,
     hint: 'Shared bearer token authenticating Google Play RTDN Pub/Sub push notifications',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) =>
-      nonEmpty(GoogleSecretKeys.pubsubToken, secretValue),
+    validate: ({ secretValue }) =>
+      new Promise<void>((resolve) => {
+        nonEmpty(GoogleSecretKeys.pubsubToken, secretValue);
+
+        resolve();
+      }),
   },
 ];
 

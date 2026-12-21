@@ -73,11 +73,14 @@ export function specificationNeedsIn(
   );
 }
 
-export async function loadSpecificationNeeds(
+export function loadSpecificationNeeds(
   isNeed: NeedCheck
 ): Promise<Readonly<Record<string, readonly ConformanceNeed[]>>> {
-  return specificationNeedsIn(
-    join(import.meta.dir, '../specifications'),
-    isNeed
+  return new Promise<Readonly<Record<string, readonly ConformanceNeed[]>>>(
+    (resolve) => {
+      resolve(
+        specificationNeedsIn(join(import.meta.dir, '../specifications'), isNeed)
+      );
+    }
   );
 }

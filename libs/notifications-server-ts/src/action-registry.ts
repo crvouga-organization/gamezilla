@@ -34,14 +34,16 @@ export function registerNotificationActionHandler(
   handlers.set(namespace, handler);
 }
 
-export async function dispatchNotificationAction(
+export function dispatchNotificationAction(
   ctx: NotificationActionContext
 ): Promise<NotificationActionEffects> {
-  const handler = handlers.get(ctx.interaction.sourceNamespace);
-  if (handler === undefined)
-    throw new NotificationsError(
-      'NOTIFICATIONS_HANDLER_MISSING',
-      `No action handler registered for ${ctx.interaction.sourceNamespace}`
-    );
-  return handler(ctx);
+  return new Promise<NotificationActionEffects>((resolve) => {
+    const handler = handlers.get(ctx.interaction.sourceNamespace);
+    if (handler === undefined)
+      throw new NotificationsError(
+        'NOTIFICATIONS_HANDLER_MISSING',
+        `No action handler registered for ${ctx.interaction.sourceNamespace}`
+      );
+    resolve(handler(ctx));
+  });
 }

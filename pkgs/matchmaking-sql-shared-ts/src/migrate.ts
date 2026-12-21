@@ -175,10 +175,12 @@ function createSerialRunner(): SerialRunner {
 
 const runMigrationSerially = createSerialRunner();
 
-export async function migrate(opts: MigrateOptions): Promise<void> {
-  assert.defined(opts, 'migrate: options required');
-  assert.defined(opts.sqlClient, 'migrate: sqlClient required');
-  return runMigrationSerially(() => migrateInner(opts));
+export function migrate(opts: MigrateOptions): Promise<void> {
+  return new Promise<void>((resolve) => {
+    assert.defined(opts, 'migrate: options required');
+    assert.defined(opts.sqlClient, 'migrate: sqlClient required');
+    resolve(runMigrationSerially(() => migrateInner(opts)));
+  });
 }
 
 async function migrateInner(opts: MigrateOptions): Promise<void> {

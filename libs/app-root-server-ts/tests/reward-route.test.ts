@@ -49,7 +49,14 @@ function signedCallback(id: string) {
 test('AdMob requires the configured unit and a valid signature over the exact query', async () => {
   const raw = signedCallback(ticket);
   const check = (query: string) =>
-    verifiedCompletion(query, [unit], async () => new Map([['9', pem]]));
+    verifiedCompletion(
+      query,
+      [unit],
+      () =>
+        new Promise((resolve) => {
+          resolve(new Map([['9', pem]]));
+        })
+    );
   expect(await check(raw)).toEqual({ ticket, tid });
   for (const value of [
     raw.replace('1234567890', '1234567891'),
@@ -147,7 +154,9 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
       {
         ...store,
         secretStore,
-        http: { fetch: async () => new Response(null, { status: 503 }) },
+        http: {
+          fetch: async () => new Response(null, { status: 503 }),
+        },
       },
       async () => {
         expect((await app.request('/rewards/ready')).status).toBe(503);

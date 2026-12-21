@@ -279,11 +279,13 @@ export class MultiplayerGameRepository {
     ]);
   }
 
-  async readReceipt(
+  readReceipt(
     ownerId: string,
     requestId: string
   ): Promise<MultiplayerCommandReceipt | undefined> {
-    return readMultiplayerCommandReceipt(this.tx, ownerId, requestId);
+    return new Promise<MultiplayerCommandReceipt | undefined>((resolve) => {
+      resolve(readMultiplayerCommandReceipt(this.tx, ownerId, requestId));
+    });
   }
 
   checkReceipt(

@@ -14,9 +14,7 @@ test('search setup resolves the actor and space before opening its write transac
     reads += 1;
     return [{ user_id: 'alice', expires_at: new Date(10000), id: 'space' }];
   };
-  const stop = async () => {
-    throw new Error('mutation uses transaction');
-  };
+  const stop = () => Promise.reject(new Error('mutation uses transaction'));
   const sqlClient = {
     query,
     transaction: async (run: (tx: SqlTx) => Promise<unknown>) => {
@@ -33,13 +31,13 @@ test('search setup resolves the actor and space before opening its write transac
       [
         'alice',
         {
-          sessionToken: async () => 'token',
-          currentPath: async () => '/space/space',
+          sessionToken: () => Promise.resolve('token'),
+          currentPath: () => Promise.resolve('/space/space'),
         },
       ],
     ]),
     harness: {
-      client: async () => ({}),
+      client: () => Promise.resolve({}),
       clock,
       serverSql: { sqlClient },
       server: { clock, createId: () => 'request' },

@@ -213,25 +213,30 @@ function hottestFrames(self: Map<string, number>): [string, number][] {
     .slice(0, 8);
 }
 
-async function excerpts(
+function excerpts(
   page: Page,
   frames: (readonly [string, CallFrame])[]
 ): Promise<Record<string, string>> {
-  return page.evaluate(async (list) => {
-    const texts = new Map<string, string>();
-    const out: Record<string, string> = {};
-    for (const [key, frame] of list) {
-      if (!frame.url.startsWith(location.origin)) continue;
-      if (!texts.has(frame.url))
-        texts.set(frame.url, await (await fetch(frame.url)).text());
-      const line = texts.get(frame.url)?.split('\n')[frame.lineNumber] ?? '';
-      out[key] = line.slice(
-        Math.max(0, frame.columnNumber - 120),
-        frame.columnNumber + 360
-      );
-    }
-    return out;
-  }, frames);
+  return new Promise<Record<string, string>>((resolve) => {
+    resolve(
+      page.evaluate(async (list) => {
+        const texts = new Map<string, string>();
+        const out: Record<string, string> = {};
+        for (const [key, frame] of list) {
+          if (!frame.url.startsWith(location.origin)) continue;
+          if (!texts.has(frame.url))
+            texts.set(frame.url, await (await fetch(frame.url)).text());
+          const line =
+            texts.get(frame.url)?.split('\n')[frame.lineNumber] ?? '';
+          out[key] = line.slice(
+            Math.max(0, frame.columnNumber - 120),
+            frame.columnNumber + 360
+          );
+        }
+        return out;
+      }, frames)
+    );
+  });
 }
 
 async function record(

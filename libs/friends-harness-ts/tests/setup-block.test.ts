@@ -18,8 +18,8 @@ const pollAttempts: BlockSteps['pollVerdict'] = async (probe, description) => {
 
 function browserBlocker(mutations: DeviceMutations): BlockSteps {
   return {
-    accountOf: async () => 'carol-account',
-    ensureActor: async () => {},
+    accountOf: () => Promise.resolve('carol-account'),
+    ensureActor: () => Promise.resolve(),
     deviceOf: () => mutations,
     newBlockId: () => BLOCK_ID,
     pollVerdict: pollAttempts,
@@ -28,7 +28,9 @@ function browserBlocker(mutations: DeviceMutations): BlockSteps {
 
 // regression: block-from-launched-device
 test("Bob blocks Carol from his launched device before claiming Alice's open side", async () => {
-  const send = mock<DeviceMutations['send']>(async () => 'bob-ticket');
+  const send = mock<DeviceMutations['send']>(() =>
+    Promise.resolve('bob-ticket')
+  );
   const verdict = mock<DeviceMutations['verdict']>()
     .mockResolvedValueOnce(null)
     .mockResolvedValueOnce({ result: { ok: true, mutationId: 'block' } });
@@ -48,8 +50,9 @@ test("Bob blocks Carol from his launched device before claiming Alice's open sid
 test("a refused block on Bob's device fails the precondition", async () => {
   const failure = { rule: 'friends', code: 'refused', message: 'refused' };
   const device = browserBlocker({
-    send: async () => 'bob-ticket',
-    verdict: async () => ({ result: { ok: false, failures: [failure] } }),
+    send: () => Promise.resolve('bob-ticket'),
+    verdict: () =>
+      Promise.resolve({ result: { ok: false, failures: [failure] } }),
   });
   await expect(runBlock(device, 'bob', 'carol')).rejects.toThrow(
     'bob could not block carol'

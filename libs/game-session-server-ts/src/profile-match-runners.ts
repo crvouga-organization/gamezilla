@@ -119,7 +119,7 @@ function finishedGamesBucketFor(
   version: number
 ): Map<string, Promise<readonly FinishedGameRow[]>> {
   const existing = finishedGamesCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
+  if (existing?.version === version) {
     return existing.byUser;
   }
   const fresh: FinishedGamesCacheEntry = { version, byUser: new Map() };

@@ -2,8 +2,7 @@ import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
 
 export function watchLink(m: Manifest, actor: string, at: number) {
   const url = new URL(location.href);
-  url.hash =
-    'watch?' + new URLSearchParams({ run: m.run, actor, at: at.toFixed(3) });
+  url.hash = `watch?${String(new URLSearchParams({ run: m.run, actor, at: at.toFixed(3) }))}`;
   return url.href;
 }
 export function linkedRecording(lib: Library) {

@@ -4,7 +4,10 @@ import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-
 
 test('one unread body fails at the request boundary and excludes URL secrets', async () => {
   const scope = new HttpResponseScope({
-    fetch: async () => Response.json({ ok: true }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ ok: true }));
+      }),
   });
   await scope.fetch('https://collector.example/v1/traces?token=secret');
   await expect(scope.finish()).rejects.toThrow(
@@ -16,7 +19,10 @@ test.each(['text', 'json', 'arrayBuffer', 'blob', 'bytes'] as const)(
   'reading %s releases the response',
   async (method) => {
     const scope = new HttpResponseScope({
-      fetch: async () => Response.json({ ok: true }),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(Response.json({ ok: true }));
+        }),
     });
     const response = await scope.fetch('https://collector.example/');
     await response[method]();
@@ -28,14 +34,18 @@ test.each(['text', 'json', 'arrayBuffer', 'blob', 'bytes'] as const)(
 test('cancellation releases an unread streaming body without buffering it', async () => {
   let canceled = false;
   const scope = new HttpResponseScope({
-    fetch: async () =>
-      new Response(
-        new ReadableStream({
-          cancel() {
-            canceled = true;
-          },
-        })
-      ),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              cancel() {
+                canceled = true;
+              },
+            })
+          )
+        );
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   await response.body?.cancel();
@@ -46,17 +56,21 @@ test('cancellation releases an unread streaming body without buffering it', asyn
 test('a partial stream read remains a leak even though bodyUsed is true', async () => {
   let canceled = false;
   const scope = new HttpResponseScope({
-    fetch: async () =>
-      new Response(
-        new ReadableStream({
-          start(controller) {
-            controller.enqueue(new Uint8Array([1]));
-          },
-          cancel() {
-            canceled = true;
-          },
-        })
-      ),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue(new Uint8Array([1]));
+              },
+              cancel() {
+                canceled = true;
+              },
+            })
+          )
+        );
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   if (response.body === null)
@@ -71,7 +85,10 @@ test('a partial stream read remains a leak even though bodyUsed is true', async 
 
 test('forwarding transfers a streaming response without buffering', async () => {
   const scope = new HttpResponseScope({
-    fetch: async () => new Response('payload'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('payload'));
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   const forwarded = new Response(response.body, { status: response.status });
@@ -81,7 +98,10 @@ test('forwarding transfers a streaming response without buffering', async () => 
 
 test('a clone must be consumed independently of the original', async () => {
   const scope = new HttpResponseScope({
-    fetch: async () => new Response('payload'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('payload'));
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   const clone = response.clone();
@@ -92,7 +112,10 @@ test('a clone must be consumed independently of the original', async () => {
 
 test('clones can both be consumed and released', async () => {
   const scope = new HttpResponseScope({
-    fetch: async () => new Response('payload'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('payload'));
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   const clone = response.clone();
@@ -105,7 +128,10 @@ test('clones can both be consumed and released', async () => {
 
 test('repeated cloning permits forwarding the remaining branch', async () => {
   const scope = new HttpResponseScope({
-    fetch: async () => new Response('payload'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('payload'));
+      }),
   });
   const response = await scope.fetch('https://collector.example/');
   const first = response.clone();
@@ -120,12 +146,13 @@ test('repeated cloning permits forwarding the remaining branch', async () => {
 
 test('request guards preserve the original failure when no body leaked', async () => {
   const http = createScopedHttpClient({
-    fetch: async () => new Response(null, { status: 204 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 204 }));
+      }),
   });
   await expect(
-    http.run(async () => {
-      throw new Error('original failure');
-    })
+    http.run(() => Promise.reject(new Error('original failure')))
   ).rejects.toThrow('original failure');
 });
 

@@ -11,11 +11,13 @@ export type ToolingDatabaseUrlPolicyDeps = {
   readonly productionEnvs: readonly string[];
 };
 
-async function resolveProductionDatabaseUrlsFromSecretStore(
+function resolveProductionDatabaseUrlsFromSecretStore(
   _deps: ToolingDatabaseUrlPolicyDeps
 ): Promise<readonly string[]> {
-  const url = (process.env['PRODUCTION_DATABASE_URL'] ?? '').trim();
-  return url.length > 0 ? [url] : [];
+  return new Promise<readonly string[]>((resolve) => {
+    const url = (process.env['PRODUCTION_DATABASE_URL'] ?? '').trim();
+    resolve(url.length > 0 ? [url] : []);
+  });
 }
 
 export async function assertNonProdDatabaseUrlForTooling(

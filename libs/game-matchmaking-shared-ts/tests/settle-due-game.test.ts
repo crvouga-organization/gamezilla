@@ -81,10 +81,11 @@ test('a game resigned while the sweep waited for its lock is not ended, rated or
           writes.push(statement);
         return db.query(query);
       },
-      run: async (query) => {
-        writes.push(text(query));
-        return db.run(query);
-      },
+      run: (query) =>
+        new Promise((resolve) => {
+          writes.push(text(query));
+          resolve(db.run(query));
+        }),
     };
 
     const notified = await settleDueGame(
@@ -118,14 +119,15 @@ test.each([
       let reads = 0;
       const writes: string[] = [];
       const tx: SqlTx = {
-        query: (query) => {
+        query: async (query) => {
           reads++;
           return db.query(query);
         },
-        run: async (query) => {
-          writes.push(query.strings.join('?'));
-          return db.run(query);
-        },
+        run: (query) =>
+          new Promise((resolve) => {
+            writes.push(query.strings.join('?'));
+            resolve(db.run(query));
+          }),
       };
       expect(
         await settleDueGame(

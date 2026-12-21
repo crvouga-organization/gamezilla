@@ -53,7 +53,7 @@ import { tokenPassBots, tokenPassRules } from './token-pass';
 const tokenPass = defineGame({
   rules: tokenPassRules,
   capabilities: { 'vs-human': {}, 'vs-bot': { bots: tokenPassBots } },
-  turnAutomation: { choose: () => null, perform: async () => {} },
+  turnAutomation: { choose: () => null, perform: () => Promise.resolve() },
 });
 
 function spaceModule(authority: boolean): SpaceModule {

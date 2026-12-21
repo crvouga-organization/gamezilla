@@ -166,7 +166,7 @@ export function relayLocalMutationFanout(args: {
     ...(topicMap !== undefined ? { topicMap } : {}),
   };
   const { pubsub, outbound } = args;
-  if (pubsub !== null && pubsub.status() === 'connected') {
+  if (pubsub?.status() === 'connected') {
     void publishOptimisticFanout({ pubsub, ...fanoutArgs }).catch(args.onError);
     return;
   }

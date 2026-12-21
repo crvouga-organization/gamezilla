@@ -13,7 +13,7 @@ export function ReportEdition(props: { revisionId: string }) {
     const edition = library.revisions.find(
       (row) => row.id === props.revisionId
     );
-    if (!edition || edition.deleted_at !== null) return undefined;
+    if (edition?.deleted_at !== null) return undefined;
     if (edition.owner_id === me() || edition.owner_id === BUNDLED_OWNER_ID)
       return undefined;
     const doc = library.documents.find((row) => row.id === edition.document_id);

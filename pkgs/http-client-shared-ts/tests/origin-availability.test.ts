@@ -71,10 +71,11 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 
 test('createHealthOriginAvailability while down, inner fetch is health-only', async () => {
   const calls: string[] = [];
-  const fetchFn: HttpFetch = async (input) => {
-    calls.push(String(input));
-    throw new HttpNetworkError('down');
-  };
+  const fetchFn: HttpFetch = (input) =>
+    new Promise<never>(() => {
+      calls.push(String(input));
+      throw new HttpNetworkError('down');
+    });
   const { timers } = createManualTimers();
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,
@@ -95,15 +96,17 @@ test('createHealthOriginAvailability while down, inner fetch is health-only', as
 test('createHealthOriginAvailability waiters resolve after a successful probe', async () => {
   const calls: string[] = [];
   let healthOk = false;
-  const fetchFn: HttpFetch = async (input) => {
-    const href = String(input);
-    calls.push(href);
-    if (href === HEALTH) {
-      if (!healthOk) throw new HttpNetworkError('down');
-      return jsonOk();
-    }
-    return new Response(null, { status: 200 });
-  };
+  const fetchFn: HttpFetch = (input) =>
+    new Promise((resolve) => {
+      const href = String(input);
+      calls.push(href);
+      if (href === HEALTH) {
+        if (!healthOk) throw new HttpNetworkError('down');
+        resolve(jsonOk());
+        return;
+      }
+      resolve(new Response(null, { status: 200 }));
+    });
   const { timers, fireNext, pendingCount } = createManualTimers();
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,
@@ -132,13 +135,15 @@ test('createHealthOriginAvailability waiters resolve after a successful probe', 
 
 test('createHealthOriginAvailability a later network error returns to probing', async () => {
   let healthOk = true;
-  const fetchFn: HttpFetch = async (input) => {
-    if (String(input) === HEALTH) {
-      if (!healthOk) throw new HttpNetworkError('down');
-      return jsonOk();
-    }
-    throw new HttpNetworkError('dropped');
-  };
+  const fetchFn: HttpFetch = (input) =>
+    new Promise((resolve) => {
+      if (String(input) === HEALTH) {
+        if (!healthOk) throw new HttpNetworkError('down');
+        resolve(jsonOk());
+        return;
+      }
+      throw new HttpNetworkError('dropped');
+    });
   const { timers } = createManualTimers();
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,
@@ -159,15 +164,17 @@ test('createHealthOriginAvailability a later network error returns to probing', 
 test('createHealthOriginAvailability does not open after N failures — still recovers on health ok', async () => {
   let healthOk = false;
   let healthCalls = 0;
-  const fetchFn: HttpFetch = async (input) => {
-    if (String(input) !== HEALTH) {
-      if (!healthOk) throw new Error('origin request while down');
-      return new Response(null, { status: 200 });
-    }
-    healthCalls += 1;
-    if (!healthOk) throw new HttpNetworkError('down');
-    return jsonOk();
-  };
+  const fetchFn: HttpFetch = (input) =>
+    new Promise((resolve) => {
+      if (String(input) !== HEALTH) {
+        if (!healthOk) throw new Error('origin request while down');
+        resolve(new Response(null, { status: 200 }));
+        return;
+      }
+      healthCalls += 1;
+      if (!healthOk) throw new HttpNetworkError('down');
+      resolve(jsonOk());
+    });
   const { timers, fireNext, pendingCount } = createManualTimers();
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,
@@ -206,11 +213,12 @@ test('createHealthOriginAvailability does not open after N failures — still re
 
 test('createHealthOriginAvailability other origins bypass the gate while down', async () => {
   const calls: string[] = [];
-  const fetchFn: HttpFetch = async (input) => {
-    calls.push(String(input));
-    if (String(input) === HEALTH) throw new HttpNetworkError('down');
-    return new Response(null, { status: 204 });
-  };
+  const fetchFn: HttpFetch = (input) =>
+    new Promise((resolve) => {
+      calls.push(String(input));
+      if (String(input) === HEALTH) throw new HttpNetworkError('down');
+      resolve(new Response(null, { status: 204 }));
+    });
   const { timers } = createManualTimers();
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,

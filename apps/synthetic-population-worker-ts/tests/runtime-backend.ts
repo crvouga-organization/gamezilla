@@ -105,16 +105,24 @@ async function pubSubRoute(
 }
 
 function createRouter(ports: RouterPorts): Serve {
-  return async (request, upgrade) => {
-    if (new URL(request.url).pathname === '/api/pubsub' && isUpgrade(request))
-      return pubSubRoute(ports, request, upgrade);
-    return forwardHarnessRoomRequest(request, {
-      bridge: ports.bridge,
-      createId: ports.wall.createId,
-      forward: ports.forward,
-      upgrade: (transport) => upgrade({ transport }),
+  return (request, upgrade) =>
+    new Promise((resolve) => {
+      if (
+        new URL(request.url).pathname === '/api/pubsub' &&
+        isUpgrade(request)
+      ) {
+        resolve(pubSubRoute(ports, request, upgrade));
+        return;
+      }
+      resolve(
+        forwardHarnessRoomRequest(request, {
+          bridge: ports.bridge,
+          createId: ports.wall.createId,
+          forward: ports.forward,
+          upgrade: (transport) => upgrade({ transport }),
+        })
+      );
     });
-  };
 }
 
 function harnessForward(
@@ -265,6 +273,9 @@ async function openBackendSession(
   return session;
 }
 
+const STARTING_RESPONSE = (): Promise<Response> =>
+  Promise.resolve(new Response('The backend is starting', { status: 503 }));
+
 async function openRuntimeBackend(
   desired: number,
   cleanup: AsyncDisposableStack
@@ -273,10 +284,7 @@ async function openRuntimeBackend(
   const session = await openBackendSession(cleanup, offset);
   const wall = workerWallPorts();
   const token = `${wall.createId()}-${wall.createId()}`;
-  const gateway: Gateway = {
-    serve: async () => new Response('The backend is starting', { status: 503 }),
-    bridge: null,
-  };
+  const gateway: Gateway = { serve: STARTING_RESPONSE, bridge: null };
   const services = new AsyncDisposableStack();
   cleanup.defer(() => services.disposeAsync());
   const messaging = runtimePubSub(wall);
@@ -298,7 +306,7 @@ async function openRuntimeBackend(
   harness.setPubSubNamespace(messaging.host.namespace);
   const { repository, administration } = backendStores(harness, {
     ...session.ports,
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   });
   await configureAdministration(repository, administration, desired, wall);
   const requests: RequestLog = [];

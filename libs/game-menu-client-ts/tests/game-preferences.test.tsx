@@ -231,7 +231,7 @@ describe("a game's settings with preferences", () => {
 });
 
 describe('the controls of preferences', () => {
-  test('show the default until a person changes it, then keep the change', async () => {
+  test('show the default until a person changes it, then keep the change', () => {
     const { kv, saved } = memoryKv();
     const view = boardSettings(kv);
     const toggle = view.getByTestId('race-board-coordinates-switch');

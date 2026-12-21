@@ -24,7 +24,7 @@ export function parseKvRecordFromUnknown(
   if (typeof v === 'string') {
     const s = v;
     try {
-      v = JSON.parse(s) as unknown;
+      v = JSON.parse(s);
     } catch {
       a.fail(`${label}: JSON parse failed`, {
         raw: s.slice(0, 200),

@@ -45,25 +45,35 @@ const event = (eventId: string, payload = '{}') => ({
   payload,
 });
 
-test('an event is recorded once however many times the provider delivers it', async () =>
+test('an event is recorded once however many times the provider delivers it', () =>
   withWorld(async (deps) => {
     expect(await recordExternalEvent(deps, event('e1'))).toBe('recorded');
     expect(await recordExternalEvent(deps, event('e1'))).toBe('duplicate');
     const seen: string[] = [];
-    const first = await processExternalEvents(deps, 'stripe', async (e) => {
-      seen.push(e.eventId);
-      return { kind: 'done' };
-    });
+    const first = await processExternalEvents(
+      deps,
+      'stripe',
+      (e) =>
+        new Promise((resolve) => {
+          seen.push(e.eventId);
+          resolve({ kind: 'done' });
+        })
+    );
     expect(first.processed).toBe(1);
-    const second = await processExternalEvents(deps, 'stripe', async (e) => {
-      seen.push(e.eventId);
-      return { kind: 'done' };
-    });
+    const second = await processExternalEvents(
+      deps,
+      'stripe',
+      (e) =>
+        new Promise((resolve) => {
+          seen.push(e.eventId);
+          resolve({ kind: 'done' });
+        })
+    );
     expect(second.processed).toBe(0);
     expect(seen).toEqual(['e1']);
   }));
 
-test('a payload over the bound is refused before it is stored', async () =>
+test('a payload over the bound is refused before it is stored', () =>
   withWorld(async (deps) => {
     const huge = 'x'.repeat(MAX_EXTERNAL_EVENT_BYTES + 1);
     expect(await recordExternalEvent(deps, event('big', huge))).toBe(
@@ -71,14 +81,16 @@ test('a payload over the bound is refused before it is stored', async () =>
     );
   }));
 
-test('an early event is deferred until its prerequisite exists, then applied once', async () =>
+test('an early event is deferred until its prerequisite exists, then applied once', () =>
   withWorld(async (deps) => {
     await recordExternalEvent(deps, event('early'));
     let linked = false;
-    const handle = async () =>
-      linked
-        ? ({ kind: 'done' } as const)
-        : ({ kind: 'defer', retryAfterMs: 5_000 } as const);
+    const handle = () =>
+      Promise.resolve(
+        linked
+          ? ({ kind: 'done' } as const)
+          : ({ kind: 'defer', retryAfterMs: 5_000 } as const)
+      );
     expect(
       (await processExternalEvents(deps, 'stripe', handle)).processed
     ).toBe(0);
@@ -93,14 +105,15 @@ test('an early event is deferred until its prerequisite exists, then applied onc
     ).toBe(1);
   }));
 
-test('a failing handler is retried with backoff and abandoned after bounded attempts', async () =>
+test('a failing handler is retried with backoff and abandoned after bounded attempts', () =>
   withWorld(async (deps) => {
     await recordExternalEvent(deps, event('bad'));
     let attempts = 0;
-    const handle = async (): Promise<never> => {
-      attempts += 1;
-      throw new Error('boom');
-    };
+    const handle = (): Promise<never> =>
+      new Promise<never>(() => {
+        attempts += 1;
+        throw new Error('boom');
+      });
     for (let round = 0; round < MAX_EXTERNAL_EVENT_ATTEMPTS + 3; round += 1) {
       await processExternalEvents(deps, 'stripe', handle);
       deps.advance(24 * 60 * 60 * 1000);
@@ -112,7 +125,7 @@ test('a failing handler is retried with backoff and abandoned after bounded atte
     expect(rows[0]?.status).toBe('abandoned');
   }));
 
-test('two workers claiming at once handle an event once', async () =>
+test('two workers claiming at once handle an event once', () =>
   withWorld(async (deps) => {
     await recordExternalEvent(deps, event('race'));
     let handled = 0;

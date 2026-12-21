@@ -11,14 +11,14 @@ export type CommittedLogManifest = {
   readonly segments: number;
 };
 
-export interface CommittedLogBlobs {
+export type CommittedLogBlobs = {
   readManifest(): Promise<CommittedLogManifest | null>;
   writeManifest(manifest: CommittedLogManifest): Promise<void>;
   removeManifest(): Promise<void>;
   readSegment(index: number): Promise<LogEntry[] | null>;
   writeSegment(index: number, entries: readonly LogEntry[]): Promise<void>;
   removeSegment(index: number): Promise<void>;
-}
+};
 
 export type SegmentedCommittedLog = Pick<
   ClientRoomStorage,

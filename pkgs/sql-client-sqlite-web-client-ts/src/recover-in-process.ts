@@ -166,9 +166,9 @@ export async function runWebOpfsRecoveryAndReload(
     await closeLocalBudgeted(opts.timers, opts.closeLocal, opts.logger);
   }
   await wipeOpfsSahPoolStores();
-  if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
+  if (typeof globalThis.window?.location !== 'undefined') {
     window.location.reload();
-    await new Promise<void>(() => {});
+    await new Promise<void>(() => undefined);
   }
 }
 

@@ -45,18 +45,19 @@ test('401 retry measures the retried load without charging token renewal time', 
   let attempts = 0;
   const client = createSyncHttpClient({
     getBaseUrl: () => 'https://sync.test',
-    fetchFn: async () => {
-      attempts += 1;
-      if (attempts === 1) {
-        clock.advance(80);
-        return Response.json(
-          { error: 'auth', reason: 'expired' },
-          { status: 401 }
-        );
-      }
-      clock.advance(100);
-      return Response.json({ responses: [{ status: 'not_modified' }] });
-    },
+    fetchFn: () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        if (attempts === 1) {
+          clock.advance(80);
+          resolve(
+            Response.json({ error: 'auth', reason: 'expired' }, { status: 401 })
+          );
+          return;
+        }
+        clock.advance(100);
+        resolve(Response.json({ responses: [{ status: 'not_modified' }] }));
+      }),
     auth: {
       getAccountId: () => 'account-1',
       getDeviceId: () => 'device-1',
@@ -89,17 +90,21 @@ test('401 upgrade_required refusal settles immediately without leaking a deadlin
   const stop = installSyncPerformance(clock.now, { timers });
   const client = createSyncHttpClient({
     getBaseUrl: () => 'https://sync.test',
-    fetchFn: async () =>
-      Response.json(
-        { error: 'auth', reason: 'upgrade_required' },
-        { status: 401 }
-      ),
+    fetchFn: () =>
+      new Promise((resolve) => {
+        resolve(
+          Response.json(
+            { error: 'auth', reason: 'upgrade_required' },
+            { status: 401 }
+          )
+        );
+      }),
     auth: {
       getAccountId: () => 'account-1',
       getDeviceId: () => 'device-1',
       getSessionToken: () => 'stale-token',
     },
-    getFreshAuthToken: async () => 'fresh-token',
+    getFreshAuthToken: () => Promise.resolve('fresh-token'),
     now: clock.now,
     timers,
   });

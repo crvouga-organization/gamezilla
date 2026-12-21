@@ -72,8 +72,8 @@ function renderAnswers(
                 interaction={interaction}
                 actions={{
                   performAction: (_id, action) => perform(action),
-                  markRead: async () => {},
-                  archive: async () => {},
+                  markRead: () => Promise.resolve(),
+                  archive: () => Promise.resolve(),
                 }}
                 onClose={() => {
                   closes += 1;
@@ -140,14 +140,14 @@ for (const answer of ['Accept', 'Decline']) {
 
 test('a request without a profile link offers only the available decisions', () => {
   const { deepLink: _link, ...request } = REQUEST;
-  renderAnswers('modal', async () => undefined, request);
+  renderAnswers('modal', () => Promise.resolve(undefined), request);
   expect(screen.queryByRole('button', { name: 'View profile' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
 });
 
 test('the modal respects a disabled published answer', () => {
-  renderAnswers('modal', async () => undefined, {
+  renderAnswers('modal', () => Promise.resolve(undefined), {
     ...REQUEST,
     actions: REQUEST.actions.map((action) => ({
       ...action,

@@ -42,7 +42,7 @@ export async function ensureAnonAuth(
   const text = await res.text();
   let json: unknown;
   try {
-    json = text.length > 0 ? (JSON.parse(text) as unknown) : null;
+    json = text.length > 0 ? JSON.parse(text) : null;
   } catch {
     throw new Error(
       `auth/anon/ensure response was not JSON (status ${String(res.status)}): ${text}`

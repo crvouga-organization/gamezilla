@@ -51,7 +51,7 @@ const RECORD: FrameRecord = {
   history: true,
 };
 
-const resolved = async (): Promise<void> => undefined;
+const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 function props(description: string): GameSessionScreenViewProps {
   return {

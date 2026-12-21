@@ -81,8 +81,8 @@ function memoryStore(): {
       async deleteMany(keys) {
         for (const key of keys) values.delete(key);
       },
-      async getUri() {
-        return null;
+      getUri() {
+        return Promise.resolve(null);
       },
       async listKeys() {
         return [...values.keys()].sort();

@@ -49,10 +49,11 @@ test('useGameSessionChoices forwards selected hard difficulty on create', async 
         draft: createMemo(() => ''),
         complete: () => true,
       },
-      send: async (choice) => {
-        sent.push(choice);
-        return 'new-game-id';
-      },
+      send: (choice) =>
+        new Promise((resolve) => {
+          sent.push(choice);
+          resolve('new-game-id');
+        }),
     }),
   }));
   try {

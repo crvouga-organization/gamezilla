@@ -65,13 +65,17 @@ function defaultBody(url: string): unknown {
 }
 
 function fixtureFetch(options: SignOutFixtureOptions): HttpFetch {
-  return async (input) => {
-    if (!options.online) throw new HttpNetworkError('offline');
-    const url = String(input);
-    const scripted = scriptedResponse(url, options);
-    if (scripted !== undefined) return scripted;
-    return Response.json(defaultBody(url));
-  };
+  return (input) =>
+    new Promise((resolve) => {
+      if (!options.online) throw new HttpNetworkError('offline');
+      const url = String(input);
+      const scripted = scriptedResponse(url, options);
+      if (scripted !== undefined) {
+        resolve(scripted);
+        return;
+      }
+      resolve(Response.json(defaultBody(url)));
+    });
 }
 
 async function seededStorage() {
@@ -89,9 +93,8 @@ async function seededStorage() {
 }
 
 function signOutProbe() {
-  let signOut: () => Promise<void> = async () => {
-    throw new Error('Probe not mounted');
-  };
+  let signOut: () => Promise<void> = () =>
+    Promise.reject(new Error('Probe not mounted'));
   function Probe() {
     signOut = useSignOut();
     return null;
@@ -142,7 +145,7 @@ export async function signOutFixture(options: SignOutFixtureOptions) {
     fetch,
     bearerStore: bearer,
     callbackUrl: 'test://callback',
-    openAuthSession: async () => ({ type: 'cancel' }),
+    openAuthSession: () => Promise.resolve({ type: 'cancel' }),
   });
   if (hydrated) await inner.session.refresh();
   const offline = createOfflineNetworkController(
@@ -155,7 +158,7 @@ export async function signOutFixture(options: SignOutFixtureOptions) {
     offline,
     inner,
     () => online,
-    async () => undefined
+    () => Promise.resolve(undefined)
   );
   const probe = signOutProbe();
   const view = renderSignOut({ time, store, fetch, port, Probe: probe.Probe });

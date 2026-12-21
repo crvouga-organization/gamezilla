@@ -13,5 +13,5 @@ export const PROFILE_SUB = defineSub({
   topicMap: PROFILE_TOPIC_MAP,
   sessionQueries: ['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'],
   queries: PROFILE_QUERIES,
-  mutations: async () => PROFILE_MUTATIONS,
+  mutations: () => Promise.resolve(PROFILE_MUTATIONS),
 });

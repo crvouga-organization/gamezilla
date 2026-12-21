@@ -166,7 +166,7 @@ describe('PubSub readiness probe', () => {
     try {
       const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
       const healthyPubSub = {
-        publish: async () => undefined,
+        publish: () => Promise.resolve(undefined),
         subscribe: () => () => undefined,
         status: () => 'connected' as const,
         onStatus: () => () => undefined,
@@ -183,9 +183,7 @@ describe('PubSub readiness probe', () => {
 
       const brokenPubSub = {
         ...healthyPubSub,
-        publish: async () => {
-          throw new Error('broker offline');
-        },
+        publish: () => Promise.reject(new Error('broker offline')),
       };
       const badReady = await readiness(
         { clock, timers, pubsub: brokenPubSub },

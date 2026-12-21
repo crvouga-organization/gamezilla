@@ -24,18 +24,20 @@ function wrapTx(tx: SqlClient, onStatement: () => void): SqlClient {
     connect: () => tx.connect(),
     disconnect: () => tx.disconnect(),
     query: (q) => tx.query(q),
-    run: async (q) => {
-      onStatement();
-      return tx.run(q);
-    },
+    run: (q) =>
+      new Promise((resolve) => {
+        onStatement();
+        resolve(tx.run(q));
+      }),
     prepare: (query) => {
       const prepared = tx.prepare(query);
       return {
         query: (params) => prepared.query(params),
-        run: async (params) => {
-          onStatement();
-          return prepared.run(params);
-        },
+        run: (params) =>
+          new Promise((resolve) => {
+            onStatement();
+            resolve(prepared.run(params));
+          }),
       };
     },
     transaction: (fn) => tx.transaction(fn),
@@ -97,7 +99,9 @@ export function createStoragePressureController(): StoragePressureController {
           };
         },
         transaction: async (fn) =>
-          inner.transaction(async (tx) => fn(wrapTx(tx, stmt))),
+          inner.transaction(async (tx) => {
+            return fn(wrapTx(tx, stmt));
+          }),
       };
     },
   };

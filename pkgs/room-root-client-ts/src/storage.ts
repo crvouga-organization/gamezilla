@@ -168,20 +168,24 @@ export class KeyValueClientRoomStorage implements ClientRoomStorage {
     return raw === null ? null : LiveState.from(raw);
   }
 
-  async replaceLiveState(
+  replaceLiveState(
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean> {
-    const liveState =
-      payload === null ? null : roomLiveState(expectedSeq, payload);
-    return this.kv.tx(async (tx) => {
-      const raw = await tx.get(this.committedKey);
-      const manifest = raw === null ? null : softManifest(raw);
-      if ((manifest?.lastSeq ?? 0) !== expectedSeq) return false;
-      const key = clientLiveStateKeyword(this.committedKey);
-      if (liveState === null) await tx.zap(key);
-      else await tx.put(key, LiveState(liveState));
-      return true;
+    return new Promise<boolean>((resolve) => {
+      const liveState =
+        payload === null ? null : roomLiveState(expectedSeq, payload);
+      resolve(
+        this.kv.tx(async (tx) => {
+          const raw = await tx.get(this.committedKey);
+          const manifest = raw === null ? null : softManifest(raw);
+          if ((manifest?.lastSeq ?? 0) !== expectedSeq) return false;
+          const key = clientLiveStateKeyword(this.committedKey);
+          if (liveState === null) await tx.zap(key);
+          else await tx.put(key, LiveState(liveState));
+          return true;
+        })
+      );
     });
   }
 }

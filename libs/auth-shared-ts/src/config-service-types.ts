@@ -1,3 +1,3 @@
-export interface ConfigService {
+export type ConfigService = {
   getApiUrl(): string;
-}
+};

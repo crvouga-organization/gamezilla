@@ -123,10 +123,11 @@ export async function openDueWork() {
     clock,
     registry,
     createId: () => `delivery-${++nextId}`,
-    observeDelivery: async (info, run) => {
-      attempts.push(`${info.eventId}:${info.consumerId}`);
-      return run();
-    },
+    observeDelivery: (info, run) =>
+      new Promise((resolve) => {
+        attempts.push(`${info.eventId}:${info.consumerId}`);
+        resolve(run());
+      }),
   };
   return {
     db,

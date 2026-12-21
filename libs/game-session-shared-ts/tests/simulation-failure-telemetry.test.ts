@@ -75,12 +75,13 @@ async function exportRuntimeError(
     timers: time.timers,
     otlpUrl: 'https://collector.example/v1/traces',
     http: {
-      fetch: async (_input, init) => {
-        batches.push(
-          JSON.parse(new TextDecoder().decode(requestBytes(init?.body)))
-        );
-        return Response.json({});
-      },
+      fetch: (_input, init) =>
+        new Promise((resolve) => {
+          batches.push(
+            JSON.parse(new TextDecoder().decode(requestBytes(init?.body)))
+          );
+          resolve(Response.json({}));
+        }),
     },
   });
   try {

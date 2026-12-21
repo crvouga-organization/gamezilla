@@ -19,7 +19,7 @@ test('merge traces separate waiting from execution and close on failure', async 
     throw new Error('failed write');
   });
   const rejected = first.catch((error: unknown) => error);
-  const second = withMergeSingleFlight(db, async () => 'saved');
+  const second = withMergeSingleFlight(db, () => Promise.resolve('saved'));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   expect(
     events.filter((event) => event === 'start:sync.work.merge')

@@ -52,9 +52,12 @@ test('another-tab recovery reloads without resetting and confirms a destructive 
     () => {
       reloads += 1;
     },
-    async () => {
-      resets += 1;
-    }
+    () =>
+      new Promise<void>((resolve) => {
+        resets += 1;
+
+        resolve();
+      })
   );
   fireEvent.click(screen.getByRole('button', { name: 'Reload app' }));
   expect(reloads).toBe(1);
@@ -74,10 +77,11 @@ test('a refused local reset stays visible and can be retried', async () => {
   let calls = 0;
   mount(
     () => undefined,
-    async () => {
-      calls += 1;
-      throw new Error('Local storage is still busy');
-    }
+    () =>
+      new Promise<never>(() => {
+        calls += 1;
+        throw new Error('Local storage is still busy');
+      })
   );
   askToReset();
   fireEvent.click(screen.getByRole('button', { name: 'Reset and reload' }));
@@ -129,8 +133,9 @@ test('a failed local database open allows resetting local data after confirmatio
   let resets = 0;
   mount(
     () => undefined,
-    async () => {
+    () => {
       resets += 1;
+      return Promise.resolve();
     },
     { kind: 'failed', message: 'SQLITE_CORRUPT' }
   );

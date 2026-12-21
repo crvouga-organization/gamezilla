@@ -76,7 +76,7 @@ export const leaseSchema = z.object({
 });
 
 export function jsonValue(value: unknown): unknown {
-  return typeof value === 'string' ? (JSON.parse(value) as unknown) : value;
+  return typeof value === 'string' ? JSON.parse(value) : value;
 }
 export function isoAt(ms: number): string {
   return new Date(ms).toISOString();

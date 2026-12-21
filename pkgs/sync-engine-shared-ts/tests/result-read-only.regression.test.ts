@@ -7,14 +7,16 @@ import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 function wrapped() {
   const statements: string[] = [];
   const tx: MutationDb = {
-    query: async <T>(query: Sql<T>): Promise<T[]> => {
-      statements.push(query.sql);
-      return [];
-    },
-    run: async (query) => {
-      statements.push(query.sql);
-      return { changes: 1, lastInsertRowid: 0 };
-    },
+    query: <T>(query: Sql<T>): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        statements.push(query.sql);
+        resolve([]);
+      }),
+    run: (query) =>
+      new Promise((resolve) => {
+        statements.push(query.sql);
+        resolve({ changes: 1, lastInsertRowid: 0 });
+      }),
   };
   const db = wrapMutationDb(tx, {
     actorId: 'alice',

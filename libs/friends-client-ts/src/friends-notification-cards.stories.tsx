@@ -152,7 +152,7 @@ export const AnswerPending: Story = {
   args: {
     actions: {
       ...storyCardActions(),
-      performAction: fn(() => new Promise<void>(() => {})),
+      performAction: fn(() => new Promise<void>(() => undefined)),
     },
   },
   play: async ({ canvasElement }) => {

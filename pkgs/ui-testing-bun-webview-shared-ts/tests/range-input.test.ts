@@ -18,11 +18,16 @@ test('range input selects an absolute value while text input appends', async () 
   const inputs: string[] = [];
   position.addEventListener('input', () => inputs.push(position.value));
   const view: BunWebView = {
-    navigate: async () => undefined,
-    click: async () => undefined,
-    press: async () => undefined,
-    evaluate: async (script) => window.eval(script),
-    screenshot: async () => new Uint8Array(),
+    navigate: () => Promise.resolve(undefined),
+    click: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
+    evaluate: async (script) => {
+      return window.eval(script);
+    },
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
   };
   const driver = new BunWebviewDriver({

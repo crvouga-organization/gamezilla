@@ -37,7 +37,7 @@ function isWriteSql(text: string): boolean {
 function createCoalescedTestTx(db: SqlTx) {
   let inFlight = 0;
   let waves = 0;
-  const pendingWrites: Array<() => Promise<void>> = [];
+  const pendingWrites: (() => Promise<void>)[] = [];
   const track = async <T>(exec: () => Promise<T>): Promise<T> => {
     if (inFlight === 0) waves += 1;
     inFlight += 1;

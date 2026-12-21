@@ -66,7 +66,10 @@ const turns: GameRules = {
 };
 export const hybridRaceGame = defineGame({
   rules: turns,
-  turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+  turnAutomation: {
+    choose: () => 'advance-token',
+    perform: () => Promise.resolve(),
+  },
   capabilities: {
     'vs-human': {},
     'vs-bot': { bots: { difficulties: [] } },

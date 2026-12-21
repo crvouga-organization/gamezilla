@@ -101,7 +101,7 @@ function mountTabs(options: {
   readonly onFindFriends?: () => void;
 }) {
   const pushed: string[] = [];
-  const refresh = options.onRefresh ?? (async () => undefined);
+  const refresh = options.onRefresh ?? (() => Promise.resolve(undefined));
   const engine = pendingEngine(options.state, refresh);
 
   const view = renderWithI18n(() => (
@@ -158,7 +158,7 @@ test('shows private notice when query access is denied', () => {
 });
 
 test('shows offline or failed Failure with Try again calling refreshQueries without empty flash', () => {
-  const refreshFriends = mock(async () => undefined);
+  const refreshFriends = mock(() => Promise.resolve(undefined));
   mountTabs({
     tab: 'friends',
     state: {
@@ -173,7 +173,7 @@ test('shows offline or failed Failure with Try again calling refreshQueries with
   expect(refreshFriends).toHaveBeenCalledTimes(1);
   cleanup();
 
-  const refreshActivity = mock(async () => undefined);
+  const refreshActivity = mock(() => Promise.resolve(undefined));
   mountTabs({
     tab: 'activity',
     state: { availability: 'not_downloaded', sync: { kind: 'offline' } },

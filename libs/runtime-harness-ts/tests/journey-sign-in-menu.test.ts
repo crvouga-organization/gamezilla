@@ -47,10 +47,14 @@ function menuTap(state: MenuState, id: string): void {
 function menuNode(state: MenuState, inGame: boolean, id: string): DriverNode {
   return {
     get: unused,
-    attribute: async (name) =>
-      id === Handles.statusCurrentUser && name === 'aria-expanded'
-        ? String(state.menu)
-        : null,
+    attribute: (name) =>
+      new Promise((resolve) => {
+        resolve(
+          id === Handles.statusCurrentUser && name === 'aria-expanded'
+            ? String(state.menu)
+            : null
+        );
+      }),
     tapAt: unused,
     drag: unused,
     layout: unused,
@@ -61,8 +65,16 @@ function menuNode(state: MenuState, inGame: boolean, id: string): DriverNode {
     scroll: unused,
     wait: unused,
     text: unused,
-    isVisible: async () => menuVisible(state, inGame, id),
-    tap: async () => menuTap(state, id),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(menuVisible(state, inGame, id));
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        menuTap(state, id);
+
+        resolve();
+      }),
     expect: {
       hidden: async () => {
         if (menuVisible(state, inGame, id)) throw new Error(`${id} visible`);

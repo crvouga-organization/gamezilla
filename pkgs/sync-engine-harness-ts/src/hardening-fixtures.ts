@@ -278,11 +278,9 @@ export const notesAuthorizeThrowQuery = defineQuery({
   name: 'notesAuthorizeThrow',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
-  authorize: async () => {
-    throw new Error('authorize exploded');
-  },
-  async run() {
-    return { folders: [], notes: [] };
+  authorize: () => Promise.reject(new Error('authorize exploded')),
+  run() {
+    return Promise.resolve({ folders: [], notes: [] });
   },
 });
 

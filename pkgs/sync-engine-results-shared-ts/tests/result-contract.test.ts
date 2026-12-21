@@ -26,7 +26,7 @@ function runnerFor<P, R>(
 ): ResultQueryRunner<unknown, unknown> {
   return {
     contract,
-    run: async () => 0,
+    run: () => Promise.resolve(0),
   };
 }
 
@@ -67,8 +67,8 @@ describe('defineQuery result contracts', () => {
   test('entity definitions keep their storage kind and readable queries keep read', () => {
     const entity = defineQuery({
       name: 'rows',
-      async run() {
-        return { rows: [] };
+      run() {
+        return Promise.resolve({ rows: [] });
       },
     });
     expect(entity.storage).toBe('entities');

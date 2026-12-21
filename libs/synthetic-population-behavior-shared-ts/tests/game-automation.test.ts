@@ -84,8 +84,11 @@ test('choosing to find an opponent returns only once that screen has opened', as
   const visible = new Set(['game-choice-multiplayer']);
   const driver = stubDriver((id) =>
     stubNode({
-      isVisible: async () => visible.has(id),
-      tap: async () => undefined,
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(visible.has(id));
+        }),
+      tap: () => Promise.resolve(undefined),
       wait: async () => {
         if (id === 'multiplayer-screen') visible.add(id);
       },

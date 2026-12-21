@@ -15,7 +15,7 @@ export function fakeHibernatableSocket(
   closed: SocketClose[] = []
 ): WebSocket {
   const socket: HibernatableSocket = {
-    accept: () => {},
+    accept: () => undefined,
     binaryType: 'blob',
     bufferedAmount: 0,
     extensions: '',

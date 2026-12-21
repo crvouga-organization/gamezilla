@@ -171,7 +171,7 @@ export function parseStoredResultValue(row: SnapshotRow):
   | { readonly ok: false } {
   if (row.state !== 'present' || row.value === null) return { ok: false };
   try {
-    return { ok: true, value: JSON.parse(row.value) as unknown };
+    return { ok: true, value: JSON.parse(row.value) };
   } catch {
     return { ok: false };
   }
@@ -239,7 +239,7 @@ export async function ensureEntitySnapshot(
   }
 ): Promise<void> {
   const existing = await readSnapshotRow(db, args.scope);
-  if (existing !== null && existing.state === 'present') return;
+  if (existing?.state === 'present') return;
   const basis = await db.query(sql<{
     last_checkpoint: string | null;
     last_hash: string | null;

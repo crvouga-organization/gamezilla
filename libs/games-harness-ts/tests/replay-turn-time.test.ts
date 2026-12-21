@@ -164,7 +164,7 @@ test.each([
     const timing = ui.get('game-history-move-clock');
     const checkPly = async (ply: number) => {
       expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(
-        present(positions[ply], 'position at ply ' + ply)
+        present(positions[ply], `position at ply ${ply}`)
       );
       if (!timed || ply < moves.length) await longest.expect.hidden();
       if (ply < moves.length)

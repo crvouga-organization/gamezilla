@@ -59,7 +59,7 @@ export type SearchOptions = {
 
 export type RecentOptions = SearchOptions & { readonly errorsOnly?: boolean };
 
-export interface TraceStore {
+export type TraceStore = {
   readonly source: string;
   adjacent(window: TimeRange): Promise<AdjacentActivity>;
   recent(
@@ -86,4 +86,4 @@ export interface TraceStore {
   find(anything: string, window: TimeRange): Promise<TraceMatch | null>;
   getTrace(traceId: string): Promise<Trace | null>;
   schema(): Promise<TraceSchema>;
-}
+};

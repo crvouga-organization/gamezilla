@@ -87,16 +87,22 @@ describe('offline HTTP requests', () => {
     await controller.ready();
     let signal: AbortSignal | undefined;
     let cancelled = false;
-    const http = createOfflineHttp(controller, async (_input, init) => {
-      signal = init?.signal ?? undefined;
-      return new Response(
-        new ReadableStream({
-          cancel() {
-            cancelled = true;
-          },
+    const http = createOfflineHttp(
+      controller,
+      (_input, init) =>
+        new Promise((resolve) => {
+          signal = init?.signal ?? undefined;
+          resolve(
+            new Response(
+              new ReadableStream({
+                cancel() {
+                  cancelled = true;
+                },
+              })
+            )
+          );
         })
-      );
-    });
+    );
     const response = await http('https://example.test/stream');
     const body = response.text();
 
@@ -117,11 +123,15 @@ describe('offline HTTP responses', () => {
     await controller.ready();
     const http = createOfflineHttp(
       controller,
-      async () =>
-        new Response('hello', {
-          status: 201,
-          statusText: 'Created',
-          headers: { 'x-result': 'ready' },
+      () =>
+        new Promise((resolve) => {
+          resolve(
+            new Response('hello', {
+              status: 201,
+              statusText: 'Created',
+              headers: { 'x-result': 'ready' },
+            })
+          );
         })
     );
     const response = await http('https://example.test/result');
@@ -145,7 +155,7 @@ describe('offline push subscriptions', () => {
       const state = { closed: false, subscriptions: 0 };
       opened.push(state);
       return {
-        publish: async () => undefined,
+        publish: () => Promise.resolve(undefined),
         subscribe: () => {
           state.subscriptions += 1;
           return () => undefined;

@@ -28,14 +28,16 @@ function botEntry() {
         draft: createMemo(() => ''),
         complete: () => true,
       },
-      send: async (choice) => {
-        operations.push(choice.operation);
-        if (choice.operation === 'create') {
-          current = game;
-          return pending.promise;
-        }
-        return game.id;
-      },
+      send: (choice) =>
+        new Promise((resolve) => {
+          operations.push(choice.operation);
+          if (choice.operation === 'create') {
+            current = game;
+            resolve(pending.promise);
+            return;
+          }
+          resolve(game.id);
+        }),
     }),
   }));
   return { game, pending, operations, dispose, choices };

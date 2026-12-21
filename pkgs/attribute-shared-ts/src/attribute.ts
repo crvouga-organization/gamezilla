@@ -33,25 +33,25 @@ type AttributeIndexSpec = {
   readonly unique: boolean;
 };
 
-export interface AttributeTag<
+export type AttributeTag<
   T = unknown,
   K extends string = string,
   D extends DataType = DataType,
   Nullable extends boolean = boolean,
-> {
+> = {
   readonly key: K & Keyword;
   readonly dataType: D;
   readonly nullable: Nullable;
   readonly enumValues: readonly string[];
   readonly index: AttributeIndexSpec | null;
   readonly parse: AttributeParser<T>;
-  (value: unknown): { readonly [P in K & Keyword]: T };
+  (value: unknown): Readonly<Record<K & Keyword, T>>;
   from(state: AttributeState): T;
   indexed(opts?: {
     readonly sortable?: boolean;
     readonly unique?: boolean;
   }): AttributeTag<T, K, D, Nullable>;
-}
+};
 
 type NamespacedKey<
   Prefix extends string,
@@ -99,14 +99,14 @@ function sealTag<F extends object, M extends object, R extends object>(
 function isSingleKeyPatch<K extends string, T>(
   patch: Readonly<Record<string, T>>,
   key: K
-): patch is { readonly [P in K]: T } {
+): patch is Readonly<Record<K, T>> {
   return Object.hasOwn(patch, key);
 }
 
 function singleKeyPatch<K extends string, T>(
   key: K,
   value: T
-): { readonly [P in K]: T } {
+): Readonly<Record<K, T>> {
   const patch = Object.fromEntries([[key, value]]);
   assert.ok(
     isSingleKeyPatch(patch, key),
@@ -138,7 +138,7 @@ function createAttributeTag<
   const enumValues = Object.freeze([...(opts.enumValues ?? [])]);
   const index: AttributeIndexSpec | null = opts.index ?? null;
 
-  const attr = (value: unknown): { readonly [P in K & Keyword]: T } =>
+  const attr = (value: unknown): Readonly<Record<K & Keyword, T>> =>
     singleKeyPatch(brandedKey, parse(value));
   const from = (state: AttributeState): T => parse(state[brandedKey]);
   const indexed = (indexOpts?: {
@@ -169,7 +169,7 @@ function createAttributeTag<
   );
 }
 
-export interface AttributeNamespace<Prefix extends string = string> {
+export type AttributeNamespace<Prefix extends string = string> = {
   readonly prefix: Prefix;
   ownsKey(key: string): boolean;
 
@@ -352,7 +352,7 @@ export interface AttributeNamespace<Prefix extends string = string> {
     name: Name,
     parse: AttributeParser<T | null>
   ): AttributeTag<T | null, NamespacedKey<Prefix, Name>, 'array', true>;
-}
+};
 
 function defaultEnumParser<V extends readonly [string, ...string[]]>(
   values: V

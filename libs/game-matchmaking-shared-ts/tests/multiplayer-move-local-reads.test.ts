@@ -95,10 +95,11 @@ function createRecordingTx(): {
     waveCount: () => waves,
     tx: {
       query,
-      run: async (statement) => {
-        statements.push(statement.sql.trim());
-        return { changes: 0, lastInsertRowid: 0 };
-      },
+      run: (statement) =>
+        new Promise((resolve) => {
+          statements.push(statement.sql.trim());
+          resolve({ changes: 0, lastInsertRowid: 0 });
+        }),
     },
   };
 }

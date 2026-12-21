@@ -33,7 +33,7 @@ export function runObligation(id: string, run: TraceRun): string {
   return run.variant === undefined ? id : `${id} [${run.variant.id}]`;
 }
 
-function runsOfTrace(
+export function runsOfTrace(
   i: number,
   runs: readonly TraceRun[],
   cover: ReadonlySet<number>
@@ -45,7 +45,7 @@ function runsOfTrace(
 
 export type TraceSlice = { readonly index: number; readonly count: number };
 
-function runInSlice(
+export function runInSlice(
   test: number,
   run: number,
   runCount: number,

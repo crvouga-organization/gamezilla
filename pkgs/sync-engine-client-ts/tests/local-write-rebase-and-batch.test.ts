@@ -159,11 +159,12 @@ test('applyFullMerge and applyRowImages load lazy mutation registry outside the 
     const registry: MutationRegistry = { [saveNote.name]: saveNote };
     let loadCalls = 0;
     let registryLoadedInTx = false;
-    const loadRegistry = async (): Promise<MutationRegistry> => {
-      loadCalls += 1;
-      if (observed.isInTx()) registryLoadedInTx = true;
-      return registry;
-    };
+    const loadRegistry = (): Promise<MutationRegistry> =>
+      new Promise<MutationRegistry>((resolve) => {
+        loadCalls += 1;
+        if (observed.isInTx()) registryLoadedInTx = true;
+        resolve(registry);
+      });
     const deps = {
       db: observed.db,
       registry: loadRegistry,

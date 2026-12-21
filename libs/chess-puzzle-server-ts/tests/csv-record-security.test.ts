@@ -18,10 +18,11 @@ async function readRecord(value: string): Promise<Record<string, unknown>> {
       etag: '1',
       isZst: false,
     },
-    async (row) => {
-      rows.push(row);
-      return true;
-    }
+    (row) =>
+      new Promise((resolve) => {
+        rows.push(row);
+        resolve(true);
+      })
   );
   expect(rows).toHaveLength(1);
   return present(rows[0], 'rows[0]');

@@ -47,7 +47,7 @@ async function mountChallenge(id: string) {
     view.getByTestId('practice-board-' + control).click();
     await settled();
   };
-  const drop = (column: number) => tap('column-' + column);
+  const drop = (column: number) => tap(`column-${column}`);
   return {
     view,
     step,
@@ -122,13 +122,13 @@ for (const column of [1, 2])
       await tap('column-6');
       expect(complete()).toBe(false);
       expect(prompt()).toContain('leaves all three yellow discs');
-      await tap('column-' + column);
+      await tap(`column-${column}`);
       expect(complete()).toBe(true);
       expect(
-        view.getByTestId('practice-board-cell-' + (column - 1))
+        view.getByTestId(`practice-board-cell-${column - 1}`)
       ).toHaveAttribute('data-disc', '2');
       expect(
-        view.getByTestId('practice-board-cell-' + (column + 6))
+        view.getByTestId(`practice-board-cell-${column + 6}`)
       ).toHaveAttribute('data-disc', '0');
     } finally {
       view.unmount();

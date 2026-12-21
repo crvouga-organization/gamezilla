@@ -9,10 +9,12 @@ test('the deployed hub stays in memory for longer than the cron interval', async
   try {
     const hub = new PubSubHub({
       storage: {
-        get: async () => undefined,
-        put: async () => undefined,
-        delete: async () => 0,
-        list: async () => new Map(),
+        get: () => Promise.resolve(undefined),
+        put: () => Promise.resolve(undefined),
+        delete: () => Promise.resolve(0),
+        list: async () => {
+          return new Map();
+        },
       },
       acceptWebSocket: () => undefined,
       getWebSockets: () => [],

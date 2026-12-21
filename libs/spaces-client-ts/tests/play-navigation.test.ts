@@ -11,12 +11,15 @@ import {
 import { playDiagram } from './play-navigation-diagram';
 
 const setup = { phase: 'setup' } as const;
-const search = { phase: 'searching', stop: async () => {} } as const;
+const search = {
+  phase: 'searching',
+  stop: async () => Promise.resolve(),
+} as const;
 const playing = {
   phase: 'playing',
   id: 'first',
   action: 'abort',
-  submit: async () => true,
+  submit: () => Promise.resolve(true),
 } as const;
 const finished = { phase: 'finished', id: 'first' } as const;
 const observe = (state: PlayState, board: PlayBoard) =>

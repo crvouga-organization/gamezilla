@@ -54,12 +54,14 @@ describe('runMigrateIndexReconcile', () => {
       defaultImprovement: 1,
     });
     const original = db.execute.bind(db);
-    db.execute = async (action, deadline) => {
-      if (action.kind === 'create') {
-        return { status: 'failed', reason: 'disk full' };
-      }
-      return original(action, deadline);
-    };
+    db.execute = (action, deadline) =>
+      new Promise((resolve) => {
+        if (action.kind === 'create') {
+          resolve({ status: 'failed', reason: 'disk full' });
+          return;
+        }
+        resolve(original(action, deadline));
+      });
     await expect(
       runMigrateIndexReconcile({
         manifest: manifestFor('SELECT id FROM notes WHERE user_id = ?'),

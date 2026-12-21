@@ -50,7 +50,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   const row = await s.read(readLocalPuzzleRow, actor, id);
   if (!row) throw new Error('No synced position');
   await s.apply(playUntilSolved, actor);
-  await s.until((world) => readLocalPuzzleResult(world, actor, id), {
+  await s.until(async (world) => readLocalPuzzleResult(world, actor, id), {
     maxMs: 15_000,
     pred: (outcome) => outcome === 'CleanSolve',
   });
@@ -73,7 +73,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
     async (world) =>
       (await actorPage(world, actor)).textContent?.includes(
         '1 solved · 0 wrong · 0 skipped'
-      ) === true,
+      ),
     { maxMs: 3000 }
   );
   await s.apply(press, 'Back to puzzles');

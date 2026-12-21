@@ -128,13 +128,17 @@ export class StripeMembershipBilling implements MembershipBilling {
     this.provider = options.provider ?? STRIPE_PROVIDER;
   }
 
-  async startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult> {
-    return startStripeCheckout({
-      stripe: this.stripe,
-      offer: this.offer,
-      input,
-      nowMs: this.now(),
-      changeOf: (subscription) => this.changeOf(subscription, false),
+  startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult> {
+    return new Promise<StartCheckoutResult>((resolve) => {
+      resolve(
+        startStripeCheckout({
+          stripe: this.stripe,
+          offer: this.offer,
+          input,
+          nowMs: this.now(),
+          changeOf: (subscription) => this.changeOf(subscription, false),
+        })
+      );
     });
   }
 

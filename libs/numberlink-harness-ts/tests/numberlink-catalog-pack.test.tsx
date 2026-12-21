@@ -42,10 +42,14 @@ if (client === undefined) throw new Error('Numberlink has no puzzle client');
 type View = Awaited<ReturnType<typeof mountContentExample>>;
 
 async function click(s: ContentHarness, view: View, id: string) {
-  await waitForContent(s, async () => {
-    const element = view.queryByTestId(id);
-    return element !== null && !element.hasAttribute('disabled');
-  });
+  await waitForContent(
+    s,
+    () =>
+      new Promise((resolve) => {
+        const element = view.queryByTestId(id);
+        resolve(element !== null && !element.hasAttribute('disabled'));
+      })
+  );
   fireEvent.click(view.getByTestId(id));
 }
 
@@ -175,10 +179,14 @@ const playShippedPuzzle = defineAction({
     await click(s, view, `content-pack-puzzle-${item.revisionId}`);
     await waitForContent(
       s,
-      async () =>
-        view
-          .queryByTestId('content-attempt')
-          ?.querySelector('[data-testid="numberlink-board"]') != null
+      () =>
+        new Promise((resolve) => {
+          resolve(
+            view
+              .queryByTestId('content-attempt')
+              ?.querySelector('[data-testid="numberlink-board"]') != null
+          );
+        })
     );
     const attemptId = view
       .getByTestId('content-attempt')
@@ -198,7 +206,13 @@ const playShippedPuzzle = defineAction({
         (entry) => entry.puzzle_revision_id === item.revisionId
       )
     );
-    await waitForContent(s, async () => !!view.queryByText('Review paths'));
+    await waitForContent(
+      s,
+      () =>
+        new Promise((resolve) => {
+          resolve(!!view.queryByText('Review paths'));
+        })
+    );
     expect(view.queryByText('Check paths')).toBeNull();
     view.unmount();
   },
@@ -213,7 +227,10 @@ const openNewPack = defineAction({
       await click(s, view, 'content-create-pack');
       await waitForContent(
         s,
-        async () => view.queryByTestId('content-pack-order') !== null
+        () =>
+          new Promise((resolve) => {
+            resolve(view.queryByTestId('content-pack-order') !== null);
+          })
       );
       s.notices.set(
         'pack-candidates',
@@ -229,15 +246,24 @@ async function openDaily(s: ContentHarness, view: View, label: string) {
   await click(s, view, 'game-choice-puzzle-library');
   await waitForContent(
     s,
-    async () => view.queryByTestId('content-daily-play')?.textContent === label
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          view.queryByTestId('content-daily-play')?.textContent === label
+        );
+      })
   );
   await click(s, view, 'content-daily-play');
   await waitForContent(
     s,
-    async () =>
-      !!view
-        .queryByTestId('content-attempt')
-        ?.querySelector('[data-testid="numberlink-board"]')
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          !!view
+            .queryByTestId('content-attempt')
+            ?.querySelector('[data-testid="numberlink-board"]')
+        );
+      })
   );
   const attempt = view.getByTestId('content-attempt');
   return {
@@ -333,7 +359,13 @@ const reopenDaily = defineAction({
     try {
       await click(s, view, 'game-choice-puzzle-history');
       await click(s, view, 'content-attempt-' + id);
-      await waitForContent(s, async () => !!view.queryByText('Review paths'));
+      await waitForContent(
+        s,
+        () =>
+          new Promise((resolve) => {
+            resolve(!!view.queryByText('Review paths'));
+          })
+      );
       expect(
         view.getByTestId('content-attempt').getAttribute('data-attemptid')
       ).toBe(id);

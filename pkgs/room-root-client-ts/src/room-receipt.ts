@@ -21,11 +21,11 @@ export type CommandResult =
       readonly reason: 'aborted' | 'timeout' | 'closed' | 'invalidated';
     };
 
-export interface CommandReceipt {
+export type CommandReceipt = {
   readonly id: string | null;
   readonly error: RoomError | null;
   wait(options?: WaitOptions): Promise<CommandResult>;
-}
+};
 
 export function refused(error: RoomError): CommandReceipt {
   return {

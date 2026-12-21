@@ -3,12 +3,13 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export const PERMISSIONS_PRIVACY: AccountPrivacyContribution = {
   name: 'usage',
-  snapshot: async ({ tx, env }) =>
-    tx.query(
+  snapshot: async ({ tx, env }) => {
+    return tx.query(
       sql<
         Record<string, unknown>
       >`SELECT quota, amount, consumed_at FROM permissions_quota_ledger WHERE owner_id = ${env.actorId}`
-    ),
+    );
+  },
   withdraw: async ({ tx, env }) => {
     await tx.run(
       sql`UPDATE permissions_quota_ledger SET deleted_at = ${(env.serverNow ?? env.now)().toISOString()} WHERE owner_id = ${env.actorId}`

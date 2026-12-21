@@ -30,11 +30,15 @@ function redrawDismissControl(ui: Driver): Driver {
       if (id !== 'content-withdraw-dismiss') return node;
       return {
         ...node,
-        isVisible: async () => {
-          if (!redrawing) return node.isVisible();
-          redrawing = false;
-          return false;
-        },
+        isVisible: () =>
+          new Promise((resolve) => {
+            if (!redrawing) {
+              resolve(node.isVisible());
+              return;
+            }
+            redrawing = false;
+            resolve(false);
+          }),
       };
     },
   };

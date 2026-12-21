@@ -1,19 +1,19 @@
 // @io-wall-ok clock timers
-interface Point {
+type Point = {
   x: number;
   y: number;
-}
+};
 
-interface SokobanHandle {
+type SokobanHandle = {
   focus(): Promise<unknown>;
   dispose(): Promise<unknown>;
   evaluate(
     fn: (element: Element, expected: number) => Promise<string | null>,
     expected: number
   ): Promise<string | null>;
-}
+};
 
-export interface SokobanPage {
+export type SokobanPage = {
   keyboard: { press(key: string): Promise<unknown> };
   mouse: { click(x: number, y: number): Promise<unknown> };
   getByRole(
@@ -23,7 +23,7 @@ export interface SokobanPage {
   getByTestId(id: string): {
     elementHandle(): Promise<SokobanHandle | null>;
   };
-}
+};
 
 export type TimedStep = (page: SokobanPage, index: number) => Promise<number>;
 

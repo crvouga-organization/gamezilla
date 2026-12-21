@@ -121,7 +121,7 @@ test('both winning ends are credited on larger boards and explained to the playe
     ] as const) {
       const end = connectFourRules.play(
         position,
-        position.slice(5, 9) + played,
+        `${position.slice(5, 9)}${played}`,
         '',
         []
       );
@@ -133,9 +133,7 @@ test('both winning ends are credited on larger boards and explained to the playe
         .next();
       expect(verdict?.grade).toBe('best');
       expect(verdict?.message).toContain(size + ' in a row');
-      expect(verdict?.message).toContain(
-        'column ' + (other + 1) + ' also wins'
-      );
+      expect(verdict?.message).toContain(`column ${other + 1}` + ' also wins');
     }
   }
 });

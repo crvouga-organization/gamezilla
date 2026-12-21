@@ -81,10 +81,11 @@ function wrapTxClient(
       statements.push({ kind: 'query', inTx: true, sql: q.sql });
       return tx.query(q);
     },
-    run: async (q: Sql<unknown>) => {
-      statements.push({ kind: 'run', inTx: true, sql: q.sql });
-      return tx.run(q);
-    },
+    run: (q: Sql<unknown>) =>
+      new Promise((resolve) => {
+        statements.push({ kind: 'run', inTx: true, sql: q.sql });
+        resolve(tx.run(q));
+      }),
     prepare: (q) => tx.prepare(q),
     transaction: (fn) => fn(wrapped),
   };
@@ -101,10 +102,11 @@ function instrumentDb(inner: SqlClient) {
       statements.push({ kind: 'query', inTx: false, sql: q.sql });
       return inner.query(q);
     },
-    run: async (q: Sql<unknown>) => {
-      statements.push({ kind: 'run', inTx: false, sql: q.sql });
-      return inner.run(q);
-    },
+    run: (q: Sql<unknown>) =>
+      new Promise((resolve) => {
+        statements.push({ kind: 'run', inTx: false, sql: q.sql });
+        resolve(inner.run(q));
+      }),
     prepare: (q) => inner.prepare(q),
     transaction: async (fn) => {
       txCount += 1;
@@ -210,7 +212,9 @@ test('pendingUx mutation parses args once and checks pending choice inside the t
       args: moveArgsSchema(() => {
         parseCalls += 1;
       }),
-      async run() {},
+      run() {
+        return Promise.resolve();
+      },
     });
     const client = createMutationClient({
       db: tracked.db,

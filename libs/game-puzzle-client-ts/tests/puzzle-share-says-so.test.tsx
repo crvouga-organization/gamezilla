@@ -43,9 +43,12 @@ function mount(clipboard: Clipboard): void {
 test('a copied link says so in a toast; the share control keeps its words', async () => {
   const written: string[] = [];
   mount({
-    writeText: async (text) => {
-      written.push(text);
-    },
+    writeText: (text) =>
+      new Promise<void>((resolve) => {
+        written.push(text);
+
+        resolve();
+      }),
   });
   fireEvent.click(screen.getByTestId('share'));
   await waitFor(() =>

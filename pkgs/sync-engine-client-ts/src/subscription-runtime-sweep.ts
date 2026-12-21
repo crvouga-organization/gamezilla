@@ -342,7 +342,9 @@ async function handleNonNotModifiedResponse(
   }
   ctx.onQueryNotice?.(entry.scope, null);
   if (response.status === 'denied') {
-    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) return false;
+    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) {
+      return false;
+    }
     return settleDenied(ctx, entry, settlement);
   }
   if (response.status === 'unsupported') {
@@ -350,8 +352,9 @@ async function handleNonNotModifiedResponse(
     markSweepFirst(entry);
     return false;
   }
-  if ('result' in response)
+  if ('result' in response) {
     return settleResultSnapshot(ctx, entry, response, settlement);
+  }
   return settleEntitySnapshot(ctx, entry, response, settlement);
 }
 

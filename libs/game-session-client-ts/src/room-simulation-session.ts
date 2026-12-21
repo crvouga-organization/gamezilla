@@ -165,7 +165,7 @@ function connectSimulationDevice(
   );
   const local = startLocalSimulation(options, rules, ownsControl);
   const stopForwarding =
-    local === null ? () => {} : forwardLocalSimulation(local, room);
+    local === null ? () => undefined : forwardLocalSimulation(local, room);
   const mode = local === null ? 'room' : 'local';
   const connection = connectSimulationPresentation({
     simulation: definition,

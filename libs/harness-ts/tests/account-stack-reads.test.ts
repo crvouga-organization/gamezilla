@@ -29,7 +29,7 @@ function scriptedUi(script: {
     snapshotHtml: () => Promise.resolve(null),
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async () => null,
+      attribute: () => Promise.resolve(null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -39,9 +39,20 @@ function scriptedUi(script: {
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => script.visible(id),
-      text: async () => (script.text ?? unused)(id),
-      tap: async () => (script.tap ?? unused)(id),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(script.visible(id));
+        }),
+      text: () =>
+        new Promise((resolve) => {
+          resolve((script.text ?? unused)(id));
+        }),
+      tap: () =>
+        new Promise<void>((resolve) => {
+          (script.tap ?? unused)(id);
+
+          resolve();
+        }),
       expect: { visible: unused, hidden: unused, text: unused },
     }),
   };
@@ -51,7 +62,7 @@ function harnessWith(actorId: string, ui: Driver): ActorHarness {
   const clock = createVirtualClock();
   return {
     actors: new Map<string, ActorHandle>([
-      [actorId, { id: actorId, ui, currentPath: async () => '/' }],
+      [actorId, { id: actorId, ui, currentPath: () => Promise.resolve('/') }],
     ]),
     runtime: { launchActor: unwired },
     session: {

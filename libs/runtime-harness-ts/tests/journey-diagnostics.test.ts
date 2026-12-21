@@ -15,10 +15,12 @@ test('journey diagnostics report Battleship counts without exposing fleet cells'
     },
   });
   const failure = await battleshipFleetsSeenBeyondShots({
-    act: async (_name, action) => action(ui),
-    actAsGuest: async () => {
-      throw new Error('A missing own fleet cannot be compared');
-    },
+    act: (_name, action) =>
+      new Promise<void>((resolve) => {
+        resolve(action(ui));
+      }),
+    actAsGuest: () =>
+      Promise.reject(new Error('A missing own fleet cannot be compared')),
   }).catch(String);
   const message = String(failure);
   expect(message).toContain('"boardPresent":true');
@@ -43,8 +45,11 @@ test('journey diagnostics distinguish an unavailable snapshot from an absent fle
   });
   const message = String(
     await battleshipFleetsSeenBeyondShots({
-      act: async (_name, action) => action(ui),
-      actAsGuest: async () => {},
+      act: (_name, action) =>
+        new Promise<void>((resolve) => {
+          resolve(action(ui));
+        }),
+      actAsGuest: () => Promise.resolve(),
     }).catch(String)
   );
   expect(message).toContain('"boardPresent":true');

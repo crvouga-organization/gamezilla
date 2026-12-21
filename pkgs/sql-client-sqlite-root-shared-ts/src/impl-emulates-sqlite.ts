@@ -219,12 +219,16 @@ export class SqlClientImplEmulatesSqlite implements SqlClient {
     await applySqliteConnectionPragmas(this.connection);
   }
 
-  private async closeConnection(): Promise<void> {
-    try {
-      this.db?.close();
-    } finally {
-      this.db = null;
-    }
+  private closeConnection(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      try {
+        this.db?.close();
+      } finally {
+        this.db = null;
+      }
+
+      resolve();
+    });
   }
 
   exportDatabaseBytes(): Uint8Array {

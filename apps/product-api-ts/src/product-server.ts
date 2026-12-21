@@ -438,7 +438,7 @@ const workerImplementation = {
     const trace: { traceId?: string } = {};
     let telemetry: WorkerTelemetryRuntime = {
       flushWith: () => undefined,
-      forceFlush: async () => undefined,
+      forceFlush: () => Promise.resolve(undefined),
     };
     try {
       telemetry = ensureWorkerTelemetry(

@@ -25,15 +25,21 @@ import {
 function createMemoryStorage() {
   const store = new Map<string, unknown>();
   const storage: MetricsAggregateStorage = {
-    list: async ({ prefix }) =>
-      new Map([...store].filter(([key]) => key.startsWith(prefix))),
+    list: async ({ prefix }) => {
+      return new Map([...store].filter(([key]) => key.startsWith(prefix)));
+    },
     delete: async (keys) => {
       for (const key of keys) store.delete(key);
     },
-    get: async (key) => store.get(key),
-    put: async (entries) => {
-      for (const [k, v] of Object.entries(entries)) store.set(k, v);
+    get: async (key) => {
+      return store.get(key);
     },
+    put: (entries) =>
+      new Promise<void>((resolve) => {
+        for (const [k, v] of Object.entries(entries)) store.set(k, v);
+
+        resolve();
+      }),
   };
   return { storage, store };
 }

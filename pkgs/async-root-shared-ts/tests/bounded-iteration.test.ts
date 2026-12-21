@@ -103,7 +103,9 @@ test('async attempts are bounded the same way', async () => {
   expect(result).toBeUndefined();
   expect(calls).toBe(4);
   expect(
-    await boundedAttemptsAsync(4, async (i) => (i === 1 ? i : undefined))
+    await boundedAttemptsAsync(4, (i) =>
+      Promise.resolve(i === 1 ? i : undefined)
+    )
   ).toBe(1);
 });
 

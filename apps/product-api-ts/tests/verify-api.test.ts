@@ -21,7 +21,7 @@ for (const code of [0, 1, 143]) {
     tests.finish(code);
     const result = await verifyApi(
       () => api,
-      async () => undefined,
+      () => Promise.resolve(undefined),
       () => tests,
       new AbortController().signal
     );
@@ -36,7 +36,10 @@ test('a cancelled readiness wait stops the server without starting tests', async
   const wait = Promise.withResolvers<void>();
   const pending = verifyApi(
     () => api,
-    () => wait.promise,
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(wait.promise);
+      }),
     () => {
       throw new Error('tests should not start');
     },
@@ -55,7 +58,7 @@ for (const event of ['server exit', 'interruption']) {
     const started = Promise.withResolvers<void>();
     const pending = verifyApi(
       () => api,
-      async () => undefined,
+      () => Promise.resolve(undefined),
       () => {
         started.resolve();
         return tests;
@@ -75,9 +78,7 @@ test('an existing server remains outside the verification process group', async 
   tests.finish(0);
   const result = await verifyApi(
     undefined,
-    async () => {
-      throw new Error('server already running');
-    },
+    () => Promise.reject(new Error('server already running')),
     () => tests,
     new AbortController().signal
   );

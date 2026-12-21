@@ -103,9 +103,12 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     createId: () => 'generated-id',
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
-    ready: async () => {
-      readyCalls += 1;
-    },
+    ready: () =>
+      new Promise<void>((resolve) => {
+        readyCalls += 1;
+
+        resolve();
+      }),
   });
   return {
     room: new RoomObject(state, {}),

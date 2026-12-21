@@ -66,7 +66,7 @@ function cachedPlay(
 ): PlayedPosition | null {
   if (history === '' || actions.length > 0) return null;
   const hit = recentPlays.get(position);
-  if (hit && hit.action === action && hit.prevPgn === history)
+  if (hit?.action === action && hit.prevPgn === history)
     return { ...hit.played };
   return null;
 }

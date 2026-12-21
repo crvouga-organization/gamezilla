@@ -29,11 +29,11 @@ class StubBilling implements MembershipBilling {
   cancelMembership(): Promise<void> {
     return Promise.reject(new Error('cancellation is outside this fixture'));
   }
-  async closeCheckouts(): Promise<null> {
-    return null;
+  closeCheckouts(): Promise<null> {
+    return Promise.resolve(null);
   }
-  async readLiveMembership(): Promise<null> {
-    return null;
+  readLiveMembership(): Promise<null> {
+    return Promise.resolve(null);
   }
 
   readPayments() {
@@ -57,8 +57,8 @@ class StubBilling implements MembershipBilling {
     return Promise.resolve({ url: 'https://portal.test' });
   }
 
-  async listMemberships() {
-    return { memberships: [], cursor: null };
+  listMemberships() {
+    return Promise.resolve({ memberships: [], cursor: null });
   }
 
   readMembership(): Promise<null> {

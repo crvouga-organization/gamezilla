@@ -76,8 +76,10 @@ function bindingFor(
     spec: 'requests',
     nowMs: () => NOW,
     measure: {
-      'requests-served': async ({ startMs, endMs }) =>
-        totalsOver({ startMs, endMs }, failures, baseline),
+      'requests-served': ({ startMs, endMs }) =>
+        new Promise((resolve) => {
+          resolve(totalsOver({ startMs, endMs }, failures, baseline));
+        }),
     },
     alerting: {
       minimumEventsPerHour: () => 100,
@@ -156,9 +158,8 @@ describe('alerts that cannot be judged', () => {
       binding: {
         ...bindingFor([]),
         measure: {
-          'requests-served': async () => {
-            throw new Error('Prometheus answered 401');
-          },
+          'requests-served': () =>
+            Promise.reject(new Error('Prometheus answered 401')),
         },
       },
     });
@@ -175,11 +176,12 @@ describe('alerts that cannot be judged', () => {
       binding: {
         ...bindingFor([]),
         measure: {
-          'requests-served': async () => ({
-            kind: 'totals',
-            good: 0,
-            total: 0,
-          }),
+          'requests-served': () =>
+            Promise.resolve({
+              kind: 'totals',
+              good: 0,
+              total: 0,
+            }),
         },
       },
     });
@@ -198,10 +200,12 @@ describe('alerts that cannot be judged', () => {
       binding: {
         ...bindingFor([]),
         measure: {
-          'requests-served': async ({ endMs, startMs }) =>
-            endMs - startMs > DAY
-              ? { kind: 'totals', good: 99, total: 100 }
-              : { kind: 'totals', good: 0, total: 0 },
+          'requests-served': ({ endMs, startMs }) =>
+            Promise.resolve(
+              endMs - startMs > DAY
+                ? { kind: 'totals', good: 99, total: 100 }
+                : { kind: 'totals', good: 0, total: 0 }
+            ),
         },
       },
     });
@@ -220,11 +224,14 @@ describe('alerts that cannot be judged', () => {
       binding: {
         ...bindingFor([]),
         measure: {
-          'requests-served': async ({ startMs, endMs }) => ({
-            kind: 'totals',
-            good: 0,
-            total: Math.round((endMs - startMs) / 3_600_000),
-          }),
+          'requests-served': ({ startMs, endMs }) =>
+            new Promise((resolve) => {
+              resolve({
+                kind: 'totals',
+                good: 0,
+                total: Math.round((endMs - startMs) / 3_600_000),
+              });
+            }),
         },
       },
     });

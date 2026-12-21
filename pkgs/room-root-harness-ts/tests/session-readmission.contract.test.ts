@@ -38,7 +38,7 @@ test('a command refused for a lapsed session leaves no verdict and is accepted o
 
 test('a command refused for what it is keeps its verdict, lapsed session or not', async () => {
   const rig = await startServer({
-    authorize: async () => ({ ok: false, reason: 'watching only' }),
+    authorize: () => Promise.resolve({ ok: false, reason: 'watching only' }),
   });
   const lapsed = connectPerson(rig, 'alice', ['session-until:0']);
   await rig.server.peer('alice', 'alice').receive(addOneCommand('c1'));

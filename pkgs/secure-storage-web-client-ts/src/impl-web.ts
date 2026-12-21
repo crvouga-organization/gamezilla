@@ -23,27 +23,41 @@ function persistentStorage(prefix: string): SecureStorage {
         null
       );
     },
-    async getItem(key: string): Promise<string | null> {
-      assertLocalStorageAvailable();
-      const physicalKey = prefix + key;
-      const persisted = globalThis.localStorage.getItem(physicalKey);
-      if (persisted !== null) return persisted;
-      const previous = globalThis.sessionStorage?.getItem(physicalKey) ?? null;
-      if (previous !== null) {
-        globalThis.localStorage.setItem(physicalKey, previous);
-        globalThis.sessionStorage.removeItem(physicalKey);
-      }
-      return previous;
+    getItem(key: string): Promise<string | null> {
+      return new Promise<string | null>((resolve) => {
+        assertLocalStorageAvailable();
+        const physicalKey = prefix + key;
+        const persisted = globalThis.localStorage.getItem(physicalKey);
+        if (persisted !== null) {
+          resolve(persisted);
+          return;
+        }
+        const previous =
+          globalThis.sessionStorage?.getItem(physicalKey) ?? null;
+        if (previous !== null) {
+          globalThis.localStorage.setItem(physicalKey, previous);
+          globalThis.sessionStorage.removeItem(physicalKey);
+        }
+        resolve(previous);
+      });
     },
-    async setItem(key: string, value: string): Promise<void> {
-      assertLocalStorageAvailable();
-      globalThis.localStorage.setItem(prefix + key, value);
-      globalThis.sessionStorage?.removeItem(prefix + key);
+    setItem(key: string, value: string): Promise<void> {
+      return new Promise<void>((resolve) => {
+        assertLocalStorageAvailable();
+        globalThis.localStorage.setItem(prefix + key, value);
+        globalThis.sessionStorage?.removeItem(prefix + key);
+
+        resolve();
+      });
     },
-    async deleteItem(key: string): Promise<void> {
-      assertLocalStorageAvailable();
-      globalThis.localStorage.removeItem(prefix + key);
-      globalThis.sessionStorage?.removeItem(prefix + key);
+    deleteItem(key: string): Promise<void> {
+      return new Promise<void>((resolve) => {
+        assertLocalStorageAvailable();
+        globalThis.localStorage.removeItem(prefix + key);
+        globalThis.sessionStorage?.removeItem(prefix + key);
+
+        resolve();
+      });
     },
     subscribe(listener: (key: string) => void): () => void {
       if (typeof globalThis.addEventListener !== 'function')

@@ -72,9 +72,12 @@ test('only a change the person makes is timed as their own change', async () => 
   const makeMove = defineMutation({
     name: 'makeMove',
     args: anyArgs,
-    run: async () => {
-      now += 10;
-    },
+    run: () =>
+      new Promise<void>((resolve) => {
+        now += 10;
+
+        resolve();
+      }),
   });
   const uninstall = installSyncPerformance(() => now);
   try {

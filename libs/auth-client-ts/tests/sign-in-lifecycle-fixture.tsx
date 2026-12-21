@@ -53,7 +53,7 @@ export async function signInReturnFixture(options: SignInReturnOptions = {}) {
         listeners.add(listener);
         return () => listeners.delete(listener);
       },
-      refresh: async () => {},
+      refresh: () => Promise.resolve(),
     },
   });
   const Router = createRouter({ routes: [], history: memoryHistory() });

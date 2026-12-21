@@ -46,7 +46,12 @@ export async function boot(token: string | null): Promise<Booted> {
   return {
     sql,
     clock,
-    http: { fetch: async (input, init) => app.request(input, init) },
+    http: {
+      fetch: (input, init) =>
+        new Promise((resolve) => {
+          resolve(app.request(input, init));
+        }),
+    },
   };
 }
 

@@ -45,9 +45,12 @@ test('two quiet minutes let healthy HTTP finish before its request deadline', as
       );
   });
   const runFor = createSerializedRunFor(scheduler, {
-    after: async () => {
-      answer?.();
-    },
+    after: () =>
+      new Promise<void>((resolve) => {
+        answer?.();
+
+        resolve();
+      }),
   });
   await runFor(120_000);
   expect(result).toBe('accepted');
@@ -62,10 +65,15 @@ test('a deliberately held answer still reaches its virtual request deadline', as
   net.holdHttp('alice', '/api/mutations').acceptWithoutAnswer();
   const fetch = createDeadlineFetch({
     timers: createTimers(scheduler),
-    fetch: net.wrapHop('alice', 'server', async () => {
-      accepted++;
-      return new Response('accepted');
-    }),
+    fetch: net.wrapHop(
+      'alice',
+      'server',
+      () =>
+        new Promise((resolve) => {
+          accepted++;
+          resolve(new Response('accepted'));
+        })
+    ),
   });
   let result: unknown;
   scheduler.scheduleAfter(100, () => {

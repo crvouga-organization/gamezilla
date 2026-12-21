@@ -46,11 +46,12 @@ function liveMeasures(
   return Object.fromEntries(
     slis.map((sli): [string, Measure] => [
       sli,
-      async (context) => {
-        const measure = open()[sli];
-        if (measure === undefined) throw new Error(`no measure for ${sli}`);
-        return measure(context);
-      },
+      (context) =>
+        new Promise((resolve) => {
+          const measure = open()[sli];
+          if (measure === undefined) throw new Error(`no measure for ${sli}`);
+          resolve(measure(context));
+        }),
     ])
   );
 }

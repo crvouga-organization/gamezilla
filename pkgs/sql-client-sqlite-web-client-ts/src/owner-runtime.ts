@@ -221,17 +221,21 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.txGate = null;
   }
 
-  private async openOwnerClient(signal: AbortSignal): Promise<SqlClient> {
-    return openSqlOwnerWithRecovery({
-      dbName: this.dbName,
-      owner: this.owner,
-      timers: this.timers,
-      logger: this.logger,
-      signal,
-      migrate: async (client) => {
-        await applySqliteSessionPragmas(client);
-        await this.migrate?.(client);
-      },
+  private openOwnerClient(signal: AbortSignal): Promise<SqlClient> {
+    return new Promise<SqlClient>((resolve) => {
+      resolve(
+        openSqlOwnerWithRecovery({
+          dbName: this.dbName,
+          owner: this.owner,
+          timers: this.timers,
+          logger: this.logger,
+          signal,
+          migrate: async (client) => {
+            await applySqliteSessionPragmas(client);
+            await this.migrate?.(client);
+          },
+        })
+      );
     });
   }
 

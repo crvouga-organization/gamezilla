@@ -130,11 +130,12 @@ function injectFailureOnSecondStatement(client: SqlClientImplBunSqlite): void {
     transaction((tx) => {
       const run = tx.run.bind(tx);
       let statements = 0;
-      tx.run = async (query) => {
-        statements += 1;
-        if (statements === 2) throw new Error('injected failure');
-        return run(query);
-      };
+      tx.run = (query) =>
+        new Promise((resolve) => {
+          statements += 1;
+          if (statements === 2) throw new Error('injected failure');
+          resolve(run(query));
+        });
       return fn(tx);
     });
 }

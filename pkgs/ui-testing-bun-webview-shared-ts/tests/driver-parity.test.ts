@@ -152,7 +152,7 @@ test('BunWebviewDriver parity: activate invokes activateView and activeFocus des
 test('BunWebviewDriver parity: clear focuses field, scroll walks to enclosing scroller, and key unwraps single input wrapper', async () => {
   const { window, driver } = createWindowDriver();
   try {
-    const scrolledBy: Array<[number, number]> = [];
+    const scrolledBy: [number, number][] = [];
     const submitted: string[] = [];
     window.document.body.innerHTML = `
       <div data-component="ScreenBodyScrollView" data-testid="scroller">

@@ -13,8 +13,10 @@ import {
 } from './game-session-set-up-world';
 import { before, hostOf, rememberGameSession, view } from './game-world';
 
-async function startOffered(w: HarnessWorld): Promise<boolean> {
-  return w.s.read(gameSessionStartOffered, hostOf(w));
+function startOffered(w: HarnessWorld): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(w.s.read(gameSessionStartOffered, hostOf(w)));
+  });
 }
 
 Given("the game session's set-up changed before Alice's start", async (w) => {

@@ -118,13 +118,17 @@ function blobsOf(
   reads: Recorder['reads']
 ): ExecuteCtx['blobs'] {
   return {
-    open: async () => new ReadableStream<Uint8Array>(),
-    bytes: async (_ref, range) => {
-      reads.count += 1;
-      const at = range ?? { offset: 0, length: bytes.byteLength };
-      reads.longest = Math.max(reads.longest, at.length);
-      return bytes.slice(at.offset, at.offset + at.length);
-    },
+    open: () =>
+      new Promise((resolve) => {
+        resolve(new ReadableStream<Uint8Array>());
+      }),
+    bytes: (_ref, range) =>
+      new Promise((resolve) => {
+        reads.count += 1;
+        const at = range ?? { offset: 0, length: bytes.byteLength };
+        reads.longest = Math.max(reads.longest, at.length);
+        resolve(bytes.slice(at.offset, at.offset + at.length));
+      }),
   };
 }
 
@@ -233,7 +237,7 @@ const env = (actorId: string) => ({
 });
 
 const QUERY_CTX: ComposeCtx = {
-  db: { query: async () => [] },
+  db: { query: () => Promise.resolve([]) },
   env: env('manager'),
   external: {
     read: async (_options, load) => ({
@@ -250,18 +254,20 @@ function accessDb(admins: readonly string[]): ReadOnlyDb {
   function query<T extends Record<string, unknown>>(
     statement: Sql<T>
   ): Promise<T[]>;
-  async function query(
+  function query(
     statement: Sql<Record<string, unknown>>
   ): Promise<Record<string, unknown>[]> {
-    return statement.sql.includes('client_config')
-      ? [
-          {
-            id: ClientConfigKey.permissionPolicy,
-            value: policy,
-            deleted_at: null,
-          },
-        ]
-      : [];
+    return Promise.resolve(
+      statement.sql.includes('client_config')
+        ? [
+            {
+              id: ClientConfigKey.permissionPolicy,
+              value: policy,
+              deleted_at: null,
+            },
+          ]
+        : []
+    );
   }
   return { query };
 }

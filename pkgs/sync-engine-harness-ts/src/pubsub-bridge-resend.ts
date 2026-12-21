@@ -6,7 +6,7 @@ const MAX_RESEND_BUFFER = 256;
 
 type OfflineBuffer = {
   readonly topics: Set<Topic>;
-  messages: Array<{ readonly topic: Topic; readonly data: unknown }>;
+  messages: { readonly topic: Topic; readonly data: unknown }[];
 };
 
 function appendBuffered(

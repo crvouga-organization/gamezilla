@@ -32,9 +32,7 @@ function registerCallerErrorTransactionTests(): void {
     const { client } = await world();
     const lookalike = new Error('SQLITE_CORRUPT said the validation rule');
     await expect(
-      client.transaction(async () => {
-        throw lookalike;
-      })
+      client.transaction(() => Promise.reject(lookalike))
     ).rejects.toBe(lookalike);
     expect(client.failedOver()).toBe(false);
   });
@@ -93,12 +91,12 @@ function registerBodyTransactionTests(): void {
 
   test('a nested transaction joins the outer one', async () => {
     const { client } = await world();
-    const rows = await client.transaction(async (outer) =>
-      outer.transaction(async (inner) => {
+    const rows = await client.transaction(async (outer) => {
+      return outer.transaction(async (inner) => {
         await inner.run(insert('n', 'nested'));
         return inner.query(READ_ALL);
-      })
-    );
+      });
+    });
     expect(rows).toHaveLength(2);
   });
 }

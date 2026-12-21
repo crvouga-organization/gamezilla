@@ -53,7 +53,7 @@ async function edit(ui: Ui, text: string, action: 'save' | 'cancel') {
 async function checkNote(ui: Ui, ply: 1 | 2) {
   const note = ui.get('companion-note-text');
   const text = ply === 1 ? first : second;
-  const step = ui.get('companion-analysis-step-' + ply);
+  const step = ui.get(`companion-analysis-step-${ply}`);
   expect(await step.attribute('aria-current')).toBe('step');
   const label = present(await step.text(), 'selected move');
   await note.expect.text(`Move ${ply} · ${label} · ${text}`);

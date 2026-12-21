@@ -98,14 +98,16 @@ export class SqlClientImplBunSqlite implements SqlClient {
     return Promise.resolve(rows);
   }
 
-  private async runInConnection(query: Sql<unknown>): Promise<RunResult> {
-    const result = this.db
-      .query<unknown, SQLQueryBindings[]>(query.sql)
-      .run(...toBunBindings(query.values));
-    return {
-      changes: result.changes,
-      lastInsertRowid: Number(result.lastInsertRowid),
-    };
+  private runInConnection(query: Sql<unknown>): Promise<RunResult> {
+    return new Promise<RunResult>((resolve) => {
+      const result = this.db
+        .query<unknown, SQLQueryBindings[]>(query.sql)
+        .run(...toBunBindings(query.values));
+      resolve({
+        changes: result.changes,
+        lastInsertRowid: Number(result.lastInsertRowid),
+      });
+    });
   }
 
   private prepareInConnection<T extends Record<string, unknown>>(

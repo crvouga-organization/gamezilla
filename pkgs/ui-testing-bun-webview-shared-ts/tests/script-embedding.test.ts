@@ -55,14 +55,17 @@ function createBreakoutHarness(ids: {
   window.document.body.appendChild(fileInput);
   const scripts: string[] = [];
   const view: BunWebView = {
-    navigate: async () => undefined,
-    click: async () => undefined,
-    press: async () => undefined,
+    navigate: () => Promise.resolve(undefined),
+    click: () => Promise.resolve(undefined),
+    press: () => Promise.resolve(undefined),
     evaluate: async (script) => {
       scripts.push(script);
       return window.eval(script);
     },
-    screenshot: async () => new Uint8Array(),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
   };
   const driver = new BunWebviewDriver({

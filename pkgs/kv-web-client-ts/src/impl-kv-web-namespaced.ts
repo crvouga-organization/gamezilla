@@ -34,43 +34,61 @@ export class KvImplWebNamespaced implements Kv {
   private enqueue<T>(fn: () => Promise<T>): Promise<T> {
     const run = this.chain.then(fn);
     this.chain = run.then(
-      () => {},
-      () => {}
+      () => undefined,
+      () => undefined
     );
     return run;
   }
 
-  async get(key: Keyword): Promise<KvRecord | null> {
-    assertKvKey(key);
-    return this.enqueue(async () => {
-      const raw = requireLocalStorage().getItem(this.physicalKey(key));
-      if (raw === null || raw.length === 0) return null;
-      return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web ns get');
-    });
-  }
-
-  async put(key: Keyword, value: KvRecord): Promise<void> {
-    assertKvKey(key);
-    assertKvRecord(hotAssert(), value, 'kv web ns put');
-    return this.enqueue(async () => {
-      requireLocalStorage().setItem(
-        this.physicalKey(key),
-        JSON.stringify(value)
+  get(key: Keyword): Promise<KvRecord | null> {
+    return new Promise<KvRecord | null>((resolve) => {
+      assertKvKey(key);
+      resolve(
+        this.enqueue(async () => {
+          const raw = requireLocalStorage().getItem(this.physicalKey(key));
+          if (raw === null || raw.length === 0) {
+            return null;
+          }
+          return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web ns get');
+        })
       );
     });
   }
 
-  async zap(key: Keyword): Promise<void> {
-    assertKvKey(key);
-    return this.enqueue(async () => {
-      requireLocalStorage().removeItem(this.physicalKey(key));
+  put(key: Keyword, value: KvRecord): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      assertKvRecord(hotAssert(), value, 'kv web ns put');
+      resolve(
+        this.enqueue(async () => {
+          requireLocalStorage().setItem(
+            this.physicalKey(key),
+            JSON.stringify(value)
+          );
+        })
+      );
     });
   }
 
-  async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
-    return this.enqueue(async () =>
-      fn(new KvImplWebNamespacedTx(this.namespace))
-    );
+  zap(key: Keyword): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      resolve(
+        this.enqueue(async () => {
+          requireLocalStorage().removeItem(this.physicalKey(key));
+        })
+      );
+    });
+  }
+
+  tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      resolve(
+        this.enqueue(async () => {
+          return fn(new KvImplWebNamespacedTx(this.namespace));
+        })
+      );
+    });
   }
 }
 

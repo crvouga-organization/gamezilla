@@ -95,8 +95,7 @@ function createTicketCache(ctx: SignInCtx, clock: Clock): TicketCache {
   let ticket: CachedTicket | null = null;
   return {
     fresh: (bearer) =>
-      ticket !== null &&
-      ticket.bearer === bearer &&
+      ticket?.bearer === bearer &&
       ticket.expiresAtMs - TICKET_MARGIN_MS > clock.now()
         ? ticket.value
         : null,

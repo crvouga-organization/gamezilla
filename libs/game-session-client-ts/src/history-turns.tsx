@@ -75,7 +75,7 @@ export function HistoryTurns(props: {
                     </Trans>
                   </>
                 }
-                dataSet={{ testid: 'history-turn-' + (index() + 1) }}
+                dataSet={{ testid: `history-turn-${index() + 1}` }}
               />
             )}
           </For>

@@ -49,12 +49,12 @@ test('SQL rollback after an authoritative result retries its receipt and rates b
     ).rejects.toThrow('injected rollback');
     expect((await fixture.stored())?.outcome).toBe('ongoing');
     const project = () =>
-      fixture.db.transaction(async (tx) =>
-        synchronizeLiveMatchMutation.run(
+      fixture.db.transaction(async (tx) => {
+        return synchronizeLiveMatchMutation.run(
           { tx: wrapMutationDb(tx, fixture.env).tx, env: fixture.env },
           args
-        )
-      );
+        );
+      });
     await project();
     await project();
     expect(await fixture.stored()).toMatchObject({

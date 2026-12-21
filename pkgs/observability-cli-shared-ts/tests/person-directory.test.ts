@@ -14,23 +14,34 @@ const LINKS = [{ user_id: 'account-ada', external_id: 'idp-ada' }];
 
 function database(): DirectoryDb {
   return {
-    async query(statement) {
-      const text = statement.sql;
-      const values = statement.values;
-      if (text.includes('FROM auth_external_accounts')) {
-        return LINKS.filter((link) => values.includes(link.external_id)).map(
-          (link) => ({ id: link.user_id })
-        );
-      }
-      if (text.includes('FROM idp_users') && text.includes('email')) {
-        return PROVIDER_USERS.filter((user) => values.includes(user.email)).map(
-          (user) => ({ id: user.id })
-        );
-      }
-      if (text.includes('FROM idp_users')) {
-        return PROVIDER_USERS.map((user) => ({ id: user.id, name: user.name }));
-      }
-      return [];
+    query(statement) {
+      return new Promise((resolve) => {
+        const text = statement.sql;
+        const values = statement.values;
+        if (text.includes('FROM auth_external_accounts')) {
+          resolve(
+            LINKS.filter((link) => values.includes(link.external_id)).map(
+              (link) => ({ id: link.user_id })
+            )
+          );
+          return;
+        }
+        if (text.includes('FROM idp_users') && text.includes('email')) {
+          resolve(
+            PROVIDER_USERS.filter((user) => values.includes(user.email)).map(
+              (user) => ({ id: user.id })
+            )
+          );
+          return;
+        }
+        if (text.includes('FROM idp_users')) {
+          resolve(
+            PROVIDER_USERS.map((user) => ({ id: user.id, name: user.name }))
+          );
+          return;
+        }
+        resolve([]);
+      });
     },
   };
 }

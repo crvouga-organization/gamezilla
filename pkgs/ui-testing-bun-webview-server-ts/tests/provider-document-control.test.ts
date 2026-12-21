@@ -14,10 +14,10 @@ async function chooserRead(
 ) {
   const view = {
     evaluate,
-    click: async () => {},
-    press: async () => {},
+    click: async () => Promise.resolve(),
+    press: async () => Promise.resolve(),
     close: () => {},
-    navigate: async () => {},
+    navigate: async () => Promise.resolve(),
     screenshot: async () => new Uint8Array(),
   };
   const driver = new BunWebviewDriver({
@@ -27,7 +27,15 @@ async function chooserRead(
   });
   const replies: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => ({ view, driver, layout: stillLayout, close: async () => {} }),
+    () =>
+      new Promise((resolve) => {
+        resolve({
+          view,
+          driver,
+          layout: stillLayout,
+          close: () => Promise.resolve(),
+        });
+      }),
     (reply) => replies.push(reply)
   );
   await handler.handle({ id: 1, open: {} });
@@ -61,14 +69,18 @@ test('a visible chooser in the main document takes one visibility evaluation', a
 test.each([true, false])(
   'the Chrome chooser reports visibility %s while the WebView evaluation is stalled',
   async (visible) => {
-    const pageEvaluate = mock(async () => {
-      throw new Error(
-        'opener.evaluate #1 (+1ms) pending at bun-webview-driver-node.ts:313'
-      );
-    });
-    const cdp = mock(async () => ({
-      result: { type: 'boolean', value: visible },
-    }));
+    const pageEvaluate = mock(() =>
+      Promise.reject(
+        new Error(
+          'opener.evaluate #1 (+1ms) pending at bun-webview-driver-node.ts:313'
+        )
+      )
+    );
+    const cdp = mock(() =>
+      Promise.resolve({
+        result: { type: 'boolean', value: visible },
+      })
+    );
     const time = createHarnessClock();
     const diagnostics = browserCallDiagnostics(time.clock, time.timers);
     const view = {

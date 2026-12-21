@@ -14,5 +14,5 @@ export const FRIENDS_SUB = defineSub({
   readsForeign: ['profile', 'profile_privacy_settings'],
   sessionQueries: ['friendships', 'friendRequests', 'userBlocks'],
   queries: FRIENDS_QUERIES,
-  mutations: async () => FRIENDS_MUTATIONS,
+  mutations: () => Promise.resolve(FRIENDS_MUTATIONS),
 });

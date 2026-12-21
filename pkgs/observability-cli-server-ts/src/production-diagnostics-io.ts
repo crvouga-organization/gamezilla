@@ -271,12 +271,12 @@ export async function collectProductionDiagnostics(
   options: DiagnosticsOptions
 ) {
   const sections = await Promise.all([
-    report('PlanetScale parameters', () =>
-      planetScaleDiagnostics(options, 'parameters')
-    ),
-    report('PlanetScale extensions', () =>
-      planetScaleDiagnostics(options, 'extensions')
-    ),
+    report('PlanetScale parameters', async () => {
+      return planetScaleDiagnostics(options, 'parameters');
+    }),
+    report('PlanetScale extensions', async () => {
+      return planetScaleDiagnostics(options, 'extensions');
+    }),
     report('Postgres catalog', () => databaseDiagnostics(options)),
     report('Save-hang Tempo samples', async () => {
       const end = windowEnd(options);

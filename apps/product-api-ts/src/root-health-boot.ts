@@ -208,13 +208,23 @@ export function handleRootHealth(
   ctx: ExecutionContext
 ): Promise<Response> {
   return runWorkerHttp(rootHealthHttp, env, ctx, (scopedCtx) =>
-    withOptionalTrace(request, env, scopedCtx, async (tracedCtx, observe) => {
-      const liveness = handleHealthRequest(request, pathname, env);
-      if (liveness !== null) return liveness;
-      if (pathname === '/api/health/ready') {
-        return respondToReadiness(request, env, tracedCtx, observe);
-      }
-      return respondToPubSubHealth(request, env);
-    })
+    withOptionalTrace(
+      request,
+      env,
+      scopedCtx,
+      (tracedCtx, observe) =>
+        new Promise((resolve) => {
+          const liveness = handleHealthRequest(request, pathname, env);
+          if (liveness !== null) {
+            resolve(liveness);
+            return;
+          }
+          if (pathname === '/api/health/ready') {
+            resolve(respondToReadiness(request, env, tracedCtx, observe));
+            return;
+          }
+          resolve(respondToPubSubHealth(request, env));
+        })
+    )
   );
 }

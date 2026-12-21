@@ -16,14 +16,17 @@ function node(args: {
     get: () => {
       throw new Error('unused');
     },
-    tap: async () => {
-      if (!args.visible()) throw new Error(`${args.id} is not visible`);
-      args.onTap(args.id);
-    },
+    tap: () =>
+      new Promise<void>((resolve) => {
+        if (!args.visible()) throw new Error(`${args.id} is not visible`);
+        args.onTap(args.id);
+
+        resolve();
+      }),
     tapAt: () => Promise.reject(new Error('unused')),
     drag: () => Promise.reject(new Error('unused')),
     layout: () => Promise.resolve(null),
-    selectFile: async () => {},
+    selectFile: () => Promise.resolve(),
     input: () => Promise.reject(new Error('unused')),
     clear: () => Promise.reject(new Error('unused')),
     key: () => Promise.reject(new Error('unused')),

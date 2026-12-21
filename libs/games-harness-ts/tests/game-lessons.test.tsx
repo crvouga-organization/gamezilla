@@ -371,7 +371,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
     try {
       await ui.launch();
       await ui.get('game-choice-how-to-play').tap();
-      const row = ui.get('practice-lesson-' + (index + 1));
+      const row = ui.get(`practice-lesson-${index + 1}`);
       await row.tap();
       await ui.get('practice-hint').tap();
       await solve(ui);

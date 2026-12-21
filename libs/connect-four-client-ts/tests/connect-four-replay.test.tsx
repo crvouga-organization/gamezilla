@@ -144,7 +144,7 @@ test('keyboard inspection stays on the rack, while replay shortcuts step the rec
     ] as const) {
       expect(key(name, document.activeElement ?? document)).toBe(true);
       expect(
-        document.activeElement === view.getByTestId('rack-column-' + n)
+        document.activeElement === view.getByTestId(`rack-column-${n}`)
       ).toBe(true);
       expect(ply()).toBe(5);
     }

@@ -10,11 +10,16 @@ test('a held mutation does not run before acceptance and does not hold health re
   const net = createHarnessNet();
   let mutations = 0;
   let reads = 0;
-  const fetch = net.wrapHop('alice', 'server', async (_input, init) => {
-    if (init?.method === 'POST') mutations++;
-    else reads++;
-    return new Response(null, { status: 200 });
-  });
+  const fetch = net.wrapHop(
+    'alice',
+    'server',
+    (_input, init) =>
+      new Promise((resolve) => {
+        if (init?.method === 'POST') mutations++;
+        else reads++;
+        resolve(new Response(null, { status: 200 }));
+      })
+  );
   net.holdHttp('alice', '/api/mutations');
   const request = fetch('https://app.example/api/mutations', {
     method: 'POST',
@@ -32,16 +37,23 @@ test('a lost answer can follow an accepted write and cancellation releases its r
   const net = createHarnessNet();
   let accepted = 0;
   let cancelled = false;
-  const fetch = net.wrapHop('alice', 'server', async () => {
-    accepted++;
-    return new Response(
-      new ReadableStream({
-        cancel() {
-          cancelled = true;
-        },
+  const fetch = net.wrapHop(
+    'alice',
+    'server',
+    () =>
+      new Promise((resolve) => {
+        accepted++;
+        resolve(
+          new Response(
+            new ReadableStream({
+              cancel() {
+                cancelled = true;
+              },
+            })
+          )
+        );
       })
-    );
-  });
+  );
   const barrier = net.holdHttp('alice', '/api/mutations');
   const controller = new AbortController();
   let answered = false;
@@ -68,10 +80,15 @@ test('a lost answer can follow an accepted write and cancellation releases its r
 test('restoring a held request cannot deliver an already-aborted write', async () => {
   const net = createHarnessNet();
   let accepted = 0;
-  const fetch = net.wrapHop('alice', 'server', async () => {
-    accepted++;
-    return new Response(null);
-  });
+  const fetch = net.wrapHop(
+    'alice',
+    'server',
+    () =>
+      new Promise((resolve) => {
+        accepted++;
+        resolve(new Response(null));
+      })
+  );
   net.holdHttp('alice', '/api/mutations');
   const controller = new AbortController();
   const request = fetch('https://app.example/api/mutations', {
@@ -121,10 +138,11 @@ test('a load-balanced admission owns its chosen backend before client-path loss'
     listBackends: () => [
       {
         id: 'server',
-        fetch: async () => {
-          writes++;
-          return new Response(null);
-        },
+        fetch: () =>
+          new Promise((resolve) => {
+            writes++;
+            resolve(new Response(null));
+          }),
       },
     ],
   });
@@ -151,10 +169,15 @@ test('a load-balanced admission owns its chosen backend before client-path loss'
 test('disposing a held admitted request prevents a write after teardown', async () => {
   const net = createHarnessNet();
   let writes = 0;
-  const fetch = net.wrapHop('alice', 'server', async () => {
-    writes++;
-    return new Response(null);
-  });
+  const fetch = net.wrapHop(
+    'alice',
+    'server',
+    () =>
+      new Promise((resolve) => {
+        writes++;
+        resolve(new Response(null));
+      })
+  );
   const barrier = net.holdHttp('alice', '/api/mutations', { admitted: true });
   const request = fetch('https://app.example/api/mutations', {
     method: 'POST',
@@ -175,14 +198,18 @@ test('an admitted write releases its held response when the caller aborts', asyn
   const fetch = net.wrapHop(
     'alice',
     'server',
-    async () =>
-      new Response(
-        new ReadableStream({
-          cancel() {
-            cancelled = true;
-          },
-        })
-      )
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              cancel() {
+                cancelled = true;
+              },
+            })
+          )
+        );
+      })
   );
   const barrier = net.holdHttp('alice', '/api/mutations', { admitted: true });
   barrier.acceptWithoutAnswer();

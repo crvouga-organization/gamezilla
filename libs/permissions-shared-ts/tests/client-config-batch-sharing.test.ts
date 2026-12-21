@@ -24,13 +24,15 @@ const ROWS = [
 function countingDb() {
   let configReads = 0;
   const db = attachRequestReadScope({
-    query: async (q: Sql<unknown>) => {
-      if (q.sql.includes('client_config')) {
-        configReads += 1;
-        return ROWS;
-      }
-      return [];
-    },
+    query: (q: Sql<unknown>) =>
+      new Promise<typeof ROWS>((resolve) => {
+        if (q.sql.includes('client_config')) {
+          configReads += 1;
+          resolve(ROWS);
+          return;
+        }
+        resolve([]);
+      }),
   });
   return { db, getConfigReads: () => configReads };
 }

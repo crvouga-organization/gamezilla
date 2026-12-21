@@ -32,7 +32,7 @@ function statsSurface(entryScreen: string, gameId: string) {
     expect(visible(handle)).toBe(true);
   };
   const ui = {
-    snapshotHtml: async () => `<div data-testid="${card}"></div>`,
+    snapshotHtml: () => Promise.resolve(`<div data-testid="${card}"></div>`),
     get: (handle: string) => ({
       isVisible: async () => visible(handle),
       wait: async () => shown(handle),
@@ -54,7 +54,7 @@ function statsSurface(entryScreen: string, gameId: string) {
       advanceTime: async () => {
         if (screen === 'loading' || screen === 'join') screen = 'games';
       },
-      waitForIdle: async () => undefined,
+      waitForIdle: () => Promise.resolve(undefined),
       scheduler: { virtual: true, starvedAdvances: () => 0 },
     },
   });

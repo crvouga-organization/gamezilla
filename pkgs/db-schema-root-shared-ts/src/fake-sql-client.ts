@@ -43,29 +43,42 @@ export function createRecordingSqlClient(
     async disconnect() {
       await inner?.disconnect?.();
     },
-    async query<T extends Record<string, unknown>>(
-      query: Sql<T>
-    ): Promise<T[]> {
-      calls.push({ kind: 'query', sql: query.sql, values: query.values });
-      if (inner?.query) return inner.query(query);
-      return [];
+    query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
+      return new Promise<T[]>((resolve) => {
+        calls.push({ kind: 'query', sql: query.sql, values: query.values });
+        if (inner?.query) {
+          resolve(inner.query(query));
+          return;
+        }
+        resolve([]);
+      });
     },
-    async run(query: Sql<unknown>): Promise<RunResult> {
-      calls.push({ kind: 'run', sql: query.sql, values: query.values });
-      if (inner?.run) return inner.run(query);
-      return { changes: 0, lastInsertRowid: 0 };
+    run(query: Sql<unknown>): Promise<RunResult> {
+      return new Promise<RunResult>((resolve) => {
+        calls.push({ kind: 'run', sql: query.sql, values: query.values });
+        if (inner?.run) {
+          resolve(inner.run(query));
+          return;
+        }
+        resolve({ changes: 0, lastInsertRowid: 0 });
+      });
     },
-    async transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-      if (inner?.transaction) return inner.transaction(fn);
-      return fn(client);
+    transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+      return new Promise<T>((resolve) => {
+        if (inner?.transaction) {
+          resolve(inner.transaction(fn));
+          return;
+        }
+        resolve(fn(client));
+      });
     },
     prepare<T extends Record<string, unknown>>(
       query: Sql<T>
     ): PreparedStatement<T> {
       if (inner?.prepare) return inner.prepare(query);
       return {
-        query: async () => [],
-        run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+        query: () => Promise.resolve([]),
+        run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
       };
     },
   };

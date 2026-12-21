@@ -23,7 +23,10 @@ export function clientEnvDouble(overrides: Partial<ClientEnv> = {}): ClientEnv {
     createId: () => `id-${++ids}`,
     random: () => 0.5,
     seed: 1n,
-    server: async () => new Response('ok'),
+    server: () =>
+      new Promise((resolve) => {
+        resolve(new Response('ok'));
+      }),
     events: createInMemoryPubSub({ logger: createNoopLogger() }),
     createPubSub: () => null,
     openSqlClient: () => Promise.reject(new Error('no local database here')),
@@ -45,7 +48,8 @@ export function clientPubSubArgs(url: string): ClientPubSubArgs {
   const harness = createHarnessClock();
   return {
     url,
-    credentials: async () => ({ token: 'test-credential', anonId: 'device' }),
+    credentials: () =>
+      Promise.resolve({ token: 'test-credential', anonId: 'device' }),
     timers: harness.timers,
     random: () => 0.5,
     logger: createNoopLogger(),

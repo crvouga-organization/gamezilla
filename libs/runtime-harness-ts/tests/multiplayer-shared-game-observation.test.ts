@@ -13,13 +13,15 @@ import {
 // regression: multiplayer-shared-game-was-finished
 test('the same completed board on both devices is not a newly matched game', async () => {
   const { ui } = loadingScreen();
-  ui.snapshotHtml = async () =>
-    '<div data-testid="multiplayer-game" data-game-id="last-match" data-outcome="white"></div>';
+  ui.snapshotHtml = () =>
+    Promise.resolve(
+      '<div data-testid="multiplayer-game" data-game-id="last-match" data-outcome="white"></div>'
+    );
   const act = async (_name: string, gestures: (ui: Driver) => Promise<void>) =>
     gestures(ui);
   await expect(
     expectSharedMultiplayerGame(
-      { act, actAsGuest: act, now: async () => 0 },
+      { act, actAsGuest: act, now: () => Promise.resolve(0) },
       5000
     )
   ).rejects.toThrow('no ongoing game');
@@ -28,14 +30,16 @@ test('the same completed board on both devices is not a newly matched game', asy
 // regression: battleship-observation-hides-private-setup
 test('reading the shared Battleship board leaves each fleet setup open', async () => {
   const { ui, taps } = loadingScreen();
-  ui.snapshotHtml = async () =>
-    '<div data-testid="multiplayer-game" data-game-id="fleet" data-outcome="ongoing"></div>';
+  ui.snapshotHtml = () =>
+    Promise.resolve(
+      '<div data-testid="multiplayer-game" data-game-id="fleet" data-outcome="ongoing"></div>'
+    );
   const act = async (
     _name: string,
     gestures: (driver: Driver) => Promise<void>
   ) => gestures(ui);
   await expectSharedMultiplayerGame(
-    { act, actAsGuest: act, now: async () => 0 },
+    { act, actAsGuest: act, now: () => Promise.resolve(0) },
     5000
   );
   expect(taps).toEqual([]);
@@ -44,22 +48,27 @@ test('reading the shared Battleship board leaves each fleet setup open', async (
 // regression: multiplayer-recovery-given-inherits-pairing-deadline
 test('recovery setup can establish its unfinished game beyond the separate timed pairing assertion', async () => {
   const { ui } = loadingScreen();
-  ui.snapshotHtml = async () =>
-    '<div data-testid="multiplayer-game" data-game-id="fresh-game" data-outcome="ongoing"></div>';
+  ui.snapshotHtml = () =>
+    Promise.resolve(
+      '<div data-testid="multiplayer-game" data-game-id="fresh-game" data-outcome="ongoing"></div>'
+    );
   const get = ui.get.bind(ui);
   const moves: string[] = [];
   ui.get = (id) => {
     const node = get(id);
     return {
       ...node,
-      text: async () => 'White',
-      layout: async () => ({ x: 0, y: 0, width: 400, height: 400 }),
-      tapAt: async () => {},
+      text: () => Promise.resolve('White'),
+      layout: () => Promise.resolve({ x: 0, y: 0, width: 400, height: 400 }),
+      tapAt: () => Promise.resolve(),
       expect: {
         ...node.expect,
-        text: async (value) => {
-          moves.push(value);
-        },
+        text: (value) =>
+          new Promise<void>((resolve) => {
+            moves.push(value);
+
+            resolve();
+          }),
       },
     };
   };

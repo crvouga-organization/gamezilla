@@ -13,7 +13,7 @@ export type RoomAuthResult<Identity> =
   | RoomAuthSuccess<Identity>
   | RoomAuthFailure;
 
-export interface RoomAuth<Identity> {
+export type RoomAuth<Identity> = {
   authenticate(request: Request): Promise<RoomAuthResult<Identity>>;
   authorize?(
     identity: Identity,
@@ -21,4 +21,4 @@ export interface RoomAuth<Identity> {
     command: unknown,
     grants: readonly string[]
   ): Promise<{ ok: true } | { ok: false; reason: string }>;
-}
+};

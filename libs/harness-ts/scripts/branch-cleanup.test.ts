@@ -62,47 +62,67 @@ const pulls: readonly CleanupPull[] = [
   },
 ];
 
-async function compare(_base: string, sha: string): Promise<string> {
-  if (sha === 'orphan')
-    return branchComparison({
-      status: 1,
-      stdout: '',
-      stderr:
-        'gh: No common ancestor between main and 9cf78c38eafca8501bf779973a97d9b3e01501189. (HTTP 404)',
-    });
-  return ['integrated', 'moved', 'merge'].includes(sha) ? 'behind' : 'diverged';
+function compare(_base: string, sha: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    if (sha === 'orphan') {
+      resolve(
+        branchComparison({
+          status: 1,
+          stdout: '',
+          stderr:
+            'gh: No common ancestor between main and 9cf78c38eafca8501bf779973a97d9b3e01501189. (HTTP 404)',
+        })
+      );
+      return;
+    }
+    resolve(
+      ['integrated', 'moved', 'merge'].includes(sha) ? 'behind' : 'diverged'
+    );
+  });
 }
 
 function makePort(removed: string[], archived: string[]): BranchCleanupPort {
   return {
-    async branches() {
-      return names.map((name) => ({
-        name,
-        sha: name,
-        protected: name === 'protected',
-      }));
+    branches() {
+      return new Promise((resolve) => {
+        resolve(
+          names.map((name) => ({
+            name,
+            sha: name,
+            protected: name === 'protected',
+          }))
+        );
+      });
     },
-    async defaultBranch() {
-      return 'main';
+    defaultBranch() {
+      return Promise.resolve('main');
     },
-    async pulls() {
-      return pulls;
+    pulls() {
+      return Promise.resolve(pulls);
     },
     compare,
-    async head(name) {
-      return name === 'moved' ? 'new-work' : name;
+    head(name) {
+      return Promise.resolve(name === 'moved' ? 'new-work' : name);
     },
-    async committedAt(sha) {
-      return sha === 'recent' ? now - day / 2 : now - 10 * day;
+    committedAt(sha) {
+      return Promise.resolve(sha === 'recent' ? now - day / 2 : now - 10 * day);
     },
-    async archive(name, sha) {
-      expect(sha).toBe(name);
-      expect(removed).not.toContain(name);
-      archived.push(name);
+    archive(name, sha) {
+      return new Promise<void>((resolve) => {
+        expect(sha).toBe(name);
+        expect(removed).not.toContain(name);
+        archived.push(name);
+
+        resolve();
+      });
     },
-    async remove(name, expectedSha) {
-      expect(expectedSha).toBe(name);
-      removed.push(name);
+    remove(name, expectedSha) {
+      return new Promise<void>((resolve) => {
+        expect(expectedSha).toBe(name);
+        removed.push(name);
+
+        resolve();
+      });
     },
     now: () => now,
   };
@@ -143,30 +163,31 @@ test('a branch whose integration GitHub cannot compare is retained while the res
         protected: false,
       }));
     },
-    async defaultBranch() {
-      return 'main';
+    defaultBranch() {
+      return Promise.resolve('main');
     },
-    async pulls() {
-      return [];
+    pulls() {
+      return Promise.resolve([]);
     },
     async compare(_base, sha) {
-      if (sha === 'huge')
+      if (sha === 'huge') {
         return branchComparison({
           status: 1,
           stdout: '',
           stderr:
             'gh: Server Error: Sorry, this diff is temporarily unavailable due to heavy server load. (HTTP 500)',
         });
+      }
       return 'behind';
     },
-    async head(name) {
-      return name;
+    head(name) {
+      return Promise.resolve(name);
     },
-    async committedAt() {
-      return now - 10 * day;
+    committedAt() {
+      return Promise.resolve(now - 10 * day);
     },
-    async archive() {
-      throw new Error('an unproven branch is never archived');
+    archive() {
+      return Promise.reject(new Error('an unproven branch is never archived'));
     },
     async remove(name) {
       removed.push(name);

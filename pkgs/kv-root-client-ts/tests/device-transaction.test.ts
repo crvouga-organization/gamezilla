@@ -78,7 +78,11 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
       expect(await first.get(lines)).toEqual({ [lines]: ['saved'] });
       expect(locks.requested).toEqual(
         mode === 'Web Locks'
-          ? ['device:' + lines, 'device:' + lines, 'device:' + marks]
+          ? [
+              `device:${String(lines)}`,
+              `device:${String(lines)}`,
+              `device:${String(marks)}`,
+            ]
           : []
       );
     }
@@ -93,10 +97,8 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
         attempts++;
         throw new Error('edit failed');
       });
-      const next = deviceTransaction(
-        new KvImplInMemory(),
-        lines,
-        async () => 'recovered'
+      const next = deviceTransaction(new KvImplInMemory(), lines, () =>
+        Promise.resolve('recovered')
       );
       await expect(first).rejects.toThrow('edit failed');
       expect(await next).toBe('recovered');

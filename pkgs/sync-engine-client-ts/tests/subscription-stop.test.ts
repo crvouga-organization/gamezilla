@@ -13,10 +13,12 @@ async function flushMicrotasks(): Promise<void> {
   for (let turn = 0; turn < 100; turn++) await Promise.resolve();
 }
 
-function fixture(write: () => Promise<void> = async () => undefined) {
-  const requests: Array<
-    ReturnType<typeof Promise.withResolvers<readonly QueryResponse[]>>
-  > = [];
+function fixture(
+  write: () => Promise<void> = () => Promise.resolve(undefined)
+) {
+  const requests: ReturnType<
+    typeof Promise.withResolvers<readonly QueryResponse[]>
+  >[] = [];
   const posted = Promise.withResolvers<void>();
   const errors: unknown[] = [];
   let writes = 0;
@@ -69,16 +71,29 @@ const SNAPSHOT: readonly QueryResponse[] = [
 test('switching identity releases a pending query without letting its late response write', async () => {
   const f = fixture();
   const pool = createSyncEnginePool();
-  await pool.getOrCreate('guest', async () =>
-    syncEngineDouble({ db: f.db, disconnect: () => f.runtime.stopAndDrain() })
+  await pool.getOrCreate(
+    'guest',
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          syncEngineDouble({
+            db: f.db,
+            disconnect: () => f.runtime.stopAndDrain(),
+          })
+        );
+      })
   );
   f.runtime.start();
   await f.posted.promise;
   let created = false;
-  const next = pool.getOrCreate('account', async () => {
-    created = true;
-    return syncEngineDouble({ db: f.db });
-  });
+  const next = pool.getOrCreate(
+    'account',
+    () =>
+      new Promise((resolve) => {
+        created = true;
+        resolve(syncEngineDouble({ db: f.db }));
+      })
+  );
   try {
     await flushMicrotasks();
     expect(created).toBe(true);

@@ -4,7 +4,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { afterFirstRender } from '@pkgs/ui-shell-client-ts/opening';
 
 function heldFrames(): AnimationFramePort & { paint: () => void } {
-  const waiting: Array<(timestampMs: number) => void> = [];
+  const waiting: ((timestampMs: number) => void)[] = [];
   return {
     request: (callback) => waiting.push(callback),
     cancel: () => {},

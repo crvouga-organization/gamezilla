@@ -35,33 +35,31 @@ export function unfinishedSetupHost(
     },
     browser: null,
     showsPuzzleAnswers: false,
-    open: async () => {},
-    openAndChooseSettings: async () => {
-      throw new Error('Unexpected app opening');
-    },
-    reopenEachScreen: async () => {
-      throw new Error('Unexpected screen opening');
-    },
-    openPeer: async () => {},
+    open: async () => Promise.resolve(),
+    openAndChooseSettings: () =>
+      Promise.reject(new Error('Unexpected app opening')),
+    reopenEachScreen: () =>
+      Promise.reject(new Error('Unexpected screen opening')),
+    openPeer: async () => Promise.resolve(),
     peerDevice: {
-      spaceLink: async () => '',
-      reopen: async () => {},
-      offline: async () => {},
-      online: async () => {},
-      anotherSignedInDevice: async () => {},
+      spaceLink: () => Promise.resolve(''),
+      reopen: async () => Promise.resolve(),
+      offline: async () => Promise.resolve(),
+      online: async () => Promise.resolve(),
+      anotherSignedInDevice: async () => Promise.resolve(),
     },
     act,
     actAsGuest: act,
     copiedSpaceLink: loadingUnused,
     guestMember: loadingUnused,
-    spaceLink: async () => '',
-    openLink: async () => {},
-    openGuest: async () => {},
-    offline: async () => {},
-    online: async () => {},
-    reopen: async () => {},
-    defer: () => {},
-    settle: () => {},
+    spaceLink: () => Promise.resolve(''),
+    openLink: async () => Promise.resolve(),
+    openGuest: async () => Promise.resolve(),
+    offline: async () => Promise.resolve(),
+    online: async () => Promise.resolve(),
+    reopen: async () => Promise.resolve(),
+    defer: () => undefined,
+    settle: () => undefined,
   };
 }
 
@@ -109,8 +107,9 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
   return {
     get: loadingUnused,
     attribute: async (name) => {
-      if (name === 'aria-pressed')
+      if (name === 'aria-pressed') {
         return String(id === CLOCK_CHOICE + state.selected.replace('+', '-'));
+      }
       return state.ongoing ? 'ongoing' : null;
     },
     tapAt: loadingUnused,
@@ -133,7 +132,9 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
         return;
       }
       expect(waitState).toBe('visible');
-      if (id === 'multiplayer-dismiss') return;
+      if (id === 'multiplayer-dismiss') {
+        return;
+      }
       expect(
         [id, ...(options?.visibleOr ?? [])].some((candidate) =>
           loadingVisible(state, candidate)
@@ -143,9 +144,11 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
     },
     text: loadingUnused,
     isVisible: async () => loadingVisible(state, id),
-    tap: async () => loadingTap(state, id),
+    tap: async () => {
+      loadingTap(state, id);
+    },
     expect: {
-      hidden: async () => {},
+      hidden: async () => Promise.resolve(),
       text: loadingUnused,
       visible: async () => {
         if (id === 'multiplayer-waiting') state.taps.push('waiting-row-shown');
@@ -170,7 +173,7 @@ export function loadingScreen(leftover = false): {
     launch: loadingUnused,
     close: loadingUnused,
     key: loadingUnused,
-    snapshotHtml: async () => '',
+    snapshotHtml: () => Promise.resolve(''),
     get: (id) => loadingNode(state, id),
   };
   return { ui, taps: state.taps };
@@ -184,12 +187,16 @@ export async function matchedDuringStop(ongoing: boolean, matched: boolean) {
     const node = get(id);
     return {
       ...node,
-      isVisible: async () =>
-        id === 'multiplayer-stop'
-          ? searching
-          : id === 'multiplayer-game'
-            ? matched
-            : node.isVisible(),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(
+            id === 'multiplayer-stop'
+              ? searching
+              : id === 'multiplayer-game'
+                ? matched
+                : node.isVisible()
+          );
+        }),
       tap: async (options) => {
         if (id === 'multiplayer-stop') {
           searching = false;

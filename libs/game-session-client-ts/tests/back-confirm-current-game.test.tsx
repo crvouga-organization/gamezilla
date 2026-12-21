@@ -38,12 +38,13 @@ function mountBack(first: GameSession) {
         draft: createMemo(() => ''),
         complete: () => true,
       },
-      send: async (choice) => {
-        sent.push(choice);
-        if (choice.operation === 'resign' && choice.gameId === current().id)
-          setCurrent((game) => ({ ...game, status: 'completed' }));
-        return null;
-      },
+      send: (choice) =>
+        new Promise((resolve) => {
+          sent.push(choice);
+          if (choice.operation === 'resign' && choice.gameId === current().id)
+            setCurrent((game) => ({ ...game, status: 'completed' }));
+          resolve(null);
+        }),
     });
     const { Dialog, back } = useLeavePlay(
       { current, myId: () => 'alice', ...choices },

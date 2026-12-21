@@ -96,7 +96,7 @@ function coerceMicrosObject(value: unknown): unknown {
   if (value == null || typeof value !== 'object') return value;
   const rec = value;
   if (!('micros' in rec)) return value;
-  return { ...rec, micros: asBigint(rec['micros']) };
+  return { ...rec, micros: asBigint(rec.micros) };
 }
 
 function asBigint(value: unknown): unknown {

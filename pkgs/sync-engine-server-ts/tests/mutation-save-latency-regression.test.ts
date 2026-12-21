@@ -55,7 +55,7 @@ function wrapWaveTracker(inner: SqlClient) {
   let inFlight = 0;
   let waves = 0;
   let maxConcurrency = 0;
-  const waveOf: Array<{ readonly sql: string; readonly wave: number }> = [];
+  const waveOf: { readonly sql: string; readonly wave: number }[] = [];
   const track = async <T>(text: string, work: () => Promise<T>): Promise<T> => {
     if (inFlight === 0) waves += 1;
     const currentWave = waves;
@@ -236,12 +236,13 @@ function buildOverlapApp(raw: SqlClient, trackWork: () => Promise<void>) {
     },
   });
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => raw,
     queries: queryRegistry([]),
     mutations: mutationRegistry([saveItem]),
@@ -304,13 +305,19 @@ test('notifyChannels uses publishBatch when publishing multiple topics', async (
   let batchCalls = 0;
   let batchedTopics: string[] = [];
   const pubsub: PubSub = {
-    publish: async () => {
-      singleCalls += 1;
-    },
-    publishBatch: async (messages) => {
-      batchCalls += 1;
-      batchedTopics = messages.map((m) => m.topic);
-    },
+    publish: () =>
+      new Promise<void>((resolve) => {
+        singleCalls += 1;
+
+        resolve();
+      }),
+    publishBatch: (messages) =>
+      new Promise<void>((resolve) => {
+        batchCalls += 1;
+        batchedTopics = messages.map((m) => m.topic);
+
+        resolve();
+      }),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,

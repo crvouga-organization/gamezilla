@@ -221,7 +221,7 @@ async function shownGameId(ui: Driver, timeoutMs: number): Promise<string> {
     tag?.match(/\sdata-outcome="([^"]+)"/)?.[1] === 'ongoing',
     'there is no ongoing game on the multiplayer board'
   );
-  const id = tag?.match(/data-game-id="([^"]+)"/)?.[1];
+  const id = /data-game-id="([^"]+)"/.exec(tag)?.[1];
   check(
     id !== undefined && id.length > 0,
     'the multiplayer board has no game identity'

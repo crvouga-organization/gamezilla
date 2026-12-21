@@ -65,8 +65,7 @@ export function matchesPackItem(
 ): puzzle is ContentRevision {
   const { pack, item } = choice;
   return (
-    puzzle !== undefined &&
-    puzzle.kind === 'puzzle' &&
+    puzzle?.kind === 'puzzle' &&
     puzzle.document_id === item.puzzleId &&
     puzzle.game_id === pack.game_id &&
     puzzle.owner_id === BUNDLED_OWNER_ID &&

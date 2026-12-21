@@ -53,7 +53,7 @@ function checkoutDriver(state: CheckoutState) {
         visible: async () => {
           expect(state.loaded).toBe(state.destination);
         },
-        hidden: async () => {},
+        hidden: async () => Promise.resolve(),
       },
       isVisible: async () => shownOnBilling(state, id),
       attribute: async (name: string) =>
@@ -62,7 +62,7 @@ function checkoutDriver(state: CheckoutState) {
         name === 'data-state'
           ? state.membership
           : null,
-      text: async () => 'paid',
+      text: () => Promise.resolve('paid'),
     }),
   };
 }
@@ -93,7 +93,7 @@ function checkoutWorld(state: CheckoutState): ProductHarness {
         expect(state.loaded).toBe(app + '/more/billing');
         state.membership = 'trialing';
       },
-      waitForIdle: async () => {},
+      waitForIdle: async () => Promise.resolve(),
       network: { partitions: () => [] },
     },
     harness: { billing: { all: () => [] } },

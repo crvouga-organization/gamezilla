@@ -27,7 +27,7 @@ const meta = {
     canControl: true,
     canReplay: true,
     onRefresh: fn(),
-    onCommand: fn(async () => undefined),
+    onCommand: fn(() => Promise.resolve(undefined)),
     onOpen: fn(),
   },
 } satisfies Meta<typeof SyntheticUserScreenView>;

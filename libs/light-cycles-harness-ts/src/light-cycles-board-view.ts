@@ -100,7 +100,7 @@ function trailCells(d: string | null): string[] {
 function tagOf(html: string, testId: string): string | null {
   const id = testId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return (
-    html.match(new RegExp(`<[^>]*\\sdata-testid="${id}"[^>]*>`))?.[0] ?? null
+    new RegExp(`<[^>]*\\sdata-testid="${id}"[^>]*>`).exec(html)?.[0] ?? null
   );
 }
 

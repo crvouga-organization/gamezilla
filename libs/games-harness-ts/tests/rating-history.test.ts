@@ -126,12 +126,12 @@ test('signed-in Chess history combines opponent rating at the start with numbere
     ['1500..1600 1.e4', 1, first],
   ] as const) {
     await search.input(query);
-    await record.expect.text('Move ' + ply, { exact: false });
+    await record.expect.text(`Move ${ply}`, { exact: false });
     await record.expect.text(name, { exact: false });
     await openReplayRecord(s, 'alice');
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
     await alice.get(Handles.navBack).tap();
-    await record.expect.text('Move ' + ply, { exact: false });
+    await record.expect.text(`Move ${ply}`, { exact: false });
     await search.clear();
   }
 }, 120_000);

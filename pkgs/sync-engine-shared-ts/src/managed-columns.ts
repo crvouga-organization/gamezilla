@@ -200,8 +200,8 @@ export function injectUpdate<T>(
     return query;
   }
   const nowIso = env.now().toISOString();
-  const setMatch = text.match(/\bSET\b/i);
-  if (setMatch === null || setMatch.index === undefined) return query;
+  const setMatch = /\bSET\b/i.exec(text);
+  if (setMatch?.index === undefined) return query;
   const insertAt = setMatch.index + setMatch[0].length;
   const nextText = `${text.slice(0, insertAt)} updated_at = ?,${text.slice(insertAt)}`;
   return sqlWithValues<T>(nextText, [nowIso, ...query.values]);

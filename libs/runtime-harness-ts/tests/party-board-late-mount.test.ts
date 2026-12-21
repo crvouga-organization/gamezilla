@@ -26,12 +26,18 @@ function lateBoard(): Driver {
   let mounted = false;
   const board: DriverNode = {
     ...base.get('game-session-public'),
-    attribute: async () => (mounted ? JSON.stringify(SESSION) : null),
+    attribute: () =>
+      new Promise((resolve) => {
+        resolve(mounted ? JSON.stringify(SESSION) : null);
+      }),
     expect: {
       ...base.get('game-session-public').expect,
-      visible: async () => {
-        mounted = true;
-      },
+      visible: () =>
+        new Promise<void>((resolve) => {
+          mounted = true;
+
+          resolve();
+        }),
     },
   };
   return { ...base, get: () => board };

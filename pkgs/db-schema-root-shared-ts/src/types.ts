@@ -107,23 +107,29 @@ export type PartialIndexDef = {
 
 export type Snapshot = {
   readonly tables: {
-    readonly [table: string]: { readonly [column: string]: ColumnType };
+    readonly [table: string]: Readonly<Record<string, ColumnType>>;
   };
   readonly retiredColumns: {
-    readonly [table: string]: {
-      readonly [column: string]: {
-        readonly type: ColumnType;
-        readonly note: string;
-      };
-    };
+    readonly [table: string]: Readonly<
+      Record<
+        string,
+        {
+          readonly type: ColumnType;
+          readonly note: string;
+        }
+      >
+    >;
   };
   readonly physicalOverrides: {
-    readonly [table: string]: {
-      readonly [column: string]: {
-        readonly postgres?: string;
-        readonly sqlite?: string;
-      };
-    };
+    readonly [table: string]: Readonly<
+      Record<
+        string,
+        {
+          readonly postgres?: string;
+          readonly sqlite?: string;
+        }
+      >
+    >;
   };
   readonly retiredTables: readonly {
     readonly name: string;

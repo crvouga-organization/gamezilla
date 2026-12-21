@@ -8,10 +8,10 @@ type Db = SyncEngine['db'];
 
 function unusedDb(): Db {
   const client: Db = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     transaction: (body) => body(client),
     prepare: unusedMember,
   };
@@ -23,11 +23,11 @@ export function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
     db: unusedDb(),
     watch: unusedMember,
     openQuery: unusedMember,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unusedMember,
     subscribeQueries: unusedMember,
     status: { getSnapshot: unusedMember, subscribe: unusedMember },

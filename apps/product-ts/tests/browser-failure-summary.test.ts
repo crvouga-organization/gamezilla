@@ -21,7 +21,9 @@ test('failure evidence retains pending boot stages without copying arbitrary dia
         'session.token=secret\nstartup.pending=db.migrate,secret,client.boot.pool,db.migrate',
       stages: BROWSER_STARTUP_STAGES,
     },
-    directories: async () => (async function* () {})(),
+    directories: async () => {
+      return (async function* () {})();
+    },
     timers,
   });
   expect(JSON.parse(result)).toHaveProperty('pendingStartup', [
@@ -48,15 +50,16 @@ test('offline failure evidence retains bounded identity and database names witho
       readKeys.push(key);
       return stored[key] ?? null;
     },
-    directories: async () =>
-      (async function* () {
+    directories: async () => {
+      return (async function* () {
         yield ['secret-bearer', { kind: 'directory' }] as const;
         for (let index = 0; index < 20; index++)
           yield [
             `user_${index.toString(16).padStart(12, '0')}`,
             { kind: 'directory' },
           ] as const;
-      })(),
+      })();
+    },
     timers,
   });
   const state = JSON.parse(result);
@@ -88,9 +91,7 @@ test('unavailable or stalled browser storage cannot mask the original failure', 
     readIdentity: () => {
       throw new Error('secret-token');
     },
-    directories: async () => {
-      throw new Error('secret-token');
-    },
+    directories: () => Promise.reject(new Error('secret-token')),
     timers,
   });
   expect(JSON.parse(unavailable)).toEqual({
@@ -121,9 +122,10 @@ test('unavailable or stalled browser storage cannot mask the original failure', 
   clock.advance(1_500);
   expect(await parked).toBe('timeout');
   expect(
-    await readBrowserStorageEvidence(async () => {
-      throw new Error('secret-token');
-    }, timers)
+    await readBrowserStorageEvidence(
+      () => Promise.reject(new Error('secret-token')),
+      timers
+    )
   ).toBe('unavailable');
   expect(clock.pendingOneShotCount()).toBe(0);
 });

@@ -17,12 +17,16 @@ export class HandleFriendsNotificationsActionUseCase {
     }
   ) {}
 
-  async execute(
+  execute(
     args: FriendsNotificationsActionArgs
   ): Promise<FriendsNotificationsActionResult> {
-    return this.db.transaction(async (tx) => {
-      const handler = new FriendsNotificationsActionHandler(tx, this.time);
-      return handler.handle(args);
+    return new Promise<FriendsNotificationsActionResult>((resolve) => {
+      resolve(
+        this.db.transaction(async (tx) => {
+          const handler = new FriendsNotificationsActionHandler(tx, this.time);
+          return handler.handle(args);
+        })
+      );
     });
   }
 }

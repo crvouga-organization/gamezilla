@@ -4,7 +4,7 @@ export type ClientTransportHandlers = {
   onError?: (err: unknown) => void;
 };
 
-export interface ClientTransport {
+export type ClientTransport = {
   readonly isConnected: boolean;
   connect(): void | Promise<void>;
   sendJson(payload: unknown): void;
@@ -13,4 +13,4 @@ export interface ClientTransport {
   destroy(): void;
   probeLiveness?(): void;
   reconnect?(): void;
-}
+};

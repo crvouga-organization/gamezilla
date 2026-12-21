@@ -60,7 +60,7 @@ export function wallStopwatch(): () => number {
 }
 
 export function wallDeadline(ms: number, onExpire: () => void): () => void {
-  if (ms === Number.POSITIVE_INFINITY) return () => {};
+  if (ms === Number.POSITIVE_INFINITY) return () => undefined;
   const timer = setTimeout(onExpire, ms);
   return () => clearTimeout(timer);
 }

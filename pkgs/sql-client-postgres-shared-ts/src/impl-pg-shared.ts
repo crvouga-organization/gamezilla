@@ -131,22 +131,23 @@ export type PgRawSearchPathPinQueryArgs = {
   values?: unknown[] | undefined;
 };
 
-export async function pgRawQueryWithSearchPathPin(
+export function pgRawQueryWithSearchPathPin(
   args: PgRawSearchPathPinQueryArgs
 ): Promise<QueryResult> {
-  const { execQuery, dbScope, pinSearchPathEachQuery, text, values } = args;
-  if (!pinSearchPathEachQuery) {
-    if (values !== undefined && values.length > 0) {
-      return execQuery(text, values);
+  return new Promise<QueryResult>((resolve) => {
+    const { execQuery, dbScope, pinSearchPathEachQuery, text, values } = args;
+    if (!pinSearchPathEachQuery) {
+      if (values !== undefined && values.length > 0) {
+        resolve(execQuery(text, values));
+        return;
+      }
+      resolve(execQuery(text));
+      return;
     }
-    return execQuery(text);
-  }
-  return pgQueryOnPinnedSession(
-    { query: execQuery },
-    dbScope,
-    text,
-    values ?? []
-  );
+    resolve(
+      pgQueryOnPinnedSession({ query: execQuery }, dbScope, text, values ?? [])
+    );
+  });
 }
 
 export function wrapPgPoolWithSearchPathPin(
@@ -274,8 +275,8 @@ export function createPgSessionClient(
     execGuardedPgSql(poolClient, control, sql, values);
   const self: PostgresSqlClient = {
     dbScope,
-    connect: async () => {},
-    disconnect: async () => {},
+    connect: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
     query: <T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> =>
       runSql(query.sql, query.values).then((res) => pgQueryRows(res, query)),
     run: (query: Sql<unknown>): Promise<RunResult> =>
@@ -288,14 +289,15 @@ export function createPgSessionClient(
       run: (params?: Value[]) =>
         runSql(query.sql, params).then(pgRunResultFromQuery),
     }),
-    transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> => {
-      if (control.isClosed()) {
-        throw new Error(
-          'Transaction has already ended; queries are not permitted after transaction completion'
-        );
-      }
-      return fn(self);
-    },
+    transaction: <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> =>
+      new Promise<T>((resolve) => {
+        if (control.isClosed()) {
+          throw new Error(
+            'Transaction has already ended; queries are not permitted after transaction completion'
+          );
+        }
+        resolve(fn(self));
+      }),
   };
   return self;
 }

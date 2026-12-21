@@ -72,7 +72,7 @@ function warehouse(day: number): Clip {
     name: 'Sokoban',
     hook: 'Can you park it?',
     hint: 'Push each box onto a green dot.',
-    answer: moves + ' moves',
+    answer: `${moves} moves`,
     draw(t) {
       const { worker, crates } = pick(
         states,
@@ -95,7 +95,7 @@ function knight(rand: RandomIndex, day: number): Clip {
     name: 'Chess',
     hook: 'Which pawn?',
     hint: 'One knight move. One capture.',
-    answer: 'Knight takes ' + String.fromCharCode(97 + a) + (8 - b),
+    answer: `${'Knight takes ' + String.fromCharCode(97 + a)}${8 - b}`,
     draw(t) {
       const p = progress(t);
       return (
@@ -143,7 +143,7 @@ function connect(rand: RandomIndex, day: number): Clip {
     name: 'Connect Four',
     hook: 'Red to win',
     hint: 'Which column makes four?',
-    answer: 'Column ' + (col + gap + 1),
+    answer: `Column ${col + gap + 1}`,
     draw(t) {
       return (
         list(7, (i) => text([58 + 114 * i, 58], String(i + 1), 46)) +
@@ -174,10 +174,9 @@ function fleet(rand: RandomIndex): Clip {
     name: 'Battleship',
     hook: 'Fire one shot',
     hint: 'Finish the four-cell ship.',
-    answer:
-      'Target ' +
-      String.fromCharCode(65 + (flip ? row : start + 3)) +
-      (flip ? start + 4 : row + 1),
+    answer: `${
+      'Target ' + String.fromCharCode(65 + (flip ? row : start + 3))
+    }${flip ? start + 4 : row + 1}`,
     draw(t) {
       const cell = (i: number) =>
         [
@@ -208,7 +207,7 @@ function cards(rand: RandomIndex): Clip {
     name: 'Hearts',
     hook: 'Who takes it?',
     hint: 'Card 1 led. Follow the suit.',
-    answer: 'Card ' + (winner + 1) + ' wins',
+    answer: `Card ${winner + 1}` + ' wins',
     draw(t) {
       return list(4, (i) => {
         const suit =
@@ -238,7 +237,7 @@ function cards(rand: RandomIndex): Clip {
             139,
             color
           ) +
-          text([left + 143, top + 289], 'CARD ' + (i + 1), 29, ink)
+          text([left + 143, top + 289], `CARD ${i + 1}`, 29, ink)
         );
       });
     },

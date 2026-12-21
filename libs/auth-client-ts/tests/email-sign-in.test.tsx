@@ -24,7 +24,7 @@ function mountEmail(resend?: () => Promise<void>) {
       session: {
         getSnapshot: () => ({ session: null, isHydrated: true, error: null }),
         subscribe: () => () => undefined,
-        refresh: async () => undefined,
+        refresh: () => Promise.resolve(undefined),
       },
     }),
     requestEmailLink: (address: string) => {

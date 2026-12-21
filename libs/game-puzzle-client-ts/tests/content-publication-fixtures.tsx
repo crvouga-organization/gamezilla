@@ -13,7 +13,7 @@ import { authorView, publicationView } from './puzzle-fixture-views';
 
 export const DESKTOP = { width: 1440, height: 900 } as const;
 export const PHONE = { width: 390, height: 844 } as const;
-const resolved = async (): Promise<void> => undefined;
+const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 export function mount(
   ui: () => JSX.Element,

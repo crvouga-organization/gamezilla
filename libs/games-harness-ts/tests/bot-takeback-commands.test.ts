@@ -54,7 +54,7 @@ function commands() {
   const current = () => present(GameSessionsAttr.from(state).current, 'table');
   function decide(payload: Message, actor = 'alice') {
     ts += 1000;
-    return room.decide(state, { id: 'step-' + ts, ts, payload }, actor);
+    return room.decide(state, { id: `step-${ts}`, ts, payload }, actor);
   }
   function send(payload: Message) {
     const result = decide(payload);

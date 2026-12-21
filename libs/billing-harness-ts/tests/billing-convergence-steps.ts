@@ -114,9 +114,9 @@ type ProviderChange = (
   subscription: Stripe.Subscription
 ) => Promise<void>;
 
-const PROVIDER_CHANGES: {
-  readonly [Kind in ProviderChangeStep['kind']]: ProviderChange;
-} = {
+const PROVIDER_CHANGES: Readonly<
+  Record<ProviderChangeStep['kind'], ProviderChange>
+> = {
   'cancel-now': async (world, { id }) => {
     await world.provider.stripe.subscriptions.cancel(id);
   },

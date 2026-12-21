@@ -43,7 +43,7 @@ export function SyntheticUserReplayScreen(): JSX.Element {
           denial={denial}
           user={undefined}
           result={null}
-          onReplay={async () => undefined}
+          onReplay={() => Promise.resolve(undefined)}
         />
       )}
     >

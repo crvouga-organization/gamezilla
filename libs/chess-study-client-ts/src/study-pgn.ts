@@ -235,7 +235,7 @@ function sanMove(
   comment: string
 ): NotedMove | null {
   if (token.length > 12) return null;
-  const suffix = token.match(/[!?]{1,2}$/)?.[0];
+  const suffix = /[!?]{1,2}$/.exec(token)?.[0];
   const san = token
     .slice(0, token.length - (suffix?.length ?? 0))
     .replaceAll('0', 'O');

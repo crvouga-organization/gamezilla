@@ -232,7 +232,12 @@ export function createRaceHarness(options: RaceOptions) {
       requestId: () => `req-${++reqSeq}`,
       online: () => true,
       now: () => 5_000,
-      refresh: async () => syncLocal(),
+      refresh: () =>
+        new Promise<void>((resolve) => {
+          syncLocal();
+
+          resolve();
+        }),
       clearError: options.clearError,
       optimistic,
     };

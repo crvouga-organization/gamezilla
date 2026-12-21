@@ -21,11 +21,12 @@ function unreachableOnce(identities: readonly AuthIdentity[]): AuthServerPort {
   let calls = 0;
   return {
     ...listing,
-    getUser: async (externalUserId, tx) => {
-      calls += 1;
-      if (calls === 1) throw new Error('identity provider unreachable');
-      return listing.getUser(externalUserId, tx);
-    },
+    getUser: (externalUserId, tx) =>
+      new Promise((resolve) => {
+        calls += 1;
+        if (calls === 1) throw new Error('identity provider unreachable');
+        resolve(listing.getUser(externalUserId, tx));
+      }),
   };
 }
 

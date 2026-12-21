@@ -43,18 +43,24 @@ export function deliveryMeasures(
 ): Readonly<Record<string, Measure>> {
   const all = deliveries(faults);
   return {
-    'note-delivered': async (context): Promise<Measurement> => ({
-      kind: 'events',
-      events: all
-        .filter(within(context))
-        .map((d) => ({ atMs: d.atMs, good: d.delivered })),
-    }),
-    'note-delivery-time': async (context): Promise<Measurement> => ({
-      kind: 'samples',
-      samples: all
-        .filter(within(context))
-        .filter((d) => d.delivered)
-        .map((d) => ({ atMs: d.atMs, value: d.ms })),
-    }),
+    'note-delivered': (context): Promise<Measurement> =>
+      new Promise<Measurement>((resolve) => {
+        resolve({
+          kind: 'events',
+          events: all
+            .filter(within(context))
+            .map((d) => ({ atMs: d.atMs, good: d.delivered })),
+        });
+      }),
+    'note-delivery-time': (context): Promise<Measurement> =>
+      new Promise<Measurement>((resolve) => {
+        resolve({
+          kind: 'samples',
+          samples: all
+            .filter(within(context))
+            .filter((d) => d.delivered)
+            .map((d) => ({ atMs: d.atMs, value: d.ms })),
+        });
+      }),
   };
 }

@@ -47,18 +47,19 @@ function stubProvider(
     provider: 'stub',
     startCheckout: () => Promise.reject(new Error('unused')),
     openPortal: () => Promise.reject(new Error('unused')),
-    cancelMembership: async () => {},
-    refundPayment: async () => {},
-    readCallback: async () => ({ kind: 'ignored' }),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => payments,
-    readMembership: async (id) => {
-      reads.push(id);
-      return current();
-    },
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () => Promise.resolve(),
+    readCallback: () => Promise.resolve({ kind: 'ignored' }),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve(payments),
+    readMembership: (id) =>
+      new Promise((resolve) => {
+        reads.push(id);
+        resolve(current());
+      }),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
   };
   return { provider, reads };
 }

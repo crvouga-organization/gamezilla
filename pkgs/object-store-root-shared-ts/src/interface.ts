@@ -1,10 +1,10 @@
-export interface StoredObject {
+export type StoredObject = {
   readonly body: ReadableStream<Uint8Array>;
   readonly contentType: string;
   readonly size: number;
-}
+};
 
-export interface ObjectStore {
+export type ObjectStore = {
   get(key: string): Promise<StoredObject | null>;
 
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
@@ -20,4 +20,4 @@ export interface ObjectStore {
   listKeys(prefix?: string): Promise<readonly string[]>;
 
   withPrefix(prefix: string): ObjectStore;
-}
+};

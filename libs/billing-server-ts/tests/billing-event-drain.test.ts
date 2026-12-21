@@ -39,7 +39,10 @@ async function world() {
   let ids = 0;
   const notified: string[] = [];
   const provider = stubProvider({
-    readMembership: async () => ({ ...CHANGE, membership: CHANGE.membership }),
+    readMembership: () =>
+      new Promise((resolve) => {
+        resolve({ ...CHANGE, membership: CHANGE.membership });
+      }),
   });
   const deps = {
     getSqlClient: () => db,

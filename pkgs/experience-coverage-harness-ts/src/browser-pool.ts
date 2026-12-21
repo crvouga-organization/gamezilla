@@ -79,16 +79,18 @@ export async function buildAuditTreeInitScript(): Promise<string> {
 
 export { resolveChromeBinary } from './chrome';
 export { startStaticStorybook } from './static-storybook';
-export async function launchPinnedBrowser(
-  overridePath?: string
-): Promise<Browser> {
-  const executablePath = resolveChromeBinary(overridePath);
-  const args = [
-    '--disable-dev-shm-usage',
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-  ];
-  return chromium.launch(executablePath ? { executablePath, args } : { args });
+export function launchPinnedBrowser(overridePath?: string): Promise<Browser> {
+  return new Promise<Browser>((resolve) => {
+    const executablePath = resolveChromeBinary(overridePath);
+    const args = [
+      '--disable-dev-shm-usage',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+    ];
+    resolve(
+      chromium.launch(executablePath ? { executablePath, args } : { args })
+    );
+  });
 }
 
 async function dispatchPlayClick(page: Page, input: object): Promise<void> {

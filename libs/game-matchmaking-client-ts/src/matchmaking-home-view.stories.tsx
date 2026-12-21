@@ -318,7 +318,7 @@ export const FleetPresets: Story = {
 function wordTilesSearch(players: 3 | 4): Story {
   return {
     render: (args) =>
-      renderStory({ gameId: games.wordTiles + '-' + players })(args),
+      renderStory({ gameId: `${games.wordTiles + '-'}${players}` })(args),
     args: {
       title: players === 3 ? 'Word Tiles for three' : 'Word Tiles for four',
       goal: 'Build words on the board. The highest score wins.',

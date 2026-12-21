@@ -28,22 +28,24 @@ function createRecordingProxy(
       recording.calls.push({ kind: 'query', sql: q.sql, values: q.values });
       return sqlClient.query(q);
     },
-    run: async (q) => {
-      recording.calls.push({ kind: 'run', sql: q.sql, values: q.values });
-      return sqlClient.run(q);
-    },
+    run: (q) =>
+      new Promise((resolve) => {
+        recording.calls.push({ kind: 'run', sql: q.sql, values: q.values });
+        resolve(sqlClient.run(q));
+      }),
     transaction: (fn) =>
       sqlClient.transaction(async (tx) => {
         const wrapped: SqlClient = {
           ...tx,
-          run: async (q) => {
-            recording.calls.push({
-              kind: 'run',
-              sql: q.sql,
-              values: q.values,
-            });
-            return tx.run(q);
-          },
+          run: (q) =>
+            new Promise((resolve) => {
+              recording.calls.push({
+                kind: 'run',
+                sql: q.sql,
+                values: q.values,
+              });
+              resolve(tx.run(q));
+            }),
           query: async (q) => {
             recording.calls.push({
               kind: 'query',

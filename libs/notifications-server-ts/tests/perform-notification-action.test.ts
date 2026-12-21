@@ -34,10 +34,13 @@ type World = {
 
 function recordingPubSub(topics: string[], events: PublishedEvent[]): PubSub {
   return {
-    publish: async (topic, data) => {
-      topics.push(String(topic));
-      events.push({ topic: String(topic), data });
-    },
+    publish: (topic, data) =>
+      new Promise<void>((resolve) => {
+        topics.push(String(topic));
+        events.push({ topic: String(topic), data });
+
+        resolve();
+      }),
     subscribe: () => {
       throw new Error('publish-only');
     },
@@ -54,13 +57,17 @@ async function withWorld<T>(body: (world: World) => Promise<T>): Promise<T> {
     published: [],
     events: [],
     calls: [],
-    behaviour: async () => ({ notifyUserIds: ['alice', 'bob'] }),
+    behaviour: () => Promise.resolve({ notifyUserIds: ['alice', 'bob'] }),
   };
   setServerPubSub(recordingPubSub(world.published, world.events));
-  registerNotificationActionHandler('friends', async (ctx) => {
-    world.calls.push(ctx);
-    return world.behaviour(ctx);
-  });
+  registerNotificationActionHandler(
+    'friends',
+    (ctx) =>
+      new Promise((resolve) => {
+        world.calls.push(ctx);
+        resolve(world.behaviour(ctx));
+      })
+  );
   try {
     await seedNotification(engine.db, engine.clock, {
       userId: 'alice',
@@ -219,12 +226,13 @@ describe('performNotificationAction handler outcomes', () => {
 describe('performNotificationAction handler refusals', () => {
   test('a domain refusal by the handler is reported with its code and message', () =>
     withWorld(async (w) => {
-      w.behaviour = async () => {
-        throw new MutationError(
-          'FRIENDS_FORBIDDEN',
-          'Friend request is not pending.'
-        );
-      };
+      w.behaviour = () =>
+        new Promise<never>(() => {
+          throw new MutationError(
+            'FRIENDS_FORBIDDEN',
+            'Friend request is not pending.'
+          );
+        });
       const submitted = await perform(w, {
         notificationId: ALICE_ITEM,
         actionId: 'accept',
@@ -244,12 +252,13 @@ describe('performNotificationAction handler refusals', () => {
 
   test('a notifications refusal by the handler is a definitive refusal', () =>
     withWorld(async (w) => {
-      w.behaviour = async () => {
-        throw new NotificationsError(
-          'NOTIFICATIONS_INVALID_PAYLOAD',
-          'Missing requestId in notification payload'
-        );
-      };
+      w.behaviour = () =>
+        new Promise<never>(() => {
+          throw new NotificationsError(
+            'NOTIFICATIONS_INVALID_PAYLOAD',
+            'Missing requestId in notification payload'
+          );
+        });
       const submitted = await perform(w, {
         notificationId: ALICE_ITEM,
         actionId: 'accept',
@@ -270,11 +279,12 @@ describe('performNotificationAction retries and ordering', () => {
   test('an unexpected failure is retried, then succeeds without acting twice', () =>
     withWorld(async (w) => {
       let attempts = 0;
-      w.behaviour = async () => {
-        attempts += 1;
-        if (attempts === 1) throw new Error('connection reset');
-        return { notifyUserIds: ['alice'] };
-      };
+      w.behaviour = () =>
+        new Promise((resolve) => {
+          attempts += 1;
+          if (attempts === 1) throw new Error('connection reset');
+          resolve({ notifyUserIds: ['alice'] });
+        });
       const submitted = await perform(w, {
         notificationId: ALICE_ITEM,
         actionId: 'accept',
@@ -299,10 +309,11 @@ describe('performNotificationAction retries and ordering', () => {
   test('operations on one notification run in the order they were accepted', () =>
     withWorld(async (w) => {
       const order: string[] = [];
-      w.behaviour = async (ctx) => {
-        order.push(ctx.actionId);
-        return { notifyUserIds: [] };
-      };
+      w.behaviour = (ctx) =>
+        new Promise((resolve) => {
+          order.push(ctx.actionId);
+          resolve({ notifyUserIds: [] });
+        });
       await w.engine.submit(performNotificationAction, {
         notificationId: ALICE_ITEM,
         actionId: 'accept',
@@ -331,11 +342,12 @@ test('performNotificationAction forwards handler row images and a checkpoint on 
       to_user_id: 'alice',
       status: 'accepted',
     };
-    w.behaviour = async () => ({
-      notifyUserIds: ['alice', 'bob'],
-      tables: ['friends_requests'],
-      rows: { friends_requests: [requestRow] },
-    });
+    w.behaviour = () =>
+      Promise.resolve({
+        notifyUserIds: ['alice', 'bob'],
+        tables: ['friends_requests'],
+        rows: { friends_requests: [requestRow] },
+      });
     await perform(w, { notificationId: ALICE_ITEM, actionId: 'accept' });
     const actionPushes = w.events.filter((event) => hasRequestRows(event.data));
     const topics = actionPushes.map((event) => event.topic).sort();

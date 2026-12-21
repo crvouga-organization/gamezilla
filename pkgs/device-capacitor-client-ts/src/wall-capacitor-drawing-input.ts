@@ -138,7 +138,7 @@ function nativeStroke() {
     }
   }
   window.addEventListener('message', (event: MessageEvent<unknown>) => {
-    if (event.data !== 'drawing-surface-' + generation || !event.ports[0])
+    if (event.data !== `drawing-surface-${generation}` || !event.ports[0])
       return;
     disconnect();
     const port = event.ports[0];

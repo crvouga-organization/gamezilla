@@ -45,8 +45,10 @@ async function observation(
   return isScreenOpeningObservation(value) ? value : undefined;
 }
 
-async function currentDocument(view: View): Promise<unknown> {
-  return view.evaluate('performance.timeOrigin').catch(() => undefined);
+function currentDocument(view: View): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    resolve(view.evaluate('performance.timeOrigin').catch(() => undefined));
+  });
 }
 
 async function open(

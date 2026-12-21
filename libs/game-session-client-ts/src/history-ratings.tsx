@@ -174,7 +174,7 @@ function ReviewChanges(props: {
 function RatingSummary(props: { summary: Summary }) {
   const date = dateTimeFormat(undefined, { dateStyle: 'medium' });
   const net = () =>
-    props.summary.net > 0 ? '+' + props.summary.net : String(props.summary.net);
+    props.summary.net > 0 ? `+${props.summary.net}` : String(props.summary.net);
   return (
     <>
       <RatingHistory

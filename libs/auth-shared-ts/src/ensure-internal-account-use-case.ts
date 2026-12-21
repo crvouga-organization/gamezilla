@@ -16,19 +16,23 @@ export class EnsureInternalAccountUseCase {
     private readonly authServer: AuthServerPort
   ) {}
 
-  async execute(args: {
+  execute(args: {
     readonly synthetic?: boolean;
     externalUserId: string;
     upgradeUserId?: string | null;
     now?: () => number;
     createId?: CreateId;
   }): Promise<string> {
-    return retryConflictingTransaction(this.db, async (tx) => {
-      return new AccountProvisioningService(
-        tx,
-        this.time,
-        this.authServer
-      ).ensureInternalAccountIdForExternalUser(args);
+    return new Promise<string>((resolve) => {
+      resolve(
+        retryConflictingTransaction(this.db, async (tx) => {
+          return new AccountProvisioningService(
+            tx,
+            this.time,
+            this.authServer
+          ).ensureInternalAccountIdForExternalUser(args);
+        })
+      );
     });
   }
 }

@@ -9,7 +9,7 @@ const HEALTH = 'https://api.example.test/api/health';
 const LOAD = 'https://api.example.test/api/query';
 
 function browser() {
-  const listeners = new Map<string, Array<() => void>>();
+  const listeners = new Map<string, (() => void)[]>();
   const on = (type: string, listener: () => void): void => {
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   };
@@ -45,11 +45,12 @@ async function appThatLostItsConnection() {
   const lifecycle = createWebAppLifecycle(device);
   const network = { up: true };
   const sent: string[] = [];
-  const fetch = async (input: RequestInfo | URL): Promise<Response> => {
-    if (!network.up) throw new TypeError('Failed to fetch');
-    sent.push(String(input));
-    return Response.json({ status: 'ok' });
-  };
+  const fetch = (input: RequestInfo | URL): Promise<Response> =>
+    new Promise<Response>((resolve) => {
+      if (!network.up) throw new TypeError('Failed to fetch');
+      sent.push(String(input));
+      resolve(Response.json({ status: 'ok' }));
+    });
   const availability = createHealthOriginAvailability({
     healthUrl: HEALTH,
     fetch,
@@ -66,7 +67,7 @@ async function appThatLostItsConnection() {
   await settle();
   sent.length = 0;
 
-  const loadsOnReturn: Array<Promise<string>> = [];
+  const loadsOnReturn: Promise<string>[] = [];
   lifecycle.subscribe((event) => {
     if (event !== 'foreground' && event !== 'online') return;
     loadsOnReturn.push(

@@ -210,7 +210,7 @@ export class AuthBridgeRefresh {
     if (pending === null || pending === this.deps.lastSyncedTokenRef.current) {
       return null;
     }
-    if (stored !== undefined && stored.token === pending) {
+    if (stored?.token === pending) {
       return {
         token: pending,
         expiresAt: stored.expiresAt,

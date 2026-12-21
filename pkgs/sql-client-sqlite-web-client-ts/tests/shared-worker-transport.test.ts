@@ -127,19 +127,22 @@ function fakeLocks(): LivenessLocks & {
 function stubOwnerRuntime(dbName: string, onRelease: () => void): OwnerRuntime {
   return {
     dbName,
-    open: async () => undefined,
-    close: async () => undefined,
+    open: () => Promise.resolve(undefined),
+    close: () => Promise.resolve(undefined),
     release: onRelease,
     getClient: () => {
       throw new Error('not used');
     },
-    handleRequest: async (request) => ({
-      id: request.id,
-      ok: true,
-      result: null,
-    }),
+    handleRequest: (request) =>
+      new Promise((resolve) => {
+        resolve({
+          id: request.id,
+          ok: true,
+          result: null,
+        });
+      }),
     onChanged: () => () => undefined,
-    resetDatabase: async () => undefined,
+    resetDatabase: () => Promise.resolve(undefined),
     hasActiveTx: () => false,
   };
 }
@@ -357,11 +360,14 @@ describe('shared-worker transport owner handoff', () => {
     const page = () =>
       createPage(({ dbName }) => ({
         ...stubOwnerRuntime(dbName, noop),
-        handleRequest: async (request) => ({
-          id: request.id,
-          ok: true,
-          result: [{ kept: 1 }],
-        }),
+        handleRequest: (request) =>
+          new Promise((resolve) => {
+            resolve({
+              id: request.id,
+              ok: true,
+              result: [{ kept: 1 }],
+            });
+          }),
       }));
     const first = page();
     const next = page();
@@ -441,11 +447,14 @@ describe('shared-worker transport owner liveness', () => {
       createPage(
         ({ dbName }) => ({
           ...stubOwnerRuntime(dbName, noop),
-          handleRequest: async (request) => ({
-            id: request.id,
-            ok: true,
-            result: [{ servedBy: name }],
-          }),
+          handleRequest: (request) =>
+            new Promise((resolve) => {
+              resolve({
+                id: request.id,
+                ok: true,
+                result: [{ servedBy: name }],
+              });
+            }),
         }),
         locks
       );

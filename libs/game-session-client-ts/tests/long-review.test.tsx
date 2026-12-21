@@ -5,8 +5,8 @@ import { frameProps, mountFrame, record } from './frame-fixture';
 
 afterEach(cleanup);
 
-const moves = Array.from({ length: 120 }, (_, index) => 'Play ' + (index + 1));
-const moveId = (ply: number) => 'game-session-review-move-' + ply;
+const moves = Array.from({ length: 120 }, (_, index) => `Play ${index + 1}`);
+const moveId = (ply: number) => `game-session-review-move-${ply}`;
 
 function longGame(width: 390 | 1440) {
   const [shown, show] = createSignal(moves.length);
@@ -44,7 +44,7 @@ function checkList(ply: number) {
     ply === 0 ? [] : [moveId(ply)]
   );
   if (ply > 0)
-    expect(screen.getByTestId(moveId(ply)).textContent).toBe('Play ' + ply);
+    expect(screen.getByTestId(moveId(ply)).textContent).toBe(`Play ${ply}`);
   if (ply === moves.length)
     expect(buttons.map((button) => button.textContent)).toEqual(
       moves.slice(-40)

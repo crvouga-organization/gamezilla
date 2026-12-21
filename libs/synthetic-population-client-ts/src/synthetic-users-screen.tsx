@@ -101,7 +101,7 @@ export function SyntheticUsersScreen(): JSX.Element {
           canInspect={false}
           onOpenUser={() => undefined}
           canControl={false}
-          onCommandAll={async () => undefined}
+          onCommandAll={() => Promise.resolve(undefined)}
         />
       )}
     >

@@ -99,23 +99,24 @@ export class SyntheticPopulationSession {
     return rows.length > 0;
   }
 
-  async completeCommand(
-    lease: Ownership,
-    operationId: string
-  ): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      await tx.run(
-        sql`UPDATE population_users SET generation = generation WHERE id = ${lease.userId}`
+  completeCommand(lease: Ownership, operationId: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      resolve(
+        this.db.transaction(async (tx) => {
+          await tx.run(
+            sql`UPDATE population_users SET generation = generation WHERE id = ${lease.userId}`
+          );
+          if (!(await new LeaseRepository(tx, this.ports).owned(lease)))
+            return false;
+          const now = isoAt(this.ports.clock.now());
+          const rows = await tx.query(
+            sql<{
+              id: string;
+            }>`UPDATE population_commands SET completed_at = ${now}, updated_at = ${now} WHERE id = ${operationId} AND user_id = ${lease.userId} AND completed_at IS NULL RETURNING id`
+          );
+          return rows.length > 0;
+        })
       );
-      if (!(await new LeaseRepository(tx, this.ports).owned(lease)))
-        return false;
-      const now = isoAt(this.ports.clock.now());
-      const rows = await tx.query(
-        sql<{
-          id: string;
-        }>`UPDATE population_commands SET completed_at = ${now}, updated_at = ${now} WHERE id = ${operationId} AND user_id = ${lease.userId} AND completed_at IS NULL RETURNING id`
-      );
-      return rows.length > 0;
     });
   }
 

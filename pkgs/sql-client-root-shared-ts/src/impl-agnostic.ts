@@ -24,14 +24,18 @@ export class SqlClientImplAgnostic implements SqlClient {
     return this.client.disconnect();
   }
 
-  async query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
-    assertAgnosticSql(query.sql);
-    return this.client.query(query);
+  query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
+    return new Promise<T[]>((resolve) => {
+      assertAgnosticSql(query.sql);
+      resolve(this.client.query(query));
+    });
   }
 
-  async run(query: Sql<unknown>): Promise<RunResult> {
-    assertAgnosticSql(query.sql);
-    return this.client.run(query);
+  run(query: Sql<unknown>): Promise<RunResult> {
+    return new Promise<RunResult>((resolve) => {
+      assertAgnosticSql(query.sql);
+      resolve(this.client.run(query));
+    });
   }
 
   prepare<T extends Record<string, unknown>>(
@@ -41,14 +45,18 @@ export class SqlClientImplAgnostic implements SqlClient {
     return this.client.prepare(query);
   }
 
-  async transaction<T>(
+  transaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
     mode?: SqlTransactionMode
   ): Promise<T> {
-    return this.client.transaction(async (tx) => {
-      const wrapped = new SqlClientImplAgnostic(tx);
-      return fn(wrapped);
-    }, mode);
+    return new Promise<T>((resolve) => {
+      resolve(
+        this.client.transaction(async (tx) => {
+          const wrapped = new SqlClientImplAgnostic(tx);
+          return fn(wrapped);
+        }, mode)
+      );
+    });
   }
 }
 

@@ -94,8 +94,8 @@ async function runFind(
   statements: string[]
 ): Promise<string | null> {
   try {
-    await db.transaction(async (tx) =>
-      findOpponentMutation.run(
+    await db.transaction(async (tx) => {
+      return findOpponentMutation.run(
         {
           env,
           tx: {
@@ -103,10 +103,11 @@ async function runFind(
               statements.push(query.sql);
               return tx.query(query);
             },
-            run: async (query) => {
-              statements.push(query.sql);
-              return tx.run(query);
-            },
+            run: (query) =>
+              new Promise((resolve) => {
+                statements.push(query.sql);
+                resolve(tx.run(query));
+              }),
           },
         },
         {
@@ -114,8 +115,8 @@ async function runFind(
           requestId: 'literal-find',
           timeControl: input.control ?? 'four-seat-reference/5+0',
         }
-      )
-    );
+      );
+    });
     return null;
   } catch (error) {
     if (!(error instanceof MutationError)) throw error;

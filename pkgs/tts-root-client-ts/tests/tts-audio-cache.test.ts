@@ -102,9 +102,13 @@ test('the client revokes object URLs it no longer needs, and all on dispose', as
   const client = new TtsClient({
     apiUrl: 'https://api.test',
     objectStore: new ObjectStoreImplInMemory(),
-    fetch: async () =>
-      new Response(new ArrayBuffer(4), {
-        headers: { 'Content-Type': 'audio/mpeg' },
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(new ArrayBuffer(4), {
+            headers: { 'Content-Type': 'audio/mpeg' },
+          })
+        );
       }),
   });
   const request = { text: 'hi', voice: Voices.David, format: 'mp3' as const };

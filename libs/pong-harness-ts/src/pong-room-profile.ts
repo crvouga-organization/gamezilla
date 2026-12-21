@@ -49,7 +49,7 @@ function addPeer(session: Session, kit: RoomHarnessRuntime, id: string): Peer {
     simulation,
     clock: session.ports.clock,
     send: room.live.send.bind(room),
-    measure: () => {},
+    measure: () => undefined,
   });
   const peer: Peer = { replica, snapshot: null };
   const unsubscribe = room.live.watch((message) => {

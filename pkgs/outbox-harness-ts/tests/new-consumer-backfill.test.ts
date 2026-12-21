@@ -74,7 +74,9 @@ test('a round that leaves an event without its deliveries keeps reconciling from
     await h.append({ id: 'unsubscribed' });
     h.advance(2 * OUTBOX_RECONCILIATION_WINDOW_MS);
     expect(
-      await runOutboxDrainRound(h.deps, async () => 'skipped the drain')
+      await runOutboxDrainRound(h.deps, () =>
+        Promise.resolve('skipped the drain')
+      )
     ).toEqual({ ran: true, value: 'skipped the drain' });
     h.advance(3 * OUTBOX_RECONCILIATION_WINDOW_MS);
     await scheduledRound(h);
@@ -104,9 +106,8 @@ test('after a completed round the next reads back only as far as a late commit c
     h.register(['ping-worker']);
     await scheduledRound(h);
     h.advance(MINUTE_MS);
-    const read = await runOutboxDrainRound(
-      h.deps,
-      async ({ reconcileSinceMs }) => reconcileSinceMs
+    const read = await runOutboxDrainRound(h.deps, ({ reconcileSinceMs }) =>
+      Promise.resolve(reconcileSinceMs)
     );
     expect(read).toEqual({ ran: true, value: NOW - OUTBOX_COMMIT_LAG_MS });
   } finally {

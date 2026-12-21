@@ -29,15 +29,16 @@ function rounds(
   releaseReconcileLease: DbPort['releaseReconcileLease']
 ) {
   const db: DbPort = {
-    introspectIndexes: async () => [],
-    introspectTables: async () => [{ name: 'notes', estimatedRows: 0 }],
-    readIndexUsage: async () => [],
-    readOwnedMeta: async () => [],
-    writeOwnedMeta: async () => {},
-    evaluateCandidates: async () => [],
+    introspectIndexes: () => Promise.resolve([]),
+    introspectTables: () =>
+      Promise.resolve([{ name: 'notes', estimatedRows: 0 }]),
+    readIndexUsage: () => Promise.resolve([]),
+    readOwnedMeta: () => Promise.resolve([]),
+    writeOwnedMeta: () => Promise.resolve(),
+    evaluateCandidates: () => Promise.resolve([]),
     parseStatement: (statement) =>
       parseWithNodeSqlParser(statement, 'PostgreSQL'),
-    holdReconcileLease: async () => true,
+    holdReconcileLease: () => Promise.resolve(true),
     releaseReconcileLease,
     execute,
   };
@@ -66,14 +67,20 @@ test('deferred index builds retain the same absolute deadline on the next round'
   let releases = 0;
   const deadlines: number[] = [];
   const args = rounds(
-    async (_, deadline) => {
-      deadlines.push(deadline);
-      now += 5000;
-      return { status: deadlines.length === 2 ? 'deferred' : 'ok' };
-    },
-    async () => {
-      releases++;
-    }
+    (_, deadline) =>
+      new Promise((resolve) => {
+        deadlines.push(deadline);
+        now += 5000;
+        resolve({
+          status: deadlines.length === 2 ? 'deferred' : 'ok',
+        });
+      }),
+    () =>
+      new Promise<void>((resolve) => {
+        releases++;
+
+        resolve();
+      })
   );
   await runMigrateIndexReconcile({
     ...args,
@@ -90,11 +97,14 @@ test('expiration during lease cleanup prevents a new round after partial progres
   let calls = 0;
   let releases = 0;
   const args = rounds(
-    async () => ({ status: ++calls === 2 ? 'deferred' : 'ok' }),
-    async () => {
-      releases++;
-      now += 60_000;
-    }
+    () => Promise.resolve({ status: ++calls === 2 ? 'deferred' : 'ok' }),
+    () =>
+      new Promise<void>((resolve) => {
+        releases++;
+        now += 60_000;
+
+        resolve();
+      })
   );
   await expect(
     runMigrateIndexReconcile({
@@ -111,18 +121,22 @@ test('a reset crash after earlier progress stops reconciliation even when releas
   let calls = 0;
   let releases = 0;
   const args = rounds(
-    async () => {
-      if (++calls === 2)
-        return {
-          status: 'crashed',
-          reason: 'session timeout reset failed: statement_timeout',
-        };
-      return { status: 'ok' };
-    },
-    async () => {
-      releases++;
-      throw new Error('lock timeout');
-    }
+    () =>
+      new Promise((resolve) => {
+        if (++calls === 2) {
+          resolve({
+            status: 'crashed',
+            reason: 'session timeout reset failed: statement_timeout',
+          });
+          return;
+        }
+        resolve({ status: 'ok' });
+      }),
+    () =>
+      new Promise<never>(() => {
+        releases++;
+        throw new Error('lock timeout');
+      })
   );
   await expect(
     runMigrateIndexReconcile({ ...args, clock: { now: () => 0 } })
@@ -149,7 +163,7 @@ test('declared builds and retired drops run under bounded session timeouts and r
     await run(sql`SET statement_timeout = '60000'`);
     const original = await limits();
     sqlClient.run = async (statement) => {
-      if (/INDEX CONCURRENTLY/.test(statement.sql)) {
+      if (statement.sql.includes('INDEX CONCURRENTLY')) {
         if (statement.sql.startsWith('CREATE')) creates++;
         if (statement.sql.startsWith('DROP')) drops++;
         expect(await limits()).toEqual([

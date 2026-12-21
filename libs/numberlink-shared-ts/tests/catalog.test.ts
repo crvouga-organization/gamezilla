@@ -50,7 +50,7 @@ test('the catalog file has one strict shape', () => {
   const file = z
     .object({ format: z.literal(1), packs: z.array(pack) })
     .strict();
-  const parsed = file.safeParse(catalog as unknown);
+  const parsed = file.safeParse(catalog);
   expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
 });
 

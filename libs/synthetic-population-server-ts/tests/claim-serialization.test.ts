@@ -51,9 +51,7 @@ test('a notification failure after commit cannot masquerade as a rolled-back cla
   });
   const controller = new SyntheticPopulationController(f.db, {
     ...f.ports,
-    notify: async () => {
-      throw error;
-    },
+    notify: () => Promise.reject(error),
   });
   try {
     await expect(

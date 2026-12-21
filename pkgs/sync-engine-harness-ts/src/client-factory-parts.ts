@@ -100,22 +100,23 @@ function withHarnessAuthRetry<T>(
   fn: () => Promise<T>
 ): Promise<T> {
   if (auth === undefined) return fn();
-  const run = async (): Promise<T> => {
-    const status = auth.getStatus();
-    if (status === 'revoked') {
-      throw new SyncApiAuthError('revoked');
-    }
-    if (status === 'upgrade_required') {
-      throw new SyncApiAuthError('upgrade_required');
-    }
-    if (status === 'refreshUnavailable') {
-      throw new SyncApiAuthError('expired');
-    }
-    if (status === 'expired') {
-      auth.refreshExpired();
-    }
-    return fn();
-  };
+  const run = (): Promise<T> =>
+    new Promise<T>((resolve) => {
+      const status = auth.getStatus();
+      if (status === 'revoked') {
+        throw new SyncApiAuthError('revoked');
+      }
+      if (status === 'upgrade_required') {
+        throw new SyncApiAuthError('upgrade_required');
+      }
+      if (status === 'refreshUnavailable') {
+        throw new SyncApiAuthError('expired');
+      }
+      if (status === 'expired') {
+        auth.refreshExpired();
+      }
+      resolve(fn());
+    });
   return run().catch(async (error) => {
     if (
       error instanceof SyncApiAuthError &&

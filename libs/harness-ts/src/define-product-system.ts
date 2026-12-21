@@ -106,17 +106,21 @@ async function isActorChromeVisible(
   return (await chromeVisible(controls, extra.ui.kind)) || (await handoff());
 }
 
-async function describeActorPlace(
+function describeActorPlace(
   handle: Pick<HarnessActor, 'browser' | 'ui'>,
   extra: Pick<ProductExtra, 'http'>
 ): Promise<string> {
-  return describeWhereabouts({
-    browser: handle.browser,
-    appOrigin:
-      extra.http.kind === 'in-process'
-        ? null
-        : new URL(extra.http.origin).origin,
-    html: () => handle.ui.snapshotHtml(),
+  return new Promise<string>((resolve) => {
+    resolve(
+      describeWhereabouts({
+        browser: handle.browser,
+        appOrigin:
+          extra.http.kind === 'in-process'
+            ? null
+            : new URL(extra.http.origin).origin,
+        html: () => handle.ui.snapshotHtml(),
+      })
+    );
   });
 }
 

@@ -30,13 +30,22 @@ describe('isUnauthorizedRefreshError', () => {
   });
 });
 
+function jsonFetch(body: string, status: number): HttpFetch {
+  return () =>
+    Promise.resolve(
+      new Response(body, {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+}
+
 describe('refreshAuth', () => {
   test('throws RefreshAuthError with status on 401', async () => {
-    const fetchFn: HttpFetch = async () =>
-      new Response(JSON.stringify({ error: 'Invalid or expired session' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const fetchFn = jsonFetch(
+      JSON.stringify({ error: 'Invalid or expired session' }),
+      401
+    );
     try {
       await refreshAuth({
         apiUrl: 'http://localhost',
@@ -54,11 +63,7 @@ describe('refreshAuth', () => {
   });
 
   test('returns accountId on success', async () => {
-    const fetchFn: HttpFetch = async () =>
-      new Response(JSON.stringify({ accountId: 'acc-1' }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const fetchFn = jsonFetch(JSON.stringify({ accountId: 'acc-1' }), 200);
     const result = await refreshAuth({
       apiUrl: 'http://localhost',
       bearerToken: 'live',
@@ -70,11 +75,7 @@ describe('refreshAuth', () => {
   });
 
   test('throws recoverable RefreshAuthError on empty 200 body', async () => {
-    const fetchFn: HttpFetch = async () =>
-      new Response('', {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const fetchFn = jsonFetch('', 200);
     try {
       await refreshAuth({
         apiUrl: 'http://localhost',

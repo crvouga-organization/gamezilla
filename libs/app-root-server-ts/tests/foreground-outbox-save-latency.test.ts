@@ -70,7 +70,7 @@ test('a committed mutation with only background or telemetry events opens zero o
       defineOutboxConsumer({
         id: 'telemetry:save',
         on: Telemetry,
-        handler: async () => undefined,
+        handler: () => Promise.resolve(undefined),
       })
     );
     const { db, counts } = countDbActivity(raw);
@@ -117,7 +117,7 @@ test('a committed mutation with only future-scheduled outbox events opens zero o
       defineOutboxConsumer({
         id: 'game.deadline',
         on: Deadline,
-        handler: async () => undefined,
+        handler: () => Promise.resolve(undefined),
       })
     );
     const { db, counts } = countDbActivity(raw);

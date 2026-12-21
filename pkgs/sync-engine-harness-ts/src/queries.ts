@@ -67,7 +67,7 @@ export const notesDeniedQuery = defineQuery({
   name: 'notesDenied',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
-  authorize: async () => false,
+  authorize: () => Promise.resolve(false),
   async run({ db }) {
     const folders = await db.query(sql<{
       id: string;

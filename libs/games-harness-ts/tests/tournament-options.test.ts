@@ -191,7 +191,7 @@ test('only the paired Pop Out game scores, even with identical players and rules
   for (const [ply, column] of [7, 0, 7, 0, 7, 0, 7].entries())
     table.play(ply % 2 ? 'bob' : 'alice', {
       operation: 'move',
-      uci: 'p81:' + column,
+      uci: `p81:${column}`,
       ply,
     });
   const current = table.current();

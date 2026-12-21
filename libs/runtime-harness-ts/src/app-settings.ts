@@ -157,18 +157,22 @@ export async function workOfflineShownInSettings(
   return on ? 'Offline' : 'Online';
 }
 
-export async function signInFailureShown(
+export function signInFailureShown(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  return nodeText(s, actorId, [Handles.authSignInFailed]);
+  return new Promise<string | null>((resolve) => {
+    resolve(nodeText(s, actorId, [Handles.authSignInFailed]));
+  });
 }
 
-export async function versionShownInAbout(
+export function versionShownInAbout(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  return nodeText(s, actorId, [Handles.aboutVersion]);
+  return new Promise<string | null>((resolve) => {
+    resolve(nodeText(s, actorId, [Handles.aboutVersion]));
+  });
 }
 
 export const openConnectionInSettings = scenarioAction({

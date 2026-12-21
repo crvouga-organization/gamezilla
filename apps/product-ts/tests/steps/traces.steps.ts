@@ -243,21 +243,25 @@ Then(
   }
 );
 
-async function heard(
+function heard(
   w: Parameters<Parameters<typeof Then>[1]>[0],
   source: ReportSource
 ): Promise<number> {
-  const client = createPrometheusClient({
-    baseUrl: foundationSecret(Name.prometheusUrl),
-    user: foundationSecret(Name.prometheusUser),
-    token: foundationSecret(Name.tempoToken),
-    fetch: (input, init) => w.http.fetch(input, init),
-  });
-  return reportsHeard({
-    client,
-    source,
-    environment: w.env.env,
-    atMs: wallClock.now(),
+  return new Promise<number>((resolve) => {
+    const client = createPrometheusClient({
+      baseUrl: foundationSecret(Name.prometheusUrl),
+      user: foundationSecret(Name.prometheusUser),
+      token: foundationSecret(Name.tempoToken),
+      fetch: (input, init) => w.http.fetch(input, init),
+    });
+    resolve(
+      reportsHeard({
+        client,
+        source,
+        environment: w.env.env,
+        atMs: wallClock.now(),
+      })
+    );
   });
 }
 

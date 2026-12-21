@@ -79,10 +79,8 @@ test('current assets bypass the archive, even when storage is unavailable', asyn
   const current = new Response('current board');
   const response = await serveAsset(
     oldTabRequest('/assets/board-12345678.js'),
-    { fetch: async () => current },
-    async () => {
-      throw new Error('Storage unavailable');
-    }
+    { fetch: () => Promise.resolve(current) },
+    () => Promise.reject(new Error('Storage unavailable'))
   );
   expect(response).toBe(current);
 });
@@ -118,9 +116,7 @@ test('an archive outage is retryable and never cached as a missing file', async 
   const response = await serveAsset(
     oldTabRequest('/assets/board-12345678.js'),
     missingBinding,
-    async () => {
-      throw new Error('Storage unavailable');
-    }
+    () => Promise.reject(new Error('Storage unavailable'))
   );
   expect(response.status).toBe(503);
   expect(response.headers.get('cache-control')).toBe('no-store');
@@ -138,9 +134,7 @@ test('only versioned public asset paths can read the archive', async () => {
   ];
   for (const path of paths) {
     const response = await serveRetainedAsset(oldTabRequest(path), {
-      get: async () => {
-        throw new Error('Must not access private objects');
-      },
+      get: () => Promise.reject(new Error('Must not access private objects')),
     });
     expect(response).toBeNull();
   }
@@ -148,9 +142,7 @@ test('only versioned public asset paths can read the archive', async () => {
     await serveRetainedAsset(
       oldTabRequest('/assets/board-12345678.js', 'POST'),
       {
-        get: async () => {
-          throw new Error('Must not read on POST');
-        },
+        get: () => Promise.reject(new Error('Must not read on POST')),
       }
     )
   ).toBeNull();
@@ -177,10 +169,8 @@ test('a release fails if any asset cannot be archived', async () => {
   const directory = await release({ 'board-12345678.js': 'board' });
   await expect(
     retainReleaseAssets(directory, {
-      head: async () => false,
-      put: async () => {
-        throw new Error('Upload failed');
-      },
+      head: () => Promise.resolve(false),
+      put: () => Promise.reject(new Error('Upload failed')),
     })
   ).rejects.toThrow('Upload failed');
 });
@@ -197,12 +187,19 @@ test('a release survives a storage server error that clears on retry', async () 
       S3_REGION: 'auto',
     },
     {
-      async fetch(_input, init) {
-        const method = String(init?.method);
-        const failedBefore = requests.includes(method);
-        requests.push(method);
-        if (!failedBefore) return new Response(null, { status: 500 });
-        return new Response(null, { status: method === 'HEAD' ? 404 : 200 });
+      fetch(_input, init) {
+        return new Promise((resolve) => {
+          const method = String(init?.method);
+          const failedBefore = requests.includes(method);
+          requests.push(method);
+          if (!failedBefore) {
+            resolve(new Response(null, { status: 500 }));
+            return;
+          }
+          resolve(
+            new Response(null, { status: method === 'HEAD' ? 404 : 200 })
+          );
+        });
       },
     },
     RELEASE_STORE_ATTEMPTS
@@ -243,9 +240,7 @@ test('a slow archive lookup does not block the next available upload slot', asyn
       active--;
       return true;
     },
-    put: async () => {
-      throw new Error('A retained asset was overwritten');
-    },
+    put: () => Promise.reject(new Error('A retained asset was overwritten')),
   });
   expect(peak).toBe(16);
   expect(seen.size).toBe(files.length);

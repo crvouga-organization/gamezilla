@@ -9,8 +9,10 @@ function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 }
 
-async function read(name: string): Promise<string> {
-  return Bun.file(join(SRC, name)).text();
+function read(name: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(Bun.file(join(SRC, name)).text());
+  });
 }
 
 describe('theme.css', () => {

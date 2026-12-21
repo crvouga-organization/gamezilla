@@ -15,14 +15,19 @@ function clientWithRefusal(
   let refreshes = 0;
   const client = createSyncHttpClient({
     getBaseUrl: () => 'http://api.test',
-    fetchFn: async (_input, init) => {
-      requests.push(new Headers(init?.headers).get('Authorization'));
-      if (recover && requests.length > 1)
-        return Response.json({ responses: [{ status: 'not_modified' }] });
-      return rawBody === undefined
-        ? Response.json({ error: 'auth', reason }, { status: 401 })
-        : new Response(rawBody, { status: 401 });
-    },
+    fetchFn: (_input, init) =>
+      new Promise((resolve) => {
+        requests.push(new Headers(init?.headers).get('Authorization'));
+        if (recover && requests.length > 1) {
+          resolve(Response.json({ responses: [{ status: 'not_modified' }] }));
+          return;
+        }
+        resolve(
+          rawBody === undefined
+            ? Response.json({ error: 'auth', reason }, { status: 401 })
+            : new Response(rawBody, { status: 401 })
+        );
+      }),
     auth: {
       getAccountId: () => 'account',
       getDeviceId: () => 'device',

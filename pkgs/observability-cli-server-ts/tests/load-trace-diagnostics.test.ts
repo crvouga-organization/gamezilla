@@ -84,7 +84,10 @@ async function slowLoadReport() {
     },
     now,
     signal: new AbortController().signal,
-    fetch: async (input) => answerTempo(new URL(input)),
+    fetch: (input) =>
+      new Promise((resolve) => {
+        resolve(answerTempo(new URL(input)));
+      }),
   });
   const section = result.text.split('## Slow-load Tempo samples')[1] ?? '';
   const report: unknown = JSON.parse(

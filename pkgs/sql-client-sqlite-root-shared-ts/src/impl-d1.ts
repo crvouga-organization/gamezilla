@@ -5,29 +5,29 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
-export interface D1Database {
+export type D1Database = {
   prepare(query: string): D1PreparedStatement;
   batch<T = unknown>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]>;
   exec(query: string): Promise<D1ExecResult>;
-}
+};
 
-export interface D1PreparedStatement {
+export type D1PreparedStatement = {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = unknown>(colName?: string): Promise<T | null>;
   run<T = unknown>(): Promise<D1Result<T>>;
   all<T = unknown>(): Promise<D1Result<T>>;
-}
+};
 
-export interface D1Result<T = unknown> {
+export type D1Result<T = unknown> = {
   results?: T[];
   success: boolean;
   meta: { changes?: number; last_row_id?: number; changed_db?: boolean };
-}
+};
 
-export interface D1ExecResult {
+export type D1ExecResult = {
   count: number;
   duration: number;
-}
+};
 
 export class SqlClientImplD1 implements SqlClient {
   constructor(private readonly db: D1Database) {}
@@ -84,7 +84,9 @@ export class SqlClientImplD1 implements SqlClient {
     };
   }
 
-  async transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-    return fn(this);
+  transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      resolve(fn(this));
+    });
   }
 }

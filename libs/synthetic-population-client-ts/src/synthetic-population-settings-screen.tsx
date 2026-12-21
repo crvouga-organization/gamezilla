@@ -34,7 +34,7 @@ function SettingsContent(): JSX.Element {
       ready={population.shown() !== undefined}
       loading={population.loading()}
       failed={population.failed()}
-      onRetry={() => {
+      onRetry={async () => {
         void population.reread();
       }}
       fields={draft.fields()}
@@ -70,7 +70,7 @@ export function SyntheticPopulationSettingsScreen(): JSX.Element {
           fields={INERT_FIELDS}
           canSave={false}
           onChangeField={() => undefined}
-          onSave={async () => undefined}
+          onSave={() => Promise.resolve(undefined)}
           onCancel={() => undefined}
         />
       )}

@@ -166,18 +166,21 @@ function node(world: World, id: string): DriverNode {
       throw new Error('the host-space journey does not read nested nodes');
     },
     attribute: () => Promise.resolve(null),
-    tap: async () => {
-      if (id === Handles.spaceJoin && world.autoJoin) {
-        world.screen = 'in-space';
-        throw new Error('Join disappeared as saved participation opened');
-      }
-      assertNodeState(world, id, 'visible');
-      applyTap(world, id);
-    },
+    tap: () =>
+      new Promise<void>((resolve) => {
+        if (id === Handles.spaceJoin && world.autoJoin) {
+          world.screen = 'in-space';
+          throw new Error('Join disappeared as saved participation opened');
+        }
+        assertNodeState(world, id, 'visible');
+        applyTap(world, id);
+
+        resolve();
+      }),
     tapAt: unusedNodeGesture,
     drag: unusedNodeGesture,
     layout: () => Promise.resolve(null),
-    selectFile: async () => {},
+    selectFile: () => Promise.resolve(),
     input: unusedNodeGesture,
     clear: unusedNodeGesture,
     key: unusedNodeGesture,

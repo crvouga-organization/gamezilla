@@ -44,7 +44,7 @@ export default defineConfig({
     '**/game-layout.checks.ts',
     '**/dual-theme-boards.checks.ts',
   ],
-  outputDir: '../.cache/storybook-test-results/' + network.port,
+  outputDir: `../.cache/storybook-test-results/${network.port}`,
   ...(shard ? { shard: storybookShard(shard) } : {}),
   fullyParallel: true,
   workers: storybookWorkers(process.env['VERIFY_TEST_CONCURRENCY']),

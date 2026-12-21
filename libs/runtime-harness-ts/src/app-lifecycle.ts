@@ -26,18 +26,22 @@ export const followNotFoundWayBack = scenarioAction({
   },
 });
 
-export async function notFoundShown(
+export function notFoundShown(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return visible(s, actorId, [Handles.routeNotFound]);
+  return new Promise<boolean>((resolve) => {
+    resolve(visible(s, actorId, [Handles.routeNotFound]));
+  });
 }
 
-export async function notFoundWayBackOffered(
+export function notFoundWayBackOffered(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return visible(s, actorId, [Handles.routeNotFoundAction]);
+  return new Promise<boolean>((resolve) => {
+    resolve(visible(s, actorId, [Handles.routeNotFoundAction]));
+  });
 }
 
 export const leaveAppOutdated = scenarioAction({
@@ -63,9 +67,11 @@ export const updateApp = scenarioAction({
   },
 });
 
-export async function updateRequested(
+export function updateRequested(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return visible(s, actorId, [Handles.appUpdateRequired]);
+  return new Promise<boolean>((resolve) => {
+    resolve(visible(s, actorId, [Handles.appUpdateRequired]));
+  });
 }

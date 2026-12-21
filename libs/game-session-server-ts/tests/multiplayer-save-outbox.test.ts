@@ -54,16 +54,17 @@ function unreadSqlClient(): SqlClient {
 
 function testRooms(sent: string[]): RoomServicePort {
   return {
-    send: async (topic) => {
-      sent.push(topic);
-      return { ok: true, state: {} };
-    },
-    read: async () => ({}),
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => undefined,
-    eraseIdentity: async () => undefined,
+    send: (topic) =>
+      new Promise((resolve) => {
+        sent.push(topic);
+        resolve({ ok: true, state: {} });
+      }),
+    read: () => Promise.resolve({}),
+    disconnect: () => Promise.resolve(undefined),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: () => Promise.resolve(undefined),
+    eraseIdentity: () => Promise.resolve(undefined),
   };
 }
 
@@ -78,18 +79,19 @@ test('an elapsed deadline cannot run a second projection on the rematch request'
 });
 
 test('match room state tells the room the saved game without reading it again', async () => {
-  const sent: Array<{
+  const sent: {
     topic: string;
     commandId: string;
     payload: Parameters<RoomServicePort['send']>[2];
-  }> = [];
+  }[] = [];
   const registry = new OutboxConsumerRegistry();
   registerMatchRoomConsumers(registry, {
     ...testRooms([]),
-    send: async (topic, commandId, payload) => {
-      sent.push({ topic, commandId, payload });
-      return { ok: true, state: {} };
-    },
+    send: (topic, commandId, payload) =>
+      new Promise((resolve) => {
+        sent.push({ topic, commandId, payload });
+        resolve({ ok: true, state: {} });
+      }),
   });
   const consumer = registry.consumersForType(MultiplayerGameChanged.type)[0];
   const prepare = consumer?.prepareAndBind;
@@ -120,7 +122,7 @@ test('match room state tells the room the saved game without reading it again', 
   ).toBeUndefined();
 });
 
-test('match-room-state consumer prepares room delivery outside any SQL transaction', async () => {
+test('match-room-state consumer prepares room delivery outside any SQL transaction', () => {
   const registry = new OutboxConsumerRegistry();
   registerMatchRoomConsumers(registry, testRooms([]));
   const consumer = registry.consumersForType(MultiplayerGameChanged.type)[0];
@@ -230,20 +232,22 @@ function createNoticeTx(
   statements?: string[]
 ): SqlTx {
   return {
-    query: async <T extends Record<string, unknown>>(q: {
+    query: <T extends Record<string, unknown>>(q: {
       readonly sql: string;
       readonly values: readonly unknown[];
-    }): Promise<T[]> => {
-      const text = q.sql.trim();
-      statements?.push(text);
-      const rows = noticeFixtureRows(text, q.values, includeProfiles);
-      if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
-      return rows;
-    },
-    run: async () => ({
-      changes: includeProfiles ? 1 : 0,
-      lastInsertRowid: 0,
-    }),
+    }): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        const text = q.sql.trim();
+        statements?.push(text);
+        const rows = noticeFixtureRows(text, q.values, includeProfiles);
+        if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+        resolve(rows);
+      }),
+    run: () =>
+      Promise.resolve({
+        changes: includeProfiles ? 1 : 0,
+        lastInsertRowid: 0,
+      }),
   };
 }
 
@@ -337,25 +341,29 @@ function createDismissNoticeDb(
   updated: boolean
 ): SqlClient {
   const client: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async <T extends Record<string, unknown>>(q: {
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: <T extends Record<string, unknown>>(q: {
       readonly sql: string;
-    }): Promise<T[]> => {
-      const text = q.sql.trim();
-      const rows = text.includes('multiplayer_games')
-        ? [DAILY_GAME_ROW]
-        : updated && text.includes('UPDATE notifications')
-          ? [dismissedRow]
-          : [];
-      if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
-      return rows;
-    },
-    run: async () => ({ changes: updated ? 1 : 0, lastInsertRowid: 0 }),
+    }): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        const text = q.sql.trim();
+        const rows = text.includes('multiplayer_games')
+          ? [DAILY_GAME_ROW]
+          : updated && text.includes('UPDATE notifications')
+            ? [dismissedRow]
+            : [];
+        if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+        resolve(rows);
+      }),
+    run: () =>
+      Promise.resolve({ changes: updated ? 1 : 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unexpected prepare');
     },
-    transaction: async (fn) => fn(client),
+    transaction: async (fn) => {
+      return fn(client);
+    },
   };
   return client;
 }
@@ -406,10 +414,11 @@ test('separate publications at one move number reach the room and retries reuse 
   const registry = new OutboxConsumerRegistry();
   registerMatchRoomConsumers(registry, {
     ...testRooms([]),
-    send: async (_topic, commandId) => {
-      ids.push(commandId);
-      return { ok: true, state: {} };
-    },
+    send: (_topic, commandId) =>
+      new Promise((resolve) => {
+        ids.push(commandId);
+        resolve({ ok: true, state: {} });
+      }),
   });
   const prepare = registry.get('chess.match-room-state')?.prepareAndBind;
   if (!prepare) throw Error('Missing room consumer');

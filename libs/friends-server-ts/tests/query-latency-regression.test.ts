@@ -245,12 +245,13 @@ async function setupSocialBatchFixture() {
     await seedSocialBatchDb();
   let isAnon = false;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: isAnon ? null : 'alice',
-      isAnon,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: isAnon ? null : 'alice',
+        isAnon,
+      }),
     getSql: () => withScopedRequestCache(instrumented),
     queries: queryRegistry([
       userProfileView,

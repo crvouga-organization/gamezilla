@@ -24,10 +24,10 @@ const desired: DesiredClientConfig = {
 function database(failure: object) {
   let attempts = 0;
   const db: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },
@@ -73,17 +73,19 @@ function isRowOf<T extends Record<string, unknown>>(
 function mockConfigDb(rows: readonly Record<string, unknown>[]) {
   let reads = 0;
   const db: SqlClient = attachRequestReadScope<SqlClient>({
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: async <T extends Record<string, unknown>>() => {
       reads += 1;
       return rows.filter(isRowOf<T>);
     },
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },
-    transaction: async (body) => body(db),
+    transaction: async (body) => {
+      return body(db);
+    },
   });
   return { db, reads: () => reads };
 }

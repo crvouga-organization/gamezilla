@@ -18,7 +18,7 @@ export type Horizon = 1 | 2 | 3;
 function canSetUpWin(game: ConnectFour): boolean {
   return legalColumns(game).some((column) => {
     const attack = dropDisc(game, column);
-    if (!attack || attack.result !== 0) return false;
+    if (attack?.result !== 0) return false;
     return legalColumns(attack).every((reply) => {
       const next = dropDisc(attack, reply);
       return next !== null && winningDrops(next).length > 0;
@@ -55,8 +55,7 @@ function defend(attack: ConnectFour, moves: 1 | 2) {
   let delayed: ConnectFour | null = null;
   for (const reply of replies) {
     const next = dropDisc(attack, reply);
-    if (!next || next.result !== 0)
-      return { position: null, refutation: reply };
+    if (next?.result !== 0) return { position: null, refutation: reply };
     if (winningDrops(next).length) defense ??= next;
     else if (moves === 2 && canSetUpWin(next)) delayed ??= next;
     else return { position: null, refutation: reply };

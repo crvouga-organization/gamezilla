@@ -302,7 +302,7 @@ async function applyOrAccept(args: {
       deps,
       mutation: m,
       contract: mutation,
-      rawArgs: JSON.parse(m.args) as unknown,
+      rawArgs: JSON.parse(m.args),
       parsedArgs: parsedValue,
     });
   await mutation.run({ tx: args.tx, env: args.env }, parsedValue);
@@ -318,11 +318,7 @@ async function duplicateVerdict(
   if (
     contract !== undefined &&
     isServerMutation(contract) &&
-    (await conflictsWithAcceptedOperation(
-      txc,
-      m,
-      JSON.parse(m.args) as unknown
-    ))
+    (await conflictsWithAcceptedOperation(txc, m, JSON.parse(m.args)))
   )
     return {
       status: 'rejected',
@@ -366,7 +362,7 @@ type ParsedArgsJson =
 
 function parseArgsJson(args: string): ParsedArgsJson {
   try {
-    return { ok: true, value: JSON.parse(args) as unknown };
+    return { ok: true, value: JSON.parse(args) };
   } catch (e) {
     if (e instanceof SyntaxError) return { ok: false };
     throw e;

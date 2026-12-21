@@ -25,6 +25,9 @@ export function registerListTablesCommand(commands: SqlCliCommand[]): void {
   commands.push({
     description: 'List all tables and views',
     match: /^\\?dt$/i,
-    handler: async (_input, client) => listTables(client),
+    handler: (_input, client) =>
+      new Promise((resolve) => {
+        resolve(listTables(client));
+      }),
   });
 }

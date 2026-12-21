@@ -122,7 +122,7 @@ function saveApp(args: {
         },
       },
       queries: [],
-      mutations: async () => [mutation],
+      mutations: () => Promise.resolve([mutation]),
       accountPrivacyGuard: () => async (ctx) => {
         await ctx.tx.query(
           sql<{
@@ -156,20 +156,18 @@ async function saveServer(
       createRequestDbMiddleware(new RecordSecretStore({}), {
         ...ports,
         http: {
-          fetch: async () => {
-            throw new Error('unexpected HTTP');
-          },
+          fetch: () => Promise.reject(new Error('unexpected HTTP')),
         },
         objectStore: new ObjectStoreImplInMemory(),
         authServer: {
           provider: 'idp',
-          verifySessionToken: async () => null,
-          getUser: async () => null,
-          deleteUser: async () => {},
+          verifySessionToken: () => Promise.resolve(null),
+          getUser: () => Promise.resolve(null),
+          deleteUser: () => Promise.resolve(),
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => client,
+        openSqlClient: () => Promise.resolve(client),
         desiredClientConfig: null,
       })
     )

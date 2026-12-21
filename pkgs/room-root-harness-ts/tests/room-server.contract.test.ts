@@ -289,8 +289,10 @@ describe('room server: who counts as present', () => {
 
 describe('room server: the authorize hook', () => {
   const turnAwayEve: StartServerOpts = {
-    authorize: async (identity) =>
-      identity === 'eve' ? { ok: false, reason: 'turned away' } : { ok: true },
+    authorize: (identity) =>
+      Promise.resolve(
+        identity === 'eve' ? { ok: false, reason: 'turned away' } : { ok: true }
+      ),
   };
 
   test('a denied command is refused as unauthorized and never logged', async () => {

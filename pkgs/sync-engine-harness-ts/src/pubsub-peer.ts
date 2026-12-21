@@ -105,15 +105,19 @@ export function createPeerPubSub(args: CreatePeerPubSubArgs): PubSub {
   };
 
   return {
-    async publish(topic, data) {
-      assertOpen();
-      assertValidTopic(topic);
-      args.network.send(args.clientEndpointId, args.brokerId, {
-        kind: 'pubsub',
-        topic,
-        data,
-        source: args.clientEndpointId,
-      } satisfies PubWire);
+    publish(topic, data) {
+      return new Promise<void>((resolve) => {
+        assertOpen();
+        assertValidTopic(topic);
+        args.network.send(args.clientEndpointId, args.brokerId, {
+          kind: 'pubsub',
+          topic,
+          data,
+          source: args.clientEndpointId,
+        } satisfies PubWire);
+
+        resolve();
+      });
     },
     subscribe(topic, handler) {
       assertOpen();

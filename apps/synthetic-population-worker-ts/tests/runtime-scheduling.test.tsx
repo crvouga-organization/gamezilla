@@ -57,13 +57,16 @@ async function schedulingFixture() {
       timers: f.timers,
       games: [countingGame()],
       send: (value) => messages.push(value),
-      openApplication: async (input) => ({
-        driver: recordedUi(driver, f.clock, input),
-        token: 'fixture-token',
-        activate: async () => {},
-        route: () => '/',
-        close: () => driver.close(),
-      }),
+      openApplication: (input) =>
+        new Promise((resolve) => {
+          resolve({
+            driver: recordedUi(driver, f.clock, input),
+            token: 'fixture-token',
+            activate: () => Promise.resolve(),
+            route: () => '/',
+            close: () => driver.close(),
+          });
+        }),
     }
   );
   await runtime.start();

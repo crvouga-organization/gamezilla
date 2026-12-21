@@ -17,12 +17,16 @@ test('request drains exclude telemetry network delivery and preserve product wor
     })
   );
   for (const id of ['telemetry:example:v1', 'example-business'])
-    all.register({ id, on: event.message, handler: async () => {} });
+    all.register({
+      id,
+      on: event.message,
+      handler: () => Promise.resolve(),
+    });
   all.register({
     id: 'example-background',
     delivery: 'background',
     on: event.message,
-    handler: async () => {},
+    handler: () => Promise.resolve(),
   });
   expect(
     requestOutboxRegistry(all)

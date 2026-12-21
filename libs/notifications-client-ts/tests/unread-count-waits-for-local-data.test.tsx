@@ -20,10 +20,10 @@ function unusedMember(): never {
 
 function unusedDb(): SyncEngine['db'] {
   const client: SyncEngine['db'] = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     transaction: (body) => body(client),
     prepare: unusedMember,
   };
@@ -35,11 +35,11 @@ function unusedEngine(): SyncEngine {
     db: unusedDb(),
     watch: unusedMember,
     openQuery: unusedMember,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unusedMember,
     subscribeQueries: unusedMember,
     status: {
@@ -102,9 +102,9 @@ test('the unread count is unknown, never zero, until the local inbox answers', a
   const device = slowLocalDatabase();
   const time = createHarnessClock();
   const storage = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>

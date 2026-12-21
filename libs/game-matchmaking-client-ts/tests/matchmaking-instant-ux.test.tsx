@@ -137,7 +137,7 @@ function createCommandHarness(options: {
       requestId: () => `req-${++seq}`,
       online: () => options.online ?? true,
       now: () => 5_000,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
       optimistic,
     };
     return {
@@ -205,7 +205,7 @@ describe('instant setup controls and confirm copy', () => {
       <ClockProvider clock={time.clock} timers={time.timers}>
         <MultiplayerSetupActions
           setup={setup}
-          onChoose={async () => undefined}
+          onChoose={() => Promise.resolve(undefined)}
         />
       </ClockProvider>
     ));
@@ -244,7 +244,12 @@ describe('instant setup controls and confirm copy', () => {
 describe('optimistic search queue transitions', () => {
   test('Find transitions immediately to searching and rolls back cleanly if server rejects', async () => {
     const deferred = Promise.withResolvers<void>();
-    const h = createCommandHarness({ send: () => deferred.promise });
+    const h = createCommandHarness({
+      send: () =>
+        new Promise<void>((resolve) => {
+          resolve(deferred.promise);
+        }),
+    });
     try {
       expect(h.search()).toBeNull();
       const pending = runOptimisticBegin(h.reads, h.commands, {
@@ -273,9 +278,7 @@ describe('optimistic search queue transitions', () => {
         time_control: 'fixture/5+0',
         joined_at_ms: 1_000,
       },
-      send: async () => {
-        throw new Error('Offline');
-      },
+      send: () => Promise.reject(new Error('Offline')),
     });
     try {
       const stopTask = runOptimisticStop(h.reads, h.commands).catch(
@@ -380,7 +383,11 @@ describe('optimistic in-game move and draw rollback', () => {
     const h = createCommandHarness({
       initialGame: makeGame(),
       send: (name) =>
-        name === 'playMultiplayerMove' ? moveGate.promise : drawGate.promise,
+        new Promise<void>((resolve) => {
+          resolve(
+            name === 'playMultiplayerMove' ? moveGate.promise : drawGate.promise
+          );
+        }),
     });
     try {
       const moveTask = runOptimisticMove(h.reads, h.commands, rules, 'step');

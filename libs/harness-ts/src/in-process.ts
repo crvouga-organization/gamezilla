@@ -73,19 +73,26 @@ async function openMigratedFreshServerSql(
   return serverSql;
 }
 
-async function openInProcessServerSql(
+function openInProcessServerSql(
   opts: InProcessRuntimeOptions,
   skipSeed: boolean,
   session: Session
 ): Promise<HarnessSql> {
-  if (opts.serverSql !== undefined) return opts.serverSql;
-  return skipSeed
-    ? openMigratedFreshServerSql(
-        opts.composition,
-        session.ports.clock,
-        sessionSeed(session)
-      )
-    : openSeededServerSql(opts.composition, session.ports.clock);
+  return new Promise<HarnessSql>((resolve) => {
+    if (opts.serverSql !== undefined) {
+      resolve(opts.serverSql);
+      return;
+    }
+    resolve(
+      skipSeed
+        ? openMigratedFreshServerSql(
+            opts.composition,
+            session.ports.clock,
+            sessionSeed(session)
+          )
+        : openSeededServerSql(opts.composition, session.ports.clock)
+    );
+  });
 }
 
 export function inProcessRuntime(

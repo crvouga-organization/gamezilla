@@ -36,14 +36,17 @@ const secretPick = defineGame({
   capabilities: { 'vs-human': {}, 'vs-bot': { bots: secretPickBots } },
   turnAutomation: {
     choose: () => null,
-    perform: async () => {},
-    arrange: async () => {},
+    perform: () => Promise.resolve(),
+    arrange: () => Promise.resolve(),
   },
 });
 const race = defineGame({
   rules: raceRules,
   capabilities: { 'vs-human': {}, 'vs-bot': { bots: raceBots } },
-  turnAutomation: { choose: () => null, perform: async () => {} },
+  turnAutomation: {
+    choose: () => null,
+    perform: () => Promise.resolve(),
+  },
 });
 
 function spaceModule(authority: boolean): SpaceModule {

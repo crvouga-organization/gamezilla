@@ -56,9 +56,7 @@ test('wallWebShareLink treats user AbortError cancellation as a clean no-op', as
 test('wallWebShareLink propagates non-abort share errors', async () => {
   Object.defineProperty(globalThis.navigator, 'share', {
     configurable: true,
-    value: async () => {
-      throw new Error('Share failed');
-    },
+    value: () => Promise.reject(new Error('Share failed')),
   });
   const shareLink = wallWebShareLink(() => 'https://example.test');
   await expect(shareLink?.('/space/123')).rejects.toThrow('Share failed');

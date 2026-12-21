@@ -90,47 +90,44 @@ test('skips watched, cooperative, aborted and undated games and keeps runs spann
 });
 
 for (const width of [320, 1280]) {
-  test(
-    'explore games in a run, then narrow it without stale results at ' + width,
-    () => {
-      const clock = createHarnessClock();
-      const opened: string[] = [];
-      const controls = createHistoryControls();
-      renderWithI18n(() => (
-        <ClockProvider clock={clock.clock} timers={clock.timers}>
-          <TaskContext scope="content" viewport={{ width, height: 680 }}>
-            <GameHistoryScreenView
-              controls={controls}
-              records={history('won', 'draw', 'won', 'lost', 'won', 'won')}
-              loading={false}
-              statistics={{ wins: 4, draws: 1, losses: 1 }}
-              onSelect={(id) => opened.push(id)}
-            />
-          </TaskContext>
-        </ClockProvider>
-      ));
-      for (const label of ['Compare results', 'Form', 'Longest winning run']) {
-        fireEvent.click(screen.getByText(label));
-        flush();
-      }
-      const games = screen.getAllByTestId('game-history-record');
-      expect(games).toHaveLength(2);
-      const [first] = games;
-      if (!first) throw new Error('Missing the latest win');
-      fireEvent.click(first);
-      expect(opened).toEqual(['4']);
-      fireEvent.input(screen.getByLabelText('Search game history'), {
-        target: { value: 'game 3' },
-      });
+  test(`explore games in a run, then narrow it without stale results at ${width}`, () => {
+    const clock = createHarnessClock();
+    const opened: string[] = [];
+    const controls = createHistoryControls();
+    renderWithI18n(() => (
+      <ClockProvider clock={clock.clock} timers={clock.timers}>
+        <TaskContext scope="content" viewport={{ width, height: 680 }}>
+          <GameHistoryScreenView
+            controls={controls}
+            records={history('won', 'draw', 'won', 'lost', 'won', 'won')}
+            loading={false}
+            statistics={{ wins: 4, draws: 1, losses: 1 }}
+            onSelect={(id) => opened.push(id)}
+          />
+        </TaskContext>
+      </ClockProvider>
+    ));
+    for (const label of ['Compare results', 'Form', 'Longest winning run']) {
+      fireEvent.click(screen.getByText(label));
       flush();
-      expect(screen.queryByTestId('game-history-record')).toBeNull();
-      fireEvent.click(screen.getByText('All groups'));
-      flush();
-      expect(screen.queryByText('Longest winning run')).toBeNull();
-      fireEvent.click(screen.getByText('Latest games'));
-      flush();
-      fireEvent.click(screen.getByTestId('game-history-record'));
-      expect(opened).toEqual(['4', '3']);
     }
-  );
+    const games = screen.getAllByTestId('game-history-record');
+    expect(games).toHaveLength(2);
+    const [first] = games;
+    if (!first) throw new Error('Missing the latest win');
+    fireEvent.click(first);
+    expect(opened).toEqual(['4']);
+    fireEvent.input(screen.getByLabelText('Search game history'), {
+      target: { value: 'game 3' },
+    });
+    flush();
+    expect(screen.queryByTestId('game-history-record')).toBeNull();
+    fireEvent.click(screen.getByText('All groups'));
+    flush();
+    expect(screen.queryByText('Longest winning run')).toBeNull();
+    fireEvent.click(screen.getByText('Latest games'));
+    flush();
+    fireEvent.click(screen.getByTestId('game-history-record'));
+    expect(opened).toEqual(['4', '3']);
+  });
 }

@@ -38,15 +38,23 @@ function controls(selected: string[], stuck = '') {
         scroll: unexpected,
         text: unexpected,
         expect: { visible: unexpected, hidden: unexpected, text: unexpected },
-        async isVisible() {
-          return SUITS_HANDS.white.includes(card);
+        isVisible() {
+          return new Promise((resolve) => {
+            resolve(SUITS_HANDS.white.includes(card));
+          });
         },
-        async attribute(name) {
-          expect(name).toBe('aria-pressed');
-          return String(pressed.has(card));
+        attribute(name) {
+          return new Promise((resolve) => {
+            expect(name).toBe('aria-pressed');
+            resolve(String(pressed.has(card)));
+          });
         },
-        async wait(state, options) {
-          events.push([state, id, options?.timeoutMs].join('/'));
+        wait(state, options) {
+          return new Promise<void>((resolve) => {
+            events.push([state, id, options?.timeoutMs].join('/'));
+
+            resolve();
+          });
         },
         async tap(options) {
           events.push(['tap', id, options?.timeoutMs].join('/'));

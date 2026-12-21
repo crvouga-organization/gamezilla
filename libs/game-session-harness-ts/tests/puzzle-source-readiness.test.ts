@@ -53,7 +53,7 @@ function sourceUi(check: SourceCheck) {
         if (name === 'data-place') return check.place;
         return name === 'data-stage' ? 'ready' : null;
       },
-      text: async () => 'team-puzzles.csv',
+      text: () => Promise.resolve('team-puzzles.csv'),
       selectFile: async () => {
         expect(check.place).toBe('source');
         check.selected = true;
@@ -98,7 +98,7 @@ test('saving waits for the source check before selecting and uploading', async (
       advanceTime: async () => {
         check.ready = true;
       },
-      waitForIdle: async () => {},
+      waitForIdle: async () => Promise.resolve(),
     },
   });
   usePuzzleFileGame(harness, {

@@ -13,9 +13,9 @@ async function wonBy(
   for (const seatId of SEAT_IDS) {
     const seat = ui.get(seatId);
     if ((await seat.attribute('data-side')) !== side) continue;
-    const name = ((await seat.text()) ?? '')
-      .toLowerCase()
-      .match(/(alice|bob)/)?.[1];
+    const name = /(alice|bob)/.exec(
+      ((await seat.text()) ?? '').toLowerCase()
+    )?.[1];
     if (name !== undefined) won = `${name} won`;
   }
   return won;

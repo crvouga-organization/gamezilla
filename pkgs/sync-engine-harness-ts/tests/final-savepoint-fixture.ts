@@ -67,9 +67,12 @@ async function openSavepointRaw(
 
 function recordingPubSub(publications: unknown[]): PubSub {
   return {
-    publish: async (_topic, data) => {
-      publications.push(data);
-    },
+    publish: (_topic, data) =>
+      new Promise<void>((resolve) => {
+        publications.push(data);
+
+        resolve();
+      }),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,
@@ -80,7 +83,7 @@ function recordingPubSub(publications: unknown[]): PubSub {
 function createSavepointApp(db: SqlClient, publications: unknown[]): SyncApp {
   let id = 0;
   return createSyncApp({
-    resolveAuth: async () => AUTH,
+    resolveAuth: () => Promise.resolve(AUTH),
     getSql: () => db,
     queries: {},
     mutations: mutationRegistry([pendingNote]),

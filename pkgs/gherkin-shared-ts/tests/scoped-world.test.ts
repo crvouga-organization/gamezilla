@@ -16,17 +16,23 @@ test('two scoped worlds keep their own lifecycle', async () => {
   const disposed: string[] = [];
   setWorld({
     matches: (ctx) => ctx.featureUri.startsWith('world-selection/tools/'),
-    create: async () => 'harness',
-    dispose: async (world) => {
-      disposed.push(world);
-    },
+    create: () => Promise.resolve('harness'),
+    dispose: (world) =>
+      new Promise<void>((resolve) => {
+        disposed.push(world);
+
+        resolve();
+      }),
   });
   setWorld({
     matches: (ctx) => ctx.featureUri.startsWith('world-selection/live/'),
-    create: async () => 'live',
-    dispose: async (world) => {
-      disposed.push(world);
-    },
+    create: () => Promise.resolve('live'),
+    dispose: (world) =>
+      new Promise<void>((resolve) => {
+        disposed.push(world);
+
+        resolve();
+      }),
   });
   const harnessCtx = context('world-selection/tools/checkpoint.feature');
   const liveCtx = context('world-selection/live/availability.feature');

@@ -25,9 +25,12 @@ function run(online: boolean, failing: boolean) {
     },
     {
       isOnline: () => online,
-      markInterrupted: async (ids) => {
-        marked.push([...ids]);
-      },
+      markInterrupted: (ids) =>
+        new Promise<void>((resolve) => {
+          marked.push([...ids]);
+
+          resolve();
+        }),
     }
   );
   return { marked, result: post(rows) };

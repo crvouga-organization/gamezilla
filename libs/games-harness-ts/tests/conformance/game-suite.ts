@@ -58,10 +58,8 @@ function planningSlot() {
 
 const planning = planningSlot();
 
-const REFUSED_INSIDE_A_TEST = /inside a test/;
-
 function isInsideTestRefusal(error: unknown): boolean {
-  return error instanceof Error && REFUSED_INSIDE_A_TEST.test(error.message);
+  return error instanceof Error && error.message.includes('inside a test');
 }
 
 function registersCase(

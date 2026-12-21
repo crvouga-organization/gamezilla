@@ -7,7 +7,7 @@ type DurableObjectKvListOptions = {
   limit?: number;
 };
 
-export interface DurableObjectKvTransaction {
+export type DurableObjectKvTransaction = {
   get<T = unknown>(key: string): Promise<T | undefined>;
   put(key: string, value: unknown): Promise<void>;
   put(entries: Record<string, unknown>): Promise<void>;
@@ -15,27 +15,27 @@ export interface DurableObjectKvTransaction {
   list<T = unknown>(
     options?: DurableObjectKvListOptions
   ): Promise<Map<string, T>>;
-}
+};
 
-export interface DurableObjectKvStorage extends DurableObjectKvTransaction {
+export type DurableObjectKvStorage = DurableObjectKvTransaction & {
   transaction<T>(
     body: (tx: DurableObjectKvTransaction) => Promise<T>
   ): Promise<T>;
   setAlarm?(ms: number): Promise<void>;
   getAlarm?(): Promise<number | null>;
   deleteAlarm?(): Promise<void>;
-}
+};
 
-export interface DurableObjectInstanceState {
+export type DurableObjectInstanceState = {
   acceptWebSocket(ws: WebSocket, tags?: string[]): void;
   getWebSockets(tag?: string): WebSocket[];
   setWebSocketAutoResponse?(pair: unknown): void;
   readonly storage: DurableObjectKvStorage;
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>;
   waitUntil(promise: Promise<unknown>): void;
-}
+};
 
-export interface DurableObjectInstance {
+export type DurableObjectInstance = {
   fetch(request: Request): Promise<Response>;
   webSocketMessage?(
     ws: WebSocket,
@@ -48,7 +48,7 @@ export interface DurableObjectInstance {
   ): void | Promise<void>;
   webSocketError?(ws: WebSocket, error: unknown): void | Promise<void>;
   alarm?(): void | Promise<void>;
-}
+};
 
 export type DurableObjectTelemetry = {
   readonly flushWith: (waitUntil: (promise: Promise<unknown>) => void) => void;

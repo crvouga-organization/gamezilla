@@ -3,7 +3,10 @@ import { runHttpInvocation } from '@pkgs/http-client-shared-ts/run-http-invocati
 import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
 
 const http = createScopedHttpClient({
-  fetch: async (input) => new Response(String(input)),
+  fetch: (input) =>
+    new Promise((resolve) => {
+      resolve(new Response(String(input)));
+    }),
 });
 const first = Promise.withResolvers<void>();
 const second = Promise.withResolvers<void>();

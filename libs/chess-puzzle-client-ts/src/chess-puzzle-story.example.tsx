@@ -29,7 +29,7 @@ export function withChessPreferences(saved: ChessSaved) {
   ));
 }
 
-const noop = (): void => {};
+const noop = (): void => undefined;
 
 export function StoryChessPuzzleBoard(
   props: StoryPuzzleBoardProps

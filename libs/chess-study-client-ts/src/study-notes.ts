@@ -86,7 +86,7 @@ function readMarks(text: string, previous: readonly string[] = []) {
 
 function annotated(san: string, note: MoveNote | undefined) {
   if (!note) return { move: san, numberBlack: false };
-  const glyphs = note.nags.map((n) => ' $' + n).join('');
+  const glyphs = note.nags.map((n) => ` $${n}`).join('');
   const opening = readMarks(note.comment).marks.length > 0;
   const prefix = opening ? '{' + note.comment + '} ' : '';
   const text = [opening ? '' : note.comment, markTags(note.marks)]

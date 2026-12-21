@@ -9,7 +9,10 @@ import {
 
 function browserStorage(storage: () => Storage): IdentityStorage {
   return {
-    read: async (key) => storage().getItem(key),
+    read: (key) =>
+      new Promise((resolve) => {
+        resolve(storage().getItem(key));
+      }),
     write: async (key, value) => {
       if (value === null) storage().removeItem(key);
       else storage().setItem(key, value);

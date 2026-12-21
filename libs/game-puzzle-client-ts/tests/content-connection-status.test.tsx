@@ -61,9 +61,12 @@ function createEngineStub(initial: typeof INITIAL_SYNC_STATUS) {
       throw new Error('This notice reads no rows');
     },
     openQuery: unusedMember,
-    connect: async () => {
-      reconnects.count += 1;
-    },
+    connect: () =>
+      new Promise<void>((resolve) => {
+        reconnects.count += 1;
+
+        resolve();
+      }),
     disconnect: unusedMember,
     clearLocalData: unusedMember,
     waitForFirstSync: unusedMember,

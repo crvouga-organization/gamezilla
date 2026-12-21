@@ -9,7 +9,7 @@ export function streakAfterGame(
   streak: OpponentStreak | null,
   opponent: string
 ): OpponentStreak {
-  return streak !== null && streak.opponent === opponent
+  return streak?.opponent === opponent
     ? { opponent, games: streak.games + 1 }
     : { opponent, games: 1 };
 }

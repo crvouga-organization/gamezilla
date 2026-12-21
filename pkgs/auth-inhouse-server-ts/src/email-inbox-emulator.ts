@@ -15,9 +15,12 @@ export function createEmailInboxEmulator(options?: {
   return {
     delivery: {
       accepts,
-      deliver: async (mail) => {
-        mails.push(mail);
-      },
+      deliver: (mail) =>
+        new Promise<void>((resolve) => {
+          mails.push(mail);
+
+          resolve();
+        }),
     },
     latest(email) {
       const address = normalizeEmailAddress(email);

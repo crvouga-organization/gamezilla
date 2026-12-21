@@ -10,7 +10,7 @@ export const refreshMultiplayerConnection = scenarioAction({
     void engine.refreshQueries().then(() => {
       drained = true;
     });
-    await pollUntil(s, async () => (drained ? true : null), {
+    await pollUntil(s, () => Promise.resolve(drained ? true : null), {
       maxMs: 5000,
       stepMs: 1,
       description: 'multiplayer connection refresh',
@@ -41,7 +41,7 @@ export const setMultiplayerConnection = scenarioAction({
         .finally(() => {
           refreshed = true;
         });
-      await pollUntil(s, async () => (refreshed ? true : null), {
+      await pollUntil(s, () => Promise.resolve(refreshed ? true : null), {
         maxMs: 5000,
         stepMs: 1,
         description: 'multiplayer returning session',

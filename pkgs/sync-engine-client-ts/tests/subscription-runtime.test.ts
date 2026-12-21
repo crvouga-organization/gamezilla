@@ -18,8 +18,10 @@ test('reset preserves a pending first-sync waiter', async () => {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db: emptyDb,
-    postQueries: async (batch) =>
-      batch.map(() => ({ status: 'not_modified' as const })),
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => {
       throw error;
@@ -54,14 +56,16 @@ async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db: emptyDb,
-    postQueries: async (batch) => {
-      requests += 1;
-      if (requests === 2) {
-        started.resolve();
-        return response.promise;
-      }
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolvePromise) => {
+        requests += 1;
+        if (requests === 2) {
+          started.resolve();
+          resolvePromise(response.promise);
+          return;
+        }
+        resolvePromise(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => {
       throw error;
@@ -100,12 +104,15 @@ async function resolvesOnceItsSweepIsDone(): Promise<void> {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db: emptyDb,
-    postQueries: async (requests) => {
-      sweeps += 1;
-      if (sweeps < 10) rewake();
-      else starved();
-      return requests.map((): QueryResponse => ({ status: 'not_modified' }));
-    },
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        sweeps += 1;
+        if (sweeps < 10) rewake();
+        else starved();
+        resolve(
+          requests.map((): QueryResponse => ({ status: 'not_modified' }))
+        );
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => {
       throw error;
@@ -175,10 +182,11 @@ test('a return to the app whose event was lost is noticed by the next reconcile 
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db: emptyDb,
-    postQueries: async (batch) => {
-      requests += 1;
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        requests += 1;
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => {
       throw error;

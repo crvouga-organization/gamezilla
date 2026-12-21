@@ -19,7 +19,7 @@ test('publication cleanup withdraws from the current library without reloading i
     elapse: unused,
     browser: null,
     showsPuzzleAnswers: false,
-    open: async () => {},
+    open: () => Promise.resolve(),
     openAndChooseSettings: unused,
     reopenEachScreen: unused,
     openPeer: unused,
@@ -30,9 +30,7 @@ test('publication cleanup withdraws from the current library without reloading i
       online: unused,
       anotherSignedInDevice: unused,
     },
-    act: async () => {
-      throw new Error('Stop after cleanup registration');
-    },
+    act: () => Promise.reject(new Error('Stop after cleanup registration')),
     actAsGuest: unused,
     spaceLink: unused,
     copiedSpaceLink: unused,
@@ -40,9 +38,12 @@ test('publication cleanup withdraws from the current library without reloading i
     openLink: unused,
     openGuest: unused,
     offline: unused,
-    online: async () => {
-      online = true;
-    },
+    online: () =>
+      new Promise<void>((resolve) => {
+        online = true;
+
+        resolve();
+      }),
     reopen: unused,
     defer: (key, cleanup) => {
       cleanups.set(key, cleanup);

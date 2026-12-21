@@ -263,7 +263,7 @@ test('a space card observes its metadata and permission policy once each', async
     onWatch: (sql) => queries.push(sql),
   });
   expect(
-    queries.filter((sql) => /SELECT id, title, host_id/.test(sql))
+    queries.filter((sql) => sql.includes('SELECT id, title, host_id'))
   ).toHaveLength(1);
   expect(
     queries.filter((sql) => /FROM\s+client_config\b/.test(sql))

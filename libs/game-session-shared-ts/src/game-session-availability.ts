@@ -38,11 +38,7 @@ export function createGameSessionAvailabilityChange(
     if (GameSessionAvailableAttr.from(state) === available) return null;
     const games = GameSessionsAttr.from(state);
     let game = games.current;
-    if (
-      game !== null &&
-      game.status === 'active' &&
-      !soloGameSession(game, rules)
-    ) {
+    if (game?.status === 'active' && !soloGameSession(game, rules)) {
       game = expireGameSession(game, now, rules);
       if (game.status === 'active')
         game = {

@@ -7,7 +7,7 @@ export type LocalAdminIdentity = {
   readonly name: string;
 };
 
-export async function localAdminIdentities(
+export function localAdminIdentities(
   provider: LocalAdminIdentity['provider'],
   clientId: string,
   runtime: {
@@ -19,19 +19,23 @@ export async function localAdminIdentities(
     };
   }
 ): Promise<readonly LocalAdminIdentity[]> {
-  return Promise.all(
-    LOCAL_ADMIN_ACCOUNTS.map(async (account) => {
-      const grant = await runtime.instance().grant(clientId, account.id);
-      if (grant === null)
-        throw new Error(`Missing local admin ${account.email}`);
-      return {
-        provider,
-        providerUserId: grant.subject,
-        email: account.email,
-        name: account.name,
-      };
-    })
-  );
+  return new Promise<readonly LocalAdminIdentity[]>((resolve) => {
+    resolve(
+      Promise.all(
+        LOCAL_ADMIN_ACCOUNTS.map(async (account) => {
+          const grant = await runtime.instance().grant(clientId, account.id);
+          if (grant === null)
+            throw new Error(`Missing local admin ${account.email}`);
+          return {
+            provider,
+            providerUserId: grant.subject,
+            email: account.email,
+            name: account.name,
+          };
+        })
+      )
+    );
+  });
 }
 
 export const LOCAL_ADMIN_ACCOUNTS: readonly Account[] = [

@@ -66,14 +66,14 @@ async function privateWait(d: Director, a: Player, b: Player) {
         async () => {
           const range = a.loc('multiplayer-waiting-range');
           const read = async () =>
-            Number((await range.innerText()).match(/±(\d+)/)?.[1]);
+            Number(/±(\d+)/.exec(await range.innerText())?.[1]);
           const first = await read();
           expect(first).toBeGreaterThanOrEqual(50);
           await expect.poll(read, { timeout: 10000 }).toBeGreaterThan(first);
           const next = await read();
           expect(next).toBeLessThanOrEqual(400);
           expect((next - first) % 10).toBe(0);
-          return '±' + first + ' → ±' + next;
+          return `${`±${first}` + ' → ±'}${next}`;
         }
       );
       await b.see('multiplayer-find');

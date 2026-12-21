@@ -44,7 +44,7 @@ export async function createApplicationHost(
   await env.secureStorage.write(DEVICE_ID_KEY, input.deviceId);
   const client = createClient(env, {
     subs: APP_SUB_CLIENTS,
-    loadApp: async () => APP,
+    loadApp: () => Promise.resolve(APP),
     offlineController: offline,
   });
   const history = memoryHistory();

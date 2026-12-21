@@ -3,41 +3,51 @@ import { joinGameSessionsAsGuest } from '@libs/game-session-harness-ts/game-sess
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
+function wordTilesUi(opened: string[], taps: string[], joined: boolean) {
+  return {
+    get: (handle: string) => ({
+      isVisible: () =>
+        Promise.resolve(
+          opened.length > 0 &&
+            joined &&
+            (handle === Handles.spaceActive ||
+              handle === 'game-session-content')
+        ),
+      text: () => Promise.resolve(null),
+      layout: () => Promise.resolve(null),
+      tap: () => {
+        taps.push(handle);
+        return Promise.resolve();
+      },
+      expect: {
+        hidden: () => Promise.resolve(),
+        visible: () => Promise.reject(new Error('Join is absent')),
+      },
+    }),
+    snapshotHtml: () =>
+      Promise.resolve(
+        joined
+          ? '<main data-screen="game-sessions-home"></main>'
+          : '<main data-screen="space-join"></main>'
+      ),
+  };
+}
+
 function wordTilesSpace(joined: boolean) {
   const link = '/space/alice';
   const opened: string[] = [];
   const taps: string[] = [];
-  const ui = {
-    get: (handle: string) => ({
-      isVisible: async () =>
-        opened.length > 0 &&
-        joined &&
-        (handle === Handles.spaceActive || handle === 'game-session-content'),
-      text: async () => null,
-      layout: async () => null,
-      tap: async () => {
-        taps.push(handle);
-      },
-      expect: {
-        hidden: async () => {},
-        visible: async () => {
-          throw new Error('Join is absent');
-        },
-      },
-    }),
-    snapshotHtml: async () =>
-      joined
-        ? '<main data-screen="game-sessions-home"></main>'
-        : '<main data-screen="space-join"></main>',
-  };
+  const ui = wordTilesUi(opened, taps, joined);
   const bob = {
     ui,
     openLink: async (path: string) => {
       opened.push(path);
     },
-    browser: { currentUrl: async () => 'https://game.test/space/alice' },
+    browser: {
+      currentUrl: () => Promise.resolve('https://game.test/space/alice'),
+    },
   };
-  const alice = { currentPath: async () => link };
+  const alice = { currentPath: () => Promise.resolve(link) };
   const s = fakeProductHarness({
     actors: new Map<string, typeof alice | typeof bob>([
       ['alice', alice],
@@ -46,8 +56,8 @@ function wordTilesSpace(joined: boolean) {
     session: {
       ports: { ui: { kind: 'solid-dom' } },
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async () => {},
-      waitForIdle: async () => {},
+      advanceTime: async () => Promise.resolve(),
+      waitForIdle: async () => Promise.resolve(),
     },
   });
   return {

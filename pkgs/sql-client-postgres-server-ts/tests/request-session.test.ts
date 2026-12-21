@@ -16,7 +16,7 @@ function request(pinned = false) {
       const result = store.run(text.startsWith('BEGIN') ? 'BEGIN' : text);
       return { rowCount: result.changes };
     },
-    connect: async () => {},
+    connect: async () => Promise.resolve(),
     end: async () => store.close(),
   };
   const scope = createPostgresDbScope('billing');
@@ -37,40 +37,36 @@ function request(pinned = false) {
   };
 }
 for (const pinned of [true, false]) {
-  test(
-    'pool callback is never acknowledged inside an unrelated transaction, pin ' +
-      pinned,
-    async () => {
-      using f = request(pinned);
-      const open = Promise.withResolvers<void>();
-      const rollback = Promise.withResolvers<void>();
-      const tx = f.db.transaction(async (tx) => {
-        await tx.run(sql`INSERT INTO receipts VALUES (1)`);
-        open.resolve();
-        await rollback.promise;
-        throw new Error('cancel');
-      });
-      await open.promise;
-      const notified = Promise.withResolvers<number>();
-      const callback = (error: unknown, result: { rowCount: number }) =>
-        error ? notified.reject(error) : notified.resolve(result.rowCount);
-      Reflect.apply(f.pool.query, f.pool, [
-        'INSERT INTO receipts VALUES (2)',
-        callback,
-      ]);
-      rollback.resolve();
-      const [cancelled, receipt] = await Promise.allSettled([
-        tx,
-        notified.promise,
-      ]);
-      expect(cancelled.status).toBe('rejected');
-      expect(receipt).toEqual({ status: 'fulfilled', value: 1 });
-      expect(f.receipts()).toEqual([{ id: 2 }]);
-      expect(f.calls.indexOf('ROLLBACK')).toBeLessThan(
-        f.calls.indexOf('INSERT INTO receipts VALUES (2)')
-      );
-    }
-  );
+  test(`pool callback is never acknowledged inside an unrelated transaction, pin ${String(pinned)}`, async () => {
+    using f = request(pinned);
+    const open = Promise.withResolvers<void>();
+    const rollback = Promise.withResolvers<void>();
+    const tx = f.db.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO receipts VALUES (1)`);
+      open.resolve();
+      await rollback.promise;
+      throw new Error('cancel');
+    });
+    await open.promise;
+    const notified = Promise.withResolvers<number>();
+    const callback = (error: unknown, result: { rowCount: number }) =>
+      error ? notified.reject(error) : notified.resolve(result.rowCount);
+    Reflect.apply(f.pool.query, f.pool, [
+      'INSERT INTO receipts VALUES (2)',
+      callback,
+    ]);
+    rollback.resolve();
+    const [cancelled, receipt] = await Promise.allSettled([
+      tx,
+      notified.promise,
+    ]);
+    expect(cancelled.status).toBe('rejected');
+    expect(receipt).toEqual({ status: 'fulfilled', value: 1 });
+    expect(f.receipts()).toEqual([{ id: 2 }]);
+    expect(f.calls.indexOf('ROLLBACK')).toBeLessThan(
+      f.calls.indexOf('INSERT INTO receipts VALUES (2)')
+    );
+  });
 }
 
 test('a checked out direct client holds the physical session until release', async () => {
@@ -111,7 +107,7 @@ test('closing a request waits for accepted writes, rejects new work and closes t
       events.push('settled');
       return { rowCount: 1 };
     },
-    connect: async () => {},
+    connect: async () => Promise.resolve(),
     end: async () => {
       events.push('end');
     },
@@ -126,7 +122,9 @@ test('closing a request waits for accepted writes, rejects new work and closes t
   await Promise.all([accepted, close, again]);
   expect(events).toEqual(['INSERT INTO receipts VALUES (3)', 'settled', 'end']);
   await expect(db.run(sql`SELECT 1`)).rejects.toThrow('closed');
-  await expect(db.transaction(async () => true)).rejects.toThrow('closed');
+  await expect(db.transaction(() => Promise.resolve(true))).rejects.toThrow(
+    'closed'
+  );
   await expect(pool.connect()).rejects.toThrow('closed');
   expect(events).toHaveLength(3);
 });

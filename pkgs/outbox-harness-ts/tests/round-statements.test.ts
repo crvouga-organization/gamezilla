@@ -54,10 +54,14 @@ test('a round opens a transaction only to send a recurring slot that is new', as
         id: 'every-minute',
         on: due,
         everyMs: 60_000,
-        handler: async () => {},
+        handler: () => Promise.resolve(),
       })
     );
-    h.registry.register({ id: 'ping', on: Ping, handler: async () => {} });
+    h.registry.register({
+      id: 'ping',
+      on: Ping,
+      handler: () => Promise.resolve(),
+    });
     const recorded = recording(h.db);
     const round = () =>
       runOutboxDrainRound({ ...h.deps, db: recorded.client }, () =>

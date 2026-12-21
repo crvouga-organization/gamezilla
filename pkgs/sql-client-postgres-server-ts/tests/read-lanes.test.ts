@@ -48,10 +48,13 @@ function oneStatementAtATimeProxy() {
       });
     const client: PostgresSqlClient = {
       dbScope,
-      connect: async () => undefined,
-      disconnect: async () => {
-        connection.closed = true;
-      },
+      connect: () => Promise.resolve(undefined),
+      disconnect: () =>
+        new Promise<void>((resolve) => {
+          connection.closed = true;
+
+          resolve();
+        }),
       query: async (query) => {
         await send(query.sql);
         return [];
@@ -96,7 +99,10 @@ function lanesOver(
 ): SqlClient {
   return withReadLanes({
     primary: proxy.open(),
-    openLane: async () => proxy.open(),
+    openLane: () =>
+      new Promise((resolve) => {
+        resolve(proxy.open());
+      }),
     connections,
   });
 }
@@ -243,9 +249,7 @@ test('reads are still answered when another connection cannot be opened', async 
   const proxy = oneStatementAtATimeProxy();
   const db = withReadLanes({
     primary: proxy.open(),
-    openLane: async () => {
-      throw new Error('too many connections');
-    },
+    openLane: () => Promise.reject(new Error('too many connections')),
     connections: 4,
   });
   await proxy.roundTrips(loadBatch(db, 8));

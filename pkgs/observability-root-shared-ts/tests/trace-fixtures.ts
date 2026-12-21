@@ -53,24 +53,32 @@ function line(span: FixtureSpan, generatedSpanId: string): string {
 export function objectStoreOf(text: string): ObjectStore {
   const bytes = new TextEncoder().encode(text);
   return {
-    async get() {
-      return {
-        body: new Blob([bytes]).stream(),
-        contentType: 'application/x-ndjson',
-        size: bytes.byteLength,
-      };
+    get() {
+      return new Promise((resolve) => {
+        resolve({
+          body: new Blob([bytes]).stream(),
+          contentType: 'application/x-ndjson',
+          size: bytes.byteLength,
+        });
+      });
     },
-    async put() {},
-    async head() {
-      return true;
+    put() {
+      return Promise.resolve();
     },
-    async delete() {},
-    async deleteMany() {},
-    async getUri() {
-      return null;
+    head() {
+      return Promise.resolve(true);
     },
-    async listKeys() {
-      return ['spans.ndjson'];
+    delete() {
+      return Promise.resolve();
+    },
+    deleteMany() {
+      return Promise.resolve();
+    },
+    getUri() {
+      return Promise.resolve(null);
+    },
+    listKeys() {
+      return Promise.resolve(['spans.ndjson']);
     },
     withPrefix() {
       return this;

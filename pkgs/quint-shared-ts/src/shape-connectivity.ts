@@ -45,7 +45,7 @@ function splitCommas(text: string): readonly string[] {
 
 function guardConjuncts(body: string): readonly string[] {
   const match = /\ball\s*\{/.exec(body);
-  if (match === null || match.index === undefined) return [];
+  if (match?.index === undefined) return [];
   const openAt = match.index + match[0].length - 1;
   const inner = sliceBrace(body, openAt);
   if (inner === null) return [];

@@ -128,7 +128,7 @@ test('compact wall labels remain within their spoken control names', () => {
 
 // regression: quoridor-wall-start-wording
 // regression: quoridor-wall-coordinate-decoding
-test('d4 search names only its anchor and rotation keeps a persistent wall preview', async () => {
+test('d4 search names only its anchor and rotation keeps a persistent wall preview', () => {
   const { view, actions } = mountBoard();
   const horizontal = view.getByRole('button', { name: 'Horizontal wall' });
   expect(horizontal.textContent?.trim()).toBe('Horizontal wall');

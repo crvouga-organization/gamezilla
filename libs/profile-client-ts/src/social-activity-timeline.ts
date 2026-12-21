@@ -101,7 +101,7 @@ export function groupActivityByDay(
   for (const item of items) {
     const dateLabel = formatDayLabel(item.createdAt, locale);
     const previous = days.at(-1);
-    if (previous !== undefined && previous.dateLabel === dateLabel) {
+    if (previous?.dateLabel === dateLabel) {
       previous.items.push(item);
     } else {
       days.push({ dateLabel, items: [item] });

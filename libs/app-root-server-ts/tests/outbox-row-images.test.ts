@@ -74,11 +74,14 @@ function notesConsumerRegistry(
 
 function recordingPubSub(frames: Map<string, PushMessage>): PubSub {
   return {
-    publish: async (topic, payload) => {
-      if (!isPushMessage(payload))
-        throw new Error('published payload is not a push message');
-      frames.set(topic, payload);
-    },
+    publish: (topic, payload) =>
+      new Promise<void>((resolve) => {
+        if (!isPushMessage(payload))
+          throw new Error('published payload is not a push message');
+        frames.set(topic, payload);
+
+        resolve();
+      }),
     subscribe: () => () => {},
     status: () => 'connected',
     onStatus: () => () => {},
@@ -315,7 +318,7 @@ test('a scheduled outbox round fences its deliveries with a checkpoint so row im
       consumerRegistry,
       pubsub,
       topicMap,
-      pause: async () => {},
+      pause: () => Promise.resolve(),
     });
     expect(frames.get('user:bob')?.checkpoint).toBeTruthy();
     expect(

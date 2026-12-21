@@ -3,7 +3,7 @@ import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 
 export type KvRecord = AttributeState;
 
-export interface Kv {
+export type Kv = {
   get(key: Keyword): Promise<KvRecord | null>;
 
   put(key: Keyword, value: KvRecord): Promise<void>;
@@ -11,4 +11,4 @@ export interface Kv {
   zap(key: Keyword): Promise<void>;
 
   tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T>;
-}
+};

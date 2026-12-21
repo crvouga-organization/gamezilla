@@ -243,7 +243,8 @@ function useExploration(props: {
   }
   function back() {
     const at = anchor();
-    if (at && at.line.length === at.start + 1) props.change(at.line);
+    if (at !== undefined && at.line.length === at.start + 1)
+      props.change(at.line);
     else step(line().slice(0, -1));
   }
   return {

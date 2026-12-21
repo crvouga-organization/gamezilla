@@ -21,17 +21,21 @@ export function wallConsoleEnv(): ConsoleEnv {
       clock: wallClock,
       timers: wallTimers,
       fetch: http.fetch,
-      async bootProductHarness(options) {
-        return bootProductHarnessSession(
-          {
-            clock: wallClock,
-            timers: wallTimers,
-            snapshotStore,
-            openEmulatorGateway,
-            openNotifications: openNotificationsEmulator,
-          },
-          options
-        );
+      bootProductHarness(options) {
+        return new Promise((resolve) => {
+          resolve(
+            bootProductHarnessSession(
+              {
+                clock: wallClock,
+                timers: wallTimers,
+                snapshotStore,
+                openEmulatorGateway,
+                openNotifications: openNotificationsEmulator,
+              },
+              options
+            )
+          );
+        });
       },
       notebookStore: createBrowserObjectStore({ baseDir: 'sql-notebooks' }),
     },

@@ -48,9 +48,7 @@ function mountCompanion(
   return render(() => (
     <HttpClientProvider
       value={{
-        fetch: async () => {
-          throw new Error('cache must satisfy speech');
-        },
+        fetch: () => Promise.reject(new Error('cache must satisfy speech')),
       }}
     >
       <ObjectStoreProvider value={store}>
@@ -162,9 +160,7 @@ function mountSpeech(store: ObjectStoreImplInMemory, audio: AudioPlaybackPort) {
   const mounted = render(() => (
     <HttpClientProvider
       value={{
-        fetch: async () => {
-          throw new Error('cache must satisfy speech');
-        },
+        fetch: () => Promise.reject(new Error('cache must satisfy speech')),
       }}
     >
       <ObjectStoreProvider value={store}>

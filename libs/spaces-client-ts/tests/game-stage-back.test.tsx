@@ -139,8 +139,9 @@ test('a confirmation from the previous game cannot resign a rematch', () => {
       return id();
     },
     action: 'resign',
-    submit: async () => {
+    submit: () => {
       submitted.push(id());
+      return Promise.resolve();
     },
     returnToSpaceScreen: () => undefined,
   });
@@ -214,8 +215,9 @@ test('a move that makes abort unavailable cannot silently turn confirmation into
     get action() {
       return action();
     },
-    submit: async () => {
+    submit: () => {
       sent.push(action());
+      return Promise.resolve();
     },
     returnToSpaceScreen: () => undefined,
   });

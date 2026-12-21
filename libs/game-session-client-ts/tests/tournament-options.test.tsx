@@ -73,7 +73,7 @@ const race: GameRules = {
       if (value === 'bonus' && target.read(fen) === 1) return null;
       return /^\d+$/.test(value)
         ? 'race:' + value + ':' + scoring.read(fen)
-        : 'race:' + target.read(fen) + ':' + value;
+        : `race:${target.read(fen)}` + ':' + value;
     },
   },
 };

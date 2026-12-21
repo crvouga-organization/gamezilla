@@ -150,18 +150,25 @@ type StartedInfra = {
   observability: ObservabilityServices | null;
 };
 
-async function startDatabaseLinkFor(
+function startDatabaseLinkFor(
   options: StackOptions,
   postgresUrl: string
 ): Promise<DatabaseLink | null> {
-  if (!options.productionDatabase) return null;
-  return startDatabaseLink({
-    upstreamUrl: postgresUrl,
-    emulatesSingleWriter: true,
-    ...PRODUCTION_DATABASE,
-    ...(process.env['STACK_DATABASE_PROFILE'] === '1'
-      ? { statementSample: 1000 }
-      : {}),
+  return new Promise<DatabaseLink | null>((resolve) => {
+    if (!options.productionDatabase) {
+      resolve(null);
+      return;
+    }
+    resolve(
+      startDatabaseLink({
+        upstreamUrl: postgresUrl,
+        emulatesSingleWriter: true,
+        ...PRODUCTION_DATABASE,
+        ...(process.env['STACK_DATABASE_PROFILE'] === '1'
+          ? { statementSample: 1000 }
+          : {}),
+      })
+    );
   });
 }
 

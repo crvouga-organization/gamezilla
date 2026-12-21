@@ -64,7 +64,7 @@ export function waitTextMatches(
   );
 }
 
-export interface Driver {
+export type Driver = {
   readonly kind: string;
 
   launch(): Promise<void>;
@@ -82,7 +82,7 @@ export interface Driver {
   activate?(): Promise<void>;
 
   activeFocus?(): Promise<ActiveFocus | null>;
-}
+};
 
 export type DriverNode = {
   get(testId: string): DriverNode;

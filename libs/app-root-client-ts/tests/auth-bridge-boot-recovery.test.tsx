@@ -45,21 +45,24 @@ function recoveringPort(
         listeners.add(listener);
         return () => listeners.delete(listener);
       },
-      refresh: async () => {
-        onRefresh();
-        state = {
-          isHydrated: true,
-          error: null,
-          session: {
-            externalUserId: 'external-user',
-            accountId: null,
-            email: null,
-            expiresAt: null,
-            authenticatedAt: null,
-          },
-        };
-        for (const listener of listeners) listener();
-      },
+      refresh: () =>
+        new Promise<void>((resolve) => {
+          onRefresh();
+          state = {
+            isHydrated: true,
+            error: null,
+            session: {
+              externalUserId: 'external-user',
+              accountId: null,
+              email: null,
+              expiresAt: null,
+              authenticatedAt: null,
+            },
+          };
+          for (const listener of listeners) listener();
+
+          resolve();
+        }),
     },
   });
 }
@@ -71,14 +74,17 @@ async function recovery(onSessionRefresh?: () => void) {
   await store.write(DEVICE_ID_KEY, '11111111-1111-4111-8111-111111111111');
   let online = false;
   let attempts = 0;
-  const fetch: HttpFetch = async () => {
-    attempts += 1;
-    if (!online)
-      throw new HttpNetworkError('The connection is currently unavailable.');
-    return new Response(JSON.stringify({ accountId: 'restored-account' }), {
-      headers: { 'content-type': 'application/json' },
+  const fetch: HttpFetch = () =>
+    new Promise((resolve) => {
+      attempts += 1;
+      if (!online)
+        throw new HttpNetworkError('The connection is currently unavailable.');
+      resolve(
+        new Response(JSON.stringify({ accountId: 'restored-account' }), {
+          headers: { 'content-type': 'application/json' },
+        })
+      );
     });
-  };
   const view = render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <AppLifecycleProvider value={alwaysOnLifecycle()}>

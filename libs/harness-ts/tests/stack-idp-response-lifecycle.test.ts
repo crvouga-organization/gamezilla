@@ -7,15 +7,16 @@ test('successful setup responses release every transport body', async () => {
   const previous = globalThis.fetch;
   let released = 0;
   globalThis.fetch = Object.assign(
-    async () =>
-      new Response(
+    async () => {
+      return new Response(
         new ReadableStream({
           cancel() {
             released++;
           },
         }),
         { status: 201 }
-      ),
+      );
+    },
     { preconnect: previous.preconnect }
   );
   try {

@@ -111,9 +111,8 @@ function registerUnrelatedConsumers(registry: OutboxConsumerRegistry): void {
     registry.register({
       id: `extra-${i}`,
       on: Other,
-      handler: async () => {
-        throw new Error('An unrelated event was delivered');
-      },
+      handler: () =>
+        Promise.reject(new Error('An unrelated event was delivered')),
     });
 }
 

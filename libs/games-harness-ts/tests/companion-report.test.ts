@@ -117,7 +117,9 @@ test('chess retries a failed analysis without losing the chosen move', async () 
     presentation: {
       ...client.presentation,
       companion: async () => {
-        if (!failNext) return load();
+        if (!failNext) {
+          return load();
+        }
         failNext = false;
         throw new Error('Companion unavailable');
       },

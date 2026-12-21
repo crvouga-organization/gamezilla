@@ -30,14 +30,15 @@ test('offline startup settles but an unanswered lookup stays pending until recon
       if (!reachable) throw new HttpNetworkError('offline');
       return requests.map(() => ({ status: 'not_modified' as const }));
     },
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',

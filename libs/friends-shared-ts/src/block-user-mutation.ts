@@ -25,13 +25,15 @@ type PendingRequestRow = {
   readonly to_user_id: string;
 };
 
-async function readPendingRequests(
+function readPendingRequests(
   tx: MutationDb,
   actor: string,
   other: string
 ): Promise<readonly PendingRequestRow[]> {
-  return tx.query(
-    sql<PendingRequestRow>`
+  return new Promise<readonly PendingRequestRow[]>((resolve) => {
+    resolve(
+      tx.query(
+        sql<PendingRequestRow>`
     SELECT id, to_user_id FROM friends_requests
     WHERE status = 'pending'
       AND (
@@ -39,7 +41,9 @@ async function readPendingRequests(
         OR (from_user_id = ${other} AND to_user_id = ${actor})
       )
   `
-  );
+      )
+    );
+  });
 }
 
 async function sendBlockOutboxEvents(args: {

@@ -452,7 +452,10 @@ function resize(device: Plan['spec']['device']): Plan {
         ['set', 'Window', 'A'],
         'Lower the volume',
         'The setting reads 40 percent',
-        () => lowerVolume(a)
+        () =>
+          new Promise<void>((resolve) => {
+            resolve(lowerVolume(a));
+          })
       );
       for (const [step, size] of [
         ['change', resized],
@@ -460,7 +463,7 @@ function resize(device: Plan['spec']['device']): Plan {
       ] as const) {
         await d.step(
           [step, 'Window', 'A'],
-          'Resize to ' + size.width + ' × ' + size.height,
+          `${`Resize to ${size.width}` + ' × '}${size.height}`,
           'The same page keeps the volume and controls',
           async () => {
             await a.page.setViewportSize(size);

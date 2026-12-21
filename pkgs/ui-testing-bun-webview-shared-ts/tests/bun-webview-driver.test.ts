@@ -135,18 +135,18 @@ describe('BunWebviewDriver off-target clicks', () => {
     // regression: browser-tap-accepts-unrelated-click
     const view = createFakeView();
     const fallback = view.evaluate.getMockImplementation();
-    view.evaluate.mockImplementation((script: string) => {
+    view.evaluate.mockImplementation(async (script: string) => {
       if (script.includes('document.elementFromPoint'))
-        return Promise.resolve('[data-ui-testing-press-target="10"]');
+        return '[data-ui-testing-press-target="10"]';
       if (script.includes('__uiTestingPointerCounts'))
-        return Promise.resolve([
+        return [
           view.pointer.down,
           view.pointer.up,
           view.pointer.click,
           1,
           false,
           'BUTTON[data-testid=other-action]',
-        ]);
+        ];
       return fallback?.(script);
     });
     await expect(
@@ -168,11 +168,11 @@ describe('BunWebviewDriver enabled state', () => {
     const observed = new Promise<void>((resolve) => {
       observe = resolve;
     });
-    view.evaluate.mockImplementation((script: string) => {
+    view.evaluate.mockImplementation(async (script: string) => {
       if (script.includes('controlIsEnabled')) {
         const value = !disabled;
         present(observe, 'observe')();
-        return Promise.resolve(value);
+        return value;
       }
       return fallback?.(script);
     });

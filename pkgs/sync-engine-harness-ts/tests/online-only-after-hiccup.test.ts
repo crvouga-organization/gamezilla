@@ -51,17 +51,18 @@ async function createDeviceEngine(args: {
     getMutationEnv: () => setup.env,
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (batch) => {
-      const failure = queryFailures.shift();
-      if (failure !== undefined) throw failure();
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        const failure = queryFailures.shift();
+        if (failure !== undefined) throw failure();
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     postMutations: async () => {
       const failure = uploadFailures.shift();
       throw (failure ?? (() => new HttpNetworkError('never answered')))();
     },
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: setup.createId,

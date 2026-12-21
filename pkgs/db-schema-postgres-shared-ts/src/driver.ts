@@ -91,19 +91,26 @@ function planFor(
   return plan.plan;
 }
 
-async function fetchBackfillBatch(
+function fetchBackfillBatch(
   client: SqlClient,
   op: Extract<ServerOperation, { kind: 'backfill' }>,
   cursor: string | null
 ): Promise<readonly { id: string }[]> {
-  if (cursor === null) {
-    return client.query<{ id: string }>(
-      sql`SELECT id FROM ${ident(op.table)} WHERE ${ident(op.column)} IS NULL ORDER BY id LIMIT ${BACKFILL_BATCH_ROWS}`
+  return new Promise<readonly { id: string }[]>((resolve) => {
+    if (cursor === null) {
+      resolve(
+        client.query<{ id: string }>(
+          sql`SELECT id FROM ${ident(op.table)} WHERE ${ident(op.column)} IS NULL ORDER BY id LIMIT ${BACKFILL_BATCH_ROWS}`
+        )
+      );
+      return;
+    }
+    resolve(
+      client.query<{ id: string }>(
+        sql`SELECT id FROM ${ident(op.table)} WHERE ${ident(op.column)} IS NULL AND id > ${cursor} ORDER BY id LIMIT ${BACKFILL_BATCH_ROWS}`
+      )
     );
-  }
-  return client.query<{ id: string }>(
-    sql`SELECT id FROM ${ident(op.table)} WHERE ${ident(op.column)} IS NULL AND id > ${cursor} ORDER BY id LIMIT ${BACKFILL_BATCH_ROWS}`
-  );
+  });
 }
 
 async function runBatchedBackfill(

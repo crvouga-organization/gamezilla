@@ -74,9 +74,16 @@ function probeChooserVisibility(run: ChooserRun, id: string): boolean {
 
 function chooserNode(run: ChooserRun, id: string) {
   return unwiredDriverNode({
-    attribute: async (key: string) =>
-      id === run.accountButton && key === 'value' ? run.accountId : null,
-    isVisible: async () => probeChooserVisibility(run, id),
+    attribute: (key: string) =>
+      new Promise((resolve) => {
+        resolve(
+          id === run.accountButton && key === 'value' ? run.accountId : null
+        );
+      }),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(probeChooserVisibility(run, id));
+      }),
     tap: async () => {
       run.taps.push(id);
       run.index += 1;
@@ -95,35 +102,37 @@ function chooserUi(run: ChooserRun) {
 function chooserBrowser(run: ChooserRun, ui: Driver) {
   return providerBrowser({
     documentControls: (remainingMs: () => number) => ({
-      visibleRegion: async (
-        origin: string,
-        regions: Record<string, string>
-      ) => {
-        expect(origin).toBe(google);
-        run.markerBudgets.push(remainingMs());
-        return regions[present(run.chooserHeading, 'chooserHeading')] ?? null;
-      },
-      exposedControl: async (origin: string, testId: string) => {
-        expect(origin).toBe(google);
-        expect(testId).toBe(run.accountButton);
-        return run.index === 0;
-      },
+      visibleRegion: (origin: string, regions: Record<string, string>) =>
+        new Promise((resolve) => {
+          expect(origin).toBe(google);
+          run.markerBudgets.push(remainingMs());
+          resolve(
+            regions[present(run.chooserHeading, 'chooserHeading')] ?? null
+          );
+        }),
+      exposedControl: (origin: string, testId: string) =>
+        new Promise((resolve) => {
+          expect(origin).toBe(google);
+          expect(testId).toBe(run.accountButton);
+          resolve(run.index === 0);
+        }),
       get: (id: string) => {
         if (id === 'oauth-mock-chooser') run.markerBudgets.push(remainingMs());
         return ui.get(id);
       },
     }),
-    readyDocument: async () => {
-      run.clock.advance(420);
-      const [origin, title] = currentPage(run);
-      return {
-        origin,
-        title:
-          run.staleTitle && origin === google && run.index < 2
-            ? 'Account'
-            : title,
-      };
-    },
+    readyDocument: () =>
+      new Promise((resolve) => {
+        run.clock.advance(420);
+        const [origin, title] = currentPage(run);
+        resolve({
+          origin,
+          title:
+            run.staleTitle && origin === google && run.index < 2
+              ? 'Account'
+              : title,
+        });
+      }),
   });
 }
 
@@ -169,7 +178,10 @@ async function checkGoogleSignIn(
     },
     actorId: 'alice',
     answers: { provider: 'google', email: 'alice@example.com' },
-    done: async () => currentPage(run)[0] === app,
+    done: () =>
+      new Promise((resolve) => {
+        resolve(currentPage(run)[0] === app);
+      }),
   });
   expect(run.markerBudgets).toEqual(
     run.staleTitle ? [14_580, 14_580] : [14_580]
@@ -192,7 +204,10 @@ test('Alice answers a visible Google chooser while its native title still belong
   const { google: idp } = createHarnessIdps({
     clock: { now: () => 1_700_000_000_000 },
     appleKeys: await harnessAppleClientKeys(),
-    toApi: () => async () => new Response(null, { status: 204 }),
+    toApi: () => () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 204 }));
+      }),
   });
   idp.addAccount({ handle: 'alice', email: 'alice@example.com' });
   const url = new URL('/o/oauth2/v2/auth', idp.origin);
@@ -246,7 +261,10 @@ function sessionChooserUi(run: SessionChooser) {
   return unwiredDriver({
     get: (id: string) =>
       unwiredDriverNode({
-        isVisible: async () => sessionChooserOffers(run, id),
+        isVisible: () =>
+          new Promise((resolve) => {
+            resolve(sessionChooserOffers(run, id));
+          }),
         tap: async () => {
           run.taps.push(id);
           if (id === SIGNED_OUT_ACCOUNT) run.signedIn = true;
@@ -260,14 +278,20 @@ function sessionChooserBrowser(run: SessionChooser, ui: Driver) {
   return providerBrowser({
     documentControls: () => ({
       get: ui.get,
-      visibleRegion: async () => null,
-      exposedControl: async (_origin: string, id: string) =>
-        sessionChooserOffers(run, id),
+      visibleRegion: () => Promise.resolve(null),
+      exposedControl: (_origin: string, id: string) =>
+        new Promise((resolve) => {
+          resolve(sessionChooserOffers(run, id));
+        }),
     }),
-    readyDocument: async () =>
-      run.signedIn
-        ? { origin: app, title: 'Account' }
-        : { origin: google, title: 'Choose an account · OAuth · emulates' },
+    readyDocument: () =>
+      new Promise((resolve) => {
+        resolve(
+          run.signedIn
+            ? { origin: app, title: 'Account' }
+            : { origin: google, title: 'Choose an account · OAuth · emulates' }
+        );
+      }),
   });
 }
 
@@ -290,7 +314,10 @@ test('a second person on a signed-in browser is found under another account', as
     ui,
     actorId: 'bob',
     answers: { provider: 'google', email: 'bob@test.dev' },
-    done: async () => run.signedIn,
+    done: () =>
+      new Promise((resolve) => {
+        resolve(run.signedIn);
+      }),
   });
   expect(run.taps).toEqual([
     'oauth-mock-use-another-account',

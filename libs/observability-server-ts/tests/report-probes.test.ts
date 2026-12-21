@@ -8,13 +8,15 @@ import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/promet
 function backend(answers: Readonly<Record<string, number>>) {
   const asked: string[] = [];
   const client: PrometheusClient = {
-    async instant(query) {
-      asked.push(query);
-      const value = answers[query];
-      return value === undefined ? [] : [{ labels: {}, value }];
+    instant(query) {
+      return new Promise((resolve) => {
+        asked.push(query);
+        const value = answers[query];
+        resolve(value === undefined ? [] : [{ labels: {}, value }]);
+      });
     },
-    async series() {
-      throw new Error('not asked');
+    series() {
+      return Promise.reject(new Error('not asked'));
     },
   };
   return { client, asked };

@@ -20,11 +20,11 @@ const meta = {
     syncFailed: false,
     onSignIn: fn(),
     onOpenDevice: fn(),
-    copy: fn(async () => undefined),
+    copy: fn(() => Promise.resolve(undefined)),
     signingOutEverywhere: false,
     onSignOutEverywhere: fn(),
     onCancelSignOutEverywhere: fn(),
-    onConfirmSignOutEverywhere: fn(async () => undefined),
+    onConfirmSignOutEverywhere: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof AccountDevicesScreenView>;
 export default meta;

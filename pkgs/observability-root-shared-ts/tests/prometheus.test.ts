@@ -9,11 +9,12 @@ type Call = { readonly url: string; readonly init: RequestInit | undefined };
 
 function stub(respond: (call: Call) => Response | Promise<Response>) {
   const calls: Call[] = [];
-  const fetch: PrometheusFetch = async (url, init) => {
-    const call = { url, init };
-    calls.push(call);
-    return respond(call);
-  };
+  const fetch: PrometheusFetch = (url, init) =>
+    new Promise((resolve) => {
+      const call = { url, init };
+      calls.push(call);
+      resolve(respond(call));
+    });
   return { calls, fetch };
 }
 
@@ -152,10 +153,11 @@ const ask = (response: Response | Error, maxResponseBytes?: number) =>
   createPrometheusClient({
     ...OPTIONS,
     ...(maxResponseBytes === undefined ? {} : { maxResponseBytes }),
-    fetch: async () => {
-      if (response instanceof Error) throw response;
-      return response;
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        if (response instanceof Error) throw response;
+        resolve(response);
+      }),
   }).instant('x', 0);
 
 describe('a query that cannot be answered', () => {
@@ -221,7 +223,10 @@ describe('a query that cannot be answered', () => {
 });
 
 describe('a client that is set up wrongly', () => {
-  const fetch: PrometheusFetch = async () => new Response();
+  const fetch: PrometheusFetch = () =>
+    new Promise((resolve) => {
+      resolve(new Response());
+    });
 
   test.each([
     [

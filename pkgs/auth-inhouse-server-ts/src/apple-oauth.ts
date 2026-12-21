@@ -192,8 +192,10 @@ export function createAppleProvider(args: {
     callbackMethod: 'POST',
     config: args.apple,
     verify,
-    authorizationUrl: async (auth) =>
-      buildAppleAuthorizationUrl({ apple: args.apple, ...auth }),
+    authorizationUrl: (auth) =>
+      new Promise((resolve) => {
+        resolve(buildAppleAuthorizationUrl({ apple: args.apple, ...auth }));
+      }),
     exchange: async (exchange) =>
       await exchangeAppleAuthorizationCode({
         ...args,

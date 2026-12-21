@@ -50,7 +50,10 @@ function makeAppleBilling(args: {
     bundleId: 'app.exampleproduct.mobile',
     offer: CONTRACT_OFFER,
     now: () => NOW_MS,
-    verifyJws: async (jws) => args.jwsMap[jws] ?? null,
+    verifyJws: (jws) =>
+      new Promise((resolve) => {
+        resolve(args.jwsMap[jws] ?? null);
+      }),
     fetch: args.fetch,
   });
 }
@@ -65,33 +68,41 @@ function makeGoogleBilling(onAck: () => void): GoogleMembershipBilling {
     pubsubVerificationToken: 'rtdn-secret-token',
     offer: CONTRACT_OFFER,
     now: () => NOW_MS,
-    fetch: async (input) => {
-      const url = String(input);
-      if (url === 'https://oauth2.googleapis.com/token') {
-        return jsonResponse({ access_token: 'ya29.test', expires_in: 3600 });
-      }
-      if (url.endsWith(':acknowledge')) {
-        onAck();
-        return new Response(null, { status: 204 });
-      }
-      if (url.includes('/purchases/subscriptionsv2/tokens/tok_abc')) {
-        return jsonResponse({
-          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
-          acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
-          externalAccountIdentifiers: {
-            obfuscatedExternalAccountId: 'acc-999',
-          },
-          lineItems: [
-            {
-              productId: 'subscription_monthly',
-              expiryTime: new Date(FUTURE_MS).toISOString(),
-              autoRenewingPlan: { autoRenewEnabled: true },
-            },
-          ],
-        });
-      }
-      return jsonResponse({}, 404);
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (url === 'https://oauth2.googleapis.com/token') {
+          resolve(
+            jsonResponse({ access_token: 'ya29.test', expires_in: 3600 })
+          );
+          return;
+        }
+        if (url.endsWith(':acknowledge')) {
+          onAck();
+          resolve(new Response(null, { status: 204 }));
+          return;
+        }
+        if (url.includes('/purchases/subscriptionsv2/tokens/tok_abc')) {
+          resolve(
+            jsonResponse({
+              subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+              acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
+              externalAccountIdentifiers: {
+                obfuscatedExternalAccountId: 'acc-999',
+              },
+              lineItems: [
+                {
+                  productId: 'subscription_monthly',
+                  expiryTime: new Date(FUTURE_MS).toISOString(),
+                  autoRenewingPlan: { autoRenewEnabled: true },
+                },
+              ],
+            })
+          );
+          return;
+        }
+        resolve(jsonResponse({}, 404));
+      }),
   });
 }
 
@@ -108,34 +119,39 @@ test('AppleMembershipBilling verifies purchase with sandbox fallback', async () 
       },
       'ren-jws': { autoRenewStatus: 1 },
     },
-    fetch: async (input) => {
-      const url = String(input);
-      calls.push(url);
-      if (
-        url.startsWith(
-          'https://api.storekit.itunes.apple.com/inApps/v1/transactions/'
-        )
-      ) {
-        return jsonResponse({ errorCode: 4040010 }, 404);
-      }
-      if (url.includes('/inApps/v1/transactions/tx_55')) {
-        return jsonResponse({ signedTransactionInfo: 'tx-jws' });
-      }
-      return jsonResponse({
-        data: [
-          {
-            lastTransactions: [
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        calls.push(url);
+        if (
+          url.startsWith(
+            'https://api.storekit.itunes.apple.com/inApps/v1/transactions/'
+          )
+        ) {
+          resolve(jsonResponse({ errorCode: 4040010 }, 404));
+          return;
+        }
+        if (url.includes('/inApps/v1/transactions/tx_55')) {
+          resolve(jsonResponse({ signedTransactionInfo: 'tx-jws' }));
+          return;
+        }
+        resolve(
+          jsonResponse({
+            data: [
               {
-                originalTransactionId: 'orig_1001',
-                status: 1,
-                signedTransactionInfo: 'tx-jws',
-                signedRenewalInfo: 'ren-jws',
+                lastTransactions: [
+                  {
+                    originalTransactionId: 'orig_1001',
+                    status: 1,
+                    signedTransactionInfo: 'tx-jws',
+                    signedRenewalInfo: 'ren-jws',
+                  },
+                ],
               },
             ],
-          },
-        ],
-      });
-    },
+          })
+        );
+      }),
   });
 
   const paid = await billing.readPaidCheckout('tx_55');
@@ -223,7 +239,10 @@ function makeAppleCallbackBilling(expiredAtMs: number): AppleMembershipBilling {
       },
       'ren-off': { autoRenewStatus: 0 },
     },
-    fetch: async () => jsonResponse({}, 500),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(jsonResponse({}, 500));
+      }),
   });
 }
 
@@ -328,13 +347,15 @@ test('AppleMembershipBilling normalizes uppercase StoreKit UUID appAccountToken'
         appAccountToken: '550E8400-E29B-41D4-A716-446655440000',
       },
     },
-    fetch: async (input) => {
-      const url = String(input);
-      if (url.includes('/inApps/v1/transactions/tx_uuid')) {
-        return jsonResponse({ signedTransactionInfo: 'tx-uuid' });
-      }
-      return jsonResponse({}, 404);
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (url.includes('/inApps/v1/transactions/tx_uuid')) {
+          resolve(jsonResponse({ signedTransactionInfo: 'tx-uuid' }));
+          return;
+        }
+        resolve(jsonResponse({}, 404));
+      }),
   });
 
   const paid = await billing.readPaidCheckout('tx_uuid');

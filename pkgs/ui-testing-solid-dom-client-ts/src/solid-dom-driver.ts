@@ -88,23 +88,28 @@ export class SolidDomDriver<TContext = void> implements Driver {
     this.releaseContext = undefined;
   }
 
-  private async mountWith<T>(
-    hooks: SolidAppHooks<T>,
-    ctx: T
-  ): Promise<RenderedApp> {
-    const teardown = hooks.teardown;
-    this.releaseContext =
-      teardown && ctx !== undefined ? () => teardown(ctx) : undefined;
-    if (hooks.mount) return hooks.mount(ctx);
-    if (hooks.createRoot) {
-      return mountSolidApp(hooks.createRoot(ctx), {
-        document: this.document,
-        layoutProvider: this.layoutProvider,
-      });
-    }
-    throw new Error(
-      'SolidAppHarness must provide createRoot() or mount() for launch'
-    );
+  private mountWith<T>(hooks: SolidAppHooks<T>, ctx: T): Promise<RenderedApp> {
+    return new Promise<RenderedApp>((resolve) => {
+      const teardown = hooks.teardown;
+      this.releaseContext =
+        teardown && ctx !== undefined ? () => teardown(ctx) : undefined;
+      if (hooks.mount) {
+        resolve(hooks.mount(ctx));
+        return;
+      }
+      if (hooks.createRoot) {
+        resolve(
+          mountSolidApp(hooks.createRoot(ctx), {
+            document: this.document,
+            layoutProvider: this.layoutProvider,
+          })
+        );
+        return;
+      }
+      throw new Error(
+        'SolidAppHarness must provide createRoot() or mount() for launch'
+      );
+    });
   }
 
   get(testId: string): DriverNode {

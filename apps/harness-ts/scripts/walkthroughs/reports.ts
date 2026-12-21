@@ -78,8 +78,7 @@ async function receipt(d: Director, a: Player, start: () => Promise<void>) {
     const req = res.request();
     expect(req.headers()['content-type']).toContain('multipart/form-data');
     return (
-      'HTTP ' +
-      res.status() +
+      `HTTP ${res.status()}` +
       ' · image selected and debug notice shown before submission'
     );
   });

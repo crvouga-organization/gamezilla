@@ -27,12 +27,17 @@ export function registerDescribeTableCommand(commands: SqlCliCommand[]): void {
   commands.push({
     description: 'Describe a table (\\d <name>)',
     match: /^\\?d\s+\w+/i,
-    handler: async (input, client) => {
-      const tableName = parseTableName(input);
-      if (!tableName) {
-        return { kind: 'message', message: 'No table name provided' };
-      }
-      return describeTable(client, tableName);
-    },
+    handler: (input, client) =>
+      new Promise((resolve) => {
+        const tableName = parseTableName(input);
+        if (!tableName) {
+          resolve({
+            kind: 'message',
+            message: 'No table name provided',
+          });
+          return;
+        }
+        resolve(describeTable(client, tableName));
+      }),
   });
 }

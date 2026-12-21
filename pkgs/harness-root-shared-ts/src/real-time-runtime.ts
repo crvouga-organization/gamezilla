@@ -157,42 +157,46 @@ function makeRealTimeSession(
   return session;
 }
 
-async function openRealTimeSession(
+function openRealTimeSession(
   opts: RealTimeRuntimeOptions,
   caps: ReadonlySet<Capability>,
   faults: NetworkFaults,
   seed: number | bigint | string
 ): Promise<Session<Ports>> {
-  const rootRng = createRngInternal(seed);
-  const scheduler = createWallScheduler(
-    opts.settleMs !== undefined ? { settleMs: opts.settleMs } : undefined
-  );
-  const timers = createTimers(scheduler.underlying);
-  const network =
-    opts.network === 'model'
-      ? wrapNetworkCaps(
-          createNetwork({
-            scheduler: scheduler.underlying,
-            rng: rootRng._seeded.fork('net'),
-            faults,
-          }),
-          caps
-        )
-      : noopNetwork();
-  return makeRealTimeSession(
-    {
-      scheduler,
-      timers,
-      network,
-      caps,
-      waitForIdleOverride: opts.waitForIdle,
-      forks: new Map(),
-      disposeHooks: [],
-      lifecycle: { disposed: false },
-    },
-    'root',
-    rootRng
-  );
+  return new Promise<Session<Ports>>((resolve) => {
+    const rootRng = createRngInternal(seed);
+    const scheduler = createWallScheduler(
+      opts.settleMs !== undefined ? { settleMs: opts.settleMs } : undefined
+    );
+    const timers = createTimers(scheduler.underlying);
+    const network =
+      opts.network === 'model'
+        ? wrapNetworkCaps(
+            createNetwork({
+              scheduler: scheduler.underlying,
+              rng: rootRng._seeded.fork('net'),
+              faults,
+            }),
+            caps
+          )
+        : noopNetwork();
+    resolve(
+      makeRealTimeSession(
+        {
+          scheduler,
+          timers,
+          network,
+          caps,
+          waitForIdleOverride: opts.waitForIdle,
+          forks: new Map(),
+          disposeHooks: [],
+          lifecycle: { disposed: false },
+        },
+        'root',
+        rootRng
+      )
+    );
+  });
 }
 
 export function realTimeRuntime(opts: RealTimeRuntimeOptions): Runtime<Ports> {

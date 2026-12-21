@@ -3,11 +3,11 @@ import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-d
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { commitPgSession, rollbackPgSession } from './transaction-outcome';
 
-export interface PgQueryable {
+export type PgQueryable = {
   query(
     queryText: string
   ): Promise<{ rows?: Record<string, unknown>[] | null | undefined }>;
-}
+};
 
 export function postgresRejectsStartupSearchPathOption(
   connectionString: string

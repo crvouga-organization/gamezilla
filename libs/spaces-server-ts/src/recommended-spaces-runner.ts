@@ -239,7 +239,10 @@ export function createRecommendedSpacesRunner(
 ) {
   return implementQuery(recommendedSpaces, {
     singleStatement: true,
-    authorize: async (ctx) => ctx.env.actorId.length > 0,
+    authorize: (ctx) =>
+      new Promise((resolve) => {
+        resolve(ctx.env.actorId.length > 0);
+      }),
     async run({ db, env }, { limit }) {
       const candidates = await queryCandidateSpaces(db, env.actorId);
       const policy = policyAt(DEFAULT_PERMISSION_POLICY, env.now().getTime());

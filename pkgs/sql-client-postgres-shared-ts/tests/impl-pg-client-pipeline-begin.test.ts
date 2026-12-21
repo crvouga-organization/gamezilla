@@ -25,8 +25,8 @@ function createWaveTrackingPgClient(options: {
   const phases: number[] = [];
   const client: Client = {
     pipeline: options.pipeline,
-    connect: async () => undefined,
-    end: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    end: () => Promise.resolve(undefined),
     query: async <T extends QueryResultRow = QueryResultRow>(
       text: string
     ): Promise<QueryResult<T>> => {
@@ -142,7 +142,7 @@ test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT
   await expect(
     leakedTx.prepare(sql<{ n: number }>`SELECT 99`).query()
   ).rejects.toThrow('Transaction has already ended');
-  await expect(leakedTx.transaction(async () => 1)).rejects.toThrow(
+  await expect(leakedTx.transaction(() => Promise.resolve(1))).rejects.toThrow(
     'Transaction has already ended'
   );
   expect(tracker.executed).toEqual([
@@ -255,8 +255,8 @@ test('SqlClientImplPgClient preserves 40001 when a sibling pipelined query throw
   const executed: string[] = [];
   const client: Client = {
     pipeline: true,
-    connect: async () => undefined,
-    end: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    end: () => Promise.resolve(undefined),
     query: async <T extends QueryResultRow = QueryResultRow>(
       text: string
     ): Promise<QueryResult<T>> => {
@@ -306,8 +306,8 @@ test('SqlClientImplPgClient preserves 40001 from a pipelined COMMIT when an in-f
   const executed: string[] = [];
   const client: Client = {
     pipeline: true,
-    connect: async () => undefined,
-    end: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    end: () => Promise.resolve(undefined),
     query: async <T extends QueryResultRow = QueryResultRow>(
       text: string
     ): Promise<QueryResult<T>> => {

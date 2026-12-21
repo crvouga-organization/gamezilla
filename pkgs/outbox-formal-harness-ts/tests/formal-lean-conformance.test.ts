@@ -45,7 +45,7 @@ function registry(): OutboxConsumerRegistry {
       built.register({
         id: consumerName(consumer),
         on: tag,
-        handler: async () => undefined,
+        handler: () => Promise.resolve(undefined),
       });
   }
   return built;

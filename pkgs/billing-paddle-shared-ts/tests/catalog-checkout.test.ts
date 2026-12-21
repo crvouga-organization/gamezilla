@@ -66,36 +66,46 @@ function catalog(overrides: Partial<Catalog> = {}) {
   const api = new PaddleApi({
     origin,
     apiKey: 'fixture',
-    fetch: async (url, init) => {
-      const path = new URL(String(url)).pathname;
-      if (init?.method === 'GET') {
-        if (path === '/notification-settings' && !new URL(String(url)).search) {
-          return Response.json({
-            data: [
-              {
-                ...destination,
-                id: 'other',
-                description: 'unrelated',
-                destination: 'https://other.test/notify',
-              },
-            ],
-            meta: {
-              pagination: {
-                has_more: true,
-                next: origin + path + '?after=other',
-              },
-            },
-          });
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        const path = new URL(String(url)).pathname;
+        if (init?.method === 'GET') {
+          if (
+            path === '/notification-settings' &&
+            !new URL(String(url)).search
+          ) {
+            resolve(
+              Response.json({
+                data: [
+                  {
+                    ...destination,
+                    id: 'other',
+                    description: 'unrelated',
+                    destination: 'https://other.test/notify',
+                  },
+                ],
+                meta: {
+                  pagination: {
+                    has_more: true,
+                    next: origin + path + '?after=other',
+                  },
+                },
+              })
+            );
+            return;
+          }
+          resolve(Response.json({ data: rows[path] }));
+          return;
         }
-        return Response.json({ data: rows[path] });
-      }
-      const body = JSON.parse(String(init?.body));
-      if (!isRecord(body)) throw new Error('Expected request object');
-      writes.push({ route: init?.method + ' ' + path, body });
-      return Response.json({
-        data: { ...body, id: 'created', active: true, status: 'active' },
-      });
-    },
+        const body = JSON.parse(String(init?.body));
+        if (!isRecord(body)) throw new Error('Expected request object');
+        writes.push({ route: init?.method + ' ' + path, body });
+        resolve(
+          Response.json({
+            data: { ...body, id: 'created', active: true, status: 'active' },
+          })
+        );
+      }),
   });
   return {
     writes,
@@ -461,8 +471,10 @@ test('a listing cursor advances across filtered rows and rejects stale or incomp
       webhookSecret: null,
       offer,
       now: () => CONTRACT_NOW_MS,
-      fetch: async () =>
-        Response.json({ data, meta: { pagination: { has_more } } }),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(Response.json({ data, meta: { pagination: { has_more } } }));
+        }),
     });
     return provider.listMemberships(request);
   }

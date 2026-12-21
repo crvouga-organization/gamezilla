@@ -12,18 +12,22 @@ import type { AppGrantKey, AppQuota } from './permission-catalog';
 
 type MutationCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
 
-export async function decideInMutation(
+export function decideInMutation(
   ctx: MutationCtx,
   key: AppGrantKey,
   scope?: AccessScope
 ): Promise<Decision> {
-  const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
-  return decideForActor(ctx.tx, {
-    identity: ctx.env,
-    key,
-    nowMs,
-    clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
-    scope,
+  return new Promise<Decision>((resolve) => {
+    const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
+    resolve(
+      decideForActor(ctx.tx, {
+        identity: ctx.env,
+        key,
+        nowMs,
+        clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
+        scope,
+      })
+    );
   });
 }
 

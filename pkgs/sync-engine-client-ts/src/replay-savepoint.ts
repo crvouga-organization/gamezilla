@@ -9,7 +9,7 @@ const MUTATING_SQL = /\b(INSERT|UPDATE|DELETE|REPLACE)\b/i;
 
 type SavepointState = {
   open: boolean;
-  readonly redo: Array<() => Promise<unknown>>;
+  readonly redo: (() => Promise<unknown>)[];
   readonly record: SqlTx;
 };
 
@@ -44,7 +44,7 @@ export async function replayWithSavepoints(
   tx: SqlTx,
   writes: readonly Replay[]
 ): Promise<void> {
-  const redo: Array<() => Promise<unknown>> = [];
+  const redo: (() => Promise<unknown>)[] = [];
   const record: SqlTx = {
     async query(q) {
       const rows = await tx.query(q);

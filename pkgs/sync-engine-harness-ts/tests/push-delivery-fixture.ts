@@ -12,7 +12,7 @@ import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 
 function pushPubSub(listeners: Map<Topic, (data: unknown) => void>): PubSub {
   return {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: (topic, listener) => {
       listeners.set(topic, listener);
       return () => listeners.delete(topic);
@@ -47,14 +47,15 @@ async function createPushEngine(args: {
     getClientId: () => 'phone',
     sessionQueries: [{ name: notesAllQuery.name, params: {} }],
     postQueries: args.postQueries,
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',
@@ -86,10 +87,11 @@ export async function pushHost() {
     db,
     time,
     pubsub,
-    postQueries: async (requests) => {
-      snapshots += 1;
-      return requests.map(() => snapshot);
-    },
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        snapshots += 1;
+        resolve(requests.map(() => snapshot));
+      }),
   });
   await engine.connect();
   await engine.refreshQueries();

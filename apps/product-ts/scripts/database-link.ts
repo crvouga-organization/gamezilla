@@ -67,7 +67,7 @@ function createSessionPool(sessions: number): SessionPool {
   let inUse = 0;
   let writing = false;
   let peak = 0;
-  const waiting: Array<() => boolean> = [];
+  const waiting: (() => boolean)[] = [];
   const wake = (): void => {
     const queued = waiting.length;
     for (

@@ -46,22 +46,23 @@ function unverifiableBilling(provider: ProviderState): MembershipBilling {
     provider: 'stub',
     startCheckout: () => Promise.reject(new Error('unused')),
     openPortal: () => Promise.reject(new Error('unused')),
-    cancelMembership: async () => {},
-    refundPayment: async () => {},
-    readCallback: async () => ({ kind: 'ignored' }),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
-    readMembership: async () => {
-      if (provider.answer === 'unreachable') {
-        throw new Error('the provider cannot be reached');
-      }
-      return provider.answer === 'renewed'
-        ? membership(provider.renewedEnd)
-        : null;
-    },
-    readPaidCheckout: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () => Promise.resolve(),
+    readCallback: () => Promise.resolve({ kind: 'ignored' }),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
+    readMembership: () =>
+      new Promise((resolve) => {
+        if (provider.answer === 'unreachable') {
+          throw new Error('the provider cannot be reached');
+        }
+        resolve(
+          provider.answer === 'renewed' ? membership(provider.renewedEnd) : null
+        );
+      }),
+    readPaidCheckout: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
   };
 }
 

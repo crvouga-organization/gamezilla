@@ -16,15 +16,15 @@ test('the iOS and Android apps may send bug reports', async () => {
   const app = createBugReportHttpApp({
     store: {
       records: {
-        find: async () => null,
-        countOnDay: async () => ({ fromDevice: 0, total: 0 }),
-        record: async () => ({ id: 'issue' }),
-        check: async () => undefined,
+        find: () => Promise.resolve(null),
+        countOnDay: () => Promise.resolve({ fromDevice: 0, total: 0 }),
+        record: () => Promise.resolve({ id: 'issue' }),
+        check: () => Promise.resolve(undefined),
       },
       attachments: {
-        put: async () => undefined,
-        get: async () => null,
-        check: async () => undefined,
+        put: () => Promise.resolve(undefined),
+        get: () => Promise.resolve(null),
+        check: () => Promise.resolve(undefined),
       },
     },
     clock: { now: () => 0 },

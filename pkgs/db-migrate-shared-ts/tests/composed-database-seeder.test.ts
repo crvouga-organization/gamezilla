@@ -34,8 +34,12 @@ describe('ComposedDatabaseSeeder', () => {
   test('runs registered seeders in registration order', async () => {
     const order: string[] = [];
     const make = (id: string): DatabaseSeeder => ({
-      async seed() {
-        order.push(id);
+      seed() {
+        return new Promise<void>((resolve) => {
+          order.push(id);
+
+          resolve();
+        });
       },
     });
 

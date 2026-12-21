@@ -82,9 +82,11 @@ export class NdjsonTraceStore implements TraceStore {
     this.source = source;
   }
 
-  private async spans(): Promise<readonly NarrateSpan[]> {
-    this.spansPromise ??= this.load();
-    return this.spansPromise;
+  private spans(): Promise<readonly NarrateSpan[]> {
+    return new Promise<readonly NarrateSpan[]>((resolve) => {
+      this.spansPromise ??= this.load();
+      resolve(this.spansPromise);
+    });
   }
 
   private async load(): Promise<readonly NarrateSpan[]> {

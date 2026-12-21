@@ -144,10 +144,14 @@ async function resume(d: Director) {
       await a.page.reload();
       await a.see(H.chessPuzzleBoard);
       const after = await copyLink(a);
-      await a.verify('Same puzzle', async () => {
-        expect(after).toEqual(link);
-        return after;
-      });
+      await a.verify(
+        'Same puzzle',
+        () =>
+          new Promise((resolve) => {
+            expect(after).toEqual(link);
+            resolve(after);
+          })
+      );
       await a.absent(H.chessPuzzleSummary);
     }
   );

@@ -86,12 +86,8 @@ export async function repairBlockReason(
 ): Promise<string | null> {
   const state = await readIndexState(client, name);
   if (!state || state.tablename !== table) return 'index target changed';
-  if (state.building !== false) return 'index build still in progress';
-  if (
-    state.indisvalid !== false ||
-    state.indisunique !== false ||
-    state.indisprimary !== false
-  )
+  if (state.building) return 'index build still in progress';
+  if (state.indisvalid || state.indisunique || state.indisprimary)
     return 'index no longer eligible for repair';
   return null;
 }

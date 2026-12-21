@@ -11,35 +11,39 @@ export type SeededNotification = {
   readonly payload?: Readonly<Record<string, unknown>>;
 };
 
-export async function seedNotification(
+export function seedNotification(
   db: SqlClient,
   clock: { readonly now: () => number },
   seed: SeededNotification
 ): Promise<Notification> {
-  let ids = 0;
-  const notifications = new Notifications({
-    tx: db,
-    clock,
-    createId: () => {
-      ids += 1;
-      return `seed-${seed.sourceId}-${String(ids)}`;
-    },
-  });
-  return notifications.send({
-    userId: seed.userId,
-    source: {
-      namespace: seed.namespace ?? 'friends',
-      type: 'friend-request',
-      id: seed.sourceId,
-    },
-    category: 'action_required',
-    presentation: { title: `Request ${seed.sourceId}` },
-    actions: (seed.actions ?? ['accept', 'decline']).map((id) => ({
-      id,
-      label: id,
-      variant: 'solid',
-    })),
-    payload: seed.payload ?? { requestId: seed.sourceId },
+  return new Promise<Notification>((resolve) => {
+    let ids = 0;
+    const notifications = new Notifications({
+      tx: db,
+      clock,
+      createId: () => {
+        ids += 1;
+        return `seed-${seed.sourceId}-${String(ids)}`;
+      },
+    });
+    resolve(
+      notifications.send({
+        userId: seed.userId,
+        source: {
+          namespace: seed.namespace ?? 'friends',
+          type: 'friend-request',
+          id: seed.sourceId,
+        },
+        category: 'action_required',
+        presentation: { title: `Request ${seed.sourceId}` },
+        actions: (seed.actions ?? ['accept', 'decline']).map((id) => ({
+          id,
+          label: id,
+          variant: 'solid',
+        })),
+        payload: seed.payload ?? { requestId: seed.sourceId },
+      })
+    );
   });
 }
 

@@ -12,10 +12,13 @@ import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
 function memoryStore(): IndexReconcileStore {
   let record: Awaited<ReturnType<IndexReconcileStore['get']>> = null;
   return {
-    get: async () => record,
-    put: async (_key, value) => {
-      record = value;
-    },
+    get: () => Promise.resolve(record),
+    put: (_key, value) =>
+      new Promise<void>((resolve) => {
+        record = value;
+
+        resolve();
+      }),
   };
 }
 
@@ -65,9 +68,7 @@ test('a failed reconcile records nothing, so the next release tries again', asyn
       store,
       fingerprint: 'a',
       nowMs: NOW,
-      reconcile: async () => {
-        throw new Error('stuck');
-      },
+      reconcile: () => Promise.reject(new Error('stuck')),
     })
   ).rejects.toThrow('stuck');
   let calls = 0;
@@ -75,9 +76,12 @@ test('a failed reconcile records nothing, so the next release tries again', asyn
     store,
     fingerprint: 'a',
     nowMs: NOW + 1,
-    reconcile: async () => {
-      calls += 1;
-    },
+    reconcile: () =>
+      new Promise<void>((resolve) => {
+        calls += 1;
+
+        resolve();
+      }),
   });
   expect([outcome, calls]).toEqual(['reconciled', 1]);
 });
@@ -110,9 +114,12 @@ test('reconciling runs at most once per workload and day in every release histor
           store,
           fingerprint: release.fingerprint,
           nowMs: clock,
-          reconcile: async () => {
-            runs.push({ fingerprint: release.fingerprint, at: clock });
-          },
+          reconcile: () =>
+            new Promise<void>((resolve) => {
+              runs.push({ fingerprint: release.fingerprint, at: clock });
+
+              resolve();
+            }),
         });
       }
       runs.forEach((run, index) => {

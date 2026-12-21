@@ -279,7 +279,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     const raw = typeof data === 'string' ? data : this.decoder.decode(data);
     let parsed: unknown;
     try {
-      parsed = JSON.parse(raw) as unknown;
+      parsed = JSON.parse(raw);
     } catch {
       return;
     }

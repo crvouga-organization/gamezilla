@@ -83,7 +83,7 @@ function eventsOf(
 ):
   | { readonly count: number | undefined; readonly list: readonly Fields[] }
   | undefined {
-  if (payload === undefined || !payload['success']) return undefined;
+  if (!payload?.['success']) return undefined;
   const events = fieldsOf(fieldsOf(payload['result'])?.['events']);
   if (events === undefined) return undefined;
   return {

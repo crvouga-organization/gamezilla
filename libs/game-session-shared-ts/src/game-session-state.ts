@@ -276,9 +276,7 @@ export function gameSessionActiveParticipant(
 ): boolean {
   const game = games.current;
   return (
-    game !== null &&
-    game.status === 'active' &&
-    gameSessionPersonSide(game, person) !== null
+    game?.status === 'active' && gameSessionPersonSide(game, person) !== null
   );
 }
 

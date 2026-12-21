@@ -122,24 +122,26 @@ function providerOf(world: ProviderWorld): MembershipBilling {
     openPortal: () => Promise.reject(new Error('not modelled')),
     cancelMembership: () => Promise.reject(new Error('not modelled')),
     refundPayment: () => Promise.reject(new Error('not modelled')),
-    readCallback: async () => ({ kind: 'ignored' }),
-    closeCheckouts: async () => null,
-    readPayments: async () => [],
-    readPaidCheckout: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readLiveMembership: async () => {
-      const reading = world.pending;
-      if (reading?.st === 'active') world.pending = null;
-      if (reading === null) unavailable();
-      const live = reading ?? world.authority;
-      return live.st === 'active' ? changeOf(live) : null;
-    },
-    readMembership: async () => {
-      const reading = world.pending;
-      world.pending = null;
-      if (reading === null) unavailable();
-      return changeOf(reading ?? world.authority);
-    },
+    readCallback: () => Promise.resolve({ kind: 'ignored' }),
+    closeCheckouts: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
+    readPaidCheckout: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readLiveMembership: () =>
+      new Promise((resolve) => {
+        const reading = world.pending;
+        if (reading?.st === 'active') world.pending = null;
+        if (reading === null) unavailable();
+        const live = reading ?? world.authority;
+        resolve(live.st === 'active' ? changeOf(live) : null);
+      }),
+    readMembership: () =>
+      new Promise((resolve) => {
+        const reading = world.pending;
+        world.pending = null;
+        if (reading === null) unavailable();
+        resolve(changeOf(reading ?? world.authority));
+      }),
   };
 }
 
@@ -213,7 +215,7 @@ async function openWorld(world: ProviderWorld, time: { now: number }) {
       createId: () => 'unused',
       clock,
       log: createNoopLogger(),
-      notifyUser: async () => {},
+      notifyUser: async () => Promise.resolve(),
     },
   };
 }

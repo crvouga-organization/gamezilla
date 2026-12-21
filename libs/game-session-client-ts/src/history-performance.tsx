@@ -51,7 +51,7 @@ function opponent(row: GameHistoryRow) {
     return t`Provisional rating`;
   const rating = Math.max(...players.map((p) => Number(p.rating)));
   const start = Math.floor(rating / 200) * 200;
-  return start + '–' + (start + 199);
+  return `${`${start}–`}${start + 199}`;
 }
 
 const groupLabel: Record<

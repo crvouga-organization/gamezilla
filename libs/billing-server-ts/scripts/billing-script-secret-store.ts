@@ -10,22 +10,26 @@ export type CreateBillingScriptSecretStoreOptions = {
   readonly now: () => number;
 };
 
-export async function createBillingScriptSecretStore(
+export function createBillingScriptSecretStore(
   options: CreateBillingScriptSecretStoreOptions
 ): Promise<SecretStore> {
-  const envStore = createEnvSecretStore(process.env);
-  const store: SecretStore = {
-    getRequired: (name) => envStore.getRequired(name),
-    getOptional: (name) => envStore.getOptional(name),
-    getRequiredMany: (names) => envStore.getRequiredMany(names),
-    getOptionalMany: (names) => envStore.getOptionalMany(names),
-    setSecret: async (name, value) => {
-      process.env[name] = value;
-      await setSecret(name, value);
-    },
-  };
-  return createCachingSecretStore(store, {
-    ttlMs: 60_000,
-    now: options.now,
+  return new Promise<SecretStore>((resolve) => {
+    const envStore = createEnvSecretStore(process.env);
+    const store: SecretStore = {
+      getRequired: (name) => envStore.getRequired(name),
+      getOptional: (name) => envStore.getOptional(name),
+      getRequiredMany: (names) => envStore.getRequiredMany(names),
+      getOptionalMany: (names) => envStore.getOptionalMany(names),
+      setSecret: async (name, value) => {
+        process.env[name] = value;
+        await setSecret(name, value);
+      },
+    };
+    resolve(
+      createCachingSecretStore(store, {
+        ttlMs: 60_000,
+        now: options.now,
+      })
+    );
   });
 }

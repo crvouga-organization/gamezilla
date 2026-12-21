@@ -10,39 +10,46 @@ test('retained platform failures remain readable without an application trace', 
     service: 'example-worker',
     range: { startMs: 1000, endMs: 2000 },
     http: {
-      async fetch(input, init) {
-        expect(String(input)).toEndWith(
-          '/accounts/account/workers/observability/telemetry/query'
-        );
-        expect(JSON.parse(String(init?.body))).toMatchObject({
-          timeframe: { from: 1000, to: 2000 },
-          parameters: {
-            filters: [
-              { value: 'example-worker' },
-              { filters: [{}, { key: '$workers.outcome' }] },
-            ],
-          },
-        });
-        return Response.json({
-          success: true,
-          result: {
-            events: {
-              count: 1,
-              events: [
-                {
-                  timestamp: 1500,
-                  $metadata: {
-                    id: 'native-event',
-                    service: 'example-worker',
-                    requestId: 'request',
-                    error: 'Memory exceeded ?code=private-code',
-                  },
-                  $workers: { outcome: 'exceededMemory', eventType: 'alarm' },
-                  source: { body: 'private request body' },
-                },
+      fetch(input, init) {
+        return new Promise((resolve) => {
+          expect(String(input)).toEndWith(
+            '/accounts/account/workers/observability/telemetry/query'
+          );
+          expect(JSON.parse(String(init?.body))).toMatchObject({
+            timeframe: { from: 1000, to: 2000 },
+            parameters: {
+              filters: [
+                { value: 'example-worker' },
+                { filters: [{}, { key: '$workers.outcome' }] },
               ],
             },
-          },
+          });
+          resolve(
+            Response.json({
+              success: true,
+              result: {
+                events: {
+                  count: 1,
+                  events: [
+                    {
+                      timestamp: 1500,
+                      $metadata: {
+                        id: 'native-event',
+                        service: 'example-worker',
+                        requestId: 'request',
+                        error: 'Memory exceeded ?code=private-code',
+                      },
+                      $workers: {
+                        outcome: 'exceededMemory',
+                        eventType: 'alarm',
+                      },
+                      source: { body: 'private request body' },
+                    },
+                  ],
+                },
+              },
+            })
+          );
         });
       },
     },
@@ -63,7 +70,10 @@ test('denied platform access is reported rather than mistaken for no failures', 
       service: 'example',
       range: { startMs: 0, endMs: 1 },
       http: {
-        fetch: async () => new Response('private response', { status: 403 }),
+        fetch: () =>
+          new Promise((resolve) => {
+            resolve(new Response('private response', { status: 403 }));
+          }),
       },
     })
   ).rejects.toThrow('HTTP 403');

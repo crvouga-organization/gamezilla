@@ -23,7 +23,7 @@ export function encodePayload(data: unknown): string {
 
 export function decodePayload(raw: string, logger: Logger): unknown {
   try {
-    return JSON.parse(raw) as unknown;
+    return JSON.parse(raw);
   } catch {
     logger.warn('malformed payload dropped');
     return undefined;

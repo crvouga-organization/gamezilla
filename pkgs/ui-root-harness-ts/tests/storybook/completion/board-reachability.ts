@@ -1,10 +1,11 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect } from '../../../storybook/browser-test';
 
+type Bounds = { left: number; top: number; right: number; bottom: number };
+
 async function clippedFinalCells(page: Page): Promise<string[]> {
   return page.getByTestId('game-session-board').evaluate((board) => {
     const MAX_ANCESTOR_DEPTH = 10_000;
-    type Bounds = { left: number; top: number; right: number; bottom: number };
     const clipWithin = (bounds: Bounds, parent: HTMLElement) => {
       const style = getComputedStyle(parent);
       const box = parent.getBoundingClientRect();

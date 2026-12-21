@@ -3,7 +3,7 @@ import type { KeyPhase } from './keys';
 
 export type HostNode = unknown;
 
-export interface RenderedApp {
+export type RenderedApp = {
   activate?(): void | Promise<void>;
 
   query(testId: string): HostNode | null;
@@ -50,4 +50,4 @@ export interface RenderedApp {
   snapshotHtml?(options?: {
     readonly stylesheetHref?: string;
   }): string | undefined;
-}
+};

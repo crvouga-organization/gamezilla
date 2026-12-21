@@ -79,8 +79,7 @@ function buildScopeRetryApp(
 
 test('POST /mutations reuses the middleware RequestReadScope on attempt 1 and uses a fresh scope on conflict retry', async () => {
   const rawDb = await openMutationDb();
-  const seenByAttempt: Array<readonly Record<string, unknown>[] | undefined> =
-    [];
+  const seenByAttempt: (readonly Record<string, unknown>[] | undefined)[] = [];
   try {
     const middlewareScoped = attachRequestReadScope<SqlClient>({
       connect: () => rawDb.connect(),
@@ -94,7 +93,10 @@ test('POST /mutations reuses the middleware RequestReadScope on attempt 1 and us
       middlewareScoped,
       'access',
       'client_config:all',
-      async () => [{ id: 'billing_enabled', value: true, deleted_at: null }]
+      () =>
+        Promise.resolve([
+          { id: 'billing_enabled', value: true, deleted_at: null },
+        ])
     );
     const app = buildScopeRetryApp(middlewareScoped, (_attempt, cached) => {
       seenByAttempt.push(cached);

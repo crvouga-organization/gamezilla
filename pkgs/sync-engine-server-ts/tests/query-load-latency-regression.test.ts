@@ -144,12 +144,13 @@ function buildConcurrentBatchApp(
 ) {
   const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([entitySlow, composedPeer]),
     queryRunners: resultRunnerRegistry([
@@ -163,7 +164,7 @@ function buildConcurrentBatchApp(
               maxAgeMs: 1_000,
               timeoutMs: 500,
             },
-            async () => 42
+            () => Promise.resolve(42)
           );
           return read.value;
         },
@@ -194,17 +195,19 @@ test('runBatch starts composed queries concurrently with parallel queries', asyn
     inFlight -= 1;
   };
   const db: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
     query: async () => {
       await track(() => yieldMicrotasks(4));
       return [];
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
     },
-    transaction: async (fn) => fn(db),
+    transaction: async (fn) => {
+      return fn(db);
+    },
   };
 
   const app = buildConcurrentBatchApp(db, track);
@@ -225,12 +228,14 @@ test('runBatch starts composed queries concurrently with parallel queries', asyn
   expect(maxConcurrency).toBe(2);
 });
 
-function buildScopeQueries(seen: Array<readonly [string, object | undefined]>) {
+function buildScopeQueries(seen: (readonly [string, object | undefined])[]) {
   const entityScopeQuery = defineQuery({
     name: 'entityScopeQuery',
-    async authorize(ctx) {
-      seen.push(['entity.authorize', getRequestReadScope(ctx.db)]);
-      return true;
+    authorize(ctx) {
+      return new Promise((resolve) => {
+        seen.push(['entity.authorize', getRequestReadScope(ctx.db)]);
+        resolve(true);
+      });
     },
     async run(ctx) {
       seen.push(['entity.run', getRequestReadScope(ctx.db)]);
@@ -250,9 +255,11 @@ function buildScopeQueries(seen: Array<readonly [string, object | undefined]>) {
   const runners = resultRunnerRegistry([
     implementQuery(singleResult, {
       singleStatement: true,
-      async authorize(ctx) {
-        seen.push(['single.authorize', getRequestReadScope(ctx.db)]);
-        return true;
+      authorize(ctx) {
+        return new Promise((resolve) => {
+          seen.push(['single.authorize', getRequestReadScope(ctx.db)]);
+          resolve(true);
+        });
       },
       async run(ctx) {
         seen.push(['single.run', getRequestReadScope(ctx.db)]);
@@ -261,9 +268,11 @@ function buildScopeQueries(seen: Array<readonly [string, object | undefined]>) {
       },
     }),
     implementQuery(snapshotResult, {
-      async authorize(ctx) {
-        seen.push(['snapshot.authorize', getRequestReadScope(ctx.db)]);
-        return true;
+      authorize(ctx) {
+        return new Promise((resolve) => {
+          seen.push(['snapshot.authorize', getRequestReadScope(ctx.db)]);
+          resolve(true);
+        });
       },
       async run(ctx) {
         seen.push(['snapshot.run', getRequestReadScope(ctx.db)]);
@@ -279,7 +288,7 @@ function buildScopeQueries(seen: Array<readonly [string, object | undefined]>) {
 }
 
 test('runQuery preserves RequestReadScope inside entity, singleStatement, and snapshot query bodies', async () => {
-  const seen: Array<readonly [string, object | undefined]> = [];
+  const seen: (readonly [string, object | undefined])[] = [];
   const { registry, runners } = buildScopeQueries(seen);
   const rawDb = await openGamesDb();
   try {
@@ -338,20 +347,23 @@ test('POST /query passes the request-scoped SqlClient and batch query names to r
     });
     const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
     const app = createSyncApp({
-      resolveAuth: async (_request, sqlClient) => {
-        authScope =
-          sqlClient === undefined ? undefined : getRequestReadScope(sqlClient);
-        batchNamesAtAuth =
-          sqlClient === undefined
-            ? undefined
-            : requestReadSharing.getBatchQueryNames(sqlClient);
-        return {
-          actorId: 'alice',
-          deviceId: 'dev-1',
-          accountId: 'alice',
-          isAnon: false,
-        };
-      },
+      resolveAuth: (_request, sqlClient) =>
+        new Promise((resolve) => {
+          authScope =
+            sqlClient === undefined
+              ? undefined
+              : getRequestReadScope(sqlClient);
+          batchNamesAtAuth =
+            sqlClient === undefined
+              ? undefined
+              : requestReadSharing.getBatchQueryNames(sqlClient);
+          resolve({
+            actorId: 'alice',
+            deviceId: 'dev-1',
+            accountId: 'alice',
+            isAnon: false,
+          });
+        }),
       getSql: () => rawDb,
       queries: queryRegistry([scopeProbeQuery]),
       mutations: mutationRegistry([]),
@@ -423,7 +435,7 @@ async function openPrefetchedSharedApp(topic: `system:${string}`) {
     queries: queryRegistry([sharedQuery]),
     mutations: mutationRegistry([]),
     pubsub: {
-      publish: async () => undefined,
+      publish: () => Promise.resolve(undefined),
       subscribe: () => () => undefined,
       status: () => 'connected',
       onStatus: () => () => undefined,

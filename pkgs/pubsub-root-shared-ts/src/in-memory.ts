@@ -81,11 +81,15 @@ export class InMemoryPubSub implements PubSub {
     this.bus.register(this);
   }
 
-  async publish(topic: Topic, data: unknown): Promise<void> {
-    this.assertOpen();
-    assertValidTopic(topic);
-    const encoded = encodePayload(data);
-    this.bus.publish(topic, encoded, this);
+  publish(topic: Topic, data: unknown): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.assertOpen();
+      assertValidTopic(topic);
+      const encoded = encodePayload(data);
+      this.bus.publish(topic, encoded, this);
+
+      resolve();
+    });
   }
 
   subscribe(topic: Topic, handler: Handler): () => void {

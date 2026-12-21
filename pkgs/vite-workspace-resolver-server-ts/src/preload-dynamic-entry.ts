@@ -18,7 +18,7 @@ export type PreloadChunk = {
 type BundleOutput = PreloadChunk | { readonly type: 'asset' };
 
 function isChunk(output: BundleOutput | undefined): output is PreloadChunk {
-  return output !== undefined && output.type === 'chunk';
+  return output?.type === 'chunk';
 }
 
 function staticClosure(

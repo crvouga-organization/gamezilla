@@ -22,9 +22,12 @@ async function portalFor(args: {
         ? null
         : [
             stubProvider({
-              openPortal: async (input) => ({
-                url: `https://billing.test/portal/${input.customerId}`,
-              }),
+              openPortal: (input) =>
+                new Promise((resolve) => {
+                  resolve({
+                    url: `https://billing.test/portal/${input.customerId}`,
+                  });
+                }),
               ...args.provider,
             }),
           ],
@@ -55,7 +58,7 @@ describe('openBillingPortal', () => {
   test('a provider that hands back no url is a definitive refusal', async () => {
     const result = await portalFor({
       linked: true,
-      provider: { openPortal: async () => ({ url: '' }) },
+      provider: { openPortal: () => Promise.resolve({ url: '' }) },
     });
     expect(result.outcome).toMatchObject({
       phase: 'rejected',
@@ -68,9 +71,7 @@ describe('openBillingPortal', () => {
     const result = await portalFor({
       linked: true,
       provider: {
-        openPortal: async () => {
-          throw new Error('connect ECONNREFUSED');
-        },
+        openPortal: () => Promise.reject(new Error('connect ECONNREFUSED')),
       },
     });
     expect(result.outcome).toMatchObject({
@@ -96,10 +97,11 @@ describe('openBillingPortal, request validity', () => {
     const engine = await engines.open({
       adapters: [
         stubProvider({
-          openPortal: async () => {
-            asked += 1;
-            return { url: 'https://x.test' };
-          },
+          openPortal: () =>
+            new Promise((resolve) => {
+              asked += 1;
+              resolve({ url: 'https://x.test' });
+            }),
         }),
       ],
     });

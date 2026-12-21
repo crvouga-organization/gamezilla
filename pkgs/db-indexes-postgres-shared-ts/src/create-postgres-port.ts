@@ -147,7 +147,7 @@ function stripOuterParens(text: string): string {
   const trimmed = text.trim();
   if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) return trimmed;
   const grp = extractParenGroup(trimmed, 0);
-  if (grp !== null && grp.end === trimmed.length - 1) {
+  if (grp?.end === trimmed.length - 1) {
     return grp.content.trim();
   }
   return trimmed;

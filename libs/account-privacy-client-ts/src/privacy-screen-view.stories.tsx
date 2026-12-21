@@ -75,12 +75,12 @@ const meta = {
     download: { kind: 'none' },
     deletionConfirming: false,
     deletionReceipt: null,
-    onRequestExport: fn(async () => undefined),
+    onRequestExport: fn(() => Promise.resolve(undefined)),
     onReviewReplaceExport: fn(),
     onCancelReplaceExport: fn(),
     onReviewDelete: fn(),
     onCancelDelete: fn(),
-    onConfirmDelete: fn(async () => undefined),
+    onConfirmDelete: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof PrivacyScreenView>;
 export default meta;
@@ -124,9 +124,7 @@ export const RequestingExport: Story = {
 /** The request failed: a toast says so, and asking again is one press. */
 export const ExportRequestFailed: Story = {
   args: {
-    onRequestExport: fn(async () => {
-      throw new Error('fetch failed: 503');
-    }),
+    onRequestExport: fn(() => Promise.reject(new Error('fetch failed: 503'))),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -240,9 +238,9 @@ export const ConfirmDeletion: Story = { args: { deletionConfirming: true } };
 export const DeletionFailed: Story = {
   args: {
     deletionConfirming: true,
-    onConfirmDelete: fn(async () => {
-      throw new Error('500 upstream unavailable');
-    }),
+    onConfirmDelete: fn(() =>
+      Promise.reject(new Error('500 upstream unavailable'))
+    ),
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -337,7 +335,7 @@ export const ConfirmThenReceipt: Story = {
         deletionAccess={access()}
         deletionConfirming={confirming()}
         deletionReceipt={receipt()}
-        onReviewDelete={() => {
+        onReviewDelete={async () => {
           args.onReviewDelete();
           setConfirming(true);
         }}

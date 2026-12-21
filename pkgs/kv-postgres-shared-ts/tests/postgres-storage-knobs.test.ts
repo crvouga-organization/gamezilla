@@ -27,7 +27,7 @@ function clientWithRun(run: SqlClient['run'], relpersistence = 'u'): SqlClient {
   const client: unknown = {
     connect: unexpectedCall,
     disconnect: unexpectedCall,
-    query: async () => [{ relpersistence }],
+    query: () => Promise.resolve([{ relpersistence }]),
     run,
     transaction: unexpectedCall,
     prepare: () => {
@@ -49,28 +49,32 @@ const log = createLogger({
 async function continuesWhenDatabaseRejectsOptionalDdl(): Promise<void> {
   const statements: string[] = [];
   let transactionAborted = false;
-  const client = clientWithRun(async (query) => {
-    statements.push(query.sql);
-    if (query.sql.includes('ROLLBACK TO SAVEPOINT')) {
-      transactionAborted = false;
-      return { changes: 0, lastInsertRowid: 0 };
-    }
-    if (transactionAborted) {
-      throw Object.assign(new Error('current transaction is aborted'), {
-        code: '25P02',
-      });
-    }
-    if (query.sql.includes('SET STORAGE')) {
-      transactionAborted = true;
-      throw Object.assign(
-        new Error(
-          'not implemented: [334] ALTER COLUMN SET STORAGE is not supported'
-        ),
-        { code: 'NK013' }
-      );
-    }
-    return { changes: 0, lastInsertRowid: 0 };
-  });
+  const client = clientWithRun(
+    (query) =>
+      new Promise((resolve) => {
+        statements.push(query.sql);
+        if (query.sql.includes('ROLLBACK TO SAVEPOINT')) {
+          transactionAborted = false;
+          resolve({ changes: 0, lastInsertRowid: 0 });
+          return;
+        }
+        if (transactionAborted) {
+          throw Object.assign(new Error('current transaction is aborted'), {
+            code: '25P02',
+          });
+        }
+        if (query.sql.includes('SET STORAGE')) {
+          transactionAborted = true;
+          throw Object.assign(
+            new Error(
+              'not implemented: [334] ALTER COLUMN SET STORAGE is not supported'
+            ),
+            { code: 'NK013' }
+          );
+        }
+        resolve({ changes: 0, lastInsertRowid: 0 });
+      })
+  );
 
   await expect(
     applyKvStorageOptimizations(client, log, { alreadyInTransaction: true })
@@ -83,16 +87,20 @@ async function continuesWhenDatabaseRejectsOptionalDdl(): Promise<void> {
 
 async function continuesWhenEmulatesReportsXX000(): Promise<void> {
   const statements: string[] = [];
-  const client = clientWithRun(async (query) => {
-    statements.push(query.sql);
-    if (query.sql.includes('SET STORAGE')) {
-      throw Object.assign(
-        new Error('this ALTER COLUMN SET form is not supported'),
-        { code: 'XX000' }
-      );
-    }
-    return { changes: 0, lastInsertRowid: 0 };
-  }, 'p');
+  const client = clientWithRun(
+    (query) =>
+      new Promise((resolve) => {
+        statements.push(query.sql);
+        if (query.sql.includes('SET STORAGE')) {
+          throw Object.assign(
+            new Error('this ALTER COLUMN SET form is not supported'),
+            { code: 'XX000' }
+          );
+        }
+        resolve({ changes: 0, lastInsertRowid: 0 });
+      }),
+    'p'
+  );
 
   await expect(applyKvStorageOptimizations(client, log)).resolves.toBe(
     undefined
@@ -106,9 +114,7 @@ async function doesNotTreatUnrelatedXX000AsOptionalDdl(): Promise<void> {
     new Error('operator does not exist: oid = regnamespace'),
     { code: 'XX000' }
   );
-  const client = clientWithRun(async () => {
-    throw failure;
-  });
+  const client = clientWithRun(() => Promise.reject(failure));
 
   await expect(applyKvStorageOptimizations(client, log)).rejects.toBe(failure);
 }
@@ -118,10 +124,13 @@ async function defersOptionalDdlWhileTableBecomesVisible(): Promise<void> {
     code: '42P01',
   });
   let attempts = 0;
-  const client = clientWithRun(async () => {
-    attempts += 1;
-    throw failure;
-  });
+  const client = clientWithRun(
+    () =>
+      new Promise<never>(() => {
+        attempts += 1;
+        throw failure;
+      })
+  );
 
   await expect(
     applyKvStorageOptimizations(client, log, {
@@ -135,9 +144,7 @@ async function doesNotHideUnexpectedStorageDdlFailure(): Promise<void> {
   const failure = Object.assign(new Error('permission denied'), {
     code: '42501',
   });
-  const client = clientWithRun(async () => {
-    throw failure;
-  });
+  const client = clientWithRun(() => Promise.reject(failure));
 
   await expect(applyKvStorageOptimizations(client, log)).rejects.toBe(failure);
 }

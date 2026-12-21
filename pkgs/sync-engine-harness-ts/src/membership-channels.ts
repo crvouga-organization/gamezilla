@@ -11,7 +11,7 @@ export function createHarnessMembershipChannels(args: {
 } {
   void args.db;
   return {
-    onBindTopicRefresh: () => {},
+    onBindTopicRefresh: () => undefined,
     getChannelsCtx: () => ({
       actorId: args.actorId,
     }),

@@ -61,12 +61,13 @@ async function acknowledged(queue: SqlClient, id: string): Promise<void> {
 function openServer(db: SqlClient, clock: { now: number }) {
   let id = 0;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: DEVICE,
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: DEVICE,
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: {},
     mutations: mutationRegistry([pendingNote]),

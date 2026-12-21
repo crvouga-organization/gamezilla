@@ -18,9 +18,9 @@ function navigationInput(
     online: true,
     leaveAction: 'resign',
     manyPlayers: false,
-    stop: mock(async () => undefined),
+    stop: mock(() => Promise.resolve(undefined)),
     onBackFromBoard: mock(() => undefined),
-    submitLeave: mock(async () => true),
+    submitLeave: mock(() => Promise.resolve(true)),
     ...over,
   };
 }

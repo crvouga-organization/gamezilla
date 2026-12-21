@@ -459,55 +459,41 @@ export class FakePaddle {
   private portalRoute(method: string, url: URL): Response | null {
     const match = /^\/customers\/([^/]+)\/portal-sessions$/.exec(url.pathname);
     if (method !== 'POST' || match === null) return null;
-    return this.openPortal(decodeURIComponent(match[1] ?? ''));
-  }
-
-  private openPortal(customerId: string): Response {
-    if (!this.customers.has(customerId)) {
+    const customerId = decodeURIComponent(match[1] ?? '');
+    if (!this.customers.has(customerId))
       return error(404, 'not_found', `Entity ${customerId} not found`);
-    }
     this.portals.push(customerId);
     const id = this.nextId('cpls');
-    return ok(
-      {
-        id,
-        urls: {
-          general: {
-            overview: `https://customer-portal.paddle.test/${id}?token=fake`,
-          },
-        },
-      },
-      201
-    );
+    const overview = `https://customer-portal.paddle.test/${id}?token=fake`;
+    return ok({ id, urls: { general: { overview } } }, 201);
   }
 
   private subscriptionRoute(method: string, url: URL): Response | null {
     const match = /^\/subscriptions\/([^/]+)$/.exec(url.pathname);
     if (method !== 'GET' || match === null) return null;
-    return this.subscriptionResponse(decodeURIComponent(match[1] ?? ''));
-  }
-
-  private subscriptionResponse(id: string): Response {
-    const found = this.subscriptions.get(id);
+    const found = this.subscriptions.get(decodeURIComponent(match[1] ?? ''));
     return found === undefined
       ? error(404, 'not_found', 'Entity not found')
       : ok(this.subscriptionJson(found));
   }
 
-  readonly fetch: FakePaddleFetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input));
-    if (this.down) {
-      return error(500, 'internal_error', 'Paddle unavailable');
-    }
-    const headers = new Headers(init?.headers);
-    if (headers.get('authorization') !== `Bearer ${this.apiKey}`) {
-      return error(403, 'forbidden', 'invalid API key');
-    }
-    const raw = typeof init?.body === 'string' ? init.body : '';
-    const parsed: unknown = raw.length > 0 ? JSON.parse(raw) : {};
-    const body: Json = isJsonRecord(parsed) ? parsed : {};
-    return this.route(init?.method ?? 'GET', url, body);
-  };
+  readonly fetch: FakePaddleFetch = (input, init) =>
+    new Promise((resolve) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (this.down) {
+        resolve(error(500, 'internal_error', 'Paddle unavailable'));
+        return;
+      }
+      const headers = new Headers(init?.headers);
+      if (headers.get('authorization') !== `Bearer ${this.apiKey}`) {
+        resolve(error(403, 'forbidden', 'invalid API key'));
+        return;
+      }
+      const raw = typeof init?.body === 'string' ? init.body : '';
+      const parsed: unknown = raw.length > 0 ? JSON.parse(raw) : {};
+      const body: Json = isJsonRecord(parsed) ? parsed : {};
+      resolve(this.route(init?.method ?? 'GET', url, body));
+    });
 
   webhook(args: {
     readonly eventType: string;

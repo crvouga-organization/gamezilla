@@ -59,14 +59,18 @@ export async function startTimingCapture(page: Page) {
   });
 }
 
-export async function finishTimingCapture(page: Page): Promise<TimingSample[]> {
-  return page.evaluate(() => {
-    const capture = window.battleshipMetrics;
-    if (!capture) throw new Error('Missing battleship timing capture');
-    for (const observer of capture.observers) {
-      capture.append(observer.takeRecords());
-      observer.disconnect();
-    }
-    return capture.samples;
+export function finishTimingCapture(page: Page): Promise<TimingSample[]> {
+  return new Promise<TimingSample[]>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        const capture = window.battleshipMetrics;
+        if (!capture) throw new Error('Missing battleship timing capture');
+        for (const observer of capture.observers) {
+          capture.append(observer.takeRecords());
+          observer.disconnect();
+        }
+        return capture.samples;
+      })
+    );
   });
 }

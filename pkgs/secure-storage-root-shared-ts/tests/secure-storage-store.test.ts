@@ -10,16 +10,26 @@ import { wrapSecureStorage } from '../src/contract';
 class InMemorySecureStorage implements SecureStorage {
   private readonly map = new Map<string, string>();
 
-  async getItem(key: string): Promise<string | null> {
-    return this.map.get(key) ?? null;
+  getItem(key: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      resolve(this.map.get(key) ?? null);
+    });
   }
 
-  async setItem(key: string, value: string): Promise<void> {
-    this.map.set(key, value);
+  setItem(key: string, value: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.map.set(key, value);
+
+      resolve();
+    });
   }
 
-  async deleteItem(key: string): Promise<void> {
-    this.map.delete(key);
+  deleteItem(key: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.map.delete(key);
+
+      resolve();
+    });
   }
 
   has(key: string): boolean {
@@ -106,11 +116,15 @@ describe('SecureStorageStore writes', () => {
   test('write updates store before slow storage I/O resolves', async () => {
     let resolveDelete: (() => void) | undefined;
     const storage: SecureStorage = {
-      getItem: async () => null,
-      setItem: async () => undefined,
+      getItem: () => Promise.resolve(null),
+      setItem: () => Promise.resolve(undefined),
       deleteItem: () =>
         new Promise<void>((resolve) => {
-          resolveDelete = resolve;
+          resolve(
+            new Promise<void>((resolve) => {
+              resolveDelete = resolve;
+            })
+          );
         }),
     };
     const store = createSecureStorageStore(storage);
@@ -131,8 +145,8 @@ describe('SecureStorageStore hydration', () => {
         new Promise((resolve) => {
           resolveGet = resolve;
         }),
-      setItem: async () => undefined,
-      deleteItem: async () => undefined,
+      setItem: () => Promise.resolve(undefined),
+      deleteItem: () => Promise.resolve(undefined),
     };
     const store = createSecureStorageStore(storage);
 
@@ -173,7 +187,7 @@ describe('SecureStorageStore hydration', () => {
 });
 
 function observable() {
-  const calls: Array<PromiseWithResolvers<string | null>> = [];
+  const calls: PromiseWithResolvers<string | null>[] = [];
   const started = Array.from({ length: 4 }, () =>
     Promise.withResolvers<void>()
   );
@@ -185,8 +199,8 @@ function observable() {
       calls.push(next);
       return next.promise;
     },
-    setItem: async () => {},
-    deleteItem: async () => {},
+    setItem: () => Promise.resolve(),
+    deleteItem: () => Promise.resolve(),
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -263,7 +277,7 @@ test('a failed refresh keeps the current value and later notifications recover w
   const { store, calls, changed } = observable();
   store.setValue('color', 'blue');
   const original = store.getEpoch('color');
-  const seen: Array<string | null> = [];
+  const seen: (string | null)[] = [];
   store.subscribe('color', () => {
     seen.push(store.getValue('color'));
   });

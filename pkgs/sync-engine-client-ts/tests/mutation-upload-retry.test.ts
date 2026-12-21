@@ -85,7 +85,11 @@ test('stopping retries while sending preserves the eventual acknowledgement', as
     await upload.drained;
     expect(upload.batches).toEqual([['m-1', 'm-2'], ['m-3']]);
     expect(await upload.stopped()).toEqual([]);
-    expect(await drain(upload.db, async (rows) => applied(rows))).toEqual({
+    expect(
+      await drain(upload.db, async (rows) => {
+        return applied(rows);
+      })
+    ).toEqual({
       errors: [],
       refused: [],
     });
@@ -116,7 +120,9 @@ test('offline refusal removes the stopped retry without changing other queued wr
               validate: () => ({ value: {} }),
             },
           },
-          async run() {},
+          run() {
+            return Promise.resolve();
+          },
         },
       },
       clientId: 'client-1',
@@ -142,7 +148,11 @@ test('an existing database gains retry persistence without losing queued work', 
     await db.run(sql`DROP TABLE sync_engine_stopped_retries`);
     await migrateLocalSchema(db, schema);
     expect(await mutationStatus(db, 'm-1')).toBe('pending');
-    expect(await drain(db, async (rows) => applied(rows))).toEqual({
+    expect(
+      await drain(db, async (rows) => {
+        return applied(rows);
+      })
+    ).toEqual({
       errors: [],
       refused: [],
     });

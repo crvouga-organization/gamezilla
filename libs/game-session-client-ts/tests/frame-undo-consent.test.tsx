@@ -38,9 +38,12 @@ function mountVote(initial: Undo, width: 390 | 1440) {
             },
           ],
         },
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       }),
     width
   );
@@ -76,7 +79,7 @@ test.each([390, 1440] as const)(
 
 test.each([390, 1440] as const)(
   'at %ipx approving shows progress until play resumes and leaves the board usable',
-  (width) => {
+  async (width) => {
     const { chosen, setUndo } = mountVote(vote('answer', 1), width);
     const line = () => screen.getByTestId('game-session-undo-request');
     expect(line().textContent).toContain('Undo last move?');

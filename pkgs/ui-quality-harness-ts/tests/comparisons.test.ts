@@ -13,7 +13,7 @@ test('pairs changed captures at equal dimensions, deduplicates stories and inclu
     const files = new Map<string, string>();
     const results = [];
     for (const [index, delta] of [0.5, 0.4, 0.3, 0.2, 0.1, -0.15].entries()) {
-      const key = 'screen-' + index;
+      const key = `screen-${index}`;
       const file = key + '.png';
       const after = join(dir, file);
       const image = (width: number, background: string) =>

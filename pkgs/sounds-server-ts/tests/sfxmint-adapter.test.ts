@@ -14,23 +14,30 @@ function makeFakeFetch(args: {
   readonly downloads?: Readonly<Record<string, Uint8Array>>;
   readonly onRequest?: (url: string, init?: RequestInit) => void;
 }): FetchLike {
-  return async (url: string, init?: RequestInit) => {
-    args.onRequest?.(url, init);
-    if (url.includes('/api/v1/search')) {
-      return new Response(JSON.stringify(args.searchPayload), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-    const dlBytes = args.downloads?.[url];
-    if (dlBytes !== undefined) {
-      return new Response(new Uint8Array(dlBytes), {
-        status: 200,
-        headers: { 'content-type': 'audio/wav' },
-      });
-    }
-    return new Response('not found', { status: 404 });
-  };
+  return (url: string, init?: RequestInit) =>
+    new Promise((resolve) => {
+      args.onRequest?.(url, init);
+      if (url.includes('/api/v1/search')) {
+        resolve(
+          new Response(JSON.stringify(args.searchPayload), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        );
+        return;
+      }
+      const dlBytes = args.downloads?.[url];
+      if (dlBytes !== undefined) {
+        resolve(
+          new Response(new Uint8Array(dlBytes), {
+            status: 200,
+            headers: { 'content-type': 'audio/wav' },
+          })
+        );
+        return;
+      }
+      resolve(new Response('not found', { status: 404 }));
+    });
 }
 
 function makeRawCandidate(args: {

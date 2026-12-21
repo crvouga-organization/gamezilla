@@ -100,7 +100,7 @@ function assertDiffersFromProductionUrls(
   }
 }
 
-export async function assertNonProdDatabaseUrl(
+export function assertNonProdDatabaseUrl(
   url: string,
   context: Record<string, unknown> = {},
   options?: {
@@ -108,15 +108,26 @@ export async function assertNonProdDatabaseUrl(
     readonly productionHostnames?: readonly string[];
   }
 ): Promise<void> {
-  if (productionDatabaseUrlTigerExceptionEnabled()) return;
+  return new Promise<void>((resolve) => {
+    if (productionDatabaseUrlTigerExceptionEnabled()) {
+      resolve();
+      return;
+    }
 
-  const productionHostnames = options?.productionHostnames ?? [];
-  assertValidDevPostgresWireUrl(url, context);
-  assertHostnameNotProductionOnly(
-    parsePostgresHostname(url, context),
-    productionHostnames,
-    context
-  );
+    const productionHostnames = options?.productionHostnames ?? [];
+    assertValidDevPostgresWireUrl(url, context);
+    assertHostnameNotProductionOnly(
+      parsePostgresHostname(url, context),
+      productionHostnames,
+      context
+    );
 
-  assertDiffersFromProductionUrls(url, options?.productionUrls ?? [], context);
+    assertDiffersFromProductionUrls(
+      url,
+      options?.productionUrls ?? [],
+      context
+    );
+
+    resolve();
+  });
 }

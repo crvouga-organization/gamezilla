@@ -126,13 +126,11 @@ function specificationRow(
     ...readSource(path).matchAll(/^\s*Scenario(?: Outline)?:\s*(.+)$/gm),
   ];
   const reason = related.length
-    ? 'Related footage (' +
-      related.join(', ') +
-      '). Audit each of the ' +
-      cases.length +
-      ' cases independently.'
+    ? `${
+        'Related footage (' + related.join(', ') + '). Audit each of the '
+      }${cases.length}` + ' cases independently.'
     : (gapInfo?.reason ??
-      'No mapped journey for ' + cases.length + ' specification cases');
+      `No mapped journey for ${cases.length}` + ' specification cases');
   return {
     ...gap(
       [path, domain, file.slice(domain.length + 1)],
@@ -201,7 +199,7 @@ function reasonFor(m: Manifest | undefined, changed: string[]) {
     );
   return changed.length
     ? 'Potential impact since capture'
-    : m.timeline.length + ' verified steps';
+    : `${m.timeline.length} verified steps`;
 }
 function statusFor(
   m: Manifest | undefined,
@@ -223,7 +221,7 @@ function reviewOf(m: Manifest, notes: Feedback[]) {
 
 type StepProof = {
   passed: boolean;
-  checks: ReadonlyArray<Pick<Step['checks'][number], 'passed'>>;
+  checks: readonly Pick<Step['checks'][number], 'passed'>[];
   shots: readonly unknown[];
 };
 export function stepEvidence(
@@ -232,7 +230,7 @@ export function stepEvidence(
 ): NonNullable<Coverage['focus']>['evidence'] {
   if (status === 'failed') return 'failed';
   if (status !== 'verified' && status !== 'stale') return 'pending';
-  if (!step || !step.shots.length || !step.checks.length) return 'unavailable';
+  if (!step?.shots.length || !step.checks.length) return 'unavailable';
   if (!step.passed || step.checks.some((check) => !check.passed))
     return 'failed';
   return status;

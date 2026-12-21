@@ -16,11 +16,11 @@ export function syncEngineDouble(
     db: SqlClientImplEmulatesSqlite.open(),
     watch: unused('watch'),
     openQuery: unused('openQuery'),
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unused('subscribeQuery'),
     subscribeQueries: unused('subscribeQueries'),
     status: {
@@ -29,9 +29,9 @@ export function syncEngineDouble(
     },
     mutationOutcome: unused('mutationOutcome'),
     mutationFeedback: unused('mutationFeedback'),
-    listRejections: async () => [],
+    listRejections: () => Promise.resolve([]),
     unheardRefusals: unused('unheardRefusals'),
-    pendingMutationCount: async () => 0,
+    pendingMutationCount: () => Promise.resolve(0),
     wakeUploads: () => undefined,
     notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
@@ -49,7 +49,7 @@ export function mutationClientDouble(
   return {
     query: unused('query'),
     mutate: unused('mutate'),
-    drain: async () => undefined,
+    drain: () => Promise.resolve(undefined),
     ...overrides,
   };
 }

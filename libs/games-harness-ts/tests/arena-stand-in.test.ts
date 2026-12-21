@@ -62,7 +62,7 @@ function heartsRoom() {
   const entry = () => present(TournamentsAttr.from(state)[0], 'Arena');
   function send(actor: string, payload: Message, ts = now + 1) {
     now = ts;
-    const id = 'command-' + ++sequence;
+    const id = `command-${++sequence}`;
     const result = room.decide(state, { id, ts, payload }, actor);
     if (!result.ok) throw new Error(JSON.stringify(result.error));
     state = result.events.reduce(room.reduce, state);

@@ -2,38 +2,50 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { getHarnessSqlEngines } from './sql-engines';
 import type { HarnessSql } from './sql-types';
 
-export async function openFreshHarnessClientSql(
+export function openFreshHarnessClientSql(
   logicalName: string,
   clock: Clock,
   seed?: number | bigint
 ): Promise<HarnessSql> {
-  return getHarnessSqlEngines().openClient({
-    logicalName,
-    clock,
-    ...(seed === undefined ? {} : { seed }),
+  return new Promise<HarnessSql>((resolve) => {
+    resolve(
+      getHarnessSqlEngines().openClient({
+        logicalName,
+        clock,
+        ...(seed === undefined ? {} : { seed }),
+      })
+    );
   });
 }
 
-export async function openFreshHarnessServerSql(
+export function openFreshHarnessServerSql(
   logicalName: string,
   clock: Clock,
   seed?: number | bigint
 ): Promise<HarnessSql> {
-  return getHarnessSqlEngines().openServer({
-    logicalName,
-    clock,
-    ...(seed === undefined ? {} : { seed }),
+  return new Promise<HarnessSql>((resolve) => {
+    resolve(
+      getHarnessSqlEngines().openServer({
+        logicalName,
+        clock,
+        ...(seed === undefined ? {} : { seed }),
+      })
+    );
   });
 }
 
-export async function openHarnessServerSqlFromSeedBytes(
+export function openHarnessServerSqlFromSeedBytes(
   logicalName: string,
   clock: Clock,
   seedBytes: Uint8Array
 ): Promise<HarnessSql> {
-  return getHarnessSqlEngines().openServer({
-    logicalName,
-    clock,
-    seedBytes,
+  return new Promise<HarnessSql>((resolve) => {
+    resolve(
+      getHarnessSqlEngines().openServer({
+        logicalName,
+        clock,
+        seedBytes,
+      })
+    );
   });
 }

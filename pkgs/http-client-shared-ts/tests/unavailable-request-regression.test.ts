@@ -8,10 +8,11 @@ import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware
 test('an unavailable origin answers the caller instead of parking its mutation', async () => {
   const { clock, timers } = createHarnessClock();
   const calls: string[] = [];
-  const fetch = async (input: RequestInfo | URL): Promise<Response> => {
-    calls.push(String(input));
-    throw new HttpNetworkError('service stopped');
-  };
+  const fetch = (input: RequestInfo | URL): Promise<Response> =>
+    new Promise<never>(() => {
+      calls.push(String(input));
+      throw new HttpNetworkError('service stopped');
+    });
   const availability = createHealthOriginAvailability({
     healthUrl: 'http://localhost:5428/api/health',
     fetch,

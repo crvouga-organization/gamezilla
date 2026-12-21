@@ -16,7 +16,7 @@ import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 
 function pushFixture(subscribed: string[]) {
   const pubsub: PubSub = {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: (topic) => {
       subscribed.push(topic);
       return () => undefined;
@@ -29,7 +29,7 @@ function pushFixture(subscribed: string[]) {
     storage: 'entities',
     authority: 'server',
     name: 'rows',
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: [],
     entryChannel: () => ['user:reader', 'user:host', 'room:space'],
   };
@@ -60,8 +60,10 @@ test('push subscribes only to the topics the person can be granted', async () =>
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db,
-    postQueries: async (batch) =>
-      batch.map(() => ({ status: 'not_modified' as const })),
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: () => undefined,
     onSynced: () => undefined,
@@ -118,10 +120,11 @@ async function createIncrementalTopicFixture() {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db,
-    postQueries: async (batch) => {
-      batches.push(batch.map((q) => q.name));
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        batches.push(batch.map((q) => q.name));
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: () => undefined,
     onSynced: () => undefined,
@@ -130,7 +133,7 @@ async function createIncrementalTopicFixture() {
     reconcileIntervalMs: 0,
   });
   const pubsub: PubSub = {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,
@@ -140,7 +143,7 @@ async function createIncrementalTopicFixture() {
     storage: 'entities',
     authority: 'server',
     name,
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: [],
     entryChannel: () => [topic],
   });
@@ -194,7 +197,7 @@ function grantFixture() {
     storage: 'entities',
     authority: 'server',
     name: 'membership',
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: ['memberships'],
     entryChannel: () => ['user:actor'],
   };
@@ -202,7 +205,7 @@ function grantFixture() {
     storage: 'entities',
     authority: 'server',
     name: 'visible',
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: ['places'],
     entryChannel: () => ['user:actor'],
   };

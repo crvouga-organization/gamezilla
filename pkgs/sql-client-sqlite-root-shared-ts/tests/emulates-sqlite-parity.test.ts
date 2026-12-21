@@ -52,18 +52,22 @@ test('Emulates SQLite rejects bigint and ArrayBuffer bind values like web oo1 SQ
   }
 });
 
-async function insertAndCountNested(
+function insertAndCountNested(
   client: SqlClientImplEmulatesSqlite
 ): Promise<number> {
-  return client.transaction(async (outer) => {
-    await outer.run(sql`INSERT INTO items (id) VALUES (${1})`);
-    return outer.transaction(async (inner) => {
-      await inner.run(sql`INSERT INTO items (id) VALUES (${2})`);
-      const rows = await inner.query(
-        raw<{ n: number }>('SELECT COUNT(*) AS n FROM items')
-      );
-      return rows[0]?.n ?? 0;
-    });
+  return new Promise<number>((resolve) => {
+    resolve(
+      client.transaction(async (outer) => {
+        await outer.run(sql`INSERT INTO items (id) VALUES (${1})`);
+        return outer.transaction(async (inner) => {
+          await inner.run(sql`INSERT INTO items (id) VALUES (${2})`);
+          const rows = await inner.query(
+            raw<{ n: number }>('SELECT COUNT(*) AS n FROM items')
+          );
+          return rows[0]?.n ?? 0;
+        });
+      })
+    );
   });
 }
 

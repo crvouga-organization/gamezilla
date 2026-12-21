@@ -96,7 +96,7 @@ function localData(themes?: PuzzleThemes) {
   ];
   const rows = ids.map((id, i) => ({
     id: id === 'outside' ? id : PUZZLE_NAMESPACE + id,
-    fen: 'start' + (id === 'duplicate' ? 1 : i),
+    fen: `start${id === 'duplicate' ? 1 : i}`,
     moves:
       id === 'a'
         ? 'open first reply finish'

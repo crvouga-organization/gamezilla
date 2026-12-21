@@ -53,13 +53,13 @@ function stubProvider(): MembershipBilling {
     openPortal: outside,
     cancelMembership: outside,
     refundPayment: outside,
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
-    readCallback: async () => RENEWED,
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
+    readCallback: () => Promise.resolve(RENEWED),
   };
 }
 
@@ -121,7 +121,7 @@ test('a webhook that changes the membership is first; repeating it after the cha
         all: [stubProvider()],
         checkout: 'stub',
       }),
-      notifyUser: async () => {},
+      notifyUser: () => Promise.resolve(),
     }).build();
     for (const delivery of [1, 2])
       expect(

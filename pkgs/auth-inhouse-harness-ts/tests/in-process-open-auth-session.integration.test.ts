@@ -47,14 +47,18 @@ async function bootNodes(): Promise<{
     clock: harness.clock,
   });
 
-  const wire: WireFetch = async (input, init) => {
-    const request =
-      input instanceof Request && init === undefined
-        ? input
-        : new Request(input, init);
-    if (request.url.startsWith(IDP_URL)) return google(request);
-    return app.request(request);
-  };
+  const wire: WireFetch = (input, init) =>
+    new Promise((resolve) => {
+      const request =
+        input instanceof Request && init === undefined
+          ? input
+          : new Request(input, init);
+      if (request.url.startsWith(IDP_URL)) {
+        resolve(google(request));
+        return;
+      }
+      resolve(app.request(request));
+    });
 
   const authApp = createAuthApp({
     getSql: () => sqlClient,

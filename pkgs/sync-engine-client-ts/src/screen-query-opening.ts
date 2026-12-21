@@ -51,7 +51,7 @@ export function observeQueryRead(
     if (!timers) {
       const check: Assert = hotAssert();
       check.ok(
-        result === true,
+        result,
         'In-app query read must never suspend navigation when ScreenQueryOpening is inactive'
       );
     }

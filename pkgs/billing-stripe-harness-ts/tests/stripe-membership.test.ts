@@ -44,7 +44,7 @@ const offer: PlusMembershipOffer = {
 
 describe('membershipStatusOf', () => {
   test('maps every Stripe subscription status onto ours', () => {
-    const cases: ReadonlyArray<readonly [string, MembershipStatus]> = [
+    const cases: readonly (readonly [string, MembershipStatus])[] = [
       ['incomplete', 'incomplete'],
       ['trialing', 'trialing'],
       ['active', 'active'],

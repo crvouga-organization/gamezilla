@@ -93,7 +93,7 @@ export function HistoryTimeTrends(props: {
                 </>
               }
               run={() => props.onSelect(turn.row.id, turn.ply)}
-              dataSet={{ testid: 'history-trend-' + (index() + 1) }}
+              dataSet={{ testid: `history-trend-${index() + 1}` }}
             />
           );
         }}

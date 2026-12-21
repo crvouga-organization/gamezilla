@@ -137,8 +137,10 @@ export function createGoogleProvider(args: {
   return {
     id: IDP_PROVIDER_GOOGLE,
     callbackMethod: 'GET',
-    authorizationUrl: async (auth) =>
-      buildGoogleAuthorizationUrl({ google: args.google, ...auth }),
+    authorizationUrl: (auth) =>
+      new Promise((resolve) => {
+        resolve(buildGoogleAuthorizationUrl({ google: args.google, ...auth }));
+      }),
     exchange: async (exchange) =>
       await exchangeGoogleAuthorizationCode({
         http: args.http,

@@ -16,12 +16,20 @@ const MODULES = [CLOCKS, BOTS] as const;
 class AlarmKv extends MemoryKv {
   alarm: number | null = null;
 
-  async setAlarm(ms: number): Promise<void> {
-    this.alarm = ms;
+  setAlarm(ms: number): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.alarm = ms;
+
+      resolve();
+    });
   }
 
-  async deleteAlarm(): Promise<void> {
-    this.alarm = null;
+  deleteAlarm(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.alarm = null;
+
+      resolve();
+    });
   }
 }
 
@@ -103,10 +111,13 @@ test('a delayed clock write cannot overwrite an earlier bot alarm from another m
 test('an interrupted alarm write reports failure and leaves subsequent writes retryable', async () => {
   const kv = new AlarmKv();
   let fail = true;
-  kv.setAlarm = async (at) => {
-    if (fail) throw new Error('alarm write rejected');
-    kv.alarm = at;
-  };
+  kv.setAlarm = (at) =>
+    new Promise<void>((resolve) => {
+      if (fail) throw new Error('alarm write rejected');
+      kv.alarm = at;
+
+      resolve();
+    });
   const hub = new DoAlarmHub(kv, MODULES);
   await expect(hub.setModuleEarliest('clocks', 5)).rejects.toThrow(
     'alarm write rejected'

@@ -34,7 +34,7 @@ function open(checkoutUrl: string | null = null) {
 
 describe('membershipStatusOf', () => {
   test('maps every Paddle subscription status onto ours', () => {
-    const cases: ReadonlyArray<readonly [string, MembershipStatus]> = [
+    const cases: readonly (readonly [string, MembershipStatus])[] = [
       ['trialing', 'trialing'],
       ['active', 'active'],
       ['past_due', 'delinquent'],

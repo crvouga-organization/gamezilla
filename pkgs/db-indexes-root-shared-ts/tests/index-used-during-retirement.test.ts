@@ -13,11 +13,13 @@ const STALE = asOwnedIndexName('autoidx_notes_deadbeef');
 class UsedWhileRetiringPort extends RecordingPort {
   private reads = 0;
 
-  override async readIndexUsage(): Promise<UsageInfo[]> {
-    this.reads += 1;
-    return [
-      { name: STALE, scans: this.reads === 1 ? 5 : 7, epoch: RECORDED_EPOCH },
-    ];
+  override readIndexUsage(): Promise<UsageInfo[]> {
+    return new Promise<UsageInfo[]>((resolve) => {
+      this.reads += 1;
+      resolve([
+        { name: STALE, scans: this.reads === 1 ? 5 : 7, epoch: RECORDED_EPOCH },
+      ]);
+    });
   }
 }
 

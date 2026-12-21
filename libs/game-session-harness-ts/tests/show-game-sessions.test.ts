@@ -21,7 +21,8 @@ function menuThatMovesOn(firstHandle: string, tapDurationMs: number) {
   });
   const ui = {
     get: node,
-    snapshotHtml: async () => '<main data-screen="game-sessions-home"></main>',
+    snapshotHtml: () =>
+      Promise.resolve('<main data-screen="game-sessions-home"></main>'),
   };
   return fakeProductHarness({
     actors: new Map([['bob', { ui }]]),

@@ -79,12 +79,13 @@ function replayApp(
 ) {
   let ids = 0;
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'alice-phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'alice-phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: {},
     mutations,
@@ -117,20 +118,26 @@ test('every replay is counted by what became of it, and a failure is the server 
     const save = defineMutation({
       name: 'save',
       args: z.object({}),
-      async run() {},
+      run() {
+        return Promise.resolve();
+      },
     });
     const deny = defineMutation({
       name: 'deny',
       args: z.object({}),
-      async run() {
-        throw new MutationError('not_granted', 'Not allowed.');
+      run() {
+        return new Promise<never>(() => {
+          throw new MutationError('not_granted', 'Not allowed.');
+        });
       },
     });
     const crash = defineMutation({
       name: 'crash',
       args: z.object({}),
-      async run() {
-        throw new Error('could not serialize access due to concurrent update');
+      run() {
+        return Promise.reject(
+          new Error('could not serialize access due to concurrent update')
+        );
       },
     });
     const app = replayApp(db, mutationRegistry([save, deny, crash]));
@@ -167,7 +174,9 @@ test('a write saved after the server retried a lost race is counted once, as sav
     const save = defineMutation({
       name: 'save',
       args: z.object({}),
-      async run() {},
+      run() {
+        return Promise.resolve();
+      },
     });
     const race = defineMutation({
       name: 'race',

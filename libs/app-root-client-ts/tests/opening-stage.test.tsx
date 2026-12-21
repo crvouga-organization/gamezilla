@@ -11,7 +11,7 @@ import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 function heldFrames() {
-  const waiting: Array<(timestampMs: number) => void> = [];
+  const waiting: ((timestampMs: number) => void)[] = [];
   return {
     request: (callback: (timestampMs: number) => void) =>
       waiting.push(callback),

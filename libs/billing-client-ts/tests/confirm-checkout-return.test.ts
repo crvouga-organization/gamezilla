@@ -10,10 +10,11 @@ describe('confirmCheckoutReturn', () => {
     let refreshed = 0;
     const confirmed = await confirmCheckoutReturn({
       params: { checkout: 'paid', session_id: 'cs_123' },
-      confirm: async (sessionId) => {
-        seen.push(sessionId);
-        return true;
-      },
+      confirm: (sessionId) =>
+        new Promise((resolve) => {
+          seen.push(sessionId);
+          resolve(true);
+        }),
       refresh: () => {
         refreshed += 1;
       },
@@ -27,10 +28,11 @@ describe('confirmCheckoutReturn', () => {
     let called = 0;
     const confirmed = await confirmCheckoutReturn({
       params: { checkout: 'paid' },
-      confirm: async () => {
-        called += 1;
-        return true;
-      },
+      confirm: () =>
+        new Promise((resolve) => {
+          called += 1;
+          resolve(true);
+        }),
       refresh: () => {},
     });
     expect(confirmed).toBe(false);
@@ -47,7 +49,7 @@ describe('confirmCheckoutReturn', () => {
     let refreshed = 0;
     const confirmed = await confirmCheckoutReturn({
       params: { session_id: 'cs_open' },
-      confirm: async () => false,
+      confirm: () => Promise.resolve(false),
       refresh: () => {
         refreshed += 1;
       },

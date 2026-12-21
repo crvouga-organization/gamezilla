@@ -14,7 +14,7 @@ function statusPubSub(): {
 } {
   let listener: (status: PubSubStatus) => void = () => undefined;
   const pubsub: PubSub = {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: (next) => {
@@ -44,11 +44,12 @@ test('push loss checks the server once, even when no mutation is pending', async
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db,
-    postQueries: async (batch) => {
-      requests += 1;
-      if (!reachable) throw unavailable;
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        requests += 1;
+        if (!reachable) throw unavailable;
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => errors.push(error),
     onSynced: () => undefined,

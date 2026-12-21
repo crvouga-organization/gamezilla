@@ -257,7 +257,7 @@ function caseAuthClient(c: ServerCase): AuthClientPort {
     provider: 'conformance',
     session: {
       getSnapshot: () => snapshot,
-      subscribe: () => () => {},
+      subscribe: () => () => undefined,
       refresh: outsideFixture,
     },
     signIn: outsideFixture,

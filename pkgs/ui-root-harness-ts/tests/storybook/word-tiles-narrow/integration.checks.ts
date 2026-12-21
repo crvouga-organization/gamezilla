@@ -8,8 +8,8 @@ test.use({
   hasTouch: true,
   viewport: { width: 320, height: 740 },
 });
-test.beforeEach(async ({ page }) => observeInput(page));
-test.afterEach(async ({ page }, info) => recordEvidence(page, info));
+test.beforeEach(({ page }) => observeInput(page));
+test.afterEach(({ page }, info) => recordEvidence(page, info));
 
 // regression: word-tiles-narrow-rack-targets
 test('storybook integration: word-tiles narrow two players keeps full rack targets', async ({

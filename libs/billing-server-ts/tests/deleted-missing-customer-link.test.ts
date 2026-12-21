@@ -20,23 +20,27 @@ import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 function provider(canceled: string[]): MembershipBilling {
   return {
     provider: 'stub',
-    startCheckout: async () => ({
-      kind: 'checkout',
-      customerId: 'cus_x',
-      url: 'https://pay.test',
-    }),
-    openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async (id) => {
-      canceled.push(id);
-    },
-    refundPayment: async () => {},
-    readCallback: async () => ({ kind: 'ignored' }),
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
+    startCheckout: () =>
+      Promise.resolve({
+        kind: 'checkout',
+        customerId: 'cus_x',
+        url: 'https://pay.test',
+      }),
+    openPortal: () => Promise.resolve({ url: 'https://pay.test' }),
+    cancelMembership: (id) =>
+      new Promise<void>((resolve) => {
+        canceled.push(id);
+
+        resolve();
+      }),
+    refundPayment: () => Promise.resolve(),
+    readCallback: () => Promise.resolve({ kind: 'ignored' }),
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
   };
 }
 

@@ -12,11 +12,14 @@ import { PUZZLE_TELEMETRY } from './telemetry';
 export const GAME_PUZZLE_SERVER = defineSubServer({
   name: 'game-puzzle',
   telemetryEvents: PUZZLE_TELEMETRY,
-  pubsubTopics: async () => [
-    puzzleCatalogueTopic(),
-    puzzleContentTopic,
-    puzzlePlatformContentTopic,
-  ],
+  pubsubTopics: () =>
+    new Promise((resolve) => {
+      resolve([
+        puzzleCatalogueTopic(),
+        puzzleContentTopic,
+        puzzlePlatformContentTopic,
+      ]);
+    }),
   registerOutbox: (registry) => {
     registry.register(syntheticPublicationExpiryConsumer);
   },

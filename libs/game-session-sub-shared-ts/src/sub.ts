@@ -61,12 +61,15 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
       gameSessionSeatsQuery.name,
       myLessonCompletions.name,
     ],
-    mutations: async () => [
-      ...MULTIPLAYER_MUTATIONS,
-      noteGameSessionSeatsMutation,
-      completeGameLesson,
-      resetGameLessonProgress,
-    ],
+    mutations: () =>
+      new Promise((resolve) => {
+        resolve([
+          ...MULTIPLAYER_MUTATIONS,
+          noteGameSessionSeatsMutation,
+          completeGameLesson,
+          resetGameLessonProgress,
+        ]);
+      }),
   });
 }
 
@@ -114,17 +117,18 @@ export function createDeferredGameSessionSub(
       gameSessionSeatsQuery.name,
       myLessonCompletions.name,
     ],
-    mutations: async () => {
-      const multiplayerMutations: readonly Mutation<unknown>[] =
-        MULTIPLAYER_MUTATIONS;
-      return [
-        ...multiplayerMutations.map((mutation) =>
-          withDeferredTurnGames(mutation, loadTurnGames)
-        ),
-        noteGameSessionSeatsMutation,
-        completeGameLesson,
-        resetGameLessonProgress,
-      ];
-    },
+    mutations: () =>
+      new Promise((resolve) => {
+        const multiplayerMutations: readonly Mutation<unknown>[] =
+          MULTIPLAYER_MUTATIONS;
+        resolve([
+          ...multiplayerMutations.map((mutation) =>
+            withDeferredTurnGames(mutation, loadTurnGames)
+          ),
+          noteGameSessionSeatsMutation,
+          completeGameLesson,
+          resetGameLessonProgress,
+        ]);
+      }),
   });
 }

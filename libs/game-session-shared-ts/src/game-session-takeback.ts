@@ -80,8 +80,7 @@ function replayBeforeLast(
     '',
     actions.slice(0, ply - 1)
   );
-  if (!prior || prior.winner !== null || !game.sides.includes(prior.turn))
-    return null;
+  if (prior?.winner !== null || !game.sides.includes(prior.turn)) return null;
   return { fen: prior.position, turn: prior.turn };
 }
 
@@ -93,8 +92,7 @@ function verifiedPosition(game: GameSession, turns: GameRules) {
   if (!prior) return null;
   const played = turns.play(prior.fen, last, '', actions.slice(0, -1));
   if (
-    !played ||
-    played.winner !== null ||
+    played?.winner !== null ||
     played.position !== game.fen ||
     played.turn !== game.turn
   )

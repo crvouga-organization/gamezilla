@@ -161,13 +161,15 @@ async function interruptSecondBatch(sqlClient: PostgresSqlClient) {
     sqlClient.transaction(async (tx) => {
       const fault = createRecordingPostgresClient(sqlClient.dbScope, {
         query: (q) => tx.query(q),
-        run: async (q) => {
-          if (/^UPDATE\b/i.test(q.sql)) {
-            attempts += 1;
-            if (attempts === 2) throw new Error('lost storage after one batch');
-          }
-          return tx.run(q);
-        },
+        run: (q) =>
+          new Promise((resolve) => {
+            if (/^UPDATE\b/i.test(q.sql)) {
+              attempts += 1;
+              if (attempts === 2)
+                throw new Error('lost storage after one batch');
+            }
+            resolve(tx.run(q));
+          }),
       });
       await postgres(recoveryEntries(true), fault, {
         alreadyInTransaction: true,

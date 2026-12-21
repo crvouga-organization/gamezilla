@@ -14,9 +14,7 @@ test('an early open receives the WASM initialization error instead of timing out
     },
   };
   const error = new TypeError('Failed to fetch sqlite3.wasm');
-  attachInitializingSqliteWorkerHost(port, async () => {
-    throw error;
-  });
+  attachInitializingSqliteWorkerHost(port, () => Promise.reject(error));
   port.onmessage?.(
     new MessageEvent('message', {
       data: { id: 'open_1', op: 'open', args: { dbName: 'user_a' } },

@@ -69,7 +69,7 @@ function addBoardEdges(edge: Edge) {
     phase: 'playing',
     id: 'round',
     action: 'resign',
-    submit: async () => true,
+    submit: () => Promise.resolve(true),
   };
   const sync = (state: PlayState, update: PlayBoard, event: string) => {
     const next = transition(state, { type: 'sync', board: update }).state;
@@ -79,11 +79,14 @@ function addBoardEdges(edge: Edge) {
   const start = launchPlay();
   const searching = sync(
     start,
-    { phase: 'searching', stop: async () => {} },
+    {
+      phase: 'searching',
+      stop: () => Promise.resolve(),
+    },
     'find opponent'
   );
   const live = sync(start, board, 'start');
-  sync(start, { phase: 'watching', leave: () => {} }, 'watch');
+  sync(start, { phase: 'watching', leave: () => undefined }, 'watch');
   sync(live, { phase: 'finished', id: 'round' }, 'game ends');
   const waiting = sync(live, { phase: 'locked' }, 'controls unavailable');
   sync(waiting, board, 'ready');

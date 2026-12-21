@@ -340,7 +340,9 @@ function openWebTx(
         'txRun'
       ),
     prepare,
-    transaction: async (innerFn) => innerFn(tx),
+    transaction: async (innerFn) => {
+      return innerFn(tx);
+    },
   };
   if (recordOf(begin)['supportsRunBatch'] === true) {
     tx.runBatch = async (statements) => {

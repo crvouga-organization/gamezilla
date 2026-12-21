@@ -153,10 +153,7 @@ export async function decideLimitForActor(
   return decideLimitFromAccess(access, args);
 }
 
-export type ScopedDecider = (
-  key: AppGrantKey,
-  scope?: AccessScope | undefined
-) => Decision;
+export type ScopedDecider = (key: AppGrantKey, scope?: AccessScope) => Decision;
 
 export async function scopedDeciderForActor(
   db: AccessReader,

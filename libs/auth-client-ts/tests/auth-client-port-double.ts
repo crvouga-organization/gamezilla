@@ -2,9 +2,7 @@ import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port'
 import type { AuthSessionStore } from '@pkgs/auth-root-shared-ts/auth-session-state';
 
 function unused(name: string): () => Promise<never> {
-  return async () => {
-    throw new Error(`${name} is not used by this test`);
-  };
+  return () => Promise.reject(new Error(`${name} is not used by this test`));
 }
 
 export function authClientPortDouble(args: {

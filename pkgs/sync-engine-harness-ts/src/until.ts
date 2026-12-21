@@ -11,14 +11,18 @@ export type UntilExampleOpts = {
   readonly pred?: (value: JsonValue) => boolean;
 };
 
-export async function untilExample<T extends JsonValue>(
+export function untilExample<T extends JsonValue>(
   s: Run<SyncHarness>,
   read: Read<SyncHarness, [], T>,
   opts?: UntilExampleOpts
 ): Promise<T> {
-  return s.until(read, {
-    stepMs: opts?.stepMs ?? EXAMPLE_STEP_MS,
-    ...(opts?.maxMs !== undefined ? { maxMs: opts.maxMs } : {}),
-    ...(opts?.pred !== undefined ? { pred: opts.pred } : {}),
+  return new Promise<T>((resolve) => {
+    resolve(
+      s.until(read, {
+        stepMs: opts?.stepMs ?? EXAMPLE_STEP_MS,
+        ...(opts?.maxMs !== undefined ? { maxMs: opts.maxMs } : {}),
+        ...(opts?.pred !== undefined ? { pred: opts.pred } : {}),
+      })
+    );
   });
 }

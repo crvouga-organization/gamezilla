@@ -7,7 +7,10 @@ import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error
 test('a stalled mutation transport settles even when it ignores cancellation', async () => {
   const { clock, timers } = createHarnessClock();
   const fetch = createDeadlineFetch({
-    fetch: () => new Promise(() => {}),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Promise(() => {}));
+      }),
     timers,
   });
   let outcome: unknown;
@@ -27,15 +30,19 @@ test('receiving headers does not leave a stalled response body waiting forever',
   let cancelled = false;
   const fetch = createDeadlineFetch({
     timers,
-    fetch: async () =>
-      new Response(
-        new ReadableStream({
-          cancel() {
-            cancelled = true;
-          },
-        }),
-        { headers: { 'content-type': 'application/json' } }
-      ),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              cancel() {
+                cancelled = true;
+              },
+            }),
+            { headers: { 'content-type': 'application/json' } }
+          )
+        );
+      }),
   });
   const response = await fetch('http://localhost:5428/api/query');
   let outcome: unknown;
@@ -52,7 +59,10 @@ test('a healthy response releases its deadline after its body is consumed', asyn
   const { clock, timers } = createHarnessClock();
   const fetch = createDeadlineFetch({
     timers,
-    fetch: async () => new Response('ok'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('ok'));
+      }),
   });
   expect(await (await fetch('http://localhost:5428/api/query')).text()).toBe(
     'ok'
@@ -116,7 +126,7 @@ test('a stalled body tells the availability owner which request stopped answerin
   const timedOut: (RequestInfo | URL)[] = [];
   const fetch = createDeadlineFetch({
     timers,
-    fetch: async () => new Response(new ReadableStream()),
+    fetch: () => Promise.resolve(new Response(new ReadableStream())),
     onTimeout: (input) => timedOut.push(input),
   });
   const href = 'http://localhost:5428/api/query';

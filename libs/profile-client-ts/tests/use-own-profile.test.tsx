@@ -48,13 +48,22 @@ function profileRow(username = 'alice'): ProfileRow {
 function memoryStore(initial: Record<string, string> = {}) {
   const map = new Map<string, string>(Object.entries(initial));
   const storage: StoreArg = {
-    getItem: async (key) => map.get(key) ?? null,
-    setItem: async (key, value) => {
-      map.set(key, value);
-    },
-    deleteItem: async (key) => {
-      map.delete(key);
-    },
+    getItem: (key) =>
+      new Promise((resolve) => {
+        resolve(map.get(key) ?? null);
+      }),
+    setItem: (key, value) =>
+      new Promise<void>((resolve) => {
+        map.set(key, value);
+
+        resolve();
+      }),
+    deleteItem: (key) =>
+      new Promise<void>((resolve) => {
+        map.delete(key);
+
+        resolve();
+      }),
     peekItem: (key) => map.get(key) ?? null,
   };
   return createSecureStorageStore(storage);
@@ -67,19 +76,19 @@ function stubAuthClient(): AuthPort {
     session: {
       getSnapshot: () => snapshot,
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
-    signIn: async () => undefined,
-    requestEmailLink: async () => undefined,
-    signInWithEmailLink: async () => undefined,
-    signOut: async () => undefined,
-    signOutEverywhere: async () => undefined,
-    listIdentities: async () => [],
-    prepareLink: async () => undefined,
-    linkProvider: async () => undefined,
-    unlinkProvider: async () => [],
-    createSeparateAccount: async () => undefined,
-    getFreshToken: async () => null,
+    signIn: () => Promise.resolve(undefined),
+    requestEmailLink: () => Promise.resolve(undefined),
+    signInWithEmailLink: () => Promise.resolve(undefined),
+    signOut: () => Promise.resolve(undefined),
+    signOutEverywhere: () => Promise.resolve(undefined),
+    listIdentities: () => Promise.resolve([]),
+    prepareLink: () => Promise.resolve(undefined),
+    linkProvider: () => Promise.resolve(undefined),
+    unlinkProvider: () => Promise.resolve([]),
+    createSeparateAccount: () => Promise.resolve(undefined),
+    getFreshToken: () => Promise.resolve(null),
   };
 }
 
@@ -135,9 +144,9 @@ function deferredMutate() {
   const { promise, resolve } =
     Promise.withResolvers<Awaited<ReturnType<MutationClient['mutate']>>>();
   const client: MutationClient = {
-    query: async () => [],
+    query: () => Promise.resolve([]),
     mutate: () => promise,
-    drain: async () => undefined,
+    drain: () => Promise.resolve(undefined),
   };
   return { client, resolveMutate: resolve };
 }

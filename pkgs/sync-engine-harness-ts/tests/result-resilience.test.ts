@@ -313,16 +313,17 @@ function failingClient(
     disconnect: () => target.disconnect(),
     query: (query) => target.query(query),
     prepare: (query) => target.prepare(query),
-    run: async (query) => {
-      if (
-        trip.armed &&
-        query.sql.includes('UPDATE sync_engine_query_snapshots SET')
-      ) {
-        trip.armed = false;
-        throw new Error('disk I/O error while replacing the snapshot');
-      }
-      return target.run(query);
-    },
+    run: (query) =>
+      new Promise((resolve) => {
+        if (
+          trip.armed &&
+          query.sql.includes('UPDATE sync_engine_query_snapshots SET')
+        ) {
+          trip.armed = false;
+          throw new Error('disk I/O error while replacing the snapshot');
+        }
+        resolve(target.run(query));
+      }),
     transaction,
   };
 }

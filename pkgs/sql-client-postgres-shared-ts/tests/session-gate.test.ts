@@ -13,7 +13,7 @@ function owner(pool: ReturnType<typeof session>['pool']) {
   const closed: string[] = [];
   const client = {
     query: pool.query,
-    connect: async () => {},
+    connect: async () => Promise.resolve(),
     end: async () => {
       closed.push('closed');
     },
@@ -101,7 +101,9 @@ for (const reason of [true, new Error('transport lost')]) {
       else expect(failure).toBe(reason);
       await expect(write).rejects.toBe(failure);
       await expect(gate.acquire()).rejects.toBe(failure);
-      await expect(db.transaction(async () => 42)).rejects.toBe(failure);
+      await expect(db.transaction(() => Promise.resolve(42))).rejects.toBe(
+        failure
+      );
       expect(f.calls).toEqual([]);
       await db.disconnect();
       expect(closed).toEqual(['closed']);
@@ -176,5 +178,7 @@ test('synchronous dispatch failure remains observable during transaction drain',
   });
   await control.closeAndDrain();
   await expect(pending).rejects.toBe(failure);
-  await expect(control.guard(async () => 42)).rejects.toThrow('already ended');
+  await expect(control.guard(() => Promise.resolve(42))).rejects.toThrow(
+    'already ended'
+  );
 });

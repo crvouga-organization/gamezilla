@@ -100,7 +100,7 @@ function checkForbiddenTokens(
 ): YamlDiagnostic[] {
   const diagnostics: YamlDiagnostic[] = [];
   const unquoted = stripQuoted(line);
-  if (/^\t/.test(line) || /^ +\t/.test(line)) {
+  if (line.startsWith('\t') || /^ +\t/.test(line)) {
     diagnostics.push({
       code: 'YAML_SYNTAX_ERROR',
       path: filePath,

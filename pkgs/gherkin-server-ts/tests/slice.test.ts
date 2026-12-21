@@ -9,8 +9,8 @@ const seen: string[] = [];
 const { Then } = stepsFor<World>();
 
 setWorld<World>({
-  create: async () => ({ seen }),
-  dispose: async () => {},
+  create: () => Promise.resolve({ seen }),
+  dispose: () => Promise.resolve(),
 });
 
 Then('the slice world notes {string}', (w, name: string) => {

@@ -5,7 +5,12 @@ import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} };
 
 test('standard Workers turn server error responses into invocation failures', async () => {
-  const http = createScopedHttpClient({ fetch: async () => Response.json({}) });
+  const http = createScopedHttpClient({
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}));
+      }),
+  });
   await expect(
     runWorkerHttp(
       http,
@@ -22,7 +27,12 @@ test('standard Workers turn server error responses into invocation failures', as
 });
 
 test('standard Workers fail an unread response at the invocation boundary', async () => {
-  const http = createScopedHttpClient({ fetch: async () => Response.json({}) });
+  const http = createScopedHttpClient({
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}));
+      }),
+  });
   await expect(
     runWorkerHttp(
       http,
@@ -37,7 +47,12 @@ test('standard Workers fail an unread response at the invocation boundary', asyn
 });
 
 test('standard Workers expose rejected background work despite foreground success', async () => {
-  const http = createScopedHttpClient({ fetch: async () => Response.json({}) });
+  const http = createScopedHttpClient({
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}));
+      }),
+  });
   await expect(
     runWorkerHttp(
       http,
@@ -52,7 +67,12 @@ test('standard Workers expose rejected background work despite foreground succes
 });
 
 test('production keeps background work on the platform execution context', async () => {
-  const http = createScopedHttpClient({ fetch: async () => Response.json({}) });
+  const http = createScopedHttpClient({
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}));
+      }),
+  });
   const pending: Promise<unknown>[] = [];
   const response = await runWorkerHttp(
     http,
@@ -65,7 +85,7 @@ test('production keeps background work on the platform execution context', async
     },
     async (platform) => {
       platform.waitUntil(Promise.resolve());
-      return Response.json({ ok: true });
+      return Promise.resolve(Response.json({ ok: true }));
     }
   );
   expect(response.status).toBe(200);

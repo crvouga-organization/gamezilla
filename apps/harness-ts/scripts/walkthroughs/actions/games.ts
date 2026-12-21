@@ -231,16 +231,14 @@ export const games: Plan[] = [
       for (let i = 0; i < 7; i++) {
         const p = i % 2 ? second : first;
         await d.step(
-          ['drop-' + (i + 1), 'Connect Four', p.id],
-          'Drop a disc into column ' + ((i % 2) + 1),
-          'Both boards register move ' + (i + 1),
+          [`drop-${i + 1}`, 'Connect Four', p.id],
+          `Drop a disc into column ${(i % 2) + 1}`,
+          `Both boards register move ${i + 1}`,
           async () => {
-            const col = p.loc('multiplayer-board-column-' + ((i % 2) + 1));
+            const col = p.loc(`multiplayer-board-column-${(i % 2) + 1}`);
             await expect(col).toBeEnabled();
             await col.press('Enter');
-            await d.together(d.all, (q) =>
-              q.see('multiplayer-move-' + (i + 1))
-            );
+            await d.together(d.all, (q) => q.see(`multiplayer-move-${i + 1}`));
           }
         );
       }
@@ -296,13 +294,14 @@ export const games: Plan[] = [
         ['serve', 'Pong', d.all],
         'Follow the first serve',
         'Each client renders a live court and an assigned paddle',
-        () =>
-          d.together(d.all, (p) =>
+        async () => {
+          return d.together(d.all, (p) =>
             p.verify('Court and paddle', async () => {
               const v = await pongJourneyStart(p.ui);
-              return v.side + ' to ' + v.targetScore;
+              return `${v.side + ' to '}${v.targetScore}`;
             })
-          )
+          );
+        }
       );
     },
   },
@@ -428,9 +427,9 @@ games.push({
       'Both players in Alice’s game see e4. The other game has no moves.',
       async () => {
         await PLAY_E4(white.ui);
-        await d.together(players.map((p) => p.id).join(''), (p) =>
-          p.see('multiplayer-move-1', 'e4')
-        );
+        await d.together(players.map((p) => p.id).join(''), async (p) => {
+          return p.see('multiplayer-move-1', 'e4');
+        });
         await d.together(others.map((p) => p.id).join(''), async (p) => {
           await p.see('multiplayer-game');
           await p.absent('multiplayer-move-1');

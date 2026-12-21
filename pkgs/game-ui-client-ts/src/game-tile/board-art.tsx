@@ -113,8 +113,6 @@ export function IconRim(): JSX.Element {
   );
 }
 
-/** A flat shape resting on a matching contact shadow one unit below it. */
-
 export const figurePaper = COLOR_PALETTES.dark.boardCardFace;
 export const figureInk = COLOR_PALETTES.dark.boardCardInk;
 export const figureViewBox = '0 0 48 48';

@@ -136,48 +136,57 @@ export function checkRecorder(input: RecorderInput): {
     record: async (features) => {
       if (!skipped) await sendLaneResults(input, sources, sent, features);
     },
-    confirm: async () => skipped || confirmSentResults(input, sent),
+    confirm: () =>
+      new Promise((resolve) => {
+        resolve(skipped || confirmSentResults(input, sent));
+      }),
   };
 }
 
-async function confirmRecorded(input: {
+function confirmRecorded(input: {
   readonly names: readonly string[];
   readonly sinceMs: number;
   readonly environment: string;
   readonly version: string;
   readonly secrets: ReadonlyMap<string, string>;
 }): Promise<ConfirmOutcome> {
-  const read = (key: string) => input.secrets.get(key)?.trim() ?? '';
-  const [url, user, token] = [
-    read('OBS_PROMETHEUS_URL'),
-    read('OBS_PROMETHEUS_USER'),
-    read('OBS_TEMPO_TOKEN'),
-  ];
-  if (url === '' || user === '' || token === '')
-    return {
-      confirmed: false,
-      reason:
-        "OBS_PROMETHEUS_URL, OBS_PROMETHEUS_USER and OBS_TEMPO_TOKEN must be set in the environment's secrets to read the results back",
-    };
-  return confirmCheckResults({
-    checks: input.names,
-    sinceMs: input.sinceMs,
-    environment: input.environment,
-    version: input.version,
-    prometheus: createPrometheusClient({
-      baseUrl: url,
-      user,
-      token,
-      fetch: createDeadlineFetch({
-        fetch: createGlobalHttpClient().fetch,
-        timers: wallTimers,
-        timeoutMs: 15_000,
-      }),
-    }),
-    now: () => wallClock.now(),
-    wait: (ms) =>
-      new Promise<void>((resolve) => {
-        wallTimers.setTimeout(resolve, ms);
-      }),
+  return new Promise<ConfirmOutcome>((resolve) => {
+    const read = (key: string) => input.secrets.get(key)?.trim() ?? '';
+    const [url, user, token] = [
+      read('OBS_PROMETHEUS_URL'),
+      read('OBS_PROMETHEUS_USER'),
+      read('OBS_TEMPO_TOKEN'),
+    ];
+    if (url === '' || user === '' || token === '') {
+      resolve({
+        confirmed: false,
+        reason:
+          "OBS_PROMETHEUS_URL, OBS_PROMETHEUS_USER and OBS_TEMPO_TOKEN must be set in the environment's secrets to read the results back",
+      });
+      return;
+    }
+    resolve(
+      confirmCheckResults({
+        checks: input.names,
+        sinceMs: input.sinceMs,
+        environment: input.environment,
+        version: input.version,
+        prometheus: createPrometheusClient({
+          baseUrl: url,
+          user,
+          token,
+          fetch: createDeadlineFetch({
+            fetch: createGlobalHttpClient().fetch,
+            timers: wallTimers,
+            timeoutMs: 15_000,
+          }),
+        }),
+        now: () => wallClock.now(),
+        wait: (ms) =>
+          new Promise<void>((resolve) => {
+            wallTimers.setTimeout(resolve, ms);
+          }),
+      })
+    );
   });
 }

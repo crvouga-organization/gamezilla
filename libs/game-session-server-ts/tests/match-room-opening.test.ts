@@ -76,16 +76,17 @@ const NOW_MS = Date.parse('2026-12-17T12:00:00.000Z');
 
 function recordingRooms(opened: string[]): RoomServicePort {
   return {
-    send: async () => ({ ok: true, state: {} }),
-    read: async (topic) => {
-      opened.push(topic);
-      return {};
-    },
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => undefined,
-    eraseIdentity: async () => undefined,
+    send: () => Promise.resolve({ ok: true, state: {} }),
+    read: (topic) =>
+      new Promise((resolve) => {
+        opened.push(topic);
+        resolve({});
+      }),
+    disconnect: () => Promise.resolve(undefined),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: () => Promise.resolve(undefined),
+    eraseIdentity: () => Promise.resolve(undefined),
   };
 }
 
@@ -170,10 +171,11 @@ function timedRoomSteps(db: SqlClient, createId: () => string) {
   const steps: string[] = [];
   const registry = registryFor({
     ...recordingRooms([]),
-    read: async (topic) => {
-      steps.push(`opened ${topic}`);
-      return {};
-    },
+    read: (topic) =>
+      new Promise((resolve) => {
+        steps.push(`opened ${topic}`);
+        resolve({});
+      }),
   });
   const deliver = () =>
     drainOutbox({
@@ -286,15 +288,16 @@ test('room delivery distinguishes equal-revision updates and replays each public
     const commands = new Map<string, string[]>();
     const registry = registryFor({
       ...recordingRooms([]),
-      send: async (_topic, commandId, message) => {
-        if (!MultiplayerGameChanged.is(message))
-          throw new Error('Not a match projection');
-        const game = message.payload;
-        const state = JSON.stringify([game.setup_ready, game.draw_offer_by]);
-        const seen = commands.get(state) ?? [];
-        commands.set(state, [...seen, commandId]);
-        return { ok: true, state: {} };
-      },
+      send: (_topic, commandId, message) =>
+        new Promise((resolve) => {
+          if (!MultiplayerGameChanged.is(message))
+            throw new Error('Not a match projection');
+          const game = message.payload;
+          const state = JSON.stringify([game.setup_ready, game.draw_offer_by]);
+          const seen = commands.get(state) ?? [];
+          commands.set(state, [...seen, commandId]);
+          resolve({ ok: true, state: {} });
+        }),
     });
     let next = 0;
     const deps = {

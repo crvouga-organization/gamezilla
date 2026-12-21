@@ -2,7 +2,7 @@ import type { ItfState, ItfTrace, QuintValue } from './itf';
 import { quintEqual, renderQuint } from './itf';
 import type { QuintBinding, QuintWorld, TraceContext } from './registry';
 
-function describeStep(state: ItfState): string {
+export function describeStep(state: ItfState): string {
   const picks = Object.entries(state.picks)
     .map(([name, value]) => `${name}: ${renderQuint(value)}`)
     .join(', ');
@@ -52,7 +52,7 @@ function observedPart(
     .join('\n');
 }
 
-class TraceDivergence extends Error {
+export class TraceDivergence extends Error {
   constructor(
     readonly step: number,
     readonly differences: readonly Mismatch[]
@@ -70,7 +70,7 @@ class TraceDivergence extends Error {
   }
 }
 
-type TraceFailure = {
+export type TraceFailure = {
   readonly ctx: TraceContext;
   readonly trace: ItfTrace;
   readonly failedAt: number;
@@ -89,7 +89,7 @@ function causeText(cause: unknown): string {
   return String(cause);
 }
 
-function formatTraceFailure(f: TraceFailure): string {
+export function formatTraceFailure(f: TraceFailure): string {
   const steps = f.trace.states
     .map((state, i) => {
       const mark = i < f.failedAt ? '✓' : i === f.failedAt ? '✗' : '-';
@@ -290,4 +290,24 @@ export async function replayTrace(args: ReplayArgs): Promise<string | null> {
   } finally {
     await disposeTrace(args, w, failure);
   }
+}
+
+export async function replayTraceTwice(args: ReplayArgs): Promise<void> {
+  const once = await replayTrace(args);
+  const twice = await replayTrace(args);
+  if (once !== twice) {
+    throw new Error(
+      `${args.binding.model}: trace ${String(args.ctx.trace)} replayed twice ended in different states — the run depends on more than its seed and trace\n  once:  ${String(once)}\n  twice: ${String(twice)}`
+    );
+  }
+}
+
+export function untakenActions(
+  binding: QuintBinding<unknown>,
+  traces: readonly ItfTrace[]
+): readonly string[] {
+  const taken = new Set(
+    traces.flatMap((trace) => trace.states.map((state) => state.action))
+  );
+  return Object.keys(binding.actions).filter((name) => !taken.has(name));
 }

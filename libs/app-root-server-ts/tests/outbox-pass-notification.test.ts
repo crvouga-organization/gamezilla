@@ -59,11 +59,14 @@ function stepRegistry(
 
 function recordingPubSub(order: string[]): PubSub {
   return {
-    publish: async () => {
-      order.push(
-        `push:${order.filter((entry) => entry.startsWith('push:')).length + 1}`
-      );
-    },
+    publish: () =>
+      new Promise<void>((resolve) => {
+        order.push(
+          `push:${order.filter((entry) => entry.startsWith('push:')).length + 1}`
+        );
+
+        resolve();
+      }),
     subscribe: () => () => {},
     status: () => 'connected',
     onStatus: () => () => {},

@@ -4,6 +4,28 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { partialProductHarness } from './partial-harness-fixture';
 
 // regression: finished-game-session-result-covers-search
+function searchHarnessFor(ui: unknown) {
+  const alice = {
+    ui,
+    currentPath: () => Promise.resolve('/space/friday'),
+    sessionToken: () => Promise.resolve(null),
+    memberId: () => Promise.resolve(null),
+  };
+  return partialProductHarness({
+    actors: new Map([['alice', alice]]),
+    harness: {
+      client: () => Promise.resolve({}),
+      composition: { app: { turnGames: { games: [] } } },
+    },
+    session: {
+      waitForIdle: () => Promise.resolve(),
+      advanceTime: () => Promise.resolve(),
+      scheduler: { virtual: true, starvedAdvances: () => 0 },
+      ports: { clock: { now: () => 0 } },
+    },
+  });
+}
+
 test.each(['already open', 'opens at Back'])(
   'Alice dismisses the result (%s) before leaving the finished board to find an opponent',
   async (arrival) => {
@@ -20,8 +42,8 @@ test.each(['already open', 'opens at Back'])(
           if (id === multiplayer) return place === 'choices';
           return id === 'multiplayer-screen' && place === 'search';
         },
-        layout: async () => null,
-        attribute: async () => 'idle',
+        layout: () => Promise.resolve(null),
+        attribute: () => Promise.resolve('idle'),
         tap: async () => {
           if (id === Handles.navBack && result === 'pending') result = 'open';
           if (result !== 'closed' && id !== 'game-result-close')
@@ -41,25 +63,7 @@ test.each(['already open', 'opens at Back'])(
         },
       }),
     };
-    const alice = {
-      ui,
-      currentPath: async () => '/space/friday',
-      sessionToken: async () => null,
-      memberId: async () => null,
-    };
-    const s = partialProductHarness({
-      actors: new Map([['alice', alice]]),
-      harness: {
-        client: async () => ({}),
-        composition: { app: { turnGames: { games: [] } } },
-      },
-      session: {
-        waitForIdle: async () => {},
-        advanceTime: async () => {},
-        scheduler: { virtual: true, starvedAdvances: () => 0 },
-        ports: { clock: { now: () => 0 } },
-      },
-    });
+    const s = searchHarnessFor(ui);
     await Promise.resolve(openFindingAnOpponent.act(s, 'alice', 'any-game'));
     expect(taps).toEqual(['game-result-close', Handles.navBack, multiplayer]);
     expect(place).toBe('search');

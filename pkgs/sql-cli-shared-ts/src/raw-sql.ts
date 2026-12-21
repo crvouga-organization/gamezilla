@@ -29,6 +29,9 @@ export function registerRawSqlCommand(commands: SqlCliCommand[]): void {
   commands.push({
     description: 'Execute a raw SQL statement',
     match: /.*/,
-    handler: async (input, client) => executeRawSql(client, input),
+    handler: (input, client) =>
+      new Promise((resolve) => {
+        resolve(executeRawSql(client, input));
+      }),
   });
 }

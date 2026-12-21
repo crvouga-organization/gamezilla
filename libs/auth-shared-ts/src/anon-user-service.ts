@@ -152,9 +152,11 @@ export class AnonUserService {
     };
   }
 
-  async findUserIdByDeviceId(deviceId: string): Promise<string | null> {
-    assertDeviceId(deviceId);
-    return this.readDeviceUserId(deviceId);
+  findUserIdByDeviceId(deviceId: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      assertDeviceId(deviceId);
+      resolve(this.readDeviceUserId(deviceId));
+    });
   }
 
   async readUserAnonState(userId: string): Promise<UserAnonState> {

@@ -32,8 +32,10 @@ function policyWith(dynamicVersion = 1) {
         defineDynamicCheck({
           id: 'remote',
           version: dynamicVersion,
-          inspect: async (text) =>
-            text.includes('rude') ? { code: 'toxic' } : null,
+          inspect: (text) =>
+            new Promise((resolve) => {
+              resolve(text.includes('rude') ? { code: 'toxic' } : null);
+            }),
         }),
       ],
       mask: { kind: 'alias', alias: (subject) => `alias-${subject.id}` },

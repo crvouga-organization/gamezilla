@@ -20,8 +20,8 @@ const http: ProductHttp = {
 const authorize =
   'http://127.0.0.1:44471/o/oauth2/v2/auth?response_type=code&state=literal&redirect_uri=http%3A%2F%2F127.0.0.1%3A43000%2Fapi%2Fauth%2Fcallback%2Fgoogle';
 const browser = (url: string) => ({
-  currentUrl: async () => url,
-  waitForNavigation: async () => url,
+  currentUrl: () => Promise.resolve(url),
+  waitForNavigation: () => Promise.resolve(url),
 });
 
 // regression: global-menu-monitor-rejects-google-handoff
@@ -71,7 +71,7 @@ function harnessAt(
   const controls = (visible: boolean): DocumentControls => ({
     get: () =>
       unwiredDriverNode({
-        isVisible: async () => visible,
+        isVisible: () => Promise.resolve(visible),
         wait: async () => {
           if (!visible) throw failure;
         },
@@ -92,12 +92,12 @@ function harnessAt(
         {
           browser: {
             ...browser(url),
-            readyDocument: async () => null,
+            readyDocument: () => Promise.resolve(null),
             documentControls: () => controls(chrome.document),
           },
           ui: unwiredDriver({
             get: controls(chrome.popup).get,
-            snapshotHtml: async () => '<main></main>',
+            snapshotHtml: () => Promise.resolve('<main></main>'),
           }),
         },
       ],

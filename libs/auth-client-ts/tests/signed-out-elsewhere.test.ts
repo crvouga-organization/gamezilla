@@ -37,20 +37,25 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
-const sessionEnded: HttpFetch = async (input) => {
-  const url = String(input);
-  if (url.includes('/identity/refresh')) {
-    return jsonResponse(401, { error: 'Invalid or expired session' });
-  }
-  if (url.includes('/identity/anon/ensure')) {
-    return jsonResponse(200, {
-      userId: GUEST_ID,
-      accountId: GUEST_ID,
-      isAnon: true,
-    });
-  }
-  throw new Error(`unexpected fetch: ${url}`);
-};
+const sessionEnded: HttpFetch = (input) =>
+  new Promise((resolve) => {
+    const url = String(input);
+    if (url.includes('/identity/refresh')) {
+      resolve(jsonResponse(401, { error: 'Invalid or expired session' }));
+      return;
+    }
+    if (url.includes('/identity/anon/ensure')) {
+      resolve(
+        jsonResponse(200, {
+          userId: GUEST_ID,
+          accountId: GUEST_ID,
+          isAnon: true,
+        })
+      );
+      return;
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  });
 
 type Store = ReturnType<typeof createSecureStorageStore>;
 
@@ -152,7 +157,10 @@ test('a sign-in that ends without the person asking here: signing in again clear
   await refreshSession(makeDeps(store));
   expect(noticeIn(store)).not.toBeNull();
   const signIn = makeDeps(store, {
-    fetchFn: async () => jsonResponse(200, { accountId: ACCOUNT_ID }),
+    fetchFn: () =>
+      new Promise((resolve) => {
+        resolve(jsonResponse(200, { accountId: ACCOUNT_ID }));
+      }),
   });
   await new SessionCapabilityStore(store).write({
     token: 'fresh-token',

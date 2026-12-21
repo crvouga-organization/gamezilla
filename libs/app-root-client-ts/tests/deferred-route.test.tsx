@@ -77,7 +77,7 @@ function mountApp(space: ReturnType<typeof deferredSpace>) {
             motion={createMotionPreference()}
           >
             <RootErrorBoundary
-              copyError={async () => undefined}
+              copyError={() => Promise.resolve(undefined)}
               goToSpaces={() => undefined}
             >
               <Router>

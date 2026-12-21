@@ -78,7 +78,7 @@ function errorText(reason: string): string {
 
 export function useRefusalText(): (
   reason: string,
-  position?: string | undefined
+  position?: string
 ) => string {
   const presentation = useGamePresentation();
   return (reason, position) => {

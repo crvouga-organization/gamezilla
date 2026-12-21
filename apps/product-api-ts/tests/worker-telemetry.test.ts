@@ -29,7 +29,9 @@ test('a deployed Worker sends spans and logs to its collector, and its runtime m
 test('deployedMetricsAggregate requires deployment, metrics collector url, and PUBSUB_HUB binding', () => {
   const hub = {
     idFromName: () => ({}),
-    get: () => ({ fetch: async () => new Response(null, { status: 204 }) }),
+    get: () => ({
+      fetch: async () => new Response(null, { status: 204 }),
+    }),
   };
   expect(
     deployedMetricsAggregate({
@@ -59,13 +61,20 @@ test('traceBugReportRequest executes handler and returns response', async () => 
   const req = new Request('https://api.example/api/bug-report', {
     method: 'POST',
   });
-  const ok = await traceBugReportRequest(req, async () =>
-    Response.json({ id: '1' }, { status: 201 })
+  const ok = await traceBugReportRequest(
+    req,
+    () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ id: '1' }, { status: 201 }));
+      })
   );
   expect(ok.status).toBe(201);
   const err = await traceBugReportRequest(
     req,
-    async () => new Response(null, { status: 503 })
+    () =>
+      new Promise((resolve) => {
+        resolve(new Response(null, { status: 503 }));
+      })
   );
   expect(err.status).toBe(503);
 });

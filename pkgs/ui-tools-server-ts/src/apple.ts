@@ -145,10 +145,10 @@ export function appleSetup(task: Apple) {
   }[task.task];
   const checkpoint = 'checkpoint' in task ? task.checkpoint : undefined;
   const progress =
-    '<small>Step ' +
-    step +
-    ' of 5</small><progress aria-label="TestFlight setup" value="' +
-    step +
+    `${
+      `<small>Step ${step}` +
+      ' of 5</small><progress aria-label="TestFlight setup" value="'
+    }${step}` +
     '" max="5"></progress>' +
     (checkpoint
       ? '<p><strong>Saved on this host</strong> · ' +

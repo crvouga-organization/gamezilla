@@ -18,16 +18,20 @@ import { partitionPuzzleBatch } from './puzzle-ingest';
 import type { PuzzleSeedReporter } from './reporter';
 import type { PuzzleBatchEntry } from './row';
 
-async function readExistingKeys(
+function readExistingKeys(
   tx: Pick<SqlTx, 'query'>,
   rows: readonly CatalogueRow[]
 ): Promise<ExistingPuzzleKey[]> {
-  return tx.query(sql<ExistingPuzzleKey>`
+  return new Promise<ExistingPuzzleKey[]>((resolve) => {
+    resolve(
+      tx.query(sql<ExistingPuzzleKey>`
     SELECT id, position_key
     FROM chess_puzzles
     WHERE id IN (${join(rows.map((row) => row.id))})
       OR position_key IN (${join(rows.map((row) => row.position_key))})
-  `);
+  `)
+    );
+  });
 }
 
 const SEEDED_TABLES: readonly string[] = ['chess_puzzles'];
@@ -142,14 +146,21 @@ export class PuzzleSeedFastPath {
     return new Promise((res) => timers.setTimeout(res, ms));
   }
 
-  async insertPuzzleTableRows(
+  insertPuzzleTableRows(
     rows: readonly CatalogueRow[],
     io: InsertPuzzleTableRowsIo
   ): Promise<PuzzleInsertOutcome> {
-    if (rows.length === 0) {
-      return { inserted: 0, duplicateId: 0, duplicatePosition: 0 };
-    }
-    return this.db.transaction((tx) => insertPuzzleBatch(tx, rows, io));
+    return new Promise<PuzzleInsertOutcome>((resolve) => {
+      if (rows.length === 0) {
+        resolve({
+          inserted: 0,
+          duplicateId: 0,
+          duplicatePosition: 0,
+        });
+        return;
+      }
+      resolve(this.db.transaction((tx) => insertPuzzleBatch(tx, rows, io)));
+    });
   }
 
   async flushPuzzleBatchFast(args: {

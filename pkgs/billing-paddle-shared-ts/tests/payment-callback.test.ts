@@ -17,9 +17,10 @@ test('a signed completed payment reaches the payment evidence handler', async ()
     webhookSecret: 'secret',
     offer: CONTRACT_OFFER,
     now: () => now,
-    fetch: async () => {
-      throw new Error('Payment callbacks must not read a subscription');
-    },
+    fetch: () =>
+      Promise.reject(
+        new Error('Payment callbacks must not read a subscription')
+      ),
   });
   const headers = new Headers({
     'paddle-signature': signPaddlePayload({

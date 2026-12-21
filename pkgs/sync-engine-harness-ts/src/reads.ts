@@ -3,16 +3,21 @@ import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 import type { SyncHarness } from './scenario-system';
 
-async function rows<T extends Record<string, unknown>>(
+function rows<T extends Record<string, unknown>>(
   s: SyncHarness,
   _label: string,
   nodeId: string,
   statement: Sql<T>
 ): Promise<T[]> {
-  const db =
-    nodeId === 'server' ? s.server.db : (s.clients.get(nodeId)?.db ?? null);
-  if (db === null) return [];
-  return db.query(statement);
+  return new Promise<T[]>((resolve) => {
+    const db =
+      nodeId === 'server' ? s.server.db : (s.clients.get(nodeId)?.db ?? null);
+    if (db === null) {
+      resolve([]);
+      return;
+    }
+    resolve(db.query(statement));
+  });
 }
 
 export type LiveNoteRow = {
@@ -54,53 +59,62 @@ type FolderRow = {
   readonly ownerId: string;
 };
 
-export async function liveNotes(
-  s: SyncHarness,
-  nodeId: string
-): Promise<NoteRow[]> {
-  return rows<NoteRow>(
-    s,
-    'liveNotes',
-    nodeId,
-    sql<NoteRow>`
+export function liveNotes(s: SyncHarness, nodeId: string): Promise<NoteRow[]> {
+  return new Promise<NoteRow[]>((resolve) => {
+    resolve(
+      rows<NoteRow>(
+        s,
+        'liveNotes',
+        nodeId,
+        sql<NoteRow>`
       SELECT id, folder_id AS "folderId", title, body, owner_id AS "ownerId"
       FROM notes
       WHERE deleted_at IS NULL
       ORDER BY id ASC
     `
-  );
+      )
+    );
+  });
 }
 
-export async function liveFolders(
+export function liveFolders(
   s: SyncHarness,
   nodeId: string
 ): Promise<FolderRow[]> {
-  return rows<FolderRow>(
-    s,
-    'liveFolders',
-    nodeId,
-    sql<FolderRow>`
+  return new Promise<FolderRow[]>((resolve) => {
+    resolve(
+      rows<FolderRow>(
+        s,
+        'liveFolders',
+        nodeId,
+        sql<FolderRow>`
       SELECT id, title, owner_id AS "ownerId"
       FROM folders
       WHERE deleted_at IS NULL
       ORDER BY id ASC
     `
-  );
+      )
+    );
+  });
 }
 
-export async function noteColor(
+export function noteColor(
   s: SyncHarness,
   nodeId: string,
   id: string
 ): Promise<{ readonly color: string | null }[]> {
-  return rows<{ readonly color: string | null }>(
-    s,
-    `noteColor:${id}`,
-    nodeId,
-    sql<{ color: string | null }>`
+  return new Promise<{ readonly color: string | null }[]>((resolve) => {
+    resolve(
+      rows<{ readonly color: string | null }>(
+        s,
+        `noteColor:${id}`,
+        nodeId,
+        sql<{ color: string | null }>`
       SELECT color FROM notes WHERE id = ${id} AND deleted_at IS NULL
     `
-  );
+      )
+    );
+  });
 }
 
 export function hasTopic(topic: string) {

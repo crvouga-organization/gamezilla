@@ -87,25 +87,33 @@ function createFakeNativePlugin(): NativeSqlitePlugin {
     return db;
   };
   return {
-    async open({ dbName }) {
-      openDb(dbName);
-      return { ok: true };
+    open({ dbName }) {
+      return new Promise((resolve) => {
+        openDb(dbName);
+        resolve({ ok: true });
+      });
     },
-    async close({ dbName }) {
-      dbs.get(dbName)?.close();
-      dbs.delete(dbName);
-      return { ok: true };
+    close({ dbName }) {
+      return new Promise((resolve) => {
+        dbs.get(dbName)?.close();
+        dbs.delete(dbName);
+        resolve({ ok: true });
+      });
     },
-    async reset({ dbName }) {
-      dbs.get(dbName)?.close();
-      dbs.delete(dbName);
-      openDb(dbName);
-      return { ok: true };
+    reset({ dbName }) {
+      return new Promise((resolve) => {
+        dbs.get(dbName)?.close();
+        dbs.delete(dbName);
+        openDb(dbName);
+        resolve({ ok: true });
+      });
     },
-    async execute({ dbName, sql: statement, paramsJson, mode }) {
-      const db = dbs.get(dbName);
-      if (db === undefined) throw new Error(`Database not open: ${dbName}`);
-      return executeOnDb(db, statement, paramsJson, mode);
+    execute({ dbName, sql: statement, paramsJson, mode }) {
+      return new Promise((resolve) => {
+        const db = dbs.get(dbName);
+        if (db === undefined) throw new Error(`Database not open: ${dbName}`);
+        resolve(executeOnDb(db, statement, paramsJson, mode));
+      });
     },
   };
 }
@@ -214,9 +222,11 @@ test('resettable SQL factory resets every opened database name and clears tracki
   const basePlugin = createFakeNativePlugin();
   const plugin: NativeSqlitePlugin = {
     ...basePlugin,
-    async reset(options) {
-      resetCalls.push(options.dbName);
-      return basePlugin.reset(options);
+    reset(options) {
+      return new Promise((resolve) => {
+        resetCalls.push(options.dbName);
+        resolve(basePlugin.reset(options));
+      });
     },
   };
   const factory = createResettableSqlFactory(plugin);
@@ -235,11 +245,13 @@ test('runs a transaction ahead of queued SELECT and WITH reads without starving 
   const seen: string[] = [];
   const plugin: NativeSqlitePlugin = {
     ...base,
-    async execute(options) {
-      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
-        seen.push(options.sql);
-      }
-      return base.execute(options);
+    execute(options) {
+      return new Promise((resolve) => {
+        if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
+          seen.push(options.sql);
+        }
+        resolve(base.execute(options));
+      });
     },
   };
   const client = createNativeSqliteClient('lane-test', plugin);
@@ -287,11 +299,13 @@ test('runs a transaction ahead of a queued sync bookkeeping write', async () => 
   const seen: string[] = [];
   const plugin: NativeSqlitePlugin = {
     ...base,
-    async execute(options) {
-      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
-        seen.push(options.sql);
-      }
-      return base.execute(options);
+    execute(options) {
+      return new Promise((resolve) => {
+        if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
+          seen.push(options.sql);
+        }
+        resolve(base.execute(options));
+      });
     },
   };
   const client = createNativeSqliteClient('bookkeeping-test', plugin);

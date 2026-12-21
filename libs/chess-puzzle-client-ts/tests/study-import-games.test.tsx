@@ -414,7 +414,7 @@ test('named study transfer preserves notes and local practice progress without s
     '1.e4! {Centre} e5 (1...c5 $14 {Reply}) *\n' + custom
   );
   if (!lines?.[1]) throw new Error('Missing variation');
-  const named = lines.map((line, i) => ({ ...line, lineName: 'Plan ' + i }));
+  const named = lines.map((line, i) => ({ ...line, lineName: `Plan ${i}` }));
   expect(seed.book.importStudy(named)).toBeUndefined();
   seed.book.train(lines[1], 'black', 'mastered');
   seed.book.save({ ...branch('d2d4'), result: 'solved' });

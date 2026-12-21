@@ -155,7 +155,7 @@ for (const width of [390, 768, 1280]) {
 
   for (const story of screens) {
     if (width === 768 && tabletopBoards[story]) continue;
-    test(`tabletop-review ${story} ${width} dark`, async ({ page }, info) =>
+    test(`tabletop-review ${story} ${width} dark`, ({ page }, info) =>
       reviewStoryDark(page, info, { story, width, height }));
   }
 }

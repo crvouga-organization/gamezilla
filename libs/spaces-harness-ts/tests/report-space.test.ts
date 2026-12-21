@@ -41,7 +41,7 @@ const system = defineProductSystem(
         tables: BILLING_TABLES,
         queries: [],
         topicMap: {},
-        mutations: async () => [],
+        mutations: () => Promise.resolve([]),
       },
     },
   ])
@@ -123,8 +123,8 @@ test('reporting a recommended space blocks the host and sends the exact space fo
 
   await report.tap();
   await ui.get('report-content-submit').tap();
-  await s.until(
-    () => page.textContent?.includes('Report and block request queued') === true
+  await s.until(() =>
+    page.textContent?.includes('Report and block request queued')
   );
   const done = [...page.querySelectorAll<HTMLElement>('button')].find(
     (button) => button.textContent === 'Done'

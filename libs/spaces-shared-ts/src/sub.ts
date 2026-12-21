@@ -14,5 +14,5 @@ export const SPACES_SUB = defineSub({
   readsForeign: ['friends_friendships'],
   sessionQueries: ['openSpaceSessions', 'mySpaces', 'mySpaceUsers'],
   queries: SPACE_QUERIES,
-  mutations: async () => SPACE_MUTATIONS,
+  mutations: () => Promise.resolve(SPACE_MUTATIONS),
 });

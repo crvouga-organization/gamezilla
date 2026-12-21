@@ -13,9 +13,7 @@ import { testPorts } from './ports';
 test('a failed local save cannot confirm durability and a later save can recover', async () => {
   const storage = new CountingClientStorage();
   const save = storage.saveQueued.bind(storage);
-  storage.saveQueued = async () => {
-    throw new Error('device storage full');
-  };
+  storage.saveQueued = () => Promise.reject(new Error('device storage full'));
   const ports = testPorts();
   const room = await RoomClient.open({
     topic: 'local-room',

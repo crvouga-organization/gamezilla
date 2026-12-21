@@ -17,13 +17,16 @@ test('Bob reads the provider after its main document is ready despite the earlie
   const documentLoad = chromeDocumentLoad(view);
   const replies: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => ({
-      view,
-      driver: fakeDriver(),
-      layout: stillLayout,
-      documentLoad,
-      close: async () => {},
-    }),
+    () =>
+      new Promise((resolve) => {
+        resolve({
+          view,
+          driver: fakeDriver(),
+          layout: stillLayout,
+          documentLoad,
+          close: () => Promise.resolve(),
+        });
+      }),
     (reply) => replies.push(reply)
   );
   await handler.handle({ id: 1, open: {} });

@@ -30,11 +30,14 @@ function loadingDevice(ready: Promise<void>) {
       isVisible: unused,
       wait: unused,
       tap: unused,
-      key: async (key) => {
-        if (id !== 'sokoban-board' || !visible)
-          throw new Error('Keyboard target not found');
-        keys.push(key);
-      },
+      key: (key) =>
+        new Promise<void>((resolve) => {
+          if (id !== 'sokoban-board' || !visible)
+            throw new Error('Keyboard target not found');
+          keys.push(key);
+
+          resolve();
+        }),
       expect: {
         hidden: unused,
         visible: async (options) => {
@@ -43,11 +46,14 @@ function loadingDevice(ready: Promise<void>) {
           await ready;
           visible = true;
         },
-        text: async (text) => {
-          expect(id).toBe('content-position-save-status');
-          expect(keys).toEqual(['arrowRight']);
-          saved.push(text);
-        },
+        text: (text) =>
+          new Promise<void>((resolve) => {
+            expect(id).toBe('content-position-save-status');
+            expect(keys).toEqual(['arrowRight']);
+            saved.push(text);
+
+            resolve();
+          }),
       },
     }),
   };

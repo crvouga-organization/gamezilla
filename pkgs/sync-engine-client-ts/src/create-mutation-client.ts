@@ -171,29 +171,33 @@ async function recordLocalMutationRefusal<A>(
   });
 }
 
-async function runQueueAttempt<A>(
+function runQueueAttempt<A>(
   args: QueueMutationArgs<A>,
   attempt: number
 ): Promise<QueuedMutationOutcome> {
-  return args.db.transaction(async (txc) => {
-    bindTxToDb(txc, args.db);
-    const pendingChoice =
-      args.mutation.pendingUx === 'pending'
-        ? reobserveParsedPendingChoice({
-            db: txc,
-            clientId: args.clientId,
-            mutationName: args.mutation.name,
-            parsedValue: args.value,
-          })
-        : undefined;
-    void pendingChoice?.catch(() => undefined);
-    return writeQueuedMutation({
-      tx: txc,
-      args,
-      attempt,
-      loadAst: () => AST_MUTATION_SQL.load(),
-      ...(pendingChoice === undefined ? {} : { pendingChoice }),
-    });
+  return new Promise<QueuedMutationOutcome>((resolve) => {
+    resolve(
+      args.db.transaction(async (txc) => {
+        bindTxToDb(txc, args.db);
+        const pendingChoice =
+          args.mutation.pendingUx === 'pending'
+            ? reobserveParsedPendingChoice({
+                db: txc,
+                clientId: args.clientId,
+                mutationName: args.mutation.name,
+                parsedValue: args.value,
+              })
+            : undefined;
+        void pendingChoice?.catch(() => undefined);
+        return writeQueuedMutation({
+          tx: txc,
+          args,
+          attempt,
+          loadAst: () => AST_MUTATION_SQL.load(),
+          ...(pendingChoice === undefined ? {} : { pendingChoice }),
+        });
+      })
+    );
   });
 }
 

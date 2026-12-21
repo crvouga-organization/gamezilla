@@ -15,8 +15,7 @@ async function selectFanoutRows(
   db: SqlClient,
   affected: Readonly<Record<string, readonly string[]>>
 ): Promise<Record<string, QueryRow[]>> {
-  const entries: Array<{ readonly table: string; readonly unique: string[] }> =
-    [];
+  const entries: { readonly table: string; readonly unique: string[] }[] = [];
   for (const [table, ids] of Object.entries(affected)) {
     if (ids.length === 0) continue;
     assertTableName(table);

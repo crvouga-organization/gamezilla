@@ -75,7 +75,9 @@ test('watchers and finished games see no legal-move markers in either variant', 
     ]) {
       expect(cells.filter((cell) => cell.glyph === '○')).toEqual([]);
       expect(cells.filter((cell) => cell.emphasis === 'preview')).toEqual([]);
-      expect(cells.some((cell) => /legal move/.test(cell.label))).toBe(false);
+      expect(cells.some((cell) => cell.label.includes('legal move'))).toBe(
+        false
+      );
     }
     expect(
       quoridorBoardCells(opening, 'move', true)

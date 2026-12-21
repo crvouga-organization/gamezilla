@@ -48,29 +48,31 @@ function requestDatabase(
   return createRequestDbMiddleware(new RecordSecretStore({}), {
     ...ports,
     http: {
-      fetch: async () => {
-        throw new Error('unexpected HTTP');
-      },
+      fetch: () => Promise.reject(new Error('unexpected HTTP')),
     },
     objectStore: new ObjectStoreImplInMemory(),
     authServer: {
       provider: 'idp',
-      verifySessionToken: async () => null,
-      getUser: async () => null,
-      deleteUser: async () => {},
+      verifySessionToken: () => Promise.resolve(null),
+      getUser: () => Promise.resolve(null),
+      deleteUser: () => Promise.resolve(),
     },
     protection: 'standard',
     skipDatabaseUrlPolicy: true,
-    openSqlClient: async () => ({
-      connect: () => db.connect(),
-      disconnect: async () => {
-        events.push('disconnected');
-      },
-      query: (q) => db.query(q),
-      run: (q) => db.run(q),
-      transaction: (fn, mode) => db.transaction(fn, mode),
-      prepare: (q) => db.prepare(q),
-    }),
+    openSqlClient: () =>
+      new Promise((resolve) => {
+        resolve({
+          connect: () => db.connect(),
+          disconnect: () => {
+            events.push('disconnected');
+            return Promise.resolve();
+          },
+          query: (q) => db.query(q),
+          run: (q) => db.run(q),
+          transaction: (fn, mode) => db.transaction(fn, mode),
+          prepare: (q) => db.prepare(q),
+        });
+      }),
     desiredClientConfig: null,
     pubsub,
   });
@@ -113,7 +115,12 @@ async function openSignInServer(publish: () => Promise<void>) {
 // regression: sign-in-waited-on-the-change-notification
 test('a sign-in is answered while its change notification is still publishing', async () => {
   const gate = Promise.withResolvers<void>();
-  const server = await openSignInServer(() => gate.promise);
+  const server = await openSignInServer(
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(gate.promise);
+      })
+  );
   try {
     const background: Promise<unknown>[] = [];
     const response = await server.signInWithBackground(background);
@@ -129,7 +136,7 @@ test('a sign-in is answered while its change notification is still publishing', 
 });
 
 test('a host that cannot work after answering publishes before it answers', async () => {
-  const server = await openSignInServer(async () => {});
+  const server = await openSignInServer(() => Promise.resolve());
   try {
     const response = await server.signIn();
     expect(response.status).toBe(200);

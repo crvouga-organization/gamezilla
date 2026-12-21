@@ -78,18 +78,24 @@ export class PubSubHub {
     return this.hubHost.fetch(request);
   }
 
-  async webSocketMessage(
+  webSocketMessage(
     ws: WebSocket,
     message: string | ArrayBuffer
   ): Promise<void> {
-    return this.hubHost.webSocketMessage(ws, message);
+    return new Promise<void>((resolve) => {
+      resolve(this.hubHost.webSocketMessage(ws, message));
+    });
   }
 
-  async webSocketClose(ws: WebSocket): Promise<void> {
-    return this.hubHost.webSocketClose(ws);
+  webSocketClose(ws: WebSocket): Promise<void> {
+    return new Promise<void>((resolve) => {
+      resolve(this.hubHost.webSocketClose(ws));
+    });
   }
 
-  async webSocketError(ws: WebSocket): Promise<void> {
-    return this.hubHost.webSocketError(ws);
+  webSocketError(ws: WebSocket): Promise<void> {
+    return new Promise<void>((resolve) => {
+      resolve(this.hubHost.webSocketError(ws));
+    });
   }
 }

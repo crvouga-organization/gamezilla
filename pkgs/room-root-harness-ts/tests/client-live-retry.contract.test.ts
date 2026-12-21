@@ -12,11 +12,9 @@ test('a failed recovery read can be retried without a new queued choice', async 
   });
   const failure = new Error('live value temporarily unreadable');
   await expect(
-    persist.run(async () => {
-      throw failure;
-    }, 'read')
+    persist.run(() => Promise.reject(failure), 'read')
   ).rejects.toThrow(failure.message);
-  expect(await persist.run(async () => 6, 'read')).toBe(6);
+  expect(await persist.run(() => Promise.resolve(6), 'read')).toBe(6);
   await persist.flush();
   expect(errors).toEqual([failure]);
 });
@@ -40,12 +38,16 @@ test('a successful read cannot let a live write pass an unsaved queue', async ()
   });
   persist.queueChanged();
   await expect(persist.flush()).rejects.toThrow('queue write unavailable');
-  expect(await persist.run(() => storage.loadLiveState(), 'read')).toBeNull();
-  await expect(persist.run(async () => true, 'write')).rejects.toThrow(
-    'queue write unavailable'
-  );
+  expect(
+    await persist.run(async () => {
+      return storage.loadLiveState();
+    }, 'read')
+  ).toBeNull();
+  await expect(
+    persist.run(() => Promise.resolve(true), 'write')
+  ).rejects.toThrow('queue write unavailable');
   storage.fail = false;
   persist.queueChanged();
   await persist.flush();
-  expect(await persist.run(async () => true, 'write')).toBe(true);
+  expect(await persist.run(() => Promise.resolve(true), 'write')).toBe(true);
 });

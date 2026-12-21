@@ -133,8 +133,8 @@ test('statement batches preserve order, reject on the failing chunk and roll bac
     (_, i) => sql`INSERT INTO accounts VALUES (${'A' + String(i)},${i})`
   );
   await expect(
-    client.transaction((tx) =>
-      runSqlStatements(
+    client.transaction(async (tx) => {
+      return runSqlStatements(
         {
           run: (q) => tx.run(q),
           runBatch: async (chunk) => {
@@ -144,8 +144,8 @@ test('statement batches preserve order, reject on the failing chunk and roll bac
           },
         },
         statements
-      )
-    )
+      );
+    })
   ).rejects.toThrow('storage unavailable');
   expect(attempted).toEqual([SQL_BATCH_LIMIT, 4]);
   const results = await executeSqlStatements(client, [

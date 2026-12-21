@@ -195,7 +195,7 @@ async function openRoom(writeMs: number) {
     timers: wallTimers,
     onError: (error) =>
       processPorts.writeOutput(`room error ${String(error)}\n`),
-    effectHandlers: [{ apply: async () => true }],
+    effectHandlers: [{ apply: () => Promise.resolve(true) }],
   });
   await server.ready;
   const peers = new Map<string, Peer>();

@@ -261,7 +261,7 @@ function Wipe({
         <img
           width={384}
           height={216}
-          style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}
+          style={{ clipPath: `inset(0 ${100 - split}` + '% 0 0)' }}
           src={media(other, a.image)}
           alt="Reference"
         />
@@ -287,7 +287,7 @@ function Wipe({
                 height={720}
                 controls
                 preload="none"
-                src={media(run, 'composite.mp4') + '#t=' + shot.at}
+                src={`${media(run, 'composite.mp4') + '#t='}${shot.at}`}
               />
             )}
           </div>

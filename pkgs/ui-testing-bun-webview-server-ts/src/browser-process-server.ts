@@ -146,21 +146,32 @@ async function readExposedControl(
   return found === testId;
 }
 
-async function readNativeView(
+function readNativeView(
   device: BrowserDevice,
   call: BrowserCall
 ): Promise<unknown> {
-  if (call.method === 'loadedUrl') return Reflect.get(device.view, 'url');
-  if (call.method === 'readyDocument') return readyDocument(device);
-  if (call.method === 'visibleRegion')
-    return readVisibleRegion(device, call.args);
-  if (call.method === 'setOffline') {
-    const offline = call.args[0];
-    if (typeof offline !== 'boolean')
-      throw new Error('Browser call setOffline requires a boolean');
-    return device.setOffline ? device.setOffline(offline) : false;
-  }
-  return readExposedControl(device, call.args);
+  return new Promise<unknown>((resolve) => {
+    if (call.method === 'loadedUrl') {
+      resolve(Reflect.get(device.view, 'url'));
+      return;
+    }
+    if (call.method === 'readyDocument') {
+      resolve(readyDocument(device));
+      return;
+    }
+    if (call.method === 'visibleRegion') {
+      resolve(readVisibleRegion(device, call.args));
+      return;
+    }
+    if (call.method === 'setOffline') {
+      const offline = call.args[0];
+      if (typeof offline !== 'boolean')
+        throw new Error('Browser call setOffline requires a boolean');
+      resolve(device.setOffline ? device.setOffline(offline) : false);
+      return;
+    }
+    resolve(readExposedControl(device, call.args));
+  });
 }
 
 function invokeScreencast(
@@ -254,16 +265,22 @@ function continuesTheTest(call: BrowserCall): boolean {
   );
 }
 
-async function invoke(
-  device: BrowserDevice,
-  call: BrowserCall
-): Promise<unknown> {
-  if (call.target === 'screencast')
-    return invokeScreencast(device.screencast, call.method);
-  if (call.target === 'view') return invokeView(device, call);
-  if (call.target === 'driver' && call.method === 'close')
-    return closeDevice(device);
-  return invokeMethod(device, call);
+function invoke(device: BrowserDevice, call: BrowserCall): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    if (call.target === 'screencast') {
+      resolve(invokeScreencast(device.screencast, call.method));
+      return;
+    }
+    if (call.target === 'view') {
+      resolve(invokeView(device, call));
+      return;
+    }
+    if (call.target === 'driver' && call.method === 'close') {
+      resolve(closeDevice(device));
+      return;
+    }
+    resolve(invokeMethod(device, call));
+  });
 }
 
 function isTracedCall(call: BrowserCall): boolean {
@@ -282,24 +299,28 @@ type HandlerContext = {
   queue: Promise<unknown>;
 };
 
-async function runRequest(
+function runRequest(
   context: HandlerContext,
   request: BrowserRequest,
   call: BrowserCall
 ): Promise<unknown> {
-  const current = context.device;
-  if (current === null) throw invalidRequest();
-  if (call.target === 'driver' && call.method === 'close')
-    context.device = null;
-  if (continuesTheTest(call)) throwWatchedProblems(current);
-  context.send({ id: request.id, stage: 'executing' });
-  return isTracedCall(call) && current.traceCall
-    ? current.traceCall(
-        () => invoke(current, call),
-        (operation) =>
-          context.send({ id: request.id, stage: 'executing', operation })
-      )
-    : invoke(current, call);
+  return new Promise<unknown>((resolve) => {
+    const current = context.device;
+    if (current === null) throw invalidRequest();
+    if (call.target === 'driver' && call.method === 'close')
+      context.device = null;
+    if (continuesTheTest(call)) throwWatchedProblems(current);
+    context.send({ id: request.id, stage: 'executing' });
+    resolve(
+      isTracedCall(call) && current.traceCall
+        ? current.traceCall(
+            () => invoke(current, call),
+            (operation) =>
+              context.send({ id: request.id, stage: 'executing', operation })
+          )
+        : invoke(current, call)
+    );
+  });
 }
 
 function enqueueRequest(

@@ -57,12 +57,18 @@ function playBotsStartPart1(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       entryProps({
-        onStartBots: async () => {
-          starts += 1;
-        },
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onStartBots: () =>
+          new Promise<void>((resolve) => {
+            starts += 1;
+
+            resolve();
+          }),
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     expect(filled()).toEqual(['game-session-start']);
@@ -86,6 +92,11 @@ function playBotsStartPart2(): void {
   });
 }
 
+function recordBotCall(calls: string[], label: string): Promise<void> {
+  calls.push(label);
+  return Promise.resolve();
+}
+
 function botBoardPreparation(): void {
   test('the first bot screen lets you shuffle and start without opening a table first', () => {
     const calls: string[] = [];
@@ -95,13 +106,13 @@ function botBoardPreparation(): void {
         previewComplete: true,
         setupBoard: 'Your fleet',
         onStartBots: async () => {
-          calls.push('start');
+          return recordBotCall(calls, 'start');
         },
         onRandomSetup: async () => {
-          calls.push('shuffle');
+          return recordBotCall(calls, 'shuffle');
         },
         onChoose: async (choice) => {
-          calls.push(choice.operation);
+          return recordBotCall(calls, choice.operation);
         },
       })
     );
@@ -175,12 +186,18 @@ function soloBotSetupPart1(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       soloSetup({
-        onStartBots: async () => {
-          starts += 1;
-        },
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onStartBots: () =>
+          new Promise<void>((resolve) => {
+            starts += 1;
+
+            resolve();
+          }),
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     expect(filled()).toEqual(['game-session-start']);
@@ -199,9 +216,12 @@ function soloBotSetupPart2(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       soloSetup({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
         setup: hostSetup({
           start: UNREADY,
           options: {
@@ -243,9 +263,12 @@ function soloBotSetupPart3(): void {
     let starts = 0;
     mountBots(() =>
       setupProps({
-        onStartBots: async () => {
-          starts += 1;
-        },
+        onStartBots: () =>
+          new Promise<void>((resolve) => {
+            starts += 1;
+
+            resolve();
+          }),
       })
     );
     expect(filled()).toEqual(['game-session-start']);
@@ -316,9 +339,12 @@ describe('a set-up that includes another person', () => {
     mountBots(() =>
       soloSetup({
         setup: withGuest(UNREADY),
-        onStartBots: async () => {
-          starts += 1;
-        },
+        onStartBots: () =>
+          new Promise<void>((resolve) => {
+            starts += 1;
+
+            resolve();
+          }),
       })
     );
     expect(filled()).toEqual(['game-session-ready']);
@@ -386,9 +412,12 @@ describe('pre-setup game options', () => {
       entryProps({
         quickStart: true,
         setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     expect(shown('play-bots-white')).toBe(false);
@@ -412,9 +441,12 @@ describe('pre-setup game options', () => {
       entryProps({
         quickStart: true,
         setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            chosen.push(input);
+
+            resolve();
+          }),
       })
     );
     expect(shown('game-session-option-arena-labyrinth')).toBe(true);

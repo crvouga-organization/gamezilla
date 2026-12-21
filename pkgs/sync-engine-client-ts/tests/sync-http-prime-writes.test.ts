@@ -72,9 +72,7 @@ test('priming asks the save route for permission with the headers a save will ca
 });
 
 test('priming never counts as a measured save and never throws', async () => {
-  const client = clientOver(async () => {
-    throw new Error('offline');
-  });
+  const client = clientOver(() => Promise.reject(new Error('offline')));
   await expect(client.primeWrites()).resolves.toBeUndefined();
 });
 

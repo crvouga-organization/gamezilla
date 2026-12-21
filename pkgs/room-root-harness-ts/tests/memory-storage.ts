@@ -20,47 +20,70 @@ export class CountingClientStorage implements ClientRoomStorage {
   appendedEntries = 0;
   private liveState: RoomLiveState | null = null;
 
-  async loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
-    const n = this.entries.length;
-    return {
-      lastSeq:
-        n === 0 ? 0 : present(this.entries[n - 1], 'this.entries[n - 1]').seq,
-      entries: this.entries.slice(),
-    };
+  loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
+    return new Promise<{ lastSeq: number; entries: LogEntry[] }>((resolve) => {
+      const n = this.entries.length;
+      resolve({
+        lastSeq:
+          n === 0 ? 0 : present(this.entries[n - 1], 'this.entries[n - 1]').seq,
+        entries: this.entries.slice(),
+      });
+    });
   }
 
-  async appendCommitted(entries: readonly LogEntry[]): Promise<void> {
-    this.appends += 1;
-    this.appendedEntries += entries.length;
-    for (const e of entries) this.entries.push(e);
+  appendCommitted(entries: readonly LogEntry[]): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.appends += 1;
+      this.appendedEntries += entries.length;
+      for (const e of entries) this.entries.push(e);
+
+      resolve();
+    });
   }
 
-  async resetCommitted(): Promise<void> {
-    this.resets += 1;
-    this.entries = [];
-    this.liveState = null;
+  resetCommitted(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.resets += 1;
+      this.entries = [];
+      this.liveState = null;
+
+      resolve();
+    });
   }
 
-  async loadQueued(): Promise<QueuedCommand[]> {
-    return this.queue.slice();
+  loadQueued(): Promise<QueuedCommand[]> {
+    return new Promise<QueuedCommand[]>((resolve) => {
+      resolve(this.queue.slice());
+    });
   }
 
-  async saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
-    this.queueSaves += 1;
-    this.queue = queue.slice();
+  saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.queueSaves += 1;
+      this.queue = queue.slice();
+
+      resolve();
+    });
   }
 
-  async loadLiveState(): Promise<RoomLiveState | null> {
-    return parseRoomLiveState(this.liveState);
+  loadLiveState(): Promise<RoomLiveState | null> {
+    return new Promise<RoomLiveState | null>((resolve) => {
+      resolve(parseRoomLiveState(this.liveState));
+    });
   }
 
-  async replaceLiveState(
+  replaceLiveState(
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean> {
-    if ((this.entries.at(-1)?.seq ?? 0) !== expectedSeq) return false;
-    this.liveState =
-      payload === null ? null : roomLiveState(expectedSeq, payload);
-    return true;
+    return new Promise<boolean>((resolve) => {
+      if ((this.entries.at(-1)?.seq ?? 0) !== expectedSeq) {
+        resolve(false);
+        return;
+      }
+      this.liveState =
+        payload === null ? null : roomLiveState(expectedSeq, payload);
+      resolve(true);
+    });
   }
 }

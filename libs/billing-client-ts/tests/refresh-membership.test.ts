@@ -4,7 +4,7 @@ import { refreshMembership } from '@libs/billing-client-ts/refresh-membership';
 test('a membership the provider confirms is read into the app', async () => {
   let refreshed = 0;
   const confirmed = await refreshMembership({
-    ask: async () => true,
+    ask: () => Promise.resolve(true),
     refresh: () => {
       refreshed += 1;
     },
@@ -16,7 +16,7 @@ test('a membership the provider confirms is read into the app', async () => {
 test('no live membership at the provider leaves the app as it is', async () => {
   let refreshed = 0;
   const confirmed = await refreshMembership({
-    ask: async () => false,
+    ask: () => Promise.resolve(false),
     refresh: () => {
       refreshed += 1;
     },
@@ -28,9 +28,7 @@ test('no live membership at the provider leaves the app as it is', async () => {
 test('a failed request is a missed check, never a crash', async () => {
   let refreshed = 0;
   const confirmed = await refreshMembership({
-    ask: async () => {
-      throw new Error('network down');
-    },
+    ask: () => Promise.reject(new Error('network down')),
     refresh: () => {
       refreshed += 1;
     },

@@ -78,12 +78,16 @@ export class HarnessLoopbackRoomTransport<
     return this.sendChain.then(() => undefined);
   }
 
-  async connect(): Promise<void> {
-    this.opened = true;
-    this.linkUp = true;
-    for (const h of this.handlerSets) {
-      h.onOpen?.();
-    }
+  connect(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.opened = true;
+      this.linkUp = true;
+      for (const h of this.handlerSets) {
+        h.onOpen?.();
+      }
+
+      resolve();
+    });
   }
 
   softDisconnect(): void {

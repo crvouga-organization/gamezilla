@@ -160,6 +160,6 @@ const SUIT_SYMBOLS: Readonly<Record<Suit, string>> = {
 };
 
 export function cardLabel(card: Card): string {
-  const rank = card[0] === 'T' ? '10' : present(card[0], 'card[0]');
+  const rank = card.startsWith('T') ? '10' : present(card[0], 'card[0]');
   return `${rank}${SUIT_SYMBOLS[suitOf(card)]}`;
 }

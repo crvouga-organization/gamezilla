@@ -219,7 +219,7 @@ function decodeBase64(view: BrowserWindow, encoded: string): Uint8Array {
 }
 
 function hidePrivateRegions(document: Document): () => void {
-  const saved: Array<readonly [HTMLElement, string]> = [];
+  const saved: (readonly [HTMLElement, string])[] = [];
   for (const node of document.querySelectorAll<HTMLElement>(PRIVATE_REGIONS)) {
     saved.push([node, node.style.visibility]);
     node.style.visibility = 'hidden';

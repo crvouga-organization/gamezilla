@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import net from 'node:net';
 import { type DatabaseLink, startDatabaseLink } from './database-link';
 
-const closers: Array<() => Promise<void> | void> = [];
+const closers: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   for (const close of closers.splice(0)) await close();
 });
@@ -156,7 +156,7 @@ async function connect(started: DatabaseLink) {
   const socket = net.connect(started.port, '127.0.0.1');
   closers.push(() => void socket.destroy());
   let received = Buffer.alloc(0);
-  const waiters: Array<() => void> = [];
+  const waiters: (() => void)[] = [];
   socket.on('data', (chunk) => {
     received = Buffer.concat([received, chunk]);
     for (const wake of waiters.splice(0)) wake();

@@ -208,7 +208,7 @@ function partitionPair(pair: string): readonly [string, string] {
 
 export function orderedNetwork(
   session: Session,
-  tap: OrderedNetworkTap = () => {}
+  tap: OrderedNetworkTap = () => undefined
 ): OrderedNetwork {
   const core = newOrderedCore(session, tap);
   return {

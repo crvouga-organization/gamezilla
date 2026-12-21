@@ -410,37 +410,41 @@ export class GoogleMembershipBilling implements MembershipBilling {
         };
   }
 
-  async openPortal(_input: OpenPortalInput): Promise<{ readonly url: string }> {
-    return {
-      url: `https://play.google.com/store/account/subscriptions?package=${encodeURIComponent(this.config.packageName)}`,
-    };
+  openPortal(_input: OpenPortalInput): Promise<{ readonly url: string }> {
+    return new Promise<{ readonly url: string }>((resolve) => {
+      resolve({
+        url: `https://play.google.com/store/account/subscriptions?package=${encodeURIComponent(this.config.packageName)}`,
+      });
+    });
   }
 
   async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
     return await this.readLiveMembership(customerId);
   }
 
-  async startCheckout(
-    _input: StartCheckoutInput
-  ): Promise<StartCheckoutResult> {
-    throw new Error(
-      'Google Play subscriptions must be initiated from the Android app'
+  startCheckout(_input: StartCheckoutInput): Promise<StartCheckoutResult> {
+    return Promise.reject(
+      new Error(
+        'Google Play subscriptions must be initiated from the Android app'
+      )
     );
   }
 
-  async cancelMembership(_subscriptionId: string): Promise<void> {}
-
-  async readPayments(
-    _customerId: string
-  ): Promise<readonly MembershipPayment[]> {
-    return [];
+  cancelMembership(_subscriptionId: string): Promise<void> {
+    return Promise.resolve();
   }
 
-  async refundPayment(_paymentId: string): Promise<void> {}
+  readPayments(_customerId: string): Promise<readonly MembershipPayment[]> {
+    return Promise.resolve([]);
+  }
 
-  async listMemberships(
+  refundPayment(_paymentId: string): Promise<void> {
+    return Promise.resolve();
+  }
+
+  listMemberships(
     _request: MembershipListRequest
   ): Promise<MembershipListPage> {
-    return { memberships: [], cursor: null };
+    return Promise.resolve({ memberships: [], cursor: null });
   }
 }

@@ -31,8 +31,8 @@ function isWorkerRequest(value: unknown): value is WorkerRequest {
 export function scriptedWorker(
   answer: (request: WorkerRequest) => WorkerOutcome
 ): ScriptedWorker {
-  let reply: (value: unknown) => void = () => {};
-  let error: (message: string) => void = () => {};
+  let reply: (value: unknown) => void = () => undefined;
+  let error: (message: string) => void = () => undefined;
   let terminated = false;
   let disconnected = 0;
   const process: IsolatedWorker = {

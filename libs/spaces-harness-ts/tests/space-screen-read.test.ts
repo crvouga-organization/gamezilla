@@ -15,8 +15,11 @@ function screenHarness(handles: readonly string[]): ProductHarness {
         {
           ui: {
             get: (handle: string) => ({
-              layout: async () => null,
-              isVisible: async () => handles.includes(handle),
+              layout: () => Promise.resolve(null),
+              isVisible: () =>
+                new Promise((resolve) => {
+                  resolve(handles.includes(handle));
+                }),
             }),
           },
         },

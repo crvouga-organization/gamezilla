@@ -101,7 +101,7 @@ function click(text: string) {
   flush();
 }
 for (const width of [320, 1280])
-  test('review games by clock pressure at ' + width, () => {
+  test(`review games by clock pressure at ${width}`, () => {
     const opened = mount(width);
     click('Compare results');
     click('Time left');

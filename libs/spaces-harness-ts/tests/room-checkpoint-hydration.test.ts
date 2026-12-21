@@ -21,7 +21,7 @@ test('restoring a room immediately preserves its full pre-choice member history'
       random: () => 0.5,
       createId: () => `id-${id++}`,
     },
-    { games: [], gateway: { roomGrants: async () => [] } }
+    { games: [], gateway: { roomGrants: () => Promise.resolve([]) } }
   );
   const presence = { id: ROOM_PRESENCE_IDENTITY, clientId: 'scheduler' };
   const entries = [

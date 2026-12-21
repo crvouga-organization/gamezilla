@@ -33,12 +33,13 @@ function buildExistingScopeApp(
   });
   const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'dev-1',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => middlewareScoped,
     queries: queryRegistry([scopeProbe]),
     mutations: mutationRegistry([]),
@@ -64,7 +65,10 @@ test('POST /query preserves an existing RequestReadScope attached by request mid
       middlewareScoped,
       'access',
       'client_config:all',
-      async () => [{ id: 'billing_enabled', value: true, deleted_at: null }]
+      () =>
+        Promise.resolve([
+          { id: 'billing_enabled', value: true, deleted_at: null },
+        ])
     );
     const app = buildExistingScopeApp(middlewareScoped, (rows) => {
       seenCached = rows;

@@ -42,16 +42,22 @@ function quietJourneyHost(clock: {
   };
   return {
     runId: 'cleanup',
-    now: async () => clock.now,
-    elapse: async (ms) => {
-      clock.now += ms;
-    },
+    now: () =>
+      new Promise((resolve) => {
+        resolve(clock.now);
+      }),
+    elapse: (ms) =>
+      new Promise<void>((resolve) => {
+        clock.now += ms;
+
+        resolve();
+      }),
     browser: null,
     showsPuzzleAnswers: false,
-    open: async () => undefined,
+    open: () => Promise.resolve(undefined),
     openAndChooseSettings: unused,
     reopenEachScreen: unused,
-    openPeer: async () => undefined,
+    openPeer: () => Promise.resolve(undefined),
     peerDevice: {
       spaceLink: unused,
       reopen: unused,
@@ -64,8 +70,8 @@ function quietJourneyHost(clock: {
     guestMember: unused,
     openLink: unused,
     openGuest: unused,
-    offline: async () => undefined,
-    online: async () => undefined,
+    offline: () => Promise.resolve(undefined),
+    online: () => Promise.resolve(undefined),
     reopen: unused,
   };
 }

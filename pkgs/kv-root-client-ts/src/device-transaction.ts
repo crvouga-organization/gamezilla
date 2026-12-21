@@ -19,13 +19,18 @@ function createWriteQueue() {
 }
 const inProcess = createWriteQueue();
 
-export async function deviceTransaction<T>(
+export function deviceTransaction<T>(
   kv: Kv,
   key: Keyword,
   edit: (tx: Kv) => Promise<T>
 ): Promise<T> {
-  const run = () => kv.tx(edit);
-  const locks = globalThis.navigator?.locks;
-  if (locks) return locks.request(`device:${key}`, run);
-  return inProcess(key, run);
+  return new Promise<T>((resolve) => {
+    const run = () => kv.tx(edit);
+    const locks = globalThis.navigator?.locks;
+    if (locks) {
+      resolve(locks.request(`device:${key}`, run));
+      return;
+    }
+    resolve(inProcess(key, run));
+  });
 }

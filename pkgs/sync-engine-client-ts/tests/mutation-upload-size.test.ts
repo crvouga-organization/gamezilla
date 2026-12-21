@@ -19,7 +19,7 @@ test('online commands have their own transaction and preserve the surrounding up
         batches.push(rows.map((row) => row.id));
         return applied(rows);
       },
-      async (name) => name === 'command'
+      (name) => Promise.resolve(name === 'command')
     );
     expect(result).toEqual({ errors: [], refused: [] });
     expect(batches).toEqual([['m-1'], ['m-2'], ['m-3'], ['m-4', 'm-5']]);
@@ -127,11 +127,15 @@ test('a 413 upload answer is reported as too large, never as a retryable failure
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const client = createSyncHttpClient({
     getBaseUrl: () => 'http://api.test',
-    fetchFn: async () =>
-      Response.json(
-        { error: 'payload_too_large', maxBytes: MAX_MUTATIONS_BODY_BYTES },
-        { status: 413 }
-      ),
+    fetchFn: () =>
+      new Promise((resolve) => {
+        resolve(
+          Response.json(
+            { error: 'payload_too_large', maxBytes: MAX_MUTATIONS_BODY_BYTES },
+            { status: 413 }
+          )
+        );
+      }),
     auth: {
       getAccountId: () => null,
       getDeviceId: () => 'device-1',

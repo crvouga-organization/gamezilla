@@ -98,7 +98,7 @@ export function isComputedResult<R>(
     typeof output === 'object' &&
     output !== null &&
     'computed' in output &&
-    output.computed === true &&
+    output.computed &&
     'sourceAsOfMs' in output
   );
 }

@@ -48,7 +48,7 @@ function limitCell(plan: keyof typeof PLANS, key: string): string {
   return cap === null ? 'unlimited' : String(cap);
 }
 
-const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
+const EXPECTED: readonly (readonly [string, string, string, string])[] = [
   [PERMISSION.adminAccess, 'deny', 'deny', 'deny'],
   [PERMISSION.friendsUse, 'deny', 'allow', 'allow'],
   [PERMISSION.peopleSearch, 'deny', 'allow', 'allow'],

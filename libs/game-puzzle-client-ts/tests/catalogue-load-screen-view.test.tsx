@@ -233,7 +233,7 @@ describe('a source being checked or missing', () => {
 
 describe('an upload and its saving', () => {
   test('a chosen file is named and can be uploaded, once', async () => {
-    const onSave = mock(async () => undefined);
+    const onSave = mock(() => Promise.resolve(undefined));
     source(CHOSEN, { onSave });
     expect(screen.getByTestId('puzzle-source-chosen').textContent).toContain(
       'alice-lichess.csv'
@@ -287,7 +287,7 @@ describe('the confirmed stop', () => {
     document.querySelector('[data-testid="puzzle-load-stop-modal"]');
 
   test('stopping a load asks first and stops only on confirmation', async () => {
-    const onStop = mock(async () => undefined);
+    const onStop = mock(() => Promise.resolve(undefined));
     loader({ stage: 'loading', job: JOB, onStop });
     expect(modal()).toBeNull();
     fireEvent.click(screen.getByTestId('puzzle-load-stop'));
@@ -415,7 +415,7 @@ describe('how a button says it went', () => {
   });
 
   test('a saved upload is answered by the screen, not by a toast', async () => {
-    const onSave = mock(async () => undefined);
+    const onSave = mock(() => Promise.resolve(undefined));
     source(CHOSEN, { onSave });
     fireEvent.click(screen.getByTestId('puzzle-source-save'));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

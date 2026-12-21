@@ -4,30 +4,38 @@ import { visiblePaint } from './visible-paint';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-async function surfaceColor(field: Locator): Promise<string> {
-  return field.evaluate((element) => {
-    const probe = document.createElement('span');
-    probe.style.color =
-      getComputedStyle(element).getPropertyValue('--ui-color-surface');
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
+function surfaceColor(field: Locator): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(
+      field.evaluate((element) => {
+        const probe = document.createElement('span');
+        probe.style.color =
+          getComputedStyle(element).getPropertyValue('--ui-color-surface');
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      })
+    );
   });
 }
 
-async function hasPaintedPixels(overlay: Locator): Promise<boolean> {
-  return overlay.evaluate((element) => {
-    if (!(element instanceof HTMLCanvasElement)) return false;
-    const context = element.getContext('2d');
-    if (!context) return false;
-    const pixels = context.getImageData(
-      0,
-      0,
-      element.width,
-      element.height
-    ).data;
-    return pixels.some((value, index) => index % 4 === 3 && value > 0);
+function hasPaintedPixels(overlay: Locator): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(
+      overlay.evaluate((element) => {
+        if (!(element instanceof HTMLCanvasElement)) return false;
+        const context = element.getContext('2d');
+        if (!context) return false;
+        const pixels = context.getImageData(
+          0,
+          0,
+          element.width,
+          element.height
+        ).data;
+        return pixels.some((value, index) => index % 4 === 3 && value > 0);
+      })
+    );
   });
 }
 

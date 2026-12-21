@@ -122,8 +122,8 @@ async function unknownInvalidOrUnauthorizedIsDenied() {
     result: z.number(),
   });
   const runner = implementQuery(guarded, {
-    async authorize(_ctx, { id }) {
-      return id === 'mine';
+    authorize(_ctx, { id }) {
+      return Promise.resolve(id === 'mine');
     },
     async run({ db }) {
       await db.query(sql`SELECT COUNT(*) FROM games`);

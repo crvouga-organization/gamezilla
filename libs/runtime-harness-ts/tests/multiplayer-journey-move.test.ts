@@ -17,9 +17,12 @@ function boardIgnoring(ignoredPairs: number): {
   const node = (id: string): DriverNode => ({
     get: unused,
     attribute: unused,
-    tapAt: async () => {
-      taps += 1;
-    },
+    tapAt: () =>
+      new Promise<void>((resolve) => {
+        taps += 1;
+
+        resolve();
+      }),
     drag: unused,
     selectFile: unused,
     input: unused,
@@ -30,9 +33,9 @@ function boardIgnoring(ignoredPairs: number): {
     isVisible: unused,
     text: unused,
     tap: unused,
-    layout: async () => ({ x: 0, y: 0, width: 400, height: 400 }),
+    layout: () => Promise.resolve({ x: 0, y: 0, width: 400, height: 400 }),
     expect: {
-      visible: async () => {},
+      visible: () => Promise.resolve(),
       hidden: unused,
       text: async (expected) => {
         if (id === 'multiplayer-move-1' && expected === 'e4') return;
@@ -80,7 +83,7 @@ function boardAwaitingOpponentsMove(): {
     isVisible: unused,
     text: unused,
     tap: unused,
-    layout: async () => ({ x: 0, y: 0, width: 400, height: 400 }),
+    layout: () => Promise.resolve({ x: 0, y: 0, width: 400, height: 400 }),
     expect: {
       visible: unused,
       hidden: unused,
@@ -90,8 +93,12 @@ function boardAwaitingOpponentsMove(): {
           actions.push('observe-e4');
           return;
         }
-        if (id !== 'multiplayer-move-2') return unused();
-        if (expected === 'e5' && taps >= 2) return;
+        if (id !== 'multiplayer-move-2') {
+          return unused();
+        }
+        if (expected === 'e5' && taps >= 2) {
+          return;
+        }
         throw new Error('Timed out waiting for text "e5"');
       },
     },

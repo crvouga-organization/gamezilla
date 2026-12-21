@@ -231,7 +231,7 @@ async function startOnOneDevice(
   if (!others.every((side) => game[side].kind === 'open')) return;
   for (const side of others) {
     const current = latest();
-    if (!current || current[side].kind !== 'open') return;
+    if (current?.[side].kind !== 'open') return;
     await send({ operation: 'local', side }, current);
     if (latest()?.[side].kind !== 'local') return;
   }

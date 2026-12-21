@@ -87,7 +87,7 @@ Given(
   async (w, title: string, actor: string) => {
     await w.s.until((s) => liveNote(s, actor, title), {
       maxMs: SETTLE_MS,
-      pred: (row) => row !== null && row.deletedAt === null,
+      pred: (row) => row?.deletedAt === null,
     });
   }
 );
@@ -124,7 +124,7 @@ Then(
   async (w, actor: string, title: string, body: string) => {
     const row = await w.s.until((s) => liveNote(s, actor, title), {
       maxMs: SETTLE_MS,
-      pred: (r) => r !== null && r.deletedAt === null && r.body === body,
+      pred: (r) => r?.deletedAt === null && r.body === body,
     });
     expect(row).toMatchObject({ title, body, deletedAt: null });
   }
@@ -154,7 +154,7 @@ Then(
   async (w, actor: string, title: string) => {
     await w.s.until((s) => liveNote(s, actor, title), {
       maxMs: SETTLE_MS,
-      pred: (row) => row !== null && row.deletedAt === null,
+      pred: (row) => row?.deletedAt === null,
     });
     const rows = await w.s.read(liveNotes, actor);
     expect(rows.filter((row) => row.id === title)).toHaveLength(1);
@@ -167,7 +167,7 @@ Given('live updates have stopped for a while and started again', async (w) => {
   await w.s.apply(brokerRestart);
 });
 
-Given('the next live update to Bob will arrive garbled', (w) =>
+Given('the next live update to Bob will arrive garbled', async (w) =>
   w.s.apply(pubsubFault, {
     kind: 'corruptPubsubPayload',
     variant: 'flipField',

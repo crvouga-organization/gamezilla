@@ -20,9 +20,12 @@ function boardIgnoring(ignoredPairs: number): {
   const node = (id: string): DriverNode => ({
     get: unused,
     attribute: unused,
-    tapAt: async () => {
-      taps += 1;
-    },
+    tapAt: () =>
+      new Promise<void>((resolve) => {
+        taps += 1;
+
+        resolve();
+      }),
     drag: unused,
     selectFile: unused,
     input: unused,
@@ -30,12 +33,12 @@ function boardIgnoring(ignoredPairs: number): {
     key: unused,
     scroll: unused,
     wait: unused,
-    isVisible: async () => id === 'game-session-board',
+    isVisible: () => Promise.resolve(id === 'game-session-board'),
     text: unused,
     tap: unused,
-    layout: async () => ({ x: 0, y: 0, width: 400, height: 400 }),
+    layout: () => Promise.resolve({ x: 0, y: 0, width: 400, height: 400 }),
     expect: {
-      visible: async () => {},
+      visible: () => Promise.resolve(),
       hidden: unused,
       text: async (expected) => {
         if (id === 'game-session-status') {

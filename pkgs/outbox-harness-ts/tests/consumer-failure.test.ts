@@ -100,7 +100,7 @@ async function drainWithFailingConsumer(failure: DatabaseError) {
       delivered.push('b-healthy');
     },
   });
-  const observed: Array<{ info: DeliveryInfo; result: DeliveryResult }> = [];
+  const observed: { info: DeliveryInfo; result: DeliveryResult }[] = [];
   const result = await drainOutbox({
     db: postgresAborts(raw, failure),
     clock,

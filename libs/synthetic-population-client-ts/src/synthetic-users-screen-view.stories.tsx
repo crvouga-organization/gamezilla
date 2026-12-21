@@ -36,7 +36,7 @@ const meta = {
     canInspect: true,
     onOpenUser: fn(),
     canControl: true,
-    onCommandAll: fn(async () => undefined),
+    onCommandAll: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof SyntheticUsersScreenView>;
 export default meta;

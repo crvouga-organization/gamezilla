@@ -259,7 +259,7 @@ export function parseHarnessSystemSnapshotJson(
 ): HarnessSystemSnapshot {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text) as unknown;
+    parsed = JSON.parse(text);
   } catch {
     throw new Error('parseHarnessSystemSnapshotJson: invalid JSON');
   }

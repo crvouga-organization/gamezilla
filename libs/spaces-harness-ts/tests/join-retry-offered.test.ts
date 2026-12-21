@@ -12,11 +12,18 @@ function joinControl(visible: boolean, disabled: boolean): ProductHarness {
         {
           ui: {
             get: (handle: string) => ({
-              text: async () =>
-                handle === Handles.spaceJoin ? 'Reconnect and join' : null,
-              isVisible: async () => handle === Handles.spaceJoin && visible,
-              attribute: async (name: string) =>
-                name === 'disabled' && disabled ? '' : null,
+              text: () =>
+                new Promise((resolve) => {
+                  resolve(
+                    handle === Handles.spaceJoin ? 'Reconnect and join' : null
+                  );
+                }),
+              isVisible: () =>
+                new Promise((resolve) => {
+                  resolve(handle === Handles.spaceJoin && visible);
+                }),
+              attribute: (name: string) =>
+                Promise.resolve(name === 'disabled' && disabled ? '' : null),
             }),
           },
         },

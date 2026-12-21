@@ -1,6 +1,12 @@
 import type { AuthIdentity } from './auth-identity';
 import type { AuthSessionStore } from './auth-session-state';
+import type {
+  OpenAuthSession,
+  OpenAuthSessionResult,
+} from './open-auth-session';
 import type { OauthProviderId, SignInMethodId } from './sign-in-method';
+
+export type { OpenAuthSession, OpenAuthSessionResult };
 
 export type GetFreshTokenOptions = {
   readonly skipCache?: boolean;
@@ -10,7 +16,7 @@ export type SignInOptions = {
   readonly pendingLink?: string;
 };
 
-export interface AuthClientPort {
+export type AuthClientPort = {
   readonly provider: string;
   readonly session: AuthSessionStore;
   signIn(provider: OauthProviderId, options?: SignInOptions): Promise<void>;
@@ -25,4 +31,4 @@ export interface AuthClientPort {
   createSeparateAccount(pendingLinkToken: string): Promise<void>;
   getFreshToken(options?: GetFreshTokenOptions): Promise<string | null>;
   completeHostedAuthRedirect?(href?: string): Promise<void>;
-}
+};

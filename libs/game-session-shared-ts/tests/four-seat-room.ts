@@ -50,7 +50,10 @@ function fourSeatModule() {
       'vs-human': { localPlayers: true },
       'vs-bot': { bots: { difficulties: [], choose: () => 'advance' } },
     },
-    turnAutomation: { choose: () => 'advance', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance',
+      perform: () => Promise.resolve(),
+    },
   });
   return createSpaceModule(
     assertRoomModuleName('four-seat-room'),

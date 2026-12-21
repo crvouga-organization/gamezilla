@@ -155,24 +155,30 @@ function hasCachedAccessConfig(db: AccessReader): boolean {
   );
 }
 
-export async function readAccessConfig(
+export function readAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return queryAccessConfig(db);
-  const version = requestReadVersion(scope, ACCESS_CACHE_KEY);
-  const cached = configReadCaches.get(scope);
-  if (cached !== undefined && cached.version === version) {
-    return cached.promise;
-  }
-  const promise = queryAccessConfig(db).catch((error: unknown) => {
-    if (configReadCaches.get(scope)?.promise === promise) {
-      configReadCaches.delete(scope);
+  return new Promise<readonly ClientConfigDbRow[]>((resolve) => {
+    const scope = getRequestReadScope(db);
+    if (scope === undefined) {
+      resolve(queryAccessConfig(db));
+      return;
     }
-    throw error;
+    const version = requestReadVersion(scope, ACCESS_CACHE_KEY);
+    const cached = configReadCaches.get(scope);
+    if (cached?.version === version) {
+      resolve(cached.promise);
+      return;
+    }
+    const promise = queryAccessConfig(db).catch((error: unknown) => {
+      if (configReadCaches.get(scope)?.promise === promise) {
+        configReadCaches.delete(scope);
+      }
+      throw error;
+    });
+    configReadCaches.set(scope, { version, promise });
+    resolve(promise);
   });
-  configReadCaches.set(scope, { version, promise });
-  return promise;
 }
 
 function policyOf(
@@ -200,31 +206,39 @@ export type AccessSnapshot = {
   readonly facts: Facts;
 };
 
-async function queryAccountSubscriptionRows(
+function queryAccountSubscriptionRows(
   db: AccessReader,
   accountId: string
 ): Promise<readonly Row[]> {
-  return db.query(sql<Row>`
+  return new Promise<readonly Row[]>((resolve) => {
+    resolve(
+      db.query(sql<Row>`
         SELECT *
         FROM billing_subscriptions
         WHERE account_id = ${accountId}
         ORDER BY updated_at DESC NULLS LAST, id ASC
         LIMIT ${ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT + 1}
-      `);
+      `)
+    );
+  });
 }
 
-async function queryActiveSubscriptionRows(
+function queryActiveSubscriptionRows(
   db: AccessReader,
   accountId: string
 ): Promise<readonly Row[]> {
-  return db.query(sql<Row>`
+  return new Promise<readonly Row[]>((resolve) => {
+    resolve(
+      db.query(sql<Row>`
         SELECT *
         FROM billing_subscriptions
         WHERE account_id = ${accountId}
           AND deleted_at IS NULL
         ORDER BY updated_at DESC NULLS LAST, id ASC
         LIMIT ${ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT}
-      `);
+      `)
+    );
+  });
 }
 
 function subscriptionBucketFor(
@@ -232,7 +246,7 @@ function subscriptionBucketFor(
   version: number
 ): Map<string, CachedSubscriptionRead> {
   const existing = subscriptionReadCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
+  if (existing?.version === version) {
     return existing.byAccount;
   }
   const fresh: SubscriptionCacheEntry = { version, byAccount: new Map() };

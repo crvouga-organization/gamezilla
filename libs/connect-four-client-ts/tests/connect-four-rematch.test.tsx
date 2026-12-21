@@ -120,8 +120,8 @@ test('practice offers both forced setups and lets the player follow the alternat
     await settled();
     view.getByTestId('rematch-hint').click();
     await settled();
-    const finish = view.container.textContent?.match(
-      /Connect five in column ([27])/
+    const finish = /Connect five in column ([27])/.exec(
+      view.container.textContent
     );
     expect(finish).toBeTruthy();
     view.getByTestId('rematch-board-column-' + finish?.[1]).click();
@@ -218,7 +218,7 @@ test('practice names both ends of a lost fork without highlighting a false defen
     for (let column = 1; column <= 7; column++) {
       expect(
         view
-          .getByTestId('rematch-board-column-' + column)
+          .getByTestId(`rematch-board-column-${column}`)
           .getAttribute('aria-label')
       ).not.toContain('Suggested move');
     }

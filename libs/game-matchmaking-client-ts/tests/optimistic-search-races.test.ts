@@ -15,7 +15,7 @@ describe('optimistic Stop-then-Find reconciliation', () => {
       initialSearch: searchRow('srv-initial', 'waiting'),
       gates: [stopGate, findGate],
     });
-    const observed: Array<string | null> = [];
+    const observed: (string | null)[] = [];
     try {
       const stopTask = runOptimisticStop(h.reads, h.commands);
       flush();
@@ -235,9 +235,7 @@ describe('search recovery before local sync', () => {
       expect(initial?.standing).toBe('waiting');
       const stop = runOptimisticStop(h.reads, {
         ...h.commands,
-        refresh: async () => {
-          throw new Error('Connection lost');
-        },
+        refresh: () => Promise.reject(new Error('Connection lost')),
       });
       await expect(stop).rejects.toThrow('Connection lost');
       flush();
@@ -261,7 +259,10 @@ describe('search recovery before local sync', () => {
       await h.begin('slow-find', 'fixture/5+0');
       const stop = runOptimisticStop(h.reads, {
         ...h.commands,
-        refresh: () => refresh.promise,
+        refresh: () =>
+          new Promise<void>((resolve) => {
+            resolve(refresh.promise);
+          }),
       });
       const next = h.begin('next-find', 'fixture/3+0');
       refresh.reject(new Error('Connection lost'));
@@ -288,9 +289,7 @@ describe('successful Stop with a failed follow-up refresh', () => {
       await expect(
         runOptimisticStop(h.reads, {
           ...h.commands,
-          refresh: async () => {
-            throw new Error('Refresh failed');
-          },
+          refresh: () => Promise.reject(new Error('Refresh failed')),
         })
       ).rejects.toThrow('Refresh failed');
       flush();
@@ -348,7 +347,7 @@ test('an older ended row cannot confirm Stop for a newer clock before its waitin
     const sent: unknown[] = [];
     await runOptimisticStop(h.reads, {
       ...h.commands,
-      refresh: async () => {},
+      refresh: () => Promise.resolve(),
       send: async (_mutation, args) => {
         sent.push(args);
       },
@@ -375,7 +374,7 @@ test('a delayed old queue cannot silently abandon the current clock on a failed 
         h.reads,
         {
           ...h.commands,
-          refresh: async () => {},
+          refresh: () => Promise.resolve(),
           send: async (mutation) => {
             calls.push(mutation.name);
             throw new Error('Disconnected');
@@ -427,9 +426,9 @@ test('a failed Find and withdrawal cannot satisfy a new Find on the same clock',
     gates: [firstResponse],
     onSend: () => sent.resolve(),
   });
-  const withdrawPending = mock(async () => {}).mockRejectedValueOnce(
-    new Error('Offline')
-  );
+  const withdrawPending = mock(async () =>
+    Promise.resolve()
+  ).mockRejectedValueOnce(new Error('Offline'));
   const commands = { ...h.commands, withdrawPending };
   try {
     const first = h.begin('first', 'fixture/5+0');

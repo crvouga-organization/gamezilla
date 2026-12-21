@@ -44,14 +44,16 @@ test('a failed round releases the schedule and still reports its failure', async
   const h = await openDueWork();
   try {
     await expect(
-      runOutboxDrainRound(h.deps, async () => {
-        throw new Error('drain failed');
-      })
+      runOutboxDrainRound(h.deps, () =>
+        Promise.reject(new Error('drain failed'))
+      )
     ).rejects.toThrow('drain failed');
-    expect(await runOutboxDrainRound(h.deps, async () => 1)).toEqual({
-      ran: true,
-      value: 1,
-    });
+    expect(await runOutboxDrainRound(h.deps, () => Promise.resolve(1))).toEqual(
+      {
+        ran: true,
+        value: 1,
+      }
+    );
   } finally {
     await h.db.disconnect();
   }
@@ -68,9 +70,11 @@ test('a crashed round holds the schedule only until its lease expires', async ()
     });
     await started.done;
     h.advance(OUTBOX_DRAIN_ROUND_LEASE_MS - 1);
-    expect(await runOutboxDrainRound(h.deps, async () => 1)).toEqual({
-      ran: false,
-    });
+    expect(await runOutboxDrainRound(h.deps, () => Promise.resolve(1))).toEqual(
+      {
+        ran: false,
+      }
+    );
     h.advance(1);
     const tookOver = deferred();
     const takeover = deferred();
@@ -82,15 +86,19 @@ test('a crashed round holds the schedule only until its lease expires', async ()
     await tookOver.done;
     stuck.release();
     expect(await crashed).toEqual({ ran: true, value: undefined });
-    expect(await runOutboxDrainRound(h.deps, async () => 3)).toEqual({
-      ran: false,
-    });
+    expect(await runOutboxDrainRound(h.deps, () => Promise.resolve(3))).toEqual(
+      {
+        ran: false,
+      }
+    );
     takeover.release();
     expect(await successor).toEqual({ ran: true, value: 2 });
-    expect(await runOutboxDrainRound(h.deps, async () => 4)).toEqual({
-      ran: true,
-      value: 4,
-    });
+    expect(await runOutboxDrainRound(h.deps, () => Promise.resolve(4))).toEqual(
+      {
+        ran: true,
+        value: 4,
+      }
+    );
   } finally {
     await h.db.disconnect();
   }
@@ -115,7 +123,9 @@ test('a failed reconciliation check releases the round without advancing its wat
       })
     ).rejects.toThrow('reconciliation check failed');
     expect(
-      await runOutboxDrainRound(h.deps, async (round) => round.reconcileSinceMs)
+      await runOutboxDrainRound(h.deps, async (round) => {
+        return round.reconcileSinceMs;
+      })
     ).toEqual({ ran: true, value: since });
   } finally {
     await h.db.disconnect();

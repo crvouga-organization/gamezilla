@@ -56,22 +56,27 @@ function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
       key: unused,
       scroll: unused,
       text: unused,
-      isVisible: async () => shown(id),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(shown(id));
+        }),
       wait: async (_state, options) => {
         if (screen === 'loading') await visible(options);
         if (shown(id) || options?.visibleOr?.some(shown)) return;
         throw new Error('No navigation destination');
       },
-      tap: async () => {
-        taps.push(id);
-        if (taps.length > 1) {
-          screen = after(screen);
-          return;
-        }
-        from = screen;
-        screen = 'loading';
-        throw original;
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          taps.push(id);
+          if (taps.length > 1) {
+            screen = after(screen);
+            resolve();
+            return;
+          }
+          from = screen;
+          screen = 'loading';
+          throw original;
+        }),
       expect: { visible, hidden: unused, text: unused },
     }),
   };

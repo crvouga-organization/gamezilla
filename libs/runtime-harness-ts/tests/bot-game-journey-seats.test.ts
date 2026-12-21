@@ -28,11 +28,13 @@ test('observes bots in the three-player Word Tiles seat wrappers', async () => {
     ...base,
     get: (id) => ({
       ...base.get(id),
-      attribute: async (name) =>
-        id === 'game-session-public' && name === 'data-status'
-          ? 'active'
-          : null,
-      layout: async () => ({ x: 0, y: 0, width: 320, height: 320 }),
+      attribute: (name) =>
+        Promise.resolve(
+          id === 'game-session-public' && name === 'data-status'
+            ? 'active'
+            : null
+        ),
+      layout: () => Promise.resolve({ x: 0, y: 0, width: 320, height: 320 }),
       expect: {
         visible: async () => {
           expect(visible).toContain(id);
@@ -48,7 +50,11 @@ test('observes bots in the three-player Word Tiles seat wrappers', async () => {
     }),
   };
   await observeBotGameJourney(
-    { act: async (_name, gestures) => gestures(ui) },
+    {
+      act: async (_name, gestures) => {
+        return gestures(ui);
+      },
+    },
     'Word Tiles for three'
   );
   expect(checked).toEqual(['game-session-black', 'game-session-red']);

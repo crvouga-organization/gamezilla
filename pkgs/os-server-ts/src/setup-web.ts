@@ -56,12 +56,12 @@ type Finish = (code: number, delay: number) => void;
 function setSessionCookie(s: Session, res: Response, secure: boolean) {
   res.headers.set(
     'Set-Cookie',
-    (s.claimed ? s.cookie : 'setup=probe') +
+    `${
+      (s.claimed ? s.cookie : 'setup=probe') +
       '; HttpOnly; SameSite=Lax; Path=' +
       s.path +
-      '; Max-Age=' +
-      Math.ceil(s.ttl / 1000) +
-      (secure ? '; Secure' : '')
+      '; Max-Age='
+    }${Math.ceil(s.ttl / 1000)}` + (secure ? '; Secure' : '')
   );
   return res;
 }

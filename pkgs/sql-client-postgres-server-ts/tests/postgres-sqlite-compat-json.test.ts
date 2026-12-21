@@ -13,16 +13,19 @@ type Backend = {
   readonly close: () => Promise<void>;
 };
 
-async function openSqlite(): Promise<Backend> {
-  const db = new Database(':memory:');
-  const client = new SqlClientImplBunSqlite(db);
-  return {
-    name: 'sqlite',
-    client,
-    close: async () => {
-      db.close(false);
-    },
-  };
+function openSqlite(): Promise<Backend> {
+  return new Promise<Backend>((resolve) => {
+    const db = new Database(':memory:');
+    const client = new SqlClientImplBunSqlite(db);
+    resolve({
+      name: 'sqlite',
+      client,
+      close: () => {
+        db.close(false);
+        return Promise.resolve();
+      },
+    });
+  });
 }
 
 async function openPostgresCompat(): Promise<Backend> {

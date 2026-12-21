@@ -241,8 +241,7 @@ export async function measureLightCyclesFrames(
   let nextTurnAt = 0;
   s.display.onVsync((at) => {
     const shown = present(s.devices[0], 's.devices[0]').shown;
-    if (shown !== null && shown.phase === 'running')
-      recordSteps(steps, shown, at, cellMs);
+    if (shown?.phase === 'running') recordSteps(steps, shown, at, cellMs);
     else steps.last.clear();
     if (at >= nextTurnAt) {
       nextTurnAt = at + cellMs;

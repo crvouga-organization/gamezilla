@@ -131,7 +131,7 @@ export function createArenaRotation(players: readonly string[], seats: number) {
     players.includes('') ||
     new Set(players).size !== players.length
   )
-    return { next: (): string[] => [], played: () => {} };
+    return { next: (): string[] => [], played: () => undefined };
 
   const roster: Entrant[] = players.map((id) => ({
     id,

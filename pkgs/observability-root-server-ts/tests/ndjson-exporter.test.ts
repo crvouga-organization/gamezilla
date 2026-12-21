@@ -14,33 +14,53 @@ import {
 function memoryStore(): ObjectStore {
   const values = new Map<string, Uint8Array>();
   return {
-    async get(key): Promise<StoredObject | null> {
-      const bytes = values.get(key);
-      return bytes === undefined
-        ? null
-        : {
-            body: new Blob([Uint8Array.from(bytes)]).stream(),
-            contentType: 'application/x-ndjson',
-            size: bytes.byteLength,
-          };
+    get(key): Promise<StoredObject | null> {
+      return new Promise<StoredObject | null>((resolve) => {
+        const bytes = values.get(key);
+        resolve(
+          bytes === undefined
+            ? null
+            : {
+                body: new Blob([Uint8Array.from(bytes)]).stream(),
+                contentType: 'application/x-ndjson',
+                size: bytes.byteLength,
+              }
+        );
+      });
     },
-    async put(key, bytes) {
-      values.set(key, bytes);
+    put(key, bytes) {
+      return new Promise<void>((resolve) => {
+        values.set(key, bytes);
+
+        resolve();
+      });
     },
-    async head(key) {
-      return values.has(key);
+    head(key) {
+      return new Promise((resolve) => {
+        resolve(values.has(key));
+      });
     },
-    async delete(key) {
-      values.delete(key);
+    delete(key) {
+      return new Promise<void>((resolve) => {
+        values.delete(key);
+
+        resolve();
+      });
     },
-    async deleteMany(keys) {
-      for (const key of keys) values.delete(key);
+    deleteMany(keys) {
+      return new Promise<void>((resolve) => {
+        for (const key of keys) values.delete(key);
+
+        resolve();
+      });
     },
-    async getUri() {
-      return null;
+    getUri() {
+      return Promise.resolve(null);
     },
-    async listKeys() {
-      return [...values.keys()].sort();
+    listKeys() {
+      return new Promise((resolve) => {
+        resolve([...values.keys()].sort());
+      });
     },
     withPrefix() {
       return this;

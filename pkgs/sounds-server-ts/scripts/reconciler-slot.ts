@@ -101,11 +101,7 @@ export function slotTargetedForReplace(
   cue: string,
   slot: number
 ): boolean {
-  return (
-    scope.replace !== undefined &&
-    scope.replace.cue === cue &&
-    scope.replace.slot === slot
-  );
+  return scope.replace?.cue === cue && scope.replace.slot === slot;
 }
 
 type SlotInspection =
@@ -437,7 +433,7 @@ async function acquireNewSlot(
   return existingSlot ?? null;
 }
 
-export async function resolveSlot(
+export function resolveSlot(
   ctx: SlotWorkContext,
   args: {
     readonly entry: SoundCatalogEntry;
@@ -450,17 +446,20 @@ export async function resolveSlot(
     readonly allowRemote: boolean;
   }
 ): Promise<LockedSoundSlot | null> {
-  const { entry, slot, existingSlot, excluded } = args;
-  const replacing = slotTargetedForReplace(ctx.scope, entry.id, slot);
-  if (existingSlot !== undefined && !replacing) {
-    return handleExistingSlot(ctx, entry, existingSlot, excluded);
-  }
-  if (replacing && existingSlot !== undefined) {
-    recordExcluded(
-      excluded,
-      existingSlot.providerId,
-      existingSlot.sourceSha256
-    );
-  }
-  return acquireNewSlot(ctx, args);
+  return new Promise<LockedSoundSlot | null>((resolve) => {
+    const { entry, slot, existingSlot, excluded } = args;
+    const replacing = slotTargetedForReplace(ctx.scope, entry.id, slot);
+    if (existingSlot !== undefined && !replacing) {
+      resolve(handleExistingSlot(ctx, entry, existingSlot, excluded));
+      return;
+    }
+    if (replacing && existingSlot !== undefined) {
+      recordExcluded(
+        excluded,
+        existingSlot.providerId,
+        existingSlot.sourceSha256
+      );
+    }
+    resolve(acquireNewSlot(ctx, args));
+  });
 }

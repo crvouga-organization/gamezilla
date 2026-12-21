@@ -111,9 +111,12 @@ test('repeating a waiting publication still invokes the existing operation once'
       proven: true,
       pending: 'offline',
       copyState: { kind: 'pending', connection: 'offline' },
-      onPublish: async () => {
-        calls += 1;
-      },
+      onPublish: () =>
+        new Promise<void>((resolve) => {
+          calls += 1;
+
+          resolve();
+        }),
     })
   );
   expect(calls).toBe(0);
@@ -159,9 +162,12 @@ for (const current of [true, false]) {
         proven: true,
         published: true,
         copyState: { kind: 'edition', current },
-        onPublish: async () => {
-          calls += 1;
-        },
+        onPublish: () =>
+          new Promise<void>((resolve) => {
+            calls += 1;
+
+            resolve();
+          }),
       })
     );
     const repeat = screen.getByTestId('content-publish');

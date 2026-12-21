@@ -38,7 +38,7 @@ function mountTimedTable() {
             }),
           ],
         }}
-        onChoose={async () => undefined}
+        onChoose={() => Promise.resolve(undefined)}
       />
     );
   }, time);

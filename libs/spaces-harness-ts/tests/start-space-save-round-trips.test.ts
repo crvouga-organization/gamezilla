@@ -96,7 +96,7 @@ function connectedPubsub(): NonNullable<
   Parameters<typeof createSyncApp>[0]['pubsub']
 > {
   return {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,
@@ -170,12 +170,13 @@ test('saving a new space does not wait on each independent write in turn', async
     const { db, roundTrips } = countRoundTrips(raw);
     let ids = 0;
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: ACTOR,
-        deviceId: ACTOR,
-        accountId: null,
-        isAnon: true,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: ACTOR,
+          deviceId: ACTOR,
+          accountId: null,
+          isAnon: true,
+        }),
       getSql: () => db,
       queries: {},
       mutations: mutationRegistry([startSpaceMutation]),

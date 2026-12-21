@@ -72,9 +72,8 @@ const original = new Map<string, PropertyDescriptor | undefined>();
 const GLOBALS = ['window', 'location', 'BroadcastChannel', 'SharedWorker'];
 
 function openPage(
-  answer: () => Promise<readonly Record<string, unknown>[]> = async () => [
-    { kept: 1 },
-  ]
+  answer: () => Promise<readonly Record<string, unknown>[]> = () =>
+    Promise.resolve([{ kept: 1 }])
 ) {
   const { clock, timers } = createHarnessClock();
   const document = fakeDocument();
@@ -84,12 +83,18 @@ function openPage(
   let open = false;
   const runtime: OwnerRuntime = {
     dbName: 'app',
-    open: async () => {
-      open = true;
-    },
-    close: async () => {
-      open = false;
-    },
+    open: () =>
+      new Promise<void>((resolve) => {
+        open = true;
+
+        resolve();
+      }),
+    close: () =>
+      new Promise<void>((resolve) => {
+        open = false;
+
+        resolve();
+      }),
     release: () => {
       open = false;
     },
@@ -102,7 +107,7 @@ function openPage(
       result: await answer(),
     }),
     onChanged: () => () => undefined,
-    resetDatabase: async () => undefined,
+    resetDatabase: () => Promise.resolve(undefined),
     hasActiveTx: () => false,
   };
   const client = createWebSqlClient('app', {

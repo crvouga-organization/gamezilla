@@ -29,9 +29,13 @@ test.each([true, false])(
               saved={{ reason: 'price', comment: 'Too expensive this month.' }}
               online={online}
               delivery={delivery()}
-              onSave={async (answer) => {
-                answers.push(answer);
-              }}
+              onSave={(answer) =>
+                new Promise<void>((resolve) => {
+                  answers.push(answer);
+
+                  resolve();
+                })
+              }
             />
           </TaskContext>
         </ClockProvider>

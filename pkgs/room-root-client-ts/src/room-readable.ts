@@ -22,7 +22,7 @@ export const OFFLINE_STATUS: RoomStatus = Object.freeze({
 
 type Stop = () => void;
 type Options<T> = { immediate?: boolean; equal?: (a: T, b: T) => boolean };
-export interface Readable<T> {
+export type Readable<T> = {
   read(): T;
   watch(listener: (value: T) => void, options?: Options<T>): Stop;
   watch<U>(
@@ -30,7 +30,7 @@ export interface Readable<T> {
     listener: (value: U) => void,
     options?: Options<U>
   ): Stop;
-}
+};
 
 export function readable<T>(
   read: () => T,

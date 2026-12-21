@@ -109,11 +109,16 @@ function createServerNodeFetch(args: {
       Object.keys(bindings).length === 0 ? undefined : bindings
     );
   });
-  return serializeFetch(async (input, init) => {
-    if (args.disposed())
-      throw new Error(`createHarness: server '${args.instanceId}' disposed`);
-    return args.http.run(() => raw(input, init));
-  });
+  return serializeFetch(
+    (input, init) =>
+      new Promise((resolve) => {
+        if (args.disposed())
+          throw new Error(
+            `createHarness: server '${args.instanceId}' disposed`
+          );
+        resolve(args.http.run(() => raw(input, init)));
+      })
+  );
 }
 
 export type HarnessServerNodesArgs = {

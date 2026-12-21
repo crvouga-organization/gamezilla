@@ -151,7 +151,7 @@ test('clean solves advance at the 1, 3 and 7 day boundaries, then retire', async
     flush();
     expect(queue().due).toEqual([]);
     solve();
-    await storage.tx(async () => undefined);
+    await storage.tx(() => Promise.resolve(undefined));
     flush();
     expect(queue().next).toBe(due);
     clock.advance(1);

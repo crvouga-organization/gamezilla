@@ -246,9 +246,14 @@ function partyDriver(state: PartyState, actor: Actor): Driver {
 export function delayedPartyHost(mode: PartyMode = 'ordinary') {
   const state = initialState(mode);
   const host: Pick<JourneyHost, 'act' | 'actAsGuest'> = {
-    act: async (_name, gestures) => gestures(partyDriver(state, 'white')),
-    actAsGuest: async (_name, gestures) =>
-      gestures(partyDriver(state, 'black')),
+    act: (_name, gestures) =>
+      new Promise<void>((resolve) => {
+        resolve(gestures(partyDriver(state, 'white')));
+      }),
+    actAsGuest: (_name, gestures) =>
+      new Promise<void>((resolve) => {
+        resolve(gestures(partyDriver(state, 'black')));
+      }),
   };
   return {
     host,
@@ -286,25 +291,39 @@ function partyNode(
   return {
     get: unused,
     attribute: async () => {
-      if (id !== 'game-session-public') return unused();
+      if (id !== 'game-session-public') {
+        return unused();
+      }
       return actions.read();
     },
-    tap: async () => actions.tap(),
+    tap: async () => {
+      actions.tap();
+    },
     tapAt: unused,
     drag: unused,
     layout: unused,
     input: unused,
     selectFile: unused,
     clear: unused,
-    key: async () => actions.key(),
+    key: async () => {
+      actions.key();
+    },
     scroll: unused,
-    wait: async () => actions.wait(),
+    wait: async () => {
+      actions.wait();
+    },
     expect: {
-      visible: async () => actions.visible(),
+      visible: async () => {
+        actions.visible();
+      },
       hidden: unused,
       text: unused,
     },
-    isVisible: async () => actions.shown(),
-    text: async () => actions.text(),
+    isVisible: async () => {
+      return actions.shown();
+    },
+    text: async () => {
+      return actions.text();
+    },
   };
 }

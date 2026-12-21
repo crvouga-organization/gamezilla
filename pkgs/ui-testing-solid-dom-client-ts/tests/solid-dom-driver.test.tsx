@@ -17,13 +17,17 @@ function demoDriver(): SolidDomDriver {
   });
 }
 
-async function rejection(promise: Promise<unknown>): Promise<unknown> {
-  return promise.then(
-    () => {
-      throw new Error('expected a rejection');
-    },
-    (error: unknown) => error
-  );
+function rejection(promise: Promise<unknown>): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    resolve(
+      promise.then(
+        () => {
+          throw new Error('expected a rejection');
+        },
+        (error: unknown) => error
+      )
+    );
+  });
 }
 
 function customDriver(root: () => JSX.Element): SolidDomDriver {

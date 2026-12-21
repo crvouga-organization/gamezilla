@@ -14,14 +14,17 @@ function reconnectRig(previousAt: number, deliveryMs: number) {
         {
           ui: {
             get: () => ({
-              layout: async () => null,
-              text: async () => String(activityAt),
+              layout: () => Promise.resolve(null),
+              text: () =>
+                new Promise((resolve) => {
+                  resolve(String(activityAt));
+                }),
             }),
           },
         },
       ],
     ]),
-    harness: { client: async () => ({}), heal: () => {} },
+    harness: { client: () => Promise.resolve({}), heal: () => {} },
     session: {
       // regression: reconnect-fixture-capability-metadata
       caps: new Set(['partition']),
@@ -37,7 +40,7 @@ function reconnectRig(previousAt: number, deliveryMs: number) {
         if (returnedAt !== undefined && clock.now() >= returnedAt + deliveryMs)
           activityAt = returnedAt;
       },
-      waitForIdle: async () => {},
+      waitForIdle: async () => Promise.resolve(),
       scheduler: { virtual: true, starvedAdvances: () => 0 },
     },
   });

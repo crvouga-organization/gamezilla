@@ -377,7 +377,7 @@ test('a completed simulation shows its final board and result without move contr
           onSeek={(ply) => seeks.push(ply)}
           onStudy={() => undefined}
           notation="final game record"
-          copyNotation={async () => undefined}
+          copyNotation={() => Promise.resolve(undefined)}
           backLabel="Back to standings"
           onBack={() => {
             returns++;

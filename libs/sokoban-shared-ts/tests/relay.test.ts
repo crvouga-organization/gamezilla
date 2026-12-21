@@ -57,7 +57,7 @@ test('every shift has a verified two-worker solution', () => {
         key === key.toUpperCase() ? 1 : 0,
         dir
       );
-      if (!next) throw new Error('Blocked in shift ' + index);
+      if (!next) throw new Error(`Blocked in shift ${index}`);
       expect(new Set([...next.bots, ...next.boxes]).size).toBe(
         next.boxes.length + 2
       );

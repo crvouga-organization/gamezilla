@@ -130,7 +130,7 @@ test('board navigation cannot undo a clean finish between variations or at the e
         fireEvent.keyDown(board, { key });
         flush();
       }
-      expect(view.getByText(count + ' of 2 variations mastered')).toBeTruthy();
+      expect(view.getByText(`${count} of 2 variations mastered`)).toBeTruthy();
       expect(
         view.queryByRole('button', { name: /Previous move|Next move/ })
       ).toBeNull();

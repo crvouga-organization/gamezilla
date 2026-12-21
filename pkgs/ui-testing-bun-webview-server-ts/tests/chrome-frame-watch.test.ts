@@ -65,7 +65,7 @@ async function openedPage(
     addEventListener: events.addEventListener.bind(events),
     evaluate: async (script: string) =>
       script.includes('__mainThreadFrames') ? frameMonitor : STILL,
-    cdp: async () => ({}),
+    cdp: () => Promise.resolve({}),
   };
   const layout = await watchChromeLayout(
     view,
@@ -78,16 +78,19 @@ async function openedPage(
   let closed = false;
   const device: BrowserDevice = {
     view: { url },
-    driver: fakeDriver(() => fakeNode(async () => true)),
+    driver: fakeDriver(() => fakeNode(() => Promise.resolve(true))),
     layout,
     frames,
-    close: async () => {
-      closed = true;
-    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        closed = true;
+
+        resolve();
+      }),
   };
   const replies: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => device,
+    () => Promise.resolve(device),
     (reply) => replies.push(reply)
   );
   await handler.handle({ id: 1, open: {} });

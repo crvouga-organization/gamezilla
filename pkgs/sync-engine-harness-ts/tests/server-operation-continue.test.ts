@@ -15,8 +15,10 @@ const LINES = 400;
 const SLICE = LINE.length * 10;
 const SLICES = LINES / 10;
 
-async function open(): Promise<OperationWorld> {
-  return worlds.open();
+function open(): Promise<OperationWorld> {
+  return new Promise<OperationWorld>((resolve) => {
+    resolve(worlds.open());
+  });
 }
 
 function outcomeOf(client: WorldClient) {

@@ -56,7 +56,9 @@ function checkFeedback(
   for (const reply of wins) {
     const token = reply.slice(reply.lastIndexOf(':') + 1);
     const kind = token.startsWith('p') ? 'pop' : 'drop in';
-    expect(feedback).toContain(kind + ' column ' + (Number(token.at(-1)) + 1));
+    expect(feedback).toContain(
+      `${kind + ' column '}${Number(token.at(-1)) + 1}`
+    );
   }
   expect(feedback?.match(/column/g) ?? []).toHaveLength(wins.length);
 }

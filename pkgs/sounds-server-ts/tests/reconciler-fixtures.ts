@@ -172,29 +172,34 @@ export function makeFakeProvider(args: {
   }));
   const bytesMap = new Map(args.candidates.map((c) => [c.slug, c.bytes]));
   return {
-    async search() {
-      args.stats.searches += 1;
-      return { ok: true, candidates: items, rejectedCount: 0 };
+    search() {
+      return new Promise((resolve) => {
+        args.stats.searches += 1;
+        resolve({ ok: true, candidates: items, rejectedCount: 0 });
+      });
     },
-    async download(candidate) {
-      args.stats.downloads += 1;
-      if (args.stats.downloads === args.failOnDownloadCall) {
-        throw new Error('simulated network drop');
-      }
-      const bytes = bytesMap.get(candidate.slug);
-      if (bytes === undefined) {
-        return {
-          ok: false,
-          code: 'PROVIDER_ERROR',
-          reason: 'missing fixture',
-        };
-      }
-      return {
-        ok: true,
-        bytes,
-        sha256: sha256Bytes(bytes),
-        extension: '.wav',
-      };
+    download(candidate) {
+      return new Promise((resolve) => {
+        args.stats.downloads += 1;
+        if (args.stats.downloads === args.failOnDownloadCall) {
+          throw new Error('simulated network drop');
+        }
+        const bytes = bytesMap.get(candidate.slug);
+        if (bytes === undefined) {
+          resolve({
+            ok: false,
+            code: 'PROVIDER_ERROR',
+            reason: 'missing fixture',
+          });
+          return;
+        }
+        resolve({
+          ok: true,
+          bytes,
+          sha256: sha256Bytes(bytes),
+          extension: '.wav',
+        });
+      });
     },
   };
 }

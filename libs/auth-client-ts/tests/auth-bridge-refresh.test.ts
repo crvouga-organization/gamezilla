@@ -362,9 +362,9 @@ test('AuthBridgeRefresh new sign-in: a lost connection holds the sign-in until i
 
 test('AuthBridgeRefresh local-first account bind: network failure still binds a minted local account id', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  const deps = makeDeps(store, async () => {
-    throw new Error('Failed to fetch');
-  });
+  const deps = makeDeps(store, () =>
+    Promise.reject(new Error('Failed to fetch'))
+  );
 
   await new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
 

@@ -52,10 +52,11 @@ test('ending seven SQL spans does not open collector connections on the foregrou
     buildSha: 'fixture',
     registerGlobal: false,
     http: {
-      fetch: async (input) => {
-        requests.push(String(input));
-        return Response.json({});
-      },
+      fetch: (input) =>
+        new Promise((resolve) => {
+          requests.push(String(input));
+          resolve(Response.json({}));
+        }),
     },
     timers,
     otlpUrl: 'https://collector.example/v1/traces',
@@ -83,10 +84,11 @@ test('a full log batch stays in memory until the invocation schedules its flush'
     environment: 'test',
     buildSha: 'fixture',
     http: {
-      fetch: async (input) => {
-        requests.push(String(input));
-        return Response.json({});
-      },
+      fetch: (input) =>
+        new Promise((resolve) => {
+          requests.push(String(input));
+          resolve(Response.json({}));
+        }),
     },
     timers,
     otlpUrl: 'https://collector.example/v1/traces',
@@ -117,10 +119,11 @@ test('each burst is preserved as one acknowledged batch without foreground expor
         buildSha: 'fixture',
         registerGlobal: false,
         http: {
-          fetch: async (_input, init) => {
-            bodies.push(decodeRequestBody(init?.body));
-            return Response.json({});
-          },
+          fetch: (_input, init) =>
+            new Promise((resolve) => {
+              bodies.push(decodeRequestBody(init?.body));
+              resolve(Response.json({}));
+            }),
         },
         timers,
         otlpUrl: 'https://collector.example/v1/traces',
@@ -150,8 +153,10 @@ test('a later invocation flush does not wait for an earlier invocation HTTP resp
     buildSha: 'fixture',
     registerGlobal: false,
     http: {
-      fetch: async () =>
-        ++calls === 1 ? firstResponse.promise : Response.json({}),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(++calls === 1 ? firstResponse.promise : Response.json({}));
+        }),
     },
     timers,
     otlpUrl: 'https://collector.example/v1/traces',
@@ -189,8 +194,8 @@ test('an acknowledged metric batch does not join exporter I/O owned by another i
     registerGlobal: false,
     exporter: {
       export: (_spans, done) => done({ code: 0 }),
-      forceFlush: async () => {},
-      shutdown: async () => {},
+      forceFlush: () => Promise.resolve(),
+      shutdown: () => Promise.resolve(),
     },
     metricExporter: {
       export: (_metrics, done) => done({ code: 0 }),
@@ -198,7 +203,7 @@ test('an acknowledged metric batch does not join exporter I/O owned by another i
         foreignFlushes++;
         return foreign.promise;
       },
-      shutdown: async () => {},
+      shutdown: () => Promise.resolve(),
     },
   });
   let settled = false;

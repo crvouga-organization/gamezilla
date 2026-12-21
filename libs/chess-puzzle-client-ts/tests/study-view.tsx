@@ -75,7 +75,7 @@ export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
   writeText: (text: string) => Promise<void> = () => Promise.resolve(),
   viewport = { width: 390, height: 844 },
-  onExit: () => void = () => {}
+  onExit: () => void = () => undefined
 ) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (

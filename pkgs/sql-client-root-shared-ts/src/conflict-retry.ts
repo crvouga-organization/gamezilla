@@ -42,13 +42,18 @@ export async function withConflictRetry<T>(
   return work();
 }
 
-export async function retryConflictingTransaction<T>(
+export function retryConflictingTransaction<T>(
   db: SqlClient,
   body: (tx: SqlClient) => Promise<T>,
   mode?: SqlTransactionMode
 ): Promise<T> {
-  if (retriesConflicts(db)) return db.transaction(body, mode);
-  return withConflictRetry(() => db.transaction(body, mode));
+  return new Promise<T>((resolve) => {
+    if (retriesConflicts(db)) {
+      resolve(db.transaction(body, mode));
+      return;
+    }
+    resolve(withConflictRetry(() => db.transaction(body, mode)));
+  });
 }
 
 export function retryingConflicts(

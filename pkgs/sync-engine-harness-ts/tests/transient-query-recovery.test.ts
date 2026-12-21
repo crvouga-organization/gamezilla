@@ -34,19 +34,21 @@ async function openTransientQuery(
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (batch) => {
-      requests += 1;
-      if (fails(requests)) throw failure();
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        requests += 1;
+        if (fails(requests)) throw failure();
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',

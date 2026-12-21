@@ -155,9 +155,7 @@ describe('isMessageEnvelope', () => {
   });
 
   it('rejects missing payload key', () => {
-    expect(isMessageEnvelope({ type: 'tic-tac-toe/foo' } as unknown)).toBe(
-      false
-    );
+    expect(isMessageEnvelope({ type: 'tic-tac-toe/foo' })).toBe(false);
   });
 
   it('rejects non-namespaced type string', () => {

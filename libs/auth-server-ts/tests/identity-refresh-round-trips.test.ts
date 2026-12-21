@@ -55,7 +55,9 @@ function waiting(db: SqlClient, waits: Waits): SqlClient {
     transaction: (run, mode) =>
       db.transaction(async (tx) => {
         const result = await run(answeringStatements(tx, waits));
-        await waits.answer(async () => {});
+        await waits.answer(async () => {
+          return Promise.resolve();
+        });
         return result;
       }, mode),
   };
@@ -77,26 +79,28 @@ function signedIn(waits: Waits, verified: string[]): AuthServerPort {
         };
       }),
     getUser: () =>
-      waits.answer(async () => ({
-        externalUserId: 'external-person',
-        email: 'person@example.test',
-        displayName: null,
-        avatarUrl: null,
-        identities: [
-          {
-            provider: 'google' as const,
-            providerUserId: 'google-person',
-            email: 'person@example.test',
-            emailVerified: true,
-            isPrivateEmail: false,
-            emailForwarding: true,
-            name: null,
-            linkedAt: '2026-01-01T00:00:00.000Z',
-            lastSignInAt: null,
-          },
-        ],
-      })),
-    deleteUser: async () => {},
+      waits.answer(() =>
+        Promise.resolve({
+          externalUserId: 'external-person',
+          email: 'person@example.test',
+          displayName: null,
+          avatarUrl: null,
+          identities: [
+            {
+              provider: 'google' as const,
+              providerUserId: 'google-person',
+              email: 'person@example.test',
+              emailVerified: true,
+              isPrivateEmail: false,
+              emailForwarding: true,
+              name: null,
+              linkedAt: '2026-01-01T00:00:00.000Z',
+              lastSignInAt: null,
+            },
+          ],
+        })
+      ),
+    deleteUser: () => Promise.resolve(),
   };
 }
 

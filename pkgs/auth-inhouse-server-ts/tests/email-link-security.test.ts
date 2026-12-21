@@ -206,7 +206,7 @@ async function untrustedInputsRefused(): Promise<void> {
       (
         await fixture.post('email/request', {
           email: ALICE,
-          callbackUrl: `${'x'.repeat(5000)}`,
+          callbackUrl: 'x'.repeat(5000),
         })
       ).status
     ).toBe(413);

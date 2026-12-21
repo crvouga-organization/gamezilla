@@ -110,7 +110,13 @@ async function waitForPass(d: Director) {
     'Pass as South, North and East',
     'Three people have chosen cards. West has no stand-in yet.',
     async () => {
-      await d.together('ACD', (p) => passThreeHeartsCards(p.ui));
+      await d.together(
+        'ACD',
+        (p) =>
+          new Promise<void>((resolve) => {
+            resolve(passThreeHeartsCards(p.ui));
+          })
+      );
       await d.together('ACD', async (p) => {
         await p.see(board + 'center', 'Waiting for every player');
         await p.see(board + 'center', d.actor('D').handle);
@@ -412,7 +418,7 @@ async function sharedVictory(d: Director) {
     [48, 51],
   ] as const) {
     await d.step(
-      ['tricks-' + end, 'Hearts', d.all],
+      [`tricks-${end}`, 'Hearts', d.all],
       end === 51
         ? 'Lead the last trick and leave one card to play'
         : 'Play tricks ' +
@@ -422,11 +428,17 @@ async function sharedVictory(d: Director) {
       'Every board shows ' + String(end) + ' cards played',
       async () => {
         await playTricks(d, deal, start, end);
-        await d.together(d.all, (p) =>
-          p.verify('Shared progress', async () => {
-            await watchTable(p, playedCards).toBe(end);
-            return String(end) + ' cards played';
-          })
+        await d.together(
+          d.all,
+          (p) =>
+            new Promise<void>((resolve) => {
+              resolve(
+                p.verify('Shared progress', async () => {
+                  await watchTable(p, playedCards).toBe(end);
+                  return String(end) + ' cards played';
+                })
+              );
+            })
         );
       }
     );

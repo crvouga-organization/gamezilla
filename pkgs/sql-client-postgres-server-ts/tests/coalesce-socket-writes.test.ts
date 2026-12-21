@@ -76,12 +76,11 @@ function submit(stream: CoalescedWriteStream): void {
 function sessionOver(stream: CoalescedWriteStream): void {
   createPgClientSession({
     connection: { stream },
-    connect: async () => undefined,
-    end: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    end: () => Promise.resolve(undefined),
     on: () => undefined,
-    query: async () => {
-      throw new Error('No query expected during socket setup');
-    },
+    query: () =>
+      Promise.reject(new Error('No query expected during socket setup')),
   });
 }
 

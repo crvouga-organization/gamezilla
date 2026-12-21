@@ -149,7 +149,7 @@ export function createRewardApp() {
       const owner = await eligibleRewardOwner(db, auth, now);
       if (!owner || !(await configuration()).web) return c.body(null, 403);
       const ticket = await c.req.text();
-      const slot = 'ad-ticket:' + Math.floor(now / DAY) * DAY + ':0';
+      const slot = `ad-ticket:${Math.floor(now / DAY) * DAY}` + ':0';
       const [row] = await db.query(
         sql<{
           id: string;

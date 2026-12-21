@@ -44,7 +44,7 @@ export function readLibrary(specs: Scenario[]): Library {
       if (m.run !== run) throw Error('Run path mismatch');
       const lost = files(m).filter((f) => !existsSync(join(storage, run, f)));
       if (lost.length && m.status !== 'running') {
-        problems.push(run + ' missing ' + lost.length + ' files');
+        problems.push(`${run + ' missing '}${lost.length}` + ' files');
         m.media = m.media.filter((v) => !lost.includes(v.file));
         m.status = 'failed';
       }
@@ -177,7 +177,7 @@ async function artifact(lib: Library, key: string, request: Request) {
     status: 206,
     headers: {
       ...headers,
-      'Content-Range': 'bytes ' + first + '-' + last + '/' + file.size,
+      'Content-Range': `${`${`bytes ${first}` + '-'}${last}` + '/'}${file.size}`,
     },
   });
 }
@@ -296,8 +296,8 @@ export function review(specs: Scenario[], port = 4318) {
   let lib = readLibrary(specs);
   const screens = screenEvidence();
   const origins = new Set([
-    'http://127.0.0.1:' + port,
-    'http://localhost:' + port,
+    `http://127.0.0.1:${port}`,
+    `http://localhost:${port}`,
   ]);
   return Bun.serve({
     hostname: '127.0.0.1',

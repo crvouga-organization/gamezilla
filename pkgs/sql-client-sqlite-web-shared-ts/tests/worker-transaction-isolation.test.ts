@@ -31,8 +31,8 @@ function rpcOverHost(host: SqliteWorkerHost): SqliteWorkerRpc {
 test('the worker client keeps concurrent reads outside an unfinished transaction', async () => {
   const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   const host = createSqliteWorkerHost({
-    open: async () => ({ db, persistent: false, vfs: 'memory' }),
-    wipe: async () => {},
+    open: () => Promise.resolve({ db, persistent: false, vfs: 'memory' }),
+    wipe: () => Promise.resolve(),
   });
   const rpc = rpcOverHost(host);
   await rpc.request('open', { dbName: 'isolation-example' });

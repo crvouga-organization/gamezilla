@@ -122,8 +122,8 @@ export function stageComparisons(options: {
     selected.add(screen);
     remaining[direction]--;
     mkdirSync(output, { recursive: true });
-    copyFileSync(before, join(output, 'before-' + n + '.png'));
-    copyFileSync(after, join(output, 'after-' + n + '.png'));
+    copyFileSync(before, join(output, `before-${n}` + '.png'));
+    copyFileSync(after, join(output, `after-${n}` + '.png'));
     lines.push(...comparisonRows(item, n));
   }
   if (selected.size)

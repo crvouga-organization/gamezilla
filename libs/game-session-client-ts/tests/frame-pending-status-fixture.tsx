@@ -139,10 +139,10 @@ type PendingDb = SyncEngine['db'];
 
 function unusedDb(): PendingDb {
   const client: PendingDb = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     transaction: (body) => body(client),
     prepare: unusedMember,
   };
@@ -158,11 +158,11 @@ function pendingSyncEngine(): SyncEngine {
       subscribe: () => () => undefined,
     }),
     openQuery: unusedMember,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unusedMember,
     subscribeQueries: unusedMember,
     status: {

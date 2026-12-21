@@ -401,7 +401,7 @@ function openWorldEngine(
       parts.through(() => world.server.handlers.handleMutations(mutations)),
     blobs,
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: world.time.clock.now,
     timers: world.time.timers,
     createId: env().createId,

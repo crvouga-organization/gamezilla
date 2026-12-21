@@ -39,7 +39,10 @@ export async function auditSnapshots(
   const dirs =
     options.workDir === undefined
       ? {}
-      : { workDir: options.workDir, probeDir: join(options.workDir, 'probe') };
+      : {
+          workDir: options.workDir,
+          probeDir: join(options.workDir, 'probe'),
+        };
   const sigs =
     options.sigs ??
     probeSigs({

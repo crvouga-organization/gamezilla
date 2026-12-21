@@ -12,10 +12,11 @@ test('an offline account request fails as a network error and can resume after h
     serverUrl: 'https://api.test',
     clock,
     timers,
-    fetch: async () => {
-      if (!online) throw harnessPartitionedError('alice', 'server-a');
-      return Response.json({ status: 'ok' });
-    },
+    fetch: () =>
+      new Promise((resolve) => {
+        if (!online) throw harnessPartitionedError('alice', 'server-a');
+        resolve(Response.json({ status: 'ok' }));
+      }),
   });
   const url = 'https://api.test/api/identity/anon/ensure';
   try {

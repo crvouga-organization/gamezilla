@@ -66,7 +66,7 @@ export function getSystemRegistry<S, Args>(
 }
 
 function poolActions<S>(system: SystemCore<S, unknown>): CatalogAction<S>[] {
-  return getSystemRegistry(system).actions.filter((a) => a.pool !== false);
+  return getSystemRegistry(system).actions.filter((a) => a.pool);
 }
 
 export type ActionSlice<S> = readonly (string | CatalogAction<S>)[];

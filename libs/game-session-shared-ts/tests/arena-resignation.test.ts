@@ -25,7 +25,10 @@ function room(seats: number) {
   const definition = defineGame({
     rules: { ...rules, sides: GAME_SIDES.slice(0, seats) },
     capabilities: { 'vs-human': {} },
-    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance-token',
+      perform: () => Promise.resolve(),
+    },
   });
   const module = createSpaceModule(
     assertRoomModuleName('arena-resign'),
@@ -41,7 +44,7 @@ function room(seats: number) {
   };
   let sequence = 0;
   function deliver(actor: string, payload: Message, ts = 0) {
-    const id = 'cmd-' + ++sequence;
+    const id = `cmd-${++sequence}`;
     const result = module.decide(state, { id, ts, payload }, actor);
     if (result.ok) state = result.events.reduce(module.reduce, state);
     return result.ok;

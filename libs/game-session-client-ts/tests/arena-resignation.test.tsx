@@ -94,10 +94,11 @@ function mountRound(sides: GameSession['sides'], arena = true) {
       {
         current,
         myId: () => 'alice',
-        resignCurrent: async (id) => {
-          sent.push(id);
-          return true;
-        },
+        resignCurrent: (id) =>
+          new Promise((resolve) => {
+            sent.push(id);
+            resolve(true);
+          }),
       },
       () => true,
       () => undefined,
@@ -108,15 +109,18 @@ function mountRound(sides: GameSession['sides'], arena = true) {
     );
     return (
       <>
-        <SampleAction run={() => confirm.ask('resign')}>Resign</SampleAction>
+        <SampleAction run={async () => confirm.ask('resign')}>
+          Resign
+        </SampleAction>
         <SampleAction run={leave.back}>Back</SampleAction>
         <leave.Dialog />
         <FrameConfirmDialog
           confirm={confirm}
           drawnByResigning={sides.length > 2}
           resignMessage={leave.resignMessage()}
-          onChoose={async () => {
+          onChoose={() => {
             sent.push(game.id);
+            return Promise.resolve();
           }}
         />
       </>

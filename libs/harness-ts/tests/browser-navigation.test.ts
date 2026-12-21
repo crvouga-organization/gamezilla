@@ -6,7 +6,7 @@ test('native URL observation includes the actual provider origin and query', asy
   const time = createHarnessClock();
   const href = 'http://127.0.0.1:34307/o/oauth2/v2/auth?state=literal';
   const navigation = createBrowserNavigation({
-    readUrl: async () => href,
+    readUrl: () => Promise.resolve(href),
     ...time,
   });
   expect(await navigation.currentUrl()).toBe(href);
@@ -18,7 +18,7 @@ test('native URL observation includes the actual provider origin and query', asy
 test('navigation observation keeps its existing deadline without issuing gestures', async () => {
   const time = createHarnessClock();
   const navigation = createBrowserNavigation({
-    readUrl: async () => 'http://app.test/',
+    readUrl: () => Promise.resolve('http://app.test/'),
     ...time,
   });
   const waiting = navigation.waitForNavigation(() => false, 250);

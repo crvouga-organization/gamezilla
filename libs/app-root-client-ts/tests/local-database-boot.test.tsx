@@ -275,16 +275,18 @@ describe('booting with a saved session', () => {
     const b = await boot({
       openSqlClient: openEmulates,
       sessionToken: 'bound-account-session',
-      freshToken: async (options) => {
-        refreshes.push(options);
-        return 'provider-session-not-yet-bound';
-      },
+      freshToken: (options) =>
+        new Promise((resolve) => {
+          refreshes.push(options);
+          resolve('provider-session-not-yet-bound');
+        }),
       pool: (real) => ({
         ...real,
-        getOrCreate: (args) => {
-          refresh = args.getFreshAuthToken;
-          return real.getOrCreate(args);
-        },
+        getOrCreate: (args) =>
+          new Promise((resolve) => {
+            refresh = args.getFreshAuthToken;
+            resolve(real.getOrCreate(args));
+          }),
       }),
     });
     try {
@@ -311,7 +313,10 @@ describe('booting with a saved session', () => {
   // regression: local-sqlite-failure-stops-boot
   test('shows recovery when the durable database cannot be opened', async () => {
     const b = await boot({
-      openSqlClient: () => Promise.reject(new Error('no worker could start')),
+      openSqlClient: () =>
+        new Promise((resolve) => {
+          resolve(Promise.reject(new Error('no worker could start')));
+        }),
     });
     await until(() => b.state() === 'error');
     expect(b.state()).toBe('error');

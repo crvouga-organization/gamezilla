@@ -63,7 +63,7 @@ export async function lookingForOpponent(
 
 async function inGame(s: ProductHarness, actor: string): Promise<boolean> {
   const game = (await multiplayerView(s, actor)).game;
-  return game !== null && game.outcome === 'ongoing';
+  return game?.outcome === 'ongoing';
 }
 
 export const lookForMultiplayerOpponent = scenarioAction<
@@ -87,7 +87,10 @@ export const lookForMultiplayerOpponent = scenarioAction<
         if (looking.matchedAt === null && (await inGame(s, actor)))
           looking.matchedAt = s.harness.clock.now();
       },
-      settled: async () => looking.matchedAt !== null,
+      settled: () =>
+        new Promise((resolve) => {
+          resolve(looking.matchedAt !== null);
+        }),
     });
   },
 });

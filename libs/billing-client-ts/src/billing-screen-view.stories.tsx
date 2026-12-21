@@ -73,8 +73,8 @@ const meta = {
     locale: 'en-US',
     formatDate: (ms: number) => DATE_FORMAT.format(new Date(ms)),
     actions: {
-      subscribe: fn(async () => undefined),
-      manage: fn(async () => undefined),
+      subscribe: fn(() => Promise.resolve(undefined)),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
     },
@@ -319,7 +319,7 @@ export const CheckoutProviderUnavailable: Story = {
           'billing checkout failed (503)'
         );
       }),
-      manage: fn(async () => undefined),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
     },
@@ -340,10 +340,8 @@ export const CheckoutUnexpectedFailure: Story = {
   args: {
     actions: {
       ...CheckoutProviderUnavailable.args?.actions,
-      subscribe: fn(async () => {
-        throw new Error('Connection lost');
-      }),
-      manage: fn(async () => undefined),
+      subscribe: fn(() => Promise.reject(new Error('Connection lost'))),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
     },
@@ -364,7 +362,7 @@ export const OpeningCheckout: Story = {
   args: {
     actions: {
       subscribe: fn(() => Promise.withResolvers<void>().promise),
-      manage: fn(async () => undefined),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
     },
@@ -396,11 +394,11 @@ export const WelcomeToPlus: Story = {
 export const FreePlanWithRestore: Story = {
   args: {
     actions: {
-      subscribe: fn(async () => undefined),
-      manage: fn(async () => undefined),
+      subscribe: fn(() => Promise.resolve(undefined)),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
-      restore: fn(async () => undefined),
+      restore: fn(() => Promise.resolve(undefined)),
     },
   },
 };
@@ -410,7 +408,7 @@ export const OpeningBillingPortal: Story = {
   args: {
     view: member('active'),
     actions: {
-      subscribe: fn(async () => undefined),
+      subscribe: fn(() => Promise.resolve(undefined)),
       manage: fn(() => Promise.withResolvers<void>().promise),
       unlock: fn(),
       checkAgain: fn(),
@@ -428,7 +426,7 @@ export const BillingPortalUnavailable: Story = {
   args: {
     view: member('active'),
     actions: {
-      subscribe: fn(async () => undefined),
+      subscribe: fn(() => Promise.resolve(undefined)),
       manage: fn(async () => {
         throw new BillingRequestError(
           'provider_unavailable',
@@ -458,11 +456,11 @@ export const StorePrices: Story = {
       subscription_yearly: '£50.99',
     },
     actions: {
-      subscribe: fn(async () => undefined),
-      manage: fn(async () => undefined),
+      subscribe: fn(() => Promise.resolve(undefined)),
+      manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
-      restore: fn(async () => undefined),
+      restore: fn(() => Promise.resolve(undefined)),
     },
   },
 };

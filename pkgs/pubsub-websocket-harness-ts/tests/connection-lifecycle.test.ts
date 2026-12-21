@@ -30,7 +30,7 @@ test('connected is announced only once the hub has accepted every subscription',
   const hub = manualHub();
   const pubsub = createWebSocketPubSub({
     url: 'ws://app.example/api/pubsub',
-    credentials: async () => ({}),
+    credentials: () => Promise.resolve({}),
     openSocket: hub.openSocket,
     timers: createHarnessClock().timers,
     random: () => 0,
@@ -75,7 +75,7 @@ test('a refused batch of topics warns once per attempt, not once per topic', asy
   const hub = manualHub();
   const pubsub = createWebSocketPubSub({
     url: 'ws://app.example/api/pubsub',
-    credentials: async () => ({}),
+    credentials: () => Promise.resolve({}),
     openSocket: hub.openSocket,
     timers: createHarnessClock().timers,
     random: () => 0,
@@ -105,10 +105,11 @@ test('a connection that ends before it is admitted renews its credentials', asyn
   const asked: boolean[] = [];
   const pubsub = createWebSocketPubSub({
     url: 'ws://app.example/api/pubsub',
-    credentials: async (fresh) => {
-      asked.push(fresh);
-      return { token: fresh ? 'renewed' : 'cached' };
-    },
+    credentials: (fresh) =>
+      new Promise((resolve) => {
+        asked.push(fresh);
+        resolve({ token: fresh ? 'renewed' : 'cached' });
+      }),
     openSocket: hub.openSocket,
     timers: clock.timers,
     random: () => 0,
@@ -139,7 +140,7 @@ test('a path that stops answering keepalives is replaced', async () => {
   const statuses: string[] = [];
   const pubsub = createWebSocketPubSub({
     url: 'ws://app.example/api/pubsub',
-    credentials: async () => ({}),
+    credentials: () => Promise.resolve({}),
     openSocket: loop.openSocket,
     timers: clock.timers,
     random: () => 0,
@@ -169,7 +170,7 @@ test('credentials travel as query parameters on the hub address', async () => {
   const loop = loopbackHub(createNoopLogger());
   const pubsub = createWebSocketPubSub({
     url: 'wss://app.example/api/pubsub',
-    credentials: async () => ({ token: 't0k', anonId: 'device-1' }),
+    credentials: () => Promise.resolve({ token: 't0k', anonId: 'device-1' }),
     openSocket: loop.openSocket,
     timers: createHarnessClock().timers,
     random: () => 0,

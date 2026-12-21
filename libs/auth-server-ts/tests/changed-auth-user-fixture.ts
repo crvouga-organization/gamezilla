@@ -50,8 +50,8 @@ export function authServerListing(
     provider: 'idp',
     deleteUser: () =>
       Promise.reject(new Error('deleteUser is outside this fixture')),
-    verifySessionToken: async () => null,
-    getUser: async () => user,
+    verifySessionToken: () => Promise.resolve(null),
+    getUser: () => Promise.resolve(user),
   };
 }
 

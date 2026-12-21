@@ -231,13 +231,15 @@ export class TempoTraceStore implements TraceStore {
     return null;
   }
 
-  async getTrace(traceId: string): Promise<Trace | null> {
-    let result = this.traces.get(traceId);
-    if (result === undefined) {
-      result = this.loadTrace(traceId);
-      this.traces.set(traceId, result);
-    }
-    return result;
+  getTrace(traceId: string): Promise<Trace | null> {
+    return new Promise<Trace | null>((resolve) => {
+      let result = this.traces.get(traceId);
+      if (result === undefined) {
+        result = this.loadTrace(traceId);
+        this.traces.set(traceId, result);
+      }
+      resolve(result);
+    });
   }
 
   private async loadTrace(traceId: string): Promise<Trace | null> {

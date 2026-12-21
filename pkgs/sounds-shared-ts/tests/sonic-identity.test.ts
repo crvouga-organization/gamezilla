@@ -35,7 +35,7 @@ function parseLockedFamily(value: unknown): LockedFamily | null {
   return preset === undefined ? null : { preset, slots: value.slots };
 }
 
-function readLockFamilies(): ReadonlyArray<readonly [string, LockedFamily]> {
+function readLockFamilies(): readonly (readonly [string, LockedFamily])[] {
   const text = readFileSync(
     path.resolve(import.meta.dir, '../sounds.lock.json'),
     'utf8'
@@ -47,7 +47,7 @@ function readLockFamilies(): ReadonlyArray<readonly [string, LockedFamily]> {
   if (typeof parsed.sounds !== 'object' || parsed.sounds === null) {
     throw new Error('Invalid sounds.lock.json');
   }
-  const result: Array<readonly [string, LockedFamily]> = [];
+  const result: (readonly [string, LockedFamily])[] = [];
   for (const [id, value] of Object.entries(parsed.sounds)) {
     const family = parseLockedFamily(value);
     if (family !== null) result.push([id, family]);

@@ -60,9 +60,7 @@ test('a late refusal preserves completed batches; a storage failure rolls back t
       db.transaction((tx) =>
         replayWithSavepoints(tx, [
           ...writes,
-          async () => {
-            throw new Error('storage failed');
-          },
+          () => Promise.reject(new Error('storage failed')),
         ])
       )
     ).rejects.toThrow('storage failed');

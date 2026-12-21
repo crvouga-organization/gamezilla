@@ -12,9 +12,12 @@ test('leaving after save sees a clean avatar before the profile query refreshes'
     editor: createAvatarDraft({
       ready: () => true,
       persisted: row,
-      write: async (config) => {
-        expect(config).toEqual(submitted);
-      },
+      write: (config) =>
+        new Promise<void>((resolve) => {
+          expect(config).toEqual(submitted);
+
+          resolve();
+        }),
     }),
     dispose,
   }));

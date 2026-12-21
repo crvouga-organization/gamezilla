@@ -29,7 +29,8 @@ async function stubEntry(
         return {
           id: 'stub',
           error: null,
-          wait: async () => ({ kind: 'committed', entries: [], throughSeq: 0 }),
+          wait: () =>
+            Promise.resolve({ kind: 'committed', entries: [], throughSeq: 0 }),
         };
       },
     }),
@@ -92,7 +93,7 @@ async function flush(): Promise<void> {
 }
 
 async function reRendersEntryAfterRegistryCommit(): Promise<void> {
-  const seen: Array<SpaceOpenRoomEntry | null> = [];
+  const seen: (SpaceOpenRoomEntry | null)[] = [];
   const entry = await stubEntry('client-1');
 
   const unmount = mount(() => (

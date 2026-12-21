@@ -42,30 +42,37 @@ export class SessionAuth {
     private readonly admit?: (db: SqlClient, auth: AppAuth) => Promise<void>
   ) {}
 
-  async resolveAuthContext(
+  resolveAuthContext(
     sql: SqlClient,
     request: Request,
     prefetch = false
   ): Promise<Readonly<Record<string, unknown>>> {
-    const header = request.headers.get('Authorization');
-    const anonRaw = request.headers.get(ANON_ID_HEADER)?.trim() ?? '';
+    return new Promise<Readonly<Record<string, unknown>>>((resolve) => {
+      const header = request.headers.get('Authorization');
+      const anonRaw = request.headers.get(ANON_ID_HEADER)?.trim() ?? '';
 
-    if (header === null || !header.startsWith('Bearer ')) {
-      return this.resolveAnonymousContext(sql, anonRaw);
-    }
+      if (header === null || !header.startsWith('Bearer ')) {
+        resolve(this.resolveAnonymousContext(sql, anonRaw));
+        return;
+      }
 
-    const token = header.slice('Bearer '.length).trim();
-    if (token.length === 0) {
-      return UNAUTH_CLIENT_CONTEXT;
-    }
+      const token = header.slice('Bearer '.length).trim();
+      if (token.length === 0) {
+        resolve(UNAUTH_CLIENT_CONTEXT);
+        return;
+      }
 
-    if (anonRaw.length === 0 || !isUuid(anonRaw)) {
-      return UNAUTH_CLIENT_CONTEXT;
-    }
-    return this.resolveBearerContext(sql, request, {
-      token,
-      deviceId: anonRaw,
-      prefetch,
+      if (anonRaw.length === 0 || !isUuid(anonRaw)) {
+        resolve(UNAUTH_CLIENT_CONTEXT);
+        return;
+      }
+      resolve(
+        this.resolveBearerContext(sql, request, {
+          token,
+          deviceId: anonRaw,
+          prefetch,
+        })
+      );
     });
   }
 

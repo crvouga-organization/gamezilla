@@ -190,11 +190,11 @@ export function browserFailureSummary(html: string): string {
         /data-(?:testid|game-id|outcome|revision|reason|phase|can-move|board-takes-moves)="[^"]*"/g
       )
     );
-  const waiting = html
-    .match(/data-testid="multiplayer-waiting"[^>]*>([\s\S]*?)<\/p>/)?.[1]
+  const waiting = /data-testid="multiplayer-waiting"[^>]*>([\s\S]*?)<\/p>/
+    .exec(html)?.[1]
     ?.replace(/<[^>]*>/g, ' ');
   return JSON.stringify({
-    screen: html.match(/data-screen="([^"]+)"/)?.[1],
+    screen: /data-screen="([^"]+)"/.exec(html)?.[1],
     controls: state,
     waiting,
     text: html

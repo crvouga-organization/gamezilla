@@ -52,12 +52,13 @@ function scriptedFetch(
   script: readonly Attempt[],
   counter: { calls: number }
 ): HttpFetch {
-  return async () => {
-    const a = present(script[counter.calls], 'script[calls]');
-    counter.calls += 1;
-    if (a.kind === 'throw') throw new Error(`net:${counter.calls}`);
-    return new Response(null, { status: a.status });
-  };
+  return () =>
+    new Promise((resolve) => {
+      const a = present(script[counter.calls], 'script[calls]');
+      counter.calls += 1;
+      if (a.kind === 'throw') throw new Error(`net:${counter.calls}`);
+      resolve(new Response(null, { status: a.status }));
+    });
 }
 
 function observeSettlement(promise: Promise<Response>): SettlementObserver {
@@ -141,10 +142,11 @@ describe('fetchWithRetry model', () => {
   test('spec: defaults are 3 attempts with 2000 ms linear backoff', async () => {
     const { clock, timers } = createHarnessClock();
     let calls = 0;
-    const fetch: HttpFetch = async () => {
-      calls += 1;
-      return new Response(null, { status: 503 });
-    };
+    const fetch: HttpFetch = () =>
+      new Promise((resolve) => {
+        calls += 1;
+        resolve(new Response(null, { status: 503 }));
+      });
     const p = fetchWithRetry('https://x.test/', undefined, { fetch, timers });
     const delays: number[] = [];
     for (let step = 0; step < 10 && calls < 3; step++) {

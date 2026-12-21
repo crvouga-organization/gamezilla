@@ -14,7 +14,7 @@ import { usePuzzleProfileRatings } from './use-puzzle-profile-ratings';
 import { usePuzzleRatingEvents } from './use-puzzle-rating-events';
 import { usePuzzleRatingFeedback } from './use-puzzle-rating-feedback';
 
-const noopRating = (): void => {};
+const noopRating = (): void => undefined;
 
 function usePuzzleShownRatingChange(
   puzzleId: Accessor<string>

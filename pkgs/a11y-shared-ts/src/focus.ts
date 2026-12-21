@@ -4,7 +4,7 @@ import { isInert, isRendered, withStableStyles } from './visibility';
 export function parseTabIndex(raw: string | null): number | null {
   if (raw === null) return null;
   const match = /^[\t\n\f\r ]*([-+]?\d+)/.exec(raw);
-  if (match === null || match[1] === undefined) return null;
+  if (match?.[1] === undefined) return null;
   return Number.parseInt(match[1], 10);
 }
 

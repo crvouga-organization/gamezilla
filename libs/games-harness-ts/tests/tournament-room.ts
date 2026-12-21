@@ -93,7 +93,7 @@ export function tournamentRoom(members: readonly string[]) {
   let state = initial;
   const events: Message[] = [];
   function send(actor: string, payload: Message, accepted = true) {
-    const id = 'command-' + ++ts;
+    const id = `command-${++ts}`;
     const result = room.decide(state, { id, ts, payload }, actor);
     if (!result.ok && accepted) throw new Error(JSON.stringify(result.error));
     expect(result.ok).toBe(accepted);

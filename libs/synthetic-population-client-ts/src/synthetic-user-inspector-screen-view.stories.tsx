@@ -24,7 +24,7 @@ const meta = {
     loading: false,
     failed: false,
     onRefresh: fn(),
-    onInspect: fn(async () => undefined),
+    onInspect: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof SyntheticUserInspectorScreenView>;
 export default meta;
@@ -124,9 +124,7 @@ export const CaptureRequested: Story = {
 export const CaptureFailed: Story = {
   args: {
     snapshot: null,
-    onInspect: fn(async () => {
-      throw new Error('fetch failed: 503');
-    }),
+    onInspect: fn(() => Promise.reject(new Error('fetch failed: 503'))),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

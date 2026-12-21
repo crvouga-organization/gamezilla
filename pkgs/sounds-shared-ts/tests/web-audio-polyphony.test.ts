@@ -37,7 +37,7 @@ function createFakeGainNode(rampCalls: RampCall[]) {
 }
 
 function createFakeAudioContext() {
-  const sources: Array<AudioSourceNodeLike & { stopped: boolean }> = [];
+  const sources: (AudioSourceNodeLike & { stopped: boolean })[] = [];
   const rampCalls: RampCall[] = [];
   const stats = { decodeCount: 0, suspended: 0, resumed: 0 };
   let ctxState = 'running';
@@ -48,13 +48,21 @@ function createFakeAudioContext() {
     },
     currentTime: 1,
     destination: {},
-    async resume() {
-      stats.resumed += 1;
-      ctxState = 'running';
+    resume() {
+      return new Promise<void>((resolve) => {
+        stats.resumed += 1;
+        ctxState = 'running';
+
+        resolve();
+      });
     },
-    async suspend() {
-      stats.suspended += 1;
-      ctxState = 'suspended';
+    suspend() {
+      return new Promise<void>((resolve) => {
+        stats.suspended += 1;
+        ctxState = 'suspended';
+
+        resolve();
+      });
     },
     createGain: () => createFakeGainNode(rampCalls),
     createBufferSource() {
@@ -92,10 +100,11 @@ describe('responsive polyphonic Web Audio playback', () => {
       context: fake.context,
       now: () => 1000,
       maxEffectVoices: 6,
-      fetch: async (url) => {
-        fetchCount += 1;
-        return new Response(new TextEncoder().encode(url));
-      },
+      fetch: (url) =>
+        new Promise((resolve) => {
+          fetchCount += 1;
+          resolve(new Response(new TextEncoder().encode(url)));
+        }),
     });
     const players = Array.from({ length: 7 }, (_, i) =>
       port.createPlayer(`/assets/tabletop-oak-move/${String((i % 2) + 1)}.mp3`)

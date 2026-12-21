@@ -77,12 +77,13 @@ async function openWorld() {
   let actor = HOST;
   let seq = 0;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: actor,
-      deviceId: actor,
-      accountId: null,
-      isAnon: true,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: actor,
+        deviceId: actor,
+        accountId: null,
+        isAnon: true,
+      }),
     getSql: () => counted.db,
     queries: {},
     mutations: mutationRegistry([

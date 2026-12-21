@@ -62,12 +62,16 @@ describe('isTopLevelBoolExpr & isAlertFiring', () => {
 test('evaluateAlertRules filters by scope and production_only and creates WorkItems', async () => {
   const queriesSeen: string[] = [];
   const client: PrometheusClient = {
-    instant: async (query) => {
-      queriesSeen.push(query);
-      if (query.includes('cert')) return [{ labels: { job: 'app' }, value: 0 }];
-      return [{ labels: { route: 'sync' }, value: 2 }];
-    },
-    series: async () => [],
+    instant: (query) =>
+      new Promise((resolve) => {
+        queriesSeen.push(query);
+        if (query.includes('cert')) {
+          resolve([{ labels: { job: 'app' }, value: 0 }]);
+          return;
+        }
+        resolve([{ labels: { route: 'sync' }, value: 2 }]);
+      }),
+    series: () => Promise.resolve([]),
   };
   const rules: readonly AlertRule[] = [
     sampleRule({ key: 'k1', slo: '' }),
@@ -104,10 +108,8 @@ test('evaluateAlertRules filters by scope and production_only and creates WorkIt
 
 test('evaluateAlertRules emits a page WorkItem when Prometheus queries fail', async () => {
   const client: PrometheusClient = {
-    instant: async () => {
-      throw new Error('503 backend down');
-    },
-    series: async () => [],
+    instant: () => Promise.reject(new Error('503 backend down')),
+    series: () => Promise.resolve([]),
   };
   const items = await evaluateAlertRules({
     rules: [sampleRule()],
@@ -161,8 +163,8 @@ spec:
 
 test('evaluateLiveObjectives fails on silent checks across all SLOs', async () => {
   const silentClient: PrometheusClient = {
-    instant: async () => [],
-    series: async () => [],
+    instant: () => Promise.resolve([]),
+    series: () => Promise.resolve([]),
   };
   const failures = await evaluateLiveObjectives({
     files: [OPTIONAL_SPEC],
@@ -314,12 +316,16 @@ test('mergeWorkItemsDocuments preserves collected evidence over skipped or unava
 
 function failedRuns(...workflows: readonly string[]): PrometheusClient {
   return {
-    series: async () => [],
-    instant: async () =>
-      workflows.map((workflow) => ({
-        labels: { app_ci_workflow: workflow },
-        value: 0,
-      })),
+    series: () => Promise.resolve([]),
+    instant: () =>
+      new Promise((resolve) => {
+        resolve(
+          workflows.map((workflow) => ({
+            labels: { app_ci_workflow: workflow },
+            value: 0,
+          }))
+        );
+      }),
   };
 }
 

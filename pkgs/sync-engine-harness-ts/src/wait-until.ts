@@ -71,10 +71,14 @@ function watchTarget(target: UntilTarget): TargetWatch {
   }
 
   return {
-    ready: async () => {
-      if (plainDone !== null) return plainDone();
-      return targetReady(target);
-    },
+    ready: () =>
+      new Promise((resolve) => {
+        if (plainDone !== null) {
+          resolve(plainDone());
+          return;
+        }
+        resolve(targetReady(target));
+      }),
     settle: (): Promise<void> => {
       if (awaitable === null) return Promise.resolve();
       return awaitable.then(() => undefined);

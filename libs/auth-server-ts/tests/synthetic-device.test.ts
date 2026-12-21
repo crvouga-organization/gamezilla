@@ -21,13 +21,14 @@ const API = 'http://api.test';
 
 const IDP: AuthServerPort = {
   provider: 'idp',
-  verifySessionToken: async () => null,
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () => Promise.resolve(null),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 const MONITORED: AuthServerPort = {
   ...IDP,
-  isSyntheticMonitorCredential: async (presented) => presented === TOKEN,
+  isSyntheticMonitorCredential: (presented) =>
+    Promise.resolve(presented === TOKEN),
 };
 
 async function withApi(

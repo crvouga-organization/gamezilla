@@ -124,7 +124,9 @@ export async function trailEnvironmentSources(
   });
   const found = await Promise.all(
     traces.slice(0, 3).map(async (trace) => {
-      if (trace.traceID === undefined) return [];
+      if (trace.traceID === undefined) {
+        return [];
+      }
       return readEnvironmentSpanSources(http, {
         ...access,
         nowMs: input.nowMs,

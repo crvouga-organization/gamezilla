@@ -5,7 +5,7 @@ import type {
 import type { AuthUser } from './auth-user';
 import type { VerifiedSession } from './verified-session';
 
-export interface AuthServerPort {
+export type AuthServerPort = {
   readonly provider: string;
   verifySessionToken(
     token: string,
@@ -15,4 +15,4 @@ export interface AuthServerPort {
   readonly erasableTables?: readonly string[];
   deleteUser(externalUserId: string, tx: SqlTx): Promise<void>;
   isSyntheticMonitorCredential?(presented: string): Promise<boolean>;
-}
+};

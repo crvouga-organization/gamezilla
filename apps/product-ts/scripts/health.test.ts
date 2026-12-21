@@ -222,10 +222,13 @@ async function recordsAFinishedLaneBesideAHungOne(): Promise<void> {
       if (stubs[0] === 'journeys') return new Promise<number>(() => undefined);
       return Promise.resolve(stubs[0] === 'killed' ? null : 0);
     },
-    finished: async (features) => {
-      recorded.push(features);
-      first.resolve();
-    },
+    finished: (features) =>
+      new Promise<void>((resolvePromise) => {
+        recorded.push(features);
+        first.resolve();
+
+        resolvePromise();
+      }),
   });
   await first.promise;
   expect(recorded).toEqual([['data-copies']]);
@@ -332,11 +335,15 @@ test('reward readiness checks each Google seller without requesting ads', async 
   const check = (client: string) =>
     checkRewardPlayer(
       {
-        fetch: async () =>
-          new Response(
-            'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0',
-            { headers: { 'content-type': 'text/plain' } }
-          ),
+        fetch: () =>
+          new Promise((resolve) => {
+            resolve(
+              new Response(
+                'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0',
+                { headers: { 'content-type': 'text/plain' } }
+              )
+            );
+          }),
       },
       origins,
       [client, unit, unit]

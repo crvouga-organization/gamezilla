@@ -204,7 +204,7 @@ test('a long unrated game stops at the study replay limit', () => {
   let rank = 2;
   for (let turn = 0; turn < MAX_PLIES / 2; turn++) {
     if (turn % 48 === 47) {
-      play('h' + rank + 'h' + (rank + 1));
+      play(`${`h${rank}` + 'h'}${rank + 1}`);
       rank++;
     } else {
       const next = (rook + 1) % path.length;

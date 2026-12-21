@@ -59,7 +59,7 @@ const RECORD: FrameRecord = {
   history: false,
 };
 
-const resolved = async (): Promise<void> => undefined;
+const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 function botSessionProps(hostDeciding: boolean): GameSessionScreenViewProps {
   return {

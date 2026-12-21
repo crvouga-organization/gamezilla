@@ -8,11 +8,13 @@ export type SchemaRow = {
   readonly type: string;
 };
 
-export async function listProductHarnessTables(
+export function listProductHarnessTables(
   sqlClient: SqlClient
 ): Promise<readonly SchemaRow[]> {
-  if (isPostgresSqlClient(sqlClient)) {
-    return sqlClient.query<SchemaRow>(sql`
+  return new Promise<readonly SchemaRow[]>((resolve) => {
+    if (isPostgresSqlClient(sqlClient)) {
+      resolve(
+        sqlClient.query<SchemaRow>(sql`
       SELECT
         CASE table_type
           WHEN 'BASE TABLE' THEN 'table'
@@ -25,15 +27,20 @@ export async function listProductHarnessTables(
       ORDER BY
         CASE table_type WHEN 'BASE TABLE' THEN 0 ELSE 1 END,
         table_name
-    `);
-  }
-  return sqlClient.query<SchemaRow>(sql`
+    `)
+      );
+      return;
+    }
+    resolve(
+      sqlClient.query<SchemaRow>(sql`
     SELECT type, name FROM sqlite_master
     WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%'
     ORDER BY
       CASE type WHEN 'table' THEN 0 ELSE 1 END,
       name
-  `);
+  `)
+    );
+  });
 }
 
 async function loadColumnNames(

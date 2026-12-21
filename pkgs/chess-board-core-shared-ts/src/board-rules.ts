@@ -43,7 +43,7 @@ export function chessGameRules(
       const { position, turn } = game.getSnapshot();
       if (game.getSnapshot().isGameOver || turn === player) return false;
       const piece = position[indexFromSquare(square)];
-      return piece !== null && piece !== undefined && piece.color === player;
+      return piece?.color === player;
     },
     legalTargetsFrom: (square) => game.legalMovesFrom(square),
     premoveTargetsFrom: (square) => game.premoveTargetsFrom(square),
@@ -80,7 +80,7 @@ export function controlledRules(args: ControlledRulesArgs): BoardRulesPort {
       if (!premovesEnabled || player === null) return false;
       if (args.turn() === player) return false;
       const piece = args.position()[indexFromSquare(square)];
-      return piece !== null && piece !== undefined && piece.color === player;
+      return piece?.color === player;
     },
     legalTargetsFrom: (square) => args.dests().get(square) ?? EMPTY,
     premoveTargetsFrom: (square) =>

@@ -38,7 +38,7 @@ const meta = {
   args: {
     visible: true,
     onClose: fn(),
-    signOut: fn(async () => undefined),
+    signOut: fn(() => Promise.resolve(undefined)),
   },
 } satisfies Meta<typeof SignOutConfirmationModal>;
 export default meta;
@@ -81,9 +81,7 @@ export const SignedOut: Story = {
 /** Signing out failed: the dialog says so and offers to try again. */
 export const Failed: Story = {
   args: {
-    signOut: fn(async () => {
-      throw new Error('fetch failed: 503');
-    }),
+    signOut: fn(() => Promise.reject(new Error('fetch failed: 503'))),
   },
   play: async ({ canvasElement }) => {
     await confirmSignOut(canvasElement);

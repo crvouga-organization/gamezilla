@@ -13,7 +13,7 @@ function mountBoard() {
   let nextId = 0;
   mountApplication(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <IdProvider createId={() => 'pair-' + ++nextId} random={() => 0.5}>
+      <IdProvider createId={() => `pair-${++nextId}`} random={() => 0.5}>
         <ThemeProvider>
           <SurfaceStackProvider>
             <DenseDragExample />

@@ -70,7 +70,7 @@ function friendRoom(tournament: boolean) {
       ...reference,
     });
     const ts = ++sequence;
-    return room.decide(state, { id: 'command-' + ts, ts, payload }, actor);
+    return room.decide(state, { id: `command-${ts}`, ts, payload }, actor);
   }
   function play(actor: string, input: GameSessionInput) {
     const result = decide(actor, input);

@@ -42,14 +42,10 @@ function openOffline(
     }),
     getClientId: () => 'device',
     sessionQueries: [],
-    postQueries: async () => {
-      throw new Error('offline');
-    },
-    postMutations: async () => {
-      throw new Error('offline');
-    },
+    postQueries: () => Promise.reject(new Error('offline')),
+    postMutations: () => Promise.reject(new Error('offline')),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId,

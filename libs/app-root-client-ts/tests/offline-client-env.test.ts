@@ -112,7 +112,8 @@ test('observation subscriptions preserve injected credentials and the offline li
   });
   const args: ClientPubSubArgs = {
     url: 'wss://app.example.test/api/pubsub',
-    credentials: async () => ({ token: 'test-credential', anonId: 'device' }),
+    credentials: () =>
+      Promise.resolve({ token: 'test-credential', anonId: 'device' }),
     timers: source.timers,
     random: source.random,
     logger: createNoopLogger(),

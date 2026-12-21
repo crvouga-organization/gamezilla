@@ -120,7 +120,7 @@ test('rank is 1-based, non-decreasing down the board, and the board stays bounde
 
 test('preserve the owner rank beyond the leaders without dropping any game filters', () => {
   const matches = Array.from({ length: 30 }, (_, i) =>
-    game('me', 'opponent' + i, 'black')
+    game('me', `opponent${i}`, 'black')
   );
   const board = boardOf(matches, 'me');
   expect(board.entries).toHaveLength(25);
@@ -137,7 +137,7 @@ test('preserve the owner rank beyond the leaders without dropping any game filte
 
 test('a tied owner past row 25 keeps their shared place only in the relevant game', () => {
   const matches = Array.from({ length: 26 }, (_, i) =>
-    game('z-owner', 'player-' + i, 'draw', { fen: 'A' })
+    game('z-owner', `player-${i}`, 'draw', { fen: 'A' })
   );
   matches.push(game('z-owner', 'player-0', 'white', { fen: 'B' }));
   const [a, b] = gameBoardsOf(matches, (row) => row.fen, 'z-owner');

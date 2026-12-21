@@ -65,10 +65,7 @@ export function createRowReuse<T>(): (
     const reused = rows.map((row) => {
       const signature = rowSignature(row);
       const before = previous.get(row.key);
-      const kept =
-        before !== undefined && before.signature === signature
-          ? before.row
-          : row;
+      const kept = before?.signature === signature ? before.row : row;
       next.set(row.key, { signature, row: kept });
       return kept;
     });

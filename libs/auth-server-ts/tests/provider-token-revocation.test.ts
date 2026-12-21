@@ -32,10 +32,11 @@ async function openRevocations(outcomes: readonly ProviderTokenRevocation[]) {
   const attempts: string[] = [];
   const registry = new OutboxConsumerRegistry();
   registerProviderTokenRevocationConsumer(registry, {
-    revokeProviderToken: async (released) => {
-      attempts.push(`${released.provider}:${released.refreshToken}`);
-      return outcomes[attempts.length - 1] ?? 'revoked';
-    },
+    revokeProviderToken: (released) =>
+      new Promise((resolve) => {
+        attempts.push(`${released.provider}:${released.refreshToken}`);
+        resolve(outcomes[attempts.length - 1] ?? 'revoked');
+      }),
   });
   const release = recordReleasedProviderToken({ clock, createId });
   return {

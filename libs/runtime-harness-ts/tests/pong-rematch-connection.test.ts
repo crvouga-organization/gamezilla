@@ -32,29 +32,41 @@ function reconnectingPong(state: RematchState): Driver {
       key: unused,
       isVisible: unused,
       text: unused,
-      wait: async (waitState) => {
-        expect(id).toBe('multiplayer-accept-rematch');
-        expect(waitState).toBe('enabled');
-        state.online = true;
-      },
-      tap: async () => {
-        if (!state.online) throw new Error('needs a connection.');
-        expect(id).toBe('multiplayer-accept-rematch');
-        state.accepted = true;
-      },
+      wait: (waitState) =>
+        new Promise<void>((resolve) => {
+          expect(id).toBe('multiplayer-accept-rematch');
+          expect(waitState).toBe('enabled');
+          state.online = true;
+
+          resolve();
+        }),
+      tap: () =>
+        new Promise<void>((resolve) => {
+          if (!state.online) throw new Error('needs a connection.');
+          expect(id).toBe('multiplayer-accept-rematch');
+          state.accepted = true;
+
+          resolve();
+        }),
       expect: {
         visible: unused,
         text: unused,
-        hidden: async () => {
-          expect(id).toBe('multiplayer-offline');
-        },
+        hidden: () =>
+          new Promise<void>((resolve) => {
+            expect(id).toBe('multiplayer-offline');
+
+            resolve();
+          }),
       },
     }),
   };
 }
 
 function hostOn(ui: Driver): JourneyHost {
-  const act: JourneyHost['act'] = async (_name, gestures) => gestures(ui);
+  const act: JourneyHost['act'] = (_name, gestures) =>
+    new Promise<void>((resolve) => {
+      resolve(gestures(ui));
+    });
   return {
     runId: 'reconnecting-pong',
     browser: null,

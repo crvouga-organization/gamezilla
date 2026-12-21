@@ -24,9 +24,12 @@ function friendEntry(width: 390 | 1440, clock = true) {
         record: null,
         entry: { clock: supported(), local: true, levels: [] },
         opponents: [{ person: 'bob-id', plainName: 'Bob', disabled: false }],
-        onChallenge: async (person, settings) => {
-          sent.push({ person, settings });
-        },
+        onChallenge: (person, settings) =>
+          new Promise<void>((resolve) => {
+            sent.push({ person, settings });
+
+            resolve();
+          }),
       }),
     width
   );

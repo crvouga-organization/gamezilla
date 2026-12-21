@@ -22,10 +22,11 @@ function steppingClock(start: number): () => Date {
 function searchCtx(now: () => Date, hits: { n: number }): QueryCtx {
   return {
     db: {
-      query: async () => {
-        hits.n += 1;
-        return [];
-      },
+      query: () =>
+        new Promise((resolve) => {
+          hits.n += 1;
+          resolve([]);
+        }),
     },
     env: {
       actorId: VIEWER,

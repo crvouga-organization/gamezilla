@@ -73,7 +73,10 @@ test('private hands and private setups cannot offer shared turn control', () => 
       defineGame({
         rules,
         capabilities: { 'vs-human': { localPlayers: true } },
-        turnAutomation: { choose: () => null, perform: async () => {} },
+        turnAutomation: {
+          choose: () => null,
+          perform: () => Promise.resolve(),
+        },
       })
     ).toThrow('local players require a shared public board');
   }

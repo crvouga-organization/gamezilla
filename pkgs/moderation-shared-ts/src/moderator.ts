@@ -140,21 +140,25 @@ function createDisplay<K extends string>(
   };
 }
 
-async function inspectDynamicChecks<K extends string>(
+function inspectDynamicChecks<K extends string>(
   policy: ModerationPolicy<K>,
   kind: K,
   text: string
 ): Promise<StoredDynamicVerdict[]> {
-  const checks = policy.kinds[kind].dynamicChecks;
-  return Promise.all(
-    checks.map(async (check) => {
-      const hit = await check.inspect(text);
-      return {
-        checkKey: checkKey(check),
-        finding: hit === null ? null : toFinding(check, hit),
-      };
-    })
-  );
+  return new Promise<StoredDynamicVerdict[]>((resolve) => {
+    const checks = policy.kinds[kind].dynamicChecks;
+    resolve(
+      Promise.all(
+        checks.map(async (check) => {
+          const hit = await check.inspect(text);
+          return {
+            checkKey: checkKey(check),
+            finding: hit === null ? null : toFinding(check, hit),
+          };
+        })
+      )
+    );
+  });
 }
 
 export function createModerator<K extends string>(

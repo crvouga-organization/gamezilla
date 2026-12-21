@@ -10,7 +10,7 @@ export function maintainFixtureLease(s: ProductHarness, lease: Lease) {
     {
       clock: s.harness.clock,
       createId: runScopedCreateId(s),
-      notify: async () => undefined,
+      notify: () => Promise.resolve(undefined),
     }
   );
   let renewing = false;

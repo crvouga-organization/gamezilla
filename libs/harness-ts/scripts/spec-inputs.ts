@@ -113,9 +113,9 @@ export function specInputProblems(dir: string, root: string): string[] {
   );
 }
 
-function specPartsCount(manifest: {
-  readonly [key: string]: unknown;
-}): number | undefined {
+function specPartsCount(
+  manifest: Readonly<Record<string, unknown>>
+): number | undefined {
   const parts = manifest['specParts'];
   return typeof parts === 'number' ? parts : undefined;
 }

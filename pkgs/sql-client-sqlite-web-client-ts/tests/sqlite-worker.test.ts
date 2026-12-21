@@ -118,7 +118,7 @@ async function openBatchFixture(legacy = false) {
 }
 
 function insertRow(id: number) {
-  return sql`INSERT INTO batch_rows (id, label) VALUES (${id}, ${"it's ? bound " + id})`;
+  return sql`INSERT INTO batch_rows (id, label) VALUES (${id}, ${`it's ? bound ${id}`})`;
 }
 
 test('a fresh schema sized transaction uses six bounded worker requests for 178 statements', async () => {
@@ -138,7 +138,7 @@ test('a fresh schema sized transaction uses six bounded worker requests for 178 
     sql<{ label: string }>`SELECT label FROM batch_rows ORDER BY id`
   );
   expect(rows).toEqual(
-    statements.map((_, id) => ({ label: "it's ? bound " + id }))
+    statements.map((_, id) => ({ label: `it's ? bound ${id}` }))
   );
 });
 

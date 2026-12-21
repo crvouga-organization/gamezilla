@@ -190,7 +190,7 @@ test('Play again opens the new attempt after the local reads show its board', as
       createId: () => String(++id),
       mutations: {
         ...MUTATIONS,
-        mutate: async () => ({ ok: true, mutationId: 'restart' }),
+        mutate: () => Promise.resolve({ ok: true, mutationId: 'restart' }),
       },
     }
   );
@@ -267,7 +267,7 @@ function draftWriter(definition: string): PlaytestProps['writer'] {
       difficulty: '',
       definition,
     }),
-    save: async () => undefined,
+    save: () => Promise.resolve(undefined),
     dirty: constant(false),
     draftId: constant('draft-1'),
     saving: unusedAccessor(),

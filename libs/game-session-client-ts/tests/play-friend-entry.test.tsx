@@ -28,9 +28,12 @@ test('Play a Friend submits chosen settings in one action', () => {
     entryProps({
       canCreate: true,
       entry: { clock: true, local: true, levels: [] },
-      onChallenge: async (person, input) => {
-        chosen.push({ person, input });
-      },
+      onChallenge: (person, input) =>
+        new Promise<void>((resolve) => {
+          chosen.push({ person, input });
+
+          resolve();
+        }),
     })
   );
   expect(screen.getByTestId('play-friend-mode').textContent).toContain(
@@ -66,9 +69,12 @@ test('Play a Friend lists the other people in the space, each one press from a g
       onChallenge: async (person) => {
         if (person) challenged.push(person);
       },
-      onChoose: async (input) => {
-        chosen.push(input);
-      },
+      onChoose: (input) =>
+        new Promise<void>((resolve) => {
+          chosen.push(input);
+
+          resolve();
+        }),
     })
   );
   const people = screen.getAllByTestId('play-friend-challenge');

@@ -89,42 +89,56 @@ export function fakeMetrics(
   const queries: { query: string; atMs: number }[] = [];
   return {
     queries,
-    async series(query, atMs): Promise<readonly SampledSeries[]> {
-      queries.push({ query, atMs });
-      const match = RANGE.exec(query);
-      if (match === null) {
-        throw new Error(`the fake metrics backend cannot read: ${query}`);
-      }
-      const [, name = '', body = '', count = '0', unit = 's'] = match;
-      const fromMs = atMs - Number(count) * secondsPerUnit(unit) * 1000;
-      const clauses = clausesOf(body);
-      return samples
-        .filter((row) => row.name === name && matches(row, clauses))
-        .map((row) => ({
-          labels: row.labels,
-          points: row.points.filter((p) => p.atMs > fromMs && p.atMs <= atMs),
-        }))
-        .filter((row) => row.points.length > 0);
+    series(query, atMs): Promise<readonly SampledSeries[]> {
+      return new Promise<readonly SampledSeries[]>((resolve) => {
+        queries.push({ query, atMs });
+        const match = RANGE.exec(query);
+        if (match === null) {
+          throw new Error(`the fake metrics backend cannot read: ${query}`);
+        }
+        const [, name = '', body = '', count = '0', unit = 's'] = match;
+        const fromMs = atMs - Number(count) * secondsPerUnit(unit) * 1000;
+        const clauses = clausesOf(body);
+        resolve(
+          samples
+            .filter((row) => row.name === name && matches(row, clauses))
+            .map((row) => ({
+              labels: row.labels,
+              points: row.points.filter(
+                (p) => p.atMs > fromMs && p.atMs <= atMs
+              ),
+            }))
+            .filter((row) => row.points.length > 0)
+        );
+      });
     },
-    async instant(query, atMs): Promise<readonly InstantSample[]> {
-      queries.push({ query, atMs });
-      const match = QUERY.exec(query);
-      if (match === null) {
-        throw new Error(`the fake metrics backend cannot read: ${query}`);
-      }
-      const [, name = '', body = '', count = '0', unit = 's'] = match;
-      const seconds = Number(count) * secondsPerUnit(unit);
-      const clauses = clausesOf(body);
-      const chosen = series.filter(
-        (row) => row.name === name && matches(row, clauses)
-      );
-      if (chosen.length === 0) return [];
-      return [
-        {
-          labels: {},
-          value: chosen.reduce((sum, row) => sum + row.perSecond * seconds, 0),
-        },
-      ];
+    instant(query, atMs): Promise<readonly InstantSample[]> {
+      return new Promise<readonly InstantSample[]>((resolve) => {
+        queries.push({ query, atMs });
+        const match = QUERY.exec(query);
+        if (match === null) {
+          throw new Error(`the fake metrics backend cannot read: ${query}`);
+        }
+        const [, name = '', body = '', count = '0', unit = 's'] = match;
+        const seconds = Number(count) * secondsPerUnit(unit);
+        const clauses = clausesOf(body);
+        const chosen = series.filter(
+          (row) => row.name === name && matches(row, clauses)
+        );
+        if (chosen.length === 0) {
+          resolve([]);
+          return;
+        }
+        resolve([
+          {
+            labels: {},
+            value: chosen.reduce(
+              (sum, row) => sum + row.perSecond * seconds,
+              0
+            ),
+          },
+        ]);
+      });
     },
   };
 }

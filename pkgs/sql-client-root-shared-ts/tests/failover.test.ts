@@ -25,7 +25,10 @@ test.each(['query', 'run'] as const)(
     const failing = createFaultInjectingSqlClient(primary.client);
     const db = createFailoverSqlClient({
       primary: failing.client,
-      openFallback: async () => fallback.client,
+      openFallback: () =>
+        new Promise((resolve) => {
+          resolve(fallback.client);
+        }),
     });
     let attempts = 0;
     const rows = await db.transaction(async (tx) => {
@@ -50,9 +53,7 @@ test('caller failures and actual constraints roll back without switching or prob
   const faulty = createFaultInjectingSqlClient(primary.client);
   const db = createFailoverSqlClient({
     primary: faulty.client,
-    openFallback: async () => {
-      throw new Error('unexpected fallback');
-    },
+    openFallback: () => Promise.reject(new Error('unexpected fallback')),
   });
   const businessError = STORAGE_FAULTS.quota();
   await expect(
@@ -80,7 +81,10 @@ test('concurrent failures share one prepared fallback and rebind existing statem
   const hook = new Error('telemetry busy');
   const db = createFailoverSqlClient({
     primary: faulty.client,
-    openFallback: async () => (++opens === 1 ? fallback.client : reset.client),
+    openFallback: () =>
+      new Promise((resolve) => {
+        resolve(++opens === 1 ? fallback.client : reset.client);
+      }),
     prepareFallback: async (client) => {
       prepares++;
       await client.run(sql`UPDATE accounts SET balance=100`);
@@ -128,7 +132,10 @@ test('a fallback that fails preparation closes before later recovery and a healt
   let attempts = 0;
   const db = createFailoverSqlClient({
     primary: failing.client,
-    openFallback: async () => (++attempts === 1 ? failed.client : retry.client),
+    openFallback: () =>
+      new Promise((resolve) => {
+        resolve(++attempts === 1 ? failed.client : retry.client);
+      }),
     prepareFallback: async () => {
       if (attempts === 1) throw new Error('bootstrap failed');
     },
@@ -195,10 +202,11 @@ test('a hung storage deadline fails over once and fallback constraints are never
         clearTimeout: () => {},
       },
     },
-    openFallback: async (reason) => {
-      reasons.push(reason);
-      return fallback.client;
-    },
+    openFallback: (reason) =>
+      new Promise((resolve) => {
+        reasons.push(reason);
+        resolve(fallback.client);
+      }),
   });
   await db.connect();
   faulty.hang();
@@ -239,14 +247,13 @@ test('an error object used by a caller does not suppress a later physical failur
   const faulty = createFaultInjectingSqlClient(primary.client);
   const db = createFailoverSqlClient({
     primary: faulty.client,
-    openFallback: async () => fallback.client,
+    openFallback: () =>
+      new Promise((resolve) => {
+        resolve(fallback.client);
+      }),
   });
   const loss = STORAGE_FAULTS.io();
-  await expect(
-    db.transaction(async () => {
-      throw loss;
-    })
-  ).rejects.toBe(loss);
+  await expect(db.transaction(() => Promise.reject(loss))).rejects.toBe(loss);
   faulty.failNextCallWith(loss);
   expect(await db.query(all)).toEqual([{ id: 'fallback', balance: 500 }]);
 });
@@ -259,10 +266,15 @@ test('synchronous prepare failure is attributed to storage and retries a snapsho
   };
   const db = createFailoverSqlClient({
     primary: primary.client,
-    openFallback: async () => fallback.client,
+    openFallback: () =>
+      new Promise((resolve) => {
+        resolve(fallback.client);
+      }),
   });
   expect(
-    await db.transaction((tx) => tx.prepare(all).query(), 'read-only-snapshot')
+    await db.transaction(async (tx) => {
+      return tx.prepare(all).query();
+    }, 'read-only-snapshot')
   ).toEqual([{ id: 'fallback', balance: 500 }]);
   expect(fallback.modes).toEqual(['read-only-snapshot']);
 });
@@ -275,13 +287,14 @@ test('prepared handles rebind when primary reset replaces the underlying databas
     primary: {
       ...primary.client,
       prepare: (q) => backend.prepare(q),
-      resetDatabase: async () => {
-        backend = replacement.client;
-      },
+      resetDatabase: () =>
+        new Promise<void>((resolve) => {
+          backend = replacement.client;
+
+          resolve();
+        }),
     },
-    openFallback: async () => {
-      throw new Error('unexpected failover');
-    },
+    openFallback: () => Promise.reject(new Error('unexpected failover')),
   });
   const read = db.prepare(all);
   expect(await read.query()).toEqual([{ id: 'before', balance: 500 }]);
@@ -294,7 +307,10 @@ test('ordinary transaction reads preserve storage error attribution', async () =
   const faulty = createFaultInjectingSqlClient(primary.client);
   const db = createFailoverSqlClient({
     primary: faulty.client,
-    openFallback: async () => fallback.client,
+    openFallback: () =>
+      new Promise((resolve) => {
+        resolve(fallback.client);
+      }),
   });
   const rows = await db.transaction(async (tx) => {
     if (!db.failedOver()) faulty.failNextCallWith(STORAGE_FAULTS.io());
@@ -326,11 +342,12 @@ test('a failed primary reset switches once and a failed replacement preserves th
         },
       },
     },
-    openFallback: async (reason) => {
-      reasons.push(reason);
-      if (reasons.length === 2) throw new Error('replacement unavailable');
-      return reasons.length === 1 ? memory.client : replacement.client;
-    },
+    openFallback: (reason) =>
+      new Promise((resolve) => {
+        reasons.push(reason);
+        if (reasons.length === 2) throw new Error('replacement unavailable');
+        resolve(reasons.length === 1 ? memory.client : replacement.client);
+      }),
   });
   const read = db.prepare(all);
   await db.resetDatabase?.();

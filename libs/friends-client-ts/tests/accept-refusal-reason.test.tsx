@@ -15,22 +15,27 @@ afterEach(cleanup);
 
 function refusingClient(code: string, message: string): MutationClient {
   return {
-    query: async () => [],
-    mutate: async () => ({
-      ok: false,
-      failures: [{ rule: code, code, message }],
-    }),
-    drain: async () => undefined,
+    query: () => Promise.resolve([]),
+    mutate: () =>
+      Promise.resolve({
+        ok: false,
+        failures: [{ rule: code, code, message }],
+      }),
+    drain: () => Promise.resolve(undefined),
   };
 }
 
 type Accept = (code: string, message: string) => Promise<unknown>;
 
-async function refusalOf(accepting: Promise<void>): Promise<unknown> {
-  return accepting.then(
-    () => null,
-    (error: unknown) => error
-  );
+function refusalOf(accepting: Promise<void>): Promise<unknown> {
+  return new Promise<unknown>((resolve) => {
+    resolve(
+      accepting.then(
+        () => null,
+        (error: unknown) => error
+      )
+    );
+  });
 }
 
 function rendered<T>(client: MutationClient, use: () => T): T {
@@ -58,8 +63,8 @@ const fromInbox: Accept = (code, message) =>
   refusalOf(
     rendered(refusingClient(code, message), useAnswerFromInbox)(
       {
-        markRead: async () => undefined,
-        archive: async () => undefined,
+        markRead: () => Promise.resolve(undefined),
+        archive: () => Promise.resolve(undefined),
         performAction: () =>
           Promise.reject(new InboxChoiceRefused(code, message)),
       },

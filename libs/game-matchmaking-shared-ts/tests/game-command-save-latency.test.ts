@@ -204,12 +204,12 @@ function stubRooms(
 ): RoomServicePort {
   return {
     read,
-    hasAuthority: async () => false,
-    send: async () => ({ ok: true, state: {} }),
-    setAvailability: async () => {},
-    disconnect: async () => {},
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => {},
+    hasAuthority: () => Promise.resolve(false),
+    send: () => Promise.resolve({ ok: true, state: {} }),
+    setAvailability: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    eraseIdentity: () => Promise.resolve(),
   };
 }
 
@@ -232,11 +232,14 @@ test('playMultiplayerMove overlaps room device-control read with space membershi
       },
       run: (q) => db.run(q),
     });
-    const rooms = stubRooms(async () => {
-      roomReadStartedBeforeSpaceResolved = !spaceResolved;
-      spaceGate.resolve();
-      return {};
-    });
+    const rooms = stubRooms(
+      () =>
+        new Promise((resolvePromise) => {
+          roomReadStartedBeforeSpaceResolved = !spaceResolved;
+          spaceGate.resolve();
+          resolvePromise({});
+        })
+    );
     const moveArgs = {
       spaceId: 'space-1',
       gameId: 'game-1',
@@ -324,10 +327,13 @@ test('playMultiplayerMove skips room device-control check when reading the recei
   const { db, env } = await openServerMoveFixture();
   try {
     let roomReadCalls = 0;
-    const rooms = stubRooms(async () => {
-      roomReadCalls += 1;
-      return {};
-    });
+    const rooms = stubRooms(
+      () =>
+        new Promise((resolve) => {
+          roomReadCalls += 1;
+          resolve({});
+        })
+    );
     const tx: MutationDb = {
       query: (q) => {
         if (q.sql.includes('chess_multiplayer_commands')) {

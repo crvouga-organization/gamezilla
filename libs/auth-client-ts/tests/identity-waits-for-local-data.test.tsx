@@ -32,7 +32,7 @@ const BOB = '5a59aace-737d-4a8b-a4c4-b5ff90ca743e';
 const idleSession: AuthSessionStore = {
   getSnapshot: () => AUTH_SESSION_INITIAL,
   subscribe: () => () => undefined,
-  refresh: async () => undefined,
+  refresh: () => Promise.resolve(undefined),
 };
 
 function slowLocalDatabase() {
@@ -90,10 +90,10 @@ function Probe() {
 
 function mount(engine: SyncEngine) {
   const storage = new SecureStorageStore({
-    getItem: async (key: string) =>
-      key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      Promise.resolve(key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const port = authClientPortDouble({
     provider: 'better-auth',

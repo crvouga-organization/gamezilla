@@ -88,11 +88,13 @@ test('PostgreSQL leases claimed deliveries to the drain that claimed them', asyn
 test('PostgreSQL holds the drain schedule for one round at a time', async () => {
   const h = await openPostgresOutbox();
   try {
-    const first = await runOutboxDrainRound(h.deps, async () =>
-      runOutboxDrainRound(h.deps, async () => 'overlapping')
-    );
+    const first = await runOutboxDrainRound(h.deps, async () => {
+      return runOutboxDrainRound(h.deps, () => Promise.resolve('overlapping'));
+    });
     expect(first).toEqual({ ran: true, value: { ran: false } });
-    expect(await runOutboxDrainRound(h.deps, async () => 'next')).toEqual({
+    expect(
+      await runOutboxDrainRound(h.deps, () => Promise.resolve('next'))
+    ).toEqual({
       ran: true,
       value: 'next',
     });

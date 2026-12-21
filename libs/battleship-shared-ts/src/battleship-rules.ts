@@ -150,7 +150,7 @@ export function resolveBattleshipShot(
   );
   const shotBody =
     planned.round === 'radar'
-      ? outcomes + '@' + radarContacts(fleet, proposal.slice('radar/'.length))
+      ? `${outcomes + '@'}${radarContacts(fleet, proposal.slice('radar/'.length))}`
       : outcomes;
   const body =
     shotBody +

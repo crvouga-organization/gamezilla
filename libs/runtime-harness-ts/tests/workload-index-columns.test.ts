@@ -21,25 +21,26 @@ test('fresh database workload reconciliation uses only declared columns', async 
   });
   db.parseStatement = (sql) => parseWithNodeSqlParser(sql, 'PostgreSQL');
   const execute = db.execute.bind(db);
-  db.execute = async (action, deadline) => {
-    if (action.kind === 'create' && action.definition !== null) {
-      const definition = action.definition;
-      const columns = requirePresent(
-        schema.tables[definition.table],
-        `the declared table ${definition.table}`
-      );
-      for (const column of [
-        ...definition.columns.map((key) => key.name),
-        ...definition.include,
-      ]) {
-        expect(
-          [...MANAGED_IMPLICIT_COLUMN_NAMES, ...Object.keys(columns)],
-          `${definition.table}.${column}`
-        ).toContain(column);
+  db.execute = (action, deadline) =>
+    new Promise((resolve) => {
+      if (action.kind === 'create' && action.definition !== null) {
+        const definition = action.definition;
+        const columns = requirePresent(
+          schema.tables[definition.table],
+          `the declared table ${definition.table}`
+        );
+        for (const column of [
+          ...definition.columns.map((key) => key.name),
+          ...definition.include,
+        ]) {
+          expect(
+            [...MANAGED_IMPLICIT_COLUMN_NAMES, ...Object.keys(columns)],
+            `${definition.table}.${column}`
+          ).toContain(column);
+        }
       }
-    }
-    return execute(action, deadline);
-  };
+      resolve(execute(action, deadline));
+    });
   await runMigrateIndexReconcile({
     manifest: await extractAppWorkload(),
     db,

@@ -39,7 +39,7 @@ function assertBots(
   simulation?: RegisteredSimulation
 ): void {
   const human = capabilities['vs-human'];
-  if (human?.localPlayers !== undefined && human.localPlayers !== true)
+  if (human?.localPlayers !== undefined && !human.localPlayers)
     throw new Error(`${id}: localPlayers must be true when offered`);
   const bot = capabilities['vs-bot'];
   if (bot === undefined) return;
@@ -78,7 +78,7 @@ export function assertTurnGameCapabilities(
       'notice.side': matched.notice?.side,
       'notice.ending': matched.notice?.ending,
     });
-    if (matched.clockChoices !== undefined && matched.clockChoices !== true)
+    if (matched.clockChoices !== undefined && !matched.clockChoices)
       throw new Error(
         `${id}: matchmaking.clockChoices is true when turn clocks are offered, otherwise leave it out`
       );

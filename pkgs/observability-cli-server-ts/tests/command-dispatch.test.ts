@@ -44,27 +44,42 @@ async function context() {
     nowMs: GYM_NOW_MS,
     store: new NdjsonTraceStore(
       {
-        async get(key) {
-          const value = values.get(key);
-          if (value === undefined) return null;
-          const bytes = new TextEncoder().encode(value);
-          return {
-            body: new Blob([bytes]).stream(),
-            contentType: 'application/x-ndjson',
-            size: bytes.byteLength,
-          };
+        get(key) {
+          return new Promise((resolve) => {
+            const value = values.get(key);
+            if (value === undefined) {
+              resolve(null);
+              return;
+            }
+            const bytes = new TextEncoder().encode(value);
+            resolve({
+              body: new Blob([bytes]).stream(),
+              contentType: 'application/x-ndjson',
+              size: bytes.byteLength,
+            });
+          });
         },
-        async put() {},
-        async head(key) {
-          return values.has(key);
+        put() {
+          return Promise.resolve();
         },
-        async delete() {},
-        async deleteMany() {},
-        async getUri() {
-          return null;
+        head(key) {
+          return new Promise((resolve) => {
+            resolve(values.has(key));
+          });
         },
-        async listKeys() {
-          return [...values.keys()].sort();
+        delete() {
+          return Promise.resolve();
+        },
+        deleteMany() {
+          return Promise.resolve();
+        },
+        getUri() {
+          return Promise.resolve(null);
+        },
+        listKeys() {
+          return new Promise((resolve) => {
+            resolve([...values.keys()].sort());
+          });
         },
         withPrefix() {
           return this;
@@ -73,7 +88,7 @@ async function context() {
       'dispatch'
     ),
     identityResolver: {
-      resolve: async () => null,
+      resolve: () => Promise.resolve(null),
       resolvePeople: async () => [
         { userId: GYM_PERSON.userId, matchedAs: 'name' as const },
       ],
@@ -116,7 +131,12 @@ describe('every command that help lists is a command', () => {
     const result = await platformCommand(
       parseArgs(['platform', '--service', 'api']),
       {
-        http: { fetch: async () => new Response('{}', { status: 500 }) },
+        http: {
+          fetch: () =>
+            new Promise((resolve) => {
+              resolve(new Response('{}', { status: 500 }));
+            }),
+        },
         nowMs: GYM_NOW_MS,
         accountId: 'account',
         token: 'token',

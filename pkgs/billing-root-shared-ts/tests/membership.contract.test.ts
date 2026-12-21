@@ -108,17 +108,21 @@ class OtherProviderBilling implements MembershipBilling {
     if (plan !== undefined)
       this.world.plans.set(id, { ...plan, phase: 'over' });
   }
-  async closeCheckouts(holder: string): Promise<MembershipChange | null> {
-    if (this.world.down) throw new Error('other provider: 503');
-    this.world.closed.set(holder, (this.world.closed.get(holder) ?? 0) + 1);
-    const live = this.livePlan(holder);
-    return live === undefined ? null : this.changeOf(live, false);
+  closeCheckouts(holder: string): Promise<MembershipChange | null> {
+    return new Promise<MembershipChange | null>((resolve) => {
+      if (this.world.down) throw new Error('other provider: 503');
+      this.world.closed.set(holder, (this.world.closed.get(holder) ?? 0) + 1);
+      const live = this.livePlan(holder);
+      resolve(live === undefined ? null : this.changeOf(live, false));
+    });
   }
 
-  async readLiveMembership(holder: string): Promise<MembershipChange | null> {
-    if (this.world.down) throw new Error('other provider: 503');
-    const live = this.livePlan(holder);
-    return live === undefined ? null : this.changeOf(live, false);
+  readLiveMembership(holder: string): Promise<MembershipChange | null> {
+    return new Promise<MembershipChange | null>((resolve) => {
+      if (this.world.down) throw new Error('other provider: 503');
+      const live = this.livePlan(holder);
+      resolve(live === undefined ? null : this.changeOf(live, false));
+    });
   }
 
   private livePlan(holder: string): Plan | undefined {
@@ -129,11 +133,11 @@ class OtherProviderBilling implements MembershipBilling {
     );
   }
 
-  async readPayments() {
-    return [];
+  readPayments() {
+    return Promise.resolve([]);
   }
-  async refundPayment(): Promise<void> {
-    throw new Error('This contract fixture has no payments');
+  refundPayment(): Promise<void> {
+    return Promise.reject(new Error('This contract fixture has no payments'));
   }
 
   constructor(private readonly world: OtherProvider) {}

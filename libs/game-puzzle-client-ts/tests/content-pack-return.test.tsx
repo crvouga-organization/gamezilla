@@ -40,11 +40,11 @@ const content = {
       title: 'Pack ' + pack,
       description: '',
       puzzles: [1, 2, 3].map((n) => ({
-        id: pack + n,
-        title: pack + n,
+        id: `${pack}${n}`,
+        title: `${pack}${n}`,
         description: '',
         difficulty: 'Easy',
-        definition: 'Board ' + pack + n,
+        definition: `${'Board ' + pack}${n}`,
         witness: [],
       })),
     }))
@@ -68,13 +68,13 @@ function attempt(
 ): ContentAttempt {
   const source = row(title);
   return {
-    id: 'attempt-' + order,
+    id: `attempt-${order}`,
     owner_id: 'me',
     game_id: gameId,
     source_id: source.id,
     puzzle_id: source.document_id,
     pack_revision_id: pack.id,
-    current_position_id: 'position-' + order,
+    current_position_id: `position-${order}`,
     mode: 'ordinary',
     activity_order: order,
     updated_at: '',

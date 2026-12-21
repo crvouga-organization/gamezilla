@@ -69,7 +69,7 @@ export function SyntheticUserScreen(): JSX.Element {
           canControl={false}
           canReplay={false}
           onRefresh={() => undefined}
-          onCommand={async () => undefined}
+          onCommand={() => Promise.resolve(undefined)}
           onOpen={() => undefined}
         />
       )}

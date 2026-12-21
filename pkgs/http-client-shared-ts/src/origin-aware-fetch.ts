@@ -11,19 +11,21 @@ export function createOriginAwareFetch(args: {
 }): HttpFetch {
   const inner = args.fetch;
   const availability = args.availability;
-  return async (input, init) => {
-    const href = requestHref(input);
-    if (shouldBypassGate(availability, href)) {
-      return inner(input, init);
-    }
-    const signal =
-      init?.signal ?? (input instanceof Request ? input.signal : null);
-    if (signal?.aborted) throw new HttpAbortError();
-    if (availability.isKnownUnreachable()) {
-      throw new HttpNetworkError('The connection is currently unavailable.');
-    }
-    return fetchAndNote(inner, availability, input, init);
-  };
+  return (input, init) =>
+    new Promise((resolve) => {
+      const href = requestHref(input);
+      if (shouldBypassGate(availability, href)) {
+        resolve(inner(input, init));
+        return;
+      }
+      const signal =
+        init?.signal ?? (input instanceof Request ? input.signal : null);
+      if (signal?.aborted) throw new HttpAbortError();
+      if (availability.isKnownUnreachable()) {
+        throw new HttpNetworkError('The connection is currently unavailable.');
+      }
+      resolve(fetchAndNote(inner, availability, input, init));
+    });
 }
 
 function shouldBypassGate(

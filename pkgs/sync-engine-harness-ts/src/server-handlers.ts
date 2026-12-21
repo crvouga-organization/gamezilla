@@ -85,8 +85,8 @@ export function createHandleMutations(
     }
     const stickyAuth = ctx.getAuth();
     const failAfter = opts?.failInsideTxnAfter;
-    const result = await ctx.db.transaction(async (tx) =>
-      processMutationsBatch({
+    const result = await ctx.db.transaction(async (tx) => {
+      return processMutationsBatch({
         transaction: tx,
         registry: ctx.mutations,
         auth: stickyAuth,
@@ -105,8 +105,8 @@ export function createHandleMutations(
               },
             }
           : {}),
-      })
-    );
+      });
+    });
     if (result.accepted > 0) ctx.onOperationsAccepted?.();
     const captures = result.applied.map((a) => a.capture);
     const checkpoints = await notifyApplied({

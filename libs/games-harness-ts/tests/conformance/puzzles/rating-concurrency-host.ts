@@ -72,7 +72,9 @@ function overlapProfileReads(db: SqlClient): SqlClient {
             const rows = await tx.query(q);
             if (
               reads < 2 &&
-              /SELECT rating, rating_deviation, volatility_micros/.test(q.sql)
+              q.sql.includes(
+                'SELECT rating, rating_deviation, volatility_micros'
+              )
             ) {
               reads++;
               if (reads === 2) release();
@@ -112,12 +114,13 @@ async function seedProfile(db: SqlClient, profileId: string): Promise<void> {
 async function openSyncApp(overlap: SqlClient) {
   let id = 0;
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => overlap,
     queries: {},
     mutations: mutationRegistry([...(await GAME_PUZZLE_SUB.mutations())]),

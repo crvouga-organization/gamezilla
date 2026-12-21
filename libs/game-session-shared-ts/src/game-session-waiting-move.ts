@@ -10,8 +10,7 @@ export function gameSessionChoiceWaits(
 ): boolean {
   return (
     choice.operation === 'move' &&
-    game !== null &&
-    game.status === 'active' &&
+    game?.status === 'active' &&
     gameSessionPersonSide(game, actor) !== null &&
     (rules.forPosition(game.fen).setup !== undefined ||
       rules.turnsForPosition(game.fen)?.hands !== undefined) &&

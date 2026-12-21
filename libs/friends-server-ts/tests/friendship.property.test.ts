@@ -152,9 +152,15 @@ const arbPairAction = fc
 const arbTick = fc
   .constantFrom(0, 1, 60_000, RESEND_COOLDOWN_MS - 1, RESEND_COOLDOWN_MS)
   .map((ms) =>
-    step(`tick(${ms})`, async (m) => {
-      m.nowMs += ms;
-    })
+    step(
+      `tick(${ms})`,
+      (m) =>
+        new Promise<void>((resolve) => {
+          m.nowMs += ms;
+
+          resolve();
+        })
+    )
   );
 
 const arbCommands = fc.commands(

@@ -21,7 +21,10 @@ const reportDir = mkdtempSync(join(tmpdir(), 'gherkin-evidence-'));
 afterAll(() => removeTree(reportDir, { whenLocked: 'leave' }));
 
 const { Then } = stepsFor<object>();
-setWorld<object>({ create: async () => ({}), dispose: async () => {} });
+setWorld<object>({
+  create: () => Promise.resolve({}),
+  dispose: () => Promise.resolve(),
+});
 Then('the evidence world holds', (w) => observeCase(w, 'current-route'));
 Then('the evidence world cannot run here', (w) => {
   observeCase(w, 'partial-route');

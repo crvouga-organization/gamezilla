@@ -51,10 +51,11 @@ function openHost(db: SqlClient, withExecutor: boolean) {
           implementMutation(notify, {
             execute: ({ operation }, { to }) =>
               operation.step('send', {
-                run: async () => {
-                  sent.push(to);
-                  return { delivered: true };
-                },
+                run: () =>
+                  new Promise((resolve) => {
+                    sent.push(to);
+                    resolve({ delivered: true });
+                  }),
                 result: z.object({ delivered: z.boolean() }),
               }),
           }),
@@ -63,12 +64,13 @@ function openHost(db: SqlClient, withExecutor: boolean) {
   );
   const accepted: string[] = [];
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([]),
     mutations: mutationRegistry([notify]),
@@ -139,7 +141,9 @@ async function post(
 }
 
 test('startup fails when a server-only mutation has no implementation', async () => {
-  await expect(withHost(false, async () => undefined)).rejects.toThrow(
+  await expect(
+    withHost(false, () => Promise.resolve(undefined))
+  ).rejects.toThrow(
     /Server mutation notifyCustomer has no server implementation/
   );
 });
@@ -167,7 +171,7 @@ async function readOperations(host: Host) {
   return queryResponsesSchema.parse(read.json['responses']);
 }
 
-test('an upload is acknowledged as accepted, executes later through the worker, and is queryable', async () =>
+test('an upload is acknowledged as accepted, executes later through the worker, and is queryable', () =>
   withHost(true, async (host) => {
     const uploaded = await post(host.app, '/mutations', upload('{"to":"bob"}'));
     expect(uploaded.status).toBe(200);
@@ -195,7 +199,7 @@ test('an upload is acknowledged as accepted, executes later through the worker, 
     expect(missing).toEqual({ status: 'denied' });
   }));
 
-test('malformed arguments are refused before anything is accepted', async () =>
+test('malformed arguments are refused before anything is accepted', () =>
   withHost(true, async (host) => {
     const uploaded = await post(
       host.app,
@@ -215,7 +219,7 @@ for (const [name, fields] of Object.entries({
 })) {
   test(
     'an action with ' + name + ' cannot settle as a successful ordinary result',
-    async () =>
+    () =>
       withHost(true, async (host) => {
         const uploaded = await post(
           host.app,
@@ -228,11 +232,13 @@ for (const [name, fields] of Object.entries({
         const executors = mutationExecutorRegistry([
           {
             contract: notify,
-            execute: async () => ({
-              delivered: true,
-              requiresAction: true,
-              ...fields,
-            }),
+            execute: async () => {
+              return {
+                delivered: true,
+                requiresAction: true,
+                ...fields,
+              };
+            },
           },
         ]);
         await drainWorker({ ...host, executors });

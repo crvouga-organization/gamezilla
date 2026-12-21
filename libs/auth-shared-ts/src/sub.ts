@@ -17,5 +17,5 @@ export const AUTH_SUB = defineSub({
     'ownExternalAccounts',
   ],
   queries: AUTH_QUERIES,
-  mutations: async () => AUTH_MUTATIONS,
+  mutations: () => Promise.resolve(AUTH_MUTATIONS),
 });

@@ -11,10 +11,12 @@ export const toggleActivityReactionMutation = defineMutation({
     targetOwnerId: z.string().min(1).max(64),
     emoji: reactionEmojiSchema,
   }),
-  async run() {
-    throw new MutationError(
-      'REACTIONS_DISABLED',
-      'Activity reactions are disabled.'
-    );
+  run() {
+    return new Promise<never>(() => {
+      throw new MutationError(
+        'REACTIONS_DISABLED',
+        'Activity reactions are disabled.'
+      );
+    });
   },
 });

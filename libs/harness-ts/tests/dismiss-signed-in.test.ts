@@ -33,21 +33,30 @@ test('Done dismisses sign-in once while the close control remains visible during
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => state.phase !== 'closed',
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(state.phase !== 'closed');
+        }),
       text: unused,
-      tap: async () => {
-        taps.push(id);
-        if (id !== Handles.authSignedInDone)
-          throw new Error('node auth-modal-close tap: the element is gone');
-        state.phase = 'fading';
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          taps.push(id);
+          if (id !== Handles.authSignedInDone)
+            throw new Error('node auth-modal-close tap: the element is gone');
+          state.phase = 'fading';
+
+          resolve();
+        }),
       expect: {
         visible: unused,
-        hidden: async () => {
-          expect(id).toBe(Handles.authModalClose);
-          expect(state.phase).toBe('fading');
-          state.phase = 'closed';
-        },
+        hidden: () =>
+          new Promise<void>((resolve) => {
+            expect(id).toBe(Handles.authModalClose);
+            expect(state.phase).toBe('fading');
+            state.phase = 'closed';
+
+            resolve();
+          }),
         text: unused,
       },
     }),

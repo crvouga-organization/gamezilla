@@ -18,7 +18,7 @@ const result = {
 
 test('transaction and prepared rows decode safe bigint strings without changing text or unsafe integers', async () => {
   const client = createPgSessionClient(
-    { query: async () => result },
+    { query: () => Promise.resolve(result) },
     createPostgresDbScope('public')
   );
   const query = sql<{
@@ -34,6 +34,6 @@ test('transaction and prepared rows decode safe bigint strings without changing 
     expect(rows).toEqual([
       { attempts: 0, large: '9007199254740993', label: '001' },
     ]);
-    expect(Number(rows[0]?.['attempts']) + 1).toBe(1);
+    expect(Number(rows[0]?.attempts) + 1).toBe(1);
   }
 });

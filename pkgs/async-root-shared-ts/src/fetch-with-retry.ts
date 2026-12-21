@@ -1,13 +1,13 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
 
-export interface FetchRetryOptions {
+export type FetchRetryOptions = {
   readonly attempts?: number;
   readonly delayMs?: number;
   readonly shouldRetry?: (res: Response) => boolean;
   readonly fetch: HttpFetch;
   readonly timers: Timers;
-}
+};
 
 const DEFAULT_ATTEMPTS = 3;
 const DEFAULT_DELAY_MS = 2_000;

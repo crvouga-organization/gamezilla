@@ -2,21 +2,21 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import type { PostgresDbScope } from './postgres-db-scope';
 
-export interface RunResult {
+export type RunResult = {
   changes: number;
   lastInsertRowid: number;
-}
+};
 
-export interface PreparedStatement<
+export type PreparedStatement<
   T extends Record<string, unknown> = Record<string, unknown>,
-> {
+> = {
   query(params?: Value[]): Promise<T[]>;
   run(params?: Value[]): Promise<RunResult>;
-}
+};
 
 export type SqlTransactionMode = 'read-only-snapshot' | 'read-committed';
 
-export interface SqlClient {
+export type SqlClient = {
   connect(): Promise<void>;
 
   disconnect(): Promise<void>;
@@ -35,13 +35,13 @@ export interface SqlClient {
   prepare<T extends Record<string, unknown>>(
     query: Sql<T>
   ): PreparedStatement<T>;
-}
+};
 
 export type SqlTx = Pick<SqlClient, 'query' | 'run' | 'runBatch'>;
 
-export interface PostgresSqlClient extends SqlClient {
+export type PostgresSqlClient = SqlClient & {
   readonly dbScope: PostgresDbScope;
-}
+};
 
 const PIPELINED_COMMIT_SYMBOL = Symbol.for(
   '@pkgs/sql-client-root-shared-ts/pipelined-commit'

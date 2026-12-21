@@ -220,7 +220,7 @@ async function lease(s: ProductHarness, member: LiveSyntheticUser) {
 async function renew(s: ProductHarness, run: Running): Promise<void> {
   const owned = await lease(s, run.member);
   const answering = (run.renewal?.waitingOpponents.length ?? 0) > 0;
-  if (owned === null || (await renewed(s, owned, run)) === false) {
+  if (owned === null || !(await renewed(s, owned, run))) {
     run.closed = true;
     return;
   }

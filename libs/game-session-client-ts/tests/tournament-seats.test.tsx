@@ -82,9 +82,12 @@ test('a tournament host can invite only the assigned member into a released seat
   mountFrame(() =>
     setupProps({
       onShare: () => {},
-      onChoose: async (input) => {
-        chosen.push(input);
-      },
+      onChoose: (input) =>
+        new Promise<void>((resolve) => {
+          chosen.push(input);
+
+          resolve();
+        }),
       setup: hostSetup({
         seats: [
           setupSeat('white', { kind: 'open' }, '', { reserved: true, choices }),
@@ -172,20 +175,23 @@ test('declining a pairing leaves the same seat available to reclaim and release'
   const chosen: unknown[] = [];
   mountFrame(() =>
     setupProps({
-      onChoose: async (input) => {
-        chosen.push(input);
-        setGame((last) =>
-          configureGameSession(
-            last,
-            {
-              ...input,
-              gameId: last.id,
-              revision: last.revision,
-            },
-            'jordan'
-          )
-        );
-      },
+      onChoose: (input) =>
+        new Promise<void>((resolve) => {
+          chosen.push(input);
+          setGame((last) =>
+            configureGameSession(
+              last,
+              {
+                ...input,
+                gameId: last.id,
+                revision: last.revision,
+              },
+              'jordan'
+            )
+          );
+
+          resolve();
+        }),
       setup: hostSetup({
         seats: [
           jordanSeat(game()),

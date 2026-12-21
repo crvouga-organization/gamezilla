@@ -29,7 +29,7 @@ afterEach(cleanup);
 const idleSession: AuthSessionStore = {
   getSnapshot: () => AUTH_SESSION_INITIAL,
   subscribe: () => () => undefined,
-  refresh: async () => undefined,
+  refresh: () => Promise.resolve(undefined),
 };
 
 function engineAnswering(firstSyncError: string | null) {

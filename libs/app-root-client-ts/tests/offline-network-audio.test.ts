@@ -30,7 +30,7 @@ describe('offline audio playback boundary', () => {
     const offline = makeStubOffline(false);
 
     const inner = createInMemoryAudioPlaybackPort();
-    const kindsSeen: Array<AudioPlayerKind | undefined> = [];
+    const kindsSeen: (AudioPlayerKind | undefined)[] = [];
     const wrapped = createOfflineAudioPlayback(offline, {
       ...inner,
       createPlayer(source, kind) {

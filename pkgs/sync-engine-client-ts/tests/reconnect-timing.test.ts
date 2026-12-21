@@ -50,7 +50,7 @@ async function openDevice(reconcileIntervalMs = 0) {
   await db.connect();
   const time = createHarnessClock();
   const asked: string[] = [];
-  const waiting: Array<() => void> = [];
+  const waiting: (() => void)[] = [];
   const app = {
     reachable: true,
     answersAfterMs: 0,
@@ -81,14 +81,15 @@ async function openDevice(reconcileIntervalMs = 0) {
         ? Promise.resolve()
         : new Promise<void>((resolve) => waiting.push(resolve)),
     postQueries: answering(app, time),
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',
@@ -109,7 +110,7 @@ type App = {
   answersAfterMs: number;
   attempts: number;
   readonly asked: string[];
-  readonly waiting: Array<() => void>;
+  readonly waiting: (() => void)[];
 };
 
 function deviceHandle(

@@ -112,7 +112,7 @@ function addPeer(
         ? null
         : simulationDeviceRoom(room, person).live.send(message);
     },
-    measure: () => {},
+    measure: () => undefined,
   });
   const peer: ModelPeer = { person, replica, latest: null };
   const room = present(

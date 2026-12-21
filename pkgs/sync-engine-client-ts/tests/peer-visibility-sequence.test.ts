@@ -27,8 +27,8 @@ import { emptySql, unexpectedCall } from './engine-doubles';
 
 afterEach(() => metrics.disable());
 
-function peerOutcomes(): Array<readonly [string, string]> {
-  const outcomes: Array<readonly [string, string]> = [];
+function peerOutcomes(): (readonly [string, string])[] {
+  const outcomes: (readonly [string, string])[] = [];
   const meter: Meter = {
     createCounter: (name: string) => ({
       add: (_value: number, attrs?: Attributes) => {
@@ -59,7 +59,7 @@ function peerOutcomes(): Array<readonly [string, string]> {
 }
 
 const pubsub: PubSub = {
-  publish: async () => undefined,
+  publish: () => Promise.resolve(undefined),
   subscribe: () => () => undefined,
   status: () => 'connected',
   onStatus: () => () => undefined,
@@ -79,7 +79,7 @@ const movesQuery: QueryDef<unknown> = {
   authority: 'server',
   name: 'activeMoves',
   hydrates: ['moves'],
-  run: async () => ({ moves: [] }),
+  run: () => Promise.resolve({ moves: [] }),
 };
 
 async function openMovesDb() {
@@ -121,7 +121,7 @@ async function openMovesDevice() {
     actorId: () => 'reader',
     db,
     queryRegistry: { activeMoves: movesQuery },
-    postQueries: async () => [],
+    postQueries: () => Promise.resolve([]),
     getMergeDeps: () => mergeDeps,
     onError: unexpectedCall,
     onSynced: () => undefined,

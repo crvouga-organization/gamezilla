@@ -26,7 +26,7 @@ function choose(ui: LessonUi, label: string) {
 function skills(game: GameClientRegistration) {
   const lesson = present(game.lesson, game.id);
   const checks = lesson
-    .map((step, i) => ({ step, row: 'practice-lesson-' + (i + 1) }))
+    .map((step, i) => ({ step, row: `practice-lesson-${i + 1}` }))
     .filter(({ step }) => step.challenge);
   const assisted = present(checks[0], game.id + ' first skill check');
   const clean = present(checks[1], game.id + ' second skill check');
@@ -89,7 +89,7 @@ test.each(registrations)(
 
 test.each(registrations)(
   '%s viewers see skill checks without personal filters or results',
-  (_, game) => {
+  async (_, game) => {
     const { lesson, assisted, clean } = skills(game);
     const { progress } = memoryProgress([assisted.step.id, clean.step.id]);
     const review = present(progress.recordReview, 'record review');

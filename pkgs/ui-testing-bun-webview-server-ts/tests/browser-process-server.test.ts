@@ -68,7 +68,7 @@ test('Bob starts the invitation document in the foreground after using another t
     },
   };
   const handler = createBrowserRequestHandler(
-    async () => browser,
+    () => Promise.resolve(browser),
     () => {}
   );
   await handler.handle({ id: 1, open: {} });
@@ -108,7 +108,10 @@ test('a call sent while another still runs waits its turn instead of colliding i
   const d = device();
   const sent: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    () => Promise.resolve(d.value),
+    () =>
+      new Promise((resolve) => {
+        resolve(d.value);
+      }),
     (message) => sent.push(message)
   );
   await handler.handle({ id: 1, open: {} });
@@ -195,16 +198,20 @@ function makeForwardingBrowserDevice() {
   const offlineCalls: boolean[] = [];
   const browser: BrowserDevice = {
     ...device().value,
-    setOffline: async (offline: boolean) => {
-      offlineCalls.push(offline);
-      return true;
-    },
+    setOffline: (offline: boolean) =>
+      new Promise((resolve) => {
+        offlineCalls.push(offline);
+        resolve(true);
+      }),
     driver: Object.assign(fakeDriver(), {
-      inventory: async () => SAMPLE_INVENTORY,
-      activate: async () => {
-        activated += 1;
-      },
-      activeFocus: async () => SAMPLE_FOCUS,
+      inventory: () => Promise.resolve(SAMPLE_INVENTORY),
+      activate: () =>
+        new Promise<void>((resolve) => {
+          activated += 1;
+
+          resolve();
+        }),
+      activeFocus: () => Promise.resolve(SAMPLE_FOCUS),
     }),
   };
   return { browser, activated: () => activated, offlineCalls };
@@ -214,7 +221,7 @@ test('remoteBrowserDriver forwards inventory, activate, activeFocus and setOffli
   const fixture = makeForwardingBrowserDevice();
   const sent: unknown[] = [];
   const handler = createBrowserRequestHandler(
-    async () => fixture.browser,
+    () => Promise.resolve(fixture.browser),
     (message) => sent.push(message)
   );
   await handler.handle({ id: 1, open: {} });

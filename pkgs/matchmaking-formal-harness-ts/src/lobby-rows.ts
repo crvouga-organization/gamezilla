@@ -16,30 +16,44 @@ export type WaitingRow = {
   readonly available: number | boolean;
 };
 
-export async function matchedRows(store: SqlClient): Promise<MatchedRow[]> {
-  return store.query(
-    sql<MatchedRow>`SELECT id, owner_id, match_id FROM matchmaking_matched ORDER BY id`
-  );
+export function matchedRows(store: SqlClient): Promise<MatchedRow[]> {
+  return new Promise<MatchedRow[]>((resolve) => {
+    resolve(
+      store.query(
+        sql<MatchedRow>`SELECT id, owner_id, match_id FROM matchmaking_matched ORDER BY id`
+      )
+    );
+  });
 }
 
-export async function waitingRows(store: SqlClient): Promise<WaitingRow[]> {
-  return store.query(sql<WaitingRow>`
+export function waitingRows(store: SqlClient): Promise<WaitingRow[]> {
+  return new Promise<WaitingRow[]>((resolve) => {
+    resolve(
+      store.query(sql<WaitingRow>`
     SELECT w.id, w.owner_id,
       CASE WHEN w.deleted_at IS NULL THEN 1 ELSE 0 END AS live,
       CASE WHEN o.current_id = w.id THEN 1 ELSE 0 END AS current,
       CASE WHEN o.available THEN 1 ELSE 0 END AS available
     FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
-    ORDER BY w.id`);
+    ORDER BY w.id`)
+    );
+  });
 }
 
-export async function gameRows(
+export function gameRows(
   store: SqlClient
 ): Promise<{ readonly id: string; readonly owners: string }[]> {
-  return store.query(
-    sql<{
-      id: string;
-      owners: string;
-    }>`SELECT id, owners FROM mm_formal_games ORDER BY id`
+  return new Promise<{ readonly id: string; readonly owners: string }[]>(
+    (resolve) => {
+      resolve(
+        store.query(
+          sql<{
+            id: string;
+            owners: string;
+          }>`SELECT id, owners FROM mm_formal_games ORDER BY id`
+        )
+      );
+    }
   );
 }
 

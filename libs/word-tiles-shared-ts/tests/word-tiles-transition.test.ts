@@ -160,7 +160,7 @@ function choose(
   const tiles = rack.slice(-sample);
   return {
     proposal: 'swap:' + tiles.join('.'),
-    action: 'swap:' + tiles.length,
+    action: `swap:${tiles.length}`,
     tiles,
     gain: 0,
   };
@@ -274,7 +274,7 @@ function run(
 for (const seats of variants)
   test(`${seats} seats preserve private tile ownership, replacement order, scores and settlement`, () => {
     assertProperty(
-      'Word Tiles mixed rounds ' + seats,
+      `Word Tiles mixed rounds ${seats}`,
       fc.property(
         fc.integer({ min: 0, max: 5 }),
         fc.boolean(),

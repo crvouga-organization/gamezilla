@@ -10,15 +10,9 @@ function transport() {
     Matchmaking,
     'join' | 'leave' | 'updateFormulas' | 'current'
   > = {
-    join: async () => {
-      throw new Error('unexpected begin');
-    },
-    leave: async () => {
-      throw new Error('unexpected stop');
-    },
-    updateFormulas: async () => {
-      throw new Error('unexpected change');
-    },
+    join: () => Promise.reject(new Error('unexpected begin')),
+    leave: () => Promise.reject(new Error('unexpected stop')),
+    updateFormulas: () => Promise.reject(new Error('unexpected change')),
     current: () => new Promise((resolve) => pending.push(resolve)),
   };
   return {

@@ -40,19 +40,23 @@ function reader() {
   const calls: string[] = [];
   let policy = DEFAULT_PERMISSION_POLICY;
   const db: AccessReader = {
-    async query<T extends Record<string, unknown>>(
+    query<T extends Record<string, unknown>>(
       query: Sql<T>
     ): Promise<Record<string, unknown>[]> {
-      calls.push(query.sql);
-      return query.sql.includes('client_config')
-        ? [
-            {
-              id: ClientConfigKey.permissionPolicy,
-              value: JSON.stringify(policy),
-              deleted_at: null,
-            },
-          ]
-        : [];
+      return new Promise<Record<string, unknown>[]>((resolve) => {
+        calls.push(query.sql);
+        resolve(
+          query.sql.includes('client_config')
+            ? [
+                {
+                  id: ClientConfigKey.permissionPolicy,
+                  value: JSON.stringify(policy),
+                  deleted_at: null,
+                },
+              ]
+            : []
+        );
+      });
     },
   };
   return {
@@ -240,11 +244,13 @@ test('scoped request cache deduplicates repeated access reads and clears on vers
 test('readPersonScope caches within a request scope and skips friendship/block scans for self', async () => {
   const calls: string[] = [];
   const db: AccessReader = {
-    async query<T extends Record<string, unknown>>(
+    query<T extends Record<string, unknown>>(
       query: Sql<T>
     ): Promise<Record<string, unknown>[]> {
-      calls.push(query.sql);
-      return [];
+      return new Promise<Record<string, unknown>[]>((resolve) => {
+        calls.push(query.sql);
+        resolve([]);
+      });
     },
   };
   const scoped = attachRequestReadScope({ query: db.query });

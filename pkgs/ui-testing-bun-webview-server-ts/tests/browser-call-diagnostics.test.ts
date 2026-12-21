@@ -15,7 +15,7 @@ async function runNodeCall(
   method: 'tap' | 'isVisible'
 ) {
   const handler = createBrowserRequestHandler(
-    async () => device,
+    () => Promise.resolve(device),
     (reply) => {
       if (
         reply &&
@@ -55,8 +55,8 @@ test.each(['click', 'acknowledgement'])(
       {
         url: 'about:blank',
         loading: false,
-        navigate: async () => {},
-        press: async () => {},
+        navigate: async () => Promise.resolve(),
+        press: async () => Promise.resolve(),
         screenshot: async () => new Uint8Array(),
         close: () => {},
         click: async () => {
@@ -113,9 +113,9 @@ test.each(['popup sync', 'visibility'])(
       {
         url: 'http://app.test/sso-callback?code=private',
         loading: false,
-        navigate: async () => {},
-        press: async () => {},
-        click: async () => {},
+        navigate: async () => Promise.resolve(),
+        press: async () => Promise.resolve(),
+        click: async () => Promise.resolve(),
         screenshot: async () => new Uint8Array(),
         close: () => {},
         evaluate: async (script) => {

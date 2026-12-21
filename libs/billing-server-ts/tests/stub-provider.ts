@@ -7,21 +7,24 @@ export function stubProvider(
 ): MembershipBilling {
   return {
     provider: 'stub',
-    startCheckout: async (input) => ({
-      kind: 'checkout',
-      customerId: input.customerId ?? 'cus_new',
-      url: 'https://pay.test/cs_1',
-    }),
-    openPortal: async () => ({ url: 'https://pay.test/portal' }),
-    cancelMembership: async () => {},
-    refundPayment: async () => {},
-    readCallback: async () => ({ kind: 'ignored' }),
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
+    startCheckout: (input) =>
+      new Promise((resolve) => {
+        resolve({
+          kind: 'checkout',
+          customerId: input.customerId ?? 'cus_new',
+          url: 'https://pay.test/cs_1',
+        });
+      }),
+    openPortal: () => Promise.resolve({ url: 'https://pay.test/portal' }),
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () => Promise.resolve(),
+    readCallback: () => Promise.resolve({ kind: 'ignored' }),
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
     ...overrides,
   };
 }

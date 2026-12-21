@@ -21,7 +21,8 @@ test('waits for Account when its open menu arrives after the visibility read', a
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async (name) => (name === 'aria-expanded' ? 'true' : null),
+      attribute: (name) =>
+        Promise.resolve(name === 'aria-expanded' ? 'true' : null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -31,16 +32,20 @@ test('waits for Account when its open menu arrives after the visibility read', a
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => false,
+      isVisible: () => Promise.resolve(false),
       text: unused,
-      tap: async () => {
-        taps.push(id);
-        throw new Error('Open menu backdrop covers the avatar');
-      },
+      tap: () =>
+        new Promise<never>(() => {
+          taps.push(id);
+          throw new Error('Open menu backdrop covers the avatar');
+        }),
       expect: {
-        visible: async () => {
-          waits.push(id);
-        },
+        visible: () =>
+          new Promise<void>((resolve) => {
+            waits.push(id);
+
+            resolve();
+          }),
         hidden: unused,
         text: unused,
       },
@@ -70,7 +75,7 @@ test('taps the avatar again once a boot remount under the first tap has finished
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async () => null,
+      attribute: () => Promise.resolve(null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -80,17 +85,23 @@ test('taps the avatar again once a boot remount under the first tap has finished
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => visible(id),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(visible(id));
+        }),
       text: unused,
-      tap: async () => {
-        if (id !== Handles.statusCurrentUser) throw new Error(`tap ${id}`);
-        avatarTaps += 1;
-        if (avatarTaps === 1) {
-          booting = true;
-          throw new Error('trusted click missed; hit boot-loading');
-        }
-        menuOpen = true;
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          if (id !== Handles.statusCurrentUser) throw new Error(`tap ${id}`);
+          avatarTaps += 1;
+          if (avatarTaps === 1) {
+            booting = true;
+            throw new Error('trusted click missed; hit boot-loading');
+          }
+          menuOpen = true;
+
+          resolve();
+        }),
       expect: {
         visible: async () => {
           if (!visible(id)) throw new Error(`${id} hidden`);

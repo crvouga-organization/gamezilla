@@ -23,12 +23,13 @@ const MixedVerdicts = z.object({
 function openMixedApp(db: SqlClient, committed: string[][]): SyncApp {
   let id = 0;
   return createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     getSql: () => db,
     onCommitted: async (captures) => {
       // regression: mutation-commit-host-work-capture

@@ -74,12 +74,12 @@ export async function deviceControlFixture() {
       reads.push(topic);
       return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
     },
-    send: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => {},
-    disconnect: async () => {},
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => {},
+    send: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: async () => Promise.resolve(),
+    disconnect: async () => Promise.resolve(),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    eraseIdentity: async () => Promise.resolve(),
   };
   const env = { ...identity, turnGames: MULTISEAT_GAMES, rooms };
   await reconcileOutbox(db);

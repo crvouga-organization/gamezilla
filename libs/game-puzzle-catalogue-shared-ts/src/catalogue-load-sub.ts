@@ -12,7 +12,7 @@ export const PUZZLE_CATALOGUE_SUB = defineSub({
   tables: [catalogueLoadTable],
   topicMap: CATALOGUE_LOAD_TOPIC_MAP,
   queries: [catalogueLoadQuery, catalogueSource],
-  mutations: async () => CATALOGUE_LOAD_MUTATIONS,
+  mutations: () => Promise.resolve(CATALOGUE_LOAD_MUTATIONS),
 });
 
 export function catalogueLoadSubs(games: TurnGames): readonly SubManifest[] {

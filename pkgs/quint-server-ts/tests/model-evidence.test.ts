@@ -14,7 +14,7 @@ describe('model evidence', () => {
       record,
       id: 'verify',
       layer: 'specification',
-      body: async () => 'invA hold',
+      body: () => Promise.resolve('invA hold'),
     });
     expect(recorded).toEqual([
       {

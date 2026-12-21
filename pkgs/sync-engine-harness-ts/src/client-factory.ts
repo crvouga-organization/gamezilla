@@ -92,10 +92,11 @@ function wireHttp(
   auth: HarnessServerAuth
 ): HarnessHttpClient {
   return {
-    postQueries: async (reqs) => {
-      server.setAuth(auth);
-      return http.postQueries(reqs);
-    },
+    postQueries: (reqs) =>
+      new Promise((resolve) => {
+        server.setAuth(auth);
+        resolve(http.postQueries(reqs));
+      }),
     postMutations: (mutations) => http.postMutations(mutations),
     abortPending: () => http.abortPending(),
     dispose: () => http.dispose(),

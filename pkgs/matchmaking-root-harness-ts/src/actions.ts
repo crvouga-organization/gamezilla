@@ -157,7 +157,7 @@ async function readBody(res: Response): Promise<unknown> {
   const text = await res.text();
   if (text.length === 0) return null;
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(text);
   } catch {
     return text;
   }

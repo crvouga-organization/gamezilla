@@ -64,7 +64,7 @@ function mount(
     table,
     viewerSide: viewer,
     people: settings.people,
-    onChoose: async () => undefined,
+    onChoose: () => Promise.resolve(undefined),
   };
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>

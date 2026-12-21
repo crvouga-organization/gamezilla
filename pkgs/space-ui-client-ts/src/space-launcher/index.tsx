@@ -566,13 +566,6 @@ type SpaceLauncherTileProps = {
   onPress: (() => void) | undefined;
 };
 
-/**
- * One launcher card: the game's board as its face, then its name and one
- * line under it (its fit with the room, a suggestion, or where the host
- * is). A game too few people are here for is dimmed and says why. The host
- * can still pick it (its own choices find or invite the players); a guest
- * cannot suggest it.
- */
 function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
   const watching = () => !props.can.chooseGame && props.onPress === undefined;
   const fit = () =>

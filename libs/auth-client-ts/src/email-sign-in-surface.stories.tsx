@@ -10,18 +10,19 @@ import { EmailSignInSurface } from './email-sign-in-surface';
 function emailPort(
   requestEmailLink: AuthClientPort['requestEmailLink']
 ): AuthClientPort {
-  const unused = async (): Promise<never> => {
-    throw new Error('Unexpected authentication operation in email story');
-  };
+  const unused = (): Promise<never> =>
+    Promise.reject(
+      new Error('Unexpected authentication operation in email story')
+    );
   return {
     provider: 'storybook',
     session: {
       getSnapshot: () => ({ session: null, isHydrated: true, error: null }),
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
     requestEmailLink,
-    signInWithEmailLink: fn(async () => undefined),
+    signInWithEmailLink: fn(() => Promise.resolve(undefined)),
     signIn: unused,
     signOut: unused,
     signOutEverywhere: unused,
@@ -35,13 +36,15 @@ function emailPort(
 }
 
 function emailRequestOf(state: unknown): AuthClientPort['requestEmailLink'] {
-  if (state === 'pending') return () => new Promise<void>(() => undefined);
+  if (state === 'pending')
+    return () =>
+      new Promise<void>((resolve) => {
+        resolve(new Promise<void>(() => undefined));
+      });
   if (state === 'failed') {
-    return async () => {
-      throw new Error('fetch failed: 503');
-    };
+    return () => Promise.reject(new Error('fetch failed: 503'));
   }
-  if (state !== 'resend-failed') return async () => undefined;
+  if (state !== 'resend-failed') return () => Promise.resolve(undefined);
   const sent = { count: 0 };
   return async () => {
     sent.count += 1;

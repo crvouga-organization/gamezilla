@@ -54,7 +54,10 @@ test('Oo1SqlClient caches prepared statements across repeated queries and finali
   const client = new Oo1SqlClient({
     sqlite3,
     db: trackedDb,
-    reopenFromBytes: async (bytes) => openMemoryDb(sqlite3, bytes),
+    reopenFromBytes: (bytes) =>
+      new Promise((resolve) => {
+        resolve(openMemoryDb(sqlite3, bytes));
+      }),
   });
 
   try {

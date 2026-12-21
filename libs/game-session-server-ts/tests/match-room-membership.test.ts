@@ -85,15 +85,18 @@ const MEMBERSHIP_CASES: readonly SeededCase[] = [
 
 function recordingDisconnectRooms(calls: DisconnectCall[]): RoomServicePort {
   return {
-    send: async () => ({ ok: true, state: {} }),
-    read: async () => ({}),
-    disconnect: async (topic, identity) => {
-      calls.push({ topic, identity });
-    },
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => undefined,
-    eraseIdentity: async () => undefined,
+    send: () => Promise.resolve({ ok: true, state: {} }),
+    read: () => Promise.resolve({}),
+    disconnect: (topic, identity) =>
+      new Promise<void>((resolve) => {
+        calls.push({ topic, identity });
+
+        resolve();
+      }),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: () => Promise.resolve(undefined),
+    eraseIdentity: () => Promise.resolve(undefined),
   };
 }
 

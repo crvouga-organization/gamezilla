@@ -15,12 +15,8 @@ test('a failed scenario and its failed final monitor both survive cleanup', asyn
   let caught: unknown;
   try {
     await withScenarioCleanup(
-      async () => {
-        throw step;
-      },
-      async () => {
-        throw teardown;
-      }
+      () => Promise.reject(step),
+      () => Promise.reject(teardown)
     );
   } catch (error) {
     caught = error;
@@ -36,10 +32,10 @@ test('successful cleanup preserves the original failure object', async () => {
   const step = new Error('failed step');
   await expect(
     withScenarioCleanup(
+      () => Promise.reject(step),
       async () => {
-        throw step;
-      },
-      async () => {}
+        return Promise.resolve();
+      }
     )
   ).rejects.toBe(step);
 });
@@ -48,10 +44,8 @@ test('failed cleanup still fails an otherwise successful scenario', async () => 
   const teardown = new Error('failed final invariant');
   await expect(
     withScenarioCleanup(
-      async () => true,
-      async () => {
-        throw teardown;
-      }
+      () => Promise.resolve(true),
+      () => Promise.reject(teardown)
     )
   ).rejects.toBe(teardown);
 });

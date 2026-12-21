@@ -128,7 +128,7 @@ test('the opening relay keeps the rack visible while loading and enables scoring
   expect(screen.queryByText(/Loading the word list/)).toBeNull();
   expect(view.getByTestId('relay-score').textContent).toContain('Rack 1 of 3');
   for (const [index, tile] of rackTileIds('CAT').entries()) {
-    fireEvent.click(view.getByTestId('word-tiles-puzzle-rack-' + tile));
+    fireEvent.click(view.getByTestId(`word-tiles-puzzle-rack-${tile}`));
     fireEvent.click(
       view.getByTestId('word-tiles-puzzle-cell-' + 'ghi'.charAt(index) + '8')
     );

@@ -52,14 +52,14 @@ const NEVER_SCRIPTED = (name: string) => () =>
   Promise.reject(new Error(`${name} is not scripted`));
 
 const inertDatabase: SyncEngine['db'] = {
-  connect: async () => undefined,
-  disconnect: async () => undefined,
-  query: async () => [],
-  run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  connect: () => Promise.resolve(undefined),
+  disconnect: () => Promise.resolve(undefined),
+  query: () => Promise.resolve([]),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   transaction: (work) => work(inertDatabase),
   prepare: () => ({
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   }),
 };
 
@@ -77,14 +77,14 @@ function inertEngine(): SyncEngine {
       getSnapshot: () => ({ availability: 'reading' }),
       subscribe: () => () => undefined,
     }),
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: () => ({
       unsubscribe: () => undefined,
-      waitForFirstSync: async () => undefined,
+      waitForFirstSync: () => Promise.resolve(undefined),
     }),
     subscribeQueries: () => ({
       ready: Promise.resolve(true),
@@ -102,17 +102,17 @@ function inertEngine(): SyncEngine {
       }),
       subscribe: () => () => undefined,
     },
-    mutationOutcome: async () => 'confirmed',
+    mutationOutcome: () => Promise.resolve('confirmed'),
     mutationFeedback: () => NEVER_CHANGES,
     openOperation: () => ({
       getSnapshot: () => null,
       subscribe: () => () => undefined,
     }),
-    listRejections: async () => [],
+    listRejections: () => Promise.resolve([]),
     unheardRefusals: () => NEVER_CHANGES,
-    pendingMutationCount: async () => 0,
+    pendingMutationCount: () => Promise.resolve(0),
     blobs: { put: NEVER_SCRIPTED('blobs.put') },
-    cancelUnacceptedMutation: async () => 'not_cancellable',
+    cancelUnacceptedMutation: () => Promise.resolve('not_cancellable'),
     wakeUploads: () => undefined,
     notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
@@ -163,14 +163,17 @@ function mutationScript() {
   const mutated: { name: string; args: unknown }[] = [];
   let refuse = false;
   const mutationClient: MutationClient = {
-    query: async () => [],
-    drain: async () => undefined,
-    mutate: async (mutation, args): Promise<MutateResult> => {
-      mutated.push({ name: mutation.name, args });
-      return refuse
-        ? { ok: false, failures: [] }
-        : { ok: true, mutationId: `m-${String(mutated.length)}` };
-    },
+    query: () => Promise.resolve([]),
+    drain: () => Promise.resolve(undefined),
+    mutate: (mutation, args): Promise<MutateResult> =>
+      new Promise<MutateResult>((resolve) => {
+        mutated.push({ name: mutation.name, args });
+        resolve(
+          refuse
+            ? { ok: false, failures: [] }
+            : { ok: true, mutationId: `m-${String(mutated.length)}` }
+        );
+      }),
   };
   return {
     mutated,

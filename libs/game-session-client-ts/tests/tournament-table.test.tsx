@@ -89,7 +89,7 @@ test('my games preserves all ranks and uses the played seat for a swapped round 
   for (const [i, row] of rows('pairing').entries()) {
     const fixture = present(mine[i], 'scheduled matchup');
     expect(row.textContent).toContain(
-      'Listed seat ' + (fixture.people.indexOf('alice') + 1)
+      `Listed seat ${fixture.people.indexOf('alice') + 1}`
     );
     fireEvent.click(row);
   }
@@ -141,7 +141,7 @@ test('a Swiss bye scores without a fixture and the next pairing only appears onc
     'second pairing'
   );
   expect(rows('pairing')[0]?.textContent).toContain(
-    'Seat ' + (next.people.indexOf(me) + 1)
+    `Seat ${next.people.indexOf(me) + 1}`
   );
   update(scores(event, [...games, play('new', next.people)]));
   flush();

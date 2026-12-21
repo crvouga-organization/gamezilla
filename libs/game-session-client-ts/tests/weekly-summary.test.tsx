@@ -62,26 +62,23 @@ function players(onlyRace: boolean) {
 }
 
 for (const width of [320, 1280])
-  test(
-    'weekly summary follows the selected player and game filter at ' + width,
-    () => {
-      const race = players(true);
-      const [player, select] = createSignal(players(false)('Ada'));
-      renderWithI18n(() => (
-        <TaskContext scope="content" viewport={{ width, height: 640 }}>
-          <WeeklySummary player={player()} />
-        </TaskContext>
-      ));
-      const text = () => screen.getByTestId('weekly-summary').textContent;
-      expect(text()).toBe('2 wins · 1 shared win · 1 draw · 1 loss');
-      select(race('Ada'));
-      flush();
-      expect(text()).toBe('1 win · 1 shared win · 1 draw · 1 loss');
-      select(race('Cat'));
-      flush();
-      expect(text()).toBe('0 wins · 1 shared win · 0 draws · 0 losses');
-      select(race('Bo'));
-      flush();
-      expect(text()).toBe('0 wins · 0 shared wins · 0 draws · 1 loss');
-    }
-  );
+  test(`weekly summary follows the selected player and game filter at ${width}`, () => {
+    const race = players(true);
+    const [player, select] = createSignal(players(false)('Ada'));
+    renderWithI18n(() => (
+      <TaskContext scope="content" viewport={{ width, height: 640 }}>
+        <WeeklySummary player={player()} />
+      </TaskContext>
+    ));
+    const text = () => screen.getByTestId('weekly-summary').textContent;
+    expect(text()).toBe('2 wins · 1 shared win · 1 draw · 1 loss');
+    select(race('Ada'));
+    flush();
+    expect(text()).toBe('1 win · 1 shared win · 1 draw · 1 loss');
+    select(race('Cat'));
+    flush();
+    expect(text()).toBe('0 wins · 1 shared win · 0 draws · 0 losses');
+    select(race('Bo'));
+    flush();
+    expect(text()).toBe('0 wins · 0 shared wins · 0 draws · 1 loss');
+  });

@@ -13,7 +13,12 @@ import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-
 import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
 
 function privacyStore<T extends { readonly tables: unknown }>(sub: T) {
-  return { ...sub, queries: [], sessionQueries: [], mutations: async () => [] };
+  return {
+    ...sub,
+    queries: [],
+    sessionQueries: [],
+    mutations: () => Promise.resolve([]),
+  };
 }
 const PROFILE_SYSTEM = defineProductSystem(
   composeHarnessSlices('profile', [

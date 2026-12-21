@@ -55,18 +55,17 @@ export async function sideOfPerson(
   return index === 0 ? 'white' : 'black';
 }
 
-async function knownSetupOf(
-  w: HarnessWorld,
-  actor: string
-): Promise<string> {
+async function knownSetupOf(w: HarnessWorld, actor: string): Promise<string> {
   return knownSetups(w)[await sideOfPerson(w, actor)];
 }
 
 const heldKey = (actor: string) => `private-setup:held:${actor}`;
 
-export async function setupOf(w: HarnessWorld, actor: string): Promise<string> {
-  const held = w.memo.get(heldKey(actor));
-  return typeof held === 'string' ? held : knownSetupOf(w, actor);
+export function setupOf(w: HarnessWorld, actor: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    const held = w.memo.get(heldKey(actor));
+    resolve(typeof held === 'string' ? held : knownSetupOf(w, actor));
+  });
 }
 
 export async function opposingSetups(

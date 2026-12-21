@@ -70,7 +70,8 @@ function registerMeasureFailureTests(healthy: DeliveryMeasure): void {
         spec: 'note-delivery',
         measure: {
           ...healthy,
-          'note-delivered': async () => ({ kind: 'events', events: [] }),
+          'note-delivered': () =>
+            Promise.resolve({ kind: 'events', events: [] }),
         },
       },
     });
@@ -86,9 +87,8 @@ function registerMeasureFailureTests(healthy: DeliveryMeasure): void {
       text: TEXT,
       binding: binding({
         ...healthy,
-        'note-delivery-time': async () => {
-          throw new Error('telemetry unreachable');
-        },
+        'note-delivery-time': () =>
+          Promise.reject(new Error('telemetry unreachable')),
       }),
     });
     const latency = checked.results.filter(
@@ -109,7 +109,7 @@ function registerWrongKindTest(healthy: DeliveryMeasure): void {
         ...healthy,
         'note-delivery-time':
           healthy['note-delivered'] ??
-          (async () => ({ kind: 'events', events: [] })),
+          (() => Promise.resolve({ kind: 'events', events: [] })),
       }),
     });
     const latency = checked.results.filter(
@@ -126,7 +126,7 @@ function registerBindingIssueTest(healthy: DeliveryMeasure): void {
       text: TEXT,
       binding: binding({
         ...rest,
-        'note-deleted': async () => ({ kind: 'events', events: [] }),
+        'note-deleted': () => Promise.resolve({ kind: 'events', events: [] }),
       }),
     });
     expect(checked.issues).toEqual([

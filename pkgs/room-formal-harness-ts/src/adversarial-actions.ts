@@ -246,11 +246,15 @@ async function applyCluster(
   }
 }
 
-export async function apply(
+export function apply(
   world: AdversarialWorld,
   action: Action
 ): Promise<string | null> {
-  return isPeerAction(action)
-    ? applyPeer(world, action)
-    : applyCluster(world, action);
+  return new Promise<string | null>((resolve) => {
+    resolve(
+      isPeerAction(action)
+        ? applyPeer(world, action)
+        : applyCluster(world, action)
+    );
+  });
 }

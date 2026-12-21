@@ -52,7 +52,7 @@ export async function refreshAuth(
   const text = await res.text();
   let json: unknown;
   try {
-    json = text.length > 0 ? (JSON.parse(text) as unknown) : null;
+    json = text.length > 0 ? JSON.parse(text) : null;
   } catch {
     throw new RefreshAuthError(
       res.status,

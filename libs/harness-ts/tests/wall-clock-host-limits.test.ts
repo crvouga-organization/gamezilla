@@ -17,7 +17,10 @@ function runOn(caps: readonly Capability[], outcome: 'enabled' | 'refused') {
       if (candidate === partition && outcome === 'refused')
         throw new ActionNotEnabled(action.name);
     },
-    read: async () => [...caps],
+    read: () =>
+      new Promise((resolve) => {
+        resolve([...caps]);
+      }),
   };
   return { w: { s }, applied };
 }

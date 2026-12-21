@@ -42,12 +42,13 @@ async function snapshotOf(rows: number) {
     );
   const clips: QueryTruncation[] = [];
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'actor',
-      deviceId: 'device',
-      accountId: 'acct',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'actor',
+        deviceId: 'device',
+        accountId: 'acct',
+        isAnon: false,
+      }),
     getSql: () => db,
     queries: queryRegistry([notes]),
     mutations: mutationRegistry([]),

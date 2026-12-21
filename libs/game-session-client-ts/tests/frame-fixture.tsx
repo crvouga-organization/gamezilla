@@ -147,7 +147,7 @@ export function record(
   };
 }
 
-const resolved = async (): Promise<void> => undefined;
+const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 export function frameProps(
   over: Partial<GameSessionScreenViewProps> = {}

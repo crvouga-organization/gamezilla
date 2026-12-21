@@ -27,8 +27,10 @@ const FRIENDS: HarnessSlice = {
   server: () => server('friends'),
 };
 
-async function unexpectedRoomService(): Promise<never> {
-  throw new Error('slice composition must not call room services');
+function unexpectedRoomService(): Promise<never> {
+  return Promise.reject(
+    new Error('slice composition must not call room services')
+  );
 }
 
 const rooms = {

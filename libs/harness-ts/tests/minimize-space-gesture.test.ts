@@ -25,7 +25,7 @@ test('presses Minimize once while the space shrinks into its pill', async () => 
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async () => null,
+      attribute: () => Promise.resolve(null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -35,7 +35,9 @@ test('presses Minimize once while the space shrinks into its pill', async () => 
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => visible(id),
+      isVisible: async () => {
+        return visible(id);
+      },
       text: unused,
       tap: async () => {
         if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
@@ -83,7 +85,7 @@ test('presses Minimize again when it went back to an earlier screen of the space
     snapshotHtml: unused,
     get: (id): DriverNode => ({
       get: unused,
-      attribute: async () => null,
+      attribute: () => Promise.resolve(null),
       tapAt: unused,
       drag: unused,
       layout: unused,
@@ -93,13 +95,19 @@ test('presses Minimize again when it went back to an earlier screen of the space
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: async () => visible(id),
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(visible(id));
+        }),
       text: unused,
-      tap: async () => {
-        if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
-        minimizeTaps += 1;
-        depth -= 1;
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
+          minimizeTaps += 1;
+          depth -= 1;
+
+          resolve();
+        }),
       expect: {
         visible: async () => {
           if (!visible(id)) throw new Error(`${id} hidden`);

@@ -13,11 +13,15 @@ test('bulk delete uses at most 1,000 keys per request and refuses namespace esca
     accessKeyId: 'key',
     secretAccessKey: 'secret',
     http: {
-      async fetch(_input, init) {
-        requests.push(String(init?.body));
-        return new Response(
-          '<DeleteResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"/>'
-        );
+      fetch(_input, init) {
+        return new Promise((resolve) => {
+          requests.push(String(init?.body));
+          resolve(
+            new Response(
+              '<DeleteResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"/>'
+            )
+          );
+        });
       },
     },
   });
@@ -45,10 +49,14 @@ test('bulk delete propagates partial failures from a successful HTTP response', 
     accessKeyId: 'key',
     secretAccessKey: 'secret',
     http: {
-      async fetch() {
-        return new Response(
-          '<DeleteResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Error><Key>reports/old</Key><Code>AccessDenied</Code></Error></DeleteResult>'
-        );
+      fetch() {
+        return new Promise((resolve) => {
+          resolve(
+            new Response(
+              '<DeleteResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Error><Key>reports/old</Key><Code>AccessDenied</Code></Error></DeleteResult>'
+            )
+          );
+        });
       },
     },
   });

@@ -47,22 +47,26 @@ async function ready(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function stageRects(page: Page, drawing: string): Promise<Stage> {
-  return page.evaluate((selector) => {
-    const rect = (element: Element | null, name: string) => {
-      if (!element) throw new Error(`Missing the ${name}`);
-      const box = element.getBoundingClientRect();
-      return {
-        x: Math.round(box.x),
-        y: Math.round(box.y),
-        width: Math.round(box.width),
-      };
-    };
-    return {
-      board: rect(document.querySelector('[data-game-board]'), 'board'),
-      drawing: rect(document.querySelector(selector), 'drawing'),
-    };
-  }, drawing);
+function stageRects(page: Page, drawing: string): Promise<Stage> {
+  return new Promise<Stage>((resolve) => {
+    resolve(
+      page.evaluate((selector) => {
+        const rect = (element: Element | null, name: string) => {
+          if (!element) throw new Error(`Missing the ${name}`);
+          const box = element.getBoundingClientRect();
+          return {
+            x: Math.round(box.x),
+            y: Math.round(box.y),
+            width: Math.round(box.width),
+          };
+        };
+        return {
+          board: rect(document.querySelector('[data-game-board]'), 'board'),
+          drawing: rect(document.querySelector(selector), 'drawing'),
+        };
+      }, drawing)
+    );
+  });
 }
 
 async function switchTo(page: Page, storyId: string): Promise<void> {

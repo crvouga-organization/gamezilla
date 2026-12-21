@@ -36,7 +36,7 @@ export function mount(
   ));
 }
 
-export const resolved = async (): Promise<void> => undefined;
+export const resolved = (): Promise<void> => Promise.resolve(undefined);
 
 export function publication(
   overrides: Partial<ContentPublicationControlsViewProps> = {}

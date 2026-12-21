@@ -11,13 +11,16 @@ test('a cold build writes each clip, a warm build needs no key, and repair only 
     generateCompanion(
       store,
       () => 'fixture',
-      async (url, init) => {
-        expect(String(url)).toContain(DEFAULT_TTS_VOICE.voiceId);
-        lines.add(String(init?.body));
-        return new Response(new Uint8Array([255, 251, 144, 0]), {
-          headers: { 'Content-Type': 'audio/mpeg' },
-        });
-      }
+      (url, init) =>
+        new Promise((resolve) => {
+          expect(String(url)).toContain(DEFAULT_TTS_VOICE.voiceId);
+          lines.add(String(init?.body));
+          resolve(
+            new Response(new Uint8Array([255, 251, 144, 0]), {
+              headers: { 'Content-Type': 'audio/mpeg' },
+            })
+          );
+        })
     );
   const count = Object.values(companionScript).flat().length;
   expect((await run()).generated).toBe(count);
@@ -40,7 +43,10 @@ test('a failed generation is never cached', async () => {
     generateCompanion(
       store,
       () => 'fixture',
-      async () => new Response(null, { status: 429 })
+      () =>
+        new Promise((resolve) => {
+          resolve(new Response(null, { status: 429 }));
+        })
     )
   ).rejects.toThrow('429');
   expect(await store.listKeys()).toEqual([]);
@@ -79,11 +85,12 @@ test('normalized bytes are stored on cache misses and warm runs skip normalizati
     new Response(raw, { headers: { 'Content-Type': 'audio/mpeg' } });
   const first = await generateCompanion(store, () => 'fixture', synthesize, {
     shouldStop: () => normalizedCalls >= 1,
-    normalize: async (bytes) => {
-      expect(bytes).toEqual(raw);
-      normalizedCalls++;
-      return mastered;
-    },
+    normalize: (bytes) =>
+      new Promise((resolve) => {
+        expect(bytes).toEqual(raw);
+        normalizedCalls++;
+        resolve(mastered);
+      }),
   });
   expect(first.generated).toBeGreaterThanOrEqual(1);
   const keys = await store.listKeys('tts-audio/elevenlabs/');
@@ -100,10 +107,11 @@ test('normalized bytes are stored on cache misses and warm runs skip normalizati
   let checked = 0;
   await generateCompanion(store, () => 'fixture', synthesize, {
     shouldStop: () => checked++ >= keys.length,
-    normalize: async (bytes) => {
-      normalizedCalls++;
-      return bytes;
-    },
+    normalize: (bytes) =>
+      new Promise((resolve) => {
+        normalizedCalls++;
+        resolve(bytes);
+      }),
   });
   expect(normalizedCalls).toBe(previousCalls);
 });

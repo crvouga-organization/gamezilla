@@ -51,11 +51,11 @@ export type LiveHeartbeatAnswer = { readonly watched: boolean };
 export const OBSERVATORY_TOPIC = 'observatory:live';
 export const OBSERVATORY_FRAME_SOURCE = 'observatory:frame';
 
-interface RouteRule {
+type RouteRule = {
   readonly place: LivePlace;
   readonly exact: readonly string[];
   readonly prefixes: readonly string[];
-}
+};
 
 const ROUTE_RULES: readonly RouteRule[] = [
   { place: 'spaces', exact: ['/', ''], prefixes: [] },

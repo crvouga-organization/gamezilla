@@ -62,7 +62,7 @@ export async function starter(d: Director, game: Game) {
 }
 export async function counts(p: Player, value: string) {
   await p.verify(
-    value + ' moves, ' + (value === '2' ? 1 : 0) + ' pushes',
+    `${value + ' moves, '}${value === '2' ? 1 : 0}` + ' pushes',
     async () => {
       const counts = p.loc('sokoban-counts');
       await expect(counts).toHaveAttribute('data-moves', value);
@@ -129,7 +129,7 @@ async function warehouse(d: Director) {
 }
 async function line(p: Player, cells: number[]) {
   const board = p.loc('content-attempt').getByTestId('numberlink-board');
-  const at = (i: number) => board.getByTestId('numberlink-board-cell-' + i);
+  const at = (i: number) => board.getByTestId(`numberlink-board-cell-${i}`);
   const start = cells[0],
     last = cells.at(-1);
   if (start === undefined || last === undefined)
@@ -157,7 +157,7 @@ async function line(p: Player, cells: number[]) {
 }
 async function draw(p: Player, cells: number[]) {
   const board = p.loc('content-attempt').getByTestId('numberlink-board');
-  const at = (i: number) => board.getByTestId('numberlink-board-cell-' + i);
+  const at = (i: number) => board.getByTestId(`numberlink-board-cell-${i}`);
   const start = cells[0];
   if (start === undefined) throw Error('Missing start');
 
@@ -166,7 +166,7 @@ async function draw(p: Player, cells: number[]) {
   try {
     for (const n of cells.slice(1)) {
       const box = await at(n).boundingBox();
-      if (!box) throw Error('Numberlink tile is unavailable: ' + n);
+      if (!box) throw Error(`Numberlink tile is unavailable: ${n}`);
       await p.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
         steps: 6,
       });
@@ -309,9 +309,10 @@ function controlTitle(control: string) {
 function devices(d: Director): JourneyHost {
   const a = d.actor('A'),
     b = d.actor('B');
-  const unavailable = async (): Promise<never> => {
-    throw Error('Unsupported device operation in a local publishing journey');
-  };
+  const unavailable = (): Promise<never> =>
+    Promise.reject(
+      Error('Unsupported device operation in a local publishing journey')
+    );
   const anonymous = async (access: string) => {
     if (access !== 'anonymous') throw Error('Expected a guest');
   };
@@ -329,7 +330,10 @@ function devices(d: Director): JourneyHost {
     runId: d.result.run.slice(-6),
     browser: null,
     showsPuzzleAnswers: false,
-    now: async () => d.time() * 1000,
+    now: () =>
+      new Promise((resolve) => {
+        resolve(d.time() * 1000);
+      }),
     elapse: unavailable,
     open: async (access) => {
       await anonymous(access);

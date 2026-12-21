@@ -100,9 +100,7 @@ async function mount() {
   await kv.put(notebookKey(scope), {
     [asKeyword('game.analysis/variations')]: { [scope]: [entry] },
   });
-  const load = mock(async () => {
-    throw new Error('Offline');
-  });
+  const load = mock(() => Promise.reject(new Error('Offline')));
   const account = spyOn(user, 'useMyId').mockReturnValue(owner);
   try {
     renderWithI18n(() => (

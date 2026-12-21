@@ -49,12 +49,13 @@ describe('a result query on a composition without an optional table', () => {
     await db.run(sql`CREATE TABLE games (id TEXT PRIMARY KEY)`);
     await db.run(sql`INSERT INTO games (id) VALUES ('g1')`);
     const app = createSyncApp({
-      resolveAuth: async () => ({
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-      }),
+      resolveAuth: () =>
+        Promise.resolve({
+          actorId: 'alice',
+          deviceId: 'phone',
+          accountId: 'alice',
+          isAnon: false,
+        }),
       getSql: () => db,
       queries: queryRegistry([tally]),
       queryRunners: resultRunnerRegistry([runner]),

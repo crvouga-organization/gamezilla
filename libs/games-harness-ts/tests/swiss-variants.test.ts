@@ -123,7 +123,7 @@ function startGame(
   position: string
 ) {
   const current = newGameSession({
-    id: 'game-' + history.length,
+    id: `game-${history.length}`,
     creator: present(people[0], 'first player'),
     position,
     sides: gameSides(games.byId(cup.game)),

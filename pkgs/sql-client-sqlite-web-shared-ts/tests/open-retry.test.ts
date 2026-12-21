@@ -32,13 +32,14 @@ test('open-retry: openWithWaitRetry backs off on lock errors then succeeds', asy
     timers,
     logger,
     delaysMs: [10, 20],
-    openOnce: async () => {
-      attempts += 1;
-      if (attempts < 3) {
-        throw new Error('NoModificationAllowedError: locked');
-      }
-      return 'ok';
-    },
+    openOnce: () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        if (attempts < 3) {
+          throw new Error('NoModificationAllowedError: locked');
+        }
+        resolve('ok');
+      }),
   });
   expect(result).toBe('ok');
   expect(attempts).toBe(3);
@@ -68,11 +69,12 @@ test('open-retry: a handle WebKit reports as held is waited for, not given up on
     timers,
     logger,
     delaysMs: [10, 20],
-    openOnce: async () => {
-      attempts += 1;
-      if (attempts < 2) throw new Error('The object is in an invalid state.');
-      return 'opened';
-    },
+    openOnce: () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        if (attempts < 2) throw new Error('The object is in an invalid state.');
+        resolve('opened');
+      }),
   });
   expect(result).toBe('opened');
   expect(warnings).toEqual(['open locked; retrying']);

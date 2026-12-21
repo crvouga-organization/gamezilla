@@ -23,7 +23,7 @@ test('mutation writes preserve affected row counts for conditional updates', asy
         throw new TypeError('fake rows are not records');
       return returned;
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
   const wrapped = wrapMutationDb(tx, {
     actorId: 'alice',
@@ -43,8 +43,8 @@ test('mutation writes preserve affected row counts for conditional updates', asy
 test('zero-row writes do not mark the table in write capture and partial RETURNING omits incomplete images', async () => {
   const zeroWrapped = wrapMutationDb(
     {
-      query: async () => [],
-      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+      query: () => Promise.resolve([]),
+      run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     },
     {
       actorId: 'alice',
@@ -67,7 +67,7 @@ test('zero-row writes do not mark the table in write capture and partial RETURNI
         if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
         return rows;
       },
-      run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+      run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     },
     {
       actorId: 'alice',

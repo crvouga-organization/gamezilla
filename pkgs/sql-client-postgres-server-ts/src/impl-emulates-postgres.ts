@@ -259,25 +259,33 @@ function rollbackAfterFailure(db: Database, failure: unknown): never {
 
 function createSessionClient(current: () => Database): SqlClient {
   const client: SqlClient = {
-    connect: async () => {
-      current();
-    },
-    disconnect: async () => {
-      current();
-    },
-    query: async <T extends Row>(query: Sql<T>): Promise<T[]> => {
-      const db = current();
-      const { rows } = execOnDb<T>(db, query.sql, query.values);
-      return rows;
-    },
-    run: async (query: Sql<unknown>): Promise<RunResult> => {
-      const db = current();
-      const { rows, rowCount } = execOnDb(db, query.sql, query.values);
-      return {
-        changes: rowCount || db.changes,
-        lastInsertRowid: readLastInsertRowid(rows),
-      };
-    },
+    connect: () =>
+      new Promise<void>((resolve) => {
+        current();
+
+        resolve();
+      }),
+    disconnect: () =>
+      new Promise<void>((resolve) => {
+        current();
+
+        resolve();
+      }),
+    query: <T extends Row>(query: Sql<T>): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        const db = current();
+        const { rows } = execOnDb<T>(db, query.sql, query.values);
+        resolve(rows);
+      }),
+    run: (query: Sql<unknown>): Promise<RunResult> =>
+      new Promise<RunResult>((resolve) => {
+        const db = current();
+        const { rows, rowCount } = execOnDb(db, query.sql, query.values);
+        resolve({
+          changes: rowCount || db.changes,
+          lastInsertRowid: readLastInsertRowid(rows),
+        });
+      }),
     prepare: <T extends Row>(query: Sql<T>): PreparedStatement<T> => {
       current();
       const statementSql = query.sql;
@@ -287,20 +295,22 @@ function createSessionClient(current: () => Database): SqlClient {
           const { rows } = execOnDb<T>(db, statementSql, params);
           return rows;
         },
-        run: async (params?: Value[]) => {
-          const db = current();
-          const { rows, rowCount } = execOnDb(db, statementSql, params);
-          return {
-            changes: rowCount || db.changes,
-            lastInsertRowid: readLastInsertRowid(rows),
-          };
-        },
+        run: (params?: Value[]) =>
+          new Promise((resolve) => {
+            const db = current();
+            const { rows, rowCount } = execOnDb(db, statementSql, params);
+            resolve({
+              changes: rowCount || db.changes,
+              lastInsertRowid: readLastInsertRowid(rows),
+            });
+          }),
       };
     },
-    transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> => {
-      current();
-      return fn(client);
-    },
+    transaction: <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> =>
+      new Promise<T>((resolve) => {
+        current();
+        resolve(fn(client));
+      }),
   };
   return client;
 }
@@ -402,29 +412,40 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
     return this.requireDb();
   }
 
-  async connect(): Promise<void> {
-    try {
-      this.requireDb().query('SELECT 1');
-      if (this.dbScope.schema !== 'public') {
-        this.requireDb().exec(
-          `SET search_path TO ${quotePgIdent(this.dbScope.schema)}`
-        );
+  connect(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      try {
+        this.requireDb().query('SELECT 1');
+        if (this.dbScope.schema !== 'public') {
+          this.requireDb().exec(
+            `SET search_path TO ${quotePgIdent(this.dbScope.schema)}`
+          );
+        }
+      } catch (err) {
+        assert.ok(false, 'Database connection failed', { error: err });
       }
-    } catch (err) {
-      assert.ok(false, 'Database connection failed', { error: err });
-    }
+
+      resolve();
+    });
   }
 
-  async disconnect(): Promise<void> {
-    if (this.db == null) return;
-    emulatesSession(this.db).assertIdle();
-    try {
-      this.db.close();
-    } catch (err) {
-      assert.ok(false, 'Database disconnection failed', { error: err });
-    } finally {
-      this.db = null;
-    }
+  disconnect(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      if (this.db == null) {
+        resolve();
+        return;
+      }
+      emulatesSession(this.db).assertIdle();
+      try {
+        this.db.close();
+      } catch (err) {
+        assert.ok(false, 'Database disconnection failed', { error: err });
+      } finally {
+        this.db = null;
+      }
+
+      resolve();
+    });
   }
 
   exportDatabaseBytes(): Uint8Array {
@@ -471,13 +492,17 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
     };
   }
 
-  async transaction<T>(
+  transaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
     mode?: SqlTransactionMode
   ): Promise<T> {
-    return emulatesSession(this.requireDb()).run(() =>
-      this.executeTransaction(fn, mode)
-    );
+    return new Promise<T>((resolve) => {
+      resolve(
+        emulatesSession(this.requireDb()).run(() =>
+          this.executeTransaction(fn, mode)
+        )
+      );
+    });
   }
 
   private async executeTransaction<T>(

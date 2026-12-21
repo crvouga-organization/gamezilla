@@ -12,14 +12,16 @@ for (const phase of ['transport', 'schema'] as const) {
           calls.push('connect');
           if (phase === 'transport') throw error;
         },
-        initialize: async () => {
-          calls.push('schema');
-          throw error;
-        },
-        close: async () => {
-          calls.push('close');
-          throw new Error('cleanup');
-        },
+        initialize: () =>
+          new Promise<never>(() => {
+            calls.push('schema');
+            throw error;
+          }),
+        close: () =>
+          new Promise<never>(() => {
+            calls.push('close');
+            throw new Error('cleanup');
+          }),
         observe: async (stage, run) => {
           calls.push(`start:${stage}`);
           try {
@@ -39,15 +41,24 @@ for (const phase of ['transport', 'schema'] as const) {
 test('successful opens retain the session and observe transport before schema', async () => {
   const calls: string[] = [];
   await openSession({
-    connect: async () => {
-      calls.push('connect');
-    },
-    initialize: async () => {
-      calls.push('schema');
-    },
-    close: async () => {
-      calls.push('close');
-    },
+    connect: () =>
+      new Promise<void>((resolve) => {
+        calls.push('connect');
+
+        resolve();
+      }),
+    initialize: () =>
+      new Promise<void>((resolve) => {
+        calls.push('schema');
+
+        resolve();
+      }),
+    close: () =>
+      new Promise<void>((resolve) => {
+        calls.push('close');
+
+        resolve();
+      }),
     observe: async (stage, run) => {
       calls.push(stage);
       await run();

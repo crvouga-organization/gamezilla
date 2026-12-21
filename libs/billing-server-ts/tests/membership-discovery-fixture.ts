@@ -121,43 +121,49 @@ class ScriptedProvider implements MembershipBilling {
     };
   }
 
-  async readMembership(id: string): Promise<MembershipChange | null> {
-    this.reachable();
-    this.reads.push(id);
-    const subscription = this.subscriptions.get(id);
-    return subscription === undefined ? null : this.changeOf(subscription);
+  readMembership(id: string): Promise<MembershipChange | null> {
+    return new Promise<MembershipChange | null>((resolve) => {
+      this.reachable();
+      this.reads.push(id);
+      const subscription = this.subscriptions.get(id);
+      resolve(subscription === undefined ? null : this.changeOf(subscription));
+    });
   }
 
-  async readLiveMembership(
-    customerId: string
-  ): Promise<MembershipChange | null> {
-    this.reachable();
-    const live = [...this.subscriptions.values()].find(
-      (subscription) =>
-        subscription.customerId === customerId &&
-        isMembershipLive(subscription.status)
-    );
-    return live === undefined ? null : this.changeOf(live);
+  readLiveMembership(customerId: string): Promise<MembershipChange | null> {
+    return new Promise<MembershipChange | null>((resolve) => {
+      this.reachable();
+      const live = [...this.subscriptions.values()].find(
+        (subscription) =>
+          subscription.customerId === customerId &&
+          isMembershipLive(subscription.status)
+      );
+      resolve(live === undefined ? null : this.changeOf(live));
+    });
   }
 
-  async readPayments(
-    customerId: string
-  ): Promise<readonly MembershipPayment[]> {
-    this.reachable();
-    this.paymentReads.push(customerId);
-    if (this.unreadableCustomers.has(customerId))
-      throw new Error(`stub provider: ${customerId} unreadable`);
-    return this.payments;
+  readPayments(customerId: string): Promise<readonly MembershipPayment[]> {
+    return new Promise<readonly MembershipPayment[]>((resolve) => {
+      this.reachable();
+      this.paymentReads.push(customerId);
+      if (this.unreadableCustomers.has(customerId))
+        throw new Error(`stub provider: ${customerId} unreadable`);
+      resolve(this.payments);
+    });
   }
 
-  async refundPayment(id: string): Promise<void> {
-    this.reachable();
-    this.refunded.push(id);
-    this.payments = this.payments.map((payment) =>
-      payment.id === id
-        ? { ...payment, refundedMinor: payment.amountMinor }
-        : payment
-    );
+  refundPayment(id: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.reachable();
+      this.refunded.push(id);
+      this.payments = this.payments.map((payment) =>
+        payment.id === id
+          ? { ...payment, refundedMinor: payment.amountMinor }
+          : payment
+      );
+
+      resolve();
+    });
   }
 }
 

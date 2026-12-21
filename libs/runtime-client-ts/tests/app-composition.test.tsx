@@ -32,15 +32,19 @@ function bootChromeNode(): Element | null {
   );
 }
 
-async function waitForScreen(screenId: string): Promise<Element> {
-  return waitFor(
-    () => {
-      const node = screenNode(screenId);
-      if (node === null) throw new Error(`screen ${screenId} not rendered`);
-      return node;
-    },
-    { timeout: BOOT_TIMEOUT_MS }
-  );
+function waitForScreen(screenId: string): Promise<Element> {
+  return new Promise<Element>((resolve) => {
+    resolve(
+      waitFor(
+        () => {
+          const node = screenNode(screenId);
+          if (node === null) throw new Error(`screen ${screenId} not rendered`);
+          return node;
+        },
+        { timeout: BOOT_TIMEOUT_MS }
+      )
+    );
+  });
 }
 
 function stubHostSize(size: { width: number; height: number }): () => void {

@@ -114,14 +114,17 @@ export class HarnessDb implements DbPort {
     this.faults = [...(opts.faults ?? [])];
   }
 
-  async holdReconcileLease(owner: string, ttlMs: number): Promise<boolean> {
-    const now = this.clock.now();
-    const held = this.lease;
-    if (held !== null && held.owner !== owner && held.expiresAt >= now) {
-      return false;
-    }
-    this.lease = { owner, expiresAt: now + ttlMs };
-    return true;
+  holdReconcileLease(owner: string, ttlMs: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const now = this.clock.now();
+      const held = this.lease;
+      if (held !== null && held.owner !== owner && held.expiresAt >= now) {
+        resolve(false);
+        return;
+      }
+      this.lease = { owner, expiresAt: now + ttlMs };
+      resolve(true);
+    });
   }
 
   async releaseReconcileLease(owner: string): Promise<void> {

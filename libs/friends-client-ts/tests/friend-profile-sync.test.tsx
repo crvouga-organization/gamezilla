@@ -85,6 +85,13 @@ function subscriptionSource() {
   };
 }
 
+const emptyDestination = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
 function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
   const status = statusSource(initialStatus);
   const rows = rowSource();
@@ -92,15 +99,18 @@ function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
   let refreshes = 0;
   const engine = fakeRowEngine(rows.watch, {
     status: status.status,
-    refreshQueries: async () => {
-      refreshes += 1;
-    },
+    refreshQueries: () =>
+      new Promise<void>((resolve) => {
+        refreshes += 1;
+
+        resolve();
+      }),
     subscribeQuery: queries.subscribeQuery,
   });
   const storage = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: () => Promise.resolve(null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const [id, setId] = createSignal('alice');
   let state: ReturnType<typeof useFriendUserProfile> | undefined;
@@ -111,15 +121,7 @@ function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
   const view = render(() => (
     <SecureStorageStoreProvider value={storage}>
       <SyncEngineProvider value={engine}>
-        <TaskSession
-          scope="content"
-          destination={{
-            push: () => undefined,
-            replace: () => undefined,
-            back: () => undefined,
-            canGoBack: () => false,
-          }}
-        >
+        <TaskSession scope="content" destination={emptyDestination}>
           <Probe />
         </TaskSession>
       </SyncEngineProvider>

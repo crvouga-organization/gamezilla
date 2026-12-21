@@ -53,7 +53,7 @@ Then(
     const row = await w.s.until((s) => liveNote(s, actor, title), {
       maxMs: QUARTER_SECOND_MS,
       stepMs: QUICK_STEP_MS,
-      pred: (r) => r !== null && r.deletedAt === null,
+      pred: (r) => r?.deletedAt === null,
     });
     expect(row).toMatchObject({ title, deletedAt: null });
   }
@@ -70,17 +70,17 @@ async function moveTo(
 
 When(
   '{device} updates to a version that fetches every note again',
-  (w, device: Device) => moveTo(w, device, 'epochBump')
+  async (w, device: Device) => moveTo(w, device, 'epochBump')
 );
 
 Given(
   '{device} has updated to a version that fetches every note again',
-  (w, device: Device) => moveTo(w, device, 'epochBump')
+  async (w, device: Device) => moveTo(w, device, 'epochBump')
 );
 
 Given(
   '{device} has updated to a version that gives notes a colour',
-  (w, device: Device) => moveTo(w, device, 'extraColumn')
+  async (w, device: Device) => moveTo(w, device, 'extraColumn')
 );
 
 Given(

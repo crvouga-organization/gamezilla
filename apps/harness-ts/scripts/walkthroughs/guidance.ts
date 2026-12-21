@@ -339,18 +339,23 @@ async function carry(d: Director) {
 const remaining = 'chess-puzzle-remaining-today';
 async function skip(a: Player, seen: Set<string>, left: number) {
   await expect(a.loc(remaining)).toHaveText(
-    new RegExp('^' + left + ' rated puzzles? remaining today'),
+    new RegExp(`^${left}` + ' rated puzzles? remaining today'),
     { timeout: 15000 }
   );
   await a.see(H.chessPuzzleActionSkip);
   const id = await a.loc(assistant).getAttribute('data-puzzle');
   if (!id) throw Error('Missing puzzle identifier');
   const unrated = await unratedAttempt(a);
-  await a.verify('Only an unrated attempt can repeat a puzzle', async () => {
-    if (!unrated && seen.has(id)) throw Error('Repeated rated puzzle ' + id);
-    seen.add(id);
-    return id + (unrated ? ' · unrated' : ' · rated');
-  });
+  await a.verify(
+    'Only an unrated attempt can repeat a puzzle',
+    () =>
+      new Promise((resolve) => {
+        if (!unrated && seen.has(id))
+          throw Error('Repeated rated puzzle ' + id);
+        seen.add(id);
+        resolve(id + (unrated ? ' · unrated' : ' · rated'));
+      })
+  );
   await a.hit(H.chessPuzzleActionSkip);
   await a.see(H.chessPuzzleSummary, 'skipped');
   await a.hit(H.chessPuzzleSummaryNext);
@@ -367,8 +372,8 @@ async function nextPuzzle(a: Player, previous: string, left: number) {
       async () => {
         expected = (await unratedAttempt(a)) ? left : left - 1;
         return (
-          (await a.loc(remaining).innerText()).match(
-            /^([0-9]+) rated puzzles? remaining today/
+          /^([0-9]+) rated puzzles? remaining today/.exec(
+            await a.loc(remaining).innerText()
           )?.[1] === String(expected)
         );
       },
@@ -386,8 +391,8 @@ async function quota(d: Director) {
   let left = 19;
   for (let i = 1; left > 0 && i <= 35; i++) {
     await d.step(
-      ['skip-' + i, 'Allowance', 'A'],
-      'Skip attempt ' + i + ' and open the next',
+      [`skip-${i}`, 'Allowance', 'A'],
+      `Skip attempt ${i}` + ' and open the next',
       'Only a new rated attempt consumes a puzzle',
       async () => {
         const id = await skip(a, seen, left);

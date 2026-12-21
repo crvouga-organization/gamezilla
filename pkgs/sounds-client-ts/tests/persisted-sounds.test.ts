@@ -9,7 +9,7 @@ test('sound reads belong to the supplied device store', async () => {
   const mutedDevice = {
     get: async () => codec.encode(true),
   };
-  const freshDevice = { get: async () => null };
+  const freshDevice = { get: () => Promise.resolve(null) };
   expect(await readPersistedSoundsOn(mutedDevice)).toBe(false);
   expect(await readPersistedSoundsOn(freshDevice)).toBe(true);
   expect(await readPersistedSoundsOn(mutedDevice)).toBe(false);

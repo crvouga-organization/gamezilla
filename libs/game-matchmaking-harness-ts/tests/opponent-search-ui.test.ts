@@ -20,9 +20,12 @@ test('an immediate assignment completes the ordinary search without requiring a 
   const run = withOpponentSearchCleanup(
     fakeOpenHarness({
       surface: s,
-      dispose: async () => {
-        disposed += 1;
-      },
+      dispose: () =>
+        new Promise<void>((resolve) => {
+          disposed += 1;
+
+          resolve();
+        }),
     })
   );
   await run[Symbol.asyncDispose]();

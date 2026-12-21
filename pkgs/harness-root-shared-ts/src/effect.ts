@@ -57,6 +57,16 @@ export type CatalogAction<S> = {
   readonly is: (action: CheckpointAction) => action is AppliedAction<unknown[]>;
 };
 
+export type PropertyDef<S, M = void> = {
+  readonly name: string;
+  readonly setup?: (s: S) => Awaitable<M>;
+  readonly check: (
+    s: S,
+    model: M,
+    action: CheckpointAction
+  ) => Awaitable<M | void>;
+};
+
 export type Property<S, M = unknown> = {
   readonly [PROPERTY_TAG]: true;
   readonly name: string;

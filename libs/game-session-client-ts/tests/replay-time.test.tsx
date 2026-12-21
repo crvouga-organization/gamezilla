@@ -38,8 +38,8 @@ const record: GameHistoryRecord = {
   winners: [],
   reason: 'agreement',
   moves: actions.map((action, index) => ({
-    before: 'fixture:' + index,
-    after: 'fixture:' + (index + 1),
+    before: `fixture:${index}`,
+    after: `fixture:${index + 1}`,
     label: action.toUpperCase(),
     action,
   })),

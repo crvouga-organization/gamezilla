@@ -26,17 +26,13 @@ test('a reset during open yields a fresh session for the schema check', async ()
   expect(delays).toEqual([500]);
   delays.length = 0;
   await expect(
-    connectPostgresProbe(async () => {
-      throw reset;
-    }, timers)
+    connectPostgresProbe(() => Promise.reject(reset), timers)
   ).rejects.toBe(reset);
   expect(delays).toEqual([500, 1000, 2000, 4000]);
   delays.length = 0;
   const denied = new Error('password authentication failed');
   await expect(
-    connectPostgresProbe(async () => {
-      throw denied;
-    }, timers)
+    connectPostgresProbe(() => Promise.reject(denied), timers)
   ).rejects.toBe(denied);
   expect(delays).toEqual([]);
 });

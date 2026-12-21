@@ -58,22 +58,26 @@ function socketAttributes(data: BunRoomSocketData): Attributes {
   };
 }
 
-async function observeRoomCall<T>(
+function observeRoomCall<T>(
   name: string,
   attributes: Attributes,
   run: () => Promise<T>
 ): Promise<T> {
-  return runHttpInvocation(localHttp, async (waitUntil) => {
-    const telemetry = ensureWorkerTelemetry(
-      workerEnv(),
-      () => crypto.randomUUID(),
-      localHttp
+  return new Promise<T>((resolve) => {
+    resolve(
+      runHttpInvocation(localHttp, async (waitUntil) => {
+        const telemetry = ensureWorkerTelemetry(
+          workerEnv(),
+          () => crypto.randomUUID(),
+          localHttp
+        );
+        try {
+          return await withSpan(name, run, attributes);
+        } finally {
+          telemetry.flushWith(waitUntil);
+        }
+      })
     );
-    try {
-      return await withSpan(name, run, attributes);
-    } finally {
-      telemetry.flushWith(waitUntil);
-    }
   });
 }
 
@@ -193,13 +197,17 @@ globalThis.fetch = Object.assign(localHttp.fetch, {
   preconnect: wallFetch.preconnect,
 });
 
-async function runWorkerRequest(request: Request): Promise<Response> {
-  return runHttpInvocation(localHttp, (waitUntil) => {
-    const executionContext: ExecutionContext = {
-      waitUntil,
-      passThroughOnException: () => undefined,
-    };
-    return workerHandler.fetch(request, workerEnv(), executionContext);
+function runWorkerRequest(request: Request): Promise<Response> {
+  return new Promise<Response>((resolve) => {
+    resolve(
+      runHttpInvocation(localHttp, (waitUntil) => {
+        const executionContext: ExecutionContext = {
+          waitUntil,
+          passThroughOnException: () => undefined,
+        };
+        return workerHandler.fetch(request, workerEnv(), executionContext);
+      })
+    );
   });
 }
 
@@ -230,23 +238,25 @@ function roomServiceAuthorized(request: Request): boolean {
   );
 }
 
-async function roomServiceResponse(
-  request: Request,
-  url: URL
-): Promise<Response> {
-  if (!roomServiceAuthorized(request)) {
-    return new Response(null, { status: 403 });
-  }
-  const topic = url.searchParams.get('topic') ?? '';
-  const moduleName = url.searchParams.get('module') ?? '';
-  return observeRoomCall(
-    'room.service',
-    {
-      [ATTR.APP_ROOM_TOPIC]: topic,
-      [ATTR.APP_ROOM_MODULE]: moduleName,
-    },
-    () => rooms.service(topic, moduleName, request)
-  );
+function roomServiceResponse(request: Request, url: URL): Promise<Response> {
+  return new Promise<Response>((resolve) => {
+    if (!roomServiceAuthorized(request)) {
+      resolve(new Response(null, { status: 403 }));
+      return;
+    }
+    const topic = url.searchParams.get('topic') ?? '';
+    const moduleName = url.searchParams.get('module') ?? '';
+    resolve(
+      observeRoomCall(
+        'room.service',
+        {
+          [ATTR.APP_ROOM_TOPIC]: topic,
+          [ATTR.APP_ROOM_MODULE]: moduleName,
+        },
+        () => rooms.service(topic, moduleName, request)
+      )
+    );
+  });
 }
 
 function upgradeToSocket(

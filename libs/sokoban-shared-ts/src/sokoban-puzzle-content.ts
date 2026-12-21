@@ -74,19 +74,14 @@ function readersFor(): Reader {
     | undefined;
 
   const board = (definition: string): Validation<SokobanBoard> => {
-    if (lastBoard && lastBoard.definition === definition)
-      return lastBoard.checked;
+    if (lastBoard?.definition === definition) return lastBoard.checked;
     const checked = validateSokobanDefinition(definition);
     if (checked.valid) lastBoard = { definition, checked };
     return checked;
   };
 
   const position = (definition: string, state: string): Validation<Located> => {
-    if (
-      lastPosition &&
-      lastPosition.definition === definition &&
-      lastPosition.state === state
-    )
+    if (lastPosition?.definition === definition && lastPosition.state === state)
       return lastPosition.located;
     const read = board(definition);
     if (!read.valid) return read;

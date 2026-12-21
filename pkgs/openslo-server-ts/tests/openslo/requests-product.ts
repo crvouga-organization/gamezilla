@@ -15,18 +15,24 @@ export function requestMeasures(
   faults: RequestFaults = {}
 ): Readonly<Record<string, Measure>> {
   return {
-    'requests-answered': async ({ startMs, endMs }) => {
-      const seconds = (endMs - startMs) / 1000;
-      const total = Math.round(seconds * PER_SECOND);
-      let bad = total * BASELINE;
-      const { outage } = faults;
-      if (outage !== undefined) {
-        const overlap =
-          Math.min(endMs, outage.toMs) - Math.max(startMs, outage.fromMs);
-        if (overlap > 0) bad += (overlap / 1000) * PER_SECOND * (1 - BASELINE);
-      }
-      return { kind: 'totals', good: total - Math.round(bad), total };
-    },
+    'requests-answered': ({ startMs, endMs }) =>
+      new Promise((resolve) => {
+        const seconds = (endMs - startMs) / 1000;
+        const total = Math.round(seconds * PER_SECOND);
+        let bad = total * BASELINE;
+        const { outage } = faults;
+        if (outage !== undefined) {
+          const overlap =
+            Math.min(endMs, outage.toMs) - Math.max(startMs, outage.fromMs);
+          if (overlap > 0)
+            bad += (overlap / 1000) * PER_SECOND * (1 - BASELINE);
+        }
+        resolve({
+          kind: 'totals',
+          good: total - Math.round(bad),
+          total,
+        });
+      }),
   };
 }
 

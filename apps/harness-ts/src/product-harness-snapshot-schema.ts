@@ -145,7 +145,7 @@ export function parseJsonWithSchema<T>(
 ): T | null {
   let raw: unknown;
   try {
-    raw = JSON.parse(text) as unknown;
+    raw = JSON.parse(text);
   } catch {
     return null;
   }

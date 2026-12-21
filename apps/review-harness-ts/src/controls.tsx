@@ -5,7 +5,7 @@ import type { Manifest } from '@pkgs/experience-harness-ts/contracts';
 export const media = (m: Manifest, file: string) =>
   '/media/' + m.run + '/' + file;
 export const clock = (at: number) =>
-  Math.floor(at / 60) + ':' + String(Math.floor(at % 60)).padStart(2, '0');
+  `${Math.floor(at / 60)}:` + String(Math.floor(at % 60)).padStart(2, '0');
 type Choice = {
   label: string;
   value: string;

@@ -21,8 +21,8 @@ function adapter(provider: string): MembershipBilling {
     provider,
     cancelMembership: () =>
       Promise.reject(new Error('cancellation is outside this fixture')),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
     readPayments: () => Promise.resolve([]),
     refundPayment: () =>
       Promise.reject(new Error('refund is outside this fixture')),
@@ -100,16 +100,21 @@ function discoveryFixture() {
   function paged(provider: string): MembershipBilling {
     return {
       ...adapter(provider),
-      async listMemberships(request) {
-        requests.push({ provider, request });
-        const first = provider === 'alpha' && request.cursor === null;
-        if (first) return { memberships: [], cursor: continuation };
-        return {
-          memberships: [
-            { ...live(provider, 'shared-customer'), accountId: 'account' },
-          ],
-          cursor: null,
-        };
+      listMemberships(request) {
+        return new Promise((resolve) => {
+          requests.push({ provider, request });
+          const first = provider === 'alpha' && request.cursor === null;
+          if (first) {
+            resolve({ memberships: [], cursor: continuation });
+            return;
+          }
+          resolve({
+            memberships: [
+              { ...live(provider, 'shared-customer'), accountId: 'account' },
+            ],
+            cursor: null,
+          });
+        });
       },
     };
   }
@@ -175,14 +180,21 @@ test('live reads use the exact customer and provider while checkout reads use th
     all: [
       {
         ...adapter('alpha'),
-        readLiveMembership: async (customerId) => live('alpha', customerId),
+        readLiveMembership: (customerId) =>
+          new Promise((resolve) => {
+            resolve(live('alpha', customerId));
+          }),
       },
       {
         ...adapter('beta'),
-        readPaidCheckout: async (sessionId) =>
-          sessionId === 'paid'
-            ? { accountId: 'buyer', change: live('beta', 'alpha-customer') }
-            : null,
+        readPaidCheckout: (sessionId) =>
+          new Promise((resolve) => {
+            resolve(
+              sessionId === 'paid'
+                ? { accountId: 'buyer', change: live('beta', 'alpha-customer') }
+                : null
+            );
+          }),
       },
     ],
     checkout: 'beta',

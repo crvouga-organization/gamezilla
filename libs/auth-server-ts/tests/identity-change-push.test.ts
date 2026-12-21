@@ -20,16 +20,17 @@ const DEVICE = '11111111-1111-4111-8111-111111111111';
 
 const SIGNED_IN: AuthServerPort = {
   provider: 'idp',
-  verifySessionToken: async () => ({
-    externalUserId: 'external-person',
-    accountId: null,
-    email: 'person@example.test',
-    expiresAt: null,
-    authenticatedAt: null,
-    synthetic: true,
-  }),
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () =>
+    Promise.resolve({
+      externalUserId: 'external-person',
+      accountId: null,
+      email: 'person@example.test',
+      expiresAt: null,
+      authenticatedAt: null,
+      synthetic: true,
+    }),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 const SERVER_ONLY = new Set(['outbox_deliveries', 'outbox_events']);
@@ -157,11 +158,11 @@ test('identity routes carry row images a new device accepts and skip no-op anon 
     await reconcileOutbox(db);
     await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
     const ports = createHarnessAdapters({ seed: 2 });
-    const pushes: Array<{
+    const pushes: {
       readonly userIds: readonly string[];
       readonly tables: readonly string[];
       readonly rows: Readonly<Record<string, readonly object[]>> | undefined;
-    }> = [];
+    }[] = [];
     const routes = new AuthApiRoutes(
       ports.clock,
       ports.createId,

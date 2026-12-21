@@ -22,7 +22,7 @@ const meta = {
     fields: toConfigurationDraft(CONFIG),
     canSave: true,
     onChangeField: fn(),
-    onSave: fn(async () => undefined),
+    onSave: fn(() => Promise.resolve(undefined)),
     onCancel: fn(),
   },
 } satisfies Meta<typeof SyntheticPopulationSettingsScreenView>;
@@ -79,11 +79,11 @@ export const Saving: Story = {
 export const SaveFailed: Story = {
   args: {
     fields: { ...toConfigurationDraft(CONFIG), desired: '48' },
-    onSave: fn(async () => {
-      throw new Error(
-        'Configuration could not be saved. Refresh and try again.'
-      );
-    }),
+    onSave: fn(() =>
+      Promise.reject(
+        new Error('Configuration could not be saved. Refresh and try again.')
+      )
+    ),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

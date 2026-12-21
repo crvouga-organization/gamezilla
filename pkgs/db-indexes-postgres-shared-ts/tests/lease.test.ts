@@ -23,17 +23,19 @@ test('failed schema setup retries once on demand, then atomic renewals fence exp
     return body(client);
   };
   client.query = async <T extends Record<string, unknown>>(q: Sql<T>) => {
-    if (!q.sql.includes('INSERT INTO db_indexes_reconcile_lease'))
+    if (!q.sql.includes('INSERT INTO db_indexes_reconcile_lease')) {
       return catalog(q);
+    }
     return store
       .query<T, (string | number)[]>(q.sql)
       .all(...q.values.map(bind));
   };
-  client.run = async (q) => {
-    if (q.sql.startsWith('DELETE FROM db_indexes_reconcile_lease'))
-      store.query(q.sql).run(...q.values.map(bind));
-    return { changes: 0, lastInsertRowid: 0 };
-  };
+  client.run = (q) =>
+    new Promise((resolve) => {
+      if (q.sql.startsWith('DELETE FROM db_indexes_reconcile_lease'))
+        store.query(q.sql).run(...q.values.map(bind));
+      resolve({ changes: 0, lastInsertRowid: 0 });
+    });
   let now = 1_700_000_000_000;
   const db = createPostgresPort(client, { clock: { now: () => now } });
   await expect(db.holdReconcileLease('first', 1000)).rejects.toThrow(

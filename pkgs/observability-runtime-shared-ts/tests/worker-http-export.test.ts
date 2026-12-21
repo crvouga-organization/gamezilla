@@ -95,15 +95,19 @@ test.each([400, 429, 500, 503])(
   async (status) => {
     let canceled = false;
     const { scope, exporter } = traceExporter(
-      async () =>
-        new Response(
-          new ReadableStream({
-            cancel() {
-              canceled = true;
-            },
-          }),
-          { status }
-        )
+      () =>
+        new Promise((resolve) => {
+          resolve(
+            new Response(
+              new ReadableStream({
+                cancel() {
+                  canceled = true;
+                },
+              }),
+              { status }
+            )
+          );
+        })
     );
     const result = await new Promise<{ code: number }>((resolve) =>
       exporter.export([], resolve)
@@ -118,8 +122,11 @@ test.each([400, 429, 500, 503])(
 );
 
 test('a collector partial rejection fails flush despite HTTP 200', async () => {
-  const { scope, exporter } = traceExporter(async () =>
-    Response.json({ partialSuccess: { rejectedSpans: '1' } })
+  const { scope, exporter } = traceExporter(
+    () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ partialSuccess: { rejectedSpans: '1' } }));
+      })
   );
   const result = await new Promise<{ code: number }>((resolve) =>
     exporter.export([], resolve)
@@ -132,17 +139,21 @@ test('a collector partial rejection fails flush despite HTTP 200', async () => {
 test('oversized acknowledgements cancel instead of buffering without bound', async () => {
   let canceled = false;
   const { scope, exporter } = traceExporter(
-    async () =>
-      new Response(
-        new ReadableStream({
-          start(controller) {
-            controller.enqueue(new Uint8Array(65_537));
-          },
-          cancel() {
-            canceled = true;
-          },
-        })
-      )
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue(new Uint8Array(65_537));
+              },
+              cancel() {
+                canceled = true;
+              },
+            })
+          )
+        );
+      })
   );
   const result = await new Promise<{ code: number }>((resolve) =>
     exporter.export([], resolve)
@@ -159,17 +170,21 @@ test('a stalled acknowledgement times out and cancels on virtual time', async ()
   let canceled = false;
   const reading = Promise.withResolvers<void>();
   const { clock, scope, exporter } = traceExporter(
-    async () =>
-      new Response(
-        new ReadableStream({
-          pull() {
-            reading.resolve();
-          },
-          cancel() {
-            canceled = true;
-          },
-        })
-      )
+    () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response(
+            new ReadableStream({
+              pull() {
+                reading.resolve();
+              },
+              cancel() {
+                canceled = true;
+              },
+            })
+          )
+        );
+      })
   );
   const result = new Promise<{ code: number }>((resolve) =>
     exporter.export([], resolve)
@@ -196,7 +211,12 @@ test.each([
   '[]',
   '{"partialSuccess":{"rejectedSpans":"invalid"}}',
 ])('invalid acknowledgement %s fails export', async (body) => {
-  const { scope, exporter } = traceExporter(async () => new Response(body));
+  const { scope, exporter } = traceExporter(
+    () =>
+      new Promise((resolve) => {
+        resolve(new Response(body));
+      })
+  );
   const result = await new Promise<{ code: number }>((resolve) =>
     exporter.export([], resolve)
   );

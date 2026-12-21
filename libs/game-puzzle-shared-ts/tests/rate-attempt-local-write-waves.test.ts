@@ -66,7 +66,7 @@ function isWriteSql(text: string): boolean {
 function createCoalescedTestTx(db: SqlTx) {
   let inFlight = 0;
   let waves = 0;
-  const pendingWrites: Array<() => Promise<void>> = [];
+  const pendingWrites: (() => Promise<void>)[] = [];
   const track = async <T>(exec: () => Promise<T>): Promise<T> => {
     if (inFlight === 0) waves += 1;
     inFlight += 1;
@@ -169,7 +169,7 @@ async function seedRatedPuzzle(
   `);
 }
 
-async function runRatedAttempt(
+function runRatedAttempt(
   db: SqlTx,
   env: MutationEnv,
   attempt: {
@@ -179,18 +179,22 @@ async function runRatedAttempt(
     readonly scorePermille: number;
   }
 ): Promise<number> {
-  return runCoalesced(db, env, (tx, coalescedEnv) =>
-    ratePuzzleAttemptMutation.run(
-      { tx, env: coalescedEnv },
-      {
-        solveIdx: 2,
-        ownerId: env.actorId,
-        puzzleRating: 1500,
-        puzzleRatingDeviation: 80,
-        ...attempt,
-      }
-    )
-  );
+  return new Promise<number>((resolve) => {
+    resolve(
+      runCoalesced(db, env, (tx, coalescedEnv) =>
+        ratePuzzleAttemptMutation.run(
+          { tx, env: coalescedEnv },
+          {
+            solveIdx: 2,
+            ownerId: env.actorId,
+            puzzleRating: 1500,
+            puzzleRatingDeviation: 80,
+            ...attempt,
+          }
+        )
+      )
+    );
+  });
 }
 
 test('client-side ratePuzzleAttempt coalesces into at most 2 waves without LocalWriteReplay for initial, subsequent, and repeat attempts', async () => {

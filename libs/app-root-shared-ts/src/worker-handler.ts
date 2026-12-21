@@ -1,15 +1,15 @@
-export interface ExecutionContext {
+export type ExecutionContext = {
   waitUntil(promise: Promise<unknown>): void;
   passThroughOnException(): void;
-}
+};
 
-export interface ScheduledController {
+export type ScheduledController = {
   readonly scheduledTime: number;
   readonly cron: string;
   readonly noRetry: boolean;
-}
+};
 
-export interface ExportedHandler<Env = unknown> {
+export type ExportedHandler<Env = unknown> = {
   fetch?(
     request: Request,
     env: Env,
@@ -20,4 +20,4 @@ export interface ExportedHandler<Env = unknown> {
     env: Env,
     ctx: ExecutionContext
   ): void | Promise<void>;
-}
+};

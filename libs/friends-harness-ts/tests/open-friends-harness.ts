@@ -44,7 +44,7 @@ const FRIENDS_SYSTEM = defineProductSystem(
         ],
         topicMap: {},
         queries: [],
-        mutations: async () => [],
+        mutations: () => Promise.resolve([]),
       },
     },
     NOTIFICATIONS_HARNESS_SLICE,

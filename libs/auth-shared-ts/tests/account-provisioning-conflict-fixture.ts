@@ -11,9 +11,9 @@ import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 
 const AUTH: AuthServerPort = {
   provider: 'idp',
-  verifySessionToken: async () => null,
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () => Promise.resolve(null),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 export async function provisioningHost(

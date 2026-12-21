@@ -234,7 +234,7 @@ test('every replay prefix preserves the mover and exact winner in north and east
 });
 
 function square(cell: number) {
-  return 'abcdefghi'.charAt(cell % 9) + (1 + Math.floor(cell / 9));
+  return `${'abcdefghi'.charAt(cell % 9)}${1 + Math.floor(cell / 9)}`;
 }
 function modelLandings(game: Quoridor, closed: Set<number>) {
   const start = present(game.pawns[game.turn], 'moving pawn');

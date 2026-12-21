@@ -82,24 +82,32 @@ function storeOf(lines: readonly string[]): NdjsonTraceStore {
   const text = lines.join('\n');
   const bytes = new TextEncoder().encode(text);
   const files: ObjectStore = {
-    async get() {
-      return {
-        body: new Blob([bytes]).stream(),
-        contentType: 'application/x-ndjson',
-        size: bytes.byteLength,
-      };
+    get() {
+      return new Promise((resolve) => {
+        resolve({
+          body: new Blob([bytes]).stream(),
+          contentType: 'application/x-ndjson',
+          size: bytes.byteLength,
+        });
+      });
     },
-    async put() {},
-    async head() {
-      return true;
+    put() {
+      return Promise.resolve();
     },
-    async delete() {},
-    async deleteMany() {},
-    async getUri() {
-      return null;
+    head() {
+      return Promise.resolve(true);
     },
-    async listKeys() {
-      return ['trace.ndjson'];
+    delete() {
+      return Promise.resolve();
+    },
+    deleteMany() {
+      return Promise.resolve();
+    },
+    getUri() {
+      return Promise.resolve(null);
+    },
+    listKeys() {
+      return Promise.resolve(['trace.ndjson']);
     },
     withPrefix() {
       return this;
@@ -114,11 +122,16 @@ function directory(
   const lookedUp: string[] = [];
   return {
     lookedUp,
-    async resolvePeople(name) {
-      lookedUp.push(name);
-      const key = normalizePersonName(name);
-      if (key !== 'chris vouga') return [];
-      return people;
+    resolvePeople(name) {
+      return new Promise((resolve) => {
+        lookedUp.push(name);
+        const key = normalizePersonName(name);
+        if (key !== 'chris vouga') {
+          resolve([]);
+          return;
+        }
+        resolve(people);
+      });
     },
   };
 }

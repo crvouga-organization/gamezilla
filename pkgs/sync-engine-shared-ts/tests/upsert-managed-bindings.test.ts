@@ -10,7 +10,7 @@ test('managed insert values precede the upsert clause parameters', async () => {
       captured = query.values;
       return [];
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
   const now = '2026-10-01T00:00:00.000Z';
   const wrapped = wrapMutationDb(tx, {
@@ -36,7 +36,7 @@ test('multi-row bulk inserts inject managed columns into every tuple', async () 
       capturedValues = query.values;
       return [];
     },
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
   const now = '2026-10-01T00:00:00.000Z';
   let seq = 0;

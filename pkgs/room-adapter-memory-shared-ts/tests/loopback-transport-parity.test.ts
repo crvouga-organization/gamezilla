@@ -13,7 +13,10 @@ test.each(['room:scheduler', 'room:presence', 'room-service'])(
       server: {
         attach() {
           registered++;
-          return { close: () => {}, receive: async () => {} };
+          return {
+            close: () => {},
+            receive: () => Promise.resolve(),
+          };
         },
       },
     });
@@ -32,9 +35,12 @@ test('LoopbackRoomTransport round-trips JSON on client send and server delivery'
     server: {
       attach: () => ({
         close: () => {},
-        receive: async (payload) => {
-          receivedByServer.push(payload);
-        },
+        receive: (payload) =>
+          new Promise<void>((resolve) => {
+            receivedByServer.push(payload);
+
+            resolve();
+          }),
       }),
     },
   });
@@ -67,9 +73,12 @@ test('LoopbackRoomTransport closes when a client frame exceeds MAX_CLIENT_FRAME_
     server: {
       attach: () => ({
         close: () => {},
-        receive: async () => {
-          handled += 1;
-        },
+        receive: () =>
+          new Promise<void>((resolve) => {
+            handled += 1;
+
+            resolve();
+          }),
       }),
     },
   });

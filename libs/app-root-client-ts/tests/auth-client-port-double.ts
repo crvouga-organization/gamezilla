@@ -8,7 +8,7 @@ function inertAuthSession(): AuthSessionStore {
   return {
     getSnapshot: () => AUTH_SESSION_INITIAL,
     subscribe: () => () => undefined,
-    refresh: async () => undefined,
+    refresh: () => Promise.resolve(undefined),
   };
 }
 
@@ -18,17 +18,17 @@ export function authClientPortDouble(
   return {
     provider: 'test-port',
     session: inertAuthSession(),
-    signIn: async () => undefined,
-    requestEmailLink: async () => undefined,
-    signInWithEmailLink: async () => undefined,
-    signOut: async () => undefined,
-    signOutEverywhere: async () => undefined,
-    listIdentities: async () => [],
-    prepareLink: async () => undefined,
-    linkProvider: async () => undefined,
-    unlinkProvider: async () => [],
-    createSeparateAccount: async () => undefined,
-    getFreshToken: async () => null,
+    signIn: () => Promise.resolve(undefined),
+    requestEmailLink: () => Promise.resolve(undefined),
+    signInWithEmailLink: () => Promise.resolve(undefined),
+    signOut: () => Promise.resolve(undefined),
+    signOutEverywhere: () => Promise.resolve(undefined),
+    listIdentities: () => Promise.resolve([]),
+    prepareLink: () => Promise.resolve(undefined),
+    linkProvider: () => Promise.resolve(undefined),
+    unlinkProvider: () => Promise.resolve([]),
+    createSeparateAccount: () => Promise.resolve(undefined),
+    getFreshToken: () => Promise.resolve(null),
     ...overrides,
   };
 }

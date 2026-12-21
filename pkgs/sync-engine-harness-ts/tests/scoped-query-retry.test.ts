@@ -43,21 +43,23 @@ function defineFixtureQueries(counters: FixtureCounters) {
     name: 'lookup',
     params: z.object({}),
     sampleParams: {},
-    run: async () => {
-      counters.attempts += 1;
-      if (counters.attempts === 1)
-        throw new RetryableQueryError('lookup_busy', 1000, 'Please wait');
-      return { notes: [note(LOOKUP.id, LOOKUP.title)] };
-    },
+    run: () =>
+      new Promise<{ notes: ReturnType<typeof note>[] }>((resolve) => {
+        counters.attempts += 1;
+        if (counters.attempts === 1)
+          throw new RetryableQueryError('lookup_busy', 1000, 'Please wait');
+        resolve({ notes: [note(LOOKUP.id, LOOKUP.title)] });
+      }),
   });
   const notes = defineQuery({
     name: 'notes',
     params: z.object({}),
     sampleParams: {},
-    run: async () => {
-      counters.siblingAttempts += 1;
-      return { notes: [note(SIBLING.id, SIBLING.title)] };
-    },
+    run: () =>
+      new Promise<{ notes: ReturnType<typeof note>[] }>((resolve) => {
+        counters.siblingAttempts += 1;
+        resolve({ notes: [note(SIBLING.id, SIBLING.title)] });
+      }),
   });
   return queryRegistry([lookup, notes]);
 }
@@ -71,12 +73,13 @@ function createFixtureApp(
     getSql: () => db,
     queries: defineFixtureQueries(counters),
     mutations: {},
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      Promise.resolve({
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+      }),
     now: time.clock.now,
     createId: () => 'id',
     nextCheckpoint: () => '1',
@@ -95,7 +98,10 @@ function createFixtureHttp(
       getDeviceId: () => 'phone',
       getSessionToken: () => 'token',
     },
-    fetchFn: async (url, init) => app.request(new Request(url, init)),
+    fetchFn: (url, init) =>
+      new Promise((resolve) => {
+        resolve(app.request(new Request(url, init)));
+      }),
     now: time.clock.now,
     timers: time.timers,
   });
@@ -121,14 +127,15 @@ async function createFixtureEngine(
     getClientId: () => 'phone',
     sessionQueries: [{ name: 'notes', params: {} }],
     postQueries: http.postQueries,
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => {},
+    deleteDatabase: () => Promise.resolve(),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',
@@ -149,7 +156,7 @@ async function open() {
   );
   await db.run(sql`INSERT INTO notes (id, title, body, owner_id, folder_id, space_id, created_at, updated_at, deleted_at)
     VALUES (${CACHED.id}, ${CACHED.title}, ${''}, ${'alice'}, ${''}, ${''}, ${'2026-01-01T00:00:00.000Z'}, ${'2026-01-01T00:00:00.000Z'}, ${null})`);
-  const notices: Array<QueryRetryNotice | null> = [];
+  const notices: (QueryRetryNotice | null)[] = [];
   const sub = engine.subscribeQuery(
     'lookup',
     {},

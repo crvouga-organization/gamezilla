@@ -53,8 +53,8 @@ const references = all
     (f) =>
       parsedSources.has(f) ||
       f.includes('-client-ts/src/') ||
-      readFileSync(f, 'utf8').match(
-        /-client-ts\/|storybook|\.example|\/fixtures\//
+      /-client-ts\/|storybook|\.example|\/fixtures\//.exec(
+        readFileSync(f, 'utf8')
       )
   )
   .flatMap((f) => {

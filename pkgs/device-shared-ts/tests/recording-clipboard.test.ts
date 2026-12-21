@@ -11,9 +11,7 @@ test('clipboard observations retain only completed device writes', async () => {
   await writing;
   expect(recording.last()).toBe('puzzle link');
   const denied = recordClipboard({
-    writeText: async () => {
-      throw new Error('denied');
-    },
+    writeText: () => Promise.reject(new Error('denied')),
   });
   await expect(denied.writeText('game record')).rejects.toThrow('denied');
   expect(denied.writes).toEqual([]);

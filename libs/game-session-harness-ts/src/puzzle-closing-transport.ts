@@ -65,6 +65,6 @@ export async function puzzleClosingTransport(
     clock: env.clock,
     timers: env.timers,
     random: env.random,
-    onRoundTrip: () => {},
+    onRoundTrip: () => undefined,
   });
 }

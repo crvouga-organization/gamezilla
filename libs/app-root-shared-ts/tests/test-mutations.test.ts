@@ -17,7 +17,9 @@ const offer = defineMutation({
       validate: (value) => ({ value }),
     },
   },
-  async run() {},
+  run() {
+    return Promise.resolve();
+  },
 });
 const registry: MutationRegistry = { offerDraw: offer };
 

@@ -76,13 +76,22 @@ function isDetailRowsOf<T extends Row>(
 function memoryStore(initial: Record<string, string>) {
   const map = new Map<string, string>(Object.entries(initial));
   const storage: StoreArg = {
-    getItem: async (key) => map.get(key) ?? null,
-    setItem: async (key, value) => {
-      map.set(key, value);
-    },
-    deleteItem: async (key) => {
-      map.delete(key);
-    },
+    getItem: (key) =>
+      new Promise((resolve) => {
+        resolve(map.get(key) ?? null);
+      }),
+    setItem: (key, value) =>
+      new Promise<void>((resolve) => {
+        map.set(key, value);
+
+        resolve();
+      }),
+    deleteItem: (key) =>
+      new Promise<void>((resolve) => {
+        map.delete(key);
+
+        resolve();
+      }),
     peekItem: (key) => map.get(key) ?? null,
   };
   return createSecureStorageStore(storage);
@@ -123,7 +132,7 @@ function detailsSyncEngine(initial: Row, hydrated: boolean) {
 function captureMutationClient() {
   const calls: { readonly name: string; readonly args: unknown }[] = [];
   const client: MutationClient = {
-    query: async () => [],
+    query: () => Promise.resolve([]),
     mutate: async (mutation, args) => {
       calls.push({ name: mutation.name, args });
       return {
@@ -131,7 +140,7 @@ function captureMutationClient() {
         mutationId: '00000000-0000-0000-0000-000000000001',
       };
     },
-    drain: async () => undefined,
+    drain: () => Promise.resolve(undefined),
   };
   return { client, calls };
 }

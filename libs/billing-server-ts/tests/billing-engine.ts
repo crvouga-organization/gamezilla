@@ -96,11 +96,14 @@ function notifierInto(
   options: BillingEngineOptions,
   notified: string[]
 ): BillingServices['notifier'] {
-  return () => async (account, label, tables) => {
-    const entry = `${account}:${label}:${tables.join(',')}`;
-    notified.push(entry);
-    options.onNotify?.(entry);
-  };
+  return () => (account, label, tables) =>
+    new Promise<void>((resolve) => {
+      const entry = `${account}:${label}:${tables.join(',')}`;
+      notified.push(entry);
+      options.onNotify?.(entry);
+
+      resolve();
+    });
 }
 
 function authOf(accountId: string | null): Auth {

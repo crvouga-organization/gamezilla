@@ -13,7 +13,9 @@ function deferred<T>() {
 
 async function walksIdleRunningSuccess(): Promise<void> {
   const d = deferred<number>();
-  const runner = createAsyncRunner(async () => d.promise);
+  const runner = createAsyncRunner(async () => {
+    return d.promise;
+  });
   const seen: string[] = [];
   runner.subscribe(() => seen.push(runner.getSnapshot().status));
 
@@ -63,11 +65,12 @@ async function cancelAllAbortsSignalAndMarksCancelled(): Promise<void> {
 async function lateSettlingCancelledRunKeepsDedupForNewerRun(): Promise<void> {
   const ops: ReturnType<typeof deferred<number>>[] = [];
   const runner = createAsyncRunner<number, [string]>(
-    async () => {
-      const op = deferred<number>();
-      ops.push(op);
-      return op.promise;
-    },
+    () =>
+      new Promise((resolve) => {
+        const op = deferred<number>();
+        ops.push(op);
+        resolve(op.promise);
+      }),
     { getKey: (key) => key }
   );
   const first = runner.run('k');

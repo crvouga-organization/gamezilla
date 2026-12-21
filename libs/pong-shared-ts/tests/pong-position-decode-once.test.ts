@@ -9,7 +9,7 @@ test('one position is decoded once for every reader of the same tick', () => {
   const position = pongPositionCodec.encode(start);
   const first = pongPositionCodec.decode(position);
   expect(first).toEqual(start);
-  expect(pongPositionCodec.decode(`${position}`)).toBe(first);
+  expect(pongPositionCodec.decode(position)).toBe(first);
   const next = pongPositionCodec.encode({
     ...start,
     countdown: start.countdown - 1,

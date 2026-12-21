@@ -28,9 +28,7 @@ test('a delivery parked after its last attempt is reported by the drain', async 
     id: 'always-fails',
     on: Ping,
     retryPolicy: { maxAttempts: 2, backoffMs: [1_000] },
-    handler: async () => {
-      throw new Error('provider down');
-    },
+    handler: () => Promise.reject(new Error('provider down')),
   });
   await new Outbox({
     tx: db,
@@ -58,7 +56,11 @@ test('a payload no consumer can read is parked at once and reported', async () =
   const clock = { now: () => now };
   const createId = () => 'event-2';
   const registry = new OutboxConsumerRegistry();
-  registry.register({ id: 'reader', on: Ping, handler: async () => {} });
+  registry.register({
+    id: 'reader',
+    on: Ping,
+    handler: () => Promise.resolve(),
+  });
   await new Outbox({
     tx: db,
     env: { now: () => new Date(now), createId },

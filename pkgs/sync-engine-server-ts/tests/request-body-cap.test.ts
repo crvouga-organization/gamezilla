@@ -15,15 +15,16 @@ async function syncApp() {
   await db.connect();
   let authResolved = 0;
   const app = createSyncApp({
-    resolveAuth: async () => {
-      authResolved += 1;
-      return {
-        actorId: 'actor',
-        deviceId: 'device',
-        accountId: 'acct',
-        isAnon: false,
-      };
-    },
+    resolveAuth: () =>
+      new Promise((resolve) => {
+        authResolved += 1;
+        resolve({
+          actorId: 'actor',
+          deviceId: 'device',
+          accountId: 'acct',
+          isAnon: false,
+        });
+      }),
     getSql: () => db,
     queries: queryRegistry([]),
     mutations: mutationRegistry([]),

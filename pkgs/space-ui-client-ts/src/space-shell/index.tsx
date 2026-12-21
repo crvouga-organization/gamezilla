@@ -590,16 +590,6 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
   );
 }
 
-/**
- * `SpaceBar` -- an open space's bar. It replaces the `AppBar` while the
- * space is open (the two never stack, so the board keeps its height). In
- * order: back and the notifications bell (an invitation is never invisible
- * mid-game), the app's status, where you are, then People with how many are
- * here, Activity and Minimize, and last, set apart, the way out that affects
- * others: Stop for a host, Leave for a guest. No control moves as screens
- * change. Every control is one press: harnesses and people find each one
- * where it always is.
- */
 function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();

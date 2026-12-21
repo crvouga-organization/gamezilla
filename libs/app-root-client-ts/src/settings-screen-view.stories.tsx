@@ -180,7 +180,7 @@ export const OpenConnectionStatus: Story = {
 
 /** A supported device opens its consent manager from the account section. */
 export const AdPrivacyChoices: Story = {
-  args: { onOpenAdPrivacy: fn(async () => undefined) },
+  args: { onOpenAdPrivacy: fn(() => Promise.resolve(undefined)) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const choices = await canvas.findByText('Ad privacy choices');

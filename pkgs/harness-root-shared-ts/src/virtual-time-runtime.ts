@@ -145,49 +145,53 @@ function makeVirtualSession(
   return session;
 }
 
-async function openVirtualSession(
+function openVirtualSession(
   opts: VirtualTimeRuntimeOptions | undefined,
   caps: ReadonlySet<Capability>,
   faults: NetworkFaults,
   seed: number | bigint | string
 ): Promise<Session<Ports>> {
-  const startTime = opts?.startTime ?? 0;
-  const rootRng = createRngInternal(seed);
-  const clock = createVirtualClock(startTime);
-  const trace: TraceRecorder = createTraceRecorder();
-  const scheduler = createVirtualScheduler({
-    clock,
-    choiceRng: rootRng._seeded.fork('sched'),
-    trace,
-  });
-  const timers = createTimers(scheduler.underlying);
-  const network = wrapNetworkCaps(
-    createNetwork({
-      scheduler: scheduler.underlying,
-      rng: rootRng._seeded.fork('net'),
-      faults,
-      trace,
-    }),
-    caps
-  );
-  return makeVirtualSession(
-    {
+  return new Promise<Session<Ports>>((resolve) => {
+    const startTime = opts?.startTime ?? 0;
+    const rootRng = createRngInternal(seed);
+    const clock = createVirtualClock(startTime);
+    const trace: TraceRecorder = createTraceRecorder();
+    const scheduler = createVirtualScheduler({
       clock,
-      scheduler,
-      timers,
-      network,
+      choiceRng: rootRng._seeded.fork('sched'),
       trace,
-      caps,
-      startTime,
-      waitForIdleOverride: opts?.waitForIdle,
-      advanceTimeOverride: opts?.advanceTime,
-      forks: new Map(),
-      disposeHooks: [],
-      lifecycle: { disposed: false },
-    },
-    'root',
-    rootRng
-  );
+    });
+    const timers = createTimers(scheduler.underlying);
+    const network = wrapNetworkCaps(
+      createNetwork({
+        scheduler: scheduler.underlying,
+        rng: rootRng._seeded.fork('net'),
+        faults,
+        trace,
+      }),
+      caps
+    );
+    resolve(
+      makeVirtualSession(
+        {
+          clock,
+          scheduler,
+          timers,
+          network,
+          trace,
+          caps,
+          startTime,
+          waitForIdleOverride: opts?.waitForIdle,
+          advanceTimeOverride: opts?.advanceTime,
+          forks: new Map(),
+          disposeHooks: [],
+          lifecycle: { disposed: false },
+        },
+        'root',
+        rootRng
+      )
+    );
+  });
 }
 
 export function virtualTimeRuntime(

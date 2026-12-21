@@ -152,7 +152,7 @@ function useQueue(scope: Scope) {
   const retry = () => change((version) => version + 1);
   createEffect(refresh, () => {
     let cancelled = false;
-    let clear = () => {};
+    let clear: () => void = () => undefined;
     update(undefined);
     const ids = scope.records.map((record) => record.id);
     void readDueGames(scope.kv, {

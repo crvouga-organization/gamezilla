@@ -49,7 +49,7 @@ function coerceJsonValue(value: unknown): unknown {
   const trimmed = value.trim();
   if (trimmed.length === 0 || trimmed === 'null') return null;
   try {
-    return JSON.parse(trimmed) as unknown;
+    return JSON.parse(trimmed);
   } catch {
     return value;
   }

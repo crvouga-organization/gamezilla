@@ -113,11 +113,7 @@ function joinPresence(
 ): SpacePresenceRole | null {
   if (row.deleted_at !== null || isSpaceStopped(row)) return null;
   if (isHost(ctx.env, row)) return 'host';
-  if (
-    existing !== undefined &&
-    existing.deleted_at === null &&
-    existing.joined
-  ) {
+  if (existing?.deleted_at === null && existing.joined) {
     return 'guest';
   }
   return null;
@@ -141,7 +137,7 @@ async function assertMayJoin(
   }
   const spacePresence = joinPresence(ctx, row, existing);
   const visibility = row.visibility ?? 'private';
-  const listed = existing !== undefined && existing.deleted_at === null;
+  const listed = existing?.deleted_at === null;
   const decide = (friendOfHost: boolean) =>
     decideInMutationSnapshot(permissions, PERMISSION.spacesJoin, {
       spacePresence,
@@ -228,8 +224,7 @@ export const joinSpaceMutation = defineMutation({
     ]);
     assertSpaceNotStopped(row);
     const existing = present[0];
-    const alreadyParticipant =
-      existing !== undefined && existing.deleted_at === null;
+    const alreadyParticipant = existing?.deleted_at === null;
     const participationRevision = existing?.participation_revision ?? 0;
     await assertMayJoin(ctx, { row, existing, actorMemberId, permissions });
     const membershipEventId = env.createId();

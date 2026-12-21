@@ -11,10 +11,12 @@ const IDLE_MS = 120_000;
 
 const emptyHubState: HubDurableObjectState = {
   storage: {
-    get: async () => undefined,
-    put: async () => undefined,
-    delete: async () => 0,
-    list: async () => new Map(),
+    get: () => Promise.resolve(undefined),
+    put: () => Promise.resolve(undefined),
+    delete: () => Promise.resolve(0),
+    list: async () => {
+      return new Map();
+    },
   },
   acceptWebSocket: () => undefined,
   getWebSockets: () => [],

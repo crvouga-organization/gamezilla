@@ -242,24 +242,28 @@ async function measureContentWaves(
   return tracked.waveCount();
 }
 
-async function createContentDoc(db: SqlTx): Promise<number> {
-  return measureContentWaves(db, (tx) =>
-    createPuzzleContentMutation(CATALOG).run(
-      { tx, env: CONTENT_ENV },
-      {
-        documentId: 'doc-1',
-        draftId: 'draft-0',
-        gameId: 'counter',
-        kind: 'puzzle',
-        body: {
-          title: 'Draft 0',
-          description: '',
-          difficulty: 'easy',
-          definition: 'def-0',
-        },
-      }
-    )
-  );
+function createContentDoc(db: SqlTx): Promise<number> {
+  return new Promise<number>((resolve) => {
+    resolve(
+      measureContentWaves(db, (tx) =>
+        createPuzzleContentMutation(CATALOG).run(
+          { tx, env: CONTENT_ENV },
+          {
+            documentId: 'doc-1',
+            draftId: 'draft-0',
+            gameId: 'counter',
+            kind: 'puzzle',
+            body: {
+              title: 'Draft 0',
+              description: '',
+              difficulty: 'easy',
+              definition: 'def-0',
+            },
+          }
+        )
+      )
+    );
+  });
 }
 
 test('createPuzzleContent, savePuzzleContentDraft, and startPuzzlePlaytest each complete in at most 2 waves without AST fallback', async () => {

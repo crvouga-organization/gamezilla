@@ -27,8 +27,8 @@ const metricExporter = {
     _data: unknown,
     callback: (result: { readonly code: number }) => void
   ) => callback({ code: 0 }),
-  forceFlush: async () => {},
-  shutdown: async () => {},
+  forceFlush: async () => Promise.resolve(),
+  shutdown: async () => Promise.resolve(),
 };
 
 test('only a device runtime with metrics records what people experience', async () => {
@@ -53,8 +53,8 @@ test('a metrics runtime owns the performance recorder until shutdown', async () 
       ...options,
       metricExporter: {
         export: (_data, callback) => callback({ code: 0 }),
-        forceFlush: async () => {},
-        shutdown: async () => {},
+        forceFlush: () => Promise.resolve(),
+        shutdown: () => Promise.resolve(),
       },
     },
     true

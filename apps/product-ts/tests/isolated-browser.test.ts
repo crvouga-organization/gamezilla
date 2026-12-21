@@ -23,9 +23,7 @@ test('a link guest uses an isolated process and keeps it across navigations', as
     googleAuthorizationOrigin: 'https://accounts.google.com',
     oauthCallbackOrigin: 'https://api.example',
     http: {
-      fetch: async () => {
-        throw new Error('unexpected HTTP');
-      },
+      fetch: () => Promise.reject(new Error('unexpected HTTP')),
     },
   };
   let opened = 0;

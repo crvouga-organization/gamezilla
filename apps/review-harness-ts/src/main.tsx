@@ -278,7 +278,7 @@ function Dashboard(props: Props) {
         ))}
         {selected && selection ? (
           <Player
-            key={selected.run + selection.at + selection.actor}
+            key={`${selected.run}${selection.at}` + selection.actor}
             {...{ lib, m: selected, refresh, selection }}
             back={closeRecording}
           />

@@ -17,8 +17,7 @@ export function finalBalance(
     return undefined;
   const control = record.timeControl;
   if (
-    !control ||
-    control.daysPerMove !== 0 ||
+    control?.daysPerMove !== 0 ||
     !Number.isFinite(control.minutes) ||
     control.minutes <= 0
   )

@@ -209,7 +209,7 @@ async function review(
 }
 
 async function startMatch(s: OpenHarness, count: number) {
-  const id = 'word-tiles-' + count;
+  const id = `word-tiles-${count}`;
   const game = turnConformanceGameOf({ id }, 'Word Tiles match');
   const rules = game.shared.turnGame.rules;
   await rules.prepare?.();
@@ -238,7 +238,7 @@ async function startMatch(s: OpenHarness, count: number) {
 }
 
 for (const count of [3, 4]) {
-  const id = 'word-tiles-' + count;
+  const id = `word-tiles-${count}`;
   test(id +
     ' deals one private rack per signed-in player and shares only public moves, scores and rating changes', async () => {
     await using s = await openConformanceHarness();

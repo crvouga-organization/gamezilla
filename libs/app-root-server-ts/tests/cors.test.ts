@@ -88,34 +88,38 @@ async function answersOptionsWith204(): Promise<void> {
   expect(allowed).toContain('x-sync-protocol');
 }
 
-async function preflightWarmsAllSyncHeaders(): Promise<void> {
-  const init = {
-    method: 'OPTIONS',
-    headers: {
-      origin: 'https://www.example.app',
-      'Access-Control-Request-Method': 'OPTIONS',
-      'Access-Control-Request-Headers':
-        'content-type,x-anon-id,x-sync-protocol,x-custom-probe',
-    },
-  };
-  const res = preflightResponse(
-    new Request('http://harness.local/api/query', init)
-  );
-  expect(res.status).toBe(204);
-  const allowed = (res.headers.get('Access-Control-Allow-Headers') ?? '')
-    .split(',')
-    .map((header) => header.trim().toLowerCase());
-  expect(allowed).toEqual(
-    expect.arrayContaining([
-      'authorization',
-      'content-type',
-      'traceparent',
-      'x-anon-id',
-      'x-sync-protocol',
-      'x-custom-probe',
-    ])
-  );
-  expect(new Set(allowed).size).toBe(allowed.length);
+function preflightWarmsAllSyncHeaders(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const init = {
+      method: 'OPTIONS',
+      headers: {
+        origin: 'https://www.example.app',
+        'Access-Control-Request-Method': 'OPTIONS',
+        'Access-Control-Request-Headers':
+          'content-type,x-anon-id,x-sync-protocol,x-custom-probe',
+      },
+    };
+    const res = preflightResponse(
+      new Request('http://harness.local/api/query', init)
+    );
+    expect(res.status).toBe(204);
+    const allowed = (res.headers.get('Access-Control-Allow-Headers') ?? '')
+      .split(',')
+      .map((header) => header.trim().toLowerCase());
+    expect(allowed).toEqual(
+      expect.arrayContaining([
+        'authorization',
+        'content-type',
+        'traceparent',
+        'x-anon-id',
+        'x-sync-protocol',
+        'x-custom-probe',
+      ])
+    );
+    expect(new Set(allowed).size).toBe(allowed.length);
+
+    resolve();
+  });
 }
 
 async function letsBrowsersReuseThePreflight(): Promise<void> {
@@ -150,34 +154,38 @@ async function recreatedResponseLosesBody(): Promise<void> {
   expect(wiped.status).toBe(200);
 }
 
-async function guestPreflightWarmsSignedInAndTracedSaveHeaders(): Promise<void> {
-  const res = preflightResponse(
-    new Request('https://api.example.app/api/mutations', {
-      method: 'OPTIONS',
-      headers: {
-        origin: 'https://www.example.app',
-        'Access-Control-Request-Method': 'POST',
-        'Access-Control-Request-Headers':
-          'content-type, x-anon-id, x-sync-protocol',
-      },
-    })
-  );
-  expect(res.status).toBe(204);
-  const allowed = new Set(
-    (res.headers.get('Access-Control-Allow-Headers') ?? '')
-      .split(',')
-      .map((header) => header.trim().toLowerCase())
-  );
-  for (const required of [
-    'authorization',
-    'content-type',
-    'traceparent',
-    'tracestate',
-    'x-anon-id',
-    'x-sync-protocol',
-  ]) {
-    expect(allowed.has(required)).toBe(true);
-  }
+function guestPreflightWarmsSignedInAndTracedSaveHeaders(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const res = preflightResponse(
+      new Request('https://api.example.app/api/mutations', {
+        method: 'OPTIONS',
+        headers: {
+          origin: 'https://www.example.app',
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers':
+            'content-type, x-anon-id, x-sync-protocol',
+        },
+      })
+    );
+    expect(res.status).toBe(204);
+    const allowed = new Set(
+      (res.headers.get('Access-Control-Allow-Headers') ?? '')
+        .split(',')
+        .map((header) => header.trim().toLowerCase())
+    );
+    for (const required of [
+      'authorization',
+      'content-type',
+      'traceparent',
+      'tracestate',
+      'x-anon-id',
+      'x-sync-protocol',
+    ]) {
+      expect(allowed.has(required)).toBe(true);
+    }
+
+    resolve();
+  });
 }
 
 describe('apiCors', () => {

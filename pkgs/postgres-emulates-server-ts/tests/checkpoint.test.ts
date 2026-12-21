@@ -45,8 +45,8 @@ test('a failed publication leaves the previous checkpoint intact and removes its
     const readError = Object.assign(new Error('read failed'), { code: 'EIO' });
     const unreadable = diskCheckpoint(dataDir, {
       ...wallNodeFs(),
-      async readFile(): Promise<never> {
-        throw readError;
+      readFile(): Promise<never> {
+        return Promise.reject(readError);
       },
     });
     await expect(unreadable.read()).rejects.toBe(readError);

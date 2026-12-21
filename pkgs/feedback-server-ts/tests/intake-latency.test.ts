@@ -60,10 +60,12 @@ test('a bug report starts checking receipt while the sender daily limit is still
     store: {
       records: {
         ...records,
-        async find(id) {
-          findStartedBeforeLimitSettled = !limitSettled;
-          findStarted.resolve();
-          return records.find(id);
+        find(id) {
+          return new Promise((resolvePromise) => {
+            findStartedBeforeLimitSettled = !limitSettled;
+            findStarted.resolve();
+            resolvePromise(records.find(id));
+          });
         },
       },
       attachments,

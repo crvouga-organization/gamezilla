@@ -59,9 +59,9 @@ async function sessionId(db: PostgresSqlClient) {
 function solve(n: number): Attempt {
   return {
     ...SOLVED_P1,
-    puzzleId: 'p' + n,
+    puzzleId: `p${n}`,
     puzzleRating: 1450 + 50 * n,
-    attemptKey: 'first-p' + n,
+    attemptKey: `first-p${n}`,
     atMs: SOLVED_P1.atMs + n * 1000,
   };
 }

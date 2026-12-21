@@ -189,9 +189,7 @@ test('a failed checkout reports the error and exposes no client', async () => {
   const pool = wrapPgPoolWithSearchPathPin(
     {
       ...f.pool,
-      connect: async () => {
-        throw new Error('offline');
-      },
+      connect: () => Promise.reject(new Error('offline')),
     },
     scope
   );
@@ -209,11 +207,14 @@ test('default schema resolution must include public even when another schema com
   const verify = (visible: boolean) =>
     pinAndVerifyPgSessionSchema(
       {
-        query: async (text) => ({
-          rows: text.includes('current_schemas(')
-            ? [{ includes_public: visible }]
-            : [{ current_schema: 'extensions' }],
-        }),
+        query: (text) =>
+          new Promise((resolve) => {
+            resolve({
+              rows: text.includes('current_schemas(')
+                ? [{ includes_public: visible }]
+                : [{ current_schema: 'extensions' }],
+            });
+          }),
       },
       current,
       direct
@@ -238,9 +239,7 @@ test('a pool connects and checks schema through the same lease, never the unscop
   const db = new SqlClientImplPg(
     {
       ...f.pool,
-      query: async () => {
-        throw new Error('unscoped pool');
-      },
+      query: () => Promise.reject(new Error('unscoped pool')),
     },
     scope,
     false

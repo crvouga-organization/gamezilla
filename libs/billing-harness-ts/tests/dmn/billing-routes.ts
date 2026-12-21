@@ -34,8 +34,8 @@ const stubProvider: MembershipBilling = {
   provider: PROVIDER,
   cancelMembership: () =>
     Promise.reject(new Error('cancellation is outside this fixture')),
-  closeCheckouts: async () => null,
-  readLiveMembership: async () => null,
+  closeCheckouts: () => Promise.resolve(null),
+  readLiveMembership: () => Promise.resolve(null),
   readPayments: () => Promise.resolve([]),
   refundPayment: () =>
     Promise.reject(new Error('refund is outside this fixture')),
@@ -48,7 +48,7 @@ const stubProvider: MembershipBilling = {
   openPortal: () => Promise.resolve({ url: 'https://pay.test/portal' }),
   readCallback: () => Promise.resolve({ kind: 'ignored' }),
   readMembership: () => Promise.resolve(null),
-  listMemberships: async () => ({ memberships: [], cursor: null }),
+  listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
   readPaidCheckout: () => Promise.resolve(null),
 };
 

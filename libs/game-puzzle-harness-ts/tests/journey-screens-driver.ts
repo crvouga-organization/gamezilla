@@ -52,23 +52,29 @@ function settle(model: JourneyScreens, state: ScreenState): void {
 }
 
 function tapNode(model: JourneyScreens, state: ScreenState, id: string) {
-  return async (): Promise<void> => {
-    requireVisible(model, state, id);
-    const next = model.leads[`${state.current}:${id}`];
-    if (next === undefined)
-      throw new Error(`${id} leads nowhere from ${state.current}`);
-    state.taps.push(id);
-    state.current = next;
-  };
+  return (): Promise<void> =>
+    new Promise<void>((resolve) => {
+      requireVisible(model, state, id);
+      const next = model.leads[`${state.current}:${id}`];
+      if (next === undefined)
+        throw new Error(`${id} leads nowhere from ${state.current}`);
+      state.taps.push(id);
+      state.current = next;
+
+      resolve();
+    });
 }
 
 function textNode(model: JourneyScreens, state: ScreenState, id: string) {
-  return async (value: string, options: TextOptions): Promise<void> => {
-    requireVisible(model, state, id);
-    model.expectText?.({ id, screen: state.current }, value, options);
-    state.current =
-      model.textArrives?.[`${state.current}:${id}`] ?? state.current;
-  };
+  return (value: string, options: TextOptions): Promise<void> =>
+    new Promise<void>((resolve) => {
+      requireVisible(model, state, id);
+      model.expectText?.({ id, screen: state.current }, value, options);
+      state.current =
+        model.textArrives?.[`${state.current}:${id}`] ?? state.current;
+
+      resolve();
+    });
 }
 
 function driverNode(
@@ -94,8 +100,12 @@ function driverNode(
       state.current = next;
     },
     text: unused,
-    attribute: async (name) => model.attribute?.(id, name) ?? null,
-    isVisible: async () => shownOn(model, state, id),
+    attribute: async (name) => {
+      return model.attribute?.(id, name) ?? null;
+    },
+    isVisible: async () => {
+      return shownOn(model, state, id);
+    },
     wait: async (condition, options) => {
       const satisfied = (): boolean =>
         (options?.visibleOr?.some((other) => shownOn(model, state, other)) ??
@@ -103,16 +113,22 @@ function driverNode(
         (condition === 'hidden'
           ? !shownOn(model, state, id)
           : shownOn(model, state, id));
-      if (satisfied()) return;
+      if (satisfied()) {
+        return;
+      }
       settle(model, state);
-      if (satisfied()) return;
+      if (satisfied()) {
+        return;
+      }
       if (condition === 'hidden') throw new Error(`${id} is still visible`);
       requireVisible(model, state, id);
     },
     tap: tapNode(model, state, id),
     expect: {
       visible: async () => {
-        if (shownOn(model, state, id)) return;
+        if (shownOn(model, state, id)) {
+          return;
+        }
         settle(model, state);
         requireVisible(model, state, id);
       },

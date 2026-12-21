@@ -52,5 +52,5 @@ if (import.meta.main) {
   };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
-  await new Promise<void>(() => {});
+  await new Promise<void>(() => undefined);
 }

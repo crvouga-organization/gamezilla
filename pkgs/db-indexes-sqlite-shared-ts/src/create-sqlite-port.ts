@@ -89,32 +89,38 @@ function mapIndexRow(r: {
   };
 }
 
-async function introspectIndexes(db: Database): Promise<IndexInfo[]> {
-  const rows = db
-    .query<{ name: string; tbl_name: string; sql: string | null }, []>(
-      `SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%'`
-    )
-    .all();
-  return sortByName(rows.map(mapIndexRow));
+function introspectIndexes(db: Database): Promise<IndexInfo[]> {
+  return new Promise<IndexInfo[]>((resolve) => {
+    const rows = db
+      .query<{ name: string; tbl_name: string; sql: string | null }, []>(
+        `SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%'`
+      )
+      .all();
+    resolve(sortByName(rows.map(mapIndexRow)));
+  });
 }
 
-async function introspectTables(db: Database): Promise<TableInfo[]> {
-  const tables = db
-    .query<{ name: string }, []>(
-      `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '${META_TABLE}'`
-    )
-    .all();
-  return sortByName(
-    tables.map((t) => {
-      const count = db
-        .query<{ c: number }, []>(`SELECT COUNT(*) AS c FROM "${t.name}"`)
-        .get();
-      return {
-        name: t.name,
-        estimatedRows: count?.c ?? 0,
-      };
-    })
-  );
+function introspectTables(db: Database): Promise<TableInfo[]> {
+  return new Promise<TableInfo[]>((resolve) => {
+    const tables = db
+      .query<{ name: string }, []>(
+        `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '${META_TABLE}'`
+      )
+      .all();
+    resolve(
+      sortByName(
+        tables.map((t) => {
+          const count = db
+            .query<{ c: number }, []>(`SELECT COUNT(*) AS c FROM "${t.name}"`)
+            .get();
+          return {
+            name: t.name,
+            estimatedRows: count?.c ?? 0,
+          };
+        })
+      )
+    );
+  });
 }
 
 function metaTableExists(db: Database): boolean {
@@ -165,70 +171,82 @@ function parseMetaFields(payload: string): MetaFields {
   };
 }
 
-async function readOwnedMeta(db: Database): Promise<OwnedMeta[]> {
-  if (!metaTableExists(db)) return [];
-  const rows = db
-    .query<{ name: string; payload: string }, []>(
-      `SELECT name, payload FROM ${META_TABLE}`
-    )
-    .all();
-  const out: OwnedMeta[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const r = present(rows[i], 'rows[i]');
-    if (!isOwnedName(r.name)) continue;
-    const fields = parseMetaFields(r.payload);
-    out.push({
-      name: asOwnedIndexName(r.name),
-      deprecatedAt: fields.deprecatedAt,
-      usageAtDeprecation: fields.usageAtDeprecation,
-      payload: r.payload,
-    });
-  }
-  return sortByName(out);
-}
-
-async function writeOwnedMeta(db: Database, m: OwnedMeta): Promise<void> {
-  assert.ok(isOwnedName(m.name), 'writeOwnedMeta: owned');
-  ensureMeta(db);
-  if (m.payload.length === 0 && m.deprecatedAt == null) {
-    db.run(`DELETE FROM ${META_TABLE} WHERE name = ?`, [m.name]);
-    return;
-  }
-  const payload = JSON.stringify({
-    deprecatedAt: m.deprecatedAt,
-    usageAtDeprecation: m.usageAtDeprecation,
+function readOwnedMeta(db: Database): Promise<OwnedMeta[]> {
+  return new Promise<OwnedMeta[]>((resolve) => {
+    if (!metaTableExists(db)) {
+      resolve([]);
+      return;
+    }
+    const rows = db
+      .query<{ name: string; payload: string }, []>(
+        `SELECT name, payload FROM ${META_TABLE}`
+      )
+      .all();
+    const out: OwnedMeta[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = present(rows[i], 'rows[i]');
+      if (!isOwnedName(r.name)) continue;
+      const fields = parseMetaFields(r.payload);
+      out.push({
+        name: asOwnedIndexName(r.name),
+        deprecatedAt: fields.deprecatedAt,
+        usageAtDeprecation: fields.usageAtDeprecation,
+        payload: r.payload,
+      });
+    }
+    resolve(sortByName(out));
   });
-  db.run(
-    `INSERT INTO ${META_TABLE} (id, name, payload) VALUES (?, ?, ?)
-     ON CONFLICT(name) DO UPDATE SET payload = excluded.payload`,
-    [m.name, m.name, payload]
-  );
 }
 
-async function evaluateCandidates(
+function writeOwnedMeta(db: Database, m: OwnedMeta): Promise<void> {
+  return new Promise<void>((resolve) => {
+    assert.ok(isOwnedName(m.name), 'writeOwnedMeta: owned');
+    ensureMeta(db);
+    if (m.payload.length === 0 && m.deprecatedAt == null) {
+      db.run(`DELETE FROM ${META_TABLE} WHERE name = ?`, [m.name]);
+      resolve();
+      return;
+    }
+    const payload = JSON.stringify({
+      deprecatedAt: m.deprecatedAt,
+      usageAtDeprecation: m.usageAtDeprecation,
+    });
+    db.run(
+      `INSERT INTO ${META_TABLE} (id, name, payload) VALUES (?, ?, ?)
+     ON CONFLICT(name) DO UPDATE SET payload = excluded.payload`,
+      [m.name, m.name, payload]
+    );
+
+    resolve();
+  });
+}
+
+function evaluateCandidates(
   db: Database,
   cands: readonly Candidate[]
 ): Promise<Eval[]> {
-  const out: Eval[] = [];
-  for (let i = 0; i < cands.length; i++) {
-    const cand = present(cands[i], 'cands[i]');
-    const explain = db
-      .query(
-        `EXPLAIN QUERY PLAN SELECT * FROM "${cand.definition.table}" WHERE "${cand.definition.columns[0]?.name ?? 'id'}" = ?`
-      )
-      .all(1);
-    const plan = JSON.stringify(explain).toLowerCase();
-    const usesScan =
-      plan.includes('scan') || plan.includes(cand.name.toLowerCase());
-    out.push({
-      candidateName: cand.name,
-      improvement: usesScan ? 10 : 2,
-      baselineCost: usesScan ? 1000 : 10,
-      withIndexCost: usesScan ? 100 : 5,
-      lowConfidence: true,
-    });
-  }
-  return out;
+  return new Promise<Eval[]>((resolve) => {
+    const out: Eval[] = [];
+    for (let i = 0; i < cands.length; i++) {
+      const cand = present(cands[i], 'cands[i]');
+      const explain = db
+        .query(
+          `EXPLAIN QUERY PLAN SELECT * FROM "${cand.definition.table}" WHERE "${cand.definition.columns[0]?.name ?? 'id'}" = ?`
+        )
+        .all(1);
+      const plan = JSON.stringify(explain).toLowerCase();
+      const usesScan =
+        plan.includes('scan') || plan.includes(cand.name.toLowerCase());
+      out.push({
+        candidateName: cand.name,
+        improvement: usesScan ? 10 : 2,
+        baselineCost: usesScan ? 1000 : 10,
+        withIndexCost: usesScan ? 100 : 5,
+        lowConfidence: true,
+      });
+    }
+    resolve(out);
+  });
 }
 
 async function executeCreate(

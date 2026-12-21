@@ -57,10 +57,7 @@ function AttemptFigures(props: {
 
 function completionSaved(props: PuzzlePackStageScreenViewProps): boolean {
   return (
-    props.complete &&
-    props.playtest !== true &&
-    !props.saving &&
-    !props.changeError
+    props.complete && !props.playtest && !props.saving && !props.changeError
   );
 }
 

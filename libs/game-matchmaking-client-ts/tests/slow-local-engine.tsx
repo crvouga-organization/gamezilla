@@ -14,7 +14,7 @@ export function slowLocalEngine(answers: (query: Sql<Row>) => readonly Row[]) {
     fakeSyncEngine({
       subscribeQuery: () => ({
         unsubscribe: () => undefined,
-        waitForFirstSync: async () => undefined,
+        waitForFirstSync: () => Promise.resolve(undefined),
       }),
       status: {
         getSnapshot: () => INITIAL_SYNC_STATUS,

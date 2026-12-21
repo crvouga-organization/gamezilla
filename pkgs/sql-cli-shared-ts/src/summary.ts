@@ -45,6 +45,9 @@ export function registerSummaryCommand(commands: SqlCliCommand[]): void {
   commands.push({
     description: 'Summarize tables with row counts',
     match: /^summary$/i,
-    handler: async (_input, client) => querySummary(client),
+    handler: (_input, client) =>
+      new Promise((resolve) => {
+        resolve(querySummary(client));
+      }),
   });
 }

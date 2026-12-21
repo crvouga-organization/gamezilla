@@ -164,7 +164,7 @@ function mountScreens(world: LifecycleWorld, room: Room) {
       clock: world.session.ports.clock,
       timers: room.device.timers,
       createId: world.session.ports.createId,
-      changed: () => {},
+      changed: () => undefined,
       failed: (error) => room.record.errors.push(String(error)),
     })
   );

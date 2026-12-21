@@ -57,29 +57,33 @@ function cancelModel(m: Model): void {
 function runCommand(key: string): fc.AsyncCommand<Model, Real> {
   return {
     check: (): boolean => true,
-    async run(m: Model, r: Real): Promise<void> {
-      const p = r.runner.run(key);
-      p.catch(() => undefined);
-      const existing = m.inFlight.get(key);
-      if (existing !== undefined) {
-        expect(p).toBe(
-          present(
-            present(r.ops[existing], 'r.ops[existing]').runnerPromise,
-            'r.ops[existing]!.runnerPromise'
-          )
-        );
-      } else {
-        m.latestRequestId += 1;
-        const op = r.ops[m.opCount];
-        if (op !== undefined) {
-          op.requestId = m.latestRequestId;
-          op.runnerPromise = p;
+    run(m: Model, r: Real): Promise<void> {
+      return new Promise<void>((resolve) => {
+        const p = r.runner.run(key);
+        p.catch(() => undefined);
+        const existing = m.inFlight.get(key);
+        if (existing !== undefined) {
+          expect(p).toBe(
+            present(
+              present(r.ops[existing], 'r.ops[existing]').runnerPromise,
+              'r.ops[existing]!.runnerPromise'
+            )
+          );
+        } else {
+          m.latestRequestId += 1;
+          const op = r.ops[m.opCount];
+          if (op !== undefined) {
+            op.requestId = m.latestRequestId;
+            op.runnerPromise = p;
+          }
+          m.inFlight.set(key, m.opCount);
+          m.opCount += 1;
+          setModel(m, { status: 'running', error: null });
         }
-        m.inFlight.set(key, m.opCount);
-        m.opCount += 1;
-        setModel(m, { status: 'running', error: null });
-      }
-      expectSnapshot(m, r);
+        expectSnapshot(m, r);
+
+        resolve();
+      });
     },
     toString: (): string => `run(${key})`,
   };
@@ -122,11 +126,15 @@ function settleCommand(
 function cancelAllCommand(): fc.AsyncCommand<Model, Real> {
   return {
     check: (): boolean => true,
-    async run(m: Model, r: Real): Promise<void> {
-      r.runner.cancelAll();
-      cancelModel(m);
-      if (m.status === 'running') setModel(m, { status: 'cancelled' });
-      expectSnapshot(m, r);
+    run(m: Model, r: Real): Promise<void> {
+      return new Promise<void>((resolve) => {
+        r.runner.cancelAll();
+        cancelModel(m);
+        if (m.status === 'running') setModel(m, { status: 'cancelled' });
+        expectSnapshot(m, r);
+
+        resolve();
+      });
     },
     toString: (): string => 'cancelAll',
   };
@@ -135,11 +143,15 @@ function cancelAllCommand(): fc.AsyncCommand<Model, Real> {
 function resetCommand(): fc.AsyncCommand<Model, Real> {
   return {
     check: (): boolean => true,
-    async run(m: Model, r: Real): Promise<void> {
-      r.runner.reset();
-      cancelModel(m);
-      setModel(m, { status: 'idle', value: null, error: null });
-      expectSnapshot(m, r);
+    run(m: Model, r: Real): Promise<void> {
+      return new Promise<void>((resolve) => {
+        r.runner.reset();
+        cancelModel(m);
+        setModel(m, { status: 'idle', value: null, error: null });
+        expectSnapshot(m, r);
+
+        resolve();
+      });
     },
     toString: (): string => 'reset',
   };
@@ -148,10 +160,14 @@ function resetCommand(): fc.AsyncCommand<Model, Real> {
 function clearErrorCommand(): fc.AsyncCommand<Model, Real> {
   return {
     check: (): boolean => true,
-    async run(m: Model, r: Real): Promise<void> {
-      r.runner.clearError();
-      if (m.status === 'error') setModel(m, { status: 'idle', error: null });
-      expectSnapshot(m, r);
+    run(m: Model, r: Real): Promise<void> {
+      return new Promise<void>((resolve) => {
+        r.runner.clearError();
+        if (m.status === 'error') setModel(m, { status: 'idle', error: null });
+        expectSnapshot(m, r);
+
+        resolve();
+      });
     },
     toString: (): string => 'clearError',
   };
@@ -160,11 +176,15 @@ function clearErrorCommand(): fc.AsyncCommand<Model, Real> {
 function disposeCommand(): fc.AsyncCommand<Model, Real> {
   return {
     check: (m: Readonly<Model>): boolean => m.live,
-    async run(m: Model, r: Real): Promise<void> {
-      r.runner.dispose();
-      cancelModel(m);
-      m.live = false;
-      expectSnapshot(m, r);
+    run(m: Model, r: Real): Promise<void> {
+      return new Promise<void>((resolve) => {
+        r.runner.dispose();
+        cancelModel(m);
+        m.live = false;
+        expectSnapshot(m, r);
+
+        resolve();
+      });
     },
     toString: (): string => 'dispose',
   };

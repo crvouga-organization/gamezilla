@@ -101,14 +101,18 @@ async function reconcileDeclaredSchemas(pass: SchemaPass): Promise<void> {
   await reconcileEntityStorePostgres(pass.sqlClient, options);
 }
 
-async function readAllDeclaredCatalog(
+function readAllDeclaredCatalog(
   sqlClient: SqlClient,
   dbScope: PostgresDbScope
 ): Promise<PreloadedCatalog> {
-  return readPostgresCatalogForTables(
-    { query: (q) => sqlClient.query(q), dbScope },
-    ALL_DECLARED_TABLES
-  );
+  return new Promise<PreloadedCatalog>((resolve) => {
+    resolve(
+      readPostgresCatalogForTables(
+        { query: (q) => sqlClient.query(q), dbScope },
+        ALL_DECLARED_TABLES
+      )
+    );
+  });
 }
 
 export async function assertDeclaredSchemasCurrent(

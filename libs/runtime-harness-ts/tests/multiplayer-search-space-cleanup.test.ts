@@ -13,8 +13,12 @@ test('cleanup stops a waiting search before stopping its space', async () => {
     const node = get(id);
     return {
       ...node,
-      isVisible: async () =>
-        id === 'multiplayer-stop' ? waiting : id === Handles.spaceStop,
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(
+            id === 'multiplayer-stop' ? waiting : id === Handles.spaceStop
+          );
+        }),
       tap: async (options) => {
         if (id === 'multiplayer-stop') waiting = false;
         await node.tap(options);
@@ -41,10 +45,14 @@ test.each([stopActiveSpace, stopMultiplayerSpace])(
     const get = ui.get.bind(ui);
     ui.get = (id) => ({
       ...get(id),
-      isVisible: async () =>
-        id === 'game-result-close'
-          ? dialog
-          : id === Handles.spaceStop && !dialog,
+      isVisible: () =>
+        new Promise((resolve) => {
+          resolve(
+            id === 'game-result-close'
+              ? dialog
+              : id === Handles.spaceStop && !dialog
+          );
+        }),
       tap: async () => {
         if (id === 'game-result-close') dialog = false;
         await get(id).tap();
@@ -68,8 +76,12 @@ test('a result that covers Stop space after cleanup starts can still be dismisse
   let intercepted = false;
   ui.get = (id) => ({
     ...get(id),
-    isVisible: async () =>
-      id === Handles.spaceStop || (id === 'game-result-close' && dialog),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(
+          id === Handles.spaceStop || (id === 'game-result-close' && dialog)
+        );
+      }),
     tap: async () => {
       if (id === Handles.spaceStop && !intercepted) {
         intercepted = true;
@@ -96,10 +108,11 @@ test('an Stop space failure with no game result keeps its original error', async
   const failure = new Error('Stop space is disabled');
   ui.get = (id) => ({
     ...get(id),
-    isVisible: async () => id === Handles.spaceStop,
-    tap: async () => {
-      throw failure;
-    },
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(id === Handles.spaceStop);
+      }),
+    tap: () => Promise.reject(failure),
   });
   await expect(stopActiveSpace(ui)).rejects.toBe(failure);
 });

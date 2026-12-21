@@ -52,7 +52,7 @@ export function assertOrderByFragment(
   assert.ok(
     !FORBIDDEN_KEYWORDS.test(body),
     'ORDER BY: contains forbidden SQL keyword',
-    { fragment, matched: body.match(FORBIDDEN_KEYWORDS)?.[0] }
+    { fragment, matched: FORBIDDEN_KEYWORDS.exec(body)?.[0] }
   );
 
   let depth = 0;

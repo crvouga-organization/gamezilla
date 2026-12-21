@@ -129,11 +129,9 @@ export async function handleCreateSeparate(
   const raw: unknown = await c.req.json().catch(() => null);
   const token = readStringField(raw, 'token');
   if (token.length === 0) return c.json({ error: AUTH_ERROR.expired }, 400);
-  const outcome = await ctx.deps
-    .getSql()
-    .transaction(async (tx) =>
-      new IdentityLinker(tx, ctx.deps).createSeparate(token)
-    );
+  const outcome = await ctx.deps.getSql().transaction(async (tx) => {
+    return new IdentityLinker(tx, ctx.deps).createSeparate(token);
+  });
   if (outcome.kind !== 'signed_in') {
     return c.json(
       { error: outcome.kind === 'error' ? outcome.error : AUTH_ERROR.expired },

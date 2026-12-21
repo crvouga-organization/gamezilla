@@ -15,5 +15,5 @@ export const ACCOUNT_PRIVACY_SUB = defineSub({
   readsForeign: ['auth_account_devices'],
   queries: [ownAccountPrivacy, downloadPersonalDataExport, deletionReceipts],
   sessionQueries: ['ownAccountPrivacy', 'deletionReceipts'],
-  mutations: async () => ACCOUNT_PRIVACY_MUTATIONS,
+  mutations: () => Promise.resolve(ACCOUNT_PRIVACY_MUTATIONS),
 });

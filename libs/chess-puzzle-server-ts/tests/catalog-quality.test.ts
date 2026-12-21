@@ -67,7 +67,7 @@ function enemyKingSquare(chess: Chess): Move['from'] | undefined {
     if (!row) continue;
     for (let f = 0; f < 8; f += 1) {
       const sq = row[f];
-      if (sq && sq.type === 'k' && sq.color === targetColor) return sq.square;
+      if (sq?.type === 'k' && sq.color === targetColor) return sq.square;
     }
   }
   return undefined;

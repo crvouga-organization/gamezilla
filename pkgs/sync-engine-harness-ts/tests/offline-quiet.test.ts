@@ -8,6 +8,14 @@ import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lif
 
 const DAY_MS = 86_400_000;
 
+const emptyMutationsReply = () =>
+  Promise.resolve({
+    ok: true,
+    serverTimeMs: 0,
+    verdicts: [],
+    ackSeq: 0,
+  });
+
 async function expectOfflineRefresh(
   refreshQueries: () => Promise<void>,
   advance: (ms: number) => void
@@ -44,18 +52,14 @@ test('an app the platform reports offline sends no queries for a month, then res
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (requests) => {
-      queriesSent += 1;
-      return requests.map(() => ({ status: 'not_modified' as const }));
-    },
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        queriesSent += 1;
+        resolve(requests.map(() => ({ status: 'not_modified' as const })));
+      }),
+    postMutations: emptyMutationsReply,
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',
@@ -99,21 +103,18 @@ test('a scheduled query retry waits for the platform to come back online', async
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async () => {
-      queriesSent += 1;
-      if (queriesSent === 1) {
-        return [{ status: 'retry_later', code: 'busy', retryAfterMs }];
-      }
-      return [{ status: 'not_modified' }];
-    },
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postQueries: () =>
+      new Promise((resolve) => {
+        queriesSent += 1;
+        if (queriesSent === 1) {
+          resolve([{ status: 'retry_later', code: 'busy', retryAfterMs }]);
+          return;
+        }
+        resolve([{ status: 'not_modified' }]);
+      }),
+    postMutations: emptyMutationsReply,
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',

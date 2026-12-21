@@ -43,20 +43,25 @@ async function serverGame(w: HarnessWorld): Promise<MultiplayerGame | null> {
   return null;
 }
 
-async function searchStartedAt(w: HarnessWorld): Promise<number | null> {
-  return w.s.read(async (s) => {
-    const starts: number[] = [];
-    for (const actor of s.actors.keys()) {
-      const owner = await playerIdOf(s, actor);
-      if (owner === null) continue;
-      const search = await readCurrent(
-        s.harness.serverSql.sqlClient,
-        owner,
-        s.harness.clock.now()
-      );
-      if (search?.result?.status === 'waiting') starts.push(search.joinedAtMs);
-    }
-    return starts.length === 0 ? null : Math.min(...starts);
+function searchStartedAt(w: HarnessWorld): Promise<number | null> {
+  return new Promise<number | null>((resolve) => {
+    resolve(
+      w.s.read(async (s) => {
+        const starts: number[] = [];
+        for (const actor of s.actors.keys()) {
+          const owner = await playerIdOf(s, actor);
+          if (owner === null) continue;
+          const search = await readCurrent(
+            s.harness.serverSql.sqlClient,
+            owner,
+            s.harness.clock.now()
+          );
+          if (search?.result?.status === 'waiting')
+            starts.push(search.joinedAtMs);
+        }
+        return starts.length === 0 ? null : Math.min(...starts);
+      })
+    );
   });
 }
 

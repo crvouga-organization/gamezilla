@@ -32,9 +32,11 @@ function device(name: string, copy: typeof game | typeof ongoing) {
           : [copy],
     }),
     ui: {
-      get: () => ({ layout: async () => null }),
-      snapshotHtml: async () =>
-        '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="black" data-revision="0"></div>',
+      get: () => ({ layout: () => Promise.resolve(null) }),
+      snapshotHtml: () =>
+        Promise.resolve(
+          '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="black" data-revision="0"></div>'
+        ),
     },
   };
 }
@@ -45,10 +47,11 @@ function worldOver(
 ): HarnessWorld {
   const open = fakeOpenHarness({
     surface,
-    dispose: async () => undefined,
+    dispose: () => Promise.resolve(undefined),
   });
-  const read: HarnessWorld['s']['read'] = async (read, ...args) =>
-    read(surface, ...args);
+  const read: HarnessWorld['s']['read'] = async (read, ...args) => {
+    return read(surface, ...args);
+  };
   const until: HarnessWorld['s']['until'] = async (read, opts) => {
     const value = await read(surface);
     const agreed = opts?.pred === undefined ? Boolean(value) : opts.pred(value);
@@ -79,7 +82,7 @@ test('after Alice resigns, a failed winner read identifies each device, the disp
       ['bob', device('bob', game)],
     ]),
     harness: {
-      client: async () => ({}),
+      client: () => Promise.resolve({}),
       serverSql: {
         sqlClient: {
           query: async (q: { strings: readonly string[] }) =>

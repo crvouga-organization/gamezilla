@@ -45,39 +45,55 @@ export class KvImplInMemory implements Kv {
       return fn();
     });
     this.chain = run.then(
-      () => {},
-      () => {}
+      () => undefined,
+      () => undefined
     );
     return run;
   }
 
-  async get(key: Keyword): Promise<KvRecord | null> {
-    assertKvKey(key);
-    return this.enqueue(async () => {
-      const v = this.map.get(key);
-      return v !== undefined ? structuredClone(v) : null;
+  get(key: Keyword): Promise<KvRecord | null> {
+    return new Promise<KvRecord | null>((resolve) => {
+      assertKvKey(key);
+      resolve(
+        this.enqueue(async () => {
+          const v = this.map.get(key);
+          return v !== undefined ? structuredClone(v) : null;
+        })
+      );
     });
   }
 
-  async put(key: Keyword, value: KvRecord): Promise<void> {
-    assertKvKey(key);
-    assertKvRecord(hotAssert(), value, 'kv in-memory put');
-    return this.enqueue(async () => {
-      this.map.set(key, structuredClone(value));
+  put(key: Keyword, value: KvRecord): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      assertKvRecord(hotAssert(), value, 'kv in-memory put');
+      resolve(
+        this.enqueue(async () => {
+          this.map.set(key, structuredClone(value));
+        })
+      );
     });
   }
 
-  async zap(key: Keyword): Promise<void> {
-    assertKvKey(key);
-    return this.enqueue(async () => {
-      this.map.delete(key);
+  zap(key: Keyword): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      resolve(
+        this.enqueue(async () => {
+          this.map.delete(key);
+        })
+      );
     });
   }
 
-  async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
-    return this.enqueue(async () => {
-      const tx = new KvImplInMemoryTx(this.map);
-      return fn(tx);
+  tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      resolve(
+        this.enqueue(async () => {
+          const tx = new KvImplInMemoryTx(this.map);
+          return fn(tx);
+        })
+      );
     });
   }
 }

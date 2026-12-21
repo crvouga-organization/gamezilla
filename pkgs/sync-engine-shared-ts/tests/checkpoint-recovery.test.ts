@@ -111,7 +111,7 @@ test('a competing topic insert is reread before a late writer can overwrite it',
 test('subscription cleanup batches removed topics without deleting retained cursors', async () => {
   const db = createRecordingSqlClient();
   const stale = Array.from({ length: 201 }, (_, i) => ({
-    topic: 'stale-' + i,
+    topic: `stale-${i}`,
   }));
   spyOn(db, 'query').mockResolvedValue([...stale, { topic: 'keep' }]);
   await clearRemovedPushApplied(db, new Set(['keep']), clock);

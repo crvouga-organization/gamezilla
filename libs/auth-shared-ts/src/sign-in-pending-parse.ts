@@ -118,7 +118,7 @@ export function parseSignInPending(
   if (value === null || value.length === 0) return null;
   if (!value.startsWith('{')) return parseLegacySignInPending(value, now);
   try {
-    return parseSignInPendingWire(JSON.parse(value) as unknown, now);
+    return parseSignInPendingWire(JSON.parse(value), now);
   } catch {
     return null;
   }

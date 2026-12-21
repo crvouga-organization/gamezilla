@@ -64,7 +64,7 @@ export function registerProviderTokenRevocationConsumer(
         if (outcome === 'unavailable')
           throw new ProviderTokenUnrevokedError(released.provider);
       },
-      handler: async () => {},
+      handler: () => Promise.resolve(),
     })
   );
 }

@@ -37,34 +37,41 @@ export type RoomStorageTopicReplace = {
 export class InMemoryRoomStorage implements RoomStorage {
   private readonly topics = new Map<string, TopicState>();
 
-  async eraseIdentity(
+  eraseIdentity(
     topic: string,
     erasure: RoomIdentityErasure,
     invalidation: { commandId: string; entry: LogEntry }
   ): Promise<void> {
-    const current: RoomStorageTopicSnapshot = this.exportTopic(topic) ?? {
-      lastSeq: 0,
-      dedupSize: 0,
-      entries: [],
-      dedup: {},
-      liveState: null,
-    };
-    if (current.dedup?.[invalidation.commandId] !== undefined) return;
-    const next = eraseRoomIdentity(
-      {
-        liveState: current.liveState,
-        entries: [...current.entries, invalidation.entry],
-        dedup: {
-          ...current.dedup,
-          [invalidation.commandId]: {
-            kind: 'committed' as const,
-            entries: [invalidation.entry],
+    return new Promise<void>((resolve) => {
+      const current: RoomStorageTopicSnapshot = this.exportTopic(topic) ?? {
+        lastSeq: 0,
+        dedupSize: 0,
+        entries: [],
+        dedup: {},
+        liveState: null,
+      };
+      if (current.dedup?.[invalidation.commandId] !== undefined) {
+        resolve();
+        return;
+      }
+      const next = eraseRoomIdentity(
+        {
+          liveState: current.liveState,
+          entries: [...current.entries, invalidation.entry],
+          dedup: {
+            ...current.dedup,
+            [invalidation.commandId]: {
+              kind: 'committed' as const,
+              entries: [invalidation.entry],
+            },
           },
         },
-      },
-      erasure
-    );
-    this.replaceTopic(topic, next);
+        erasure
+      );
+      this.replaceTopic(topic, next);
+
+      resolve();
+    });
   }
 
   private getOrCreate(topic: string): TopicState {
@@ -135,74 +142,106 @@ export class InMemoryRoomStorage implements RoomStorage {
     this.topics.delete(topic);
   }
 
-  async loadLiveState(topic: string): Promise<RoomLiveState | null> {
-    return parseRoomLiveState(this.topics.get(topic)?.liveState);
+  loadLiveState(topic: string): Promise<RoomLiveState | null> {
+    return new Promise<RoomLiveState | null>((resolve) => {
+      resolve(parseRoomLiveState(this.topics.get(topic)?.liveState));
+    });
   }
 
-  async replaceLiveState(
+  replaceLiveState(
     topic: string,
     expectedSeq: number,
     payload: Message | null,
     revision?: number
   ): Promise<boolean> {
-    const current = this.getOrCreate(topic);
-    if ((current.entries.at(-1)?.seq ?? 0) !== expectedSeq) return false;
-    if (supersededLiveState(current.liveState, expectedSeq, revision))
-      return false;
-    current.liveState =
-      payload === null ? null : roomLiveState(expectedSeq, payload, revision);
-    return true;
+    return new Promise<boolean>((resolve) => {
+      const current = this.getOrCreate(topic);
+      if ((current.entries.at(-1)?.seq ?? 0) !== expectedSeq) {
+        resolve(false);
+        return;
+      }
+      if (supersededLiveState(current.liveState, expectedSeq, revision)) {
+        resolve(false);
+        return;
+      }
+      current.liveState =
+        payload === null ? null : roomLiveState(expectedSeq, payload, revision);
+      resolve(true);
+    });
   }
 
-  async loadEventsAfter(
+  loadEventsAfter(
     topic: string,
     afterSeq: number,
     limit?: number
   ): Promise<LogEntry[]> {
-    const after = this.getOrCreate(topic).entries.filter(
-      (e) => e.seq > afterSeq
-    );
-    return limit === undefined ? after : after.slice(0, limit);
+    return new Promise<LogEntry[]>((resolve) => {
+      const after = this.getOrCreate(topic).entries.filter(
+        (e) => e.seq > afterSeq
+      );
+      resolve(limit === undefined ? after : after.slice(0, limit));
+    });
   }
 
-  async getLastSeq(topic: string): Promise<number> {
-    const s = this.topics.get(topic);
-    if (s === undefined || s.entries.length === 0) return 0;
-    return present(
-      s.entries[s.entries.length - 1],
-      's.entries[s.entries.length - 1]'
-    ).seq;
+  getLastSeq(topic: string): Promise<number> {
+    return new Promise<number>((resolve) => {
+      const s = this.topics.get(topic);
+      if (s === undefined || s.entries.length === 0) {
+        resolve(0);
+        return;
+      }
+      resolve(
+        present(
+          s.entries[s.entries.length - 1],
+          's.entries[s.entries.length - 1]'
+        ).seq
+      );
+    });
   }
 
-  async commitCommand(
+  commitCommand(
     topic: string,
     commandId: string,
     newEntries: LogEntry[]
   ): Promise<void> {
-    const s = this.getOrCreate(topic);
-    const decided = s.dedup.get(commandId);
-    if (decided?.kind === 'committed') return;
-    if (decided !== undefined)
-      throw new Error(`commitCommand: ${commandId} was already refused`);
-    const last = s.entries[s.entries.length - 1]?.seq ?? 0;
-    let expect = last + 1;
-    for (const e of newEntries) {
-      if (e.seq !== expect) {
-        throw new Error(`commitCommand: seq gap expect ${expect} got ${e.seq}`);
+    return new Promise<void>((resolve) => {
+      const s = this.getOrCreate(topic);
+      const decided = s.dedup.get(commandId);
+      if (decided?.kind === 'committed') {
+        resolve();
+        return;
       }
-      expect++;
-    }
-    s.entries.push(...newEntries);
-    s.dedup.set(commandId, { kind: 'committed', entries: [...newEntries] });
+      if (decided !== undefined)
+        throw new Error(`commitCommand: ${commandId} was already refused`);
+      const last = s.entries[s.entries.length - 1]?.seq ?? 0;
+      let expect = last + 1;
+      for (const e of newEntries) {
+        if (e.seq !== expect) {
+          throw new Error(
+            `commitCommand: seq gap expect ${expect} got ${e.seq}`
+          );
+        }
+        expect++;
+      }
+      s.entries.push(...newEntries);
+      s.dedup.set(commandId, { kind: 'committed', entries: [...newEntries] });
+
+      resolve();
+    });
   }
 
-  async getDedupOutcome(
+  getDedupOutcome(
     topic: string,
     commandId: string
   ): Promise<CommandDedupOutcome | null> {
-    const s = this.topics.get(topic);
-    if (s === undefined) return null;
-    return s.dedup.get(commandId) ?? null;
+    return new Promise<CommandDedupOutcome | null>((resolve) => {
+      const s = this.topics.get(topic);
+      if (s === undefined) {
+        resolve(null);
+        return;
+      }
+      resolve(s.dedup.get(commandId) ?? null);
+    });
   }
 
   async putDedupOutcome(

@@ -19,10 +19,11 @@ function engineShowing(frames: readonly (SourceUploadOutcome | null)[]) {
         return () => listeners.delete(listener);
       },
     }),
-    cancelUnacceptedMutation: async (mutationId) => {
-      cancelled.push(mutationId);
-      return 'cancelled';
-    },
+    cancelUnacceptedMutation: (mutationId) =>
+      new Promise((resolve) => {
+        cancelled.push(mutationId);
+        resolve('cancelled');
+      }),
   };
   return {
     advance: () => {

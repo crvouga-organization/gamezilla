@@ -25,7 +25,7 @@ test.each([
       reason: 'resignation',
     } as const;
     const accepted = Promise.withResolvers<void>();
-    const copies: Array<() => MultiplayerGame> = [];
+    const copies: (() => MultiplayerGame)[] = [];
     const localGames = () => copies.map((read) => read());
     const requests: string[] = [];
     function Device(props: { person: string }) {
@@ -39,9 +39,12 @@ test.each([
           requests.push(props.person);
           await accepted.promise;
         },
-        refresh: async () => {
-          setStored(winner);
-        },
+        refresh: () =>
+          new Promise<void>((resolve) => {
+            setStored(winner);
+
+            resolve();
+          }),
       });
       return null;
     }
@@ -83,10 +86,13 @@ test('a refreshed copy of the same unsettled result waits for the next retry', a
       stored,
       game: () => result,
       online: () => true,
-      settle: async (id) => {
-        requests.push(id);
-      },
-      refresh: async () => {},
+      settle: (id) =>
+        new Promise<void>((resolve) => {
+          requests.push(id);
+
+          resolve();
+        }),
+      refresh: () => Promise.resolve(),
     });
     return null;
   }
@@ -133,12 +139,18 @@ test('returning from idle at zero refreshes the settled turn board even without 
       stored: game,
       game,
       online,
-      settle: async (id) => {
-        requests.push(id);
-      },
-      refresh: async () => {
-        write({ ...game(), outcome: 'aborted', turn: '' });
-      },
+      settle: (id) =>
+        new Promise<void>((resolve) => {
+          requests.push(id);
+
+          resolve();
+        }),
+      refresh: () =>
+        new Promise<void>((resolve) => {
+          write({ ...game(), outcome: 'aborted', turn: '' });
+
+          resolve();
+        }),
     });
     return null;
   }

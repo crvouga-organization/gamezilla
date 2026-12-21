@@ -54,8 +54,10 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
     });
   }
 
-  async ingest(ctx: DatabaseSeederContext): Promise<PuzzleIngestSummary> {
-    return ctx.sqlClient.transaction((tx) => this.#ingestInTransaction(tx));
+  ingest(ctx: DatabaseSeederContext): Promise<PuzzleIngestSummary> {
+    return new Promise<PuzzleIngestSummary>((resolve) => {
+      resolve(ctx.sqlClient.transaction((tx) => this.#ingestInTransaction(tx)));
+    });
   }
 
   async #ingestInTransaction(tx: SqlTx): Promise<PuzzleIngestSummary> {

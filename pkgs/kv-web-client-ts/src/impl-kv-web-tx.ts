@@ -23,22 +23,35 @@ function requireLocalStorage(): Storage {
 }
 
 export class KvImplWebTx implements Kv {
-  async get(key: Keyword): Promise<KvRecord | null> {
-    assertKvKey(key);
-    const raw = requireLocalStorage().getItem(key);
-    if (raw === null || raw.length === 0) return null;
-    return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web tx get');
+  get(key: Keyword): Promise<KvRecord | null> {
+    return new Promise<KvRecord | null>((resolve) => {
+      assertKvKey(key);
+      const raw = requireLocalStorage().getItem(key);
+      if (raw === null || raw.length === 0) {
+        resolve(null);
+        return;
+      }
+      resolve(parseKvRecordFromUnknown(hotAssert(), raw, 'kv web tx get'));
+    });
   }
 
-  async put(key: Keyword, value: KvRecord): Promise<void> {
-    assertKvKey(key);
-    assertKvRecord(hotAssert(), value, 'kv web tx put');
-    requireLocalStorage().setItem(key, JSON.stringify(value));
+  put(key: Keyword, value: KvRecord): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      assertKvRecord(hotAssert(), value, 'kv web tx put');
+      requireLocalStorage().setItem(key, JSON.stringify(value));
+
+      resolve();
+    });
   }
 
-  async zap(key: Keyword): Promise<void> {
-    assertKvKey(key);
-    requireLocalStorage().removeItem(key);
+  zap(key: Keyword): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      requireLocalStorage().removeItem(key);
+
+      resolve();
+    });
   }
 
   async tx<T>(_fn: (tx: Kv) => Promise<T>): Promise<T> {

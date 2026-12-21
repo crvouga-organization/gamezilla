@@ -16,9 +16,14 @@ test('each game module loads on its own turn and matches the registries', async 
     source.includes("import('@libs/chess-root-client-ts/chess-game-client')")
   ).toBe(true);
   let turns = 0;
-  const loaded = await loadGamePluginsAcrossTurns(async () => {
-    turns += 1;
-  });
+  const loaded = await loadGamePluginsAcrossTurns(
+    () =>
+      new Promise<void>((resolve) => {
+        turns += 1;
+
+        resolve();
+      })
+  );
   expect(turns).toBeGreaterThanOrEqual(10);
   expect(loaded.definitions.map((game) => game.id)).toEqual(
     GAME_DEFINITIONS.map((game) => game.id)

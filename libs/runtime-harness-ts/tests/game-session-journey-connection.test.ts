@@ -10,9 +10,8 @@ import type {
   DriverNode,
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 
-const JOURNEYS: ReadonlyArray<
-  readonly [(ui: Driver) => Promise<void>, string]
-> = [[prepareGameSession, 'game-session-start']];
+const JOURNEYS: readonly (readonly [(ui: Driver) => Promise<void>, string])[] =
+  [[prepareGameSession, 'game-session-start']];
 
 function connectingDevice(
   available = true,
@@ -40,7 +39,7 @@ function connectingDevice(
       tapAt: unused,
       drag: unused,
       layout: unused,
-      selectFile: async () => {},
+      selectFile: async () => Promise.resolve(),
       input: unused,
       clear: unused,
       key: unused,
@@ -65,7 +64,7 @@ function connectingDevice(
           if (!available) throw new Error('room did not connect');
           connected = true;
         },
-        text: async () => {},
+        text: async () => Promise.resolve(),
       },
     }),
   };

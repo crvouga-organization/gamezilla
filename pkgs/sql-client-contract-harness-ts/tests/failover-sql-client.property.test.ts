@@ -192,10 +192,11 @@ async function openFaultyFailover(): Promise<FailoverRun> {
   const counts = { failovers: 0, fallbacks: 0 };
   const client = createFailoverSqlClient({
     primary: faulty.client,
-    openFallback: async () => {
-      counts.fallbacks += 1;
-      return openBare();
-    },
+    openFallback: () =>
+      new Promise((resolve) => {
+        counts.fallbacks += 1;
+        resolve(openBare());
+      }),
     prepareFallback: createKv,
     onFailover: () => {
       counts.failovers += 1;
@@ -284,10 +285,11 @@ test('calls in flight together when storage dies all get an answer from one repl
         let fallbacks = 0;
         const client = createFailoverSqlClient({
           primary: faulty.client,
-          openFallback: async () => {
-            fallbacks += 1;
-            return openBare();
-          },
+          openFallback: () =>
+            new Promise((resolve) => {
+              fallbacks += 1;
+              resolve(openBare());
+            }),
           prepareFallback: createKv,
         });
         faulty.breakWith(STORAGE_FAULTS[fault]);

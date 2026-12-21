@@ -17,8 +17,7 @@ const missing = (): MutationError =>
 
 function matches(record: BlobRecord | undefined, ref: BlobRef): boolean {
   return (
-    record !== undefined &&
-    record.state === 'ready' &&
+    record?.state === 'ready' &&
     Number(record.size) === ref.size &&
     record.sha256 === ref.sha256 &&
     record.content_type === ref.contentType

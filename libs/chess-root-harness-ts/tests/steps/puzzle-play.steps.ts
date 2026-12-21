@@ -168,7 +168,7 @@ Given('{actor} has solved the puzzle', async (w, actor: Actor) => {
 Then(
   "{actor}'s puzzle is solved within {int} seconds",
   async (w, actor: Actor, seconds: number) => {
-    await w.s.until((surf) => isPuzzleSolved(surf, actor), {
+    await w.s.until(async (surf) => isPuzzleSolved(surf, actor), {
       maxMs: seconds * SECOND_MS,
     });
   }

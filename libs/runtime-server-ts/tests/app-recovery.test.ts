@@ -61,7 +61,7 @@ async function fixture() {
   const ports = createHarnessAdapters({ seed: 2, startMs: Date.parse(stamp) });
   const objectStore = new ObjectStoreImplInMemory();
   const events: Observer = {
-    onRead: async () => undefined,
+    onRead: () => Promise.resolve(undefined),
     writes: 0,
     modes: [],
   };

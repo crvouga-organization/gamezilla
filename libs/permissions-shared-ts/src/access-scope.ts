@@ -283,7 +283,7 @@ function personScopeBucketFor(
   version: number
 ): Map<string, Promise<PersonScope>> {
   const existing = personScopeCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
+  if (existing?.version === version) {
     return existing.byPair;
   }
   const fresh: PersonScopeCacheEntry = { version, byPair: new Map() };
@@ -347,23 +347,31 @@ async function queryPersonScope(
   };
 }
 
-export async function readPersonScope(
+export function readPersonScope(
   db: AccessReader,
   args: { readonly viewerId: string; readonly targetId: string }
 ): Promise<PersonScope> {
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return queryPersonScope(db, args);
-  const byPair = personScopeBucketFor(
-    scope,
-    requestReadVersion(scope, PERSON_SCOPE_CACHE_KEY)
-  );
-  const key = `${args.viewerId}\0${args.targetId}`;
-  const cached = byPair.get(key);
-  if (cached !== undefined) return cached;
-  const promise = queryPersonScope(db, args).catch((error: unknown) => {
-    if (byPair.get(key) === promise) byPair.delete(key);
-    throw error;
+  return new Promise<PersonScope>((resolve) => {
+    const scope = getRequestReadScope(db);
+    if (scope === undefined) {
+      resolve(queryPersonScope(db, args));
+      return;
+    }
+    const byPair = personScopeBucketFor(
+      scope,
+      requestReadVersion(scope, PERSON_SCOPE_CACHE_KEY)
+    );
+    const key = `${args.viewerId}\0${args.targetId}`;
+    const cached = byPair.get(key);
+    if (cached !== undefined) {
+      resolve(cached);
+      return;
+    }
+    const promise = queryPersonScope(db, args).catch((error: unknown) => {
+      if (byPair.get(key) === promise) byPair.delete(key);
+      throw error;
+    });
+    byPair.set(key, promise);
+    resolve(promise);
   });
-  byPair.set(key, promise);
-  return promise;
 }

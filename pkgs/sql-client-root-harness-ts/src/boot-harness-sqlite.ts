@@ -198,9 +198,12 @@ export async function bootMigratedHarnessSqlite(
         get sqlite() {
           return cache.refs.sqlite;
         },
-        stop: async () => {
-          restoreProcessCacheFromSeed(key);
-        },
+        stop: () =>
+          new Promise<void>((resolve) => {
+            restoreProcessCacheFromSeed(key);
+
+            resolve();
+          }),
       },
       didMigrate: false,
     };
@@ -217,9 +220,12 @@ export async function bootMigratedHarnessSqlite(
       get sqlite() {
         return cache.refs.sqlite;
       },
-      stop: async () => {
-        restoreProcessCacheFromSeed(key);
-      },
+      stop: () =>
+        new Promise<void>((resolve) => {
+          restoreProcessCacheFromSeed(key);
+
+          resolve();
+        }),
     },
     didMigrate,
   };

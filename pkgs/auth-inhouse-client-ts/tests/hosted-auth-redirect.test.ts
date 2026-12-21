@@ -42,9 +42,10 @@ test.each([
       baseURL: 'https://api.test',
       callbackUrl: CALLBACK,
       ...createHarnessClock(),
-      fetch: async () => {
-        throw new Error('A failed callback must not exchange a session');
-      },
+      fetch: () =>
+        Promise.reject(
+          new Error('A failed callback must not exchange a session')
+        ),
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
     });
     await expect(port.completeHostedAuthRedirect?.()).rejects.toBeInstanceOf(
@@ -70,14 +71,17 @@ test.each([null, 'previous-bearer'])(
       callbackUrl: CALLBACK,
       ...createHarnessClock(),
       bearerStore,
-      fetch: async (input, init) => {
-        requests.push({ url: String(input), init });
-        return Response.json({
-          token: 'new-bearer',
-          user: { id: 'person', email: 'person@example.com' },
-          expiresAt: '2030-01-01T00:00:00.000Z',
-        });
-      },
+      fetch: (input, init) =>
+        new Promise((resolve) => {
+          requests.push({ url: String(input), init });
+          resolve(
+            Response.json({
+              token: 'new-bearer',
+              user: { id: 'person', email: 'person@example.com' },
+              expiresAt: '2030-01-01T00:00:00.000Z',
+            })
+          );
+        }),
     });
     await port.completeHostedAuthRedirect?.();
     expect(requests[0]?.url).toBe('https://api.test/api/auth/session');
@@ -116,14 +120,17 @@ test.each([null, 'previous-bearer'])(
       callbackUrl: CALLBACK,
       ...createHarnessClock(),
       bearerStore,
-      fetch: async (input, init) => {
-        requests.push({ url: String(input), init });
-        return Response.json({
-          token: 'new-bearer',
-          user: { id: 'person', email: 'person@example.com' },
-          expiresAt: '2030-01-01T00:00:00.000Z',
-        });
-      },
+      fetch: (input, init) =>
+        new Promise((resolve) => {
+          requests.push({ url: String(input), init });
+          resolve(
+            Response.json({
+              token: 'new-bearer',
+              user: { id: 'person', email: 'person@example.com' },
+              expiresAt: '2030-01-01T00:00:00.000Z',
+            })
+          );
+        }),
     });
     await port.completeHostedAuthRedirect?.();
     expect(requests[0]?.url).toBe('https://api.test/api/auth/email/confirm');
@@ -150,7 +157,10 @@ test('an email link that no longer works is published to the sign-in modal', asy
     baseURL: 'https://api.test',
     callbackUrl: CALLBACK,
     ...createHarnessClock(),
-    fetch: async () => Response.json({ error: 'expired' }, { status: 401 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ error: 'expired' }, { status: 401 }));
+      }),
     bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
   });
   await expect(port.completeHostedAuthRedirect?.()).rejects.toMatchObject({

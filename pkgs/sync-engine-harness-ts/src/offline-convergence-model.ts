@@ -176,20 +176,24 @@ export async function runConvergenceModel(args: {
   return { outcome, writes };
 }
 
-async function runOnlineReference(args: {
+function runOnlineReference(args: {
   readonly seed: number;
   readonly devices: number;
   readonly writes: readonly ModelWrite[];
 }): Promise<FaultSweepOutcome> {
-  return runUnderFaultProfile({
-    profile: FAULT_PROFILES.reliable,
-    seed: args.seed,
-    body: async ({ s, ledger }) => {
-      const devices = await openModelDevices(s, args.devices);
-      for (const [n, step] of args.writes.entries()) {
-        await performWorkloadStep(s, devices, step, { n, ledger });
-      }
-    },
+  return new Promise<FaultSweepOutcome>((resolve) => {
+    resolve(
+      runUnderFaultProfile({
+        profile: FAULT_PROFILES.reliable,
+        seed: args.seed,
+        body: async ({ s, ledger }) => {
+          const devices = await openModelDevices(s, args.devices);
+          for (const [n, step] of args.writes.entries()) {
+            await performWorkloadStep(s, devices, step, { n, ledger });
+          }
+        },
+      })
+    );
   });
 }
 

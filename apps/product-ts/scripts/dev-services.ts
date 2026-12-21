@@ -172,8 +172,10 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
     };
   },
 
-  async server(context) {
-    return startServerService(context);
+  server(context) {
+    return new Promise((resolve) => {
+      resolve(startServerService(context));
+    });
   },
 
   async population(context) {

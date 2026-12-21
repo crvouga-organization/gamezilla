@@ -77,8 +77,10 @@ function nowIso(h: Harness): string {
   return new Date(h.deps.clock.now()).toISOString();
 }
 
-async function locks(h: Harness, claim: ClaimRow): Promise<boolean> {
-  return h.db.transaction((tx) => lockDeliveryClaim(tx, claim, nowIso(h)));
+function locks(h: Harness, claim: ClaimRow): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(h.db.transaction((tx) => lockDeliveryClaim(tx, claim, nowIso(h))));
+  });
 }
 
 async function heldBy(h: Harness): Promise<string | null> {

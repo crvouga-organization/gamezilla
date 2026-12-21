@@ -15,8 +15,8 @@ test('Alice reads the ending choices and closes their foreground menu while the 
         (place === 'stage' && id === 'multiplayer-open-commands') ||
         (place === 'commands' &&
           ['multiplayer-resign', 'multiplayer-commands-close'].includes(id)),
-      attribute: async (name: string) =>
-        name === 'data-stage' ? 'playing' : place,
+      attribute: (name: string) =>
+        Promise.resolve(name === 'data-stage' ? 'playing' : place),
       tap: async () => {
         taps.push(id);
         if (place === 'stage' && id === 'multiplayer-open-commands')

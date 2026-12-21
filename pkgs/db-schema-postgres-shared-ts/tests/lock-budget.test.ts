@@ -73,13 +73,17 @@ test('a full locked backfill uses ten writes, checks for overflow, and never wri
   const run = () =>
     forEachBackfillRange({
       column: 'entries.label_copy',
-      fetch: async (cursor) => {
-        const start = cursor === null ? 0 : Number(cursor) + 1;
-        return rows.slice(start, start + BACKFILL_BATCH_ROWS);
-      },
-      update: async (first, last) => {
-        writes.push([first, last]);
-      },
+      fetch: (cursor) =>
+        new Promise((resolve) => {
+          const start = cursor === null ? 0 : Number(cursor) + 1;
+          resolve(rows.slice(start, start + BACKFILL_BATCH_ROWS));
+        }),
+      update: (first, last) =>
+        new Promise<void>((resolve) => {
+          writes.push([first, last]);
+
+          resolve();
+        }),
     });
   await run();
   expect(writes).toHaveLength(10);
@@ -97,10 +101,16 @@ test('a repeated page or an oversized result stops the backfill before another w
   const run = (ids: readonly string[]) =>
     forEachBackfillRange({
       column: 'entries.label_copy',
-      fetch: async () => ids.map((id) => ({ id })),
-      update: async (first) => {
-        writes.push(first);
-      },
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(ids.map((id) => ({ id })));
+        }),
+      update: (first) =>
+        new Promise<void>((resolve) => {
+          writes.push(first);
+
+          resolve();
+        }),
     });
   await expect(run(['a', 'b'])).rejects.toThrow('failed to advance');
   expect(writes).toEqual(['a']);

@@ -39,7 +39,9 @@ test('deliveries a crashed drain claimed wait out its lease, then run once', asy
     void drainOutbox({
       ...h.deps,
       observePhase: async (phase, run) => {
-        if (phase !== 'outbox-commit') return run();
+        if (phase !== 'outbox-commit') {
+          return run();
+        }
         crashed();
         return new Promise<never>(() => undefined);
       },
@@ -65,9 +67,7 @@ test('a drain that fails hands back the deliveries it had not reached', async ()
     await expect(
       drainOutbox({
         ...h.deps,
-        afterDelivery: async () => {
-          throw new Error('publish failed');
-        },
+        afterDelivery: () => Promise.reject(new Error('publish failed')),
       })
     ).rejects.toThrow('publish failed');
     expect((await drainOutbox(h.deps)).processed).toBe(1);

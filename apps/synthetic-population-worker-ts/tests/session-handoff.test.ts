@@ -13,46 +13,54 @@ type Backend = Awaited<ReturnType<typeof runtimeBackend>>;
 type Users = Awaited<ReturnType<Backend['repository']['users']>>;
 type Realm = Awaited<ReturnType<typeof runtimeSession>>;
 
-async function openRealms(
+function openRealms(
   backend: Backend,
   workerId: string,
   version: string,
   sessions: ManagedSession[]
 ): Promise<Realm[]> {
-  return Promise.all(
-    [0, 1].map(async () => {
-      const realm = await runtimeSession(backend, workerId, version);
-      sessions.push(realm.session);
-      await realm.authenticated;
-      return realm;
-    })
-  );
+  return new Promise<Realm[]>((resolve) => {
+    resolve(
+      Promise.all(
+        [0, 1].map(async () => {
+          const realm = await runtimeSession(backend, workerId, version);
+          sessions.push(realm.session);
+          await realm.authenticated;
+          return realm;
+        })
+      )
+    );
+  });
 }
 
-async function awaitMatchesInProgress(backend: Backend): Promise<Users> {
-  return awaitRuntimeUsers(
-    backend,
-    async (users) => {
-      if (
-        !users.every(
-          (user) =>
-            user.activity === 'playing' &&
-            checkpointSchema.parse(user.checkpoint).matchId !== null
-        )
+function awaitMatchesInProgress(backend: Backend): Promise<Users> {
+  return new Promise<Users>((resolve) => {
+    resolve(
+      awaitRuntimeUsers(
+        backend,
+        async (users) => {
+          if (
+            !users.every(
+              (user) =>
+                user.activity === 'playing' &&
+                checkpointSchema.parse(user.checkpoint).matchId !== null
+            )
+          )
+            return false;
+          // regression: synthetic-population-handoff-observes-recent-telemetry
+          const moves = await backend.acceptedGameMoves();
+          return users.every((user) =>
+            moves.some(
+              (move) =>
+                move.owner_id === user.account_id &&
+                move.game_id === checkpointSchema.parse(user.checkpoint).matchId
+            )
+          );
+        },
+        45_000
       )
-        return false;
-      // regression: synthetic-population-handoff-observes-recent-telemetry
-      const moves = await backend.acceptedGameMoves();
-      return users.every((user) =>
-        moves.some(
-          (move) =>
-            move.owner_id === user.account_id &&
-            move.game_id === checkpointSchema.parse(user.checkpoint).matchId
-        )
-      );
-    },
-    45_000
-  );
+    );
+  });
 }
 
 function matchesOf(playing: Users) {
@@ -89,29 +97,34 @@ async function replaceCheckpointSchemas(
     });
 }
 
-async function awaitRecovered(backend: Backend): Promise<Users> {
-  return awaitRuntimeUsers(
-    backend,
-    async (users) => {
-      if (
-        !users.every(
-          (user) =>
-            user.activity === 'playing' &&
-            user.application_version === 'release-two'
-        )
+function awaitRecovered(backend: Backend): Promise<Users> {
+  return new Promise<Users>((resolve) => {
+    resolve(
+      awaitRuntimeUsers(
+        backend,
+        async (users) => {
+          if (
+            !users.every(
+              (user) =>
+                user.activity === 'playing' &&
+                user.application_version === 'release-two'
+            )
+          )
+            return false;
+          const timelines = await Promise.all(
+            users.map((user) => backend.repository.events(user.id))
+          );
+          return timelines.every((events) =>
+            events.some(
+              (event) =>
+                event.generation === 2 && event.event === 'MoveSubmitted'
+            )
+          );
+        },
+        45_000
       )
-        return false;
-      const timelines = await Promise.all(
-        users.map((user) => backend.repository.events(user.id))
-      );
-      return timelines.every((events) =>
-        events.some(
-          (event) => event.generation === 2 && event.event === 'MoveSubmitted'
-        )
-      );
-    },
-    45_000
-  );
+    );
+  });
 }
 
 function expectRecovered(

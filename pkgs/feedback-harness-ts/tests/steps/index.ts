@@ -8,5 +8,8 @@ for (const file of [...modules].sort()) await import(`./${file}`);
 
 setWorld<Run<FeedbackReportingWorld>>({
   create: () => feedbackReportingSystem.run({ seed: 424242 }),
-  dispose: async (world) => world[Symbol.asyncDispose](),
+  dispose: (world) =>
+    new Promise<void>((resolve) => {
+      resolve(world[Symbol.asyncDispose]());
+    }),
 });

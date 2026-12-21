@@ -17,8 +17,10 @@ export function directoryOf(
 ): PersonDirectory {
   const wanted = normalizePersonName(name);
   return {
-    async resolvePeople(asked) {
-      return normalizePersonName(asked) === wanted ? people : [];
+    resolvePeople(asked) {
+      return new Promise((resolve) => {
+        resolve(normalizePersonName(asked) === wanted ? people : []);
+      });
     },
   };
 }

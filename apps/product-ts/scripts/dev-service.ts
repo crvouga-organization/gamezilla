@@ -59,7 +59,7 @@ function holdUntilStopped(stop: () => Promise<void>): Promise<never> {
   };
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.on(signal, onSignal);
-  return new Promise<never>(() => {});
+  return new Promise<never>(() => undefined);
 }
 
 function bindServiceLifecycle<K extends ServiceName>(

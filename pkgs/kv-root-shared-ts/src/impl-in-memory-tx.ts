@@ -12,21 +12,31 @@ function assertKvKey(key: string): asserts key is Keyword {
 export class KvImplInMemoryTx implements Kv {
   constructor(private readonly map: Map<Keyword, KvRecord>) {}
 
-  async get(key: Keyword): Promise<KvRecord | null> {
-    assertKvKey(key);
-    const v = this.map.get(key);
-    return v !== undefined ? structuredClone(v) : null;
+  get(key: Keyword): Promise<KvRecord | null> {
+    return new Promise<KvRecord | null>((resolve) => {
+      assertKvKey(key);
+      const v = this.map.get(key);
+      resolve(v !== undefined ? structuredClone(v) : null);
+    });
   }
 
-  async put(key: Keyword, value: KvRecord): Promise<void> {
-    assertKvKey(key);
-    assertKvRecord(hotAssert(), value, 'kv in-memory tx put');
-    this.map.set(key, structuredClone(value));
+  put(key: Keyword, value: KvRecord): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      assertKvRecord(hotAssert(), value, 'kv in-memory tx put');
+      this.map.set(key, structuredClone(value));
+
+      resolve();
+    });
   }
 
-  async zap(key: Keyword): Promise<void> {
-    assertKvKey(key);
-    this.map.delete(key);
+  zap(key: Keyword): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assertKvKey(key);
+      this.map.delete(key);
+
+      resolve();
+    });
   }
 
   async tx<T>(_fn: (tx: Kv) => Promise<T>): Promise<T> {

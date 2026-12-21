@@ -12,5 +12,5 @@ export const PERMISSIONS_SUB = defineSub({
   topicMap: PERMISSIONS_TOPIC_MAP,
   sessionQueries: ['permissionQuotaLedger'],
   queries: PERMISSIONS_QUERIES,
-  mutations: async () => PERMISSIONS_MUTATIONS,
+  mutations: () => Promise.resolve(PERMISSIONS_MUTATIONS),
 });

@@ -132,7 +132,7 @@ function serverListening(
   port: number,
   limitMs: number
 ): Listening {
-  let settle: (result: boolean) => void = () => {};
+  let settle: (result: boolean) => void = () => undefined;
   const settled = new Promise<boolean>((resolve) => {
     settle = resolve;
   });
@@ -305,7 +305,7 @@ export async function runQuint(input: RunInput): Promise<QuintRun> {
     env: temporaryEnvironment(input.env, temporary),
     temporary,
     into: { chunks: [], stdout: [] },
-    state: { timedOut: false, stopWaiting: () => {} },
+    state: { timedOut: false, stopWaiting: () => undefined },
   };
   const { state } = context;
   const release = guardGroups(() => [state.child?.pid, state.server?.pid]);

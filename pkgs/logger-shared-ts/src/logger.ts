@@ -28,13 +28,13 @@ function recordCorrelatedLog(
   }
 }
 
-export interface Logger {
+export type Logger = {
   debug(msg: string, context?: Record<string, unknown>): void;
   info(msg: string, context?: Record<string, unknown>): void;
   warn(msg: string, context?: Record<string, unknown>): void;
   error(msg: string, context?: Record<string, unknown>): void;
   child(bindings: Record<string, unknown>): Logger;
-}
+};
 
 type LogSink = {
   debug(payload: string): void;
@@ -51,12 +51,12 @@ const LEVEL_VALUE: Record<LogLevel, number> = {
   silent: 4,
 };
 
-export interface CreateLoggerOptions {
+export type CreateLoggerOptions = {
   name: string;
   level?: LogLevel;
   now: () => number;
   readonly sink?: LogSink;
-}
+};
 
 function isLogLevel(value: unknown): value is LogLevel {
   return typeof value === 'string' && Object.hasOwn(LEVEL_VALUE, value);

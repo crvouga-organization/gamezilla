@@ -39,18 +39,26 @@ function reopenedCourt(): PongReadUi {
   };
   const node = (id: string): PongReadNode => ({
     expect: {
-      visible: async () => {
-        drawn = true;
-      },
+      visible: () =>
+        new Promise<void>((resolve) => {
+          drawn = true;
+
+          resolve();
+        }),
     },
-    text: async () => {
-      if (!drawn) throw new ElementNotFoundError(`testId("${id}")`);
-      return texts[id] ?? '';
-    },
-    attribute: async (name: string) => {
-      if (!drawn) return null;
-      return values[id]?.[name] ?? null;
-    },
+    text: () =>
+      new Promise((resolve) => {
+        if (!drawn) throw new ElementNotFoundError(`testId("${id}")`);
+        resolve(texts[id] ?? '');
+      }),
+    attribute: (name: string) =>
+      new Promise((resolve) => {
+        if (!drawn) {
+          resolve(null);
+          return;
+        }
+        resolve(values[id]?.[name] ?? null);
+      }),
   });
   return { get: node };
 }
@@ -77,13 +85,17 @@ function takenAwayControl(): PaddleControl {
 test('holding a paddle the deciding point took away is the victory', async () => {
   // regression: pong-local-finish-control-race
   expect(
-    await holdPaddleUnlessFinished(takenAwayControl(), '0', async () => true)
+    await holdPaddleUnlessFinished(takenAwayControl(), '0', () =>
+      Promise.resolve(true)
+    )
   ).toBe('finished');
 });
 
 test('holding a paddle that fails while the game goes on still fails', async () => {
   await expect(
-    holdPaddleUnlessFinished(takenAwayControl(), '0', async () => false)
+    holdPaddleUnlessFinished(takenAwayControl(), '0', () =>
+      Promise.resolve(false)
+    )
   ).rejects.toThrow('game-session-board-white-control');
 });
 

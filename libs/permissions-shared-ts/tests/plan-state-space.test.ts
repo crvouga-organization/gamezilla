@@ -13,7 +13,7 @@ const GRACES = [0, 7 * DAY] as const;
 
 type Grant = 'none' | 'never' | 'always' | 'through_grace';
 
-const STATUSES: ReadonlyArray<readonly [string | null, Grant]> = [
+const STATUSES: readonly (readonly [string | null, Grant])[] = [
   ['incomplete', 'never'],
   ['trialing', 'always'],
   ['active', 'always'],
@@ -68,9 +68,10 @@ const PERIOD_ENDS: readonly PeriodEnd[] = [
   at('future', () => 30 * DAY, true),
 ];
 
-const CANCEL_FLAGS: ReadonlyArray<
-  readonly [SubscriptionRow['cancel_at_period_end'], boolean]
-> = [
+const CANCEL_FLAGS: readonly (readonly [
+  SubscriptionRow['cancel_at_period_end'],
+  boolean,
+])[] = [
   [true, true],
   [1, true],
   [false, false],

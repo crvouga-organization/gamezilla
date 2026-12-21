@@ -340,7 +340,7 @@ export function Refusal(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const testId = (): string =>
-    props.denial.dataSet['testid'] ?? 'permission-denial';
+    props.denial.dataSet.testid ?? 'permission-denial';
   return (
     <Surface
       purpose="denial"

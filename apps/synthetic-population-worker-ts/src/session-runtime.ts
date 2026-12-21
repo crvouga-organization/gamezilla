@@ -299,7 +299,7 @@ export class SessionRuntime {
       ...this.checkpoint,
       activity: behavior.activity(),
       route,
-      spaceId: route.match(/\/space\/([0-9a-f-]{36})/i)?.[1] ?? null,
+      spaceId: /\/space\/([0-9a-f-]{36})/i.exec(route)?.[1] ?? null,
       matchId:
         document
           .querySelector('[data-testid="multiplayer-game"]')

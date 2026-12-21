@@ -15,7 +15,7 @@ function redactDeletedExternalAccount(row: QueryRow): QueryRow {
 }
 
 function nonEmptyRows(
-  entries: ReadonlyArray<readonly [string, readonly QueryRow[]]>
+  entries: readonly (readonly [string, readonly QueryRow[]])[]
 ): IdentityPushRows | undefined {
   const rows: Record<string, readonly QueryRow[]> = {};
   for (const [table, list] of entries) {
@@ -24,24 +24,30 @@ function nonEmptyRows(
   return Object.keys(rows).length > 0 ? rows : undefined;
 }
 
-async function readAuthUserRow(
+function readAuthUserRow(
   db: Pick<SqlClient, 'query'>,
   userId: string
 ): Promise<readonly QueryRow[]> {
-  return db.query(sql<QueryRow>`
+  return new Promise<readonly QueryRow[]>((resolve) => {
+    resolve(
+      db.query(sql<QueryRow>`
     SELECT id, created_at, updated_at, is_anon, NULL AS synthetic_at, deleted_at
     FROM auth_users
     WHERE id = ${userId}
     ORDER BY id
     LIMIT 1
-  `);
+  `)
+    );
+  });
 }
 
-async function readAuthDeviceRow(
+function readAuthDeviceRow(
   db: Pick<SqlClient, 'query'>,
   deviceId: string
 ): Promise<readonly QueryRow[]> {
-  return db.query(sql<QueryRow>`
+  return new Promise<readonly QueryRow[]>((resolve) => {
+    resolve(
+      db.query(sql<QueryRow>`
     SELECT
       id,
       user_id,
@@ -64,21 +70,27 @@ async function readAuthDeviceRow(
     WHERE id = ${deviceId}
     ORDER BY id
     LIMIT 1
-  `);
+  `)
+    );
+  });
 }
 
-async function readAccountDeviceRow(
+function readAccountDeviceRow(
   db: Pick<SqlClient, 'query'>,
   accountId: string,
   deviceId: string
 ): Promise<readonly QueryRow[]> {
-  return db.query(sql<QueryRow>`
+  return new Promise<readonly QueryRow[]>((resolve) => {
+    resolve(
+      db.query(sql<QueryRow>`
     SELECT id, user_id, device_id, created_at, updated_at, deleted_at
     FROM auth_account_devices
     WHERE user_id = ${accountId} AND device_id = ${deviceId}
     ORDER BY id
     LIMIT 1
-  `);
+  `)
+    );
+  });
 }
 
 async function readExternalAccountRows(

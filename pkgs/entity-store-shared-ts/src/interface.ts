@@ -23,8 +23,8 @@ export type EntityStoreKey = {
   readonly externalId: string;
 };
 
-export interface EntityStore {
+export type EntityStore = {
   upsert(args: EntityStoreUpsertArgs): Promise<void>;
   get(key: EntityStoreKey): Promise<EntityStoreRow | null>;
   delete(key: EntityStoreKey): Promise<void>;
-}
+};

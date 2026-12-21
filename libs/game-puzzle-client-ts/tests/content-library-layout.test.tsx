@@ -260,7 +260,7 @@ test('each list ends in a spinner that loads its own next page', () => {
     expect(
       screen
         .queryAllByRole('button')
-        .filter((button) => /^Load /.test(button.textContent ?? ''))
+        .filter((button) => (button.textContent ?? '').startsWith('Load '))
     ).toEqual([]);
     for (const observer of observers)
       observer.callback([{ isIntersecting: true }]);

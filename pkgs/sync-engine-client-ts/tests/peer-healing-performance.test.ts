@@ -8,18 +8,24 @@ for (const size of [1, 10, 100]) {
     let pendingReads = 0;
     let writes = 0;
     const db = fakeSqlClient({
-      query: async (statement) => {
-        if (statement.text.includes('COUNT(*)')) return [{ c: size }];
-        if (statement.text.includes('FROM sync_engine_mutations')) {
-          pendingReads += 1;
-          return [{ id: 'pending-write' }];
-        }
-        return [{ row_id: 'local-note', mutation_id: 'pending-write' }];
-      },
-      run: async () => {
-        writes += 1;
-        return { changes: 1, lastInsertRowid: 0 };
-      },
+      query: (statement) =>
+        new Promise((resolve) => {
+          if (statement.text.includes('COUNT(*)')) {
+            resolve([{ c: size }]);
+            return;
+          }
+          if (statement.text.includes('FROM sync_engine_mutations')) {
+            pendingReads += 1;
+            resolve([{ id: 'pending-write' }]);
+            return;
+          }
+          resolve([{ row_id: 'local-note', mutation_id: 'pending-write' }]);
+        }),
+      run: () =>
+        new Promise((resolve) => {
+          writes += 1;
+          resolve({ changes: 1, lastInsertRowid: 0 });
+        }),
     });
     const tables = Object.fromEntries(
       Array.from({ length: size }, (_, i) => [`notes_${i}`, []])

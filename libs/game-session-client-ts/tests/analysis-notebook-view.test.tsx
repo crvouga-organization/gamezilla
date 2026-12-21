@@ -110,7 +110,7 @@ async function mountSaved(
     },
   });
   const view = mount(kv);
-  await untilText('Saved lines (' + lines.length + ')');
+  await untilText(`Saved lines (${lines.length}` + ')');
   return view;
 }
 
@@ -249,7 +249,7 @@ test('saved lines with identical previews expand independently before choosing a
     expect(line.restore([...opening, ...extra])).toBe(true);
     flush();
     press(button('save'));
-    await untilText('Saved lines (' + (index + 1) + ')');
+    await untilText(`Saved lines (${index + 1}` + ')');
   }
   press(button('saved'));
   const rows = screen.getAllByTestId('companion-line-restore');

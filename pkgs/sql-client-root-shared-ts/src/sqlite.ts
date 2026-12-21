@@ -139,9 +139,10 @@ async function restoreTables(
         if (violations.length)
           throw new Error('SQLite checkpoint violates a foreign key');
       },
-      onRollback: async (error) => {
-        throw error;
-      },
+      onRollback: (error) =>
+        new Promise<never>(() => {
+          throw error;
+        }),
     });
   } finally {
     if (state?.defer_foreign_keys === 0)

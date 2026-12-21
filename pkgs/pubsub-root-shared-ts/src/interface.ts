@@ -7,7 +7,7 @@ export type PubSubBatchMessage = {
   readonly data: unknown;
 };
 
-export interface PubSub {
+export type PubSub = {
   publish(topic: Topic, data: unknown): Promise<void>;
   publishBatch?(messages: readonly PubSubBatchMessage[]): Promise<void>;
   subscribe(topic: Topic, handler: (data: unknown) => void): () => void;
@@ -15,4 +15,4 @@ export interface PubSub {
   connection?(): object | null;
   onStatus(cb: (s: PubSubStatus) => void): () => void;
   close(): void;
-}
+};

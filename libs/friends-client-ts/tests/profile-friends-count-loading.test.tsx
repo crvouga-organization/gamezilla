@@ -50,10 +50,10 @@ function slowFriendsRead() {
     }
   );
   const storage = new SecureStorageStore({
-    getItem: async (key: string) =>
-      key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      Promise.resolve(key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const { container } = renderWithI18n(() => (
     <SecureStorageStoreProvider value={storage}>

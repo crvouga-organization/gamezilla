@@ -88,28 +88,32 @@ export class SecureStorageStore {
     if (set !== undefined) for (const listener of set) listener();
   }
 
-  async hydrate(key: string): Promise<string | null> {
-    if (this.hydrated.has(key)) {
-      return this.values.get(key) ?? null;
-    }
-    const inflight = this.hydrating.get(key);
-    if (inflight !== undefined) {
-      return inflight;
-    }
-    const promise = this.storage
-      .getItem(key)
-      .then((value) => {
-        if (this.hydrated.has(key)) {
-          return this.values.get(key) ?? null;
-        }
-        this.publish(key, value);
-        return value;
-      })
-      .finally(() => {
-        this.hydrating.delete(key);
-      });
-    this.hydrating.set(key, promise);
-    return promise;
+  hydrate(key: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      if (this.hydrated.has(key)) {
+        resolve(this.values.get(key) ?? null);
+        return;
+      }
+      const inflight = this.hydrating.get(key);
+      if (inflight !== undefined) {
+        resolve(inflight);
+        return;
+      }
+      const promise = this.storage
+        .getItem(key)
+        .then((value) => {
+          if (this.hydrated.has(key)) {
+            return this.values.get(key) ?? null;
+          }
+          this.publish(key, value);
+          return value;
+        })
+        .finally(() => {
+          this.hydrating.delete(key);
+        });
+      this.hydrating.set(key, promise);
+      resolve(promise);
+    });
   }
 
   private clearRejected(key: string, cause: unknown): void {

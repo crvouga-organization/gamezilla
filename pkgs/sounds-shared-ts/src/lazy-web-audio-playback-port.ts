@@ -58,10 +58,16 @@ function buildProxyMethods(
       state.pendingPlay = false;
       state.real?.pause();
     },
-    seekTo: async (seconds) => {
-      if (state.real !== null) return state.real.seekTo(seconds);
-      state.pendingSeek = seconds;
-    },
+    seekTo: (seconds) =>
+      new Promise<void>((resolve) => {
+        if (state.real !== null) {
+          resolve(state.real.seekTo(seconds));
+          return;
+        }
+        state.pendingSeek = seconds;
+
+        resolve();
+      }),
     replace: (nextSource) => {
       state.source = nextSource;
       state.real?.replace(nextSource);
@@ -209,12 +215,17 @@ export function createLazyWebAudioPlaybackPort(args: {
         : state.loadedPort.getStatus(realPlayers.get(player) ?? player),
     subscribeStatus: (player, listener) =>
       subscribeLazyStatus({ state, ensurePort, realPlayers, player, listener }),
-    setAudioModeAsync: async (mode) => {
-      if (state.loadedPort !== null)
-        return state.loadedPort.setAudioModeAsync?.(mode);
-      state.hasPendingMode = true;
-      state.pendingMode = mode;
-    },
+    setAudioModeAsync: (mode) =>
+      new Promise<void>((resolve) => {
+        if (state.loadedPort !== null) {
+          resolve(state.loadedPort.setAudioModeAsync?.(mode));
+          return;
+        }
+        state.hasPendingMode = true;
+        state.pendingMode = mode;
+
+        resolve();
+      }),
     canPlayCues: args.canPlayCues,
     setForeground: (active) => {
       state.pendingForeground = active;

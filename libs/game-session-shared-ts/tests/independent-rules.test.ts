@@ -25,7 +25,10 @@ function raceRoom(capabilities: TurnGameCapabilities, gameRules = rules) {
   const definition = defineGame({
     rules: gameRules,
     capabilities,
-    turnAutomation: { choose: () => null, perform: async () => {} },
+    turnAutomation: {
+      choose: () => null,
+      perform: () => Promise.resolve(),
+    },
   });
   const module = createSpaceModule(
     assertRoomModuleName('race-room'),

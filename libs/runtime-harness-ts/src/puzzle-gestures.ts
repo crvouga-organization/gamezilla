@@ -30,8 +30,10 @@ function stripProbe(text: string | null): string {
   return (text ?? '').replace(/​/g, '').trim().toLowerCase();
 }
 
-async function solved(ui: Driver): Promise<boolean> {
-  return ui.get(Handles.chessPuzzleSummary).isVisible();
+function solved(ui: Driver): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(ui.get(Handles.chessPuzzleSummary).isVisible());
+  });
 }
 
 async function expectedMove(ui: Driver): Promise<string> {

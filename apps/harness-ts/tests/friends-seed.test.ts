@@ -21,7 +21,7 @@ test('a fresh world starts with alice and bob signed in and friends', async () =
   );
   const harness = present(pinned.surface, 'pinned harness').harness;
 
-  expect(await seedFriends(harness, async () => undefined)).toEqual([
+  expect(await seedFriends(harness, () => Promise.resolve(undefined))).toEqual([
     'alice',
     'bob',
   ]);

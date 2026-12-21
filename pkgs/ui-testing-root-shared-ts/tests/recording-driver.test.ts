@@ -29,8 +29,10 @@ function fakeNode(log: string[], path: string[], tree: FakeTree): DriverNode {
     drag: async () => {
       log.push('drag');
     },
-    layout: async () => ({ x: 10, y: 20, width: 100, height: 40 }),
-    selectFile: async () => {},
+    layout: () => Promise.resolve({ x: 10, y: 20, width: 100, height: 40 }),
+    selectFile: async () => {
+      return Promise.resolve();
+    },
     input: async (text) => {
       log.push(`input ${text}`);
     },
@@ -57,9 +59,9 @@ function fakeNode(log: string[], path: string[], tree: FakeTree): DriverNode {
         log.push('text');
       },
     },
-    isVisible: async () => true,
-    text: async () => 'hi',
-    attribute: async () => null,
+    isVisible: () => Promise.resolve(true),
+    text: () => Promise.resolve('hi'),
+    attribute: () => Promise.resolve(null),
   };
   return node;
 }
@@ -70,14 +72,17 @@ function fakeDriver(
   const tree = fakeTree(log);
   return {
     kind: 'fake',
-    launch: async () => undefined,
-    close: async () => undefined,
+    launch: () => Promise.resolve(undefined),
+    close: () => Promise.resolve(undefined),
     get: (id) => tree.spawn([id]),
-    key: async (key) => {
-      log.push(`root key ${key}`);
-    },
-    snapshotHtml: async () => '<html></html>',
-    inventory: async () => ({}),
+    key: (key) =>
+      new Promise<void>((resolve) => {
+        log.push(`root key ${key}`);
+
+        resolve();
+      }),
+    snapshotHtml: () => Promise.resolve('<html></html>'),
+    inventory: () => Promise.resolve({}),
   };
 }
 
@@ -118,7 +123,7 @@ describe('recordingDriver', () => {
     ]);
   });
 
-  test('forwards explore inventory when present', async () => {
+  test('forwards explore inventory when present', () => {
     const driver = recordingDriver(fakeDriver([]), { recorder: recorder() });
     expect('inventory' in driver).toBe(true);
   });

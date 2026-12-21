@@ -121,11 +121,11 @@ function createStageDoubles() {
     },
     asking: constant(false),
     close: () => undefined,
-    restart: async () => undefined,
+    restart: () => Promise.resolve(undefined),
     created: constant<string | null>(null),
     open: () => undefined,
     replaying: constant(false),
-    playAgain: async () => undefined,
+    playAgain: () => Promise.resolve(undefined),
   };
   return { executed, restarts: () => restarts, writer, restart };
 }

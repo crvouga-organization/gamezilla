@@ -48,7 +48,7 @@ function observe(p: Player, d: Director) {
   );
   p.page.on('response', (r) => {
     if (r.status() >= 400)
-      d.report('request', p.id, r.status() + ' ' + new URL(r.url()).pathname);
+      d.report('request', p.id, `${r.status()} ` + new URL(r.url()).pathname);
   });
 }
 const desktop = { width: 1920, height: 1080 };

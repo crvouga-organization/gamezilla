@@ -16,7 +16,7 @@ const INLINED_API_URL_RE = /VITE_API_URL:`(https?:\/\/[^`]+)`/;
 export function extractInlinedApiUrlFromBundleSource(
   source: string
 ): string | null {
-  const match = source.match(INLINED_API_URL_RE);
+  const match = INLINED_API_URL_RE.exec(source);
   if (match?.[1] !== undefined) return match[1];
   return null;
 }

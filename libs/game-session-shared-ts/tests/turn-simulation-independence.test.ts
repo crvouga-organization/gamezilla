@@ -97,7 +97,10 @@ test('installing a simulation beside a turn game does not require simulation tim
   const turn = defineGame({
     rules: { ...rules, id: 'turn-race' },
     capabilities: { 'vs-human': {}, 'vs-bot': { bots } },
-    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance-token',
+      perform: () => Promise.resolve(),
+    },
   });
   const time = createHarnessClock();
   const schedules = createTimerScheduleStack({

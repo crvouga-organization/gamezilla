@@ -120,7 +120,7 @@ function notBehindEarlierOperation() {
   )`;
 }
 
-export async function claimDueOperations(
+export function claimDueOperations(
   db: Pick<SqlClient, 'query'>,
   claim: {
     readonly nowMs: number;
@@ -129,8 +129,10 @@ export async function claimDueOperations(
     readonly limit: number;
   }
 ): Promise<readonly OperationRow[]> {
-  const nowIso = iso(claim.nowMs);
-  return db.query(sql<OperationRow>`
+  return new Promise<readonly OperationRow[]>((resolve) => {
+    const nowIso = iso(claim.nowMs);
+    resolve(
+      db.query(sql<OperationRow>`
     UPDATE sync_engine_operations
     SET status = ${'running'}, lease_owner = ${claim.token},
         lease_until = ${iso(claim.nowMs + claim.leaseMs)},
@@ -153,7 +155,9 @@ export async function claimDueOperations(
       OR (status = ${'running'} AND lease_until <= ${nowIso})
     )
     RETURNING *
-  `);
+  `)
+    );
+  });
 }
 
 export type OperationFinish =

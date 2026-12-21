@@ -118,7 +118,7 @@ function makeSpaceEngine(options: {
 }): SyncEngine {
   const base = syncEngineDouble();
   return syncEngineDouble({
-    db: { ...base.db, query: async () => [] },
+    db: { ...base.db, query: () => Promise.resolve([]) },
     watch: watchRows((query: Sql<unknown>) => {
       let rows: readonly Record<string, unknown>[] = [];
       if (query.sql.includes('FROM spaces_open_sessions')) {
@@ -166,17 +166,22 @@ function makeSpaceEngine(options: {
 
 function makeStubHttp(admissionStatus: () => number): HttpClient {
   return {
-    fetch: async (input) => {
-      const url = typeof input === 'string' ? input : input.toString();
-      if (url.includes('/api/room/ticket')) {
-        return Response.json({ roomTicket: 'ticket-1' }, { status: 200 });
-      }
-      const status = admissionStatus();
-      if (status === 403) {
-        return Response.json({ error: 'not in the space' }, { status: 403 });
-      }
-      return new Response(null, { status });
-    },
+    fetch: (input) =>
+      new Promise((resolve) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('/api/room/ticket')) {
+          resolve(Response.json({ roomTicket: 'ticket-1' }, { status: 200 }));
+          return;
+        }
+        const status = admissionStatus();
+        if (status === 403) {
+          resolve(
+            Response.json({ error: 'not in the space' }, { status: 403 })
+          );
+          return;
+        }
+        resolve(new Response(null, { status }));
+      }),
   };
 }
 

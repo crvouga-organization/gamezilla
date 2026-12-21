@@ -10,8 +10,8 @@ afterEach(cleanup);
 
 function game(day: number, spentMs: number, ply = 3): GameHistoryRow {
   return {
-    id: 'game-' + day,
-    label: 'Game ' + day,
+    id: `game-${day}`,
+    label: `Game ${day}`,
     players: [],
     outcome: day % 2 ? 'won' : 'lost',
     clock: '5+3',

@@ -264,7 +264,7 @@ test('recommended spaces exclude spaces whose host is offline', async () => {
   await seedSpace(db, { id: 'online', host: FRIEND, visibility: 'public' });
   await seedSpace(db, { id: 'offline', host: STRANGER, visibility: 'public' });
   const runner = createRecommendedSpacesRunner({
-    hasAuthority: async (topic) => topic === 'space:online',
+    hasAuthority: (topic) => Promise.resolve(topic === 'space:online'),
   });
   const result = await runner.run(queryCtx(db), { limit: 10 });
   const { spaces } = isComputedResult(result) ? result.value : result;
@@ -300,10 +300,11 @@ test('onlineSpaceHosts returns only open, joinable spaces with an online host', 
   });
   const probed: string[] = [];
   const runner = createOnlineSpaceHostsRunner({
-    hasAuthority: async (topic) => {
-      probed.push(topic);
-      return topic !== 'space:friend-offline';
-    },
+    hasAuthority: (topic) =>
+      new Promise((resolve) => {
+        probed.push(topic);
+        resolve(topic !== 'space:friend-offline');
+      }),
   });
   const result = await runner.run(queryCtx(db, Date.parse(NOW) + 10_000), {
     spaceIds: [

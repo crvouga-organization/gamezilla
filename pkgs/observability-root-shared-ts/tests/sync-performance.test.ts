@@ -166,7 +166,7 @@ test('an early deadline timer still counts a database read that finishes after 5
   }
 });
 
-test('a deadline timer that runs inside setTimeout does not fail a fast database read', async () => {
+test('a deadline timer that runs inside setTimeout does not fail a fast database read', () => {
   const points = measurements();
   let now = 0;
   const uninstall = installSyncPerformance(() => now, {

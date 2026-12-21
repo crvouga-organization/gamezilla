@@ -47,12 +47,15 @@ export function openResultApp(args: {
 }) {
   let checkpoint = 0;
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: args.actorId ?? 'alice',
-      deviceId: 'device',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: () =>
+      new Promise((resolve) => {
+        resolve({
+          actorId: args.actorId ?? 'alice',
+          deviceId: 'device',
+          accountId: 'alice',
+          isAnon: false,
+        });
+      }),
     getSql: () => args.db,
     queries: queryRegistry(args.contracts),
     queryRunners: resultRunnerRegistry(args.runners),

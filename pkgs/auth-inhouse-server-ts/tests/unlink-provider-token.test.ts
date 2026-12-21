@@ -65,9 +65,8 @@ describe('removing a provider hands its token over for revocation in the same tr
 
   test('a provider is not removed when its token could not be handed over', async () => {
     const fixture = await emailLinkFixture({
-      onProviderTokenReleased: async () => {
-        throw new Error('revocation queue unavailable');
-      },
+      onProviderTokenReleased: () =>
+        Promise.reject(new Error('revocation queue unavailable')),
     });
     try {
       const account = await aliceWithGoogle(fixture);

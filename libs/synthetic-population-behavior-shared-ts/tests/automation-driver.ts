@@ -16,8 +16,8 @@ type Surface = {
   readonly actions: string[];
 };
 
-async function unsupported(): Promise<never> {
-  throw new Error('Unexpected driver operation');
+function unsupported(): Promise<never> {
+  return Promise.reject(new Error('Unexpected driver operation'));
 }
 
 function unsupportedGet(): never {
@@ -53,7 +53,7 @@ export function stubDriver(get: (testId: string) => DriverNode): Driver {
     launch: unsupported,
     close: unsupported,
     key: unsupported,
-    snapshotHtml: async () => null,
+    snapshotHtml: () => Promise.resolve(null),
   };
 }
 
@@ -71,15 +71,24 @@ class ScriptedNode implements DriverNode {
     private readonly surface: Surface
   ) {
     this.expect = {
-      visible: async () => {
-        expect(this.surface.visible.has(this.id)).toBe(true);
-      },
-      hidden: async () => {
-        expect(this.surface.visible.has(this.id)).toBe(false);
-      },
-      text: async (text) => {
-        expect(this.surface.texts?.get(this.id)).toBe(text);
-      },
+      visible: () =>
+        new Promise<void>((resolve) => {
+          expect(this.surface.visible.has(this.id)).toBe(true);
+
+          resolve();
+        }),
+      hidden: () =>
+        new Promise<void>((resolve) => {
+          expect(this.surface.visible.has(this.id)).toBe(false);
+
+          resolve();
+        }),
+      text: (text) =>
+        new Promise<void>((resolve) => {
+          expect(this.surface.texts?.get(this.id)).toBe(text);
+
+          resolve();
+        }),
     };
   }
 
@@ -87,26 +96,40 @@ class ScriptedNode implements DriverNode {
     return new ScriptedNode(testId, this.surface);
   }
 
-  async attribute(name: string): Promise<string | null> {
-    return this.surface.attributes?.get(`${this.id}:${name}`) ?? null;
+  attribute(name: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      resolve(this.surface.attributes?.get(`${this.id}:${name}`) ?? null);
+    });
   }
 
-  async isVisible(): Promise<boolean> {
-    return this.surface.visible.has(this.id);
+  isVisible(): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      resolve(this.surface.visible.has(this.id));
+    });
   }
 
-  async text(): Promise<string | null> {
-    return this.surface.texts?.get(this.id) ?? null;
+  text(): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      resolve(this.surface.texts?.get(this.id) ?? null);
+    });
   }
 
-  async tap(): Promise<void> {
-    expect(this.surface.visible.has(this.id)).toBe(true);
-    this.surface.actions.push(this.id);
-    this.surface.onTap?.(this.id);
+  tap(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      expect(this.surface.visible.has(this.id)).toBe(true);
+      this.surface.actions.push(this.id);
+      this.surface.onTap?.(this.id);
+
+      resolve();
+    });
   }
 
-  async key(key: DriverKey): Promise<void> {
-    this.surface.actions.push(`${this.id}:${key}`);
+  key(key: DriverKey): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.surface.actions.push(`${this.id}:${key}`);
+
+      resolve();
+    });
   }
 
   async wait(state: WaitState | WaitTextCondition): Promise<void> {
@@ -117,9 +140,13 @@ class ScriptedNode implements DriverNode {
       expect(await this.attribute('disabled')).toBeNull();
   }
 
-  async input(value: string): Promise<void> {
-    this.surface.actions.push(`${this.id}:${value}`);
-    this.surface.onInput?.(this.id, value);
+  input(value: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.surface.actions.push(`${this.id}:${value}`);
+      this.surface.onInput?.(this.id, value);
+
+      resolve();
+    });
   }
 }
 

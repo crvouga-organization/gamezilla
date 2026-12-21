@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import type { Notification } from './notification';
 import type { NotificationCardActions } from './notification-action';
 
-export interface NotificationProvider {
+export type NotificationProvider = {
   readonly id: string;
   renderCard?(
     interaction: Notification,
@@ -12,4 +12,4 @@ export interface NotificationProvider {
     interaction: Notification,
     actions: NotificationCardActions
   ): void;
-}
+};

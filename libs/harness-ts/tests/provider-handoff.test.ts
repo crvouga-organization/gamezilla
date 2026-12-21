@@ -23,13 +23,14 @@ test('Apple form-post in a script-running browser submits only once', async () =
   const browser = providerBrowser({
     documentControls: () => ({
       get: ui.get,
-      visibleRegion: async () => null,
-      exposedControl: async () => false,
+      visibleRegion: () => Promise.resolve(null),
+      exposedControl: () => Promise.resolve(false),
     }),
-    readyDocument: async () => ({
-      origin,
-      title: 'Continue to your app · OAuth · emulates',
-    }),
+    readyDocument: () =>
+      Promise.resolve({
+        origin,
+        title: 'Continue to your app · OAuth · emulates',
+      }),
   });
   const s = providerHarness({
     actorId: 'alice',
@@ -37,9 +38,12 @@ test('Apple form-post in a script-running browser submits only once', async () =
     ui,
     app,
     google: 'http://google.test',
-    advanceTime: async () => {
-      origin = app;
-    },
+    advanceTime: () =>
+      new Promise<void>((resolve) => {
+        origin = app;
+
+        resolve();
+      }),
   });
   await completeProviderSignIn({
     s,

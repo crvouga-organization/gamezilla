@@ -52,10 +52,11 @@ async function recordsChecksWithWriteCredentials(): Promise<void> {
     version: 'abc',
     secrets: SECRETS,
     nowMs: 1_790_000_000_000,
-    fetch: async (url, init) => {
-      calls.push({ url: String(url), init });
-      return new Response('{}', { status: 200 });
-    },
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        calls.push({ url: String(url), init });
+        resolve(new Response('{}', { status: 200 }));
+      }),
   });
   expect(outcome).toEqual({
     recorded: true,
@@ -78,7 +79,10 @@ async function saysWhyItCouldNotRecord(): Promise<void> {
     await recordCheckResults({
       ...base,
       secrets: new Map(),
-      fetch: async () => new Response('{}'),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(new Response('{}'));
+        }),
     })
   ).toEqual({
     recorded: false,
@@ -88,7 +92,10 @@ async function saysWhyItCouldNotRecord(): Promise<void> {
   const refused = await recordCheckResults({
     ...base,
     secrets: SECRETS,
-    fetch: async () => new Response('denied', { status: 401 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('denied', { status: 401 }));
+      }),
   });
   expect(refused).toEqual({
     recorded: false,
@@ -97,16 +104,16 @@ async function saysWhyItCouldNotRecord(): Promise<void> {
   const partial = await recordCheckResults({
     ...base,
     secrets: SECRETS,
-    fetch: async () =>
-      new Response('{"partialSuccess":{"rejectedDataPoints":"1"}}'),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('{"partialSuccess":{"rejectedDataPoints":"1"}}'));
+      }),
   });
   expect(partial.recorded).toBe(false);
   const unreachable = await recordCheckResults({
     ...base,
     secrets: SECRETS,
-    fetch: async () => {
-      throw new Error('ECONNRESET');
-    },
+    fetch: () => Promise.reject(new Error('ECONNRESET')),
   });
   expect(unreachable).toEqual({
     recorded: false,
@@ -148,7 +155,7 @@ function fakePrometheus(answers: PrometheusAnswers) {
           value: 1,
         }));
       },
-      series: async () => [],
+      series: () => Promise.resolve([]),
     },
   };
 }
@@ -160,7 +167,7 @@ function confirmationBase() {
     version: 'abc',
     sinceMs: 0,
     now: () => 0,
-    wait: async (_ms: number) => undefined,
+    wait: (_ms: number) => Promise.resolve(undefined),
   };
 }
 
@@ -209,10 +216,8 @@ async function unreadableBackendIsAFailure(): Promise<void> {
   const outcome = await confirmCheckResults({
     ...confirmationBase(),
     prometheus: {
-      instant: async () => {
-        throw new Error('503');
-      },
-      series: async () => [],
+      instant: () => Promise.reject(new Error('503')),
+      series: () => Promise.resolve([]),
     },
   });
   expect(outcome).toMatchObject({ confirmed: false });

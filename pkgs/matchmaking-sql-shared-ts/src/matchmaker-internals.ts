@@ -74,7 +74,7 @@ export function parseJsonObject(
 export function parseJsonValue(value: unknown): unknown {
   if (typeof value === 'string') {
     try {
-      return JSON.parse(value) as unknown;
+      return JSON.parse(value);
     } catch {
       return value;
     }

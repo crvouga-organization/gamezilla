@@ -40,14 +40,19 @@ export async function bringToFront(
     .catch(() => null);
 }
 
-export async function visible(
+export function visible(
   s: UiNodeHarness,
   actorId: string,
   path: readonly string[]
 ): Promise<boolean> {
-  const node = nodeAt(s, actorId, path);
-  if (node === null) return false;
-  return node.isVisible();
+  return new Promise<boolean>((resolve) => {
+    const node = nodeAt(s, actorId, path);
+    if (node === null) {
+      resolve(false);
+      return;
+    }
+    resolve(node.isVisible());
+  });
 }
 
 export async function nodeText(
@@ -90,14 +95,21 @@ export async function shownText(
   return nodeText(s, actorId, path);
 }
 
-export async function actorHtml(
+export function actorHtml(
   s: ProductHarness,
   actorId: string,
   stylesheetHref?: string
 ): Promise<string | null> {
-  const handle = s.actors.get(actorId);
-  if (handle === undefined) return null;
-  return handle.ui.snapshotHtml(
-    stylesheetHref === undefined ? undefined : { stylesheetHref }
-  );
+  return new Promise<string | null>((resolve) => {
+    const handle = s.actors.get(actorId);
+    if (handle === undefined) {
+      resolve(null);
+      return;
+    }
+    resolve(
+      handle.ui.snapshotHtml(
+        stylesheetHref === undefined ? undefined : { stylesheetHref }
+      )
+    );
+  });
 }

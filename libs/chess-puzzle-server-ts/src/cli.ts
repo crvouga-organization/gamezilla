@@ -113,9 +113,7 @@ function resolvePrettyOutput(values: Record<string, unknown>): boolean {
   if (values['pretty'] === true) return true;
   const stderr = process.stderr;
   return (
-    stderr.isTTY === true &&
-    process.env['CI'] !== 'true' &&
-    process.env['CI'] !== '1'
+    stderr.isTTY && process.env['CI'] !== 'true' && process.env['CI'] !== '1'
   );
 }
 

@@ -59,8 +59,7 @@ export function resolveSpaceJoinSnapshot(
     return { status: 'loading', waitingFor: 'row', hasRow: input.row !== null };
   }
   const row = input.row;
-  const tombstoned =
-    row !== null && row.deleted_at != null && row.deleted_at.length > 0;
+  const tombstoned = row?.deleted_at != null && row.deleted_at.length > 0;
   if (row !== null && !tombstoned) {
     return snapshotFromResolvedRow(row, input);
   }

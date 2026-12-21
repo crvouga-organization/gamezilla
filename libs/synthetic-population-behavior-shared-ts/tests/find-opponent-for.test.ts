@@ -76,20 +76,28 @@ test('a match found while stopping a search takes priority over a new opponent',
   let matched = false;
   const driver = stubDriver((id) =>
     stubNode({
-      isVisible: async () => (id === 'multiplayer-game' ? matched : true),
-      tap: async () => {
-        expect(id).toBe('multiplayer-stop');
-      },
-      wait: async (state, options) => {
-        if (id === 'multiplayer-waiting') {
-          expect(state).toBe('hidden');
-          return;
-        }
-        expect(id).toBe(HUB);
-        expect(state).toBe('visible');
-        expect(options?.visibleOr).toContain('multiplayer-game');
-        matched = true;
-      },
+      isVisible: () =>
+        Promise.resolve(id === 'multiplayer-game' ? matched : true),
+      tap: () =>
+        new Promise<void>((resolve) => {
+          expect(id).toBe('multiplayer-stop');
+
+          resolve();
+        }),
+      wait: (state, options) =>
+        new Promise<void>((resolve) => {
+          if (id === 'multiplayer-waiting') {
+            expect(state).toBe('hidden');
+            resolve();
+            return;
+          }
+          expect(id).toBe(HUB);
+          expect(state).toBe('visible');
+          expect(options?.visibleOr).toContain('multiplayer-game');
+          matched = true;
+
+          resolve();
+        }),
     })
   );
   expect(await stopSearch(driver)).toBe('matched');

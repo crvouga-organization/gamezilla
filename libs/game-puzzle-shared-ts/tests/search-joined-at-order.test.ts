@@ -60,11 +60,15 @@ async function seed(db: SqlClient): Promise<void> {
   `);
 }
 
-async function rating(db: SqlClient): Promise<number> {
-  return searchRating(db, {
-    ownerId: SEARCHER,
-    ratingPool: 'rapid',
-    poolSignature: 'pool',
+function rating(db: SqlClient): Promise<number> {
+  return new Promise<number>((resolve) => {
+    resolve(
+      searchRating(db, {
+        ownerId: SEARCHER,
+        ratingPool: 'rapid',
+        poolSignature: 'pool',
+      })
+    );
   });
 }
 

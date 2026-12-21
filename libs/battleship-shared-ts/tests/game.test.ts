@@ -116,13 +116,19 @@ describe('Battleship automation', () => {
   test('selects an enabled target, then waits for its lock-on to fire', async () => {
     const calls: string[] = [];
     const ui = fakeDriver((id) => ({
-      isVisible: async () => false,
-      wait: async (state) => {
-        calls.push(`${id} wait ${String(state)}`);
-      },
-      key: async (key) => {
-        calls.push(`${id} key ${key}`);
-      },
+      isVisible: () => Promise.resolve(false),
+      wait: (state) =>
+        new Promise<void>((resolve) => {
+          calls.push(`${id} wait ${String(state)}`);
+
+          resolve();
+        }),
+      key: (key) =>
+        new Promise<void>((resolve) => {
+          calls.push(`${id} key ${key}`);
+
+          resolve();
+        }),
     }));
     await battleshipAutomation.perform(ui, 'board', 'e5');
     expect(calls).toEqual([
@@ -144,7 +150,7 @@ test('a shot waits for the target after the opponent move arrives', async () => 
   let targetReady = false;
   let fired = false;
   const ui = fakeDriver((id) => ({
-    isVisible: async () => false,
+    isVisible: () => Promise.resolve(false),
     wait: async (state) => {
       if (id === 'multiplayer-board-confirmation') controlsShown = true;
       if (id === 'multiplayer-board-target-i2') targetReady = controlsShown;

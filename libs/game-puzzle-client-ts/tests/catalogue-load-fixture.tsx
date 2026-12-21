@@ -72,10 +72,10 @@ const BASE: CatalogueLoadScreenViewProps = {
   job: null,
   source: SAVED,
   onSelectFile: () => undefined,
-  onSave: async () => undefined,
+  onSave: () => Promise.resolve(undefined),
   onRecheck: () => undefined,
-  onStart: async () => undefined,
-  onStop: async () => undefined,
+  onStart: () => Promise.resolve(undefined),
+  onStop: () => Promise.resolve(undefined),
 };
 
 function mount(ui: () => JSX.Element): void {

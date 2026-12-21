@@ -102,9 +102,14 @@ export class LocalSimulationSession {
             await options.room.persistence.flush();
           }),
         enqueue: (work) => {
-          this.enqueue(async () => {
-            work();
-          }).catch(options.onError);
+          this.enqueue(
+            () =>
+              new Promise<void>((resolve) => {
+                work();
+
+                resolve();
+              })
+          ).catch(options.onError);
         },
         onError: (error) => {
           this.receiving = false;
@@ -238,8 +243,8 @@ export class LocalSimulationSession {
       this.ownsControl() ? work() : undefined
     );
     this.chain = run.then(
-      () => {},
-      () => {}
+      () => undefined,
+      () => undefined
     );
     return run;
   }

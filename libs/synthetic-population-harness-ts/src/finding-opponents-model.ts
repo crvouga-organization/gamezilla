@@ -41,7 +41,7 @@ async function pausedNames(s: ProductHarness): Promise<Set<string>> {
 
 async function standing(s: ProductHarness, actor: string) {
   const view = await multiplayerView(s, actor);
-  if (view.game !== null && view.game.outcome === 'ongoing') return 'playing';
+  if (view.game?.outcome === 'ongoing') return 'playing';
   if (view.search?.standing === 'waiting') return 'looking';
   return 'idle';
 }

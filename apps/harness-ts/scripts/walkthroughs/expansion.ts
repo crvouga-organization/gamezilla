@@ -36,9 +36,8 @@ const outage = membership([
       for (const day of [6, 8] as const) {
         const tier = day === 6 ? 'paid' : 'free';
         await d.step(
-          ['day-' + day, 'Provider unavailable', 'A'],
-          'Reopen plans ' +
-            day +
+          [`day-${day}`, 'Provider unavailable', 'A'],
+          `Reopen plans ${day}` +
             ' days after period end with provider reads returning 503',
           'Access is ' + tier + ' and the existing plan cannot be bought twice',
           async () => {

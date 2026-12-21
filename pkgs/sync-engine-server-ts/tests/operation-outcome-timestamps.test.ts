@@ -22,7 +22,7 @@ test('the operation outcome exposes a billing handoff with PostgreSQL timestamps
   const runner = withFrameworkRunners({})[operationOutcomeQuery.name];
   const outcome = await runner?.run?.(
     {
-      db: { query: async () => [row] },
+      db: { query: () => Promise.resolve([row]) },
       env: {
         actorId: 'actor',
         deviceId: 'device',

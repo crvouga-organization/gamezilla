@@ -97,9 +97,7 @@ function createLayoutShiftTally() {
 }
 
 function supports(window: BrowserWindow, type: string): boolean {
-  return (
-    window.PerformanceObserver?.supportedEntryTypes?.includes(type) === true
-  );
+  return window.PerformanceObserver?.supportedEntryTypes?.includes(type);
 }
 
 type EventCounts = {

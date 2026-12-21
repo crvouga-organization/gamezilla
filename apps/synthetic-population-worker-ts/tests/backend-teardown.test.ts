@@ -29,7 +29,9 @@ test('backend cleanup drains an admitted request before disposing its harness', 
     await pollUntil(
       backend.wall,
       { timeoutMs: 5_000, intervalMs: 1 },
-      async () => (backend.requests.length > 0 ? true : undefined)
+      async () => {
+        return backend.requests.length > 0 ? true : undefined;
+      }
     );
     expect(backend.requests.map((request) => request.path)).toContain(
       '/api/mutations'

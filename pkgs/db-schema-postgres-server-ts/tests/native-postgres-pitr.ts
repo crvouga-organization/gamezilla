@@ -85,7 +85,7 @@ async function verifyMissingWal(root: string, segment: string) {
   expect(existsSync(join(root, 'base', 'pg_wal', segment))).toBe(false);
   expect(existsSync(join(incomplete, segment))).toBe(false);
   await expect(
-    withCluster(root, 'missing-wal', async () => undefined)
+    withCluster(root, 'missing-wal', () => Promise.resolve(undefined))
   ).rejects.toThrow(/pg_ctl/);
   const log = readFileSync(join(root, 'missing-wal.log'), 'utf8');
   expect(log).toContain(

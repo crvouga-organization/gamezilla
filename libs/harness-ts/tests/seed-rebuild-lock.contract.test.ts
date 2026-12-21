@@ -95,9 +95,9 @@ test('a failed builder releases its lease for the next rebuild', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'seed-lock-'));
   try {
     await expect(
-      withSeedRebuildLock(dir, 'harness-seed', async () => {
-        throw new Error('Build interrupted');
-      })
+      withSeedRebuildLock(dir, 'harness-seed', () =>
+        Promise.reject(new Error('Build interrupted'))
+      )
     ).rejects.toThrow('Build interrupted');
     let ran = false;
     await withSeedRebuildLock(dir, 'harness-seed', async () => {

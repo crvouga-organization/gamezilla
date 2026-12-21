@@ -19,36 +19,46 @@ const CONFIRMED = '2026-10-01T00:00:00.000Z';
 function partiallyRefundedProvider(onRefund: () => void): MembershipBilling {
   return {
     provider: 'stub',
-    startCheckout: async () => ({
-      kind: 'checkout',
-      customerId: 'cus_alice',
-      url: 'https://pay.test',
-    }),
-    openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
-    refundPayment: async () => {
-      onRefund();
-    },
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    readCallback: async () => ({
-      kind: 'payments',
-      provider: 'stub',
-      customerId: 'cus_alice',
-      paidAtMs: Date.parse(CONFIRMED),
-    }),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [
-      {
-        id: 'late-payment',
-        paidAtMs: Date.parse(CONFIRMED),
-        amountMinor: 999,
-        currency: 'USD',
-        refundedMinor: 399,
-      },
-    ],
+    startCheckout: () =>
+      Promise.resolve({
+        kind: 'checkout',
+        customerId: 'cus_alice',
+        url: 'https://pay.test',
+      }),
+    openPortal: () => Promise.resolve({ url: 'https://pay.test' }),
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () =>
+      new Promise<void>((resolve) => {
+        onRefund();
+
+        resolve();
+      }),
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    readCallback: () =>
+      new Promise((resolve) => {
+        resolve({
+          kind: 'payments',
+          provider: 'stub',
+          customerId: 'cus_alice',
+          paidAtMs: Date.parse(CONFIRMED),
+        });
+      }),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () =>
+      new Promise((resolve) => {
+        resolve([
+          {
+            id: 'late-payment',
+            paidAtMs: Date.parse(CONFIRMED),
+            amountMinor: 999,
+            currency: 'USD',
+            refundedMinor: 399,
+          },
+        ]);
+      }),
   };
 }
 
@@ -69,7 +79,7 @@ function appFor(
     createId: ports.createId,
     log: createNoopLogger(),
     billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
-    notifyUser: async () => {},
+    notifyUser: () => Promise.resolve(),
   })
     .build()
     .onError((error, ctx) => ctx.json({ error: error.message }, 500));

@@ -59,7 +59,12 @@ async function openWorld(current: () => MembershipChange | null) {
       return true;
     })
   );
-  const provider = stubProvider({ readMembership: async () => current() });
+  const provider = stubProvider({
+    readMembership: () =>
+      new Promise((resolve) => {
+        resolve(current());
+      }),
+  });
   registerMembershipRecheck(
     registry,
     createMembershipProviders({ all: [provider], checkout: 'stub' })

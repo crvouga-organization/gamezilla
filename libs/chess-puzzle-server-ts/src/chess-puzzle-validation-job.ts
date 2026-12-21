@@ -41,7 +41,7 @@ export function parsePuzzleValidationCli(
   const sources = values.source ?? [];
   return {
     sources,
-    database: values.db === true || sources.length === 0,
+    database: values.db || sources.length === 0,
     cacheDir: values['cache-dir'] ?? DEFAULT_CACHE_DIR,
   };
 }

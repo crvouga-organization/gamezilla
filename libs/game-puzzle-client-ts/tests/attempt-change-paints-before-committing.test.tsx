@@ -136,7 +136,7 @@ function recordingMutationClient(
 ): MutationClient {
   return {
     query: unused,
-    drain: async () => undefined,
+    drain: () => Promise.resolve(undefined),
     mutate: async (_mutation, args: unknown) => {
       if (typeof args === 'object' && args !== null && 'command' in args) {
         const command = Reflect.get(args, 'command');

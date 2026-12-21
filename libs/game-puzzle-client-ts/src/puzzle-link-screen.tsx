@@ -26,7 +26,7 @@ function gameOfPuzzle(turnGames: TurnGames, puzzleId: string): string | null {
 
 const UNAVAILABLE: PuzzleLinkOpening = { kind: 'unavailable' };
 
-const noop = (): void => {};
+const noop = (): void => undefined;
 
 export function PuzzleLinkScreen(props: {
   readonly turnGames: TurnGames;

@@ -99,7 +99,7 @@ function fire(side: Attacker, proposal: string, mode: string) {
   if (reading !== null) {
     if (reading.contacts === 0)
       for (const at of reading.cells) side.open.delete(at);
-    return mode + '/radar/' + shots.join('+') + '@' + reading.contacts;
+    return `${mode + '/radar/' + shots.join('+') + '@'}${reading.contacts}`;
   }
   return mode === 'classic'
     ? shots.join('')

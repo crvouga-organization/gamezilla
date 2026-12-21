@@ -37,14 +37,18 @@ test.each(['eraseIdentity', 'disconnect'] as const)(
     const service = createRoomService({
       idFromName: () => ({}),
       get: () => ({
-        fetch: async () =>
-          new Response(
-            new ReadableStream({
-              cancel() {
-                canceled = true;
-              },
-            })
-          ),
+        fetch: () =>
+          new Promise((resolve) => {
+            resolve(
+              new Response(
+                new ReadableStream({
+                  cancel() {
+                    canceled = true;
+                  },
+                })
+              )
+            );
+          }),
       }),
     });
     if (operation === 'eraseIdentity')
@@ -63,7 +67,7 @@ test('room send consumes its receipt body and preserves a domain refusal', async
   const response = Response.json(receipt);
   const service = createRoomService({
     idFromName: () => ({}),
-    get: () => ({ fetch: async () => response }),
+    get: () => ({ fetch: () => Promise.resolve(response) }),
   });
   expect(
     await service.send(
@@ -83,15 +87,19 @@ test('room refusal cancels its body before throwing', async () => {
   const service = createRoomService({
     idFromName: () => ({}),
     get: () => ({
-      fetch: async () =>
-        new Response(
-          new ReadableStream({
-            cancel() {
-              canceled = true;
-            },
-          }),
-          { status: 503 }
-        ),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(
+            new Response(
+              new ReadableStream({
+                cancel() {
+                  canceled = true;
+                },
+              }),
+              { status: 503 }
+            )
+          );
+        }),
     }),
   });
   await expect(service.read('space:fixture')).rejects.toThrow(

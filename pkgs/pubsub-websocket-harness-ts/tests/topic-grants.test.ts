@@ -14,11 +14,12 @@ function connection(grants: readonly (readonly string[])[], logger?: Logger) {
   let attempts = 0;
   const pubsub = createWebSocketPubSub({
     url: 'wss://app.example/api/pubsub',
-    credentials: async () => {
-      attempts += 1;
-      const granted = grants[Math.min(attempts, grants.length) - 1] ?? [];
-      return { grants: granted.join(',') };
-    },
+    credentials: () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        const granted = grants[Math.min(attempts, grants.length) - 1] ?? [];
+        resolve({ grants: granted.join(',') });
+      }),
     openSocket: loop.openSocket,
     timers: clock.timers,
     random: () => 0,
@@ -134,10 +135,11 @@ test('a topic never granted backs reconnects off instead of retrying at the shor
   let attempts = 0;
   const pubsub = createWebSocketPubSub({
     url: 'wss://app.example/api/pubsub',
-    credentials: async () => {
-      attempts += 1;
-      return { grants: 'user:me' };
-    },
+    credentials: () =>
+      new Promise((resolve) => {
+        attempts += 1;
+        resolve({ grants: 'user:me' });
+      }),
     openSocket: loop.openSocket,
     timers: clock.timers,
     random: () => 0.999,

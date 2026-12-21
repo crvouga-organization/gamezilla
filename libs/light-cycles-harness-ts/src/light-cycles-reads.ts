@@ -111,7 +111,7 @@ export async function botShown(
     'SEATS[LIGHT_CYCLES_RIDER_NAMES.indexOf(rider)]'
   );
   const text = (await gameSessionSeatName(s, actor, side)) ?? '';
-  const level = text.match(/\((easy|medium|hard)\)/)?.[1] ?? null;
+  const level = /\((easy|medium|hard)\)/.exec(text)?.[1] ?? null;
   return { bot: text.startsWith('Bot'), level };
 }
 

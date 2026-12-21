@@ -8,7 +8,11 @@ test('request pool checkouts preserve the owner and serialize pinned statements'
     calls.push(text);
     return { rowCount: 0 };
   };
-  const owner = { query, connect: async () => {}, end: async () => {} };
+  const owner = {
+    query,
+    connect: async () => Promise.resolve(),
+    end: async () => Promise.resolve(),
+  };
   const pool = adaptPgClientAsPool(
     owner,
     createPostgresDbScope('matches'),

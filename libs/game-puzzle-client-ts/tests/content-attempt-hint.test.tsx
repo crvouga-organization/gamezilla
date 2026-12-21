@@ -82,11 +82,11 @@ function Controls(props: {
         ask: () => undefined,
         asking: () => false,
         close: () => undefined,
-        restart: async () => undefined,
+        restart: () => Promise.resolve(undefined),
         created: createMemo<string | null>(() => null),
         open: () => undefined,
         replaying: () => false,
-        playAgain: async () => undefined,
+        playAgain: () => Promise.resolve(undefined),
       }}
       progress={{ complete: false, canUndo: false, canRedo: false }}
       unreadable={false}

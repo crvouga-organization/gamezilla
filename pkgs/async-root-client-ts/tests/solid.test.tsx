@@ -10,7 +10,7 @@ describe('createAsync', () => {
       resolve = r;
     });
     function Fetcher() {
-      const load = createAsync({ operation: async () => pending });
+      const load = createAsync({ operation: () => pending });
       return (
         <Observation subject="result">
           {load.status()}:{load.value() ?? '-'}

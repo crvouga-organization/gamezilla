@@ -23,7 +23,9 @@ test('a background page leaves the database alone, and uploads at once on return
     db: counted,
     bus: createTableChangeBus(),
     clientId: () => 'client-1',
-    postBatch: async (rows: readonly MutationUploadRow[]) => applied(rows),
+    postBatch: async (rows: readonly MutationUploadRow[]) => {
+      return applied(rows);
+    },
     onError: () => undefined,
     lifecycle,
     timers,

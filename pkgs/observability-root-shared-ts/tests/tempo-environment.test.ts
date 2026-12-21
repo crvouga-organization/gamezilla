@@ -14,34 +14,44 @@ function sharedTempo(environment: string, names: readonly string[]) {
     baseUrl: 'https://tempo.example',
     environment,
     now: () => NOW,
-    async fetch(input) {
-      const url = new URL(input);
-      if (url.pathname === '/api/search') {
-        queries.push(url.searchParams.get('q') ?? '');
-        return Response.json({
-          traces: [
-            { traceID: TRACE_ID, startTimeUnixNano: String(NOW * 1_000_000) },
-          ],
-        });
-      }
-      return Response.json({
-        resourceSpans: names.map((name, index) => ({
-          resource: { attributes: { [ENVIRONMENT]: name } },
-          scopeSpans: [
-            {
-              spans: [
+    fetch(input) {
+      return new Promise((resolve) => {
+        const url = new URL(input);
+        if (url.pathname === '/api/search') {
+          queries.push(url.searchParams.get('q') ?? '');
+          resolve(
+            Response.json({
+              traces: [
                 {
-                  traceId: TRACE_ID,
-                  spanId: String(index + 1).padStart(16, '0'),
-                  name: 'outbox.drain',
-                  startTimeMs: NOW,
-                  durationMs: 10_923,
-                  status: 'error',
+                  traceID: TRACE_ID,
+                  startTimeUnixNano: String(NOW * 1_000_000),
                 },
               ],
-            },
-          ],
-        })),
+            })
+          );
+          return;
+        }
+        resolve(
+          Response.json({
+            resourceSpans: names.map((name, index) => ({
+              resource: { attributes: { [ENVIRONMENT]: name } },
+              scopeSpans: [
+                {
+                  spans: [
+                    {
+                      traceId: TRACE_ID,
+                      spanId: String(index + 1).padStart(16, '0'),
+                      name: 'outbox.drain',
+                      startTimeMs: NOW,
+                      durationMs: 10_923,
+                      status: 'error',
+                    },
+                  ],
+                },
+              ],
+            })),
+          })
+        );
       });
     },
   });

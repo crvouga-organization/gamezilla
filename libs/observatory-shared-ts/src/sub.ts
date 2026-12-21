@@ -12,6 +12,9 @@ export const OBSERVATORY_SUB = defineSub({
   topicMap: OBSERVATORY_TOPIC_MAP,
   queries: [myLiveWatches, onlineNow, liveSession],
   sessionQueries: ['myLiveWatches'],
-  mutations: async () => [...OBSERVATORY_OPERATIONS],
+  mutations: () =>
+    new Promise((resolve) => {
+      resolve([...OBSERVATORY_OPERATIONS]);
+    }),
   accountPrivacy: OBSERVATORY_PRIVACY,
 });

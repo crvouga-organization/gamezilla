@@ -17,7 +17,7 @@ runPubSubContractTests(
       make: async () => {
         const pubsub = createWebSocketPubSub({
           url: 'ws://hub.test/api/pubsub',
-          credentials: async () => ({}),
+          credentials: () => Promise.resolve({}),
           openSocket: loop.openSocket,
           timers: io.timers,
           random: () => 0.5,
@@ -33,23 +33,34 @@ runPubSubContractTests(
         });
         return pubsub;
       },
-      makePublishOnly: async () =>
-        createHubPublisher({
-          idFromName: (name) => ({ name }),
-          get: () => ({
-            fetch: async (request) => {
-              const body = await readHubPublish(request);
-              if (body === null) return new Response(null, { status: 400 });
-              await loop.hub.publish(body.topic, body.data);
-              return new Response(null, { status: 204 });
-            },
-          }),
+      makePublishOnly: () =>
+        Promise.resolve(
+          createHubPublisher({
+            idFromName: (name) => ({ name }),
+            get: () => ({
+              fetch: async (request) => {
+                const body = await readHubPublish(request);
+                if (body === null) return new Response(null, { status: 400 });
+                await loop.hub.publish(body.topic, body.data);
+                return new Response(null, { status: 204 });
+              },
+            }),
+          })
+        ),
+      disruptTransport: () =>
+        new Promise<void>((resolve) => {
+          loop.disconnectAll();
+
+          resolve();
         }),
-      disruptTransport: async () => loop.disconnectAll(),
-      injectMalformedInbound: async (_subscriber, topic) =>
-        loop.deliverMalformed(topic),
+      injectMalformedInbound: (_subscriber, topic) =>
+        new Promise<void>((resolve) => {
+          loop.deliverMalformed(topic);
+
+          resolve();
+        }),
       ...io,
-      teardown: async () => undefined,
+      teardown: () => Promise.resolve(undefined),
     };
   },
   { supportsDisruptTransport: true }

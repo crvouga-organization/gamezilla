@@ -32,16 +32,20 @@ function withSqlCommenter<T>(query: Sql<T>): Sql<T> {
   return new Sql<T>(strings, query.values);
 }
 
-async function runObservedSql<Q, R>(
+function runObservedSql<Q, R>(
   query: Sql<Q>,
   run: (observed: Sql<Q>) => Promise<R>
 ): Promise<R> {
-  return withSpan('db.query', () => run(withSqlCommenter(query)), {
-    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
-    [ATTR.DB_OPERATION_NAME]: sqlOperation(query.sql),
-    [ATTR.DB_QUERY_TEXT]: truncateStatement(query.sql),
-    [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/wrap-sql-client.ts',
-    [ATTR.CODE_FUNCTION_NAME]: 'runObservedSql',
+  return new Promise<R>((resolve) => {
+    resolve(
+      withSpan('db.query', () => run(withSqlCommenter(query)), {
+        [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+        [ATTR.DB_OPERATION_NAME]: sqlOperation(query.sql),
+        [ATTR.DB_QUERY_TEXT]: truncateStatement(query.sql),
+        [ATTR.CODE_FILE_PATH]: 'libs/app-root-shared-ts/src/wrap-sql-client.ts',
+        [ATTR.CODE_FUNCTION_NAME]: 'runObservedSql',
+      })
+    );
   });
 }
 

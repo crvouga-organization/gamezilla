@@ -12,7 +12,7 @@ const meta = {
     kind: 'failed',
     message: 'SQLITE_CANTOPEN: unable to open database file',
     onReload: fn(),
-    onReset: fn(async () => undefined),
+    onReset: fn(() => Promise.resolve(undefined)),
     onReportBug: fn(),
   },
 } satisfies Meta<typeof LocalDatabaseBootErrorScreenView>;
@@ -171,9 +171,7 @@ export const CancelReset: Story = {
 /** A storage error offers a retry within the original confirmation. */
 export const ResetRefused: Story = {
   args: {
-    onReset: fn(async () => {
-      throw new Error('Local storage is still busy');
-    }),
+    onReset: fn(() => Promise.reject(new Error('Local storage is still busy'))),
   },
   play: async ({ args, canvasElement }) => {
     await askToReset(canvasElement);

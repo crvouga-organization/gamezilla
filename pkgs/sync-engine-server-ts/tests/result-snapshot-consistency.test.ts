@@ -65,22 +65,23 @@ function tracedDb(base: SqlClient, options: { readonly postgres: boolean }) {
       const id = transactions;
       trace.events.push(`begin:${String(id)}`);
       trace.modes.push(mode);
-      const result = await base.transaction(async (tx) =>
-        fn({
+      const result = await base.transaction(async (tx) => {
+        return fn({
           connect: () => tx.connect(),
           disconnect: () => tx.disconnect(),
           prepare: tx.prepare.bind(tx),
-          run: async (query) => {
-            trace.events.push(`run:${query.text}`);
-            return { changes: 0, lastInsertRowid: 0 };
-          },
+          run: (query) =>
+            new Promise((resolve) => {
+              trace.events.push(`run:${query.text}`);
+              resolve({ changes: 0, lastInsertRowid: 0 });
+            }),
           query: (query) => {
             trace.events.push(`query:${String(id)}`);
             return tx.query(query);
           },
           transaction: tx.transaction.bind(tx),
-        } satisfies SqlClient)
-      );
+        } satisfies SqlClient);
+      });
       trace.events.push(`end:${String(id)}`);
       return result;
     },
@@ -113,8 +114,10 @@ async function singleStatementSkipsTx(): Promise<void> {
 
   const invalidSingle = implementQuery(standings, {
     singleStatement: true,
-    async run(ctx, params) {
-      return runner.run(ctx, params);
+    run(ctx, params) {
+      return new Promise((resolve) => {
+        resolve(runner.run(ctx, params));
+      });
     },
   });
   const badApp = openResultApp({
@@ -171,12 +174,13 @@ describe('createSyncApp wiring', () => {
   test('a result contract without a runner is refused at startup', () => {
     expect(() =>
       createSyncApp({
-        resolveAuth: async () => ({
-          actorId: 'a',
-          deviceId: 'd',
-          accountId: null,
-          isAnon: false,
-        }),
+        resolveAuth: () =>
+          Promise.resolve({
+            actorId: 'a',
+            deviceId: 'd',
+            accountId: null,
+            isAnon: false,
+          }),
         getSql: () => {
           throw new Error('unused');
         },
@@ -191,12 +195,13 @@ describe('createSyncApp wiring', () => {
   test('a runner for an unregistered contract is refused at startup', () => {
     expect(() =>
       createSyncApp({
-        resolveAuth: async () => ({
-          actorId: 'a',
-          deviceId: 'd',
-          accountId: null,
-          isAnon: false,
-        }),
+        resolveAuth: () =>
+          Promise.resolve({
+            actorId: 'a',
+            deviceId: 'd',
+            accountId: null,
+            isAnon: false,
+          }),
         getSql: () => {
           throw new Error('unused');
         },

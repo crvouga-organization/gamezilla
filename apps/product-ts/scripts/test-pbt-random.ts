@@ -67,7 +67,7 @@ function acceptPositional(arg: string, positional: string[]): void {
   positional.push(arg);
 }
 
-function parseCli(argv: ReadonlyArray<string>): Cli {
+function parseCli(argv: readonly string[]): Cli {
   let concurrency = parseConcurrency(process.env['PBT_CONCURRENCY']);
   const positional: string[] = [];
   let flagAwaitingValue: string | null = null;

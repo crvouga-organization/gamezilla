@@ -166,7 +166,10 @@ test('portal precedence and subscription reads isolate accounts through a provid
   expect((await repo.governing(f.owner))?.provider).toBe('stripe');
   expect(await repo.unendedSubscriptionIds(f.owner, 'stripe')).toEqual(['c']);
   const db: QueryCtx['db'] = {
-    query: (query) => f.db.query(sql<QueryRow>`${query}`),
+    query: (query) =>
+      new Promise((resolve) => {
+        resolve(f.db.query(sql<QueryRow>`${query}`));
+      }),
   };
   const result = await mySubscription.run({ db, env: f.env }, {});
   expect(result['billing_subscriptions']?.map((row) => row['id'])).toEqual([
@@ -258,10 +261,12 @@ test('an oversized shared subscription read refreshes the account projection wit
   await f.insert('other', 'alpha', 'active', 'someone');
   let reads = 0;
   const db: QueryCtx['db'] = {
-    query: async (query) => {
+    query: (query) => {
       reads++;
       if (reads === 1)
-        return Array.from({ length: 51 }, (_, i) => ({ id: `cached-${i}` }));
+        return Promise.resolve(
+          Array.from({ length: 51 }, (_, i) => ({ id: `cached-${i}` }))
+        );
       return f.db.query(sql<QueryRow>`${query}`);
     },
   };

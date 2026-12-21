@@ -61,9 +61,12 @@ test('steps that wait are locked, say so in a word, and still press', async () =
   let published = 0;
   mount(() =>
     publication({
-      onPublish: async () => {
-        published += 1;
-      },
+      onPublish: () =>
+        new Promise<void>((resolve) => {
+          published += 1;
+
+          resolve();
+        }),
     })
   );
   expect(states()).toEqual(['current', 'upcoming', 'upcoming']);

@@ -33,10 +33,11 @@ test.each([200, 503])(
     for (const provider of ['google', 'apple']) {
       let calls = 0;
       const http = new HttpResponseScope({
-        fetch: async () => {
-          calls++;
-          return Response.json({}, { status });
-        },
+        fetch: () =>
+          new Promise((resolve) => {
+            calls++;
+            resolve(Response.json({}, { status }));
+          }),
       });
       const adapter =
         provider === 'google'
@@ -67,7 +68,10 @@ test.each([200, 503])(
 
 test('a refused token exchange releases its response before throwing', async () => {
   const http = new HttpResponseScope({
-    fetch: async () => Response.json({}, { status: 503 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}, { status: 503 }));
+      }),
   });
   await expect(
     exchangeGoogleAuthorizationCode({
@@ -83,7 +87,10 @@ test('a refused token exchange releases its response before throwing', async () 
 
 test('a refused key lookup releases its response before throwing', async () => {
   const http = new HttpResponseScope({
-    fetch: async () => Response.json({}, { status: 503 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}, { status: 503 }));
+      }),
   });
   const verify = createJwksVerifier({
     http,

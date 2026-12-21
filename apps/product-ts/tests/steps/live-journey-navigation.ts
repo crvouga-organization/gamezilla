@@ -59,22 +59,20 @@ export function journeyNavigation(
         throw new Error('The guest has no active identity');
       return member;
     },
-    copiedSpaceLink: async () => {
-      const host = requireDevice(devices.host, 'device');
-      return withClipboardPermission(
-        target,
-        host,
-        'clipboard-read',
-        async () => {
-          const path = await host.view.evaluate(
-            '(async()=>{const url=new URL(await navigator.clipboard.readText(),location.origin);return url.origin===location.origin?url.pathname:null})()'
-          );
-          if (typeof path !== 'string')
-            throw new Error('Copied link did not point at this app');
-          return spaceLinkFromLocation(path);
-        }
-      );
-    },
+    copiedSpaceLink: () =>
+      new Promise((resolve) => {
+        const host = requireDevice(devices.host, 'device');
+        resolve(
+          withClipboardPermission(target, host, 'clipboard-read', async () => {
+            const path = await host.view.evaluate(
+              '(async()=>{const url=new URL(await navigator.clipboard.readText(),location.origin);return url.origin===location.origin?url.pathname:null})()'
+            );
+            if (typeof path !== 'string')
+              throw new Error('Copied link did not point at this app');
+            return spaceLinkFromLocation(path);
+          })
+        );
+      }),
     spaceLink: async () =>
       spaceLinkFromLocation(
         await readLocation(requireDevice(devices.host, 'device').view)

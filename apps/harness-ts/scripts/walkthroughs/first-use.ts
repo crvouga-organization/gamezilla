@@ -40,10 +40,14 @@ async function defaults(d: Director) {
     'Each guest starts with a different public username and an avatar',
     async () => {
       const [left, right] = await Promise.all([profile(a), profile(b)]);
-      await a.verify('Distinct guest usernames', async () => {
-        expect(left).not.toEqual(right);
-        return [left, right].join(' and ');
-      });
+      await a.verify(
+        'Distinct guest usernames',
+        () =>
+          new Promise((resolve) => {
+            expect(left).not.toEqual(right);
+            resolve([left, right].join(' and '));
+          })
+      );
       await d.together('AB', avatar);
     }
   );
@@ -359,13 +363,19 @@ async function edits(d: Director) {
     ['river', 'Editing', 'A'],
     'Name the draft River',
     'The first title saves on this device',
-    () => rename(a, 'River')
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(rename(a, 'River'));
+      })
   );
   await d.step(
     ['valley', 'Editing', 'A'],
     'Rename the puzzle Valley',
     'The new draft title is saved',
-    () => rename(a, 'Valley')
+    () =>
+      new Promise<void>((resolve) => {
+        resolve(rename(a, 'Valley'));
+      })
   );
   await d.step(
     ['undo', 'History', 'A'],

@@ -23,8 +23,8 @@ const pending = {
 };
 const ctx = {
   tx: {
-    query: async () => [],
-    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    query: () => Promise.resolve([]),
+    run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   },
   clock: { now: () => 2000 },
   createId: () => 'id-1',
@@ -33,7 +33,7 @@ const ctx = {
 // regression: otel-outbox-global-propagator
 test('reliable delivery waits for acknowledgement and preserves identity across redelivery', async () => {
   const stored = new InMemoryLogRecordExporter();
-  const acknowledgements: Array<() => void> = [];
+  const acknowledgements: (() => void)[] = [];
   const exporter: LogRecordExporter = {
     export(records, callback) {
       acknowledgements.push(() => stored.export(records, callback));

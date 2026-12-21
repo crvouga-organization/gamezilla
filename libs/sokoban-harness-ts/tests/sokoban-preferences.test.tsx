@@ -25,9 +25,10 @@ const CORRIDOR = JSON.stringify({ format: 1, rows: ['#@$ .'] });
 type Kv = KvProviderProps['value'];
 type Key = Parameters<Kv['get']>[0];
 type Record = Parameters<Kv['put']>[1];
-type Saved = ReadonlyArray<
-  readonly [{ readonly storageKey: Key }, boolean | string]
->;
+type Saved = readonly (readonly [
+  { readonly storageKey: Key },
+  boolean | string,
+])[];
 
 function savedKv(saved: Saved = []): Kv {
   const value = asKeyword('ui.prefs/value');

@@ -24,16 +24,19 @@ test('connectivity status follows offline events without needing a failed reques
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (requests) =>
-      requests.map(() => ({ status: 'not_modified' as const })),
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postQueries: (requests) =>
+      new Promise((resolve) => {
+        resolve(requests.map(() => ({ status: 'not_modified' as const })));
+      }),
+    postMutations: () =>
+      Promise.resolve({
+        ok: true,
+        serverTimeMs: 0,
+        verdicts: [],
+        ackSeq: 0,
+      }),
     isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
+    deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,
     timers: time.timers,
     createId: () => 'id',

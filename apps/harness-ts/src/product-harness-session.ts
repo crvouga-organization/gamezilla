@@ -410,7 +410,7 @@ export async function buildProductHarnessSession(
   const sessionRef: { current: ProductHarnessSession | null } = {
     current: null,
   };
-  let stopAutosave = (): void => {};
+  let stopAutosave = (): void => undefined;
 
   const snapshotCtx = makeSnapshotCtx(args, maps);
   const session = attachSessionApi({

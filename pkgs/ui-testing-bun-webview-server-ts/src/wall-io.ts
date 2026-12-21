@@ -126,7 +126,9 @@ export function createIsolatedBrowserProcess(
   );
   return {
     open: (options: BrowserDeviceOptions) =>
-      openBrowserTab(channel, options, async () => {}),
+      openBrowserTab(channel, options, async () => {
+        return Promise.resolve();
+      }),
     close: channel.close,
   };
 }

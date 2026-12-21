@@ -19,32 +19,34 @@ const CONFIRMED = '2026-10-01T00:00:00.000Z';
 function lateSubscriptionProvider(): MembershipBilling {
   return {
     provider: 'stub',
-    startCheckout: async () => ({
-      kind: 'checkout',
-      customerId: 'cus_alice',
-      url: 'https://pay.test',
-    }),
-    openPortal: async () => ({ url: 'https://pay.test' }),
-    cancelMembership: async () => {},
-    refundPayment: async () => {},
-    readMembership: async () => null,
-    listMemberships: async () => ({ memberships: [], cursor: null }),
-    readPaidCheckout: async () => null,
-    readCallback: async () => ({
-      kind: 'membership',
-      provider: 'stub',
-      customerId: 'cus_alice',
-      subscriptionId: 'sub_late',
-      offerPriceKey: null,
-      membership: {
-        status: 'active',
-        periodEndMs: null,
-        endsAtPeriodEnd: false,
-      },
-    }),
-    closeCheckouts: async () => null,
-    readLiveMembership: async () => null,
-    readPayments: async () => [],
+    startCheckout: () =>
+      Promise.resolve({
+        kind: 'checkout',
+        customerId: 'cus_alice',
+        url: 'https://pay.test',
+      }),
+    openPortal: () => Promise.resolve({ url: 'https://pay.test' }),
+    cancelMembership: () => Promise.resolve(),
+    refundPayment: () => Promise.resolve(),
+    readMembership: () => Promise.resolve(null),
+    listMemberships: () => Promise.resolve({ memberships: [], cursor: null }),
+    readPaidCheckout: () => Promise.resolve(null),
+    readCallback: () =>
+      Promise.resolve({
+        kind: 'membership',
+        provider: 'stub',
+        customerId: 'cus_alice',
+        subscriptionId: 'sub_late',
+        offerPriceKey: null,
+        membership: {
+          status: 'active',
+          periodEndMs: null,
+          endsAtPeriodEnd: false,
+        },
+      }),
+    closeCheckouts: () => Promise.resolve(null),
+    readLiveMembership: () => Promise.resolve(null),
+    readPayments: () => Promise.resolve([]),
   };
 }
 
@@ -80,9 +82,11 @@ test('deletion committed after a callback reads the account prevents revival', a
         all: [lateSubscriptionProvider()],
         checkout: 'stub',
       }),
-      notifyUser: async (id) => {
-        notified.push(id);
-      },
+      notifyUser: (id) =>
+        new Promise<void>((resolve) => {
+          notified.push(id);
+          resolve();
+        }),
     }).build();
     const response = await app.request('/billing/callback/stub', {
       method: 'POST',

@@ -3,9 +3,8 @@ import { registerPrivacyConsumers } from '@libs/account-privacy-server-ts/privac
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 
-const roomsNotUsed = async (): Promise<never> => {
-  throw new Error('this test never reaches a room');
-};
+const roomsNotUsed = (): Promise<never> =>
+  Promise.reject(new Error('this test never reaches a room'));
 
 const NO_ROOMS: RoomServicePort = {
   read: roomsNotUsed,

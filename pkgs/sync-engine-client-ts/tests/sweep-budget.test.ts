@@ -19,8 +19,8 @@ const notesTable = defineTable({
 });
 const notesQuery = defineQuery({
   name: 'notesAll',
-  async run() {
-    return { notes: [] };
+  run() {
+    return Promise.resolve({ notes: [] });
   },
 });
 
@@ -73,17 +73,21 @@ function makeBudgetRuntime(args: {
     actorId: () => 'actor-1',
     db: args.db,
     queryRegistry: { notesAll: notesQuery },
-    postQueries: async (batch): Promise<readonly QueryResponse[]> =>
-      batch.map(() =>
-        args.getMode() === 'ok'
-          ? {
-              status: 'ok',
-              tables: { notes: [SEEDED_NOTE] },
-              hash: 'hash-1',
-              checkpoint: `cp-${String(++seq)}`,
-            }
-          : { status: 'not_modified' }
-      ),
+    postQueries: (batch): Promise<readonly QueryResponse[]> =>
+      new Promise<readonly QueryResponse[]>((resolve) => {
+        resolve(
+          batch.map(() =>
+            args.getMode() === 'ok'
+              ? {
+                  status: 'ok',
+                  tables: { notes: [SEEDED_NOTE] },
+                  hash: 'hash-1',
+                  checkpoint: `cp-${String(++seq)}`,
+                }
+              : { status: 'not_modified' }
+          )
+        );
+      }),
     getMergeDeps: () => ({
       db: args.db,
       registry: {},
@@ -97,8 +101,8 @@ function makeBudgetRuntime(args: {
         createId: () => `id-${String(++seq)}`,
       },
       bus: args.bus,
-      replayPending: async () => undefined,
-      hasPending: async () => false,
+      replayPending: () => Promise.resolve(undefined),
+      hasPending: () => Promise.resolve(false),
     }),
     onError: (err) => {
       throw err;

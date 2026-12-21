@@ -22,9 +22,12 @@ export async function openHarnessStore(
     return {
       backend,
       openClient: () => shared,
-      close: async () => {
-        db.close(false);
-      },
+      close: () =>
+        new Promise<void>((resolve) => {
+          db.close(false);
+
+          resolve();
+        }),
     };
   }
   const client = SqlClientImplEmulatesPostgres.open({ seed: 1 });

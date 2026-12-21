@@ -37,7 +37,7 @@ describe('the browser lane of a health run', () => {
         if (browser) journeys.resolve();
         return new Promise<number>(() => undefined);
       },
-      finished: async () => undefined,
+      finished: () => Promise.resolve(undefined),
       browserHeadStartMs: 1,
     });
     await journeys.promise;
@@ -66,9 +66,12 @@ describe('the browser checks of a health run', () => {
         journeysStarted.resolve([...recorded]);
         return new Promise<number>(() => undefined);
       },
-      finished: async (features) => {
-        recorded.push(...features);
-      },
+      finished: (features) =>
+        new Promise<void>((resolve) => {
+          recorded.push(...features);
+
+          resolve();
+        }),
       browserHeadStartMs: 1,
     });
     expect(await journeysStarted.promise).toEqual([

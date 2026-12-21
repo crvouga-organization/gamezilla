@@ -26,10 +26,20 @@ function route(
   return {
     name: 'orders',
     source: SOURCE,
-    read: async ({ rawBody, params }) =>
-      rawBody === 'forged'
-        ? { kind: 'reply', reply: { status: 400, body: { error: 'forged' } } }
-        : { kind: 'hint', hint: { orderId: `${params['shop']}:${rawBody}` } },
+    read: ({ rawBody, params }) =>
+      new Promise((resolve) => {
+        resolve(
+          rawBody === 'forged'
+            ? {
+                kind: 'reply',
+                reply: { status: 400, body: { error: 'forged' } },
+              }
+            : {
+                kind: 'hint',
+                hint: { orderId: `${params['shop']}:${rawBody}` },
+              }
+        );
+      }),
     reconcile: (hint) => Promise.resolve(`reconciled ${hint.orderId}`),
     reply: (outcome) => ({ status: 200, body: { outcome } }),
     ...overrides,
@@ -107,8 +117,12 @@ describe('auditNotificationRoutes', () => {
       .post('/orders/callback', defineNotificationRoute(route()))
       .get(
         '/oauth/return',
-        defineInteractiveReturn('the person sees the result', async (c) =>
-          c.json({ ok: true })
+        defineInteractiveReturn(
+          'the person sees the result',
+          (c) =>
+            new Promise((resolve) => {
+              resolve(c.json({ ok: true }));
+            })
         )
       );
     inner.onError((_error, c) => c.json({ error: 'failed' }, 500));
@@ -155,7 +169,13 @@ describe('audit declaration rules', () => {
       )
       .get(
         '/oauth/return',
-        defineInteractiveReturn('', async (c) => c.json({ ok: true }))
+        defineInteractiveReturn(
+          '',
+          (c) =>
+            new Promise((resolve) => {
+              resolve(c.json({ ok: true }));
+            })
+        )
       );
     expect(auditNotificationRoutes(app.routes).violations).toEqual([
       'POST /apple/notifications declares a push-only source without naming the gap it leaves',

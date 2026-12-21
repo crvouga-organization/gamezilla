@@ -17,12 +17,17 @@ export default class LayoutStabilityReporter implements Reporter {
     if (!measured) this.unmeasured.push(test.titlePath().join(' > '));
   }
 
-  async onEnd(result: FullResult): Promise<{ status: FullResult['status'] }> {
-    if (this.unmeasured.length === 0) return { status: result.status };
-    console.error(
-      `Tests passed without measuring layout stability:\n  ${this.unmeasured.join('\n  ')}`
-    );
-    return { status: 'failed' };
+  onEnd(result: FullResult): Promise<{ status: FullResult['status'] }> {
+    return new Promise<{ status: FullResult['status'] }>((resolve) => {
+      if (this.unmeasured.length === 0) {
+        resolve({ status: result.status });
+        return;
+      }
+      console.error(
+        `Tests passed without measuring layout stability:\n  ${this.unmeasured.join('\n  ')}`
+      );
+      resolve({ status: 'failed' });
+    });
   }
 
   printsToStdio(): boolean {

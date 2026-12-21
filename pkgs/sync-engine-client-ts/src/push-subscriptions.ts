@@ -52,10 +52,10 @@ export type PushSubscriptions = {
   readonly topicUnsubs: Map<Topic, () => void>;
   readonly topicToScopes: Map<Topic, Set<string>>;
   readonly pendingTopicPushSeqs: Map<Topic, string>;
-  readonly pendingPeerShows: Map<Topic, Array<(shown: boolean) => void>>;
+  readonly pendingPeerShows: Map<Topic, ((shown: boolean) => void)[]>;
   readonly scopeRowTopics: Map<string, readonly Topic[]>;
   readonly subscribeTables: ReadonlySet<string>;
-  readonly disposers: Array<() => void>;
+  readonly disposers: (() => void)[];
   lastTopicKey: string;
   membershipRemakePending: boolean;
   remakeFlushInFlight: boolean;

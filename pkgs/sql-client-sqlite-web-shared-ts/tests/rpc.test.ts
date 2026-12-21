@@ -77,7 +77,7 @@ describe('web rpc pending responses', () => {
 describe('web rpc timeouts', () => {
   test('awaitRpcResponse times out with E_TIMEOUT', async () => {
     const pending = new Map<string, PendingRpc>();
-    const scheduled: Array<() => void> = [];
+    const scheduled: (() => void)[] = [];
     const timers = {
       setTimeout: (fn: () => void, _ms: number) => {
         scheduled.push(fn);

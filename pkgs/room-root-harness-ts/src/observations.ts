@@ -17,8 +17,10 @@ export function seed(s: RoomHarness): string {
   return s.kit.seed.toString();
 }
 
-export async function serverHash(s: RoomHarness): Promise<string> {
-  return s.kit.serverHash();
+export function serverHash(s: RoomHarness): Promise<string> {
+  return new Promise<string>((resolve) => {
+    resolve(s.kit.serverHash());
+  });
 }
 
 export async function serverState(s: RoomHarness): Promise<JsonValue> {
@@ -125,8 +127,10 @@ async function invariantViolations(s: RoomHarness): Promise<string[]> {
   return v === null ? [] : [`${v.invariant}: ${v.detail}`];
 }
 
-export async function inSync(s: RoomHarness): Promise<boolean> {
-  return !serverCrashed(s) && s.kit.converged();
+export function inSync(s: RoomHarness): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(!serverCrashed(s) && s.kit.converged());
+  });
 }
 
 export const invariants = defineProperty({

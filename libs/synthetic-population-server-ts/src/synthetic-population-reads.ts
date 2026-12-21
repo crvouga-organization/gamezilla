@@ -71,12 +71,16 @@ export class SyntheticPopulationReads {
         });
   }
 
-  async users(): Promise<UserRecord[]> {
-    return selectRows(
-      this.reader,
-      sql<QueryRow>`SELECT ${idents(USER_COLUMNS)} FROM population_users WHERE deleted_at IS NULL ORDER BY username, id LIMIT 1000`,
-      userRowSchema
-    );
+  users(): Promise<UserRecord[]> {
+    return new Promise<UserRecord[]>((resolve) => {
+      resolve(
+        selectRows(
+          this.reader,
+          sql<QueryRow>`SELECT ${idents(USER_COLUMNS)} FROM population_users WHERE deleted_at IS NULL ORDER BY username, id LIMIT 1000`,
+          userRowSchema
+        )
+      );
+    });
   }
 
   async user(id: string): Promise<UserRecord | null> {
@@ -117,20 +121,26 @@ export class SyntheticPopulationReads {
     );
   }
 
-  async workers(): Promise<WorkerRecord[]> {
-    return selectRows(
-      this.reader,
-      sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC, id ASC LIMIT 1000`,
-      workerRowSchema
-    );
+  workers(): Promise<WorkerRecord[]> {
+    return new Promise<WorkerRecord[]>((resolve) => {
+      resolve(
+        selectRows(
+          this.reader,
+          sql<QueryRow>`SELECT id, application_version, capacity, draining, heartbeat_at, memory_bytes, cpu_milliseconds, lease_failures FROM population_workers WHERE heartbeat_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY heartbeat_at DESC, id ASC LIMIT 1000`,
+          workerRowSchema
+        )
+      );
+    });
   }
 
-  async events(userId: string | null): Promise<EventRecord[]> {
-    const query =
-      userId === null
-        ? sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE created_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`
-        : sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`;
-    return selectRows(this.reader, query, eventRowSchema);
+  events(userId: string | null): Promise<EventRecord[]> {
+    return new Promise<EventRecord[]>((resolve) => {
+      const query =
+        userId === null
+          ? sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE created_at >= ${EPOCH_ISO} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`
+          : sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`;
+      resolve(selectRows(this.reader, query, eventRowSchema));
+    });
   }
 
   async eventRecorded(correlationId: string, name: string): Promise<boolean> {
@@ -142,11 +152,15 @@ export class SyntheticPopulationReads {
     return rows.length > 0;
   }
 
-  async decisions(userId: string): Promise<EventRecord[]> {
-    return selectRows(
-      this.reader,
-      sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE user_id = ${userId} AND event = ${'DecisionSelected'} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`,
-      eventRowSchema
-    );
+  decisions(userId: string): Promise<EventRecord[]> {
+    return new Promise<EventRecord[]>((resolve) => {
+      resolve(
+        selectRows(
+          this.reader,
+          sql<QueryRow>`SELECT id, user_id, worker_id, generation, application_version, correlation_id, event, context, created_at FROM population_events WHERE user_id = ${userId} AND event = ${'DecisionSelected'} AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100`,
+          eventRowSchema
+        )
+      );
+    });
   }
 }

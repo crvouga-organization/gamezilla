@@ -14,7 +14,7 @@ test('a server close notifies the client and permits a fresh registration', asyn
           close: () => {
             connections.delete(id);
           },
-          receive: async () => {},
+          receive: () => Promise.resolve(),
         };
       },
     },

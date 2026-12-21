@@ -29,7 +29,7 @@ async function receiveGame(alice: readonly View[], bob: readonly View[]) {
     {
       ctx: { variant: { id: 'battleship' } },
       s: {
-        read: async () => ready,
+        read: () => Promise.resolve(ready),
         apply: async (_open: unknown, actor: string) => {
           snapshots = actor === 'alice' ? alice : bob;
         },

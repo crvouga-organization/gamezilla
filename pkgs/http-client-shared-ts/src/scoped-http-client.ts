@@ -8,16 +8,22 @@ export function createScopedHttpClient(inner: HttpClient) {
     fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
       return (active.getStore() ?? inner).fetch(input, init);
     },
-    async run<T>(operation: () => Promise<T>): Promise<T> {
-      const scope = new HttpResponseScope(inner);
-      return active.run(scope, async () => {
-        let result: T | undefined;
-        try {
-          result = await operation();
-          return result;
-        } finally {
-          await scope.finish(result instanceof Response ? result : undefined);
-        }
+    run<T>(operation: () => Promise<T>): Promise<T> {
+      return new Promise<T>((resolve) => {
+        const scope = new HttpResponseScope(inner);
+        resolve(
+          active.run(scope, async () => {
+            let result: T | undefined;
+            try {
+              result = await operation();
+              return result;
+            } finally {
+              await scope.finish(
+                result instanceof Response ? result : undefined
+              );
+            }
+          })
+        );
       });
     },
   };

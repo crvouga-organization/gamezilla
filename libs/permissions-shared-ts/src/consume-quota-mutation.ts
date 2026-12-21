@@ -111,8 +111,7 @@ function checkKeyRows(
   const prior = rows[0];
   if (
     rows.length !== 1 ||
-    !prior ||
-    prior.deleted_at !== null ||
+    prior?.deleted_at !== null ||
     prior.quota !== args.quota ||
     prior.amount !== args.amount
   ) {

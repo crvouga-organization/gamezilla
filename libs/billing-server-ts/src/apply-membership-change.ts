@@ -51,14 +51,18 @@ export function transactWithin(tx: SqlTx): Transact {
   return (work) => work(tx);
 }
 
-export async function applyMembershipChange(args: {
+export function applyMembershipChange(args: {
   readonly sql: SqlClient;
   readonly clock: Clock;
   readonly accountId: string;
   readonly change: MembershipChange;
   readonly readAtMs: number;
 }): Promise<boolean> {
-  return args.sql.transaction((tx) => projectMembershipChange({ ...args, tx }));
+  return new Promise<boolean>((resolve) => {
+    resolve(
+      args.sql.transaction((tx) => projectMembershipChange({ ...args, tx }))
+    );
+  });
 }
 
 function sameReading(a: MembershipChange, b: MembershipChange): boolean {

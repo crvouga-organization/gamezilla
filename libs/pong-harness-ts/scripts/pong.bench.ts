@@ -96,7 +96,7 @@ function presentationFrames() {
     simulation,
     clock: { now: () => now },
     send: () => 'profile',
-    measure: () => {},
+    measure: () => undefined,
   });
   const publish = () => {
     const snapshot = engine.snapshot();

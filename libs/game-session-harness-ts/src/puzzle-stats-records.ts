@@ -125,7 +125,10 @@ const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
   },
   tapWhenVisible(({ gameId }) => Handles.gameMenu(gameId)),
   {
-    applies: ({ ui }) => spaceBarShown(ui),
+    applies: ({ ui }) =>
+      new Promise((resolve) => {
+        resolve(spaceBarShown(ui));
+      }),
     act: () => Promise.resolve(),
   },
   {
@@ -318,11 +321,13 @@ export async function isGameLogEmpty(
   );
 }
 
-export async function readStatsRatedCount(
+export function readStatsRatedCount(
   s: ProductHarness,
   actorId: string
 ): Promise<number | null> {
-  return readNumber(s, actorId, 'chess-stats-rated-count');
+  return new Promise<number | null>((resolve) => {
+    resolve(readNumber(s, actorId, 'chess-stats-rated-count'));
+  });
 }
 
 export async function readStatsLatestTitle(

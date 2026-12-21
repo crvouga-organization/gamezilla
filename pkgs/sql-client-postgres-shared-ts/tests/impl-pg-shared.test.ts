@@ -23,10 +23,11 @@ function createRecordingClient(rows: Record<string, unknown>[] = []): {
 } {
   const calls: RecordedCall[] = [];
   const client: PoolClient = {
-    query: async (text: string, vals?: unknown[]) => {
-      calls.push(vals === undefined ? { text } : { text, vals });
-      return { rows, rowCount: rows.length };
-    },
+    query: (text: string, vals?: unknown[]) =>
+      new Promise((resolve) => {
+        calls.push(vals === undefined ? { text } : { text, vals });
+        resolve({ rows, rowCount: rows.length });
+      }),
     release: () => undefined,
   };
   return { calls, client };
@@ -37,10 +38,11 @@ function createPoolFixture(client: PoolClient): PgExecutor & {
   totalCount: number;
 } {
   return {
-    query: async () => {
-      throw new Error('pool.query must not run when a client is checked out');
-    },
-    connect: async () => client,
+    query: () =>
+      Promise.reject(
+        new Error('pool.query must not run when a client is checked out')
+      ),
+    connect: () => Promise.resolve(client),
     totalCount: 1,
   };
 }
@@ -109,11 +111,12 @@ describe('pgQueryWithOptionalSearchPathPin failures', () => {
     const queryError = new Error('query failed');
     const rollbackError = new Error('rollback failed');
     const queryable: PgExecutor = {
-      query: async (text: string) => {
-        if (text === 'SELECT broken') throw queryError;
-        if (text === 'ROLLBACK') throw rollbackError;
-        return { rows: [], rowCount: 0 };
-      },
+      query: (text: string) =>
+        new Promise((resolve) => {
+          if (text === 'SELECT broken') throw queryError;
+          if (text === 'ROLLBACK') throw rollbackError;
+          resolve({ rows: [], rowCount: 0 });
+        }),
     };
 
     try {

@@ -1,21 +1,21 @@
 import type { TtsAudioFormat } from './tts-types';
 import type { Voice } from './tts-voice';
 
-export interface TtsSynthesizeInput {
+export type TtsSynthesizeInput = {
   readonly text: string;
   readonly voice: Voice;
   readonly format: TtsAudioFormat;
-}
+};
 
-export interface TtsSynthesizeOutput {
+export type TtsSynthesizeOutput = {
   readonly bytes: Uint8Array;
   readonly contentType: string;
-}
+};
 
-export interface TtsProvider {
+export type TtsProvider = {
   readonly id: string;
   synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput>;
-}
+};
 
 export class TtsProviderError extends Error {
   readonly __ttsProviderError = true as const;

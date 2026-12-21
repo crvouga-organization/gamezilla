@@ -137,9 +137,7 @@ test('an exception during planning releases only a lease acquired by this run', 
     const releases: string[] = [];
     const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
     const release = db.releaseReconcileLease.bind(db);
-    db.introspectIndexes = async () => {
-      throw error;
-    };
+    db.introspectIndexes = () => Promise.reject(error);
     db.releaseReconcileLease = async (id) => {
       releases.push(id);
       await release(id);
@@ -155,10 +153,11 @@ test('a lease lost during the final catalog read prevents the drop', async () =>
   const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
   const inspect = db.introspectIndexes.bind(db);
   let reads = 0;
-  db.introspectIndexes = async () => {
-    if (++reads === 3) db.seizeLease('another');
-    return inspect();
-  };
+  db.introspectIndexes = () =>
+    new Promise((resolve) => {
+      if (++reads === 3) db.seizeLease('another');
+      resolve(inspect());
+    });
   const report = await reconcileAt(db, 31, 'first');
   expect(db.executed).toEqual([]);
   expect(db.writtenMeta).toEqual([]);
@@ -216,8 +215,10 @@ test('a transient lease loss invalidates the plan even if the lease becomes free
   const usage = db.readIndexUsage.bind(db);
   let holds = 0;
   let reads = 0;
-  db.holdReconcileLease = async (owner, ttl) =>
-    ++holds === 2 ? false : hold(owner, ttl);
+  db.holdReconcileLease = (owner, ttl) =>
+    new Promise((resolve) => {
+      resolve(++holds === 2 ? false : hold(owner, ttl));
+    });
   db.readIndexUsage = async () => {
     const values = await usage();
     if (++reads === 2) return values.map((row) => ({ ...row, scans: 5 }));
@@ -233,10 +234,11 @@ test('a transient lease loss invalidates the plan even if the lease becomes free
 test('invalid time limits are refused before acquiring a lease', async () => {
   const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
   let attempts = 0;
-  db.holdReconcileLease = async () => {
-    attempts++;
-    return true;
-  };
+  db.holdReconcileLease = () =>
+    new Promise((resolve) => {
+      attempts++;
+      resolve(true);
+    });
   const args = {
     manifest: NO_QUERIES,
     db,

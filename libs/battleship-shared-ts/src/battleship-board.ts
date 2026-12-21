@@ -175,5 +175,5 @@ export function resizedBoard(
     .map((ship) => ship.length)
     .filter((n) => n !== length);
   for (let i = 0; i < Number(amount); i++) lengths.push(length);
-  return parseBoard(board.size + '.' + lengths.sort((a, b) => b - a).join(''));
+  return parseBoard(`${board.size}.` + lengths.sort((a, b) => b - a).join(''));
 }

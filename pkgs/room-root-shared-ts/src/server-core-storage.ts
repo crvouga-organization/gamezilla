@@ -7,7 +7,7 @@ export type CommandDedupOutcome =
   | { kind: 'committed'; entries: LogEntry[] }
   | { kind: 'rejected'; error: RoomError };
 
-export interface RoomStorage {
+export type RoomStorage = {
   loadLiveState(topic: string): Promise<RoomLiveState | null>;
   replaceLiveState(
     topic: string,
@@ -40,4 +40,4 @@ export interface RoomStorage {
     commandId: string,
     outcome: Extract<CommandDedupOutcome, { kind: 'rejected' }>
   ): Promise<void>;
-}
+};

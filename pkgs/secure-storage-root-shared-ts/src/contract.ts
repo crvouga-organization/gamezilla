@@ -37,18 +37,24 @@ export function wrapSecureStorage(storage: SecureStorage): SecureStorage {
             return peek(key);
           },
         }),
-    async getItem(key: string): Promise<string | null> {
-      assertSecureStorageKey(key);
-      return storage.getItem(key);
+    getItem(key: string): Promise<string | null> {
+      return new Promise<string | null>((resolve) => {
+        assertSecureStorageKey(key);
+        resolve(storage.getItem(key));
+      });
     },
-    async setItem(key: string, value: string): Promise<void> {
-      assertSecureStorageKey(key);
-      assertSecureStorageValue(value);
-      return storage.setItem(key, value);
+    setItem(key: string, value: string): Promise<void> {
+      return new Promise<void>((resolve) => {
+        assertSecureStorageKey(key);
+        assertSecureStorageValue(value);
+        resolve(storage.setItem(key, value));
+      });
     },
-    async deleteItem(key: string): Promise<void> {
-      assertSecureStorageKey(key);
-      return storage.deleteItem(key);
+    deleteItem(key: string): Promise<void> {
+      return new Promise<void>((resolve) => {
+        assertSecureStorageKey(key);
+        resolve(storage.deleteItem(key));
+      });
     },
   };
 }

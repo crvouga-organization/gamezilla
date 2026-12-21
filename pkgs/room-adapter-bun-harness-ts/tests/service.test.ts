@@ -80,14 +80,15 @@ test('live matches read committed space ownership locally or through the remote 
         },
       },
     ],
-    readRemoteRoom: async (topic) => {
-      calls.push(topic);
-      if (topic === 'remote:closed') throw new Error('unavailable');
-      return remote;
-    },
+    readRemoteRoom: (topic) =>
+      new Promise((resolve) => {
+        calls.push(topic);
+        if (topic === 'remote:closed') throw new Error('unavailable');
+        resolve(remote);
+      }),
   });
   try {
-    const local = gameRoomModule.name + ':here';
+    const local = `${String(gameRoomModule.name)}:here`;
     const response = await serviceCall(host, local)({ operation: 'read' });
     const state = await readRoomState(response, 'Local room unavailable');
     if (!lookup) throw new Error('missing room reader');

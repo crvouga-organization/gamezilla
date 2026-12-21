@@ -81,11 +81,15 @@ test('private links render immediately and work with cookies blocked', async () 
       port: 0,
       title: 'Workspace tools',
       view: () => ({ task: 'execute', label: 'Run' }),
-      async submit() {
-        calls++;
-        return calls === 1
-          ? { content: 'Continue' }
-          : { done: true, content: 'Ready', download: new Blob(['ok']) };
+      submit() {
+        return new Promise((resolve) => {
+          calls++;
+          resolve(
+            calls === 1
+              ? { content: 'Continue' }
+              : { done: true, content: 'Ready', download: new Blob(['ok']) }
+          );
+        });
       },
     },
     remote
@@ -98,7 +102,7 @@ test('private links render immediately and work with cookies blocked', async () 
     expect((await open()).status).toBe(200);
     const html = await first.text();
     expect(html).toContain('Workspace tools');
-    const path = html.match(/action="(\/s\/[a-f0-9]+)"/)?.[1] ?? '';
+    const path = /action="(\/s\/[a-f0-9]+)"/.exec(html)?.[1] ?? '';
     const url = localOrigin + path;
     const post = (token: string, origin = target.origin) => {
       const body = new FormData();
@@ -131,7 +135,7 @@ test('private links render immediately and work with cookies blocked', async () 
 });
 
 const key = (page: string) =>
-  page.match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? '';
+  /name="_csrf" value="([a-f0-9]+)"/.exec(page)?.[1] ?? '';
 
 function remoteClient(url: string) {
   const target = new URL(url);
@@ -153,9 +157,11 @@ test('remote Chrome redirects after selection and stale submissions cannot execu
       title: 'Tools',
       port: 0,
       view: () => ({ task: 'execute', label: 'Choose' }),
-      async submit() {
-        calls++;
-        return { content: 'Selected' };
+      submit() {
+        return new Promise((resolve) => {
+          calls++;
+          resolve({ content: 'Selected' });
+        });
       },
     },
     remote
@@ -164,7 +170,7 @@ test('remote Chrome redirects after selection and stale submissions cannot execu
     const { target, localOrigin, headers, open } = remoteClient(app.url);
     const entry = await open();
     const html = await entry.text();
-    const path = html.match(/action="(\/s\/[a-f0-9]+)"/)?.[1] ?? '';
+    const path = /action="(\/s\/[a-f0-9]+)"/.exec(html)?.[1] ?? '';
     const url = localOrigin + path;
     const post = (cookie: string, origin = target.origin) => {
       const body = new FormData();

@@ -56,7 +56,7 @@ test('a membership consults the held rows of other subscription tables', async (
     storage: 'entities',
     authority: 'server',
     name: 'mySpaceUsers',
-    run: async () => ({}),
+    run: () => Promise.resolve({}),
     hydrates: ['spaces_users'],
   };
   const queryRegistry: QueryRegistry = { mySpaceUsers };

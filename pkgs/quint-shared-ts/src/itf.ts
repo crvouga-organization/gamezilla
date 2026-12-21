@@ -10,7 +10,7 @@ export type QuintValue =
   | ReadonlyMap<QuintValue, QuintValue>
   | { readonly [field: string]: QuintValue };
 
-type ItfRecord = { readonly [key: string]: unknown };
+type ItfRecord = Readonly<Record<string, unknown>>;
 
 function isObject(value: unknown): value is ItfRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -74,7 +74,7 @@ function recordFrom(
   fields: readonly string[],
   values: readonly QuintValue[]
 ): QuintValue {
-  const record: { [field: string]: QuintValue } = {};
+  const record: Record<string, QuintValue> = {};
   for (const [index, field] of fields.entries()) {
     const value = values[index];
     if (value === undefined)

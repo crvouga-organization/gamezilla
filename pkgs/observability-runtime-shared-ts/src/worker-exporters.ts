@@ -192,8 +192,8 @@ export function createDeltaJsonMetricExporter(
       }
       void sendDeltaMetrics(send, body).then(resultCallback);
     },
-    forceFlush: async () => undefined,
-    shutdown: async () => undefined,
+    forceFlush: () => Promise.resolve(undefined),
+    shutdown: () => Promise.resolve(undefined),
   };
 }
 

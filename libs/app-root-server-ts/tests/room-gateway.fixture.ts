@@ -68,9 +68,9 @@ const unusedPorts: Pick<ApiRequestAsyncStore, 'objectStore' | 'kv' | 'http'> = {
 
 export const NO_BEARER_AUTH_SERVER: AuthServerPort = {
   provider: 'room-gateway-test',
-  verifySessionToken: async () => null,
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () => Promise.resolve(null),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 export function requestStore(
@@ -92,17 +92,24 @@ export function requestStore(
 export class TrackingSessionAuth extends SessionAuth {
   readonly bearers: (string | null)[] = [];
 
-  override async resolveAuthContext(
+  override resolveAuthContext(
     _db: SqlClient,
     request: Request
   ): Promise<Readonly<Record<string, unknown>>> {
-    const bearer = request.headers.get('Authorization');
-    this.bearers.push(bearer);
-    if (bearer !== `Bearer ${SESSION_BEARER}`) return {};
-    return buildAppAuthContext({
-      deviceId: INSTALL_ID,
-      accountId: ACCOUNT_ID,
-      myId: ACCOUNT_ID,
+    return new Promise<Readonly<Record<string, unknown>>>((resolve) => {
+      const bearer = request.headers.get('Authorization');
+      this.bearers.push(bearer);
+      if (bearer !== `Bearer ${SESSION_BEARER}`) {
+        resolve({});
+        return;
+      }
+      resolve(
+        buildAppAuthContext({
+          deviceId: INSTALL_ID,
+          accountId: ACCOUNT_ID,
+          myId: ACCOUNT_ID,
+        })
+      );
     });
   }
 }

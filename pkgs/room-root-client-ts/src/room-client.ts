@@ -233,8 +233,9 @@ export class RoomClient<
         this.destroyed ||
         display !== this.core.display ||
         atSeq !== this.core.lastSeq
-      )
+      ) {
         return false;
+      }
       return this.storage.replaceLiveState(atSeq, payload);
     }, 'write');
   }

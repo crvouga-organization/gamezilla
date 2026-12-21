@@ -297,17 +297,23 @@ async function currentNativeScreen(
   throw new Error(`${walk.actorId} returned to the app more than once`);
 }
 
-async function currentScreen(
+function currentScreen(
   walk: ProviderWalk,
   tab: ReturnType<typeof nativeProviderTab>,
   previous: ProviderScreen | null
 ): Promise<ProviderScreen | 'done'> {
-  if (!tab)
-    return pollUntil(walk.s, () => embeddedScreen(walk), {
-      maxMs: WAIT_MS,
-      description: 'a provider sign-in screen',
-    });
-  return currentNativeScreen(walk, tab, previous);
+  return new Promise<ProviderScreen | 'done'>((resolve) => {
+    if (!tab) {
+      resolve(
+        pollUntil(walk.s, () => embeddedScreen(walk), {
+          maxMs: WAIT_MS,
+          description: 'a provider sign-in screen',
+        })
+      );
+      return;
+    }
+    resolve(currentNativeScreen(walk, tab, previous));
+  });
 }
 
 type ChooserControls = {

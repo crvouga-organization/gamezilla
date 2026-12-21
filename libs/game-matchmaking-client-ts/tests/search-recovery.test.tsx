@@ -112,9 +112,7 @@ test('interrupted Stop retains the active search and offers another attempt', as
       f.state.search('stop', () =>
         runOptimisticStop(h.reads, {
           ...h.commands,
-          send: async () => {
-            throw new Error('Network');
-          },
+          send: () => Promise.reject(new Error('Network')),
         })
       )
     ).rejects.toThrow('Network');
@@ -131,7 +129,7 @@ test('interrupted Stop retains the active search and offers another attempt', as
 });
 
 test('Retry search waits for a click and submits the selected clock once', () => {
-  const onFind = mock(async (_clock: string | undefined) => {});
+  const onFind = mock(async (_clock: string | undefined) => Promise.resolve());
   const view = mountScreen({
     stage: 'idle',
     props: {
@@ -181,7 +179,7 @@ test('server permission decisions do not become transport errors or retry prompt
 });
 
 test('an offline retry waits for reconnection and another explicit click', () => {
-  const onFind = mock(async (_clock: string | undefined) => {});
+  const onFind = mock(async (_clock: string | undefined) => Promise.resolve());
   const view = mountScreen({
     stage: 'idle',
     props: { error: 'Connection lost', online: false, onFind },
@@ -208,9 +206,7 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
           h.reads,
           {
             ...h.commands,
-            send: async () => {
-              throw new Error('Disconnected');
-            },
+            send: () => Promise.reject(new Error('Disconnected')),
           },
           { timeControl, requestId: 'switch' }
         ),
@@ -258,7 +254,10 @@ test.each([false, true])(
     });
     const stop = () =>
       f.state.search('stop', () =>
-        runOptimisticStop(h.reads, { ...h.commands, refresh: async () => {} })
+        runOptimisticStop(h.reads, {
+          ...h.commands,
+          refresh: async () => Promise.resolve(),
+        })
       );
     try {
       const find = h.begin('lost', 'fixture/3+0');

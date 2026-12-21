@@ -31,7 +31,7 @@ async function stackDatabase() {
   const ports = {
     clock,
     createId: createHarnessIds('stack').createId,
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   };
   await new SyntheticPopulationAdministration(db, ports).configure(
     { ...DEFAULT_SYNTHETIC_POPULATION_CONFIG, preferredVersion: 'local' },
@@ -47,7 +47,7 @@ function scenarioWorld(
   const ports = {
     clock: stack.clock,
     createId: taggedCreateId(createHarnessIds(SCENARIO_SEED).createId, tag),
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   };
   const db: SqlClient = stack.db;
   return {
@@ -147,7 +147,7 @@ test('a world on a fresh database finds no population to retire', async () => {
   const ports = {
     clock,
     createId: createHarnessIds(SCENARIO_SEED).createId,
-    notify: async () => undefined,
+    notify: () => Promise.resolve(undefined),
   };
   await retireEarlierPopulation(db, ports);
   for (const table of SYNTHETIC_POPULATION_TABLES)

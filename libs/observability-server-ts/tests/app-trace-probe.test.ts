@@ -23,7 +23,10 @@ const credentials = {
 // regression: observability-health-only-checks-empty-batches
 test('a working collector or an empty trace cannot pass the app trail check', async () => {
   const empty: HttpClient = {
-    fetch: async () => Response.json({ resourceSpans: [] }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ resourceSpans: [] }));
+      }),
   };
   expect(await appTraceIsReadable(empty, credentials)).toBe(false);
 });
@@ -31,52 +34,56 @@ test('a working collector or an empty trace cannot pass the app trail check', as
 test('the app request and the readable server span use the same investigation id', async () => {
   const calls: string[] = [];
   const http: HttpClient = {
-    fetch: async (input, init) => {
-      calls.push(String(input));
-      if (String(input).endsWith('/api/health')) {
-        expect(new Headers(init?.headers).get('traceparent')).toBe(
-          `00-${probe.traceId}-${probe.spanId}-01`
+    fetch: (input, init) =>
+      new Promise((resolve) => {
+        calls.push(String(input));
+        if (String(input).endsWith('/api/health')) {
+          expect(new Headers(init?.headers).get('traceparent')).toBe(
+            `00-${probe.traceId}-${probe.spanId}-01`
+          );
+          resolve(Response.json({ status: 'ok' }));
+          return;
+        }
+        expect(String(input)).toEndWith(`/api/traces/${probe.traceId}`);
+        expect(new Headers(init?.headers).get('authorization')).toStartWith(
+          'Basic '
         );
-        return Response.json({ status: 'ok' });
-      }
-      expect(String(input)).toEndWith(`/api/traces/${probe.traceId}`);
-      expect(new Headers(init?.headers).get('authorization')).toStartWith(
-        'Basic '
-      );
-      return Response.json({
-        resourceSpans: [
-          {
-            resource: {
-              attributes: [
-                {
-                  key: 'service.name',
-                  value: { stringValue: serviceName('server') },
-                },
-              ],
-            },
-            scopeSpans: [
+        resolve(
+          Response.json({
+            resourceSpans: [
               {
-                spans: [
+                resource: {
+                  attributes: [
+                    {
+                      key: 'service.name',
+                      value: { stringValue: serviceName('server') },
+                    },
+                  ],
+                },
+                scopeSpans: [
                   {
-                    traceId: probe.traceId,
-                    spanId: '3333333333333333',
-                    name: 'worker.fetch',
-                    startTimeUnixNano: '1700000000000000000',
-                    endTimeUnixNano: '1700000000001000000',
-                    attributes: [
+                    spans: [
                       {
-                        key: 'http.response.status_code',
-                        value: { intValue: '200' },
+                        traceId: probe.traceId,
+                        spanId: '3333333333333333',
+                        name: 'worker.fetch',
+                        startTimeUnixNano: '1700000000000000000',
+                        endTimeUnixNano: '1700000000001000000',
+                        attributes: [
+                          {
+                            key: 'http.response.status_code',
+                            value: { intValue: '200' },
+                          },
+                        ],
                       },
                     ],
                   },
                 ],
               },
             ],
-          },
-        ],
-      });
-    },
+          })
+        );
+      }),
   };
   expect(await requestAppTrace(http, 'https://app.example', probe)).toBe(true);
   expect(await appTraceIsReadable(http, credentials)).toBe(true);
@@ -117,11 +124,12 @@ test('the database request carries the investigation id to a route that opens th
     traceparent: null,
   };
   const http: HttpClient = {
-    fetch: async (input, init) => {
-      seen.url = String(input);
-      seen.traceparent = new Headers(init?.headers).get('traceparent');
-      return Response.json({ status: 'pass' });
-    },
+    fetch: (input, init) =>
+      new Promise((resolve) => {
+        seen.url = String(input);
+        seen.traceparent = new Headers(init?.headers).get('traceparent');
+        resolve(Response.json({ status: 'pass' }));
+      }),
   };
   expect(await requestDatabaseTrace(http, 'https://app.example/', probe)).toBe(
     true
@@ -129,7 +137,10 @@ test('the database request carries the investigation id to a route that opens th
   expect(seen.url).toBe('https://app.example/api/health/ready');
   expect(seen.traceparent).toBe(`00-${probe.traceId}-${probe.spanId}-01`);
   const failing: HttpClient = {
-    fetch: async () => new Response('down', { status: 503 }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(new Response('down', { status: 503 }));
+      }),
   };
   expect(
     await requestDatabaseTrace(failing, 'https://app.example', probe)
@@ -138,12 +149,16 @@ test('the database request carries the investigation id to a route that opens th
 
 test("the time to reach the database is the connection span of the request's own trace", async () => {
   const http: HttpClient = {
-    fetch: async () =>
-      traceWith([
-        span('worker.fetch', 0, 100),
-        span('db.open', 0, 40),
-        span('http.server.request', 0, 90),
-      ]),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          traceWith([
+            span('worker.fetch', 0, 100),
+            span('db.open', 0, 40),
+            span('http.server.request', 0, 90),
+          ])
+        );
+      }),
   };
   expect(Math.round((await readDatabaseOpenMs(http, credentials)) ?? -1)).toBe(
     40
@@ -152,11 +167,17 @@ test("the time to reach the database is the connection span of the request's own
 
 test('a trace without the connection span, or an unreadable one, has no time to reach the database', async () => {
   const noConnection: HttpClient = {
-    fetch: async () => traceWith([span('worker.fetch', 0, 100)]),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(traceWith([span('worker.fetch', 0, 100)]));
+      }),
   };
   expect(await readDatabaseOpenMs(noConnection, credentials)).toBeNull();
   const empty: HttpClient = {
-    fetch: async () => Response.json({ resourceSpans: [] }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ resourceSpans: [] }));
+      }),
   };
   expect(await readDatabaseOpenMs(empty, credentials)).toBeNull();
 });

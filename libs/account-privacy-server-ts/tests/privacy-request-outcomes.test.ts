@@ -29,9 +29,8 @@ const ASKED = Date.parse('2026-10-01T00:00:00.000Z');
 const MINUTE = 60_000;
 const ACCOUNT = 'alice';
 
-const roomsNotUsed = async (): Promise<never> => {
-  throw new Error('these tests never reach a room');
-};
+const roomsNotUsed = (): Promise<never> =>
+  Promise.reject(new Error('these tests never reach a room'));
 const NO_ROOMS: RoomServicePort = {
   read: roomsNotUsed,
   hasAuthority: roomsNotUsed,
@@ -65,8 +64,8 @@ async function judged(scenario: Scenario): Promise<boolean[]> {
     };
     const contribution: AccountPrivacyContribution = {
       name: 'notes',
-      snapshot: async () => ({}),
-      withdraw: async () => undefined,
+      snapshot: () => Promise.resolve({}),
+      withdraw: () => Promise.resolve(undefined),
       erase,
     };
     const registry = new OutboxConsumerRegistry();
@@ -256,8 +255,8 @@ async function openExportTestHarness() {
       }
       return { ok: true };
     },
-    withdraw: async () => undefined,
-    erase: async () => undefined,
+    withdraw: () => Promise.resolve(undefined),
+    erase: () => Promise.resolve(undefined),
   };
   const registry = new OutboxConsumerRegistry();
   registerPrivacyConsumers(registry, [contribution], NO_ROOMS, {

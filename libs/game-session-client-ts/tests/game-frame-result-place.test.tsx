@@ -110,9 +110,12 @@ function resultPlacePart3(): void {
     const choices: unknown[] = [];
     mountFrame(() => ({
       ...over(),
-      onChoose: async (choice) => {
-        choices.push(choice);
-      },
+      onChoose: (choice) =>
+        new Promise<void>((resolve) => {
+          choices.push(choice);
+
+          resolve();
+        }),
       phase: 'cancelled' as const,
       result: null,
       status: status({ description: 'Game cancelled.', actor: 'none' }),

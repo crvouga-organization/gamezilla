@@ -21,7 +21,10 @@ import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 
-const notes = defineQuery({ name: 'notes', run: async () => ({ notes: [] }) });
+const notes = defineQuery({
+  name: 'notes',
+  run: () => Promise.resolve({ notes: [] }),
+});
 const total = defineQuery({ name: 'total', result: emptyObjectSchema });
 
 function sweepContext(db: SqlClient): SubscriptionSweepContext {
@@ -60,10 +63,11 @@ test.each([
   async ({ entities, results, reads }) => {
     const sizes: number[] = [];
     const db = fakeSqlClient({
-      query: async (statement) => {
-        sizes.push(statement.values.length);
-        return [];
-      },
+      query: (statement) =>
+        new Promise((resolve) => {
+          sizes.push(statement.values.length);
+          resolve([]);
+        }),
       run: unexpectedCall,
     });
     const active = [

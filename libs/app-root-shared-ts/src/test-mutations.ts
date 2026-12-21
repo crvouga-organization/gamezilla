@@ -51,7 +51,7 @@ export function createTestMutations(
           verdicts.set(ticket, { error: `Unknown mutation ${name}` });
           return;
         }
-        const result = await mutate(mutation, JSON.parse(args) as unknown);
+        const result = await mutate(mutation, JSON.parse(args));
         verdicts.set(ticket, { result });
       };
       void run().catch((error: unknown) =>

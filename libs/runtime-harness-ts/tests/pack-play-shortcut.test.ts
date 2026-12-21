@@ -79,7 +79,7 @@ for (const { gameId } of GAME_PUZZLE_PACKS) {
     const { puzzle, pack, saved } = await leaveTwoUnfinished(s, gameId);
     const card = ui.get('content-pack-continue-card');
     await card.expect.text(puzzle.title, { exact: false });
-    await card.expect.text('0 of ' + pack.puzzles.length + ' solved', {
+    await card.expect.text(`0 of ${pack.puzzles.length}` + ' solved', {
       exact: false,
     });
     const resume = card.get('content-pack-continue');

@@ -2,17 +2,17 @@
 import { spawnSync } from 'node:child_process';
 import { currentPlatform } from '@pkgs/os-shared-ts/platform';
 
-export interface RunOptions {
+export type RunOptions = {
   readonly cwd?: string;
   readonly env?: NodeJS.ProcessEnv;
   readonly timeoutMs?: number;
-}
+};
 
-export interface CaptureResult {
+export type CaptureResult = {
   readonly stdout: string;
   readonly stderr: string;
   readonly status: number | null;
-}
+};
 
 export function which(bin: string): boolean {
   return whichPath(bin) !== null;

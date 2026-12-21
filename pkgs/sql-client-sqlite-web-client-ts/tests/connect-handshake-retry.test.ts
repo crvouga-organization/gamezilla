@@ -57,13 +57,25 @@ function unusedOwnerRuntime(): OwnerRuntime {
   };
   return {
     dbName: 'app',
-    open: async () => fail(),
-    close: async () => fail(),
+    open: () =>
+      new Promise<void>((resolve) => {
+        resolve(fail());
+      }),
+    close: () =>
+      new Promise<void>((resolve) => {
+        resolve(fail());
+      }),
     release: fail,
     getClient: fail,
-    handleRequest: async () => fail(),
+    handleRequest: () =>
+      new Promise((resolve) => {
+        resolve(fail());
+      }),
     onChanged: fail,
-    resetDatabase: async () => fail(),
+    resetDatabase: () =>
+      new Promise<void>((resolve) => {
+        resolve(fail());
+      }),
     hasActiveTx: fail,
   };
 }

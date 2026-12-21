@@ -41,7 +41,7 @@ export function fakeDriver(
   return {
     kind: 'fake',
     launch: unused('launch'),
-    close: async () => {},
+    close: () => Promise.resolve(),
     get,
     key: unused('key'),
     snapshotHtml: unused('snapshotHtml'),
@@ -61,5 +61,5 @@ export function asError(value: unknown): Error {
 
 export const stillLayout = {
   problems: () => [],
-  settle: async () => {},
+  settle: async () => Promise.resolve(),
 };

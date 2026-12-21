@@ -365,30 +365,27 @@ export function registerMembershipDiscovery(
       on: membershipDiscoveryDue,
       everyMs: MEMBERSHIP_DISCOVERY_EVERY_MS,
       prepare: (ctx) => discoverOutsideTx(ctx, providers, limits),
-      handler: async (
-        ctx,
-        _payload,
-        prepared
-      ): Promise<OutboxConsumerResult> => {
-        if (!prepared.ok) {
-          reportFailedRound();
-          throw prepared.error;
-        }
-        const outcome = prepared.unavailable
-          ? 'provider_unavailable'
-          : 'success';
-        return {
-          notifyUserIds: prepared.accountIds,
-          afterCommit: async (db) => {
-            try {
-              await reportReconciliationRound(db, ctx.clock.now(), outcome);
-            } catch (error) {
-              reportFailedRound();
-              throw error;
-            }
-          },
-        };
-      },
+      handler: (ctx, _payload, prepared): Promise<OutboxConsumerResult> =>
+        new Promise<OutboxConsumerResult>((resolve) => {
+          if (!prepared.ok) {
+            reportFailedRound();
+            throw prepared.error;
+          }
+          const outcome = prepared.unavailable
+            ? 'provider_unavailable'
+            : 'success';
+          resolve({
+            notifyUserIds: prepared.accountIds,
+            afterCommit: async (db) => {
+              try {
+                await reportReconciliationRound(db, ctx.clock.now(), outcome);
+              } catch (error) {
+                reportFailedRound();
+                throw error;
+              }
+            },
+          });
+        }),
     })
   );
 }

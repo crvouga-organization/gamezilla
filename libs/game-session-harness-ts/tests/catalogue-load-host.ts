@@ -131,12 +131,15 @@ function notifyingDrain(postgres: ConcurrentPostgres, wiring: OutboxWiring) {
       },
       objectStore: wiring.store,
       pubsub: {
-        publish: async (topic, data) => {
-          wiring.published.push({ topic, data });
-        },
-        subscribe: () => () => {},
+        publish: (topic, data) =>
+          new Promise<void>((resolve) => {
+            wiring.published.push({ topic, data });
+
+            resolve();
+          }),
+        subscribe: () => () => undefined,
         status: () => 'connected',
-        onStatus: () => () => {},
+        onStatus: () => () => undefined,
         close() {},
       },
     });

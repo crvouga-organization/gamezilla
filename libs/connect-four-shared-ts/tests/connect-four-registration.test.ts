@@ -22,11 +22,19 @@ function keyboard(events: string[]): Ui {
     key: unexpected,
     snapshotHtml: unexpected,
     get: (id) => ({
-      async key(key) {
-        events.push(id + ' ' + key);
+      key(key) {
+        return new Promise<void>((resolve) => {
+          events.push(id + ' ' + key);
+
+          resolve();
+        });
       },
-      async wait(state) {
-        events.push(id + ' ' + String(state));
+      wait(state) {
+        return new Promise<void>((resolve) => {
+          events.push(id + ' ' + String(state));
+
+          resolve();
+        });
       },
       get: unexpected,
       tap: unexpected,

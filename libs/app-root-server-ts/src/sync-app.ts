@@ -135,7 +135,9 @@ async function checkInOneRoundTrip(
   checks: readonly (MutationAuthorize | undefined)[],
   ctx: Parameters<MutationAuthorize>[0]
 ): Promise<void> {
-  const pending = checks.map(async (check) => check?.(ctx));
+  const pending = checks.map(async (check) => {
+    return check?.(ctx);
+  });
   await Promise.allSettled(pending);
   for (const check of pending) await check;
 }

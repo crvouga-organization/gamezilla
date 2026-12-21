@@ -55,7 +55,9 @@ async function bootGoogleAuth(): Promise<{ readonly wire: Wire }> {
       input instanceof Request && init === undefined
         ? input
         : new Request(href, init);
-    if (href.startsWith(IDP_URL)) return google(request);
+    if (href.startsWith(IDP_URL)) {
+      return google(request);
+    }
     return app.request(request);
   };
   const authApp = createAuthApp({

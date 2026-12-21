@@ -219,7 +219,9 @@ export class SeedPlatformPacks {
         plan.retiredPackIds.length > 0
       ) {
         changed = true;
-        await this.db.transaction(async (tx) => this.#write(tx, plan, at));
+        await this.db.transaction(async (tx) => {
+          return this.#write(tx, plan, at);
+        });
       }
       this.ports.logger.info('seed:puzzle-packs: game done', {
         gameId: set.gameId,

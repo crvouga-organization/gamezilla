@@ -102,21 +102,25 @@ export function isPopupBlockedError(err: unknown): boolean {
   return code === 'ERR_WEB_BROWSER_BLOCKED';
 }
 
-export async function postJson(
+export function postJson(
   fetchFn: HttpFetch,
   url: string,
   body: unknown,
   bearer?: string | null
 ): Promise<Response> {
-  const headers: Record<string, string> = {
-    'content-type': 'application/json',
-  };
-  if (bearer !== undefined && bearer !== null && bearer.length > 0) {
-    headers['authorization'] = `Bearer ${bearer}`;
-  }
-  return fetchFn(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
+  return new Promise<Response>((resolve) => {
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    };
+    if (bearer !== undefined && bearer !== null && bearer.length > 0) {
+      headers['authorization'] = `Bearer ${bearer}`;
+    }
+    resolve(
+      fetchFn(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      })
+    );
   });
 }

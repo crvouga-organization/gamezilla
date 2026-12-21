@@ -33,34 +33,38 @@ export function startSpan(
   });
 }
 
-export async function withSpan<T>(
+export function withSpan<T>(
   name: string,
   fn: (span: Span) => T | Promise<T>,
   attributes?: Attributes,
   options?: StartSpanOptions
 ): Promise<T> {
-  const tracer = trace.getTracer(TRACER_NAME);
-  return tracer.startActiveSpan(
-    name,
-    {
-      ...options,
-      ...(attributes === undefined ? {} : { attributes: attributes }),
-    },
-    async (span) => {
-      try {
-        return await fn(span);
-      } catch (error) {
-        recordException(span, error);
-        span.setStatus({
-          code: SpanStatusCode.ERROR,
-          message: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      } finally {
-        span.end();
-      }
-    }
-  );
+  return new Promise<T>((resolve) => {
+    const tracer = trace.getTracer(TRACER_NAME);
+    resolve(
+      tracer.startActiveSpan(
+        name,
+        {
+          ...options,
+          ...(attributes === undefined ? {} : { attributes: attributes }),
+        },
+        async (span) => {
+          try {
+            return await fn(span);
+          } catch (error) {
+            recordException(span, error);
+            span.setStatus({
+              code: SpanStatusCode.ERROR,
+              message: error instanceof Error ? error.message : String(error),
+            });
+            throw error;
+          } finally {
+            span.end();
+          }
+        }
+      )
+    );
+  });
 }
 
 type AsyncFlushScope = DisposableSpan & AsyncDisposable;

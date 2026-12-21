@@ -101,8 +101,8 @@ function write960(line: ChessLine) {
   const offset = Number(fields[1] === 'b');
   const body = state.moves.map(({ san }, i) => {
     const number = Number(fields[5]) + Math.floor((offset + i) / 2);
-    if ((offset + i) % 2 === 0) return number + '. ' + san;
-    return i === 0 ? number + '... ' + san : san;
+    if ((offset + i) % 2 === 0) return `${number}. ` + san;
+    return i === 0 ? `${number}... ` + san : san;
   });
   return [
     '[Variant "Chess960"]',

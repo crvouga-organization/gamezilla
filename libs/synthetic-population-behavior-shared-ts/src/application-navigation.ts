@@ -23,8 +23,10 @@ export async function observeAvailableSpaces(
     .slice(0, 32);
 }
 
-export async function isMatchParticipant(driver: Driver): Promise<boolean> {
-  return driver.get('multiplayer-colour').isVisible();
+export function isMatchParticipant(driver: Driver): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    resolve(driver.get('multiplayer-colour').isVisible());
+  });
 }
 
 export async function isMatchUnderway(driver: Driver): Promise<boolean> {

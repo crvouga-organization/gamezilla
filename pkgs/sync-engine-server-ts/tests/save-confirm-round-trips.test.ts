@@ -125,7 +125,7 @@ function saveItemMutation() {
 
 function connectedPubsub(): PubSub {
   return {
-    publish: async () => undefined,
+    publish: () => Promise.resolve(undefined),
     subscribe: () => () => undefined,
     status: () => 'connected',
     onStatus: () => () => undefined,

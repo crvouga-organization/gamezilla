@@ -8,7 +8,12 @@ async function detachedResponse(
   status: number,
   failures: readonly boolean[]
 ): Promise<void> {
-  const http = createScopedHttpClient({ fetch: async () => Response.json({}) });
+  const http = createScopedHttpClient({
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({}));
+      }),
+  });
   const gates = failures.map(() => Promise.withResolvers<void>());
   const pending: Promise<unknown>[] = [];
   let settled = false;
@@ -77,7 +82,10 @@ test('foreground outcomes never wait for background work, whose failures remain 
 
 test('an unread background response still fails platform completion after replying', async () => {
   const http = createScopedHttpClient({
-    fetch: async () => Response.json({ ok: true }),
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(Response.json({ ok: true }));
+      }),
   });
   const gate = Promise.withResolvers<void>();
   const pending: Promise<unknown>[] = [];

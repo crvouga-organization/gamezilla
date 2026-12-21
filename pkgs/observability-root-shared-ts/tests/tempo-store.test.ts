@@ -18,23 +18,31 @@ function fakeTempo(traces: readonly FakeTrace[]) {
   const store = new TempoTraceStore({
     baseUrl: 'https://tempo.example',
     now: () => NOW_MS,
-    async fetch(input) {
-      const url = new URL(input);
-      if (url.pathname === '/api/search') {
-        searches.push(url);
-        return Response.json({ traces: searchOf(url, traces) });
-      }
-      const id = url.pathname.split('/').pop() ?? '';
-      const found = traces.find((trace) => traceIdOf(trace.id) === id);
-      if (found === undefined) return new Response('', { status: 404 });
-      return Response.json({
-        traceId: id,
-        spanId: '00000000000000aa',
-        name: found.error === true ? 'outbox.drain' : 'http.server.request',
-        startTimeMs: found.atMs,
-        durationMs: 4,
-        status: found.error === true ? 'error' : 'ok',
-        attributes: found.attributes ?? {},
+    fetch(input) {
+      return new Promise((resolve) => {
+        const url = new URL(input);
+        if (url.pathname === '/api/search') {
+          searches.push(url);
+          resolve(Response.json({ traces: searchOf(url, traces) }));
+          return;
+        }
+        const id = url.pathname.split('/').pop() ?? '';
+        const found = traces.find((trace) => traceIdOf(trace.id) === id);
+        if (found === undefined) {
+          resolve(new Response('', { status: 404 }));
+          return;
+        }
+        resolve(
+          Response.json({
+            traceId: id,
+            spanId: '00000000000000aa',
+            name: found.error === true ? 'outbox.drain' : 'http.server.request',
+            startTimeMs: found.atMs,
+            durationMs: 4,
+            status: found.error === true ? 'error' : 'ok',
+            attributes: found.attributes ?? {},
+          })
+        );
       });
     },
   });
@@ -115,20 +123,27 @@ describe('trace ids from Tempo', () => {
     const store = new TempoTraceStore({
       baseUrl: 'https://tempo.example',
       now: () => NOW_MS,
-      async fetch(input) {
-        const url = new URL(input);
-        if (url.pathname === '/api/search') {
-          return Response.json({
-            traces: [{ traceID: 'a1d8b860c7d3954f3d61077a354bf79' }],
-          });
-        }
-        return Response.json({
-          traceId: url.pathname.split('/').pop(),
-          spanId: '00000000000000aa',
-          name: 'outbox.drain',
-          startTimeMs: NOW_MS - 1_000,
-          durationMs: 4,
-          status: 'error',
+      fetch(input) {
+        return new Promise((resolve) => {
+          const url = new URL(input);
+          if (url.pathname === '/api/search') {
+            resolve(
+              Response.json({
+                traces: [{ traceID: 'a1d8b860c7d3954f3d61077a354bf79' }],
+              })
+            );
+            return;
+          }
+          resolve(
+            Response.json({
+              traceId: url.pathname.split('/').pop(),
+              spanId: '00000000000000aa',
+              name: 'outbox.drain',
+              startTimeMs: NOW_MS - 1_000,
+              durationMs: 4,
+              status: 'error',
+            })
+          );
         });
       },
     });

@@ -105,14 +105,15 @@ test('unavailable exclusivity or storage fails closed to distinct temporary iden
   for (const port of [
     createSessionIdentityPort({
       storage: storage(),
-      claim: async () => ({ isOwner: false, release: () => {} }),
+      claim: () =>
+        new Promise((resolve) => {
+          resolve({ isOwner: false, release: () => {} });
+        }),
     }),
     createSessionIdentityPort({
       storage: {
-        read: async () => {
-          throw new Error('blocked');
-        },
-        write: async () => {},
+        read: () => Promise.reject(new Error('blocked')),
+        write: () => Promise.resolve(),
       },
     }),
   ]) {

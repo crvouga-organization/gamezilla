@@ -44,7 +44,7 @@ export function assertGameSessionPosition(
   const actions = game.moves.map((move) => move.uci);
   if (turns === undefined) {
     const simulation = rules.simulation(positionRules.id);
-    if (simulation === undefined || simulation.codec.decode(game.fen) === null)
+    if (simulation?.codec.decode(game.fen) === null)
       throw new Error('The retained simulation position is invalid');
     return;
   }

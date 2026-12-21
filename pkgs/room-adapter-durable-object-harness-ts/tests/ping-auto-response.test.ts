@@ -22,19 +22,30 @@ test('installPingAutoResponse registers the exact room wire ping and pong frames
       acceptWebSocket: () => {},
       getWebSockets: () => [],
       storage: {
-        get: async () => undefined,
-        put: async () => {},
-        delete: async () => false,
-        list: async () => new Map(),
-        transaction: async (body) =>
-          body({
-            get: async () => undefined,
-            put: async () => {},
-            delete: async () => false,
-            list: async () => new Map(),
-          }),
+        get: () => Promise.resolve(undefined),
+        put: async () => {
+          return Promise.resolve();
+        },
+        delete: () => Promise.resolve(false),
+        list: async () => {
+          return new Map();
+        },
+        transaction: async (body) => {
+          return body({
+            get: () => Promise.resolve(undefined),
+            put: async () => {
+              return Promise.resolve();
+            },
+            delete: () => Promise.resolve(false),
+            list: async () => {
+              return new Map();
+            },
+          });
+        },
       },
-      blockConcurrencyWhile: async (fn) => fn(),
+      blockConcurrencyWhile: async (fn) => {
+        return fn();
+      },
       waitUntil: () => {},
       setWebSocketAutoResponse: (pair) => {
         if (pair instanceof FakePair) {

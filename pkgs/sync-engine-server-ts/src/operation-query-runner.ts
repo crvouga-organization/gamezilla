@@ -116,7 +116,7 @@ function outcomeRowOf(row: QueryRow | undefined): OutcomeRow | null {
 }
 
 function parsedResult(row: OutcomeRow): unknown {
-  return row.result === null ? null : (JSON.parse(row.result) as unknown);
+  return row.result === null ? null : JSON.parse(row.result);
 }
 
 type ActionView = {

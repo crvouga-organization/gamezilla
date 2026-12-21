@@ -60,7 +60,7 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
   const listeners = new Map<string, (event: unknown) => void>();
   const stored = new Map<string, Response>();
   const cacheHandle = {
-    addAll: async () => undefined,
+    addAll: () => Promise.resolve(undefined),
     put: async (key: string, response: Response) => {
       stored.set(key, response);
     },
@@ -71,13 +71,13 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
       addEventListener: (type: string, fn: (event: unknown) => void) => {
         listeners.set(type, fn);
       },
-      clients: { claim: async () => undefined },
-      skipWaiting: async () => undefined,
+      clients: { claim: () => Promise.resolve(undefined) },
+      skipWaiting: () => Promise.resolve(undefined),
     },
     caches: {
-      open: async () => cacheHandle,
-      keys: async () => [],
-      delete: async () => true,
+      open: () => Promise.resolve(cacheHandle),
+      keys: () => Promise.resolve([]),
+      delete: () => Promise.resolve(true),
       match: async (path: string) => stored.get(path),
     },
     fetch: mockFetch,
@@ -99,20 +99,28 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
   let fetchCalls = 0;
-  const { listeners, stored, sandbox } = createWorkerHarness(async () => {
-    fetchCalls += 1;
-    if (fetchCalls === 1) {
-      return new Response('Asset temporarily unavailable', {
-        status: 503,
-        headers: { 'Retry-After': '0' },
-      });
-    }
-    if (fetchCalls === 2) throw new TypeError('Load failed');
-    return new Response('export const ok = true;', {
-      status: 200,
-      headers: { 'Content-Type': 'application/javascript' },
-    });
-  });
+  const { listeners, stored, sandbox } = createWorkerHarness(
+    () =>
+      new Promise((resolve) => {
+        fetchCalls += 1;
+        if (fetchCalls === 1) {
+          resolve(
+            new Response('Asset temporarily unavailable', {
+              status: 503,
+              headers: { 'Retry-After': '0' },
+            })
+          );
+          return;
+        }
+        if (fetchCalls === 2) throw new TypeError('Load failed');
+        resolve(
+          new Response('export const ok = true;', {
+            status: 200,
+            headers: { 'Content-Type': 'application/javascript' },
+          })
+        );
+      })
+  );
   runInNewContext(workerSource, sandbox);
 
   let responsePromise: Promise<Response> | undefined;
@@ -136,7 +144,10 @@ test('a public page never falls back to the cached account application', async (
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
   const { listeners, sandbox } = createWorkerHarness(
-    async () => new Response()
+    () =>
+      new Promise((resolve) => {
+        resolve(new Response());
+      })
   );
   runInNewContext(worker, sandbox);
   const intercepted: string[] = [];

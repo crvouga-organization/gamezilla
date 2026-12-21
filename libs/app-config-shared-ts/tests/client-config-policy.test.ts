@@ -15,7 +15,7 @@ test('policy sync and shared change notifications keep current and past admin ro
     deleted_at: null,
   };
   const ctx = {
-    db: { query: async () => [row] },
+    db: { query: () => Promise.resolve([row]) },
     env: {
       actorId: 'current-reader',
       accountId: 'current-reader',

@@ -352,7 +352,7 @@ test('a recurring consumer runs once in each of its periods, however often round
         consumerRegistry: registry,
         objectStore: new ObjectStoreImplInMemory(),
         pubsub: null,
-        pause: async () => {},
+        pause: () => Promise.resolve(),
       });
     const start = h.env.now().getTime();
     await round();
@@ -405,13 +405,14 @@ test('an idle scheduled round runs receipt reconciliation and operation maintena
     const maintenanceFlags: (boolean | undefined)[] = [];
     const hosts = createServerHosts();
     hosts.operations.install({
-      runDue: async (_db, _objects, options) => {
-        maintenanceFlags.push(options?.maintenance);
-        return 0;
-      },
-      runWithinBudget: async () => undefined,
+      runDue: (_db, _objects, options) =>
+        new Promise((resolve) => {
+          maintenanceFlags.push(options?.maintenance);
+          resolve(0);
+        }),
+      runWithinBudget: () => Promise.resolve(undefined),
     });
-    hosts.externalEvents.install({ drain: async () => 0 });
+    hosts.externalEvents.install({ drain: () => Promise.resolve(0) });
     await runScheduledOutboxRound({
       db: tracked,
       hosts,
@@ -420,9 +421,12 @@ test('an idle scheduled round runs receipt reconciliation and operation maintena
       consumerRegistry: pingRegistry(h.seen),
       objectStore: new ObjectStoreImplInMemory(),
       pubsub: null,
-      pause: async (ms) => {
-        h.advance(ms);
-      },
+      pause: (ms) =>
+        new Promise<void>((resolve) => {
+          h.advance(ms);
+
+          resolve();
+        }),
     });
     const receiptScans = queries.filter((q) =>
       q.includes('sync_engine_receipt_checks')

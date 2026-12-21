@@ -131,7 +131,9 @@ function wrapSqlClientWithWriteNotify(
       return result;
     },
     transaction: async (fn) => {
-      const result = await db.transaction(async (tx) => fn(tx));
+      const result = await db.transaction(async (tx) => {
+        return fn(tx);
+      });
       notify();
       return result;
     },
@@ -247,10 +249,10 @@ function inertMutationMembers(): Pick<
   | 'ensurePush'
 > {
   return {
-    mutationOutcome: async () => 'confirmed',
-    listRejections: async () => [],
-    pendingMutationCount: async () => 0,
-    cancelUnacceptedMutation: async () => 'not_cancellable',
+    mutationOutcome: () => Promise.resolve('confirmed'),
+    listRejections: () => Promise.resolve([]),
+    pendingMutationCount: () => Promise.resolve(0),
+    cancelUnacceptedMutation: () => Promise.resolve('not_cancellable'),
     wakeUploads: () => undefined,
     notifyLocalMutation: () => undefined,
     registerMutationDrain: () => () => undefined,
@@ -309,10 +311,13 @@ export async function createInMemorySyncEngine(
       resetEverSynced();
       setStatus(connectedStatus(false));
     },
-    waitForFirstSync: async () => {
-      setStatus(connectedStatus(true));
-    },
-    refreshQueries: async () => undefined,
+    waitForFirstSync: () =>
+      new Promise<void>((resolve) => {
+        setStatus(connectedStatus(true));
+
+        resolve();
+      }),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: createImmediateQuerySubscription(),
     subscribeQueries: createSubscribeQueries(
       createImmediateQuerySubscription()

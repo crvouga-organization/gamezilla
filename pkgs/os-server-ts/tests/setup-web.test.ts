@@ -23,7 +23,7 @@ async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
     const html = await res.text();
     expect(html).not.toContain('<script');
     expect(html).toContain('&lt;Title&gt;');
-    return html.match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? '';
+    return /name="_csrf" value="([a-f0-9]+)"/.exec(html)?.[1] ?? '';
   }
   function post(value: string, from = origin, cancel = false) {
     const body = new FormData();
@@ -41,12 +41,15 @@ async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
 
 test('one claim, session cookie, origin and rotating form token guard every operation', async () => {
   let calls = 0;
-  const { app, url, get, post, csrf } = await open(async () => {
-    calls++;
-    if (calls === 1) throw new SetupError('Check <input>');
-    if (calls === 2) throw new Error('private-secret');
-    return { content: 'Done', done: true };
-  });
+  const { app, url, get, post, csrf } = await open(
+    () =>
+      new Promise((resolve) => {
+        calls++;
+        if (calls === 1) throw new SetupError('Check <input>');
+        if (calls === 2) throw new Error('private-secret');
+        resolve({ content: 'Done', done: true });
+      })
+  );
   try {
     expect((await fetch(app.url)).status).toBe(404);
     expect((await fetch(url)).status).toBe(404);
@@ -101,10 +104,13 @@ test('concurrent submissions cannot duplicate an operation', async () => {
 
 test('cancellation delivers the final page and exits without executing', async () => {
   let ran = false;
-  const { app, get, post, csrf, origin } = await open(async () => {
-    ran = true;
-    return { content: '' };
-  });
+  const { app, get, post, csrf, origin } = await open(
+    () =>
+      new Promise((resolve) => {
+        ran = true;
+        resolve({ content: '' });
+      })
+  );
   await post(await csrf(), origin, true);
   expect(await (await get()).text()).toContain('Cancelled');
   expect(await app.finished).toBe(2);
@@ -114,9 +120,7 @@ test('cancellation delivers the final page and exits without executing', async (
 test('expired sessions reject authenticated submissions', async () => {
   let now = 0;
   const { app, csrf, post } = await open(
-    async () => {
-      throw new Error('expired');
-    },
+    () => Promise.reject(new Error('expired')),
     () => now
   );
   try {
@@ -135,7 +139,7 @@ test('an idle dashboard expires cleanly and closes its listener', async () => {
     ttl: 10,
     expiryCode: 0,
     view: () => '',
-    submit: async () => ({ content: '' }),
+    submit: () => Promise.resolve({ content: '' }),
   });
   expect(await app.finished).toBe(0);
   await expect(fetch(app.url)).rejects.toThrow();
@@ -147,17 +151,22 @@ test('expiration automatically closes the listener', async () => {
     port: 0,
     ttl: 10,
     view: () => '',
-    submit: async () => ({ content: '' }),
+    submit: () => Promise.resolve({ content: '' }),
   });
   expect(await app.finished).toBe(1);
 });
 
 test('download is session protected, single use and closes the listener', async () => {
-  const { app, url, csrf, get, post, cookie } = await open(async () => ({
-    done: true,
-    content: 'Ready',
-    download: new Blob(['bundle']),
-  }));
+  const { app, url, csrf, get, post, cookie } = await open(
+    () =>
+      new Promise((resolve) => {
+        resolve({
+          done: true,
+          content: 'Ready',
+          download: new Blob(['bundle']),
+        });
+      })
+  );
   try {
     expect(
       (await fetch(url, { headers: { host: 'wrong.invalid', cookie } })).status
@@ -186,9 +195,11 @@ test('hot updates preserve a selected tool and its form through submission', asy
       return active;
     },
     view: () => 'original form',
-    async submit() {
-      calls++;
-      return { content: 'Apple accepted the key' };
+    submit() {
+      return new Promise((resolve) => {
+        calls++;
+        resolve({ content: 'Apple accepted the key' });
+      });
     },
   });
   try {
@@ -200,13 +211,13 @@ test('hot updates preserve a selected tool and its form through submission', asy
     const data = new FormData();
     data.set(
       '_csrf',
-      (await read()).match(/name="_csrf" value="([a-f0-9]+)"/)?.[1] ?? ''
+      /name="_csrf" value="([a-f0-9]+)"/.exec(await read())?.[1] ?? ''
     );
     app.reload({
       title: 'Updated',
       view: () => 'new menu',
-      async submit() {
-        throw new Error('wrong handler');
+      submit() {
+        return Promise.reject(new Error('wrong handler'));
       },
     });
     expect(await read()).toContain('original form');
@@ -234,9 +245,7 @@ test('a live panel needs the session cookie and refreshes without submitting a f
     title: 'Status',
     port: 0,
     view: () => '',
-    submit: async () => {
-      throw new Error('unexpected write');
-    },
+    submit: () => Promise.reject(new Error('unexpected write')),
     liveStatus: async () => String(++reads),
   });
   try {

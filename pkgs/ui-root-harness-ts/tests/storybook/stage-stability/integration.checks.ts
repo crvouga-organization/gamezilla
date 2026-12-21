@@ -56,24 +56,28 @@ async function ready(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function boardRect(page: Page): Promise<Rect> {
-  return page.evaluate(() => {
-    const board = document.querySelector('[data-game-board]');
-    if (!board) throw new Error('Missing the board');
-    const rect = board.getBoundingClientRect();
-    const bar = document
-      .querySelector('[data-game-slot="controls"]')
-      ?.getBoundingClientRect();
-    if (!bar) throw new Error('Missing the action bar');
-    const beside = bar.x >= rect.right;
-    return {
-      x: Math.round(rect.x),
-      y: Math.round(rect.y),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
-      barY: beside ? 0 : Math.round(bar.y),
-      barHeight: beside ? 0 : Math.round(bar.height),
-    };
+function boardRect(page: Page): Promise<Rect> {
+  return new Promise<Rect>((resolve) => {
+    resolve(
+      page.evaluate(() => {
+        const board = document.querySelector('[data-game-board]');
+        if (!board) throw new Error('Missing the board');
+        const rect = board.getBoundingClientRect();
+        const bar = document
+          .querySelector('[data-game-slot="controls"]')
+          ?.getBoundingClientRect();
+        if (!bar) throw new Error('Missing the action bar');
+        const beside = bar.x >= rect.right;
+        return {
+          x: Math.round(rect.x),
+          y: Math.round(rect.y),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          barY: beside ? 0 : Math.round(bar.y),
+          barHeight: beside ? 0 : Math.round(bar.height),
+        };
+      })
+    );
   });
 }
 

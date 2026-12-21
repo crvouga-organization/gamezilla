@@ -39,7 +39,7 @@ const REPORT_QUEUE: ReportQueueViewProps = {
   review: null,
   onRefresh: fn().mockName('onRefresh'),
   onReview: fn().mockName('onReview'),
-  onConfirm: fn(async () => undefined).mockName('onConfirm'),
+  onConfirm: fn(() => Promise.resolve(undefined)).mockName('onConfirm'),
   onCancel: fn().mockName('onCancel'),
 };
 

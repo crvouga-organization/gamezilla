@@ -16,14 +16,14 @@ test('Alice’s first shell timeout records the startup state before she joins t
   const actor: ActorHandle = {
     id: 'alice',
     browser: {
-      currentUrl: async () => 'http://app.test/?code=secret#token',
+      currentUrl: () => Promise.resolve('http://app.test/?code=secret#token'),
       waitForNavigation: unwired,
     },
-    currentPath: async () => '/',
+    currentPath: () => Promise.resolve('/'),
     ui: unwiredDriver({
       get: (id) =>
         unwiredDriverNode({
-          isVisible: async () => false,
+          isVisible: () => Promise.resolve(false),
           wait: async (state, options) => {
             expect([id, state, options?.timeoutMs, options?.visibleOr]).toEqual(
               [
@@ -36,18 +36,22 @@ test('Alice’s first shell timeout records the startup state before she joins t
             throw timeout;
           },
         }),
-      snapshotHtml: async () =>
-        '<div class="startup-shell startup-shell-failed" data-startup-shell=""><code>private detail</code></div>',
+      snapshotHtml: () =>
+        Promise.resolve(
+          '<div class="startup-shell startup-shell-failed" data-startup-shell=""><code>private detail</code></div>'
+        ),
     }),
   };
   const clock = createVirtualClock();
   const s: ActorHarness = {
     actors: new Map(),
-    runtime: { launchActor: async () => actor },
+    runtime: { launchActor: () => Promise.resolve(actor) },
     session: {
       scheduler: { virtual: true, clock, starvedAdvances: () => 0 },
       advanceTime: (ms: number) => Promise.resolve(clock.advance(ms)),
-      waitForIdle: async () => {},
+      waitForIdle: async () => {
+        return Promise.resolve();
+      },
       ports: {
         timers: createHarnessClock().timers,
         ui: { kind: 'bun-webview', webOrigin: 'http://app.test' },

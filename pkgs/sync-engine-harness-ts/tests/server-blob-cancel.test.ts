@@ -20,8 +20,10 @@ function fileBytes(): Uint8Array {
   return bytes;
 }
 
-async function open(): Promise<OperationWorld> {
-  return worlds.open();
+function open(): Promise<OperationWorld> {
+  return new Promise<OperationWorld>((resolve) => {
+    resolve(worlds.open());
+  });
 }
 
 function outcomeOf(client: WorldClient) {

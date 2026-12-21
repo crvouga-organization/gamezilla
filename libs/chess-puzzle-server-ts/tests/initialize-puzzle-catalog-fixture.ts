@@ -19,7 +19,7 @@ async function exportEmptyCatalog(): Promise<Uint8Array> {
       db,
       registerTables([...GAME_PUZZLE_SUB.tables, syncEngineTopicSeq])
     );
-    return await db.exportDatabaseBytes();
+    return db.exportDatabaseBytes();
   } finally {
     await db.disconnect();
   }

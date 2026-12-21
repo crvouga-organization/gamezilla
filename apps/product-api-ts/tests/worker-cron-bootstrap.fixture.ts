@@ -8,14 +8,16 @@ type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 const counts = { composed: 0, queried: 0, closed: 0 };
 const handoff = { active: false, requests: 0, opened: 0, openedOutside: 0 };
 const db: SqlClient = {
-  connect: async () => {},
-  disconnect: async () => {},
+  connect: () => Promise.resolve(),
+  disconnect: () => Promise.resolve(),
   query: async () => {
     counts.queried++;
     return [];
   },
-  run: async () => ({ changes: 0, lastInsertRowid: 0 }),
-  transaction: async (work) => work(db),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
+  transaction: async (work) => {
+    return work(db);
+  },
   prepare: () => {
     throw new Error('unexpected prepared statement');
   },
@@ -28,15 +30,16 @@ await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
       kind: 'postgres',
       sqlClient: db,
       pool: {
-        end: async () => {
+        end: () => {
           counts.closed++;
+          return Promise.resolve();
         },
       },
     };
   },
 }));
 await mock.module('@libs/app-root-server-ts/object-store', () => ({
-  createApiObjectStore: async () => ({}),
+  createApiObjectStore: () => Promise.resolve({}),
 }));
 await mock.module('@libs/app-root-server-ts/create-server', () => ({
   createServer: async (
@@ -45,7 +48,9 @@ await mock.module('@libs/app-root-server-ts/create-server', () => ({
   ) => {
     counts.composed++;
     setOutboxConsumerRegistry(args.servers.outboxConsumers, args.app.topicMap);
-    return { fetch: async () => new Response('ok') };
+    return {
+      fetch: () => Promise.resolve(new Response('ok')),
+    };
   },
 }));
 const metricsUrl = 'https://metrics.example/v1/metrics';
@@ -57,7 +62,7 @@ async function captureMetrics(...[input, init]: Parameters<typeof fetch>) {
   return new Response('{}');
 }
 spyOn(globalThis, 'fetch').mockImplementation(
-  Object.assign(captureMetrics, { preconnect: () => {} })
+  Object.assign(captureMetrics, { preconnect: () => undefined })
 );
 const hubRequests: string[] = [];
 const hubNamespace = {
@@ -77,7 +82,7 @@ const ctx = {
   waitUntil: (work: Promise<unknown>) => {
     background.push(work);
   },
-  passThroughOnException: () => {},
+  passThroughOnException: () => undefined,
 };
 const env = {
   SECRETS_ENV: 'dev',

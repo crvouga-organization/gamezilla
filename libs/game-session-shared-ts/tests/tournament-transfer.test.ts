@@ -32,7 +32,10 @@ function transferModule(seats: number, canWin: boolean) {
       canWin: () => canWin,
     },
     capabilities: { 'vs-human': {} },
-    turnAutomation: { choose: () => 'advance-token', perform: async () => {} },
+    turnAutomation: {
+      choose: () => 'advance-token',
+      perform: () => Promise.resolve(),
+    },
   });
   return createSpaceModule(
     assertRoomModuleName('transfer-room'),
@@ -49,7 +52,7 @@ function transferRoom(players: string[], canWin = true) {
     ts += 1;
     const result = module.decide(
       state,
-      { id: 'cmd-' + ts, ts, payload },
+      { id: `cmd-${ts}`, ts, payload },
       actor
     );
     if (!result.ok) throw new Error(JSON.stringify(result.error));
@@ -171,8 +174,7 @@ for (const players of [
   ['bob', 'carol', 'dave', 'eve'],
 ]) {
   test(
-    'a spectator creator can leave a ' +
-      players.length +
+    `a spectator creator can leave a ${players.length}` +
       '-player fixture without interrupting play',
     () => {
       const room = fixture(players);

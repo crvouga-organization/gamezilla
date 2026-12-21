@@ -42,11 +42,6 @@ function startsAtOnce(props: StartProps): boolean {
     reason.count === 1
   );
 }
-
-/**
- * The person's own readiness: getting ready is the filled command while
- * they are not; taking it back is an outlined one of the same size once they are.
- */
 function FrameReadinessButton(props: StartProps): JSX.Element {
   return (
     <Show when={startsAtOnce(props) ? null : props.start.readiness}>

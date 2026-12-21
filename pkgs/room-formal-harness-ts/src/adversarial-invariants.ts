@@ -39,8 +39,10 @@ function sealedNoteOf(
   return sealedNoteGuard(payload) ? payload : undefined;
 }
 
-async function log(world: AdversarialWorld): Promise<readonly LogEntry[]> {
-  return world.storage.loadEventsAfter(TOPIC, 0);
+function log(world: AdversarialWorld): Promise<readonly LogEntry[]> {
+  return new Promise<readonly LogEntry[]>((resolve) => {
+    resolve(world.storage.loadEventsAfter(TOPIC, 0));
+  });
 }
 
 async function committedIds(

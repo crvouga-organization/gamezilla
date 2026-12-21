@@ -12,7 +12,10 @@ test('a scope succeeds exactly when every body is consumed or canceled', async (
       }),
       async (actions) => {
         const scope = new HttpResponseScope({
-          fetch: async () => new Response('payload'),
+          fetch: () =>
+            new Promise((resolve) => {
+              resolve(new Response('payload'));
+            }),
         });
         for (const action of actions) {
           const response = await scope.fetch(

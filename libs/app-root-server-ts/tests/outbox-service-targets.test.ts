@@ -77,13 +77,19 @@ const noticeFor = (users: readonly string[]) => ({
 
 test('work claimed within a minute of being ready, delivered, counts as good', async () => {
   expect(
-    await drainOnce({ id: 'quiet', handler: async () => undefined }, 30_000)
+    await drainOnce(
+      { id: 'quiet', handler: () => Promise.resolve(undefined) },
+      30_000
+    )
   ).toEqual(['queued-work-starts:good', 'delivery-not-given-up:good']);
 });
 
 test('work that waited past a minute before the drain claimed it counts as bad', async () => {
   expect(
-    await drainOnce({ id: 'quiet', handler: async () => undefined }, 61_000)
+    await drainOnce(
+      { id: 'quiet', handler: () => Promise.resolve(undefined) },
+      61_000
+    )
   ).toEqual(['queued-work-starts:bad', 'delivery-not-given-up:good']);
 });
 
@@ -93,9 +99,7 @@ test('a delivery given up after its last attempt counts as not delivered', async
       {
         id: 'always-fails',
         retryPolicy: { maxAttempts: 1, backoffMs: [1_000] },
-        handler: async () => {
-          throw new Error('provider down');
-        },
+        handler: () => Promise.reject(new Error('provider down')),
       },
       0
     )
@@ -107,9 +111,7 @@ test('a delivery that will be retried is not judged yet', async () => {
     await drainOnce(
       {
         id: 'fails-once',
-        handler: async () => {
-          throw new Error('provider down');
-        },
+        handler: () => Promise.reject(new Error('provider down')),
       },
       0
     )

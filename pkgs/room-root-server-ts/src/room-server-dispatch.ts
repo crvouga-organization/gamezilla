@@ -38,7 +38,7 @@ export function commandAuthorizer<Identity>(
   topic: string,
   check: RoomAuthorizer<Identity>['check'] | undefined
 ): CommandAuthorizer<Identity> {
-  if (check === undefined) return async () => null;
+  if (check === undefined) return () => Promise.resolve(null);
   return async (identity, command, grants) => {
     const a = await check(identity, topic, command, grants);
     if (a.ok) return null;

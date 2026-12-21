@@ -88,13 +88,18 @@ type Script = Record<string, readonly (readonly unknown[])[]>;
 
 function fakeSession(script: Script, log: string[]): ReadOnlySession {
   return {
-    async query(text, options) {
-      log.push(options?.singleStatement === true ? `single:${text}` : text);
-      const rows = Object.entries(script).find(([key]) =>
-        text.includes(key)
-      )?.[1];
-      if (rows === undefined) return { columns: [], rows: [] };
-      return { columns: ['value'], rows };
+    query(text, options) {
+      return new Promise((resolve) => {
+        log.push(options?.singleStatement === true ? `single:${text}` : text);
+        const rows = Object.entries(script).find(([key]) =>
+          text.includes(key)
+        )?.[1];
+        if (rows === undefined) {
+          resolve({ columns: [], rows: [] });
+          return;
+        }
+        resolve({ columns: ['value'], rows });
+      });
     },
   };
 }
@@ -176,11 +181,13 @@ describe('failing closed', () => {
   test('refuses when the role check itself fails, without running the query', async () => {
     const log: string[] = [];
     const session: ReadOnlySession = {
-      async query(text, options) {
-        log.push(options?.singleStatement === true ? `single:${text}` : text);
-        if (text.includes('AS can_write'))
-          throw new Error('permission denied for pg_roles');
-        return { columns: [], rows: [] };
+      query(text, options) {
+        return new Promise((resolve) => {
+          log.push(options?.singleStatement === true ? `single:${text}` : text);
+          if (text.includes('AS can_write'))
+            throw new Error('permission denied for pg_roles');
+          resolve({ columns: [], rows: [] });
+        });
       },
     };
     const result = await runReadOnly(
@@ -189,7 +196,7 @@ describe('failing closed', () => {
       () => 0
     );
 
-    expect(result.ok === false && result.refused).toBe(true);
+    expect(!result.ok && result.refused).toBe(true);
     expect(log.some((line) => line.startsWith('single:'))).toBe(false);
   });
 

@@ -214,7 +214,7 @@ export function createRpcIdFactory(prefix = 'rpc'): () => string {
   return () => `${prefix}_${++n}`;
 }
 
-export async function awaitRpcResponse<T>(args: {
+export function awaitRpcResponse<T>(args: {
   readonly id: string;
   readonly op: string;
   readonly pending: Map<string, PendingRpc>;
@@ -225,20 +225,24 @@ export async function awaitRpcResponse<T>(args: {
   readonly timeoutMs?: number;
   readonly send: () => void;
 }): Promise<T> {
-  const timeoutMs = args.timeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
-  return new Promise<T>((resolve, reject) => {
-    const timerId = args.timers.setTimeout(() => {
-      args.pending.delete(args.id);
-      reject(rpcTimeoutError(args.op));
-    }, timeoutMs);
-    args.pending.set(args.id, { resolve, reject, timerId });
-    try {
-      args.send();
-    } catch (error: unknown) {
-      args.timers.clearTimeout(timerId);
-      args.pending.delete(args.id);
-      reject(error);
-    }
+  return new Promise<T>((resolve) => {
+    const timeoutMs = args.timeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
+    resolve(
+      new Promise<T>((resolve, reject) => {
+        const timerId = args.timers.setTimeout(() => {
+          args.pending.delete(args.id);
+          reject(rpcTimeoutError(args.op));
+        }, timeoutMs);
+        args.pending.set(args.id, { resolve, reject, timerId });
+        try {
+          args.send();
+        } catch (error: unknown) {
+          args.timers.clearTimeout(timerId);
+          args.pending.delete(args.id);
+          reject(error);
+        }
+      })
+    );
   });
 }
 

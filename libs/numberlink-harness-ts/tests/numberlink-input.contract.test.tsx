@@ -321,7 +321,7 @@ test('pair labels allow an empty draft and require distinct numbers for play', (
     for (const i of [0, 2])
       expect(
         f.view
-          .getByTestId('numberlink-board-cell-' + i)
+          .getByTestId(`numberlink-board-cell-${i}`)
           .getAttribute('aria-label')
       ).toContain('endpoint 888');
   } finally {

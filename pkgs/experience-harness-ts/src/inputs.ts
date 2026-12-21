@@ -26,8 +26,7 @@ function time(seconds: number) {
   const t = Math.max(0, r(seconds * 100));
   const pair = (n: number) => String(Math.floor(n) % 60).padStart(2, '0');
   return (
-    Math.floor(t / 360000) +
-    ':' +
+    `${Math.floor(t / 360000)}:` +
     pair(t / 6000) +
     ':' +
     pair(t / 100) +
@@ -61,21 +60,18 @@ function draw(
 const arrow = 'm 0 0 l 2 31 9 24 16 38 23 34 15 21 27 21';
 const circle =
   'm 25 0 b 39 0 50 11 50 25 50 39 39 50 25 50 11 50 0 39 0 25 0 11 11 0 25 0';
-const pos = (p: Point) => '\\pos(' + p.x + ',' + p.y + ')';
+const pos = (p: Point) => `${`\\pos(${p.x}` + ','}${p.y}` + ')';
 function pulse(p: Sample, size: number) {
   const span: [number, number] = [p.at, p.at + 0.59];
   const start = r(size * 0.48);
   const tags =
-    pos(p) +
-    '\\an5\\fad(0,280)\\fscx' +
-    start +
-    '\\fscy' +
-    start +
-    '\\t(0,325,\\fscx' +
-    size +
-    '\\fscy' +
-    size +
-    ')';
+    `${
+      `${
+        `${
+          `${pos(p) + '\\an5\\fad(0,280)\\fscx'}${start}` + '\\fscy'
+        }${start}` + '\\t(0,325,\\fscx'
+      }${size}` + '\\fscy'
+    }${size}` + ')';
   return [
     draw(1, span, tags + '\\1a&HFF&\\bord6\\3c&H201005&', circle),
     draw(2, span, tags + '\\1a&HDD&\\bord3.5\\3c&H34CCFF&', circle),
@@ -98,8 +94,13 @@ function target(p: Sample, size: number) {
   const frame = `m 0 0 l ${w} 0 ${w} ${h} 0 ${h}`;
   const tags = base + '\\1a&HFF&';
   return [
-    draw(1, span, tags + '\\bord' + r(size * 0.041), frame),
-    draw(2, span, tags + '\\bord' + r(size * 0.022) + '\\3c&H34CCFF&', frame),
+    draw(1, span, `${tags + '\\bord'}${r(size * 0.041)}`, frame),
+    draw(
+      2,
+      span,
+      `${tags + '\\bord'}${r(size * 0.022)}` + '\\3c&H34CCFF&',
+      frame
+    ),
   ];
 }
 function isDrag(p: Sample | undefined) {

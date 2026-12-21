@@ -83,7 +83,9 @@ export function createEventDelivery(input: {
         throw new Error('Telemetry contract violation');
       await exportAcknowledged(input, pending, ctx.clock.now());
     },
-    async handler() {},
+    handler() {
+      return Promise.resolve();
+    },
   });
 }
 

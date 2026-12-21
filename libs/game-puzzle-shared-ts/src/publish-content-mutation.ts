@@ -179,8 +179,7 @@ async function claimPublicationEdition(
   if (changed.changes > 0) return true;
   const latest = await readContentDocument(ctx.tx, doc.id);
   if (
-    latest !== null &&
-    latest.deleted_at === null &&
+    latest?.deleted_at === null &&
     latest.status === 'published' &&
     latest.published_revision_id === draft.id
   )

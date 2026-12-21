@@ -172,7 +172,7 @@ function rosterRow(
   member: SpaceMemberRow,
   you: string,
   unnamed: string,
-  onRemove?: ((person: SpacePerson) => void) | undefined
+  onRemove?: (person: SpacePerson) => void
 ): PresenceEntry {
   const id = member.actor.id;
   return {

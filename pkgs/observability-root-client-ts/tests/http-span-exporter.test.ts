@@ -8,15 +8,19 @@ test.each([200, 503])(
     const exporter = createHttpSpanExporter({
       url: 'https://collector.example/v1/traces',
       http: {
-        fetch: async () =>
-          new Response(
-            new ReadableStream({
-              cancel() {
-                canceled = true;
-              },
-            }),
-            { status }
-          ),
+        fetch: () =>
+          new Promise((resolve) => {
+            resolve(
+              new Response(
+                new ReadableStream({
+                  cancel() {
+                    canceled = true;
+                  },
+                }),
+                { status }
+              )
+            );
+          }),
       },
     });
     const outcome = await new Promise<{ code: number }>((resolve) =>

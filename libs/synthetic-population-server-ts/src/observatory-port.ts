@@ -23,7 +23,7 @@ export const syntheticPopulationForObservatory: SyntheticPopulationPortFactory =
     async recordWatchStarted(tx, watch) {
       await new SyntheticPopulationRepository(tx, {
         ...ports,
-        notify: async () => undefined,
+        notify: () => Promise.resolve(undefined),
       }).event({ name: 'LiveWatchStarted', context: { ...watch } });
     },
   });

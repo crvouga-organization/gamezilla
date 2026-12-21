@@ -122,20 +122,24 @@ class QueryLimitExceeded extends Error {
 
 type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
 
-export async function runQuery(
+export function runQuery(
   deps: RunQueryDeps,
   input: RunQueryInput
 ): Promise<QueryResponse> {
-  const def = deps.registry[input.name];
-  if (def === undefined) {
-    return { status: 'denied' };
-  }
-  if (isResultQuery(def)) {
-    const runner = deps.runners?.[def.name];
-    assert.defined(runner, `Result query ${def.name}: no server runner`);
-    return runResultQuery(deps, runner, input);
-  }
-  return runDefinedQuery(deps, def, input);
+  return new Promise<QueryResponse>((resolve) => {
+    const def = deps.registry[input.name];
+    if (def === undefined) {
+      resolve({ status: 'denied' });
+      return;
+    }
+    if (isResultQuery(def)) {
+      const runner = deps.runners?.[def.name];
+      assert.defined(runner, `Result query ${def.name}: no server runner`);
+      resolve(runResultQuery(deps, runner, input));
+      return;
+    }
+    resolve(runDefinedQuery(deps, def, input));
+  });
 }
 
 function authEnv(auth: RunQueryAuth): QueryCtx['env'] {
@@ -158,8 +162,10 @@ function enforcedCtx(
 ): QueryCtx {
   return {
     db: propagateRequestMeta(deps.db, {
-      query: async (query: Sql<unknown>) =>
-        deps.db.query(enforceEntitySql(query, limit)),
+      query: (query: Sql<unknown>) =>
+        new Promise((resolve) => {
+          resolve(deps.db.query(enforceEntitySql(query, limit)));
+        }),
     }),
     env,
   };
@@ -214,33 +220,41 @@ function sharedCacheKey(
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
 }
 
-async function readSharedTopicSeq(
+function readSharedTopicSeq(
   deps: Pick<RunQueryDeps, 'db' | 'batchTopicSeqs' | 'batchTopicSeqPromises'>,
   topic: Topic
 ): Promise<string | null> {
-  const cached = deps.batchTopicSeqs?.get(topic);
-  if (cached !== undefined) return cached;
-  const inFlight = deps.batchTopicSeqPromises?.get(topic);
-  if (inFlight !== undefined) return inFlight;
-  const pending = (async (): Promise<string | null> => {
-    try {
-      const rows = await deps.db.query(
-        sql<{ readonly n: number | string | bigint }>`
+  return new Promise<string | null>((resolve) => {
+    const cached = deps.batchTopicSeqs?.get(topic);
+    if (cached !== undefined) {
+      resolve(cached);
+      return;
+    }
+    const inFlight = deps.batchTopicSeqPromises?.get(topic);
+    if (inFlight !== undefined) {
+      resolve(inFlight);
+      return;
+    }
+    const pending = (async (): Promise<string | null> => {
+      try {
+        const rows = await deps.db.query(
+          sql<{ readonly n: number | string | bigint }>`
           SELECT n FROM sync_engine_topic_seq
           WHERE id = ${topicRowId(topic)} AND deleted_at IS NULL
         `
-      );
-      const n = rows[0]?.n;
-      const seq = n === undefined || n === null ? null : String(n);
-      deps.batchTopicSeqs?.set(topic, seq);
-      return seq;
-    } catch {
-      deps.batchTopicSeqs?.set(topic, null);
-      return null;
-    }
-  })();
-  deps.batchTopicSeqPromises?.set(topic, pending);
-  return pending;
+        );
+        const n = rows[0]?.n;
+        const seq = n === undefined || n === null ? null : String(n);
+        deps.batchTopicSeqs?.set(topic, seq);
+        return seq;
+      } catch {
+        deps.batchTopicSeqs?.set(topic, null);
+        return null;
+      }
+    })();
+    deps.batchTopicSeqPromises?.set(topic, pending);
+    resolve(pending);
+  });
 }
 
 export function prefetchSharedTopicSeqs(
