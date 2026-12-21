@@ -1,4 +1,4 @@
-const RECEIPT_DOMAIN = 'gamezilla:move-receipt:v1';
+const RECEIPT_DOMAIN = 'room-do:move-receipt:v1';
 const BASE64URL_SIGNATURE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const HMAC_SHA256_BYTES = 32;
 const encoder = new TextEncoder();
