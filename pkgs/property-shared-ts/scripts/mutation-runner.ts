@@ -367,25 +367,33 @@ function validateMutants(mutants: readonly Mutant[]): void {
   }
 }
 
+const REGEX_META = new Set([...'\\()[]{}|^$*+?']);
+
+function hasNamePattern(flags: readonly string[]): boolean {
+  return flags.some(
+    (flag) =>
+      flag === '--test-name-pattern' ||
+      flag === '-t' ||
+      flag.startsWith('--test-name-pattern=')
+  );
+}
+
 function evidencePattern(
   evidence: RegExp,
   flags: readonly string[]
 ): string | undefined {
-  if (
-    flags.some(
-      (flag) =>
-        flag === '--test-name-pattern' ||
-        flag === '-t' ||
-        flag.startsWith('--test-name-pattern=')
-    )
-  )
+  if (hasNamePattern(flags)) return undefined;
+  const prefix = '\\(fail\\)';
+  if (!evidence.source.startsWith(prefix)) return undefined;
+  let rest = evidence.source.slice(prefix.length).trimStart();
+  if (rest.startsWith('.*')) {
+    rest = rest.slice(2).trimStart();
+    if (rest.startsWith('>')) rest = rest.slice(1).trimStart();
+  }
+  const text = rest.trim();
+  if (text.length < 4 || [...text].some((ch) => REGEX_META.has(ch)))
     return undefined;
-  const match =
-    /^\\\(fail\\\)\s*(?:\.\*(?:\s*>\s*)?)?([^\\()[\]{}|^$*+?]+)$/.exec(
-      evidence.source
-    );
-  const text = match?.[1]?.trim();
-  return text && text.length >= 4 ? text : undefined;
+  return text;
 }
 
 function verifyBatchResults(
