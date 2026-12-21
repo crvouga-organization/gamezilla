@@ -46,40 +46,28 @@ type ActiveMatchPeersRow = {
 };
 
 type GamePlayerSpaceRow = {
+  readonly game_id: string;
   readonly owner_id: string;
   readonly space_id: string | null;
-};
-
-type BatchGamePlayerSpaceRow = GamePlayerSpaceRow & {
-  readonly game_id: string;
 };
 
 export async function multiplayerTopicsForGameId(
   gameId: string,
   db?: MutationDb
 ): Promise<readonly Topic[]> {
-  if (db === undefined || gameId.length === 0) return [];
-  const rows = await db.query(
-    sql<GamePlayerSpaceRow>`SELECT p.owner_id,s.id AS space_id FROM chess_multiplayer_players AS p LEFT JOIN spaces AS s ON s.host_member_id=p.owner_id AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL WHERE p.game_id=${gameId} AND p.deleted_at IS NULL`
-  );
-  const topics = new Set<Topic>();
-  for (const row of rows) {
-    if (row.owner_id) topics.add(`user:${row.owner_id}`);
-    if (row.space_id) topics.add(`room:${row.space_id}`);
-  }
-  return [...topics];
+  return (await multiplayerTopicsByGameId([gameId], db)).get(gameId) ?? [];
 }
 
-export async function multiplayerTopicsForGameIds(
+export async function multiplayerTopicsByGameId(
   gameIds: readonly string[],
   db?: MutationDb
 ): Promise<ReadonlyMap<string, readonly Topic[]>> {
-  const unique: readonly string[] = [
+  const ids: readonly string[] = [
     ...new Set(gameIds.filter((id) => id.length > 0)),
   ];
-  if (db === undefined || unique.length === 0) return new Map();
+  if (db === undefined || ids.length === 0) return new Map();
   const rows = await db.query(
-    sql<BatchGamePlayerSpaceRow>`SELECT p.game_id,p.owner_id,s.id AS space_id FROM chess_multiplayer_players AS p LEFT JOIN spaces AS s ON s.host_member_id=p.owner_id AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL WHERE p.game_id IN (${join(unique)}) AND p.deleted_at IS NULL`
+    sql<GamePlayerSpaceRow>`SELECT p.game_id,p.owner_id,s.id AS space_id FROM chess_multiplayer_players AS p LEFT JOIN spaces AS s ON s.host_member_id=p.owner_id AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL WHERE p.game_id IN (${join(ids)}) AND p.deleted_at IS NULL`
   );
   const byGame = new Map<string, Set<Topic>>();
   for (const row of rows) {
@@ -91,7 +79,7 @@ export async function multiplayerTopicsForGameIds(
     if (row.owner_id) topics.add(`user:${row.owner_id}`);
     if (row.space_id) topics.add(`room:${row.space_id}`);
   }
-  return new Map([...byGame.entries()].map(([id, set]) => [id, [...set]]));
+  return new Map([...byGame].map(([id, topics]) => [id, [...topics]]));
 }
 
 export async function multiplayerTopics(

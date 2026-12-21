@@ -37,71 +37,95 @@ const TABLES = [
   'chess_opponent_searches',
 ] as const;
 
-async function seedSpacesAndPlayers(db: SqlClientImplBunSqlite): Promise<void> {
-  await db.run(sql`CREATE TABLE spaces (
-    id TEXT PRIMARY KEY, host_member_id TEXT, stopped_at TEXT, ended_at TEXT, deleted_at TEXT)`);
-  await db.run(sql`CREATE TABLE chess_multiplayer_players (
-    id TEXT PRIMARY KEY, owner_id TEXT, game_id TEXT, deleted_at TEXT)`);
-  await db.run(sql`INSERT INTO spaces (id, host_member_id, ended_at, deleted_at) VALUES
-    ('alice-room', 'alice', NULL, NULL),
-    ('bob-room', 'bob', NULL, NULL),
-    ('carol-room', 'carol', NULL, NULL),
-    ('dave-room', 'dave', NULL, NULL),
-    ('ended-room', 'bob', '2026-10-01', NULL),
-    ('deleted-room', 'carol', NULL, '2026-10-01')`);
-  await db.run(sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id, deleted_at) VALUES
-    ('p-same-alice', 'alice', 'same-row', NULL),
-    ('p-same-bob', 'bob', 'same-row', NULL),
-    ('p-same-deleted', 'carol', 'same-row', '2026-10-01')`);
+function routingProperty(
+  db: ReturnType<typeof SqlClientImplBunSqlite.openMemory>
+) {
+  return fc.asyncProperty(
+    fc.constantFrom(...TABLES),
+    arbRows,
+    fc.boolean(),
+    async (table, rows, online) => {
+      const source = online ? db : undefined;
+      const expected = new Set<string>();
+      const perRow: (readonly string[])[] = [];
+      for (const row of rows) {
+        const topics = await MULTIPLAYER_TOPIC_MAP[table].topics(
+          row,
+          CTX,
+          source
+        );
+        perRow.push(topics);
+        for (const topic of topics) expected.add(topic);
+      }
+      const actual = await topicsFromWriteCapture({
+        topicMap: MULTIPLAYER_TOPIC_MAP,
+        capture: { tables: [table], ids: {}, images: { [table]: rows } },
+        ctx: CTX,
+        ...(source === undefined ? {} : { db: source }),
+      });
+      expect(actual).toEqual([...expected].sort());
+      expect(actual).not.toContain('room:ended-room');
+      expect(actual).not.toContain('room:deleted-room');
+      const partition = await partitionFanoutRowsByTopic({
+        topicMap: MULTIPLAYER_TOPIC_MAP,
+        rows: { [table]: rows },
+        ctx: CTX,
+        ...(source === undefined ? {} : { db: source }),
+      });
+      expect([...partition.keys()].sort()).toEqual([...expected].sort());
+      for (const topic of expected)
+        expect(partition.get(topic)).toEqual({
+          [table]: rows.filter((_row, index) =>
+            present(perRow[index], 'perRow[index]').includes(topic)
+          ),
+        });
+    }
+  );
 }
 
 test('batched multiplayer routing preserves every row destination and filters closed spaces', async () => {
   const db = SqlClientImplBunSqlite.openMemory();
   try {
-    await seedSpacesAndPlayers(db);
+    await db.run(sql`CREATE TABLE spaces (
+      id TEXT PRIMARY KEY, host_member_id TEXT, stopped_at TEXT, ended_at TEXT, deleted_at TEXT)`);
+    await db.run(sql`INSERT INTO spaces (id, host_member_id, ended_at, deleted_at) VALUES
+      ('alice-room', 'alice', NULL, NULL),
+      ('bob-room', 'bob', NULL, NULL),
+      ('carol-room', 'carol', NULL, NULL),
+      ('dave-room', 'dave', NULL, NULL),
+      ('ended-room', 'bob', '2026-10-01', NULL),
+      ('deleted-room', 'carol', NULL, '2026-10-01')`);
+    await db.run(sql`CREATE TABLE chess_multiplayer_players (
+      id TEXT PRIMARY KEY, owner_id TEXT, game_id TEXT, deleted_at TEXT)`);
+    await db.run(sql`INSERT INTO chess_multiplayer_players VALUES
+      ('p1', 'bob', 'same-row', NULL),
+      ('p2', 'carol', 'other-row', NULL),
+      ('p3', 'dave', 'same-row', '2026-10-01')`);
+    const missingPlayers = {
+      id: 'same-row',
+      owner_id: 'alice',
+      white_id: null,
+      black_id: '',
+      red_id: null,
+      blue_id: null,
+    };
     await assertProperty(
       'multiplayer batch routing equals the complete per-row topic union',
-      fc.asyncProperty(
-        fc.constantFrom(...TABLES),
-        arbRows,
-        fc.boolean(),
-        async (table, rows, online) => {
-          const source = online ? db : undefined;
-          const expected = new Set<string>();
-          const perRow: (readonly string[])[] = [];
-          for (const row of rows) {
-            const topics = await MULTIPLAYER_TOPIC_MAP[table].topics(
-              row,
-              CTX,
-              source
-            );
-            perRow.push(topics);
-            for (const topic of topics) expected.add(topic);
-          }
-          const actual = await topicsFromWriteCapture({
-            topicMap: MULTIPLAYER_TOPIC_MAP,
-            capture: { tables: [table], ids: {}, images: { [table]: rows } },
-            ctx: CTX,
-            ...(source === undefined ? {} : { db: source }),
-          });
-          expect(actual).toEqual([...expected].sort());
-          expect(actual).not.toContain('room:ended-room');
-          expect(actual).not.toContain('room:deleted-room');
-          const partition = await partitionFanoutRowsByTopic({
-            topicMap: MULTIPLAYER_TOPIC_MAP,
-            rows: { [table]: rows },
-            ctx: CTX,
-            ...(source === undefined ? {} : { db: source }),
-          });
-          expect([...partition.keys()].sort()).toEqual([...expected].sort());
-          for (const topic of expected)
-            expect(partition.get(topic)).toEqual({
-              [table]: rows.filter((_row, index) =>
-                present(perRow[index], 'perRow[index]').includes(topic)
-              ),
-            });
-        }
-      )
+      routingProperty(db),
+      {
+        examples: [
+          ['chess_multiplayer_games', [missingPlayers], true],
+          [
+            'chess_multiplayer_games',
+            [
+              missingPlayers,
+              { ...missingPlayers, white_id: 'alice' },
+              { ...missingPlayers, id: 'other-row' },
+            ],
+            true,
+          ],
+        ],
+      }
     );
   } finally {
     await db.disconnect();
@@ -189,65 +213,6 @@ test('profile updates fan out to active multiplayer opponents', async () => {
       db
     );
     expect(topics).toEqual(['user:bob']);
-  } finally {
-    await db.disconnect();
-  }
-});
-
-test('multi-row game batches resolve ownerless rows via chess_multiplayer_players', async () => {
-  const db = SqlClientImplBunSqlite.openMemory();
-  try {
-    await seedSpacesAndPlayers(db);
-    const ownerlessRow = {
-      id: 'same-row',
-      white_id: null,
-      black_id: '',
-      red_id: null,
-      blue_id: null,
-    };
-    const ownedRow = {
-      id: 'g-with-owners',
-      white_id: 'dave',
-      black_id: null,
-      red_id: null,
-      blue_id: null,
-    };
-    const rows = [ownerlessRow, ownedRow];
-    const topics = await topicsFromWriteCapture({
-      topicMap: MULTIPLAYER_TOPIC_MAP,
-      capture: {
-        tables: ['chess_multiplayer_games'],
-        ids: {},
-        images: { chess_multiplayer_games: rows },
-      },
-      ctx: CTX,
-      db,
-    });
-    expect(topics).toEqual([
-      'room:alice-room',
-      'room:bob-room',
-      'room:dave-room',
-      'user:alice',
-      'user:bob',
-      'user:dave',
-    ]);
-    const partition = await partitionFanoutRowsByTopic({
-      topicMap: MULTIPLAYER_TOPIC_MAP,
-      rows: { chess_multiplayer_games: rows },
-      ctx: CTX,
-      db,
-    });
-    expect(partition.get('user:alice')).toEqual({
-      chess_multiplayer_games: [ownerlessRow],
-    });
-    expect(partition.get('room:bob-room')).toEqual({
-      chess_multiplayer_games: [ownerlessRow],
-    });
-    expect(partition.get('user:dave')).toEqual({
-      chess_multiplayer_games: [ownedRow],
-    });
-    expect(partition.has('room:ended-room')).toBe(false);
-    expect(partition.has('user:carol')).toBe(false);
   } finally {
     await db.disconnect();
   }

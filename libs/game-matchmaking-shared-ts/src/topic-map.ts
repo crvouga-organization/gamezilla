@@ -1,4 +1,3 @@
-import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
   TopicMap,
@@ -6,9 +5,9 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/topic-map';
 import {
   multiplayerTopics,
+  multiplayerTopicsByGameId,
   multiplayerTopicsByRow,
   multiplayerTopicsForGameId,
-  multiplayerTopicsForGameIds,
   profileMatchPeerTopicsByRow,
 } from './multiplayer-topics';
 
@@ -30,39 +29,18 @@ function gameTopics(row: Readonly<Record<string, unknown>>, db?: MutationDb) {
 async function gameTopicsByRow(
   rows: readonly Readonly<Record<string, unknown>>[],
   db?: MutationDb
-): Promise<readonly (readonly Topic[])[]> {
-  if (rows.length === 1 && rows[0] !== undefined) {
-    return [await gameTopics(rows[0], db)];
-  }
-  const ownersByRow = rows.map(rowOwners);
-  const missingGameIds = rows.flatMap((row, index) => {
-    const owners = ownersByRow[index];
-    return owners !== undefined &&
-      owners.length === 0 &&
-      typeof row['id'] === 'string' &&
-      row['id'].length > 0
-      ? [row['id']]
-      : [];
-  });
-  if (missingGameIds.length === 0) {
-    return multiplayerTopicsByRow(ownersByRow, db);
-  }
-  const [byOwners, byGameId] = await Promise.all([
-    multiplayerTopicsByRow(ownersByRow, db),
-    multiplayerTopicsForGameIds(missingGameIds, db),
-  ]);
-  return rows.map((row, index) => {
-    const owners = ownersByRow[index];
-    if (
-      owners !== undefined &&
-      owners.length === 0 &&
-      typeof row['id'] === 'string' &&
-      row['id'].length > 0
-    ) {
-      return byGameId.get(row['id']) ?? [];
-    }
-    return byOwners[index] ?? [];
-  });
+) {
+  const owners = rows.map(rowOwners);
+  const fallbackIds = rows.map((row, index) =>
+    owners[index]?.length === 0 && typeof row['id'] === 'string'
+      ? row['id']
+      : ''
+  );
+  const direct = await multiplayerTopicsByRow(owners, db);
+  const fallback = await multiplayerTopicsByGameId(fallbackIds, db);
+  return direct.map(
+    (topics, index) => fallback.get(fallbackIds[index] ?? '') ?? topics
+  );
 }
 
 const ownerTopic = (
