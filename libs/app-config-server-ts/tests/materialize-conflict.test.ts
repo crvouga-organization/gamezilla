@@ -1,8 +1,13 @@
 import { expect, test } from 'bun:test';
 import type { DesiredClientConfig } from '@libs/app-config-server-ts/ensure-client-config-materialized';
 import { EnsureClientConfigMaterialized } from '@libs/app-config-server-ts/ensure-client-config-materialized';
+import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  attachRequestReadScope,
+  requestReadSharing,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 
 const desired: DesiredClientConfig = {
   kind: 'complete',
@@ -57,4 +62,65 @@ test('materialization propagates permanent failures without repeating writes', a
   );
   await expect(service.execute(desired)).rejects.toEqual(failure);
   expect(fixture.attempts()).toBe(1);
+});
+
+function isRowOf<T extends Record<string, unknown>>(
+  value: unknown
+): value is T {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function mockConfigDb(rows: readonly Record<string, unknown>[]) {
+  let reads = 0;
+  const db: SqlClient = attachRequestReadScope<SqlClient>({
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+    query: async <T extends Record<string, unknown>>() => {
+      reads += 1;
+      return rows.filter(isRowOf<T>);
+    },
+    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
+    prepare: () => {
+      throw new Error('unused');
+    },
+    transaction: async (body) => body(db),
+  });
+  return { db, reads: () => reads };
+}
+
+test('materialization shares matching client_config rows in RequestReadScope and invalidates after writes', async () => {
+  const matchingRows = [
+    { id: ClientConfigKey.permissionPolicy, value: {}, deleted_at: null },
+    { id: ClientConfigKey.googleEnabled, value: true, deleted_at: null },
+    { id: ClientConfigKey.appleEnabled, value: true, deleted_at: null },
+    { id: ClientConfigKey.googleWebClientId, value: null, deleted_at: null },
+    { id: ClientConfigKey.billingEnabled, value: true, deleted_at: null },
+    { id: ClientConfigKey.ttsEnabled, value: false, deleted_at: null },
+    { id: ClientConfigKey.pubsubUrl, value: null, deleted_at: null },
+    { id: ClientConfigKey.billingGracePeriodMs, value: 0, deleted_at: null },
+    { id: ClientConfigKey.featureFlags, value: {}, deleted_at: null },
+  ];
+  const matching = mockConfigDb(matchingRows);
+  const clock = createHarnessClock().clock;
+  expect(
+    await new EnsureClientConfigMaterialized(matching.db, clock).execute(
+      desired
+    )
+  ).toEqual({ updated: false });
+  const shared = requestReadSharing.getRows(
+    matching.db,
+    'access',
+    'client_config:all'
+  );
+  expect(shared).toBeDefined();
+  expect(await shared).toEqual(matchingRows);
+  expect(matching.reads()).toBe(1);
+
+  const stale = mockConfigDb([]);
+  expect(
+    await new EnsureClientConfigMaterialized(stale.db, clock).execute(desired)
+  ).toEqual({ updated: true });
+  expect(
+    requestReadSharing.getRows(stale.db, 'access', 'client_config:all')
+  ).toBeUndefined();
 });
