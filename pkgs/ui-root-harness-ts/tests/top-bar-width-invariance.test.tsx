@@ -186,4 +186,11 @@ describe('unified top-bar frame', () => {
     expect(compactSpace.frame.getAttribute('data-layout')).toBe('compact');
     expect(compactSpace.classes).toContain(sharedFrameClass);
   });
+
+  test('pressed danger-ghost top-bar controls use --ui-color-destructive-surface for WCAG AA contrast over --ui-color-surface', () => {
+    const keysCss = readStylesheet('pkgs/ui-root-client-ts/skin-keys.css');
+    expect(keysCss).toMatch(
+      /\.btn\[data-face="danger-ghost"\]:is\(:enabled:active,\s*\[data-pressed="true"\]\)\s*\{[^}]*background-color:\s*var\(--ui-color-destructive-surface\);/
+    );
+  });
 });
