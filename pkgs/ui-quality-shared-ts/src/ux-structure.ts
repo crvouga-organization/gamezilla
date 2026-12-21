@@ -10,7 +10,6 @@ export type UxControl = {
   readonly explained: boolean;
   readonly repeated: boolean;
   readonly board: boolean;
-  /** In the bar that stays put, where a way back may repeat one in the page. */
   readonly chrome: boolean;
   readonly truncated: boolean;
   readonly iconOnly: boolean;
@@ -33,12 +32,10 @@ export type UxState = {
   readonly actions: number;
 };
 
-/** What a person can see and do on one screen, measured from its rendered page. */
 export type UxStructure = {
   readonly viewport: { readonly width: number; readonly height: number };
   readonly dialog: boolean;
   readonly screen: boolean;
-  /** The dialog has a name of its own, drawn or not (WCAG 4.1.2). */
   readonly named: boolean;
   readonly headings: readonly {
     readonly level: number;
@@ -76,7 +73,6 @@ export type UxFinding = {
   readonly weight: number;
 };
 
-/** The published guideline each rule measures. A rule without one does not belong here. */
 export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'competing-primary-actions':
     'Material 3 Buttons and Apple HIG Buttons: one prominent action per view',
@@ -100,7 +96,6 @@ export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'small-touch-target': 'WCAG 2.5.5: touch targets are at least 44 by 44',
 };
 
-/** Rules that fail a check. A rule joins once no screen breaks it. */
 export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set<UxRule>([
   'competing-primary-actions',
   'heading-level-skipped',
@@ -114,7 +109,6 @@ const TOUCH_TOLERANCE = 0.5;
 const MAX_LINE_CHARACTERS = 90;
 const MAX_TYPE_STYLES = 8;
 const MAX_CHOICES = 12;
-/** A longer label is somebody's own words, and those may have to be cut. */
 const MAX_OWN_LABEL = 32;
 const NEAR_MISS_MIN = 1.5;
 const NEAR_MISS_MAX = 6;
@@ -172,7 +166,6 @@ function choiceFindings(page: UxStructure): UxFinding[] {
   );
   const seen = new Map<string, number>();
   for (const control of own) {
-    // A dialog closes with its X and with its button (WAI-ARIA APG, Dialog).
     if (control.disabled || control.chrome || control.name === 'Close')
       continue;
     if (control.name === '') continue;
@@ -309,7 +302,6 @@ function stateFindings(page: UxStructure): UxFinding[] {
     }));
 }
 
-/** Findings for one rendered screen, heaviest first. */
 export function evaluateUxStructure(page: UxStructure): readonly UxFinding[] {
   return [
     ...actionFindings(page),
@@ -322,7 +314,6 @@ export function evaluateUxStructure(page: UxStructure): readonly UxFinding[] {
   ].sort((a, b) => b.weight - a.weight);
 }
 
-/** Audit priority. Repeats of a rule count less, so one dense screen cannot hide the rest. */
 export function uxPriority(findings: readonly UxFinding[]): number {
   const seen = new Map<UxRule, number>();
   let total = 0;

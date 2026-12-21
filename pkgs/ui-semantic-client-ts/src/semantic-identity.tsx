@@ -3,6 +3,14 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import {
+  H1,
+  H2,
+  H3,
+  H4,
+  type HeadingProps,
+  useOutlineLevel,
+} from '@pkgs/ui-root-client-ts/heading';
+import {
   CircleAlertIcon,
   ClockIcon,
   HouseIcon,
@@ -30,11 +38,11 @@ import {
 import {
   type Audience,
   headingPolicy,
+  type Outline,
   type PortraitPurpose,
   peoplePolicy,
   portraitPolicy,
 } from './content-policy';
-import { PlacedHeading } from './placed-heading';
 
 const identities = {
   mention: { variant: 'body' },
@@ -343,3 +351,30 @@ export const topics = {
   quota: ClockIcon,
   failure: CircleAlertIcon,
 } as const;
+
+const levels = { 1: H1, 2: H2, 3: H3, 4: H4 };
+
+export function PlacedHeading(props: {
+  readonly plan: Outline;
+  readonly testId?: string | undefined;
+  readonly children: HeadingProps['children'];
+}): JSX.Element {
+  const inherited = useOutlineLevel();
+  const level = () => (props.plan.outline === 'place' ? 1 : inherited());
+  return (
+    <Show when={levels[level()]} keyed>
+      {(Host) => (
+        <Host
+          size={props.plan.size}
+          lines={props.plan.lines}
+          numeral={props.plan.numeral}
+          align={props.plan.align}
+          tone={props.plan.tone}
+          testId={props.testId}
+        >
+          {props.children}
+        </Host>
+      )}
+    </Show>
+  );
+}

@@ -16,7 +16,6 @@ import {
   type Significance,
   significancePolicy,
 } from './content-policy';
-import { PlacedHeading } from './placed-heading';
 import type { Tracking } from './structure-policy';
 
 type ContentProps = {
@@ -188,6 +187,7 @@ import {
   DatabaseIcon,
   Trash2Icon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { PlacedHeading } from './semantic-identity';
 import { Section } from './semantic-section';
 
 const accountTasks = {

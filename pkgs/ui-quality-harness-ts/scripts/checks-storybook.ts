@@ -4,7 +4,6 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '../../..');
 const harness = join(root, 'pkgs/ui-root-harness-ts');
 
-/** The lean build: no docs pages, no prop tables, and source maps to read coverage with. */
 export const CHECKS_STORYBOOK = join(harness, '.cache/storybook-checks');
 
 export async function buildChecksStorybook(directory: string): Promise<void> {

@@ -5,8 +5,6 @@ import type {
   UxText,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
 
-// Bundled into every audited page by buildAuditTreeInitScript, so it may only
-// import types.
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
@@ -62,7 +60,6 @@ function cut(el: Element): boolean {
   });
 }
 
-/** Where a finger can land: a label, or a pseudo-element drawn past the edge. */
 function hitArea(el: Element) {
   const label = el.closest('label');
   if (label) return rectOf(label);
@@ -142,7 +139,6 @@ function edgesOf(columns: readonly Element[]): UxStructure['edges'] {
   return [...edges].map(([left, target]) => ({ left, target }));
 }
 
-/** The structure a person perceives: of the dialog on top, or else the screen. */
 export function collectUxStructure(): UxStructure {
   const modal = [
     ...document.querySelectorAll('[aria-modal="true"], dialog[open]'),
@@ -157,7 +153,6 @@ export function collectUxStructure(): UxStructure {
     target: describe(el),
     kind:
       el.getAttribute('data-component') === 'ErrorState' ? 'error' : 'empty',
-    // A dialog keeps its actions in a footer beside the state.
     actions: (modal ?? el).querySelectorAll('button, a[href]').length,
   });
   return {

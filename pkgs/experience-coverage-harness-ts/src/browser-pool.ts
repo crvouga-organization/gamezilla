@@ -443,7 +443,6 @@ function runStructureInPage(page: Page): Promise<UxStructure> {
   });
 }
 
-/** A phone has a coarse pointer and scrollbars that take no room from the page. */
 async function emulateTouch(
   cdp: CDPSession | null,
   phone: boolean
@@ -470,7 +469,6 @@ async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   }
 }
 
-/** Renders a story and waits for its play function, without measuring it. */
 export async function showStory(options: CaptureStoryOptions): Promise<void> {
   await prepareCapture(options);
   await loadStoryIntoHandle(options);

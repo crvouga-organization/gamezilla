@@ -33,7 +33,6 @@ const PLAYERS: readonly GameReplayPlayer[] = [
   },
 ];
 
-/** A finished game in its replay, with the companion's Analyze line on offer. */
 export function ConnectFourAnalysisReplay(props: {
   readonly position: string;
   readonly ply: number;

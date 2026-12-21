@@ -8,13 +8,13 @@ import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';
+import { battleshipPresentation } from './battleship-presentation';
 import {
   after,
   BLUE_FLEET,
   BLUE_VICTORY,
   recorded,
-} from './battleship-positions.example';
-import { battleshipPresentation } from './battleship-presentation';
+} from './battleship-setup-placement.example';
 
 const meta = {
   id: 'screens-games-battleship-review',

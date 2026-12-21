@@ -19,23 +19,21 @@ import { createSignal, merge, untrack } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';
-import {
-  after,
-  BLUE_FLEET,
-  BLUE_VICTORY,
-  FLEETS,
-  RED_FLEET,
-  recorded,
-  VOLLEYS,
-} from './battleship-positions.example';
 import { battleshipPresentation } from './battleship-presentation';
 import {
+  after,
   aimCell,
   assertTargetViewport,
   assertWholeBoardAim,
+  BLUE_FLEET,
+  BLUE_VICTORY,
   correctAim,
+  FLEETS,
   outlastLockOn,
-} from './battleship-targeting.example';
+  RED_FLEET,
+  recorded,
+  VOLLEYS,
+} from './battleship-setup-placement.example';
 
 function renderSending(
   args: GameBoardProps,

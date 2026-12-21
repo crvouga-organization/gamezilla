@@ -134,7 +134,6 @@ const checker = Bun.SHA256.hash(
 );
 let reused = 0;
 
-/** The same code, checked by the same rules at the same size, gives the same result. */
 function cachePath(state: ScreenScenarioSpec): string | undefined {
   const story = digests.get(importPaths.get(state.storyId) ?? '');
   if (story === undefined) return undefined;

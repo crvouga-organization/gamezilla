@@ -127,7 +127,6 @@ export type Outline = Pick<
   HeadingProps,
   'size' | 'tone' | 'lines' | 'align' | 'numeral'
 > & {
-  /** `place` names the screen. `part` heads a part of whatever is named above it. */
   outline: 'place' | 'part';
 };
 const outline = {
