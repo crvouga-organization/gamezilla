@@ -50,6 +50,20 @@ export type BarProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
+function BarRow(props: { bar: BarProps }): JSX.Element {
+  const Host = dynamic(() => props.bar.as ?? 'div');
+  return (
+    <Host
+      class={barStyles['bar']}
+      data-bar=""
+      aria-label={props.bar.label}
+      {...dataAttrs({ component: 'Bar', ...props.bar.dataSet })}
+    >
+      {props.bar.children}
+    </Host>
+  );
+}
+
 /**
  * `Bar` -- one row across the top or the bottom of the app, at the bar
  * height. When `frame` is set, wraps the row in the single shared top-bar
@@ -62,29 +76,20 @@ export type BarProps = {
  * ```
  */
 export function Bar(props: BarProps): JSX.Element {
-  const mode = useLayoutMode();
-  const Host = dynamic(() => props.as ?? 'div');
-  const renderRow = (): JSX.Element => (
-    <Host
-      class={barStyles['bar']}
-      data-bar=""
-      aria-label={props.label}
-      {...dataAttrs({ component: 'Bar', ...props.dataSet })}
-    >
-      {props.children}
-    </Host>
-  );
   return (
-    <Show when={props.frame} fallback={renderRow()}>
-      {(frame) => (
-        <div
-          class={[barStyles['barFrame'], props.frameClass]}
-          data-bar-frame=""
-          data-layout={frame() === 'wide' ? 'wide' : mode()}
-        >
-          {renderRow()}
-        </div>
-      )}
+    <Show when={props.frame} fallback={<BarRow bar={props} />}>
+      {(frame) => {
+        const mode = useLayoutMode();
+        return (
+          <div
+            class={[barStyles['barFrame'], props.frameClass]}
+            data-bar-frame=""
+            data-layout={frame() === 'wide' ? 'wide' : mode()}
+          >
+            <BarRow bar={props} />
+          </div>
+        );
+      }}
     </Show>
   );
 }

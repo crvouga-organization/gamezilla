@@ -27,6 +27,7 @@
 .bar[data-component="AppBar"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  container: app-bar / inline-size;
 }
 
 .appBarBrand {
@@ -190,14 +191,11 @@
   padding-inline: var(--ui-space-md);
 }
 
-.barFrame[data-layout="wide"] > .bar[data-component="AppBar"] {
-  container: app-bar / inline-size;
-}
-
 .barFrame[data-layout="compact"] {
+  --bar-px: var(--ui-space-sm);
   padding-top: env(safe-area-inset-top, 0px);
-  padding-inline: calc(var(--ui-space-sm) + env(safe-area-inset-left, 0px))
-    calc(var(--ui-space-sm) + env(safe-area-inset-right, 0px));
+  padding-inline: calc(var(--bar-px) + env(safe-area-inset-left, 0px))
+    calc(var(--bar-px) + env(safe-area-inset-right, 0px));
   background-color: var(--ui-color-surface);
   border-bottom: var(--ui-space-hairline) solid var(--ui-color-border);
 }
@@ -208,8 +206,7 @@
 
 @container (max-width: 340px) {
   .barFrame[data-layout="compact"] {
-    padding-inline: calc(var(--ui-space-xs) + env(safe-area-inset-left, 0px))
-      calc(var(--ui-space-xs) + env(safe-area-inset-right, 0px));
+    --bar-px: var(--ui-space-xs);
   }
 }
 
