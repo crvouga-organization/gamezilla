@@ -248,7 +248,18 @@ export function storyReadinessInPage(storyId: string): StoryReadiness {
     };
   if (!root.childElementCount && !root.textContent?.trim())
     return { error: `Empty Storybook root for ${storyId}` };
-  return { error: null };
+  function readyMirrors(): StoryReadiness {
+    const mirrors = document.querySelectorAll<HTMLIFrameElement>(
+      '[data-component="ScreenMirror"] iframe'
+    );
+    return Array.from(mirrors).every(
+      (frame) =>
+        frame.contentDocument?.documentElement.style.visibility === 'visible'
+    )
+      ? { error: null }
+      : false;
+  }
+  return readyMirrors();
 }
 
 export class StoryFailure extends Error {}

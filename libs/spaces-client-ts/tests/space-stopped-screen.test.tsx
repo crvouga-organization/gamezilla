@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { SpaceActivitySheet } from '@libs/spaces-client-ts/deferred-space-overlays';
 import { lastChosenGame } from '@libs/spaces-client-ts/space-stopped-screen';
 import { SpaceStoppedScreenView } from '@libs/spaces-client-ts/space-stopped-screen-view';
 import { loadStoredSpaceLog } from '@libs/spaces-client-ts/use-stored-space-log';
@@ -119,10 +120,9 @@ test('the stopped screen shows the game it was on and its activity, newest first
   const activity = screen.getByTestId(Handles.spaceActivityButton);
   expect(activity.closest('[data-space-row="tools"]')).not.toBeNull();
   fireEvent.click(activity);
+  await SpaceActivitySheet.preload();
   flush();
-  expect(
-    await screen.findByRole('dialog', { name: 'Space activity' })
-  ).toBeDefined();
+  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
   const rows = [
     ...screen
       .getByTestId(Handles.spaceActivityList)
@@ -140,10 +140,9 @@ test('the stopped screen shows the game it was on and its activity, newest first
 test('activity kept on this device is offered by name beside the way back', async () => {
   mount(createSpaceFeed()(LOG), null);
   fireEvent.click(screen.getByRole('button', { name: 'See activity' }));
+  await SpaceActivitySheet.preload();
   flush();
-  expect(
-    await screen.findByRole('dialog', { name: 'Space activity' })
-  ).toBeDefined();
+  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
   expect(
     screen
       .getByTestId(Handles.spaceActivityList)
