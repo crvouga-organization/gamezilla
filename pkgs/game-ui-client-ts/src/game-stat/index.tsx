@@ -50,7 +50,7 @@ export function GameStat(props: {
    * the thing read first. `regular` (the default) is the `stat` role.
    */
   size?: 'regular' | 'compact' | undefined;
-  dataSet?: ComponentDataSet;
+  dataSet?: ComponentDataSet | undefined;
 }): JSX.Element {
   const tag = createScreenSlot(() => props.tag);
   return (

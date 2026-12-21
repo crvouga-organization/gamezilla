@@ -33,36 +33,169 @@ import {
   Switch,
   untrack,
 } from 'solid-js';
+import { Playfield, PlaySession } from './game-activity';
 import {
+  GameSearchBoardOverlay,
+  GameSearchDetailsPanel,
+  GameSearchFallbackBoard,
+  GameSearchPreviewBoard,
   GameSearchStage,
   type GameSearchStageProps,
+  type GameSearchStatItem,
+  GameSearchStatusPanel,
 } from './game-search-stage/index';
 
-/** Explain the current search for an opponent and the conditions for matching. */
-export function OpponentSearch(
-  props: Pick<
-    GameSearchStageProps,
-    'description' | 'seat' | 'elapsed' | 'detail'
-  > & {
-    gameId: string;
-    state: 'waiting' | 'offline';
-  }
-): JSX.Element {
+export type { GameSearchStatItem };
+
+type OpponentSearchStageProps = {
+  readonly gameId: string;
+  readonly state: 'waiting' | 'offline';
+  readonly seats: number;
+  readonly players: JSX.Element;
+  readonly notices?: JSX.Element;
+  readonly commands?: JSX.Element;
+  readonly elapsed: JSX.Element;
+  readonly detail?: JSX.Element | undefined;
+  readonly stats?: readonly GameSearchStatItem[] | undefined;
+  readonly description: JSX.Element;
+  readonly outlook?: JSX.Element | undefined;
+  readonly board?:
+    | {
+        readonly field?:
+          | 'square-grid'
+          | 'card-table'
+          | 'board-and-rack'
+          | 'board-and-reserves'
+          | undefined;
+        readonly content: JSX.Element;
+      }
+    | undefined;
+};
+
+type OpponentSearchInlineProps = Pick<
+  GameSearchStageProps,
+  'description' | 'seat' | 'elapsed' | 'detail'
+> & {
+  readonly gameId: string;
+  readonly state: 'waiting' | 'offline';
+};
+
+function SearchStageLabel(props: { readonly offline: boolean }): JSX.Element {
+  return (
+    <Show when={!props.offline} fallback={<Trans>Offline</Trans>}>
+      <Trans>Searching…</Trans>
+    </Show>
+  );
+}
+
+function PlaySearchBoard(props: {
+  readonly search: OpponentSearchStageProps;
+  readonly offline: boolean;
+}): JSX.Element {
+  const motif = () => gameMotif(props.search.gameId);
+  const label = () => <SearchStageLabel offline={props.offline} />;
+  const mark = () =>
+    props.offline ? <Signal event="disconnected" /> : undefined;
+  return (
+    <Playfield
+      source="search"
+      participants={props.search.seats}
+      field={props.search.board?.field}
+      players={props.search.players}
+      overlay={
+        props.search.board ? (
+          <GameSearchBoardOverlay
+            motif={motif()}
+            active={!props.offline}
+            label={label()}
+            mark={mark()}
+          />
+        ) : undefined
+      }
+    >
+      <Show
+        when={props.search.board}
+        fallback={
+          <GameSearchFallbackBoard
+            motif={motif()}
+            active={!props.offline}
+            label={label()}
+            mark={mark()}
+          />
+        }
+      >
+        {(preview) => (
+          <GameSearchPreviewBoard>{preview().content}</GameSearchPreviewBoard>
+        )}
+      </Show>
+    </Playfield>
+  );
+}
+
+function PlaySearchView(props: OpponentSearchStageProps): JSX.Element {
+  const offline = () => props.state === 'offline';
+  return (
+    <PlaySession
+      task="search"
+      seats={props.seats}
+      notices={props.notices}
+      status={
+        <GameSearchStatusPanel
+          active={!offline()}
+          title={<SearchStageLabel offline={offline()} />}
+          elapsed={props.elapsed}
+          detail={offline() ? undefined : props.detail}
+        />
+      }
+      history={
+        <GameSearchDetailsPanel
+          stats={props.stats}
+          description={props.description}
+          outlook={props.outlook}
+        />
+      }
+      commands={props.commands}
+    >
+      <PlaySearchBoard search={props} offline={offline()} />
+    </PlaySession>
+  );
+}
+
+function InlineSearchView(props: OpponentSearchInlineProps): JSX.Element {
   const offline = () => props.state === 'offline';
   return (
     <GameSearchStage
       motif={gameMotif(props.gameId)}
-      title={
-        <Show when={!offline()} fallback={<Trans>Offline</Trans>}>
-          <Trans>Searching…</Trans>
-        </Show>
-      }
+      title={<SearchStageLabel offline={offline()} />}
       mark={offline() ? <Signal event="disconnected" /> : undefined}
       description={props.description}
       seat={props.seat}
       elapsed={props.elapsed}
       detail={offline() ? undefined : props.detail}
     />
+  );
+}
+
+/** Explain the current search for an opponent and the conditions for matching. */
+export function OpponentSearch(
+  props: OpponentSearchInlineProps | OpponentSearchStageProps
+): JSX.Element {
+  return (
+    <Show
+      when={'players' in props ? props : null}
+      fallback={
+        <InlineSearchView
+          gameId={props.gameId}
+          state={props.state}
+          description={props.description}
+          elapsed={props.elapsed}
+          detail={props.detail}
+          seat={'seat' in props ? props.seat : undefined}
+        />
+      }
+    >
+      {(stage) => <PlaySearchView {...stage()} />}
+    </Show>
   );
 }
 
