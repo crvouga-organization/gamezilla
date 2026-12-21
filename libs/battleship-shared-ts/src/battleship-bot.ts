@@ -14,6 +14,7 @@ import { densestCell, densestSalvo } from './battleship-bot-density';
 import { drawIndex } from './battleship-fleet';
 import { type ShotIntel, shotIntel } from './battleship-intel';
 import {
+  availablePowers,
   type BattleshipPosition,
   readBattleshipPosition,
   untargetedCells,
@@ -21,11 +22,10 @@ import {
 import {
   hasPowers,
   isSalvo,
-  POWERS,
   roundCells,
   roundProposal,
 } from './battleship-rounds';
-import { salvoProposal, salvoShotCount } from './battleship-salvo';
+import { hasDrops, salvoProposal, salvoShotCount } from './battleship-salvo';
 
 const AXES = [
   { dc: 1, dr: 0 },
@@ -130,6 +130,42 @@ function huntAndTargetSalvo(
   addFrom(intel.legal);
   return chosen;
 }
+function dropTarget(
+  battle: BattleshipPosition,
+  intel: ShotIntel,
+  difficulty: BotDifficulty
+): string | null {
+  if (difficulty === 'easy' || intel.unresolved.length > 0) return null;
+  const drop = battle.drops?.[battle.turn] ?? null;
+  return drop !== null && intel.legal.includes(drop) ? drop : null;
+}
+
+function pickSalvoCells(
+  intel: ShotIntel,
+  count: number,
+  difficulty: BotDifficulty,
+  random: () => number
+): readonly string[] {
+  if (difficulty === 'easy') return pickMany(intel.legal, count, random);
+  if (difficulty === 'medium') return huntAndTargetSalvo(intel, count, random);
+  return densestSalvo(intel, count, random);
+}
+
+function salvoPowerProposal(
+  battle: BattleshipPosition,
+  intel: ShotIntel,
+  difficulty: BotDifficulty,
+  random: () => number
+): string | null {
+  const anchor =
+    difficulty === 'hard'
+      ? densestCell(intel, random)
+      : huntAndTarget(intel, random);
+  if (anchor === null) return null;
+  const power = chooseRound(battle, intel, anchor);
+  return power !== anchor ? power : null;
+}
+
 function chooseSalvo(
   battle: BattleshipPosition,
   intel: ShotIntel,
@@ -139,23 +175,27 @@ function chooseSalvo(
   const count = salvoShotCount(battle, intel.legal.length);
   if (count <= 0) return null;
   if (hasPowers(battle.mode) && count <= 2) {
-    const anchor =
-      difficulty === 'hard'
-        ? densestCell(intel, random)
-        : huntAndTarget(intel, random);
-    if (anchor !== null) {
-      const power = chooseRound(battle, intel, anchor);
-      if (power !== anchor) return power;
-    }
+    const power = salvoPowerProposal(battle, intel, difficulty, random);
+    if (power !== null) return power;
   }
-  const cells =
-    difficulty === 'easy'
-      ? pickMany(intel.legal, count, random)
-      : difficulty === 'medium'
-        ? huntAndTargetSalvo(intel, count, random)
-        : densestSalvo(intel, count, random);
-  return cells.length === 0 ? null : salvoProposal(cells);
+  const cells = pickSalvoCells(intel, count, difficulty, random);
+  if (cells.length === 0) return null;
+  const drop = dropTarget(battle, intel, difficulty);
+  if (drop !== null && !cells.includes(drop))
+    return salvoProposal([drop, ...cells.slice(0, count - 1)]);
+  return salvoProposal(cells);
 }
+
+function pickStandardCell(
+  intel: ShotIntel,
+  difficulty: BotDifficulty,
+  random: () => number
+): string | null {
+  if (difficulty === 'easy') return pick(intel.legal, random);
+  if (difficulty === 'medium') return huntAndTarget(intel, random);
+  return densestCell(intel, random);
+}
+
 export function chooseBattleshipShot(
   position: string,
   difficulty: BotDifficulty,
@@ -170,11 +210,8 @@ export function chooseBattleshipShot(
   if (isSalvo(battle.mode))
     return chooseSalvo(battle, intel, difficulty, random);
   const cell =
-    difficulty === 'easy'
-      ? pick(intel.legal, random)
-      : difficulty === 'medium'
-        ? huntAndTarget(intel, random)
-        : densestCell(intel, random);
+    dropTarget(battle, intel, difficulty) ??
+    pickStandardCell(intel, difficulty, random);
   if (!cell || !hasPowers(battle.mode)) return cell;
   return chooseRound(battle, intel, cell);
 }
@@ -183,9 +220,7 @@ function chooseRound(
   intel: ShotIntel,
   cell: string
 ): string {
-  const available = POWERS.filter(
-    (power) => !battle.spent?.[battle.turn].includes(power)
-  );
+  const available = availablePowers(battle, battle.turn);
   const aligned = intel.unresolved.find((hit) =>
     orthogonalNeighbours(hit).includes(cell)
   );
@@ -196,6 +231,8 @@ function chooseRound(
     : 'pulse';
   const round = available.includes(preferred) ? preferred : available[0];
   if (!round) return cell;
+  if (round === 'radar' && hasDrops(battle.mode))
+    return roundProposal('radar', cell);
   const blocked = new Set([...intel.targeted, ...intel.cleared]);
   const area = roundCells(round, cell, blocked, battle.mode);
   return area.length > 1 && (aligned || area.length >= 3)
