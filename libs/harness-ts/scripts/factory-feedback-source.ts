@@ -91,7 +91,89 @@ function api(path: string, ...args: string[]) {
   });
 }
 
-function promotion(repo: string, run: ReturnType<typeof record>) {
+type Run = ReturnType<typeof record>;
+
+function mainHistory() {
+  try {
+    return execFileSync(
+      'git',
+      [
+        '--no-replace-objects',
+        'log',
+        '-51',
+        '--first-parent',
+        '--diff-merges=first-parent',
+        '--format=%x00%H',
+        '--no-notes',
+        '--no-show-signature',
+        '--no-renames',
+        '--name-only',
+        '-z',
+        'refs/remotes/origin/main',
+      ],
+      {
+        encoding: 'utf8',
+        timeout: 5000,
+        maxBuffer: 8 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }
+    );
+  } catch {
+    return '';
+  }
+}
+
+function mainChanges(log: string) {
+  if (!log.startsWith('\0') || !log.endsWith('\0')) return [];
+  return log
+    .slice(1, -1)
+    .split('\0\0')
+    .map((entry) => {
+      const [sha, ...files] = entry.replace('\0\n', '\0').split('\0');
+      return { sha: text(sha), files };
+    });
+}
+
+export function feedbackCandidates(
+  runs: Run[],
+  revisions: Set<string>,
+  log: string
+) {
+  const byRevision = new Map(runs.map((run) => [text(run['head_sha']), run]));
+  const included = new Map<string, string[]>();
+  let target: string | undefined;
+  const changed = new Set<string>();
+  for (const { sha, files } of mainChanges(log)) {
+    const run = byRevision.get(sha);
+    if (run?.['conclusion'] === 'success') {
+      target = sha;
+      changed.clear();
+    } else if (run?.['conclusion'] !== 'failure') {
+      target = undefined;
+    } else if (
+      target &&
+      revisions.has(sha) &&
+      files.length &&
+      files.every((file) => !changed.has(file))
+    ) {
+      included.set(target, [...(included.get(target) ?? []), sha]);
+    }
+    for (const file of files) changed.add(file);
+  }
+  return runs
+    .filter((run) => run['conclusion'] === 'success')
+    .map((run) => ({
+      run,
+      includedRevisions: included.get(text(run['head_sha'])) ?? [],
+    }))
+    .filter(
+      ({ run, includedRevisions }) =>
+        revisions.has(text(run['head_sha'])) || includedRevisions.length > 0
+    )
+    .slice(0, 8);
+}
+
+function promotion(repo: string, run: Run, includedRevisions: string[]) {
   const id = count(run['id']);
   const revision = text(run['head_sha']);
   const jobs = record(JSON.parse(api(`repos/${repo}/actions/runs/${id}/jobs`)));
@@ -118,7 +200,7 @@ function promotion(repo: string, run: ReturnType<typeof record>) {
       revision,
       validatedRevision: revision,
       validatedAtMs,
-      includedRevisions: [],
+      includedRevisions,
     },
   ];
 }
@@ -138,20 +220,21 @@ function collect(repo: string) {
     '.data.repository.issues.nodes'
   );
   const issues = list(JSON.parse(result)).map((i) => feedbackIssue(i, repo));
-  const revisions = new Set(issues.map((i) => i.mergedRevision));
+  const revisions = new Set(
+    issues.flatMap((i) => (i.mergedRevision ? [i.mergedRevision] : []))
+  );
   const history = api(
     `repos/${repo}/actions/workflows/deploy.yml/runs?branch=main&event=push&per_page=50`,
     '--jq',
     '.workflow_runs'
   );
-  const releases = list(JSON.parse(history))
-    .map(record)
-    .filter(
-      (run) =>
-        run['conclusion'] === 'success' && revisions.has(text(run['head_sha']))
-    )
-    .slice(0, 8)
-    .flatMap((run) => promotion(repo, run));
+  const releases = feedbackCandidates(
+    list(JSON.parse(history)).map(record),
+    revisions,
+    mainHistory()
+  ).flatMap(({ run, includedRevisions }) =>
+    promotion(repo, run, includedRevisions)
+  );
   const toMs = Date.now() + 1;
   return {
     issues,

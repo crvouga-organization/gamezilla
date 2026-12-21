@@ -4,7 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { feedbackMetrics } from './factory-feedback';
-import { feedbackIssue, promotionTime } from './factory-feedback-source';
+import {
+  feedbackCandidates,
+  feedbackIssue,
+  promotionTime,
+} from './factory-feedback-source';
 import { collectFactoryMetrics, metricsMarkdown } from './factory-metrics';
 
 const fix = 'a'.repeat(40);
@@ -163,4 +167,40 @@ test('counts intake before merge and keeps missing release evidence visible', ()
   expect(() =>
     feedbackMetrics({ ...feedback, issues: [{ ...pending, reportedAtMs: 12 }] })
   ).toThrow('Report timestamp');
+});
+
+test('credits delayed fixes only through unchanged first-parent paths and the first successful candidate', () => {
+  const intermediate = 'c'.repeat(40);
+  const latest = 'd'.repeat(40);
+  const history = [
+    { head_sha: latest, conclusion: 'success' },
+    { head_sha: release, conclusion: 'success' },
+    { head_sha: intermediate, conclusion: 'failure' },
+    { head_sha: fix, conclusion: 'failure' },
+  ];
+  const log = (path: string) =>
+    [latest, release, intermediate, fix]
+      .map(
+        (sha) =>
+          '\0' +
+          sha +
+          '\0\n' +
+          (sha === intermediate
+            ? path
+            : sha === fix
+              ? 'report.ts'
+              : 'other.ts') +
+          '\0'
+      )
+      .join('');
+  const candidates = (raw: string) =>
+    feedbackCandidates(history, new Set([fix, release]), raw).map(
+      ({ run, includedRevisions }) => [run['head_sha'], includedRevisions]
+    );
+  expect(candidates(log('unrelated.ts'))).toEqual([[release, [fix]]]);
+  expect(candidates(log('report.ts'))).toEqual([[release, []]]);
+  expect(candidates('')).toEqual([[release, []]]);
+  expect(candidates(log('unrelated.ts').replace(fix, latest))).toEqual([
+    [release, []],
+  ]);
 });
