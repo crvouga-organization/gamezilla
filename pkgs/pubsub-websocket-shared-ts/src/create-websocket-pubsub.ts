@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type {
@@ -78,9 +79,25 @@ class WebSocketPubSub implements PubSub {
   private readonly connectWaiters = new Set<() => void>();
 
   constructor(private readonly options: WebSocketPubSubOptions) {
+    assert.nonEmptyString(
+      options.url,
+      'WebSocketPubSub: url must be non-empty'
+    );
     this.baseMs = options.reconnect?.baseMs ?? 500;
     this.maxMs = options.reconnect?.maxMs ?? 30_000;
     this.keepaliveMs = options.keepaliveMs ?? 25_000;
+    assert.positive(
+      this.baseMs,
+      'WebSocketPubSub: reconnect baseMs must be positive'
+    );
+    assert.ok(
+      this.maxMs >= this.baseMs,
+      'WebSocketPubSub: reconnect maxMs must be at least baseMs'
+    );
+    assert.positive(
+      this.keepaliveMs,
+      'WebSocketPubSub: keepaliveMs must be positive'
+    );
     this.linkEvents = {
       open: (live) => this.startKeepalive(live),
       message: (live, raw) => this.receive(live, raw),
@@ -150,6 +167,10 @@ class WebSocketPubSub implements PubSub {
     this.live = null;
     live?.socket.close();
     this.flushConnectWaiters();
+    assert.ok(
+      this.closed && this.live === null,
+      'WebSocketPubSub: closed client must have no live socket'
+    );
   }
 
   private unsubscribeHandler(topic: Topic, handler: Handler): void {
@@ -185,6 +206,10 @@ class WebSocketPubSub implements PubSub {
   }
 
   private connect(url: string, wantedAtConnect: readonly Topic[]): void {
+    assert.nonEmptyString(
+      url,
+      'WebSocketPubSub: connect url must be non-empty'
+    );
     let live: Live | null = null;
     const socket = this.options.openSocket(url, {
       onOpen: () => {
@@ -219,6 +244,11 @@ class WebSocketPubSub implements PubSub {
   }
 
   private onFrame(live: Live, frame: HubFrame): void {
+    assert.equals(
+      this.live,
+      live,
+      'WebSocketPubSub: incoming frame must belong to active connection'
+    );
     if (frame.op === 'grants') {
       live.admitted = true;
       this.renewCredentials = false;
@@ -287,6 +317,10 @@ class WebSocketPubSub implements PubSub {
       this.reconnectTimer !== null
     )
       return;
+    assert.ok(
+      this.live.admitted && this.pending.size === 0,
+      'WebSocketPubSub: ready state requires admitted connection with empty pending set'
+    );
     this.reconnectAttempt = 0;
     this.setStatus('connected');
     this.flushConnectWaiters();
@@ -313,6 +347,11 @@ class WebSocketPubSub implements PubSub {
   }
 
   private startKeepalive(live: Live): void {
+    assert.equals(
+      this.live,
+      live,
+      'WebSocketPubSub: keepalive must bind to active connection'
+    );
     this.clearTimer('keepaliveTimer');
     this.keepaliveTimer = this.options.timers.setInterval(() => {
       if (this.live !== live) return;
@@ -330,17 +369,30 @@ class WebSocketPubSub implements PubSub {
     if (this.closed) return;
     if (live !== null && !live.admitted) this.renewCredentials = true;
     this.clearTimer('keepaliveTimer');
+    assert.equals(
+      this.keepaliveTimer,
+      null,
+      'WebSocketPubSub: keepalive timer must be cleared after disconnect'
+    );
     this.setStatus('down');
     this.scheduleReconnect();
   }
 
   private scheduleReconnect(): void {
     if (this.closed || this.reconnectTimer !== null) return;
+    assert.nonNegativeInteger(
+      this.reconnectAttempt,
+      'WebSocketPubSub: reconnectAttempt must be a non-negative integer'
+    );
     const delay = fullJitterDelayMs(
       this.reconnectAttempt,
       this.baseMs,
       this.maxMs,
       this.options.random
+    );
+    assert.nonNegative(
+      delay,
+      'WebSocketPubSub: reconnect delay must be non-negative'
     );
     this.reconnectAttempt += 1;
     if (this.currentStatus === 'connected') this.setStatus('connecting');
@@ -363,6 +415,11 @@ class WebSocketPubSub implements PubSub {
   }
 
   private setStatus(next: PubSubStatus): void {
+    assert.oneOf(
+      next,
+      ['connecting', 'connected', 'down'] as const,
+      'WebSocketPubSub: next status must be a valid PubSubStatus'
+    );
     if (this.currentStatus === next) return;
     this.currentStatus = next;
     for (const cb of [...this.statusListeners]) {

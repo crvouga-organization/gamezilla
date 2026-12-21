@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type RowPassOptions = {
   readonly onParsedRowCount?: (args: { parsedRows: number }) => void;
   readonly progressEveryDataRows?: number;
@@ -13,7 +15,12 @@ export class RowPass {
     private readonly onRow: (row: Record<string, unknown>) => Promise<boolean>,
     private readonly options: RowPassOptions | undefined
   ) {
-    this.#every = options?.progressEveryDataRows ?? 25_000;
+    const every = options?.progressEveryDataRows ?? 25_000;
+    assert.positiveInteger(
+      every,
+      'progressEveryDataRows must be a positive integer'
+    );
+    this.#every = every;
   }
 
   async consume(
@@ -29,6 +36,10 @@ export class RowPass {
   }
 
   private async accept(record: Record<string, unknown>): Promise<boolean> {
+    assert.nonNegativeInteger(
+      this.parsedRows,
+      'parsedRows must be a non-negative integer'
+    );
     this.parsedRows += 1;
     this.reportProgress();
     try {

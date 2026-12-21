@@ -207,6 +207,23 @@ async function regressionErrors(
   return changedRegressionErrors(ROOT, paths);
 }
 
+async function dbcRegressionErrors(
+  base: string | undefined,
+  head: string | undefined,
+  paths: readonly string[]
+): Promise<readonly string[]> {
+  if (!paths.some((path) => /\.[cm]?[jt]sx?$/.test(path))) return [];
+  const { dbcChangedRegressionErrors } = await import(
+    './dbc-changed-regressions'
+  );
+  return dbcChangedRegressionErrors({
+    root: ROOT,
+    base,
+    head,
+    changedPaths: paths,
+  });
+}
+
 async function userTextErrors(
   tracked: readonly string[]
 ): Promise<readonly string[]> {
@@ -400,6 +417,29 @@ async function reportSuccess(
   );
 }
 
+async function codeChangeErrors(input: {
+  readonly docsOnly: boolean;
+  readonly base: string | undefined;
+  readonly head: string | undefined;
+  readonly changed: ChangedFiles;
+  readonly tracked: readonly string[];
+}): Promise<readonly string[]> {
+  if (input.docsOnly) return [];
+  const identityJson =
+    process.env['PRODUCT_IDENTITY_JSON'] ||
+    process.env['VERIFY_BRAND_IDENTITY_JSON'];
+  return [
+    ...(await nonDocsErrors(input.changed.amtChanged, identityJson)),
+    ...(await regressionErrors(input.changed.allChanged)),
+    ...(await dbcRegressionErrors(
+      input.base,
+      input.head,
+      input.changed.allChanged
+    )),
+    ...(await userTextErrors(input.tracked)),
+  ];
+}
+
 export async function runPrPreflight(): Promise<number> {
   const docsOnly =
     process.argv.includes('--docs-only') || process.env['DOCS_ONLY'] === 'true';
@@ -429,15 +469,7 @@ export async function runPrPreflight(): Promise<number> {
       title: process.env['PR_TITLE'],
       body: process.env['PR_BODY'],
     }),
-    ...(docsOnly
-      ? []
-      : await nonDocsErrors(
-          changed.amtChanged,
-          process.env['PRODUCT_IDENTITY_JSON'] ||
-            process.env['VERIFY_BRAND_IDENTITY_JSON']
-        )),
-    ...(docsOnly ? [] : await regressionErrors(changed.allChanged)),
-    ...(docsOnly ? [] : await userTextErrors(tracked)),
+    ...(await codeChangeErrors({ docsOnly, base, head, changed, tracked })),
   ];
   if (allErrors.length > 0) {
     for (const err of allErrors) console.error(err);

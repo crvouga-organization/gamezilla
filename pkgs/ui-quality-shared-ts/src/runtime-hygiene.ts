@@ -51,7 +51,7 @@ function collectPlaceholderViolations(
   return violations;
 }
 
-export function evaluateRuntimeHygiene(signals: RuntimeSignals): Violation[] {
+function collectConsoleViolations(signals: RuntimeSignals): Violation[] {
   const violations: Violation[] = [];
   for (const err of signals.pageErrors) {
     violations.push({
@@ -70,6 +70,19 @@ export function evaluateRuntimeHygiene(signals: RuntimeSignals): Violation[] {
       detail: err.slice(0, 180),
     });
   }
+  for (const warning of signals.consoleWarnings) {
+    violations.push({
+      category: 'runtime',
+      rule: 'runtime-console-warning',
+      target: 'console',
+      detail: warning.slice(0, 180),
+    });
+  }
+  return violations;
+}
+
+export function evaluateRuntimeHygiene(signals: RuntimeSignals): Violation[] {
+  const violations = collectConsoleViolations(signals);
   for (const req of signals.failedRequests) {
     violations.push({
       category: 'runtime',

@@ -14,11 +14,11 @@ import {
   type Placement,
   placementCells,
 } from '@libs/battleship-shared-ts/battleship-fleet';
-
 import {
   isNoTouchPosition,
   shipHalo,
 } from '@libs/battleship-shared-ts/battleship-spacing';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 export type Draft = ReadonlyMap<ShipId, PlacedShip> & {
   readonly board?: BoardSpec;
   readonly noTouch?: boolean;
@@ -185,7 +185,18 @@ export function pickUpShip(
           previewPlacement(context.draft, ship, { bow, orientation })
         );
       else {
-        const cells = Array.from({ length: shipLength(ship) }, (_, i) =>
+        const length = shipLength(ship);
+        assert.positiveInteger(
+          length,
+          'ship length must be a positive integer'
+        );
+        assert.inRange(
+          length,
+          1,
+          16,
+          'ship length must be within board bounds'
+        );
+        const cells = Array.from({ length }, (_, i) =>
           offsetCell(cell, delta, i - offset)
         ).filter((at): at is string => at !== null);
         context.show({ valid: false, cells });

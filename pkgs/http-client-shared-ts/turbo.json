@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-local-shared-ts#src",
         "@pkgs/clock-shared-ts#src"
       ]

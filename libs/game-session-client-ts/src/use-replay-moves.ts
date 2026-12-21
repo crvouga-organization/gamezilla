@@ -26,7 +26,10 @@ export function useReplayMoves() {
       const actual =
         time && seats.find((s) => s.participant.side === time.side);
       const seat =
-        actual ?? (alternating ? seats[index % seats.length] : undefined);
+        actual ??
+        (alternating && seats.length > 0
+          ? seats[index % seats.length]
+          : undefined);
       return {
         label: move.label,
         ...seat,

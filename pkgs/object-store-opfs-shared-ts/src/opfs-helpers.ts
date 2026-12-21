@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { OpfsDirHandle, OpfsFileHandle } from './opfs';
 import { isNotFoundError } from './opfs';
 
@@ -20,7 +21,12 @@ export async function readOpfsBytes(
   const handle = await tryGetOpfsFile(dir, name);
   if (handle === null) return null;
   const file = await handle.getFile();
-  return new Uint8Array(await file.arrayBuffer());
+  const buffer = await file.arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'OPFS file byte length must be a nonnegative integer'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
 }
 
 export async function writeOpfs(
@@ -139,7 +145,11 @@ export async function walkOpfsKeys(
 }
 
 export function bytesStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
-  const copy = new Uint8Array(bytes);
+  assert.nonNegativeInteger(
+    bytes.byteLength,
+    'streamed byte length must be a nonnegative integer'
+  );
+  const copy = bytes.slice();
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(copy);
@@ -165,7 +175,11 @@ export function parseMetaText(text: string): { contentType: string } {
 }
 
 export function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  assert.nonNegativeInteger(
+    bytes.byteLength,
+    'array buffer byte length must be a nonnegative integer'
+  );
   const ab = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(ab).set(bytes);
+  new Uint8Array(ab, 0, ab.byteLength).set(bytes);
   return ab;
 }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ObjectStoreWithPrefix } from './impl-with-prefix';
 import type { ObjectStore, StoredObject } from './interface';
 
@@ -16,14 +17,20 @@ export class ObjectStoreImplInMemory implements ObjectStore {
   private armedFault: Error | null = null;
 
   constructor(options?: ObjectStoreImplInMemoryOptions) {
+    assert.ok(
+      options?.onFault === undefined || typeof options.onFault === 'function',
+      'onFault must be a function when provided'
+    );
     this.fault = options?.onFault ?? null;
   }
 
   armFault(error: Error): void {
+    assert.instanceOf(error, Error, 'armed fault must be an Error');
     this.armedFault = error;
   }
 
   private maybeThrow(): void {
+    assert.defined(this.store, 'in-memory store map must be initialized');
     if (this.armedFault !== null) {
       const err = this.armedFault;
       this.armedFault = null;
@@ -39,7 +46,7 @@ export class ObjectStoreImplInMemory implements ObjectStore {
     this.maybeThrow();
     const entry = this.store.get(key);
     if (entry === undefined) return null;
-    const bytesCopy = new Uint8Array(entry.bytes);
+    const bytesCopy = entry.bytes.slice();
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(bytesCopy);
@@ -59,7 +66,7 @@ export class ObjectStoreImplInMemory implements ObjectStore {
     contentType: string
   ): Promise<void> {
     this.maybeThrow();
-    this.store.set(key, { bytes: new Uint8Array(bytes), contentType });
+    this.store.set(key, { bytes: bytes.slice(), contentType });
   }
 
   async head(key: string): Promise<boolean> {
@@ -84,7 +91,7 @@ export class ObjectStoreImplInMemory implements ObjectStore {
       return null;
     if (typeof Blob === 'undefined') return null;
     const ab = new ArrayBuffer(entry.bytes.byteLength);
-    new Uint8Array(ab).set(entry.bytes);
+    new Uint8Array(ab, 0, entry.bytes.byteLength).set(entry.bytes);
     const blob = new Blob([ab], { type: entry.contentType });
     return URL.createObjectURL(blob);
   }

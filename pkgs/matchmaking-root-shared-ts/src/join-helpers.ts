@@ -19,16 +19,19 @@ export function resolveGroupSize(
   value: number | undefined,
   label: string
 ): number {
-  if (value === undefined) return MATCHMAKING_MIN_GROUP_SIZE;
-  assert.ok(Number.isInteger(value), `${label}: groupSize must be an integer`, {
-    groupSize: value,
-  });
+  const resolved = value ?? MATCHMAKING_MIN_GROUP_SIZE;
   assert.ok(
-    value >= MATCHMAKING_MIN_GROUP_SIZE && value <= MATCHMAKING_MAX_GROUP_SIZE,
-    `${label}: groupSize must be between ${String(MATCHMAKING_MIN_GROUP_SIZE)} and ${String(MATCHMAKING_MAX_GROUP_SIZE)}`,
-    { groupSize: value }
+    Number.isInteger(resolved),
+    `${label}: groupSize must be an integer`,
+    { groupSize: resolved }
   );
-  return value;
+  assert.ok(
+    resolved >= MATCHMAKING_MIN_GROUP_SIZE &&
+      resolved <= MATCHMAKING_MAX_GROUP_SIZE,
+    `${label}: groupSize must be between ${String(MATCHMAKING_MIN_GROUP_SIZE)} and ${String(MATCHMAKING_MAX_GROUP_SIZE)}`,
+    { groupSize: resolved }
+  );
+  return resolved;
 }
 
 const METADATA_UTF8 = new TextEncoder();

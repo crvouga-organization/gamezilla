@@ -1,6 +1,7 @@
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import { SimulationFailure } from '@libs/game-simulation-shared-ts/simulation-failure';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type {
   LiveRoomPorts,
@@ -32,7 +33,10 @@ import {
   SimulationRetirement,
 } from './simulation-retirement';
 import {
+  abandonedExecution,
+  authoritySpec,
   beginningSimulationExecution,
+  checkpointExecution,
   decodeCheckpoint,
   missingSimulationSides,
   simulationWithBots,
@@ -66,6 +70,8 @@ export class SessionSimulation
     private readonly ports: Omit<LiveRoomPorts<Message>, 'saveLiveState'>,
     private readonly binding: SimulationSessionBinding
   ) {
+    assert.defined(ports, 'SessionSimulation requires live room ports');
+    assert.defined(binding, 'SessionSimulation requires a session binding');
     this.frames = new LatestFramePersistence(
       (frame) => this.persistFrame(frame),
       binding.serialPersistence ? 1 : 2
@@ -73,6 +79,7 @@ export class SessionSimulation
   }
 
   private select(state: RoomState): SimulationSessionView | null {
+    assert.defined(state, 'SessionSimulation.select requires room state');
     if (this.selected?.state !== state)
       this.selected = { state, view: this.binding.select(state) };
     return this.selected.view;
@@ -90,6 +97,7 @@ export class SessionSimulation
   }
 
   stateChanged(state: RoomState): void {
+    assert.defined(state, 'SessionSimulation.stateChanged requires room state');
     if (this.disposed) return;
     const view = this.select(state);
     if (view === null || !view.active) {
@@ -163,6 +171,8 @@ export class SessionSimulation
     view: SimulationSessionView,
     execution: SimulationExecution
   ): void {
+    assert.nonEmptyString(view.id, 'launch requires game id');
+    assert.nonEmptyString(execution.epoch, 'launch requires epoch');
     const definition = view.simulation;
     const decoded = decodeCheckpoint(view);
     const initial = definition.resetInputs?.(decoded) ?? decoded;
@@ -196,24 +206,14 @@ export class SessionSimulation
     view: SimulationSessionView,
     engine: FixedStepSimulation<unknown, unknown>
   ): SimulationAuthority<unknown, unknown> {
-    const definition = view.simulation;
     return new SimulationAuthority(
       engine,
-      {
-        epoch: this.inputEpoch(),
-        controllers: view.controllers,
-        codec: definition.codec,
-        parseInput: definition.parseInput,
-        ...(definition.input === undefined ? {} : { input: definition.input }),
-        ...(definition.rounds === undefined
-          ? {}
-          : { rounds: definition.rounds }),
-      },
+      authoritySpec(view, this.inputEpoch()),
       {
         clock: this.ports.clock,
         timers: this.ports.timers,
         enqueue: this.ports.enqueue,
-        snapshotRate: definition.timing.snapshotRate,
+        snapshotRate: view.simulation.timing.snapshotRate,
         publish: (message, audience) => this.publish(message, audience),
         relay: (message) => {
           if (!this.disposed) this.ports.broadcast(message);
@@ -235,6 +235,7 @@ export class SessionSimulation
   }
 
   resetInputs(publish = true): void {
+    assert.boolean(publish, 'resetInputs publish must be boolean');
     if (
       this.engine === null ||
       this.execution === null ||
@@ -280,6 +281,7 @@ export class SessionSimulation
   }
 
   presenceChanged(actors: readonly RoomActor[]): void {
+    assert.array(actors, 'presenceChanged requires actor list');
     this.actors = actors;
     const view = this.view;
     if (
@@ -416,6 +418,8 @@ export class SessionSimulation
     recovery: SimulationRecovery,
     checkpoint: Message<SimulationRecovery>
   ): void {
+    assert.defined(frame, 'publishRecovered requires frame');
+    assert.defined(recovery, 'publishRecovered requires recovery');
     if (
       this.disposed ||
       this.view?.id !== frame.view.id ||
@@ -439,13 +443,12 @@ export class SessionSimulation
       phase,
       message: { payload: snapshot },
     } = frame;
-    const execution = {
-      ...current,
+    const execution = checkpointExecution(
+      current,
       phase,
-      started: current.started || phase === 'running',
-      tick: snapshot.tick,
-      acknowledged: snapshot.acknowledged,
-    };
+      snapshot.tick,
+      snapshot.acknowledged
+    );
     this.execution = execution;
     const command = this.binding.checkpoint(view, snapshot.state, {
       execution,
@@ -469,11 +472,13 @@ export class SessionSimulation
   }
 
   dispose(): void {
+    assert.defined(this.frames, 'dispose requires frame persistence');
     this.disposed = true;
     this.stop();
   }
 
   private stop(): void {
+    assert.defined(this.frames, 'stop requires frame persistence');
     this.authority?.dispose();
     this.authority = null;
     this.retirement = null;
@@ -508,12 +513,7 @@ export class SessionSimulation
         : error
     );
     if (execution === undefined) return;
-    const abandoned: SimulationExecution = {
-      ...execution,
-      phase: 'abandoned',
-      missing: [],
-      expiresAt: null,
-    };
+    const abandoned = abandonedExecution(execution);
     const command = this.binding.checkpoint(view, position, {
       execution: abandoned,
       previousEpoch: execution.epoch,

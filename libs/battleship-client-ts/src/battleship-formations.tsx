@@ -10,6 +10,7 @@ import {
   randomFleet,
 } from '@libs/battleship-shared-ts/battleship-fleet';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createKvState } from '@pkgs/kv-root-client-ts/solid';
 import { jsonKvCodec, kvKeyword } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -128,6 +129,10 @@ function usePreset(
       ? (formations[index()] ?? '')
       : randomFleet(() => seed, props.position);
     change(acceptFleet(layout, props.position));
+    assert.positiveInteger(
+      formations.length,
+      'battleship preset formations must be non-empty'
+    );
     setIndex((index() + 1) % formations.length);
   }
   return {

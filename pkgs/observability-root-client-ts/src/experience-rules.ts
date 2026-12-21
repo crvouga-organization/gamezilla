@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   ExperienceOsFamily,
   ExperienceStage,
@@ -202,6 +203,7 @@ export function createIdleWatch(options?: {
 }) {
   const memoryAfterMs = options?.memoryAfterMs ?? 300_000;
   const minuteMs = options?.minuteMs ?? 60_000;
+  assert.positive(minuteMs, 'idle watch minute interval must be positive');
   let spellStart: number | null = null;
   let minuteStart: number | null = null;
   let memoryTaken = false;
@@ -219,6 +221,7 @@ export function createIdleWatch(options?: {
       readonly minutes: readonly (readonly [number, number])[];
       readonly memory: boolean;
     } {
+      assert.positive(minuteMs, 'idle watch minute interval must be positive');
       const minutes: (readonly [number, number])[] = [];
       const completed =
         minuteStart === null

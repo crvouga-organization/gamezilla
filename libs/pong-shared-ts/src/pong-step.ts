@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SimulationContext,
   SimulationInput,
@@ -84,7 +85,9 @@ function serve(
 ): PongState {
   const slope =
     (context.random() < 0.5 ? -1 : 1) * (0.2 + context.random() * 0.4);
-  const horizontal = config.ballSpeed / Math.sqrt(1 + slope * slope);
+  const slopeNorm = Math.sqrt(1 + slope * slope);
+  assert.positive(slopeNorm, 'serve slope norm must be positive');
+  const horizontal = config.ballSpeed / slopeNorm;
   return {
     ...state,
     ...(state.variant && { variant: { ...state.variant, rally: 0 } }),
@@ -295,6 +298,7 @@ export function createPongStep(
 ): SimulationStep<PongState, PongInput> {
   return (state, inputs, context) => {
     if (state.phase === 'completed') return state;
+    assert.positive(config.tickRate, 'pong tickRate must be positive');
     if (
       !Number.isFinite(context.deltaMs) ||
       Math.abs(context.deltaMs - 1000 / config.tickRate) > 1e-9

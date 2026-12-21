@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SessionOutput } from './session-messages';
@@ -27,6 +28,8 @@ export class ManagedSession {
     private readonly version: string,
     private readonly ports: ManagedSessionPorts
   ) {
+    assert.nonEmptyString(version, 'managed session version must be non-empty');
+    assert.defined(ports.thread, 'managed session requires thread port');
     this.unsubscribe = ports.thread.subscribe((message) => {
       this.queue = this.queue
         .then(() => this.receive(message))
@@ -51,6 +54,10 @@ export class ManagedSession {
     });
   }
   private deadline(expiresAt: string): void {
+    assert.nonEmptyString(
+      expiresAt,
+      'managed session lease expiresAt must be non-empty'
+    );
     this.ports.timers.clearTimeout(this.expiryTimer);
     this.expiryTimer = this.ports.timers.setTimeout(
       () => this.abort(),
@@ -169,6 +176,10 @@ export class ManagedSession {
     this.ports.onClose();
   }
   private async stopRealm(): Promise<void> {
+    assert.defined(
+      this.ports.thread,
+      'managed session stopRealm requires worker thread handle'
+    );
     this.closed = true;
     this.ports.timers.clearTimeout(this.expiryTimer);
     this.unsubscribe();

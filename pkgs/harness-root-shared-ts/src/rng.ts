@@ -79,7 +79,9 @@ export function createReplayingRng(draws: readonly number[]): ReplayingRng {
         `ReplayingRng: exhausted after ${String(draws.length)} draws`
       );
     }
-    return present(draws[i++], 'draws[i++]');
+    const value = draws[i];
+    i += 1;
+    return present(value, 'replayed draw at current index');
   };
   const self: ReplayingRng = {
     next,

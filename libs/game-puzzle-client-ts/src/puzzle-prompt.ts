@@ -3,6 +3,7 @@ import { PuzzleResultAttr } from '@libs/game-puzzle-shared-ts/play-result';
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CompanionPrompt } from '@pkgs/game-companion-client-ts/guidance';
 import {
   easyRatedPuzzle,
@@ -173,14 +174,19 @@ export function usePuzzlePrompt(
   const usedHint = useSpaceRoomSelector(PuzzleResultAttr.usedHint.from);
   const playerRating = useEffectivePuzzleRating();
   const [prompt, setPrompt] = createSignal<CompanionPrompt>();
-  const easy = () =>
-    easyRatedPuzzle({
+  const easy = () => {
+    assert.positiveInteger(
+      solverStep,
+      'puzzle solverStep must be a positive integer'
+    );
+    return easyRatedPuzzle({
       solverMoves: Math.ceil(
         Math.max(0, lineActions(player.movesStr()).length - start) / solverStep
       ),
       rating: player.rating(),
       playerRating: playerRating.rating(),
     });
+  };
   const moment = (): PuzzleMoment => ({
     game: gameId,
     id: player.puzzleId(),

@@ -29,8 +29,12 @@ export async function planAvailabilityCommit<
   );
   if (change === null || change === undefined) return null;
   const commandId = `availability:${String(args.now)}:${String(args.lastSeq + 1)}`;
+  const existingOutcome = await args.storage.getDedupOutcome(
+    args.topic,
+    commandId
+  );
   crash.ok(
-    (await args.storage.getDedupOutcome(args.topic, commandId)) === null,
+    existingOutcome === null,
     'availability command id was already decided',
     { commandId }
   );

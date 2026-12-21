@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import * as z from 'zod';
 import {
   readSokobanNotation,
@@ -143,6 +144,7 @@ function nearReachable(
   index: number,
   reached: ReadonlySet<number>
 ): boolean {
+  assert.positiveInteger(grid.width, 'sokoban grid width must be positive');
   const x = index % grid.width;
   const y = Math.floor(index / grid.width);
   for (let dy = -1; dy <= 1; dy += 1) {
@@ -185,6 +187,7 @@ function visibleBoardBounds(
   height: number,
   squares: readonly SokobanSquare[]
 ): BoardBounds | null {
+  assert.positiveInteger(width, 'sokoban board width must be positive');
   let minX = width;
   let maxX = -1;
   let minY = height;

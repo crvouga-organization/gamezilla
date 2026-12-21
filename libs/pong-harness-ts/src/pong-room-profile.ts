@@ -11,6 +11,7 @@ import {
   pongPositionCodec,
 } from '@libs/pong-shared-ts/pong-game';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
@@ -65,20 +66,18 @@ function addPeer(session: Session, kit: RoomHarnessRuntime, id: string): Peer {
   return peer;
 }
 
+function profileViewers(spectators: number): string[] {
+  if (!Number.isSafeInteger(spectators) || spectators < 0 || spectators > 100)
+    throw new Error('Profile spectators must be an integer from 0 to 100');
+  assert.inRange(spectators, 0, 100, 'profile spectators must be in 0..100');
+  return Array.from({ length: spectators }, (_, i) => `viewer-${i}`);
+}
+
 async function createProfile(
   session: Session,
   args: { readonly spectators: number }
 ): Promise<Profile> {
-  if (
-    !Number.isSafeInteger(args.spectators) ||
-    args.spectators < 0 ||
-    args.spectators > 100
-  )
-    throw new Error('Profile spectators must be an integer from 0 to 100');
-  const viewers = Array.from(
-    { length: args.spectators },
-    (_, i) => `viewer-${i}`
-  );
+  const viewers = profileViewers(args.spectators);
   const traffic = new PongRoomTraffic();
   const network = {
     ...session.network,
@@ -121,6 +120,10 @@ async function createProfile(
 }
 
 async function advanceProfile(s: Profile, ms: number): Promise<void> {
+  assert.positive(
+    simulation.timing.tickRate,
+    'pong simulation tickRate must be positive'
+  );
   const frames = Math.ceil((ms * simulation.timing.tickRate) / 1000);
   for (let frame = 0; frame < frames; frame++) {
     present(s.peers.get('alice'), "s.peers.get('alice')").replica.pump();
