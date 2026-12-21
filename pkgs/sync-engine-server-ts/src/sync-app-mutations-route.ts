@@ -56,12 +56,14 @@ class SaveAuthRejected extends Error {
   }
 }
 
-async function prepareMutationNotifyIn(
-  deps: MountMutationsRouteDeps,
-  auth: SyncAppAuth | Promise<SyncAppAuth>,
-  mutationRows: readonly MutationRow[],
-  tx: SqlClient
-) {
+async function prepareMutationNotifyIn(args: {
+  readonly deps: MountMutationsRouteDeps;
+  readonly auth: SyncAppAuth | Promise<SyncAppAuth>;
+  readonly authHint: SyncAppAuth | undefined;
+  readonly mutationRows: readonly MutationRow[];
+  readonly tx: SqlClient;
+}) {
+  const { deps, auth, authHint, mutationRows, tx } = args;
   openSaveWave(tx, {
     topicMap: deps.topicMap,
     now: deps.now,
@@ -72,6 +74,7 @@ async function prepareMutationNotifyIn(
       transaction: tx,
       registry: deps.mutations,
       auth,
+      ...(authHint === undefined ? {} : { authHint }),
       mutations: mutationRows,
       now: deps.now,
       createId: deps.createId,
@@ -111,6 +114,7 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
     request: Request,
     sql?: SqlClient
   ) => Promise<SyncAppAuth | AuthErrorBody>;
+  readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
   readonly mutations: MutationRegistry;
   readonly now: () => number;
@@ -215,16 +219,19 @@ async function replayMutationsOnce(input: {
       tx,
       attempt === 1 ? getRequestReadScope(db) : undefined
     );
+    const authHint =
+      attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
     const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
       if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
       return auth;
     });
-    const notified = await prepareMutationNotifyIn(
+    const notified = await prepareMutationNotifyIn({
       deps,
-      authP,
-      parsed.mutations,
-      scoped
-    );
+      auth: authP,
+      authHint,
+      mutationRows: parsed.mutations,
+      tx: scoped,
+    });
     rememberAuth(await authP);
     return notified;
   });

@@ -440,11 +440,12 @@ function primeRoute(
   anonIdHeader: string,
   path: string
 ): Promise<void> {
-  return resolveBearerToken(options.auth, options.getFreshAuthToken, {
-    now: options.now,
-    timers: options.timers,
-  })
-    .then((bearer) =>
+  const bearer =
+    options.auth.getAccountId() === null
+      ? null
+      : options.auth.getSessionToken();
+  return Promise.resolve()
+    .then(() =>
       postJson({
         options,
         anonIdHeader,

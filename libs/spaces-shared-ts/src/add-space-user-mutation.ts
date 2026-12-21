@@ -1,40 +1,57 @@
-import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
+import {
+  type PersonScope,
+  readPersonScope,
+} from '@libs/permissions-shared-ts/access-scope';
+import {
+  decideInMutationSnapshot,
+  requireInMutationSnapshot,
+} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
-import { requireSpacePermission } from './space-permission';
-
-const ACCESS_SCOPE = deferredModule(
-  () => import('@libs/permissions-shared-ts/access-scope')
-);
+import { readSpacePermissionState } from './space-permission';
 
 export const addSpaceUserMutation = defineMutation({
   name: 'addSpaceUser',
   args: spaceIdArgs.extend({ userId: z.string().min(1) }),
   async run({ tx, env }, { spaceId, userId }) {
-    await requireSpacePermission(tx, env, {
-      spaceId,
-      permission: PERMISSION.spacesManageMembers,
-      message: 'Only the host can manage space users.',
-    });
+    const [spaceState, person] = await Promise.all([
+      readSpacePermissionState(tx, env, spaceId),
+      userId === env.accountId
+        ? Promise.resolve<PersonScope | null>(null)
+        : readPersonScope(tx, {
+            viewerId: env.actorId,
+            targetId: userId,
+          }),
+    ]);
+    const manageDecision = decideInMutationSnapshot(
+      spaceState.permissions,
+      PERMISSION.spacesManageMembers,
+      { spacePresence: spaceState.presence }
+    );
+    if (!manageDecision.allowed) {
+      throw new MutationError(
+        'SPACE_PERMISSION_DENIED',
+        'Only the host can manage space users.'
+      );
+    }
     if (userId === env.accountId) {
       throw new MutationError(
         'SPACE_INVALID_INPUT',
         'Host is already a space user.'
       );
     }
-    const { readPersonScope } = await ACCESS_SCOPE.load();
-    await requireInMutation({ tx, env }, PERMISSION.spacesInviteUser, {
-      person: await readPersonScope(tx, {
-        viewerId: env.actorId,
-        targetId: userId,
-      }),
-    });
+    if (person !== null) {
+      requireInMutationSnapshot(
+        spaceState.permissions,
+        PERMISSION.spacesInviteUser,
+        { person }
+      );
+    }
     const id = spaceUserEntityId(spaceId, userId);
     const now = env.now().toISOString();
     await tx.run(sql`

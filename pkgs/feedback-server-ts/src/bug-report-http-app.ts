@@ -30,17 +30,25 @@ type Options = {
   readonly dailyLimitFor?: (request: Request) => Promise<DailyBugReportLimit>;
 };
 
-async function dailyLimitOf(
+async function resolveDailyLimit(
   options: Options,
+  dailyLimitFor: NonNullable<Options['dailyLimitFor']>,
   request: Request
 ): Promise<DailyBugReportLimit> {
-  if (!options.dailyLimitFor) return DAILY_BUG_REPORT_LIMIT;
   try {
-    return await options.dailyLimitFor(request);
+    return await dailyLimitFor(request);
   } catch (error) {
     options.onFailure?.(error);
     return 'unknown';
   }
+}
+
+function dailyLimitOf(
+  options: Options,
+  request: Request
+): DailyBugReportLimit | Promise<DailyBugReportLimit> {
+  if (!options.dailyLimitFor) return DAILY_BUG_REPORT_LIMIT;
+  return resolveDailyLimit(options, options.dailyLimitFor, request);
 }
 
 function validBasePath(value: string): string {
@@ -203,10 +211,8 @@ export function createBugReportHttpApp(options: Options) {
       return new Response(null, { status: 204, headers });
     if (request.method !== 'POST')
       return Response.json({ error: 'Use POST' }, { status: 405, headers });
-    const [form, dailyLimit] = await Promise.all([
-      readForm(request),
-      dailyLimitOf(options, request),
-    ]);
+    const dailyLimit = dailyLimitOf(options, request);
+    const form = await readForm(request);
     if (!form)
       return Response.json(
         { error: 'Invalid or oversized bug report' },
