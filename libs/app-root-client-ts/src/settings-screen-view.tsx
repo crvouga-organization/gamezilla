@@ -70,6 +70,15 @@ function AccountSection(props: {
           'billing-available': String(props.settings.canViewBilling),
         }}
       />
+      <Entry
+        behavior="visit"
+        title={t`Usage`}
+        description={t`Daily limits and recharge`}
+        topic="ratedPlay"
+        href="/more/usage"
+        navigate={props.settings.onNavigate}
+        dataSet={{ testid: 'settings-usage' }}
+      />
     </Collection>
   );
 }

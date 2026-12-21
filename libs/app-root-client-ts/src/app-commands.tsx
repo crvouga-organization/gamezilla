@@ -30,6 +30,7 @@ const NAV_TARGETS: readonly {
   { href: '/more/about', title: 'About' },
   { href: '/more/account', title: 'Account' },
   { href: '/more/billing', title: 'Billing' },
+  { href: '/more/usage', title: 'Usage' },
   { href: '/more/sync', title: 'Sync' },
   { href: '/more/troubleshooting', title: 'Connection status' },
   ...(DEV_INSPECTOR_ENABLED
@@ -44,16 +45,22 @@ function NavigationCommands(): JSX.Element {
   const { t } = useLingui();
   const router = useRouter();
   useAvailableTasks(() =>
-    NAV_TARGETS.map(
-      (node): SearchableTask => ({
+    NAV_TARGETS.map((node): SearchableTask => {
+      const label =
+        node.href === '/more/billing'
+          ? t`Billing`
+          : node.href === '/more/usage'
+            ? t`Usage`
+            : node.title;
+      return {
         id: `nav:${node.href}`,
-        title: t`Go to ${node.title}`,
+        title: t`Go to ${label}`,
         category: t`Navigation`,
         run: () => {
           router.push(node.href);
         },
-      })
-    )
+      };
+    })
   );
   return null;
 }

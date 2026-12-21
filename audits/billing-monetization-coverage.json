@@ -1,0 +1,351 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-21",
+  "scope": "Exhaustive monetization, billing, regional pricing, pricing versioning, usage metering, quota enforcement, advertising, entitlement, and production readiness coverage inventory.",
+  "statusLegend": {
+    "verified_automated": "Covered by deterministic automated unit, integration, contract, or property-based tests in this workspace.",
+    "verified_live": "Verified against a live production or sandbox environment.",
+    "blocked_external_credentials": "Automated code and contract paths exist, but live end-to-end verification is blocked on external credentials or environment secrets."
+  },
+  "externalDependencies": [
+    {
+      "id": "stripe-webhook-secret",
+      "secret": "STRIPE_WEBHOOK_SECRET",
+      "environment": "GitHub Actions production environment",
+      "impact": "Required for live Stripe webhook signature verification and live checkout-to-webhook settlement verification."
+    },
+    {
+      "id": "admob-production-ids",
+      "secret": "ADMOB_* (ADMOB_APP_ID_ANDROID, ADMOB_APP_ID_IOS, ADMOB_REWARDED_UNIT_ID_ANDROID, ADMOB_REWARDED_UNIT_ID_IOS)",
+      "environment": "Native mobile build / release configuration",
+      "impact": "Required for live AdMob rewarded ad delivery on Android and iOS builds."
+    },
+    {
+      "id": "adsense-h5-live-verification",
+      "secret": "ADSENSE_PUBLISHER_ID / H5 Games Ads live placement",
+      "environment": "Cloudflare production worker / web release",
+      "impact": "Required for live AdSense H5 Games rewarded ad fill and callback verification on the production origin."
+    },
+    {
+      "id": "store-billing-live-credentials",
+      "secret": "Apple App Store / Google Play / Paddle live merchant credentials",
+      "environment": "Production release environment",
+      "impact": "Required for live store receipt validation and live multi-provider settlement outside local harnesses."
+    }
+  ],
+  "domains": [
+    {
+      "id": "subscription_lifecycle",
+      "name": "Subscription Lifecycle",
+      "scenarios": [
+        {
+          "id": "sub-checkout-trial-activation",
+          "scenario": "Checkout creation, trial eligibility, and paid checkout settlement across Stripe and Paddle",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-server-ts/tests/billing-checkout-operation.test.ts",
+            "libs/billing-server-ts/tests/billing-lifecycle.test.ts",
+            "libs/billing-server-ts/tests/checkout-settlement.test.ts",
+            "libs/billing-shared-ts/tests/checkout-settlement.test.ts",
+            "libs/billing-shared-ts/tests/membership-lifecycle.test.ts",
+            "libs/billing-harness-ts/tests/stack-trial.test.ts",
+            "pkgs/billing-stripe-server-ts/tests/checkout-and-events.test.ts",
+            "pkgs/billing-paddle-shared-ts/tests/catalog-checkout.test.ts"
+          ]
+        },
+        {
+          "id": "sub-renewal-delinquency-cancellation-reactivation",
+          "scenario": "Renewal, delinquency, grace expiration, cancellation at period end, portal management, and reactivation",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-server-ts/tests/billing-lifecycle.test.ts",
+            "libs/billing-server-ts/tests/billing-portal-operation.test.ts",
+            "libs/billing-server-ts/tests/membership-recheck.test.ts",
+            "libs/billing-server-ts/tests/membership-refresh-ended.test.ts",
+            "libs/billing-harness-ts/tests/billing-cancelled-membership-discovery.test.ts",
+            "libs/billing-harness-ts/tests/outage-after-period-end.test.ts",
+            "pkgs/billing-stripe-harness-ts/tests/stripe-membership.contract.test.ts",
+            "pkgs/billing-paddle-harness-ts/tests/paddle-membership.contract.test.ts"
+          ]
+        },
+        {
+          "id": "sub-deletion-and-refunds",
+          "scenario": "Account deletion cancels live subscriptions, closes open checkouts, and refunds post-deletion charges",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-server-ts/tests/deleted-callback-race.test.ts",
+            "libs/billing-server-ts/tests/deleted-missing-customer-link.test.ts",
+            "libs/billing-server-ts/tests/deleted-payment-refund.test.ts",
+            "libs/billing-server-ts/tests/closed-customer-payments.test.ts",
+            "libs/billing-harness-ts/tests/deletion-outcome-readiness.test.ts",
+            "pkgs/billing-stripe-harness-ts/tests/refund-mapping.test.ts",
+            "pkgs/billing-paddle-shared-ts/tests/refund-plan.test.ts"
+          ]
+        },
+        {
+          "id": "sub-live-stripe-webhook-roundtrip",
+          "scenario": "Live Stripe checkout and signed webhook delivery against production API",
+          "status": "blocked_external_credentials",
+          "tests": [
+            "libs/billing-server-ts/tests/billing-callback-route.test.ts",
+            "pkgs/billing-stripe-server-ts/tests/checkout-and-events.test.ts"
+          ],
+          "externalDependencies": [
+            "STRIPE_WEBHOOK_SECRET in GitHub production environment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regional_pricing_and_taxes",
+      "name": "Regional Pricing & Taxes",
+      "scenarios": [
+        {
+          "id": "regional-14-currencies-and-country-mapping",
+          "scenario": "All 14 supported currencies (USD, EUR, GBP, INR, BRL, NGN, ZAR, KES, AUD, CAD, MXN, JPY, SGD, PHP), Eurozone coverage, locale parsing, and VPN/unsupported region fallback to USD",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/billing-root-shared-ts/tests/monetization-invariants.property.test.ts",
+            "libs/billing-shared-ts/tests/pricing-and-versioning.property.test.ts"
+          ]
+        },
+        {
+          "id": "regional-provider-reconciliation-and-tax-behavior",
+          "scenario": "Provider catalog price reconciliation, taxBehavior propagation, and currency option sync across Stripe and Paddle",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/billing-stripe-shared-ts/tests/offer-price-compare.test.ts",
+            "pkgs/billing-stripe-shared-ts/tests/offer-transport.test.ts",
+            "pkgs/billing-stripe-harness-ts/tests/offer-reconcile.test.ts",
+            "pkgs/billing-paddle-harness-ts/tests/offer-reconcile.test.ts",
+            "libs/billing-shared-ts/tests/sync-billing-offer.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pricing_versioning",
+      "name": "Pricing Versioning & Migrations",
+      "scenarios": [
+        {
+          "id": "pricing-versioning-validation-and-rollback",
+          "scenario": "Offer validation, price increases/decreases, single-region updates, independent monthly/yearly updates, scheduled effectiveFrom, legacyCatalogPriceIds matching, and 100x minor-unit error rejection",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-shared-ts/tests/pricing-and-versioning.property.test.ts",
+            "libs/billing-shared-ts/tests/validate-offer.test.ts",
+            "pkgs/billing-root-shared-ts/tests/monetization-invariants.property.test.ts",
+            "pkgs/billing-paddle-shared-ts/tests/versioning-and-paid-checkout.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usage_metering",
+      "name": "Usage Metering",
+      "scenarios": [
+        {
+          "id": "metering-matched-games-and-puzzles",
+          "scenario": "Accurate consumption tracking for matched games, puzzle starts, and SQL window ledger queries",
+          "status": "verified_automated",
+          "tests": [
+            "libs/permissions-shared-ts/tests/consume-quota.test.ts",
+            "libs/permissions-shared-ts/tests/consume-quota-fast-path.test.ts",
+            "libs/permissions-shared-ts/tests/matched-games-left.test.ts",
+            "libs/permissions-shared-ts/tests/quota-local-write-waves.test.ts",
+            "libs/permissions-shared-ts/tests/quota-window-sql.test.ts",
+            "libs/permissions-harness-ts/tests/puzzle-start-counts.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quota_enforcement",
+      "name": "Quota Enforcement",
+      "scenarios": [
+        {
+          "id": "quota-window-boundaries-dst-leap",
+          "scenario": "Window reset boundaries (day, week, month, rolling24h, lifetime) across UTC midnight, DST spring-forward/fall-back in America/New_York and Europe/Berlin, month-end, and 2028 leap year",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/permissions-shared-ts/tests/quota-boundaries.property.test.ts",
+            "pkgs/permissions-shared-ts/tests/quota-window.test.ts"
+          ]
+        },
+        {
+          "id": "quota-exact-count-and-hosting-limits",
+          "scenario": "Exact quota boundaries (0, limit-1, limit, limit+1, zero limit, unlimited null), opponent search guard, and hosted room limit reconciliation",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/permissions-shared-ts/tests/quota-boundaries.property.test.ts",
+            "pkgs/permissions-shared-ts/tests/decision.test.ts",
+            "pkgs/permissions-shared-ts/tests/evaluate.test.ts",
+            "libs/permissions-shared-ts/tests/hosting-limit.test.ts",
+            "libs/game-session-server-ts/tests/opponent-search-guard.test.ts",
+            "libs/spaces-shared-ts/tests/reconcile-hosted-limit-clock.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux",
+      "name": "Billing & Paywall UX",
+      "scenarios": [
+        {
+          "id": "ux-billing-screen-and-cancellation-feedback",
+          "scenario": "Billing screen plan cards, regional price presentation, checkout return confirmation, welcome dismissal, cancellation feedback, and hosting prompts",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-client-ts/tests/billing-screen-offer.test.tsx",
+            "libs/billing-client-ts/tests/billing-screen-states.test.tsx",
+            "libs/billing-client-ts/tests/billing-screen-view.test.tsx",
+            "libs/billing-client-ts/tests/billing-view-model.test.ts",
+            "libs/billing-client-ts/tests/billing-view-model-grants.test.ts",
+            "libs/billing-client-ts/tests/billing-view-model-offers-and-provider.test.ts",
+            "libs/billing-client-ts/tests/cancellation-feedback-form.test.tsx",
+            "libs/billing-client-ts/tests/checkout-return.test.ts",
+            "libs/billing-client-ts/tests/confirm-checkout-return.test.ts",
+            "libs/billing-client-ts/tests/plus-welcome.test.ts",
+            "libs/spaces-client-ts/tests/hosting-collapse-and-invite.test.tsx",
+            "libs/app-root-client-ts/tests/account-menu-trigger.test.tsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advertising",
+      "name": "Advertising & Rewarded Grants",
+      "scenarios": [
+        {
+          "id": "ads-web-adsense-and-reward-route",
+          "scenario": "Cloudflare worker AdSense script/headers, H5 rewarded ad flow, and server-side reward route validation",
+          "status": "verified_automated",
+          "tests": [
+            "apps/product-ts/tests/worker-adsense.test.ts",
+            "libs/app-root-server-ts/tests/reward-route.test.ts",
+            "libs/game-matchmaking-client-ts/tests/h5-reward.test.ts"
+          ]
+        },
+        {
+          "id": "ads-native-admob-live-delivery",
+          "scenario": "Live native AdMob rewarded ad fill and mediation on Android and iOS devices",
+          "status": "blocked_external_credentials",
+          "tests": ["libs/app-root-server-ts/tests/reward-route.test.ts"],
+          "externalDependencies": [
+            "ADMOB_* production app and rewarded ad unit IDs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entitlements",
+      "name": "Entitlements & Offline Grace",
+      "scenarios": [
+        {
+          "id": "entitlement-precedence-and-grace-boundaries",
+          "scenario": "Strict weak order precedence (active > trialing > delinquent > incomplete > ended > null), exact t-1/t/t+1 grace boundaries, and offline permission grace",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/billing-root-shared-ts/tests/monetization-invariants.property.test.ts",
+            "pkgs/billing-root-shared-ts/tests/precedence.test.ts",
+            "libs/permissions-client-ts/tests/use-permissions-offline-grace.test.tsx",
+            "libs/permissions-shared-ts/tests/policy-matrix.test.ts",
+            "libs/permissions-shared-ts/tests/plan-properties.test.ts",
+            "libs/permissions-shared-ts/tests/authorization-boundaries.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payment_integrity",
+      "name": "Payment Integrity & Reconciliation",
+      "scenarios": [
+        {
+          "id": "payment-idempotency-fencing-and-convergence",
+          "scenario": "Overlapping callbacks, reading fence monotonicity, multi-provider reconciliation, TLA+ convergence, and payment evidence settlement",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-server-ts/tests/overlapping-callbacks.test.ts",
+            "libs/billing-server-ts/tests/reading-fence.property.test.ts",
+            "libs/billing-server-ts/tests/reading-fence.regression.test.ts",
+            "libs/billing-server-ts/tests/billing-event-drain.test.ts",
+            "libs/billing-server-ts/tests/webhook-timeliness.test.ts",
+            "libs/billing-shared-ts/tests/payment-evidence.test.ts",
+            "libs/billing-shared-ts/tests/settlement-deadlines.test.ts",
+            "libs/billing-harness-ts/tests/billing-convergence.property.test.ts",
+            "libs/billing-harness-ts/tests/reconciliation-conformance.test.ts",
+            "libs/billing-harness-ts/tests/reconciliation-tla.test.ts",
+            "libs/billing-harness-ts/tests/multi-provider.test.ts",
+            "pkgs/billing-stripe-harness-ts/tests/concurrent-checkout.test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "production_config",
+      "name": "Production Configuration & Diagnostics",
+      "scenarios": [
+        {
+          "id": "prod-config-startup-and-env-protection",
+          "scenario": "Billing startup diagnostics, provider module wiring, billing status CLI, wrangler config, and env protection rules",
+          "status": "verified_automated",
+          "tests": [
+            "apps/product-api-ts/tests/billing-startup-diagnostics.test.ts",
+            "apps/product-ts/scripts/billing-status.test.ts",
+            "apps/product-ts/tests/wrangler-config.test.ts",
+            "libs/infra-shared-ts/tests/env-protection.test.ts",
+            "pkgs/billing-providers-server-ts/tests/provider-modules.test.ts",
+            "pkgs/billing-store-server-ts/tests/store-billing.test.ts"
+          ]
+        },
+        {
+          "id": "prod-secrets-and-live-smoke",
+          "scenario": "Production GitHub environment secrets provisioned and verified against live providers",
+          "status": "blocked_external_credentials",
+          "tests": [
+            "apps/product-api-ts/tests/billing-startup-diagnostics.test.ts",
+            "apps/product-ts/scripts/billing-status.test.ts"
+          ],
+          "externalDependencies": [
+            "STRIPE_WEBHOOK_SECRET in GitHub production environment",
+            "ADMOB_* production IDs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "financial_invariants",
+      "name": "Financial Invariants",
+      "scenarios": [
+        {
+          "id": "fin-minor-units-savings-and-handle-matching",
+          "scenario": "Exact ISO minor-unit exponents (0/2/3), deterministic resolveOfferPrice, bounded monotonic computeSavingsPercent, and current+legacy handle matching",
+          "status": "verified_automated",
+          "tests": [
+            "pkgs/billing-root-shared-ts/tests/monetization-invariants.property.test.ts",
+            "libs/billing-shared-ts/tests/pricing-and-versioning.property.test.ts",
+            "pkgs/billing-stripe-server-ts/tests/membership-mapping.test.ts",
+            "pkgs/billing-paddle-shared-ts/tests/payment-callback.test.ts"
+          ]
+        },
+        {
+          "id": "fin-tla-formal-monetization-proof",
+          "scenario": "TLA+ / TLC formal proof of monetization lifecycle safety (18,072 distinct states), liveness (4,872 distinct states), zero undefined user states, and 4 killed invariant mutants",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-harness-ts/tests/monetization-lifecycle-tla.test.ts",
+            "libs/billing-harness-ts/tests/reconciliation-tla.test.ts"
+          ]
+        },
+        {
+          "id": "fin-total-ui-state-space",
+          "scenario": "Exhaustive 1,344-state Cartesian verification of buildBillingView and non-throwing currency formatting across malformed/corrupt rows",
+          "status": "verified_automated",
+          "tests": [
+            "libs/billing-client-ts/tests/billing-view-model-exhaustive.test.ts"
+          ]
+        }
+      ]
+    }
+  ]
+}

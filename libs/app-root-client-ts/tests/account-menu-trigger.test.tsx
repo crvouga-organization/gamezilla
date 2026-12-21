@@ -4,6 +4,7 @@ import { AppHeaderGlobalMenu } from '@libs/app-root-client-ts/app-header-global-
 import { AppHeaderGlobalMenuView } from '@libs/app-root-client-ts/app-header-global-menu-view';
 import { DevicePortsProvider } from '@libs/app-root-client-ts/device-ports-context';
 import { OfflinePreferenceProvider } from '@libs/app-root-client-ts/offline-preference';
+import { waitsForOpening } from '@libs/app-root-client-ts/opening-route';
 import { SyncStatusRoot } from '@libs/app-root-client-ts/sync-status-context';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
@@ -89,6 +90,27 @@ test('a signed-in account opens Account from its menu', () => {
   expect(screen.queryByRole('menuitem', { name: 'Sign in' })).toBeNull();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
   expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+test('shows a Billing menu item navigating to /more/billing when canViewBilling is true', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      canViewBilling
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Billing' }));
+  expect(navigate).toHaveBeenCalledWith('/more/billing');
+  expect(waitsForOpening('/more/billing')).toBe(true);
+  expect(waitsForOpening('/profile/billing')).toBe(false);
 });
 
 function mountGlobalMenu(): void {
