@@ -9,6 +9,9 @@
     & [data-component="GameTableSeat"] span:last-child:empty {
       display: none;
     }
+    & div:has(> p[aria-live] + button) > button {
+      padding-inline: var(--ui-space-1);
+    }
     & [data-confirm-slot] {
       inset-inline: calc(-1 * var(--ui-space-1));
       width: auto;

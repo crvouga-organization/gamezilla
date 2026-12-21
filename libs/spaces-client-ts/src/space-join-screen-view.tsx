@@ -397,7 +397,7 @@ function SpaceJoinConditions(props: {
   return (
     <>
       <Show when={props.joining.status === 'live' && props.joining.joinPending}>
-        <Alerts scope="page" lifetime="condition">
+        <Alerts scope="initial-blocker" lifetime="condition">
           <Alert
             severity="warning"
             dataSet={{ testid: Handles.spaceJoinNotConfirmed }}

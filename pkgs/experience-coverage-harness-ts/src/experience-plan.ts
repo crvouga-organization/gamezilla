@@ -50,7 +50,7 @@ export function environments(desktop: boolean) {
   });
 }
 
-export function boundary(
+function boundary(
   base: ScreenScenarioSpec,
   environment: ReturnType<typeof environments>[number]
 ): ScreenScenarioSpec {
@@ -91,6 +91,10 @@ function representatives<T>(
 }
 
 export const regressions = [
+  'screens-games-hearts-variants--guaranteed-claim@390x480-light-iphone',
+  'screens-games-hearts-board--passing@599x360-dark-none',
+  'screens-games-battleship-board--correct-target-before-firing@600x360-light-iphone',
+  'screens-space-join--join-not-confirmed@844x390-dark-iphone',
   'screens-shell-app-bar--reconnecting-with-long-labels-1440@1279x800-light-none',
   'screens-games-hearts-board--pass-through-first-trick@915x560-light-none',
   'screens-games-hearts-board--queen-taken@915x561-light-none',

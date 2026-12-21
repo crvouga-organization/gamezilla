@@ -189,7 +189,7 @@ if (values.list) {
   publish(
     states.map((s) => ({ ...unverified(s), reason: 'Capture incomplete' }))
   );
-  const interactive = key ? new Set([key]) : smoke;
+  const interactive = targeted ? new Set(plan.required) : smoke;
   const observed = await capture({
     directory,
     out,

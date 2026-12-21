@@ -93,16 +93,19 @@ export function buildVlmRubricPrompt(screen: RankedScreen): string {
   return reviewPrompt(rankedFrame(screen), 'primary');
 }
 
-let activeProvider: string | undefined;
-let reviews = new Map<string, VlmCritique>();
-
-function providerReviews(apiKey: string | undefined) {
-  if (activeProvider !== apiKey) {
-    activeProvider = apiKey;
-    reviews = new Map();
-  }
-  return reviews;
+function createReviewCache() {
+  let activeProvider: string | undefined;
+  let reviews = new Map<string, VlmCritique>();
+  return (apiKey: string | undefined) => {
+    if (activeProvider !== apiKey) {
+      activeProvider = apiKey;
+      reviews = new Map();
+    }
+    return reviews;
+  };
 }
+
+const providerReviews = createReviewCache();
 
 function validateInput(
   config: VlmCritiqueConfig,
