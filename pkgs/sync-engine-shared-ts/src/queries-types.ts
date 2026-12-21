@@ -52,6 +52,10 @@ type QueryEntryChannel<P> = {
   bivarianceHack(params: P, ctx: QueryChannelsCtx): Topic[];
 }['bivarianceHack'];
 
+type QuerySharedCacheTopic<P> = {
+  bivarianceHack(params: P): Topic | undefined;
+}['bivarianceHack'];
+
 type QueryRead<P, Row extends Record<string, unknown>> = {
   bivarianceHack(params: P): Sql<Row>;
 }['bivarianceHack'];
@@ -74,6 +78,7 @@ export type QueryDef<
   readonly allowAnon?: boolean;
   readonly entryChannel?: QueryEntryChannel<P> | false;
   readonly sharedCacheTopic?: Topic;
+  readonly sharedCacheTopicFor?: QuerySharedCacheTopic<P>;
   readonly hydrates: readonly string[];
   readonly read?: QueryRead<P, Row>;
 };

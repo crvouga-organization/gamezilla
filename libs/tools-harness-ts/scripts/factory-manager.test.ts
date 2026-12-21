@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -189,6 +190,18 @@ test('only the merge lane updates PRs that are behind main (regression: factory-
   if (config === null) return;
   const { managerPrompt } = config;
   expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
+  const inputDigest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-lane-input.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${inputDigest}  $d/factory-lane-input.ts" | shasum -a 256 -c - >/dev/null;`
+  );
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-merge-lane.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${digest}  $d/lane.ts" | shasum -a 256 -c - >/dev/null; bun "$d/lane.ts" "$REPO"`
+  );
   expect(managerPrompt).toContain(
     'run this fixed command exactly once per sweep'
   );
@@ -287,4 +300,15 @@ test('both issue and PR workers leave SLO closure to verified recovery', () => {
     expect(message).toContain('Refs #<N>');
     expect(message).not.toContain('close it if not');
   }
+});
+
+test('factory pause discovery is independent of the bounded work list', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const pause = prompt.indexOf(
+    'gh issue list --repo "$REPO" --state open --label factory-paused --limit 1 --json number'
+  );
+  expect(pause).toBeGreaterThan(0);
+  expect(pause).toBeLessThan(prompt.indexOf('gh pr list'));
+  expect(prompt).toContain('successful empty array');
 });
