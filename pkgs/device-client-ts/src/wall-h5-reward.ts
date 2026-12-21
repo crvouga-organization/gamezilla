@@ -3,8 +3,28 @@ import type { RewardProvider } from './solid';
 
 import { adBreak } from './wall-web-device';
 
-function initialize(client: string, script: () => HTMLScriptElement) {
+export type WebRewardsOptions = {
+  readonly isAdFree?: () => boolean;
+  readonly personalizedAdsAllowed?: () => boolean;
+};
+
+type AdsenseQueue = unknown[] & {
+  requestNonPersonalizedAds?: number;
+};
+
+function applyPrivacyPreference(personalizedAds: boolean): void {
+  const host: Window & { adsbygoogle?: AdsenseQueue } = window;
+  const queue = (host.adsbygoogle ??= []);
+  queue.requestNonPersonalizedAds = personalizedAds ? 0 : 1;
+}
+
+function initialize(
+  client: string,
+  script: () => HTMLScriptElement,
+  personalizedAds: boolean
+) {
   return new Promise<void>((resolve, reject) => {
+    applyPrivacyPreference(personalizedAds);
     const tag = script();
     tag.async = true;
     tag.crossOrigin = 'anonymous';
@@ -12,12 +32,16 @@ function initialize(client: string, script: () => HTMLScriptElement) {
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
       client;
     tag.dataset['adClient'] = client;
-    const timeout = window.setTimeout(
-      () => reject(new Error('Ads unavailable')),
-      15000
-    );
+    if (!personalizedAds) {
+      tag.dataset['npa'] = '1';
+    }
+    const timeout = window.setTimeout(() => {
+      tag.remove();
+      reject(new Error('Ads unavailable'));
+    }, 15000);
     tag.onerror = () => {
       window.clearTimeout(timeout);
+      tag.remove();
       reject(new Error('Ads unavailable'));
     };
     adBreak({
@@ -31,16 +55,27 @@ function initialize(client: string, script: () => HTMLScriptElement) {
     document.head.append(tag);
   });
 }
-export function webRewards(script: () => HTMLScriptElement): RewardProvider {
+
+export function webRewards(
+  script: () => HTMLScriptElement,
+  options?: WebRewardsOptions
+): RewardProvider {
   let ready: Promise<void> | undefined;
   return {
     platform: 'web',
     async play(client: string) {
+      if (options?.isAdFree?.() === true) {
+        throw new Error('Ads disabled for ad-free account');
+      }
       if (!/^ca-pub-\d{16}$/.test(client)) throw new Error('Invalid publisher');
-      await (ready ??= initialize(client, script).catch((error) => {
-        ready = undefined;
-        throw error;
-      }));
+      const personalizedAds = options?.personalizedAdsAllowed?.() === true;
+      applyPrivacyPreference(personalizedAds);
+      await (ready ??= initialize(client, script, personalizedAds).catch(
+        (error) => {
+          ready = undefined;
+          throw error;
+        }
+      ));
       return requestReward(adBreak);
     },
   };

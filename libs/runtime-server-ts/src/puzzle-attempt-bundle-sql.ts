@@ -86,22 +86,19 @@ export function unfinishedPackAttemptsBundleSql(args: {
   readonly unfinished: Sql<unknown>;
 }): Sql<unknown> {
   return sql`
-    WITH ranked AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id,
-        game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
-        ROW_NUMBER() OVER (
-          PARTITION BY game_id, pack_revision_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
-      FROM puzzle_content_attempts
-      WHERE owner_id = ${args.actor} AND game_id IN (${args.games})
-        AND ${args.older} AND pack_revision_id IN (${args.packs}) AND ${args.unfinished}
-    ),
-    sel AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id,
-        game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version
-      FROM ranked
-      WHERE CAST(recency AS BIGINT) <= 32
+    WITH sel AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY game_id, pack_revision_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
+        FROM puzzle_content_attempts
+        WHERE owner_id = ${args.actor} AND game_id IN (${args.games})
+          AND ${args.older} AND pack_revision_id IN (${args.packs}) AND ${args.unfinished}
+      ) AS ranked
+      WHERE CAST(ranked.recency AS BIGINT) <= 32
     ),
     ${attemptBundleTail(args.actor)}
   `;
@@ -113,30 +110,23 @@ export function packProgressBundleSql(args: {
   readonly bundled: string;
 }): Sql<unknown> {
   return sql`
-    WITH ranked AS (
-      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id,
-        game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
-        ROW_NUMBER() OVER (
-          PARTITION BY pack_revision_id, source_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
-      FROM puzzle_content_attempts
-      WHERE owner_id = ${args.actor} AND game_id = ${args.gameId}
-        AND pack_revision_id LIKE ${args.bundled} AND mode = 'ordinary'
-    ),
-    comp_ids AS (
-      SELECT puzzle_revision_id, statistics
-      FROM puzzle_content_completions
-      WHERE owner_id = ${args.actor} AND puzzle_revision_id LIKE ${args.bundled}
-    ),
-    sel AS (
-      SELECT r.id, r.created_at, r.updated_at, r.deleted_at, r.owner_id, r.puzzle_id, r.source_id,
-        r.game_id, r.mode, r.pack_revision_id, r.current_position_id, r.activity_order, r.rules_version,
-        (c.puzzle_revision_id IS NOT NULL) AS is_completed
-      FROM ranked AS r
-      LEFT JOIN comp_ids AS c ON c.puzzle_revision_id = r.source_id
-      WHERE c.puzzle_revision_id IS NULL
-        OR (CAST(r.recency AS BIGINT) = 1 AND c.statistics LIKE '%"stars"%')
+    WITH sel AS (
+      SELECT ranked.id, ranked.created_at, ranked.updated_at, ranked.deleted_at, ranked.owner_id, ranked.puzzle_id, ranked.source_id, ranked.game_id, ranked.mode, ranked.pack_revision_id, ranked.current_position_id, ranked.activity_order, ranked.rules_version,
+        CASE WHEN c.id IS NULL THEN 1 ELSE 0 END AS is_unfinished
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY pack_revision_id, source_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
+        FROM puzzle_content_attempts
+        WHERE owner_id = ${args.actor} AND game_id = ${args.gameId}
+          AND pack_revision_id LIKE ${args.bundled} AND mode = 'ordinary'
+      ) AS ranked
+      LEFT JOIN puzzle_content_completions AS c
+        ON c.owner_id = ${args.actor} AND c.puzzle_revision_id = ranked.source_id
+      WHERE c.id IS NULL
+        OR (CAST(ranked.recency AS BIGINT) = 1 AND c.statistics LIKE '%"stars"%')
     )
     SELECT a.id, 'attempt' AS row_kind, a.created_at, a.updated_at, a.deleted_at, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode, a.pack_revision_id, a.current_position_id, a.activity_order, a.rules_version, CAST(NULL AS TEXT) AS attempt_id, CAST(NULL AS TEXT) AS parent_id, CAST(NULL AS TEXT) AS history, CAST(NULL AS BOOLEAN) AS conflicted, CAST(NULL AS TEXT) AS document_id, CAST(NULL AS TEXT) AS kind, CAST(NULL AS BIGINT) AS edition, CAST(NULL AS TEXT) AS title, CAST(NULL AS TEXT) AS description, CAST(NULL AS TEXT) AS difficulty, CAST(NULL AS TEXT) AS definition
     FROM sel AS a
@@ -149,9 +139,9 @@ export function packProgressBundleSql(args: {
     SELECT r.id, 'revision', r.created_at, r.updated_at, r.deleted_at, r.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), r.game_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), r.rules_version, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BOOLEAN), r.document_id, r.kind, r.edition, r.title, r.description, r.difficulty, r.definition
     FROM puzzle_content_revisions AS r
     WHERE r.id IN (
-      SELECT source_id FROM sel WHERE NOT is_completed
+      SELECT source_id FROM sel WHERE is_unfinished = 1
       UNION
-      SELECT pack_revision_id FROM sel WHERE NOT is_completed AND pack_revision_id IS NOT NULL
+      SELECT pack_revision_id FROM sel WHERE is_unfinished = 1 AND pack_revision_id IS NOT NULL
     )
     ORDER BY 2, 1
   `;

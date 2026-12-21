@@ -10,6 +10,7 @@ const QUERY_STATEMENT_BUDGETS: Readonly<Record<string, number>> = {
   onlineSpaceHosts: 1,
   recommendedSpaces: 1,
   recommendedFriends: 2,
+  searchPeople: 2,
   userActivityFeed: 3,
   userFriendsList: 3,
   userProfileView: 3,

@@ -9,18 +9,40 @@ import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
-import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import {
+  useLocalSearchParams,
+  usePathname,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect } from 'solid-js';
 
 import { SpaceProbe } from './space-probe';
-import { openSpaceDetail, useSpaceRouteId } from './space-routes';
+import {
+  openSpaceDetail,
+  SPACE_GAME_PARAM,
+  useSpaceRouteId,
+} from './space-routes';
 import { takeUnattempted } from './take-unattempted';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 
 const STOP_SPACE_MUTATION = deferredModule(
   () => import('@libs/spaces-shared-ts/stop-space-mutation')
 );
+
+const ACTIVE_GAME_PATH = /^\/(?:play|games?|match(?:es)?|daily-game)(?:\/|$)/;
+
+export function isActiveGameRoute(
+  pathname: string,
+  gameParam?: string | string[] | undefined
+): boolean {
+  if (ACTIVE_GAME_PATH.test(pathname)) return true;
+  if (typeof gameParam === 'string') return gameParam.length > 0;
+  if (Array.isArray(gameParam)) {
+    return gameParam.some((entry) => entry.length > 0);
+  }
+  return false;
+}
 
 type HostedRow = { readonly id: string; readonly host_id: string | null };
 
@@ -89,6 +111,24 @@ function useAcknowledgeCollapseRefusals(
   );
 }
 
+function useIsActiveGameRoute(): Accessor<boolean> {
+  const pathname = usePathname();
+  const searchParams = useLocalSearchParams<{
+    game?: string | undefined;
+  }>();
+  return () => isActiveGameRoute(pathname(), searchParams()[SPACE_GAME_PARAM]);
+}
+
+function useStopSpaceMutation(collapseMutationIds: Set<string>) {
+  const mutationClient = useMutationClient();
+  return async (spaceId: string) => {
+    const { stopSpaceMutation } = await STOP_SPACE_MUTATION.load();
+    const result = await mutationClient.mutate(stopSpaceMutation, { spaceId });
+    if (result.ok) collapseMutationIds.add(result.mutationId);
+    return result;
+  };
+}
+
 export function HostingCollapse(props: {
   readonly note: (decision: Decision) => void;
 }): JSX.Element {
@@ -98,18 +138,13 @@ export function HostingCollapse(props: {
   const limit = useLimitRead(LIMIT.hostedSpaces, () =>
     Math.max(0, hosted.count() - 1)
   );
-  const mutationClient = useMutationClient();
   const router = useRouter();
+  const inActiveGame = useIsActiveGameRoute();
   const routeId = useSpaceRouteId();
   const collapsing: { current: boolean } = { current: false };
   const attempted = new Set<string>();
   const collapseMutationIds = new Set<string>();
-  const stopSpace = async (spaceId: string) => {
-    const { stopSpaceMutation } = await STOP_SPACE_MUTATION.load();
-    const result = await mutationClient.mutate(stopSpaceMutation, { spaceId });
-    if (result.ok) collapseMutationIds.add(result.mutationId);
-    return result;
-  };
+  const stopSpace = useStopSpaceMutation(collapseMutationIds);
 
   useAcknowledgeCollapseRefusals(collapseMutationIds);
 
@@ -117,6 +152,7 @@ export function HostingCollapse(props: {
     () => {
       const ids = spaces.ids();
       if (
+        inActiveGame() ||
         !engine.status().online ||
         hosted.isLoading() ||
         spaces.isLoading() ||

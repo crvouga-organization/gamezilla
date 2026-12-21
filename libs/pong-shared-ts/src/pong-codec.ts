@@ -1,5 +1,5 @@
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
-import { arcadeSchema, statsSchema } from './pong-arcade';
+import type { Arcade } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import type { PongPaddle, PongState } from './pong-state';
 import { otherPongSide } from './pong-state';
@@ -122,9 +122,55 @@ function paddleFields(paddle: PongPaddle): PongPaddle {
   return { y: paddle.y, input: paddle.input, inputTick: paddle.inputTick };
 }
 
+function canonicalArcade(a: Arcade): Arcade {
+  return {
+    frequency: a.frequency,
+    clock: a.clock,
+    index: a.index,
+    owner: a.owner,
+    pickup: a.pickup
+      ? {
+          kind: a.pickup.kind,
+          x: a.pickup.x,
+          y: a.pickup.y,
+          ready: a.pickup.ready,
+        }
+      : null,
+    active: a.active,
+    remaining: a.remaining,
+    beneficiary: a.beneficiary,
+    held: a.held,
+    extra: a.extra
+      ? {
+          x: a.extra.x,
+          y: a.extra.y,
+          vx: a.extra.vx,
+          vy: a.extra.vy,
+          cooldown: a.extra.cooldown,
+        }
+      : null,
+  };
+}
+
+function canonicalStats(
+  s: NonNullable<PongState['stats']>
+): NonNullable<PongState['stats']> {
+  return {
+    peak: s.peak,
+    rally: s.rally,
+    best: s.best,
+    collected: s.collected,
+    serveWins: s.serveWins,
+    freeze: s.freeze,
+    impact: s.impact,
+    x: s.x,
+    y: s.y,
+  };
+}
+
 function arcadeSettings(variant: PongVariant) {
   return {
-    ...(variant.arcade && { arcade: arcadeSchema.parse(variant.arcade) }),
+    ...(variant.arcade && { arcade: canonicalArcade(variant.arcade) }),
     ...(variant.training && { training: variant.training }),
     ...(variant.acceleration && { acceleration: variant.acceleration }),
   };
@@ -170,7 +216,7 @@ function canonical(state: PongState): PongState {
       points: feedback.points,
       serves: feedback.serves,
     },
-    ...(state.stats && { stats: statsSchema.parse(state.stats) }),
+    ...(state.stats && { stats: canonicalStats(state.stats) }),
   };
 }
 

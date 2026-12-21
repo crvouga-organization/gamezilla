@@ -8,6 +8,7 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import {
   readAttemptWithSource,
+  readAttemptWithSourceFromTx,
   readContentAttempt,
   resolveAttemptDefinition,
 } from './attempt-store';
@@ -23,6 +24,10 @@ export const restartPuzzleAttemptMutation = (
     sealsAtWrite: true,
     retainRowsOnRejection: true,
     args: attemptStartSchema.extend({ earlierAttemptId: contentId }).strict(),
+    readAhead(tx, args) {
+      void readAttemptWithSourceFromTx(tx, args.earlierAttemptId);
+      void readContentAttempt(tx, args.attemptId);
+    },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
       const [earlierRows, permissions, existingAttempt] = await Promise.all([

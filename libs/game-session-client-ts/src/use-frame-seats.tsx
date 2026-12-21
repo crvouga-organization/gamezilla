@@ -3,7 +3,11 @@ import type {
   GameSessionParticipant,
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { GAME_SESSION_SIDES } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  GAME_SESSION_SIDES,
+  gameSessionAwaitingSetup,
+  gameSessionSetupReadySides,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
 import type { GamePlayerState } from '@pkgs/game-ui-client-ts/participants';
 import {
@@ -62,6 +66,9 @@ export function frameSeatDeciding(
 ): boolean {
   if (game.status !== 'active') return false;
   if (model.mySide() === side && frameViewerHeld(model)) return false;
+
+  if (gameSessionAwaitingSetup(game))
+    return !gameSessionSetupReadySides(game).includes(side);
 
   return game.awaiting.length > 0
     ? game.awaiting.includes(side)
@@ -169,13 +176,15 @@ export function useFrameTable(
   ): FramePlaySeat => {
     const reading = readings()[side];
     const participant = game[side];
+    const awaitingSetup = gameSessionAwaitingSetup(game);
+    const setupReady = gameSessionSetupReadySides(game).includes(side);
     return {
       ...seat(game, side),
       stat: reading?.stat ?? null,
       state: seatState(model, reading?.out === true, participant),
       standIn: game.standIns.includes(side),
-      committed: game.committed.includes(side),
-      choosing: game.awaiting.includes(side),
+      committed: awaitingSetup ? setupReady : game.committed.includes(side),
+      choosing: awaitingSetup ? !setupReady : game.awaiting.includes(side),
       facts: reading?.facts ?? [],
       deciding: frameSeatDeciding(game, side, model),
       reclaim:

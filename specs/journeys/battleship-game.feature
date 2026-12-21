@@ -9,8 +9,8 @@ Feature: Play Battleship
       When Alice and Bob play Battleship from fresh devices
       Then Alice and Bob see the same completed Battleship game
 
-  Rule: A guest can start Battleship against a bot with a fleet ready to play
-    No counter-example: the game provides a fleet when the guest starts against a bot.
+  Rule: A guest can start Battleship against a bot and place their fleet in the opening play phase
+    No counter-example: Battleship begins every game with its ship placement phase.
 
     Scenario: A fresh guest opens the Battleship board against a bot
       When Alice starts "Battleship" with bots from a fresh device

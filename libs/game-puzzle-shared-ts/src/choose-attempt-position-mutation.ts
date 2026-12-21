@@ -4,13 +4,42 @@ import {
 } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  type MutationDb,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 import { readContentAttempt } from './attempt-store';
 import type { AttemptPosition } from './attempt-types';
 import { contentId } from './content-types';
 import { saveAttemptPosition } from './save-attempt-position';
+
+function isAttemptPositionRows(value: unknown): value is AttemptPosition[] {
+  return Array.isArray(value);
+}
+
+function readContinuationPositions(
+  tx: MutationDb,
+  args: {
+    readonly positionId: string;
+    readonly expectedPositionId: string;
+    readonly continuationId: string;
+  }
+): Promise<AttemptPosition[]> {
+  return rememberRead(
+    tx,
+    `puzzle-continuation-positions:${args.positionId}:${args.expectedPositionId}:${args.continuationId}`,
+    () =>
+      tx.query(
+        sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${args.positionId}, ${args.expectedPositionId}, ${args.continuationId})`
+      ),
+    isAttemptPositionRows
+  );
+}
 
 export const choosePuzzleContinuationMutation = defineMutation({
   name: 'choosePuzzleContinuation',
@@ -23,13 +52,15 @@ export const choosePuzzleContinuationMutation = defineMutation({
       continuationId: contentId,
     })
     .strict(),
+  readAhead(tx, args) {
+    void readContentAttempt(tx, args.attemptId);
+    void readContinuationPositions(tx, args);
+  },
   async run(ctx, args) {
     const [attempt, permissions, positions] = await Promise.all([
       readContentAttempt(ctx.tx, args.attemptId),
       readMutationPermissionSnapshot(ctx),
-      ctx.tx.query(
-        sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${args.positionId}, ${args.expectedPositionId}, ${args.continuationId})`
-      ),
+      readContinuationPositions(ctx.tx, args),
     ]);
     requireInMutationSnapshot(permissions, PERMISSION.puzzlesEditAttempt, {
       puzzlePlayerId: attempt?.owner_id ?? '',

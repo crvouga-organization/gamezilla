@@ -8,13 +8,31 @@ import type {
   AppLimit,
   AppPermission,
   AppPolicyKey,
+  AppQuota,
+  PlanUsageLimits,
+  UsageLimitsConfig,
 } from './permission-catalog';
-import { ACTION, LIMIT, PERMISSION, ROLE } from './permission-catalog';
+import {
+  ACTION,
+  buildPolicyUnlockRefs,
+  DEFAULT_USAGE_LIMITS,
+  LIMIT,
+  PERMISSION,
+  parseUsageLimitsConfig,
+  ROLE,
+} from './permission-catalog';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
+
+export {
+  DEFAULT_USAGE_LIMITS,
+  type PlanUsageLimits,
+  parseUsageLimitsConfig,
+  type UsageLimitsConfig,
+};
 
 export const PERMISSION_POLICY_VERSION = '2026-12-20.1';
 
-export const ADMIN_PERMISSIONS = [
+const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
   PERMISSION.puzzlesManage,
   PERMISSION.observatoryView,
@@ -28,12 +46,6 @@ export const ADMIN_PERMISSIONS = [
 
 const UNLIMITED: QuotaGrant = { limit: null, window: 'day' };
 
-const ANONYMOUS_RATED: QuotaGrant = {
-  limit: 20,
-  window: 'day',
-  resetBoundary: 'utcMidnight',
-};
-
 export const GUEST_MATCHED_GAMES_PER_DAY = 10;
 
 export const FREE_MATCHED_GAMES_PER_DAY = 15;
@@ -41,11 +53,35 @@ export const MATCHED_GAMES_PER_REWARD = 3;
 
 export const MATCHED_GAMES_LEFT_SHOWN_AT = 3;
 
-const ANONYMOUS_MATCHED: QuotaGrant = {
-  limit: GUEST_MATCHED_GAMES_PER_DAY,
+const BUG_REPORT_ADMIN: QuotaGrant = {
+  limit: null,
   window: 'day',
   resetBoundary: 'utcMidnight',
 };
+
+const ADMIN_QUOTAS = {
+  [ACTION.bugReportSubmit]: BUG_REPORT_ADMIN,
+} as const;
+
+function dailyQuota(limit: number | null): QuotaGrant {
+  return limit === null
+    ? UNLIMITED
+    : { limit, window: 'day', resetBoundary: 'utcMidnight' };
+}
+
+function buildPlanQuotas(
+  limits: UsageLimitsConfig,
+  plan: keyof PlanUsageLimits
+): Readonly<Record<AppQuota, QuotaGrant>> {
+  return {
+    [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[plan]),
+    [ACTION.puzzleHintUse]: dailyQuota(limits.puzzleHints[plan]),
+    [ACTION.puzzlePlayStart]: dailyQuota(limits.puzzlesPlayed[plan]),
+    [ACTION.onlineGameStart]: dailyQuota(limits.onlineGames[plan]),
+    [ACTION.matchedGameStart]: dailyQuota(limits.matchedGames[plan]),
+    [ACTION.bugReportSubmit]: dailyQuota(limits.bugReports[plan]),
+  };
+}
 
 const ACCOUNT_ONLY: readonly AppPermission[] = [
   PERMISSION.adminAccess,
@@ -69,45 +105,6 @@ const BILLING_OFFER: readonly AppPermission[] = [
   PERMISSION.billingSubscribe,
   PERMISSION.billingManage,
 ];
-
-const SIGN_UP_UNLOCK = {
-  requires_account: { titleKey: 'unlock.account.title', ctaTarget: 'signup' },
-} as const;
-const PRIVACY_UNLOCK = {
-  ...SIGN_UP_UNLOCK,
-  requires_recent_proof: {
-    titleKey: 'unlock.privacy.proof.title',
-    bodyKey: 'unlock.privacy.proof.body',
-    ctaTarget: 'signup',
-  },
-  requires_connection: {
-    titleKey: 'unlock.privacy.connection.title',
-    bodyKey: 'unlock.privacy.connection.body',
-  },
-} as const;
-
-function notGranted(topic: string) {
-  return {
-    not_granted: {
-      titleKey: `unlock.${topic}.title`,
-      bodyKey: `unlock.${topic}.body`,
-    },
-  } as const;
-}
-
-function sameWhenBlocked(topic: string) {
-  const { not_granted } = notGranted(topic);
-  return { not_granted, restricted: not_granted } as const;
-}
-
-function explainedAs(
-  permissions: readonly AppPermission[],
-  topic: string
-): Record<string, ReturnType<typeof notGranted>> {
-  return Object.fromEntries(
-    permissions.map((permission) => [permission, notGranted(topic)])
-  );
-}
 
 const TEAM_PAGES = ADMIN_PERMISSIONS.filter(
   (permission) => permission !== PERMISSION.puzzlesManage
@@ -245,22 +242,58 @@ const SOCIAL_ROLES: Readonly<Record<string, Role>> = {
   ...Object.fromEntries(PROFILE_SECTIONS.flatMap(audienceRoles)),
 };
 
-export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
-  AppPolicyKey,
-  AppLimit
-> = definePolicy<AppPolicyKey, AppLimit>({
-  version: PERMISSION_POLICY_VERSION,
-  activeFromMs: 0,
-  roles: {
-    [ROLE.baseline]: {
-      when: 'always',
-      permissions: [
-        PERMISSION.billingView,
-        PERMISSION.profileEdit,
-        PERMISSION.puzzlesCreateContent,
-        PERMISSION.puzzlesReadOwnContent,
-      ],
+const POLICY_RESTRICTIONS: NonNullable<
+  PermissionPolicy<AppPolicyKey, AppLimit>['restrictions']
+> = {
+  accountOnly: {
+    when: { auth: 'anonymous' },
+    deny: ACCOUNT_ONLY,
+    reason: 'requires_account',
+  },
+  billingOff: {
+    when: { billing: 'off' },
+    deny: BILLING_OFFER,
+    reason: 'not_granted',
+  },
+  blockedPerson: {
+    when: { relation: 'blocked' },
+    deny: [
+      PERMISSION.friendsSendRequest,
+      PERMISSION.spacesInviteUser,
+      ...PROFILE_VIEWS,
+    ],
+    reason: 'restricted',
+  },
+  spaceClosedToOutsider: {
+    when: {
+      spaceVisibility: 'private',
+      spaceListed: false,
+      spaceFriendOfHost: false,
+      spacePresence: null,
     },
+    deny: [PERMISSION.spacesJoin],
+    reason: 'not_granted',
+  },
+  alreadySubscribed: {
+    when: { subscription: 'live' },
+    deny: [PERMISSION.billingSubscribe],
+    reason: 'not_granted',
+  },
+};
+
+const POLICY_UNLOCK_REFS = buildPolicyUnlockRefs({
+  spaceHost: SPACE_HOST_PERMISSIONS,
+  spaceMember: SPACE_MEMBER_PERMISSIONS,
+  gameCreator: GAME_CREATOR_PERMISSIONS,
+  puzzleAuthor: PUZZLE_AUTHOR_PERMISSIONS,
+  teamPages: TEAM_PAGES,
+  profileViews: PROFILE_VIEWS,
+});
+
+function buildPlanRoles(
+  limits: UsageLimitsConfig
+): Readonly<Record<string, Role>> {
+  return {
     [ROLE.planGuest]: {
       when: { auth: 'anonymous' },
       permissions: [
@@ -271,206 +304,112 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
         ...MATCHMAKING_PERMISSIONS,
       ],
       limits: {
-        [LIMIT.hostedSpaces]: 1,
+        [LIMIT.hostedSpaces]: limits.hostedSpaces.guest,
         [LIMIT.unfinishedMultiplayerGames]: 1,
       },
-      quotas: {
-        [ACTION.puzzleRatedSolve]: ANONYMOUS_RATED,
-        [ACTION.matchedGameStart]: ANONYMOUS_MATCHED,
-      },
+      quotas: buildPlanQuotas(limits, 'guest'),
     },
     [ROLE.planFree]: {
       when: { auth: 'verified', membership: 'none' },
       permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
       limits: {
-        [LIMIT.hostedSpaces]: 1,
+        [LIMIT.hostedSpaces]: limits.hostedSpaces.free,
         [LIMIT.unfinishedMultiplayerGames]: 1,
       },
-      quotas: {
-        [ACTION.puzzleRatedSolve]: UNLIMITED,
-        [ACTION.matchedGameStart]: {
-          ...ANONYMOUS_MATCHED,
-          limit: FREE_MATCHED_GAMES_PER_DAY,
-        },
-      },
+      quotas: buildPlanQuotas(limits, 'free'),
     },
     [ROLE.planPaid]: {
       when: { auth: 'verified', membership: 'active' },
       permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
       limits: {
-        [LIMIT.hostedSpaces]: null,
+        [LIMIT.hostedSpaces]: limits.hostedSpaces.paid,
         [LIMIT.unfinishedMultiplayerGames]: 1,
       },
-      quotas: {
-        [ACTION.puzzleRatedSolve]: UNLIMITED,
-        [ACTION.matchedGameStart]: UNLIMITED,
-      },
+      quotas: buildPlanQuotas(limits, 'paid'),
     },
-    [ROLE.puzzleAuthor]: {
-      permissions: PUZZLE_AUTHOR_PERMISSIONS,
+  };
+}
+
+function buildRoles(
+  limits: UsageLimitsConfig,
+  adminAccountIds: readonly string[]
+): Readonly<Record<string, Role>> {
+  return {
+    [ROLE.baseline]: {
+      when: 'always',
+      permissions: [
+        PERMISSION.billingView,
+        PERMISSION.profileEdit,
+        PERMISSION.puzzlesCreateContent,
+        PERMISSION.puzzlesReadOwnContent,
+      ],
     },
-    [ROLE.puzzlePlayer]: {
-      permissions: [PERMISSION.puzzlesEditAttempt],
-    },
+    ...buildPlanRoles(limits),
+    [ROLE.puzzleAuthor]: { permissions: PUZZLE_AUTHOR_PERMISSIONS },
+    [ROLE.puzzlePlayer]: { permissions: [PERMISSION.puzzlesEditAttempt] },
     ...SOCIAL_ROLES,
     [ROLE.admin]: {
-      when: { auth: 'verified', accountId: [] },
+      when: {
+        auth: 'verified',
+        accountId: [...new Set(adminAccountIds)].sort(),
+      },
       permissions: [...ADMIN_PERMISSIONS],
+      quotas: ADMIN_QUOTAS,
     },
-    [ROLE.spaceMember]: {
-      permissions: SPACE_MEMBER_PERMISSIONS,
-    },
+    [ROLE.spaceMember]: { permissions: SPACE_MEMBER_PERMISSIONS },
     [ROLE.spaceHost]: {
       grants: [ROLE.spaceMember],
       permissions: SPACE_HOST_PERMISSIONS,
     },
-    [ROLE.gameSessionCreator]: {
-      permissions: GAME_CREATOR_PERMISSIONS,
-    },
-  },
-  restrictions: {
-    accountOnly: {
-      when: { auth: 'anonymous' },
-      deny: ACCOUNT_ONLY,
-      reason: 'requires_account',
-    },
-    billingOff: {
-      when: { billing: 'off' },
-      deny: BILLING_OFFER,
-      reason: 'not_granted',
-    },
-    blockedPerson: {
-      when: { relation: 'blocked' },
-      deny: [
-        PERMISSION.friendsSendRequest,
-        PERMISSION.spacesInviteUser,
-        ...PROFILE_VIEWS,
-      ],
-      reason: 'restricted',
-    },
-    spaceClosedToOutsider: {
-      when: {
-        spaceVisibility: 'private',
-        spaceListed: false,
-        spaceFriendOfHost: false,
-        spacePresence: null,
-      },
-      deny: [PERMISSION.spacesJoin],
-      reason: 'not_granted',
-    },
-    alreadySubscribed: {
-      when: { subscription: 'live' },
-      deny: [PERMISSION.billingSubscribe],
-      reason: 'not_granted',
-    },
-  },
-  unlockRefs: {
-    ...explainedAs(SPACE_HOST_PERMISSIONS, 'host-only'),
-    ...explainedAs(SPACE_MEMBER_PERMISSIONS, 'members-only'),
-    ...explainedAs(GAME_CREATOR_PERMISSIONS, 'game-creator-only'),
-    ...explainedAs(PUZZLE_AUTHOR_PERMISSIONS, 'author-only'),
-    ...explainedAs(TEAM_PAGES, 'team-only'),
-    ...Object.fromEntries(
-      PROFILE_VIEWS.map((view) => [view, sameWhenBlocked('profile-private')])
-    ),
-    [PERMISSION.spacesJoin]: notGranted('space-private'),
-    [PERMISSION.spacesInviteUser]: sameWhenBlocked('space-invite'),
-    [PERMISSION.puzzlesEditAttempt]: notGranted('attempt-owner'),
-    [PERMISSION.billingView]: notGranted('billing-off'),
-    [PERMISSION.friendsUse]: {
-      requires_account: {
-        titleKey: 'unlock.friends.title',
-        bodyKey: 'unlock.friends.body',
-        ctaTarget: 'signup',
-      },
-    },
-    [PERMISSION.peopleSearch]: {
-      requires_account: {
-        titleKey: 'unlock.people-search.title',
-        bodyKey: 'unlock.people-search.body',
-        ctaTarget: 'signup',
-      },
-    },
-    [PERMISSION.notificationsReceive]: {
-      requires_account: {
-        titleKey: 'unlock.notifications.title',
-        bodyKey: 'unlock.notifications.body',
-        ctaTarget: 'signup',
-      },
-    },
-    [PERMISSION.billingSubscribe]: {
-      requires_account: {
-        titleKey: 'unlock.billing-subscribe.title',
-        ctaTarget: 'signup',
-      },
-      ...notGranted('subscribe-unavailable'),
-    },
-    [PERMISSION.billingManage]: {
-      ...SIGN_UP_UNLOCK,
-      ...notGranted('billing-off'),
-    },
-    [PERMISSION.profileDeleteAccount]: PRIVACY_UNLOCK,
-    [PERMISSION.profileExportData]: PRIVACY_UNLOCK,
-    [LIMIT.unfinishedMultiplayerGames]: {
-      limit_reached: {
-        titleKey: 'unlock.multiplayer.finish.title',
-        bodyKey: 'unlock.multiplayer.finish.body',
-      },
-      restricted: {
-        titleKey: 'unlock.game-session.finish.title',
-        bodyKey: 'unlock.game-session.finish.body',
-      },
-    },
-    [PERMISSION.puzzlesCustomizeFeed]: SIGN_UP_UNLOCK,
-    [PERMISSION.profileReact]: SIGN_UP_UNLOCK,
-    [PERMISSION.friendsSendRequest]: {
-      ...SIGN_UP_UNLOCK,
-      ...sameWhenBlocked('friend-request'),
-    },
-    [PERMISSION.friendsCancelRequest]: SIGN_UP_UNLOCK,
-    [PERMISSION.friendsAnswerRequest]: SIGN_UP_UNLOCK,
-    [PERMISSION.adminAccess]: { ...SIGN_UP_UNLOCK, ...notGranted('team-only') },
-    [PERMISSION.puzzlesManage]: {
-      ...SIGN_UP_UNLOCK,
-      ...notGranted('puzzle-management'),
-    },
-    [LIMIT.hostedSpaces]: {
-      limit_reached: {
-        titleKey: 'unlock.hosted-spaces.title',
-        bodyKey: 'unlock.hosted-spaces.body',
-        ctaTarget: 'billing',
-      },
-    },
-    [ACTION.matchedGameStart]: {
-      quota_exhausted: {
-        titleKey: 'unlock.matched.keep-playing.title',
-        bodyKey: 'unlock.matched.keep-playing.body',
-        ctaTarget: 'signup',
-        secondaryCta: 'wait_for_reset',
-      },
-    },
-    [ACTION.puzzleRatedSolve]: {
-      quota_exhausted: {
-        titleKey: 'unlock.rated.limit.title',
-        bodyKey: 'unlock.rated.limit.body',
-        ctaTarget: 'signup',
-        secondaryCta: 'wait_for_reset',
-      },
-    },
-  },
-});
+    [ROLE.gameSessionCreator]: { permissions: GAME_CREATOR_PERMISSIONS },
+  };
+}
+
+export type BuildPermissionPolicyOptions = {
+  readonly adminAccountIds?: readonly string[];
+  readonly usageLimits?: Partial<UsageLimitsConfig>;
+};
+
+function resolveUsageLimits(
+  overrides?: Partial<UsageLimitsConfig>
+): UsageLimitsConfig {
+  if (overrides === undefined) return DEFAULT_USAGE_LIMITS;
+  return {
+    matchedGames: overrides.matchedGames ?? DEFAULT_USAGE_LIMITS.matchedGames,
+    onlineGames: overrides.onlineGames ?? DEFAULT_USAGE_LIMITS.onlineGames,
+    puzzlesPlayed:
+      overrides.puzzlesPlayed ?? DEFAULT_USAGE_LIMITS.puzzlesPlayed,
+    ratedPuzzles: overrides.ratedPuzzles ?? DEFAULT_USAGE_LIMITS.ratedPuzzles,
+    puzzleHints: overrides.puzzleHints ?? DEFAULT_USAGE_LIMITS.puzzleHints,
+    hostedSpaces: overrides.hostedSpaces ?? DEFAULT_USAGE_LIMITS.hostedSpaces,
+    bugReports: overrides.bugReports ?? DEFAULT_USAGE_LIMITS.bugReports,
+  };
+}
+
+export function buildPermissionPolicy(
+  options?: BuildPermissionPolicyOptions
+): PermissionPolicy<AppPolicyKey, AppLimit> {
+  const limits = resolveUsageLimits(options?.usageLimits);
+  return definePolicy<AppPolicyKey, AppLimit>({
+    version: PERMISSION_POLICY_VERSION,
+    activeFromMs: 0,
+    roles: buildRoles(limits, options?.adminAccountIds ?? []),
+    restrictions: POLICY_RESTRICTIONS,
+    unlockRefs: POLICY_UNLOCK_REFS,
+  });
+}
+
+export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
+  AppPolicyKey,
+  AppLimit
+> = buildPermissionPolicy();
 
 export function permissionPolicyForAdmins(
-  accountIds: readonly string[]
+  accountIds: readonly string[],
+  usageLimits?: Partial<UsageLimitsConfig>
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
-  return definePolicy<AppPolicyKey, AppLimit>({
-    ...DEFAULT_PERMISSION_POLICY,
-    roles: {
-      ...DEFAULT_PERMISSION_POLICY.roles,
-      [ROLE.admin]: {
-        when: { auth: 'verified', accountId: [...new Set(accountIds)].sort() },
-        permissions: [...ADMIN_PERMISSIONS],
-      },
-    },
+  return buildPermissionPolicy({
+    adminAccountIds: accountIds,
+    ...(usageLimits === undefined ? {} : { usageLimits }),
   });
 }

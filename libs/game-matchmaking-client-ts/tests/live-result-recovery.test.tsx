@@ -1,7 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useDeadlineSettle } from '@libs/game-matchmaking-client-ts/use-deadline-settle';
+import {
+  MAX_SETTLE_ROUNDS,
+  SETTLE_RETRY_BASE_MS,
+  SETTLE_RETRY_MAX_MS,
+  settleRetryDelayMs,
+  useDeadlineSettle,
+} from '@libs/game-matchmaking-client-ts/use-deadline-settle';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import {
+  ClockProvider,
+  type VisibilityPort,
+} from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -159,4 +168,114 @@ test('returning from idle at zero refreshes the settled turn board even without 
   time.clock.advance(5000);
   flush();
   expect(requests).toEqual([MATCH.id]);
+});
+
+test('retries use bounded exponential backoff up to MAX_SETTLE_ROUNDS and stop', async () => {
+  expect(settleRetryDelayMs(0)).toBe(0);
+  expect(settleRetryDelayMs(1)).toBe(SETTLE_RETRY_BASE_MS);
+  expect(settleRetryDelayMs(2)).toBe(4_000);
+  expect(settleRetryDelayMs(3)).toBe(8_000);
+  expect(settleRetryDelayMs(4)).toBe(16_000);
+  expect(settleRetryDelayMs(5)).toBe(SETTLE_RETRY_MAX_MS);
+  expect(settleRetryDelayMs(10)).toBe(SETTLE_RETRY_MAX_MS);
+
+  const time = createHarnessClock();
+  const initial = { ...MATCH, turn: '' };
+  const result = {
+    ...initial,
+    outcome: 'black',
+    reason: 'resignation',
+  } as const;
+  const [stored] = createSignal<MultiplayerGame>(initial);
+  const requests: number[] = [];
+  function Device() {
+    useDeadlineSettle({
+      stored,
+      game: () => result,
+      online: () => true,
+      settle: async () => {
+        requests.push(time.clock.now());
+      },
+      refresh: async () => {},
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Device />
+    </ClockProvider>
+  ));
+  flush();
+  for (let round = 0; round < MAX_SETTLE_ROUNDS + 5; round++) {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    const next = time.clock.nextDueAt();
+    if (next === null) break;
+    time.clock.advance(next - time.clock.now());
+    flush();
+  }
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  expect(requests).toHaveLength(MAX_SETTLE_ROUNDS);
+  expect(time.clock.nextDueAt()).toBeNull();
+  const gaps = requests
+    .slice(1, 6)
+    .map((at, index) => at - (requests[index] ?? 0));
+  expect(gaps).toEqual([2_000, 4_000, 8_000, 16_000, 30_000]);
+});
+
+test('pauses settle retries while visibility port is hidden and resumes when visible', async () => {
+  const time = createHarnessClock();
+  let visible = true;
+  const listeners = new Set<() => void>();
+  const visibility: VisibilityPort = {
+    isVisible: () => visible,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+  const setVisible = (next: boolean): void => {
+    visible = next;
+    for (const listener of [...listeners]) listener();
+  };
+  const initial = { ...MATCH, turn: '' };
+  const result = {
+    ...initial,
+    outcome: 'black',
+    reason: 'resignation',
+  } as const;
+  const [stored] = createSignal<MultiplayerGame>(initial);
+  const requests: string[] = [];
+  function Device() {
+    useDeadlineSettle({
+      stored,
+      game: () => result,
+      online: () => true,
+      settle: async (id) => {
+        requests.push(id);
+      },
+      refresh: async () => {},
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      visibility={visibility}
+    >
+      <Device />
+    </ClockProvider>
+  ));
+  flush();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  expect(requests).toHaveLength(1);
+
+  setVisible(false);
+  time.clock.advance(60_000);
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  expect(requests).toHaveLength(1);
+
+  setVisible(true);
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  expect(requests).toHaveLength(2);
 });

@@ -1,0 +1,248 @@
+import { expect, test } from 'bun:test';
+import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import {
+  MatchMoveApplied,
+  MultiplayerGameChanged,
+  matchRoomGame,
+  SubmitMatchMove,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+import { reconcileLiveGames } from '@libs/game-matchmaking-shared-ts/reconcile-live-games';
+import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { ROOM_WIRE_KIND } from '@pkgs/room-root-shared-ts/wire';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import {
+  createAuthoritativeFixture,
+  MINI_C4,
+  MINI_CHESS,
+  PGN_HEADER,
+  sendRawWireCommand,
+} from './authoritative-turn-match-fixture';
+
+type Fixture = Awaited<ReturnType<typeof createAuthoritativeFixture>>;
+
+async function playChessFoolsMate(f: Fixture) {
+  const alice = await f.connect('alice');
+  const bob = await f.connect('bob');
+  const firstMove = {
+    identity: 'alice',
+    grants: [PERMISSION.gameMultiplayerPlay],
+    id: 'alice-move-1-dedup',
+    ts: f.time.clock.now(),
+    payload: SubmitMatchMove({
+      gameId: 'chess-live-1',
+      revision: 0,
+      uci: 'f2f3',
+    }),
+  };
+  const first = await sendRawWireCommand(f.server(), firstMove);
+  const duplicate = await sendRawWireCommand(f.server(), firstMove);
+  expect(first.some((m) => m.kind === ROOM_WIRE_KIND.committed)).toBe(true);
+  expect(duplicate.some((m) => m.kind === ROOM_WIRE_KIND.committed)).toBe(true);
+  expect(matchRoomGame(f.server().getCommittedState())?.revision).toBe(1);
+
+  const remaining = [
+    { player: bob, revision: 1, uci: 'e7e5' },
+    { player: alice, revision: 2, uci: 'g2g4' },
+    { player: bob, revision: 3, uci: 'd8h4' },
+  ];
+  for (const step of remaining) {
+    await alice.transport.flush();
+    await bob.transport.flush();
+    f.time.clock.advance(2_000);
+    const res = await step.player.client
+      .command(
+        SubmitMatchMove({
+          gameId: 'chess-live-1',
+          revision: step.revision,
+          uci: step.uci,
+        })
+      )
+      .wait();
+    expect(res.kind).toBe('committed');
+    if (step.revision === 1) {
+      await f.server().injectServiceCommand({
+        id: 'delayed-outbox-rev-0',
+        identity: ROOM_SERVICE_IDENTITY,
+        payload: MultiplayerGameChanged(f.seeded),
+      });
+      expect(matchRoomGame(f.server().getCommittedState())?.revision).toBe(2);
+    }
+  }
+}
+
+test('rejects spectator, non-participant, wrong-turn, and illegal moves on the DO', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, 'chess-guards-1');
+  try {
+    const cases = [
+      {
+        identity: 'eve',
+        grants: [PERMISSION.gameMultiplayerWatch],
+        id: 'spec-1',
+        uci: 'f2f3',
+      },
+      {
+        identity: 'mallory',
+        grants: [PERMISSION.gameMultiplayerPlay],
+        id: 'outsider-1',
+        uci: 'f2f3',
+      },
+      {
+        identity: 'bob',
+        grants: [PERMISSION.gameMultiplayerPlay],
+        id: 'wrong-turn-1',
+        uci: 'f2f3',
+      },
+      {
+        identity: 'alice',
+        grants: [PERMISSION.gameMultiplayerPlay],
+        id: 'illegal-1',
+        uci: 'a2a4',
+      },
+    ];
+    for (const attempt of cases) {
+      const frames = await sendRawWireCommand(f.server(), {
+        ...attempt,
+        ts: f.time.clock.now(),
+        payload: SubmitMatchMove({
+          gameId: 'chess-guards-1',
+          revision: 0,
+          uci: attempt.uci,
+        }),
+      });
+      expect(frames.some((m) => m.kind === ROOM_WIRE_KIND.rejected)).toBe(true);
+    }
+    expect(matchRoomGame(f.server().getCommittedState())?.revision).toBe(0);
+    const sqlRow = await new MultiplayerGameRepository(f.db).byId(
+      'chess-guards-1'
+    );
+    expect(sqlRow?.revision).toBe(0);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('authoritative chess match runs with 0 SQL writes, O(1) deltas, dedup, cold restore, and once-only finalization', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, 'chess-live-1');
+  try {
+    await playChessFoolsMate(f);
+    const beforeFinalize = await new MultiplayerGameRepository(f.db).byId(
+      'chess-live-1'
+    );
+    expect(beforeFinalize).toMatchObject({ revision: 0, outcome: 'ongoing' });
+
+    const moveEvents = (await f.storage.loadEventsAfter(f.topic, 0))
+      .map((entry) => entry.event)
+      .filter(MatchMoveApplied.is);
+    expect(moveEvents.map((e) => e.payload.pgnDelta).slice(1)).toEqual([
+      'e5 *',
+      '2. g4 *',
+      'Qh4# *',
+    ]);
+
+    const expectedPgn = `${PGN_HEADER}1. f3 e5 2. g4 Qh4# *`;
+    const restarted = await f.coldRestart();
+    expect(matchRoomGame(restarted.getCommittedState())).toMatchObject({
+      revision: 4,
+      fen: 'mc:4',
+      pgn: expectedPgn,
+      outcome: 'black',
+      reason: 'checkmate',
+      turn: '',
+    });
+
+    const finalize = (requestId: string) =>
+      f.db.transaction((tx) =>
+        synchronizeLiveMatchMutation.run(
+          { tx: wrapMutationDb(tx, f.env).tx, env: f.env },
+          { gameId: 'chess-live-1', requestId }
+        )
+      );
+    await finalize('finalize-1');
+    await finalize('finalize-2');
+    const saved = await new MultiplayerGameRepository(f.db).byId(
+      'chess-live-1'
+    );
+    expect(saved).toMatchObject({
+      revision: 4,
+      fen: 'mc:4',
+      pgn: expectedPgn,
+      outcome: 'black',
+      reason: 'checkmate',
+      turn: '',
+    });
+    expect(saved?.white_rating_diff).not.toBeNull();
+    const ratings = await f.db.query(
+      sql<{
+        games: number;
+      }>`SELECT games FROM chess_multiplayer_ratings ORDER BY owner_id`
+    );
+    expect(ratings.map((row) => row.games)).toEqual([1, 1]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('compact concatenated history games cold-restore and auto-reconcile via reconcileLiveGames', async () => {
+  const f = await createAuthoritativeFixture(MINI_C4, 'c4-live-1');
+  try {
+    const alice = await f.connect('alice');
+    const bob = await f.connect('bob');
+    const moves = [
+      { player: alice, revision: 0, uci: '4' },
+      { player: bob, revision: 1, uci: '4' },
+      { player: alice, revision: 2, uci: '3' },
+      { player: bob, revision: 3, uci: '3' },
+    ];
+    for (const step of moves) {
+      await alice.transport.flush();
+      await bob.transport.flush();
+      const result = await step.player.client
+        .command(
+          SubmitMatchMove({
+            gameId: 'c4-live-1',
+            revision: step.revision,
+            uci: step.uci,
+          })
+        )
+        .wait();
+      expect(result.kind).toBe('committed');
+    }
+    const beforeReconcile = await new MultiplayerGameRepository(f.db).byId(
+      'c4-live-1'
+    );
+    expect(beforeReconcile).toMatchObject({ revision: 0, outcome: 'ongoing' });
+
+    const deltas = (await f.storage.loadEventsAfter(f.topic, 0))
+      .map((entry) => entry.event)
+      .filter(MatchMoveApplied.is)
+      .map((event) => event.payload.pgnDelta);
+    expect(deltas).toEqual(['4', '4', '3', '3']);
+
+    const restarted = await f.coldRestart();
+    expect(matchRoomGame(restarted.getCommittedState())).toMatchObject({
+      revision: 4,
+      pgn: '4433',
+      outcome: 'black',
+      reason: 'connect four',
+    });
+
+    await f.db.transaction((tx) =>
+      reconcileLiveGames(
+        { tx: wrapMutationDb(tx, f.env).tx, env: f.env },
+        'search-reconcile'
+      )
+    );
+    const saved = await new MultiplayerGameRepository(f.db).byId('c4-live-1');
+    expect(saved).toMatchObject({
+      revision: 4,
+      pgn: '4433',
+      outcome: 'black',
+      reason: 'connect four',
+    });
+  } finally {
+    await f.dispose();
+  }
+});

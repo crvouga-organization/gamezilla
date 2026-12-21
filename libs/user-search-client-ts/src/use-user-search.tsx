@@ -6,20 +6,30 @@ import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useCan, useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import {
+  type SearchPeopleResult,
+  searchPeople,
+} from '@libs/user-search-shared-ts/search-people-query';
+import { scoreUserSearchMatch } from '@libs/user-search-shared-ts/user-search-match';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import {
   USER_SEARCH_DEBOUNCE_MS,
   USER_SEARCH_MAX_RESULTS,
 } from '@libs/user-search-shared-ts/user-search-types';
-import { usernamePrefix } from '@libs/user-search-shared-ts/username-prefix';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import {
+  drawRegion,
+  type QueryRegion,
+  queryRegion,
+} from '@pkgs/sync-engine-client-ts/query-region';
+import {
   useSyncEngine,
   useSyncEngineInstance,
 } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import type { QueryState } from '@pkgs/sync-engine-snapshots-client-ts/query-state';
 import {
   type DenialView,
   Restriction,
@@ -39,6 +49,10 @@ type SearchHitRow = {
   readonly avatar_config: string | null;
 };
 
+type BlockerIdRow = {
+  readonly blocker_id: string;
+};
+
 function emptySearchSql(): Sql<SearchHitRow> {
   return sql<SearchHitRow>`
     SELECT
@@ -49,11 +63,10 @@ function emptySearchSql(): Sql<SearchHitRow> {
   `;
 }
 
-function searchHitsSql(myId: string, query: string): Sql<SearchHitRow> {
+function localProfilesSql(myId: string, query: string): Sql<SearchHitRow> {
   if (myId.length === 0 || query.length === 0) {
     return emptySearchSql();
   }
-  const likeQuery = usernamePrefix(query);
   return sql<SearchHitRow>`
     SELECT
       p.id,
@@ -63,10 +76,7 @@ function searchHitsSql(myId: string, query: string): Sql<SearchHitRow> {
     WHERE p.id <> ${myId}
       AND p.deleted_at IS NULL
       AND p.username_norm <> ''
-      AND p.username_norm LIKE ${likeQuery} ESCAPE '!'
       AND NOT EXISTS (
-        -- Someone who blocked me cannot be found by me. Someone I blocked
-        -- still can: their row is where I unblock them (there is no other).
         SELECT 1
         FROM friends_blocks AS b
         WHERE b.deleted_at IS NULL
@@ -74,22 +84,24 @@ function searchHitsSql(myId: string, query: string): Sql<SearchHitRow> {
           AND b.blocked_id = ${myId}
       )
     ORDER BY p.username_norm ASC
-    LIMIT ${USER_SEARCH_MAX_RESULTS}
   `;
 }
 
-function mapSearchHit(row: SearchHitRow): UserSearchResult {
-  return {
-    userId: row.id,
-    username: row.username,
-    avatarConfig: row.avatar_config,
-  };
+function localBlockersSql(myId: string): Sql<BlockerIdRow> {
+  if (myId.length === 0) {
+    return sql<BlockerIdRow>`SELECT CAST(NULL AS TEXT) AS blocker_id WHERE false`;
+  }
+  return sql<BlockerIdRow>`
+    SELECT b.blocker_id
+    FROM friends_blocks AS b
+    WHERE b.deleted_at IS NULL
+      AND b.blocked_id = ${myId}
+  `;
 }
 
 function useDebouncedSearchQuery(
   query: Accessor<string>,
-  canSearch: Accessor<boolean>,
-  setAwaitingSync: (value: boolean) => void
+  canSearch: Accessor<boolean>
 ): Accessor<string> {
   const timers = useTimers();
   const [debouncedQuery, setDebouncedQuery] = createSignal('');
@@ -99,14 +111,12 @@ function useDebouncedSearchQuery(
     ({ trimmed, allowed }) => {
       if (!allowed || trimmed.length === 0) {
         setDebouncedQuery('');
-        setAwaitingSync(false);
         return;
       }
 
       const handle = timers.setTimeout(() => {
         if (untrack(debouncedQuery) === trimmed) return;
         setDebouncedQuery(trimmed);
-        setAwaitingSync(true);
       }, USER_SEARCH_DEBOUNCE_MS);
 
       return () => timers.clearTimeout(handle);
@@ -116,78 +126,149 @@ function useDebouncedSearchQuery(
   return debouncedQuery;
 }
 
-type SearchSubscriptionOptions = {
-  readonly debouncedQuery: Accessor<string>;
-  readonly canSearch: Accessor<boolean>;
-  readonly sync: ReturnType<typeof useSyncEngineInstance>;
-  readonly setAwaitingSync: (value: boolean) => void;
-  readonly setRateLimited: (value: boolean) => void;
-  readonly onCompleted: ((query: string) => void) | undefined;
+type RemoteSnapshot = {
+  readonly region: QueryRegion<SearchPeopleResult>;
+  readonly retrying: boolean;
+  readonly refreshing: boolean;
 };
 
-function subscribeSearchOnce(
-  options: SearchSubscriptionOptions,
-  initialQuery: string
-): () => void {
-  const { sync, setAwaitingSync, setRateLimited, onCompleted } = options;
-  let cancelled = false;
-  setAwaitingSync(true);
-  const sub = sync.subscribeQuery(
-    'searchProfiles',
-    {
-      query: initialQuery,
-    },
-    {
-      onQueryNotice: (notice) => {
-        if (!cancelled)
-          setRateLimited(notice?.code === 'people_search_rate_limited');
-      },
-    }
-  );
-  void sub.waitForFirstSync().then(() => {
-    if (cancelled) return;
-    setAwaitingSync(false);
-    onCompleted?.(initialQuery);
-  });
-
-  return () => {
-    cancelled = true;
-    sub.unsubscribe();
+function toRemoteSnapshot(
+  state: QueryState<SearchPeopleResult>
+): RemoteSnapshot {
+  const sync = 'sync' in state ? state.sync : null;
+  return {
+    region: queryRegion(state, (value) => value),
+    retrying: sync?.kind === 'retrying',
+    refreshing: sync?.kind === 'refreshing',
   };
 }
 
-function useSearchSubscription(options: SearchSubscriptionOptions): void {
-  const { debouncedQuery, canSearch, setAwaitingSync, setRateLimited } =
-    options;
+function useRemotePeopleSearch(
+  debouncedQuery: Accessor<string>,
+  canSearch: Accessor<boolean>,
+  onCompleted: ((query: string) => void) | undefined
+): Accessor<RemoteSnapshot | null> {
+  const sync = useSyncEngineInstance();
+  const [snapshot, setSnapshot] = createSignal<RemoteSnapshot | null>(null);
+
   createEffect(
-    () => ({ initialQuery: debouncedQuery(), allowed: canSearch() }),
-    ({ initialQuery, allowed }) => {
-      setRateLimited(false);
-      if (!allowed || initialQuery.length === 0) {
-        setAwaitingSync(false);
+    () => ({ query: debouncedQuery(), allowed: canSearch() }),
+    ({ query, allowed }) => {
+      if (!allowed || query.length === 0) {
+        setSnapshot(null);
         return;
       }
-      return subscribeSearchOnce(options, initialQuery);
+      let completed = false;
+      const watch = sync.openQuery(searchPeople, { query });
+      const syncSnapshot = () => {
+        const next = toRemoteSnapshot(watch.getSnapshot());
+        setSnapshot(next);
+        if (
+          !completed &&
+          next.region.kind === 'ready' &&
+          !next.refreshing &&
+          !next.retrying &&
+          next.region.notice === null
+        ) {
+          completed = true;
+          onCompleted?.(query);
+        }
+      };
+      syncSnapshot();
+      const unsubscribe = watch.subscribe(syncSnapshot);
+      return () => {
+        unsubscribe();
+      };
     }
   );
+
+  return snapshot;
 }
 
-function createSearchResults(
+function createLocalFallbackResults(
   myId: Accessor<string>,
   debouncedQuery: Accessor<string>,
   moderation: ReturnType<typeof useModeration>
 ) {
-  const local = createQuery(() => searchHitsSql(myId(), debouncedQuery()));
-  const rows = local.rows;
-  const results = createMemo(() =>
-    rows()
-      .filter((row) => row.id.length > 0)
-      .filter(
-        (row) => !displayUsername(moderation(), row.username, row.id).masked
-      )
-      .map(mapSearchHit)
-  );
+  const local = createQuery(() => localProfilesSql(myId(), debouncedQuery()));
+  const results = createMemo((): readonly UserSearchResult[] => {
+    const query = debouncedQuery();
+    if (query.length === 0) return [];
+    const policy = moderation();
+    const scored: {
+      readonly score: number;
+      readonly name: string;
+      readonly hit: UserSearchResult;
+    }[] = [];
+    for (const row of local.rows()) {
+      if (row.id.length === 0) continue;
+      const shown = displayUsername(policy, row.username, row.id);
+      if (shown.masked || shown.text === null || shown.text.length === 0) {
+        continue;
+      }
+      const score = scoreUserSearchMatch(query, {
+        userId: row.id,
+        username: shown.text,
+      });
+      if (score === null) continue;
+      scored.push({
+        score,
+        name: shown.text.toLowerCase(),
+        hit: {
+          userId: row.id,
+          username: row.username,
+          avatarConfig: row.avatar_config,
+        },
+      });
+    }
+    scored.sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.name.localeCompare(b.name, 'en') ||
+        a.hit.userId.localeCompare(b.hit.userId, 'en')
+    );
+    return scored.slice(0, USER_SEARCH_MAX_RESULTS).map((entry) => entry.hit);
+  });
   return { local, results };
+}
+
+type RemoteFlags = {
+  readonly awaitingSync: boolean;
+  readonly rateLimited: boolean;
+  readonly remoteFailed: boolean;
+  readonly ready: boolean;
+};
+
+const IDLE_FLAGS: RemoteFlags = {
+  awaitingSync: false,
+  rateLimited: false,
+  remoteFailed: false,
+  ready: false,
+};
+
+function deriveRemoteFlags(remote: RemoteSnapshot | null): RemoteFlags {
+  if (remote === null) return IDLE_FLAGS;
+  return drawRegion(remote.region, {
+    reading: () => ({
+      awaitingSync: true,
+      rateLimited: false,
+      remoteFailed: false,
+      ready: false,
+    }),
+    notDownloaded: (sync) => ({
+      awaitingSync: !remote.retrying,
+      rateLimited: remote.retrying,
+      remoteFailed: sync === 'failed',
+      ready: false,
+    }),
+    denied: () => IDLE_FLAGS,
+    ready: ({ notice }) => ({
+      awaitingSync: remote.refreshing || notice !== null,
+      rateLimited: remote.retrying,
+      remoteFailed: notice?.kind === 'failed',
+      ready: true,
+    }),
+  });
 }
 
 export type UserSearchStateInputs = {
@@ -251,48 +332,94 @@ export function createUserSearchState(input: UserSearchStateInputs) {
   };
 }
 
+function useBlockerIds(myId: Accessor<string>): {
+  readonly ids: Accessor<ReadonlySet<string>>;
+  readonly isLoading: Accessor<boolean>;
+} {
+  const blockers = createQuery(() => localBlockersSql(myId()));
+  const ids = createMemo(
+    () =>
+      new Set(
+        blockers
+          .rows()
+          .map((row) => row.blocker_id)
+          .filter((id) => id.length > 0)
+      )
+  );
+  return { ids, isLoading: blockers.isLoading };
+}
+
+function selectSearchResults(args: {
+  readonly remote: RemoteSnapshot | null;
+  readonly localResults: readonly UserSearchResult[];
+  readonly myId: string;
+  readonly blocked: ReadonlySet<string>;
+  readonly policy: ReturnType<typeof useModeration>;
+}): readonly UserSearchResult[] {
+  if (args.remote === null) return args.localResults;
+  return drawRegion(args.remote.region, {
+    reading: () => args.localResults,
+    notDownloaded: () => args.localResults,
+    denied: () => [],
+    ready: ({ values }) => {
+      const moderation = args.policy();
+      return values.results.filter(
+        (hit) =>
+          hit.userId !== args.myId &&
+          !args.blocked.has(hit.userId) &&
+          !displayUsername(moderation, hit.username, hit.userId).masked
+      );
+    },
+  });
+}
+
 export function useDebouncedUserSearchEffect(
   query: Accessor<string>,
   onCompleted?: (query: string) => void
 ) {
   const canSearch = useCan(PERMISSION.peopleSearch);
   const myId = useMyId();
-  const sync = useSyncEngineInstance();
   const engine = useSyncEngine();
   const moderation = useModeration();
-  const [awaitingSync, setAwaitingSync] = createSignal(false);
-  const [rateLimited, setRateLimited] = createSignal(false);
-  const debouncedQuery = useDebouncedSearchQuery(
-    query,
-    canSearch,
-    setAwaitingSync
-  );
-
-  useSearchSubscription({
+  const debouncedQuery = useDebouncedSearchQuery(query, canSearch);
+  const remoteState = useRemotePeopleSearch(
     debouncedQuery,
     canSearch,
-    sync,
-    setAwaitingSync,
-    setRateLimited,
-    onCompleted,
-  });
-
-  const { local, results } = createSearchResults(
+    onCompleted
+  );
+  const { local, results: localResults } = createLocalFallbackResults(
     myId,
     debouncedQuery,
     moderation
+  );
+  const blockers = useBlockerIds(myId);
+  const remoteFlags = createMemo(() => deriveRemoteFlags(remoteState()));
+  const results = createMemo(() =>
+    selectSearchResults({
+      remote: remoteState(),
+      localResults: localResults(),
+      myId: myId(),
+      blocked: blockers.ids(),
+      policy: moderation,
+    })
   );
 
   return createUserSearchState({
     query,
     debouncedQuery,
     canSearch,
-    localLoading: local.isLoading,
+    localLoading: () =>
+      remoteFlags().ready
+        ? blockers.isLoading()
+        : local.isLoading() || blockers.isLoading(),
     results,
-    awaitingSync,
-    rateLimited,
+    awaitingSync: () => remoteFlags().awaitingSync,
+    rateLimited: () => remoteFlags().rateLimited,
     online: () => engine.status().online,
-    lastError: () => engine.status().lastError,
+    lastError: () =>
+      remoteFlags().remoteFailed
+        ? (engine.status().lastError ?? 'Search failed')
+        : engine.status().lastError,
     onRetry: () => {
       void engine.refreshQueries();
     },

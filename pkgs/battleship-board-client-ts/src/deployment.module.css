@@ -3,6 +3,12 @@
   width: 100%;
   min-width: 0;
 }
+@container arena-room (height < 560px) {
+  [data-game-board-content] > :has(.deployment) {
+    max-block-size: 100cqb;
+    overflow-y: auto;
+  }
+}
 .columns {
   display: flex;
   flex-direction: column;

@@ -220,23 +220,58 @@ function viewerMayJoin(
   });
 }
 
-async function filterOnlineHosts(
+const AUTHORITY_WAVE_SIZE = 6;
+
+type SpaceAuthorityReader = Pick<
+  RoomServicePort,
+  'hasAuthority' | 'onlineAuthorities'
+>;
+
+function chunkSpaces(
   spaces: readonly RecommendedSpace[],
-  rooms: Pick<RoomServicePort, 'hasAuthority'> | undefined
-): Promise<readonly RecommendedSpace[]> {
-  if (rooms === undefined || spaces.length === 0) return spaces;
-  const checks = await Promise.all(
-    spaces.map(async (space) => ({
-      space,
-      online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
-    }))
+  size: number
+): readonly (readonly RecommendedSpace[])[] {
+  const wave = Math.max(1, size);
+  return Array.from({ length: Math.ceil(spaces.length / wave) }, (_, index) =>
+    spaces.slice(index * wave, (index + 1) * wave)
   );
-  return checks.filter((entry) => entry.online).map((entry) => entry.space);
 }
 
-export function createRecommendedSpacesRunner(
-  rooms?: Pick<RoomServicePort, 'hasAuthority'>
-) {
+async function filterOnlineHosts(
+  spaces: readonly RecommendedSpace[],
+  limit: number,
+  rooms: SpaceAuthorityReader | undefined
+): Promise<readonly RecommendedSpace[]> {
+  if (limit <= 0) return [];
+  if (rooms === undefined || spaces.length === 0) return spaces.slice(0, limit);
+  if (rooms.onlineAuthorities !== undefined) {
+    const online = await rooms.onlineAuthorities(
+      spaces.map((space) => spaceRoomTopic(space.spaceId)),
+      { limit }
+    );
+    return spaces
+      .filter((space) => online.has(spaceRoomTopic(space.spaceId)))
+      .slice(0, limit);
+  }
+  const accepted: RecommendedSpace[] = [];
+  const waveSize = Math.min(limit, AUTHORITY_WAVE_SIZE);
+  for (const batch of chunkSpaces(spaces, waveSize)) {
+    if (accepted.length >= limit) break;
+    const needed = batch.slice(0, limit - accepted.length);
+    const checks = await Promise.all(
+      needed.map(async (space) => ({
+        space,
+        online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
+      }))
+    );
+    for (const entry of checks) {
+      if (entry.online) accepted.push(entry.space);
+    }
+  }
+  return accepted.slice(0, limit);
+}
+
+export function createRecommendedSpacesRunner(rooms?: SpaceAuthorityReader) {
   return implementQuery(recommendedSpaces, {
     singleStatement: true,
     authorize: async (ctx) => ctx.env.actorId.length > 0,
@@ -248,8 +283,8 @@ export function createRecommendedSpacesRunner(
         .map(scoreSpace)
         .filter((item): item is RecommendedSpace => item !== null)
         .sort((a, b) => b.score - a.score);
-      const online = await filterOnlineHosts(ranked, rooms);
-      return { spaces: online.slice(0, limit) };
+      const online = await filterOnlineHosts(ranked, limit, rooms);
+      return { spaces: online };
     },
   });
 }
