@@ -17,6 +17,7 @@ import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSessionSeatsGuard } from './game-session-seats-guard';
+import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';
 import {
   createMultiplayerNoticesConsumer,
@@ -128,7 +129,10 @@ export function createGameSessionServer(
   return defineSubServer({
     telemetryEvents: MULTIPLAYER_TELEMETRY,
     name: 'game-session',
-    queryRunners: profileMatchRunners(rules),
+    queryRunners: [
+      matchmakingStatsRunner(rules),
+      ...profileMatchRunners(rules),
+    ],
     roomGrants: async (ctx) => [
       ...(await gameSessionRoomGrants(ctx)),
       ...(await multiplayerRoomGrants(ctx)),

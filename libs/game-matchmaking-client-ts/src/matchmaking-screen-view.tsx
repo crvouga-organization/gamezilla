@@ -34,9 +34,11 @@ import {
 import type { MultiplayerRatingView } from './multiplayer-ratings';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import { MultiplayerResultView } from './multiplayer-result-view';
+import type { MultiplayerSearchBoard } from './multiplayer-search-board';
 import { MultiplayerSearchingView } from './multiplayer-searching-view';
 import { MultiplayerStatusView } from './multiplayer-status-view';
 import type {
+  MultiplayerSearchStats,
   MultiplayerSearchView,
   MultiplayerSearchYou,
 } from './multiplayer-waiting';
@@ -85,6 +87,10 @@ export type MatchmakingScreenViewProps = {
   readonly onStop: () => Promise<void>;
   /** Who is searching, as their own seat shows them. */
   readonly you?: MultiplayerSearchYou | undefined;
+  /** The game's initial board preview for the searching loading state. */
+  readonly searchBoard?: MultiplayerSearchBoard | undefined;
+  /** Live queue and online stats for the searching sidebar. */
+  readonly searchStats?: MultiplayerSearchStats | null | undefined;
   readonly ratings: readonly MultiplayerRatingView[];
   /** The matched game; set in the `setup`, `playing` and `finished` stages. */
   readonly game: MultiplayerGameView | null;
@@ -235,7 +241,7 @@ export function MatchmakingConfirmView(
 }
 
 const STAGES_WITH_THEIR_OWN_ALERT_STACK: ReadonlySet<MultiplayerStage> =
-  new Set<MultiplayerStage>(['setup', 'playing', 'finished']);
+  new Set<MultiplayerStage>(['searching', 'setup', 'playing', 'finished']);
 
 function MatchNotices(props: { match: Props }): JSX.Element {
   return (
@@ -318,6 +324,8 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           notices={<MatchNotices match={props.match} />}
           search={search()}
           you={props.match.you}
+          searchBoard={props.match.searchBoard}
+          stats={props.match.searchStats}
           onStop={props.match.onStop}
           devicePending={props.match.devicePending === true}
           offline={!props.match.online}
