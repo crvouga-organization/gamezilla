@@ -6,7 +6,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 
 afterEach(cleanup);
@@ -71,20 +71,30 @@ function practice(
 
 test('shows deadlock warning with visual badge and one-tap Step back recovery', () => {
   const view = practice(CORNER_BOARD, { layout: { width: 900, height: 800 } });
-  expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+  expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
+  const boardChildrenBefore = Array.from(view.container.children);
   const board = view.getByTestId('sokoban-board');
   board.focus();
   fireEvent.keyDown(board, { key: 'ArrowLeft' });
 
-  const alert = view.getByTestId('sokoban-deadlock');
+  const alert = screen.getByTestId('sokoban-deadlock');
   expect(alert.dataset['kind']).toBe('corner');
   expect(alert.textContent).toContain('B2');
+  expect(alert.closest('[data-component="ToastStack"]')).not.toBeNull();
+  expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+  expect(Array.from(view.container.children)).toEqual(boardChildrenBefore);
   expect(
     view.container.querySelector('[data-deadlocked="true"]')
   ).not.toBeNull();
 
-  fireEvent.click(view.getByTestId('sokoban-deadlock-undo'));
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-explain'));
+  expect(screen.getByTestId('sokoban-deadlock-recovery')).not.toBeNull();
   expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+  expect(Array.from(view.container.children)).toEqual(boardChildrenBefore);
+
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-undo'));
+  expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
+  expect(Array.from(view.container.children)).toEqual(boardChildrenBefore);
   expect(view.container.querySelector('[data-deadlocked="true"]')).toBeNull();
 });
 
@@ -98,24 +108,25 @@ test('the explanation tracks the frozen push through walks and undo, then clears
   const board = view.getByTestId('sokoban-board');
   board.focus();
   const move = (key: string) => fireEvent.keyDown(board, { key });
-  const undo = () => fireEvent.click(view.getByTestId('sokoban-deadlock-undo'));
-  expect(view.queryByTestId('sokoban-deadlock-explain')).toBeNull();
+  const undo = () =>
+    fireEvent.click(screen.getByTestId('sokoban-deadlock-undo'));
+  expect(screen.queryByTestId('sokoban-deadlock-explain')).toBeNull();
   move('ArrowUp');
-  const alert = view.getByTestId('sokoban-deadlock');
+  const alert = screen.getByTestId('sokoban-deadlock');
   expect(alert.dataset['kind']).toBe('freeze');
   expect(alert.textContent).not.toContain('Leave room');
   move('ArrowLeft');
-  fireEvent.click(view.getByRole('button', { name: 'Why am I stuck?' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Why am I stuck?' }));
   expect(alert.textContent).toContain('Leave room');
   expect(alert.textContent).toContain('undo move 1, the push from E3 to E2');
   undo();
-  expect(view.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
+  expect(screen.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
     'E3 to E2'
   );
-  fireEvent.click(view.getByRole('button', { name: 'Hide explanation' }));
-  expect(view.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide explanation' }));
+  expect(screen.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
   undo();
-  expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+  expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
   for (const direction of [
     'Left',
     'Up',
@@ -126,26 +137,26 @@ test('the explanation tracks the frozen push through walks and undo, then clears
     'Up',
   ]) {
     move('Arrow' + direction);
-    expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+    expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
   }
   expect(view.getByTestId('sokoban-counts').dataset['solved']).toBe('true');
 });
 
 test('a corner and a wall trap are explained separately without an invented undo', () => {
-  const view = practice(
+  practice(
     JSON.stringify({
       format: 1,
       rows: ['########', '#$  $  #', '#   @  #', '# .  . #', '########'],
     })
   );
-  const alert = view.getByTestId('sokoban-deadlock');
+  const alert = screen.getByTestId('sokoban-deadlock');
   expect(alert.textContent).toContain('Corner trap at B2.');
   expect(alert.textContent).toContain('No route to a goal from E2.');
-  fireEvent.click(view.getByTestId('sokoban-deadlock-explain'));
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-explain'));
   expect(alert.textContent).toContain('Only push into a corner');
   expect(alert.textContent).toContain('Turn the crate earlier');
-  expect(view.queryByTestId('sokoban-deadlock-undo')).toBeNull();
-  expect(view.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
+  expect(screen.queryByTestId('sokoban-deadlock-undo')).toBeNull();
+  expect(screen.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
 });
 
 test('resuming a goal conflict gives general advice until a push is observed', () => {
@@ -156,24 +167,24 @@ test('resuming a goal conflict gives general advice until a push is observed', (
     }),
     { savedMove: 'd' }
   );
-  expect(view.getByTestId('sokoban-deadlock').dataset['kind']).toBe(
+  expect(screen.getByTestId('sokoban-deadlock').dataset['kind']).toBe(
     'goal-conflict'
   );
-  fireEvent.click(view.getByTestId('sokoban-deadlock-explain'));
-  expect(view.getByTestId('sokoban-deadlock').textContent).toContain(
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-explain'));
+  expect(screen.getByTestId('sokoban-deadlock').textContent).toContain(
     'Each crate needs its own goal'
   );
-  expect(view.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
+  expect(screen.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
     'try a different push'
   );
-  fireEvent.click(view.getByTestId('sokoban-deadlock-undo'));
-  expect(view.queryByTestId('sokoban-deadlock')).toBeNull();
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-undo'));
+  expect(screen.queryByTestId('sokoban-deadlock')).toBeNull();
   const board = view.getByTestId('sokoban-board');
   board.focus();
   fireEvent.keyDown(board, { key: 'ArrowDown' });
-  expect(view.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
-  fireEvent.click(view.getByTestId('sokoban-deadlock-explain'));
-  expect(view.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
+  expect(screen.queryByTestId('sokoban-deadlock-recovery')).toBeNull();
+  fireEvent.click(screen.getByTestId('sokoban-deadlock-explain'));
+  expect(screen.getByTestId('sokoban-deadlock-recovery').textContent).toContain(
     'D3 to D4'
   );
 });
