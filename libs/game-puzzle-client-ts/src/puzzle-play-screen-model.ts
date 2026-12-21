@@ -79,8 +79,6 @@ export type PuzzleSetupViewProps = {
   readonly feed: PuzzleFeedSettingsModel;
   /** Rated puzzles left today; empty when unlimited. */
   readonly allowanceLabel: string;
-  /** The rated limit's resolved denial, for `limited`. */
-  readonly denial?: DenialView | undefined;
   readonly onStart: () => void;
   /** Drop history and theme filters so every synced puzzle is eligible. */
   readonly onIncludeAllPuzzles: () => void;

@@ -33,6 +33,10 @@ import { AppBarHost, SpaceBarDestinations } from './app-bar-host';
 import { AppHeaderGlobalMenu } from './app-header-global-menu';
 import { AppProvidersOuter, AppProvidersSession } from './app-providers';
 import { useAppSubs } from './app-subs-context';
+import {
+  BillingAccessLiveBridge,
+  BillingAccessRoot,
+} from './billing-access-context';
 import { BootLoadingShell } from './boot-loading-shell';
 import { ConnectionNotice } from './connection-notice';
 import {
@@ -214,38 +218,43 @@ function ProductAppBody(props: {
       </Show>
       <SyncStatusRoot>
         <GlobalMenuIdentityRoot>
-          <subs.Chrome>
-            <Application
-              status={<AppStatus />}
-              account={<AppHeaderGlobalMenu />}
-              notifications={<SpaceBarDestinations />}
-              navigation={<AppBarHost />}
-            >
-              <StagedMount>
-                <AppProvidersSession>
-                  <Loading fallback={<BootLoadingShell />}>
-                    <OpeningContent>
-                      <PrefetchAfterOpening
-                        installPerfAssertions={props.host.installPerfAssertions}
-                        onOpened={props.onOpened}
-                        prewarmTabs={props.host.prewarmTabs}
-                        onPrefetched={() => setPrefetched(true)}
-                      />
-                      <DeferredFallback value={() => <BootLoadingShell />}>
-                        <PersistentTabDeck
-                          prewarmReady={() =>
-                            prefetched() && props.host.prewarmTabs
+          <BillingAccessRoot>
+            <subs.Chrome>
+              <Application
+                status={<AppStatus />}
+                account={<AppHeaderGlobalMenu />}
+                notifications={<SpaceBarDestinations />}
+                navigation={<AppBarHost />}
+              >
+                <StagedMount>
+                  <AppProvidersSession>
+                    <Loading fallback={<BootLoadingShell />}>
+                      <OpeningContent>
+                        <BillingAccessLiveBridge />
+                        <PrefetchAfterOpening
+                          installPerfAssertions={
+                            props.host.installPerfAssertions
                           }
-                        >
-                          {props.children}
-                        </PersistentTabDeck>
-                      </DeferredFallback>
-                    </OpeningContent>
-                  </Loading>
-                </AppProvidersSession>
-              </StagedMount>
-            </Application>
-          </subs.Chrome>
+                          onOpened={props.onOpened}
+                          prewarmTabs={props.host.prewarmTabs}
+                          onPrefetched={() => setPrefetched(true)}
+                        />
+                        <DeferredFallback value={() => <BootLoadingShell />}>
+                          <PersistentTabDeck
+                            prewarmReady={() =>
+                              prefetched() && props.host.prewarmTabs
+                            }
+                          >
+                            {props.children}
+                          </PersistentTabDeck>
+                        </DeferredFallback>
+                      </OpeningContent>
+                    </Loading>
+                  </AppProvidersSession>
+                </StagedMount>
+              </Application>
+            </subs.Chrome>
+          </BillingAccessRoot>
         </GlobalMenuIdentityRoot>
       </SyncStatusRoot>
     </AppProvidersOuter>

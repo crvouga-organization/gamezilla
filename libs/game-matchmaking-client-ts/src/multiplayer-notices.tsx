@@ -4,12 +4,7 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Alert,
-  Alerts,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -52,7 +47,6 @@ function OfflineNotice(): JSX.Element {
  * game first, signing in), a refused command, and being offline.
  */
 export function MultiplayerNotices(props: {
-  readonly denial: DenialView | undefined;
   readonly error: string | null;
   readonly online: boolean;
   /** A search is running: a refusal then is about stopping it. */
@@ -94,21 +88,16 @@ export function MultiplayerNotices(props: {
     </>
   );
   return (
-    <>
-      <Show when={props.docked === true ? undefined : props.denial}>
-        {(denied) => <Restriction denial={denied()} />}
-      </Show>
-      <Show
-        when={props.inGame === true}
-        fallback={
-          <Alerts scope="page" lifetime="event">
-            {alerts()}
-          </Alerts>
-        }
-      >
-        {alerts()}
-      </Show>
-    </>
+    <Show
+      when={props.inGame === true}
+      fallback={
+        <Alerts scope="page" lifetime="event">
+          {alerts()}
+        </Alerts>
+      }
+    >
+      {alerts()}
+    </Show>
   );
 }
 

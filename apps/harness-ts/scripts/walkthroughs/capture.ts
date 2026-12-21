@@ -133,7 +133,7 @@ export async function run(plan: Plan, opts: Options) {
     await record(d, plan, opts);
   };
   try {
-    await isolated(launch, plan.spec.features.includes('catalogue'));
+    await isolated(launch, plan.spec.features.includes('catalogue'), plan.env);
   } catch (e) {
     m.diagnostics.push({
       kind: 'environment',

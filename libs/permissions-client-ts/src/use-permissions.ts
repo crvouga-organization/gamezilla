@@ -29,6 +29,7 @@ import { policyVersionOf } from '@pkgs/permissions-shared-ts/policy';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { Accessor } from 'solid-js';
 import { usePermissionInputs } from './use-permission-subject';
@@ -93,6 +94,7 @@ type PermissionDeps = {
   readonly signedIn: ReturnType<typeof useIsSignedIn>;
   readonly createId: ReturnType<typeof useCreateId>;
   readonly mutationClient: ReturnType<typeof useMutationClient>;
+  readonly engine: ReturnType<typeof useSyncEngine>;
   readonly ledger: QuotaLedger;
 };
 
@@ -151,6 +153,7 @@ function grantedOf(deps: PermissionDeps, quota: AppQuota): Promise<Decision> {
       nowMs,
       clientAtMs: nowMs,
       amount: 0,
+      confirmedAtMs: deps.engine.status().lastSyncedAtMs,
     }
   );
 }
@@ -176,6 +179,7 @@ export function usePermissions(): Permissions {
   const signedIn = useIsSignedIn();
   const createId = useCreateId();
   const mutationClient = useMutationClient();
+  const engine = useSyncEngine();
   const ledger = useQuotaLedger(myId);
   const deps: PermissionDeps = {
     policy,
@@ -186,6 +190,7 @@ export function usePermissions(): Permissions {
     signedIn,
     createId,
     mutationClient,
+    engine,
     ledger,
   };
   const isLoading = (): boolean => inputsLoading() || ledger.isLoading();

@@ -7,6 +7,7 @@ import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { appAuth } from '@libs/auth-shared-ts/auth-context';
 import {
   ledgerTimeMs,
+  sqlWindowStartIso,
   unitsSince,
 } from '@libs/permissions-shared-ts/ledger-time';
 import {
@@ -35,15 +36,18 @@ async function configuration() {
   const values = await secretStore.getOptionalMany([
     'ADSENSE_CLIENT_ID',
     'ADSENSE_H5_ENABLED',
+    'ADS_ENABLED',
     'ADMOB_ANDROID_UNIT',
     'ADMOB_IOS_UNIT',
   ]);
   const get = (key: string) => values[key]?.readSecretValue().trim() ?? '';
   const unit = (key: string) => (mobileSeller(get(key)) ? get(key) : '');
   const client = get('ADSENSE_CLIENT_ID');
+  const h5 = values['ADSENSE_H5_ENABLED']?.readSecretValue().trim();
+  const webEnabled =
+    h5 === 'true' || (h5 === undefined && get('ADS_ENABLED') === 'true');
   return {
-    web:
-      get('ADSENSE_H5_ENABLED') === 'true' && webSeller(client) ? client : '',
+    web: webEnabled && webSeller(client) ? client : '',
     android: unit('ADMOB_ANDROID_UNIT'),
     ios: unit('ADMOB_IOS_UNIT'),
   };
@@ -58,9 +62,10 @@ export async function issueRewardTicket(
   const { id, web } =
     typeof request === 'string' ? { id: request, web: false } : request;
   const day = Math.floor(now / DAY) * DAY;
+  const dayStartIso = sqlWindowStartIso(day);
   const [starts, rewards] = await Promise.all([
-    db.query(begunGamesSql(owner)),
-    db.query(rewardRows(owner)),
+    db.query(begunGamesSql(owner, dayStartIso)),
+    db.query(rewardRows(owner, dayStartIso)),
   ]);
   const used = starts.filter(
     (row) => ledgerTimeMs(row.created_at) >= day
@@ -133,10 +138,12 @@ export function createRewardApp() {
         return c.body(null, 400);
       const placement = cfg[platform];
       if (!placement) return c.body(null, 503);
-      const ticket = await issueRewardTicket(db, owner, now, {
-        id: createId(),
-        web: platform === 'web',
-      });
+      const ticket = await db.transaction((tx) =>
+        issueRewardTicket(tx, owner, now, {
+          id: createId(),
+          web: platform === 'web',
+        })
+      );
       if (!ticket) return c.body(null, 409);
       return c.json({ ticket, placement }, 200, {
         'Cache-Control': 'no-store',
@@ -170,7 +177,9 @@ async function creditReward(event: { ticket: string; tid: string }) {
   const start = clock.now();
   let outcome: number | false = false;
   try {
-    const owner = await recordCompletion(sqlClient, event, start);
+    const owner = await sqlClient.transaction((tx) =>
+      recordCompletion(tx, event, start)
+    );
     if (owner)
       await notifyUserChannels([owner], 'matched-game-reward', {
         tables: ['permissions_quota_ledger'],

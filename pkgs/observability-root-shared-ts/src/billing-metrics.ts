@@ -87,3 +87,54 @@ export const WEBHOOK_TIMELINESS_METRIC: MetricContract = {
   dimensions: { 'app.outcome': WEBHOOK_TIMELINESS_OUTCOMES },
   environmentScoped: true,
 };
+
+export const BILLING_LIFECYCLE_METRICS = {
+  checkoutStarted: {
+    name: 'billing.checkout.started',
+    description: 'Billing checkout sessions started',
+    type: 'counter',
+    unit: '{checkout}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+  checkoutConfirmed: {
+    name: 'billing.checkout.confirmed',
+    description: 'Paid billing checkouts confirmed',
+    type: 'counter',
+    unit: '{checkout}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+  disputes: {
+    name: 'billing.disputes',
+    description: 'Billing subscription disputes observed from a provider',
+    type: 'counter',
+    unit: '{dispute}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+  paymentFailed: {
+    name: 'billing.payment.failed',
+    description: 'Memberships transitioning into a delinquent payment state',
+    type: 'counter',
+    unit: '{failure}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+  quotaDenied: {
+    name: 'billing.quota.denied',
+    description: 'Requests denied due to billing quota limits',
+    type: 'counter',
+    unit: '{denial}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+  adRewards: {
+    name: 'billing.ad.rewards',
+    description: 'Ad reward grants credited to accounts',
+    type: 'counter',
+    unit: '{reward}',
+    dimensions: {},
+    environmentScoped: true,
+  },
+} as const satisfies Readonly<Record<string, MetricContract>>;
