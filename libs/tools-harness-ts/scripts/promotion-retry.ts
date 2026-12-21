@@ -38,6 +38,7 @@ const evidence = objectOf({
 
 type Options = {
   readonly gh: Gh;
+  readonly onRequest?: (run: number) => void;
   readonly repo: string;
   readonly nowMs: number;
   readonly head: string;
@@ -138,6 +139,7 @@ export function retryPromotion(options: Options) {
     latest(options) !== run
   )
     return;
+  options.onRequest?.(run);
   gh(['api', '-X', 'POST', `repos/${repo}/actions/jobs/${job}/rerun`]);
   return `Requested one promotion retry for Release ${run} on ${head} after its safety window did not fit.`;
 }

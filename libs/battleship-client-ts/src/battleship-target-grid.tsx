@@ -3,19 +3,20 @@ import {
   cellLabel,
 } from '@libs/battleship-shared-ts/battleship-board';
 import {
+  availablePowers,
   type BattleshipPosition,
   untargetedCells,
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
   hasPowers,
   isSalvo,
-  POWERS,
   type Power,
   type Round,
   roundCells,
   roundProposal,
 } from '@libs/battleship-shared-ts/battleship-rounds';
 import {
+  hasDrops,
   salvoProposal,
   salvoShotCount,
 } from '@libs/battleship-shared-ts/battleship-salvo';
@@ -91,9 +92,9 @@ function choiceLabel(
   return t`${location}: ${name} at ${at}. Targets ${targets}.`;
 }
 
-function patternChoices(spent: readonly Power[]) {
-  return POWERS.filter((p) => p !== 'radar')
-    .filter((power) => !spent.includes(power))
+function patternChoices(powers: readonly Power[]) {
+  return powers
+    .filter((power) => power !== 'radar')
     .map((power) => ({
       id: power,
       name: roundName(power),
@@ -101,7 +102,7 @@ function patternChoices(spent: readonly Power[]) {
 }
 export function createRoundAim(input: {
   enabled: () => boolean;
-  spent: () => readonly Power[];
+  powers: () => readonly Power[];
   reset: () => void;
   start: (cell: string, round: AimRound) => void;
   sync: () => void;
@@ -111,11 +112,10 @@ export function createRoundAim(input: {
     return null;
   });
   const available = () =>
-    input.enabled() &&
-    POWERS.some((p) => p !== 'radar' && !input.spent().includes(p));
+    input.enabled() && input.powers().some((p) => p !== 'radar');
   const choice = (origin: string, cell: string) => {
     const round = direction(origin, cell);
-    return round && round !== 'single' && input.spent().includes(round)
+    return round && round !== 'single' && !input.powers().includes(round)
       ? null
       : round;
   };
@@ -153,7 +153,7 @@ export function createRoundAim(input: {
     });
   };
   const choices = () =>
-    available() ? patternChoices(input.spent()) : undefined;
+    available() ? patternChoices(input.powers()) : undefined;
   return { anchor, aim, cancel, decorate, choices };
 }
 
@@ -364,18 +364,14 @@ export function createRoundSelection(
   battle: () => BattleshipPosition
 ) {
   const [selected, setSelected] = createSignal<AimRound>('single');
-  const spent = createMemo(
-    () => battle().spent?.[requireTwoPlayerSide(props.orientation)] ?? []
+  const powers = createMemo(() =>
+    availablePowers(battle(), requireTwoPlayerSide(props.orientation))
   );
   const round = (): AimRound => {
     const picked = selected();
-    return picked !== 'single' &&
-      hasPowers(battle().mode) &&
-      !spent().includes(picked)
-      ? picked
-      : 'single';
+    return picked !== 'single' && powers().includes(picked) ? picked : 'single';
   };
-  return { round, spent, setSelected };
+  return { round, powers, setSelected };
 }
 
 export function createShotQueue(
@@ -424,51 +420,99 @@ export function createShotQueue(
   };
 }
 
+function TacticsGuidance(props: {
+  readonly mode: BattleshipPosition['mode'];
+  readonly testId: string;
+  readonly armed: Power | null;
+  readonly powersCount: number;
+  readonly drop: string | null;
+}) {
+  return (
+    <>
+      <Show
+        when={hasDrops(props.mode) && props.powersCount === 0 && props.drop}
+      >
+        {(cell) => (
+          <Narrative
+            purpose="guidance"
+            update="event"
+            dataSet={{ testid: `${props.testId}-drop-hint` }}
+          >{t`Shoot ? at ${cell().toUpperCase()} for a random power-up.`}</Narrative>
+        )}
+      </Show>
+      <Show when={props.armed === 'radar'}>
+        <Narrative
+          purpose="guidance"
+          update="event"
+        >{t`Fire once and count occupied cells in a 3×3 area. This uses your turn.`}</Narrative>
+      </Show>
+    </>
+  );
+}
+
+function PowerActions(props: {
+  readonly powers: readonly Power[];
+  readonly armed: Power | null;
+  readonly busy: boolean;
+  readonly testId: string;
+  readonly onToggle: (power: Power) => void;
+}) {
+  return (
+    <For each={props.powers}>
+      {(power) => (
+        <Action
+          purpose="alternative"
+          label={
+            props.armed === power
+              ? t`Cancel ${roundName(power)}`
+              : roundName(power)
+          }
+          disabled={props.busy}
+          dataSet={{ testid: `${props.testId}-power-${power}` }}
+          run={() => props.onToggle(power)}
+        />
+      )}
+    </For>
+  );
+}
+
 export function createTactics(
   props: GameBoardProps,
   battle: () => BattleshipPosition,
   interactive: () => boolean,
-  spent: () => readonly Power[]
+  powers: () => readonly Power[]
 ) {
   const [armed, setArmed] = createSignal<Power | null>(() => {
-    void props.position;
-    void props.syncKey;
-    void props.orientation;
+    void [props.position, props.syncKey, props.orientation];
     return null;
   });
+  const side = () => requireTwoPlayerSide(props.orientation);
   const scan = createMemo(() =>
-    battle().shots[requireTwoPlayerSide(props.orientation)].find(
-      (shot) => shot.contacts !== undefined
-    )
+    battle()
+      .shots[side()].filter((shot) => shot.contacts !== undefined)
+      .at(-1)
   );
   const controls = (reset: () => void, clear: () => void, busy: boolean) => (
     <>
       <Show when={hasPowers(battle().mode) && interactive()}>
-        <For each={POWERS.filter((power) => !spent().includes(power))}>
-          {(power) => (
-            <Action
-              purpose="alternative"
-              label={
-                armed() === power
-                  ? t`Cancel ${roundName(power)}`
-                  : roundName(power)
-              }
-              disabled={busy}
-              dataSet={{ testid: `${props.testId}-power-${power}` }}
-              run={() => {
-                reset();
-                clear();
-                setArmed(armed() === power ? null : power);
-              }}
-            />
-          )}
-        </For>
-        <Show when={armed() === 'radar'}>
-          <Narrative
-            purpose="guidance"
-            update="event"
-          >{t`Fire once and count occupied cells in a 3×3 area. This uses your turn.`}</Narrative>
-        </Show>
+        <PowerActions
+          powers={powers()}
+          armed={armed()}
+          busy={busy}
+          testId={props.testId}
+          onToggle={(power) => {
+            reset();
+            clear();
+            setArmed(armed() === power ? null : power);
+          }}
+        />
+        <TacticsGuidance
+          mode={battle().mode}
+          testId={props.testId}
+          armed={armed()}
+          powersCount={powers().length}
+          drop={battle().drops?.[side()] ?? null}
+        />
       </Show>
       <Show when={!battle().winner && scan()}>
         {(shot) => (

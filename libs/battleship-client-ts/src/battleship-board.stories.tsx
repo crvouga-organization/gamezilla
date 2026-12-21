@@ -497,3 +497,13 @@ export const Radar: Story = {
     ).toBeNull();
   },
 };
+
+export const PowerUpDrops: Story = {
+  ...Salvo,
+  args: {
+    position: encodeBattleshipPosition(
+      ['drops/single/a1:miss?c4', 'drops/single/a2:miss?f4'],
+      'drops'
+    ),
+  },
+};

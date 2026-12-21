@@ -149,6 +149,8 @@ export function BattleshipWholeBoard(props: {
   finished?: boolean | undefined;
   /** On a page that scrolls, a phone's board spans it whatever its height. */
   scrolls?: boolean | undefined;
+  /** During live seated play, marks whether this grid currently holds turn focus. */
+  focus?: 'active' | 'resting' | undefined;
 }): JSX.Element {
   const [board, setBoard] = createSignal<HTMLDivElement>();
   const fit = createWholeBoardFit(board);
@@ -159,6 +161,7 @@ export function BattleshipWholeBoard(props: {
       data-board-fits="itself"
       data-finished={String(props.finished === true)}
       data-scrolls={String(props.scrolls === true)}
+      data-focus={props.focus}
       style={{
         '--whole-board-fit': fit() === undefined ? undefined : `${fit()}px`,
       }}
