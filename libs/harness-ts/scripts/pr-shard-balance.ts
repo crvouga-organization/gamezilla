@@ -88,7 +88,7 @@ function isLargeShard(spec: string | undefined): PrShard | null {
   return shard !== null && shard.total >= 8 ? shard : null;
 }
 
-export function planEnvForShard(
+function planEnvForShard(
   env: NodeJS.ProcessEnv,
   hasChanges: boolean
 ): NodeJS.ProcessEnv {
@@ -296,7 +296,7 @@ export async function planSharded<
   return rebalancePrPlan(plan, request.env['VERIFY_PR_SHARD'], costs);
 }
 
-export function rebalancePrPlan<T extends ShardableTask>(
+function rebalancePrPlan<T extends ShardableTask>(
   plan: ShardablePlan<T> | null,
   shardSpec: string | undefined,
   costs: Readonly<Record<string, number>>

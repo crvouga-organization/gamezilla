@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import styles from './word-tile-workbench.module.css';
+import styles from './word-tile-bag.module.css';
 
 export type TileBagLetter = {
   readonly symbol: string;
