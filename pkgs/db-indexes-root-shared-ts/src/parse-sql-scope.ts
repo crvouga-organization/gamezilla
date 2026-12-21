@@ -53,7 +53,9 @@ export function scopedColumn(
   if (name === undefined) return undefined;
   const qualifier = identifierValue(node['table']);
   if (qualifier !== undefined) {
-    return qualifier === scope.relation.qualifier ? name : undefined;
+    if (qualifier !== scope.relation.qualifier) return undefined;
+    assert.nonEmptyString(name, 'scoped column name must be non-empty');
+    return name;
   }
   assert.ok(
     name === '*' || scope.relations.length === 1,

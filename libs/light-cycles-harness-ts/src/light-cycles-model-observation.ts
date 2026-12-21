@@ -6,6 +6,7 @@ import {
   trailMark,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   MODEL_RIDERS,
   type ModelArena,
@@ -32,6 +33,7 @@ function riderOfSeat(seat: string): ModelRider {
 const cell = (x: number, y: number): Cell => [x + 1, y + 1];
 
 function trailOf(state: LightCyclesState, rider: ModelRider): Set<Cell> {
+  assert.positiveInteger(state.width, 'arena width must be a positive integer');
   const mark = trailMark(MODEL_RIDERS[rider].seat);
   const cells = new Set<Cell>();
   for (let index = 0; index < state.trails.length; index++)
@@ -45,6 +47,10 @@ function absentRider(
   rider: ModelRider
 ): { readonly cell: Cell; readonly heading: string } {
   const state = arena.arena;
+  assert.positiveInteger(
+    state.seats.length,
+    'arena must have at least one seat'
+  );
   const seat = Object.keys(MODEL_RIDERS).indexOf(rider);
   const starts = lightCyclesStarts(lightCyclesModeConfig(arena.mode));
   const start = present(

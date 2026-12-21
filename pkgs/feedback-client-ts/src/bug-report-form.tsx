@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { MAX_DESCRIPTION_LENGTH } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
   BugReportAnnotation,
@@ -67,7 +68,14 @@ function chosen(file: File): ChosenFile {
     name: file.name,
     contentType: file.type,
     size: file.size,
-    read: async () => new Uint8Array(await file.arrayBuffer()),
+    read: async () => {
+      const buffer = await file.arrayBuffer();
+      assert.nonNegativeInteger(
+        buffer.byteLength,
+        'chosen file buffer byteLength must be a non-negative integer'
+      );
+      return new Uint8Array(buffer, 0, buffer.byteLength);
+    },
     blob: () => Promise.resolve(file),
   };
 }

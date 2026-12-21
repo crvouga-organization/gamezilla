@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   QUORIDOR_SIZE,
   type QuoridorBoardSize,
@@ -48,6 +49,10 @@ export function quoridorCellName(
   cell: number,
   size: QuoridorBoardSize = QUORIDOR_SIZE
 ): string {
+  assert.positiveInteger(
+    size,
+    'Quoridor board size must be a positive integer'
+  );
   if (!Number.isInteger(cell) || cell < 0 || cell >= size * size)
     throw new Error('Invalid Quoridor square');
   return `${String.fromCharCode(97 + (cell % size))}${Math.floor(cell / size) + 1}`;
@@ -86,6 +91,10 @@ export function quoridorNeighbor(
   dy: number,
   size: QuoridorBoardSize = QUORIDOR_SIZE
 ): number | null {
+  assert.positiveInteger(
+    size,
+    'Quoridor board size must be a positive integer'
+  );
   const x = (cell % size) + dx;
   const y = Math.floor(cell / size) + dy;
   return x < 0 || x >= size || y < 0 || y >= size ? null : y * size + x;
@@ -106,8 +115,15 @@ type WallTopology = {
 };
 
 function buildNeighbors(size: QuoridorBoardSize): Int16Array {
+  const cellCount = size * size;
+  assert.inRange(
+    cellCount,
+    1,
+    256,
+    'Quoridor board cell count must be bounded'
+  );
   return Int16Array.from(
-    Array.from({ length: size * size }, (_, cell) =>
+    Array.from({ length: cellCount }, (_, cell) =>
       QUORIDOR_DIRECTIONS.map(
         ([dx, dy]) => quoridorNeighbor(cell, dx, dy, size) ?? -1
       )
@@ -118,6 +134,7 @@ function buildNeighbors(size: QuoridorBoardSize): Int16Array {
 function buildGoals(
   size: QuoridorBoardSize
 ): Readonly<Record<Goal, readonly number[]>> {
+  assert.inRange(size, 1, 16, 'Quoridor board size must be bounded');
   return {
     hill: [quoridorCenter(size)],
     north: Array.from(
@@ -159,7 +176,14 @@ function buildTopology(
   walls: readonly string[],
   size: QuoridorBoardSize
 ): WallTopology {
-  const blocked = new Uint8Array(size * size);
+  const cellCount = size * size;
+  assert.inRange(
+    cellCount,
+    1,
+    256,
+    'Quoridor topology cell count must be bounded'
+  );
+  const blocked = new Uint8Array(cellCount);
   for (const action of walls) {
     const wall = present(quoridorWall(action, size), 'quoridorWall(action)');
     const start = wall.y * size + wall.x;
@@ -241,6 +265,10 @@ export function quoridorConnected(
   b: number,
   size: QuoridorBoardSize = QUORIDOR_SIZE
 ): boolean {
+  assert.positiveInteger(
+    size,
+    'Quoridor board size must be a positive integer'
+  );
   const ax = a % size;
   const ay = Math.floor(a / size);
   const bx = b % size;

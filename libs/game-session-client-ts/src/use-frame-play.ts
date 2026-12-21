@@ -8,6 +8,7 @@ import {
   takebackVote,
 } from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
@@ -226,11 +227,16 @@ function useRecordMovers(review: GameSessionReview) {
       sideLabel: sideLabel(game.fen, side),
       participant: { gameId: presentation(game.fen).id, side },
     }));
+    if (seats.length === 0) return { perTurn: 1, movers: [] };
     return {
       perTurn: seats.length,
-      movers: game.moves.map((_, index) =>
-        present(seats[index % seats.length], 'the seat for this move')
-      ),
+      movers: game.moves.map((_, index) => {
+        assert.positiveInteger(
+          seats.length,
+          'alternating game must have at least one seat'
+        );
+        return present(seats[index % seats.length], 'the seat for this move');
+      }),
     };
   });
 }

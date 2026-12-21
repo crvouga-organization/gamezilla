@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TtsAudioFormat } from './tts-types';
 import type { Voice, VoiceSettings } from './tts-voice';
 
@@ -46,6 +47,7 @@ export async function ttsCacheKey(input: TtsCacheKeyInput): Promise<string> {
   const canonical = canonicalJson(input);
   const encoded = new TextEncoder().encode(canonical);
   const digest = await crypto.subtle.digest('SHA-256', encoded);
-  const hex = bytesToHex(new Uint8Array(digest));
+  assert.equals(digest.byteLength, 32, 'SHA-256 digest must be 32 bytes');
+  const hex = bytesToHex(new Uint8Array(digest, 0, digest.byteLength));
   return hex.slice(0, HASH_HEX_LEN);
 }

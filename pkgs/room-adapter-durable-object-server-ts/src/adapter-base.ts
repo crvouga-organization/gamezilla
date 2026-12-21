@@ -113,6 +113,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     env: Env,
     config: AdapterConfig<S, Env>
   ) {
+    crash.defined(ctx, 'durable object adapter requires instance state');
+    crash.defined(config, 'durable object adapter requires config');
     this.ctx = ctx;
     this._env = env;
     this.config = config;
@@ -318,6 +320,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private async ensureRestored(): Promise<void> {
+    crash.defined(this.ctx.storage, 'DO storage required');
     if (this.restored) return;
     await this.ctx.blockConcurrencyWhile(async () => {
       if (this.restored) return;
@@ -381,7 +384,6 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       'module disappeared between parseModuleQuery and createServerLocked',
       { moduleName }
     );
-    const storage = this.config.createStorage(this.ctx, this._env, moduleName);
     let server: AdapterServer<S> | undefined;
     const schedule = await openDoModuleSchedule({
       storage: this.ctx.storage,
@@ -397,7 +399,30 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           identity: cmd.identity,
         }),
     });
-    server = new RoomServer({
+    server = this.buildRoomServer(
+      topic,
+      moduleName,
+      moduleImpl,
+      schedule.handler
+    );
+    await server.ready;
+    await this.ctx.storage.put(roomDoKeyNs(moduleName).topic, topic);
+    this.servers.set(moduleName, server);
+    this.scheduleFire.set(moduleName, schedule.fireDue);
+    crash.equals(server.topic, topic, 'RoomServer topic mismatch');
+    return server;
+  }
+
+  private buildRoomServer(
+    topic: string,
+    moduleName: RoomModuleName,
+    moduleImpl: NonNullable<
+      ReturnType<AdapterConfig<S, Env>['modulesByName']['get']>
+    >,
+    scheduleHandler: AdapterConfig<S, Env>['effectHandlers'][number]
+  ): AdapterServer<S> {
+    const storage = this.config.createStorage(this.ctx, this._env, moduleName);
+    return new RoomServer({
       topic,
       module: moduleImpl,
       readRoom: this.config.readRoom?.bind(null, this._env),
@@ -410,13 +435,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       ...(this.config.authorize === undefined
         ? {}
         : { authorize: this.config.authorize }),
-      effectHandlers: [schedule.handler, ...this.config.effectHandlers],
+      effectHandlers: [scheduleHandler, ...this.config.effectHandlers],
     });
-    await server.ready;
-    await this.ctx.storage.put(roomDoKeyNs(moduleName).topic, topic);
-    this.servers.set(moduleName, server);
-    this.scheduleFire.set(moduleName, schedule.fireDue);
-    return server;
   }
 
   private reportLiveError(error: unknown, moduleName: RoomModuleName): void {

@@ -1,4 +1,5 @@
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -52,12 +53,20 @@ type Guided = Accompanied & {
 };
 
 function lastOwnPly({ game, side }: Accompanied): number {
+  assert.positiveInteger(
+    game.sides.length,
+    'accompanied game must have at least one side'
+  );
   const first = game.sides.indexOf(side) + 1;
   const played = game.moves.length;
   return played < first ? 0 : played - ((played - first) % game.sides.length);
 }
 
 function ownTurns(accompanied: Accompanied): number {
+  assert.positiveInteger(
+    accompanied.game.sides.length,
+    'accompanied game must have at least one side'
+  );
   return Math.ceil(lastOwnPly(accompanied) / accompanied.game.sides.length);
 }
 

@@ -1741,6 +1741,9 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:dbc:coverage": {
+      "cache": false
+    },
     "//#task:deps:cycles": {
       "cache": false
     },

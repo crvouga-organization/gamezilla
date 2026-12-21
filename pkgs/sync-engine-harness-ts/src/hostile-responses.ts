@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MutationUploadResult } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
 import { captivePortal } from '@pkgs/ui-evidence-server-ts/testing/portal';
 
@@ -57,10 +58,8 @@ export function corruptVerdicts(
       break;
     case 'notOk':
       return { ...body, ok: false, verdicts };
-    default: {
-      const exhaustive: never = variant;
-      return exhaustive;
-    }
+    default:
+      return assert.never(variant, 'unhandled verdict corruption variant');
   }
   return { ...body, verdicts };
 }

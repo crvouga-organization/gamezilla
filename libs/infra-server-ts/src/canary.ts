@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Deployment } from './cloudflare-wire.ts';
 import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
@@ -262,6 +263,7 @@ export async function measureWindow(
     }
   }
   const sorted = [...latenciesMs].sort((a, b) => a - b);
+  assert.positiveInteger(total, 'probe window must record at least one sample');
   return {
     total,
     failures,

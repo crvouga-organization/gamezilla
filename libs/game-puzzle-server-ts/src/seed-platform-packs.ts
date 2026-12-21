@@ -9,6 +9,7 @@ import type {
   ContentDocument,
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -88,10 +89,13 @@ type PlanBuilder = {
 };
 
 function chunks<T>(rows: readonly T[]): readonly (readonly T[])[] {
-  return Array.from(
-    { length: Math.ceil(rows.length / ROWS_PER_STATEMENT) },
-    (_, index) =>
-      rows.slice(index * ROWS_PER_STATEMENT, (index + 1) * ROWS_PER_STATEMENT)
+  const chunkCount = Math.ceil(rows.length / ROWS_PER_STATEMENT);
+  assert.nonNegativeInteger(
+    chunkCount,
+    'platform pack seed chunk count must be a non-negative integer'
+  );
+  return Array.from({ length: chunkCount }, (_, index) =>
+    rows.slice(index * ROWS_PER_STATEMENT, (index + 1) * ROWS_PER_STATEMENT)
   );
 }
 

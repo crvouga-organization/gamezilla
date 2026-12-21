@@ -278,8 +278,14 @@ const NUMERIC_OPERATORS: Readonly<
   '+': (a, b) => a + b,
   '-': (a, b) => a - b,
   '*': (a, b) => a * b,
-  '/': (a, b) => a / b,
-  '%': (a, b) => a % b,
+  '/': (a, b) => {
+    if (b === 0) throw new EvalError('division by zero');
+    return a / b;
+  },
+  '%': (a, b) => {
+    if (b === 0) throw new EvalError('modulo by zero');
+    return a % b;
+  },
   '<': (a, b) => a < b,
   '>': (a, b) => a > b,
   '<=': (a, b) => a <= b,

@@ -42,6 +42,7 @@ function stepTabId(
   selectedId: string | null,
   delta: number
 ): string | null {
+  if (items.length === 0) return null;
   const cur = items.findIndex((i) => i.id === selectedId);
   const next = cur < 0 ? 0 : (cur + delta + items.length) % items.length;
   return items[next]?.id ?? null;

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -50,6 +51,7 @@ class SaveAuthRejected extends Error {
   readonly body: AuthErrorBody;
 
   constructor(body: AuthErrorBody) {
+    assert.record(body, 'SaveAuthRejected: auth error body must be a record');
     super('auth');
     this.name = 'SaveAuthRejected';
     this.body = body;

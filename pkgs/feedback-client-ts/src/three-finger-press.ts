@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 export const THREE_FINGER_PRESS_MS = 1000;
@@ -49,9 +50,19 @@ class Press implements ThreeFingerPress {
   private stop(): void {
     if (this.timer !== null) this.options.timers.clearTimeout(this.timer);
     this.timer = null;
+    assert.equals(
+      this.timer,
+      null,
+      'three-finger press timer must be cleared after stop'
+    );
   }
 
   private start(now: readonly Finger[]): void {
+    assert.equals(
+      now.length,
+      FINGERS,
+      'three-finger press start requires exactly three fingers'
+    );
     this.landed = now;
     this.remaining = FINGERS;
     this.timer = this.options.timers.setTimeout(() => {
@@ -76,6 +87,7 @@ class Press implements ThreeFingerPress {
   }
 
   fingers(now: readonly Finger[], released: readonly Finger[] = []): void {
+    assert.array(now, 'active fingers must be an array');
     if (this.invalid(now, released)) this.cancel();
     if (now.length === 0) {
       const tapped = this.landed !== null && !this.over;
@@ -94,6 +106,10 @@ class Press implements ThreeFingerPress {
   }
 
   cancel(): void {
+    assert.nonNegativeInteger(
+      this.remaining,
+      'three-finger press remaining count must be a non-negative integer'
+    );
     this.dispose();
     this.over = true;
   }
@@ -103,6 +119,10 @@ class Press implements ThreeFingerPress {
   }
 
   dispose(): void {
+    assert.defined(
+      this.options.timers,
+      'three-finger press dispose requires timers'
+    );
     this.stop();
     this.landed = null;
   }

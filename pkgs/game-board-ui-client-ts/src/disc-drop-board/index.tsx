@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
 import { rackPaint } from '@pkgs/game-ui-client-ts/game-tile/board-art';
@@ -265,6 +266,13 @@ function createBoardPreview(props: DiscDropBoardProps) {
   return { preview, setPreview, hoverPreview, aimPreview };
 }
 
+const MAX_RACK_DIMENSION = 64;
+
+function rackRange(count: number): number[] {
+  assert.inRange(count, 0, MAX_RACK_DIMENSION, 'rack dim out of bounds');
+  return Array.from({ length: count }, (_, n) => n);
+}
+
 function createBoardInput(
   props: DiscDropBoardProps,
   root: () => HTMLDivElement | undefined,
@@ -274,9 +282,7 @@ function createBoardInput(
     createBoardPreview(props);
   const keys = createColumnFocus(() => setPreview(null));
   const { focused, focus } = keys;
-  const columns = createMemo(() =>
-    Array.from({ length: props.columns }, (_, n) => n)
-  );
+  const columns = createMemo(() => rackRange(props.columns));
   const target = createMemo(() => {
     if (thumbnail() || props.finished) return null;
     const column = props.interactive
@@ -382,9 +388,11 @@ function fullColumnText(props: DiscDropBoardProps, column: number): string {
 
 function previewText(props: DiscDropBoardProps, at: number | null): string {
   const named = props.previewPrompt;
-  return at !== null && named !== undefined && isPrompting(props.prompt)
-    ? named(at % props.columns)
-    : (props.prompt ?? '');
+  if (at === null || named === undefined || !isPrompting(props.prompt)) {
+    return props.prompt ?? '';
+  }
+  assert.positiveInteger(props.columns, 'columns must be positive int');
+  return named(at % props.columns);
 }
 
 function landing(board: DiscDropBoardProps, column: number): number | null {
@@ -438,10 +446,9 @@ function columnSignature(
 
 function Column(props: ColumnProps): JSX.Element {
   const descriptionId = createUniqueId();
-  const rows = createMemo(() => {
-    const count = props.board.rows;
-    return Array.from({ length: count }, (_, n) => count - n - 1);
-  });
+  const rows = createMemo(() =>
+    rackRange(props.board.rows).map((n) => props.board.rows - n - 1)
+  );
   const signature = createMemo(() =>
     columnSignature(props.board, props.column, rows())
   );
@@ -494,11 +501,13 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
     props.signature();
     return occupiedCount(props.board, props.column, props.rows());
   });
-  const destination = createMemo(() =>
-    props.target !== null && props.target % props.board.columns === props.column
+  const destination = createMemo(() => {
+    if (props.target === null) return null;
+    assert.positiveInteger(props.board.columns, 'columns positive int');
+    return props.target % props.board.columns === props.column
       ? props.target
-      : null
-  );
+      : null;
+  });
   return (
     <SdkButton
       aria-describedby={props.descriptionId}

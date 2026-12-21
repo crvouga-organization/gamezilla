@@ -1,12 +1,16 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { treeDigestOfBytes } from '@pkgs/sync-engine-results-shared-ts/blob-bytes';
 import { MAX_BLOB_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 import { sourceStream } from '@pkgs/sync-engine-snapshots-client-ts/blob-source';
 import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
 
 function joined(parts: readonly Uint8Array[]): Uint8Array {
-  const bytes = new Uint8Array(
-    parts.reduce((total, part) => total + part.byteLength, 0)
+  const totalBytes = parts.reduce((total, part) => total + part.byteLength, 0);
+  assert.nonNegativeInteger(
+    totalBytes,
+    'joined blob byte length must be a non-negative integer'
   );
+  const bytes = new Uint8Array(totalBytes);
   let offset = 0;
   for (const part of parts) {
     bytes.set(part, offset);

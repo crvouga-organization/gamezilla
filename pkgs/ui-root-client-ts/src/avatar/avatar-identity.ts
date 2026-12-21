@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ColorTokenName } from '@pkgs/ui-root-shared-ts/colors-types';
 
 export type AvatarTone = {
@@ -34,6 +35,10 @@ function hashKey(key: string): number {
 }
 
 export function avatarTone(key: string): (typeof AVATAR_TONES)[number] {
+  assert.positiveInteger(
+    AVATAR_TONES.length,
+    'avatar tones palette must be non-empty'
+  );
   const tone = AVATAR_TONES[hashKey(key) % AVATAR_TONES.length];
   return tone ?? AVATAR_TONES[0];
 }

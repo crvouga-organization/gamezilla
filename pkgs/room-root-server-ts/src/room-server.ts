@@ -1,17 +1,14 @@
-import { Assert } from '@pkgs/assert-root-shared-ts/assert';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
-import type {
-  CommandFrame,
-  CommitArgs,
-  RoomAttachment,
-  RoomConnection,
-  RoomPeer,
-  RoomServerConfig,
-} from '@pkgs/room-root-shared-ts/room-server-types';
 import {
+  type CommandFrame,
+  type CommitArgs,
   NO_GRANTS,
-  rejectedFrame,
+  type RoomAttachment,
+  type RoomConnection,
+  type RoomPeer,
+  type RoomServerConfig,
 } from '@pkgs/room-root-shared-ts/room-server-types';
 import type {
   RoomIdentityErasure,
@@ -26,13 +23,15 @@ import {
 import type {
   RoomActor,
   RoomCommandPayload,
-  RoomError,
   RoomEvent,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
 import { planAvailabilityCommit } from './room-server-availability';
-import { processRoomCommand } from './room-server-command';
+import {
+  createCommandRejector,
+  processRoomCommand,
+} from './room-server-command';
 import {
   addRoomConnection,
   connectionIdsForActor,
@@ -65,7 +64,6 @@ import {
   welcomeDependentConnections,
 } from './room-server-welcome';
 
-const crash: Assert = Assert.crash();
 const detached: RoomPeer = { receive: async () => {}, close: () => {} };
 type Attached = RoomConnection & { readonly peer: RoomPeer };
 
@@ -83,6 +81,7 @@ export class RoomServer<
   private readonly authorizeCommand: CommandAuthorizer<Identity>;
   private readonly clock: Clock;
   private readonly applyCommittedEffects;
+  private readonly reject;
   private readonly runtime: RoomServerRuntime<S, C, E, Identity>;
   private readonly presence: RoomPresenceSync<S, Identity>;
   private readonly connections = new Map<string, Attached>();
@@ -95,12 +94,14 @@ export class RoomServer<
   private storageCommitFailed = false;
 
   constructor(config: RoomServerConfig<S, C, E, Identity>) {
+    assert.nonEmptyString(config.topic, 'room server topic must be non-empty');
     this.topic = config.topic;
 
     this.dispatch = config.module;
     this.storage = config.storage;
     this.authorizeCommand = commandAuthorizer(this.topic, config.authorize);
     this.clock = config.clock;
+    this.reject = createCommandRejector(this.storage, this.topic);
     this.applyCommittedEffects = createRoomEffectDelivery({
       handlers: [
         ...(config.effectHandlers ?? []),
@@ -194,6 +195,7 @@ export class RoomServer<
   }
 
   private async restore(): Promise<void> {
+    assert.nonEmptyString(this.topic, 'room topic must be non-empty');
     this.runtime.reset();
     const snapshot = await loadRoomSnapshot(
       this.dispatch,
@@ -267,7 +269,7 @@ export class RoomServer<
   peer(id: string, identity: Identity): RoomPeer {
     const connection = this.connections.get(id);
     if (!connection) return detached;
-    crash.ok(
+    assert.ok(
       identity === connection.actor.id,
       'peer identity differs from the registered actor',
       { id, identity }
@@ -310,6 +312,7 @@ export class RoomServer<
   }
 
   broadcastRoster(): void {
+    assert.nonEmptyString(this.topic, 'room topic must be non-empty');
     const authority = hasAuthority(this.connections);
     const returned = authority && !this.authorityAvailable;
     this.authorityAvailable = authority;
@@ -332,12 +335,17 @@ export class RoomServer<
   }
 
   private enqueue<T>(work: () => Promise<T>): Promise<T> {
+    assert.ok(
+      typeof work === 'function',
+      'enqueued room work must be callable'
+    );
     const run = this.chain.then(() => this.runSerial(work));
     this.chain = run.then(noop, noop);
     return run;
   }
 
   private async runSerial<T>(work: () => Promise<T>): Promise<T> {
+    assert.ok(typeof work === 'function', 'serial room work must be callable');
     if (!this.initialized) await this.startup;
     this.storageCommitFailed = false;
     try {
@@ -366,19 +374,8 @@ export class RoomServer<
     );
   }
 
-  private async reject(
-    commandId: string,
-    error: RoomError,
-    send: RoomConnection['send'] | null
-  ): Promise<void> {
-    await this.storage.putDedupOutcome(this.topic, commandId, {
-      kind: 'rejected',
-      error,
-    });
-    if (send !== null) send(rejectedFrame(commandId, error));
-  }
-
   private async commit(args: CommitArgs<RoomEvent>): Promise<void> {
+    assert.nonEmptyString(args.commandId, 'commandId must be non-empty');
     const base = this.lastSeq;
     const entries = committedRoomEntries({
       events: args.events,

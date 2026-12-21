@@ -19,6 +19,7 @@
         "@libs/spaces-client-ts#src",
         "@libs/spaces-device-shared-ts#src",
         "@libs/sub-client-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/collab-ui-client-ts#src",

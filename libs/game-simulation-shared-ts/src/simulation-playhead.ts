@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 const CATCH_UP_TICKS = 20;
 const MAX_RATE_SHIFT = 0.08;
 const MIN_RATE_SHIFT = 0.02;
@@ -9,10 +11,17 @@ export class SimulationPlayhead {
   private playedAt = Number.NaN;
 
   constructor(private readonly tickRate: number) {
+    assert.positive(tickRate, 'simulation playhead tick rate must be positive');
     this.intervalMs = 1000 / tickRate;
   }
 
   advance(target: number, nowMs: number): number {
+    assert.positive(
+      this.intervalMs,
+      'simulation playhead interval must be positive'
+    );
+    assert.number(target, 'simulation playhead target must be finite');
+    assert.number(nowMs, 'simulation playhead timestamp must be finite');
     const playhead = this.playhead;
     const elapsed = (nowMs - this.playedAt) / this.intervalMs;
     this.playedAt = nowMs;
@@ -35,10 +44,15 @@ export class SimulationPlayhead {
   }
 
   hold(tick: number): void {
+    assert.number(tick, 'simulation playhead held tick must be finite');
     this.playhead = tick;
   }
 
   reset(): void {
+    assert.positive(
+      this.intervalMs,
+      'simulation playhead interval must remain positive'
+    );
     this.playhead = null;
     this.playedAt = Number.NaN;
   }

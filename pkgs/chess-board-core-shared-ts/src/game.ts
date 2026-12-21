@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { castlingFromRookInput } from '@pkgs/chess-rules-shared-ts/moves';
 import { Chess, type Move as ChessJsMove, validateFen } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
@@ -267,6 +268,10 @@ export class ChessGame {
     );
     this.destinations = allDestinationsFrom(this.chess);
     this.snapshot = snapshotOf(this.chess, null, this.conditions());
+    assert.nonEmptyString(
+      this.snapshot.fen,
+      'ChessGame: initial snapshot fen must be non-empty'
+    );
   }
 
   getSnapshot = (): ChessGameSnapshot => this.snapshot;
@@ -286,11 +291,19 @@ export class ChessGame {
   }
 
   private commit(lastMove: Move | null, position?: Position): void {
+    assert.nonEmptyString(
+      this.chess.fen(),
+      'ChessGame: chess position fen must be non-empty'
+    );
     this.destinations = allDestinationsFrom(this.chess);
     this.publish(snapshotOf(this.chess, lastMove, this.conditions(), position));
   }
 
   private publish(snapshot: ChessGameSnapshot): void {
+    assert.nonEmptyString(
+      snapshot.fen,
+      'ChessGame: published snapshot fen must be non-empty'
+    );
     if (snapshot.fen !== this.snapshot.fen) {
       this.premoveTargets.clear();
     }

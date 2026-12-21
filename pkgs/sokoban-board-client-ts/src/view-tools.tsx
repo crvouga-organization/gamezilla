@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import styles from './warehouse.module.css';
@@ -13,6 +14,7 @@ function squareStyle(
   actor: Target | undefined,
   columns: number
 ): JSX.CSSProperties {
+  assert.positiveInteger(columns, 'warehouse targets columns must be positive');
   const column = (target?.index ?? 0) % columns;
   const row = Math.floor((target?.index ?? 0) / columns);
   const from = actor ?? target;
@@ -35,8 +37,10 @@ export function WarehouseTargets(props: {
 }) {
   const robotSlots = 2;
   const neighborSlots = 4;
+  const slotCount = robotSlots + neighborSlots;
+  assert.inRange(slotCount, 1, 16, 'warehouse target slots must be bounded');
   const slots = Array.from(
-    { length: robotSlots + neighborSlots },
+    { length: slotCount },
     (_, index) => () => props.targets[index]
   );
   return (

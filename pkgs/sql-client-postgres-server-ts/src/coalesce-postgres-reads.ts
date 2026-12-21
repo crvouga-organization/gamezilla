@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -127,10 +128,19 @@ function chunkReadWave(
   lanes: number,
   maxPerStatement: number
 ): QueuedRead[][] {
+  assert.positiveInteger(lanes, 'read wave lanes must be a positive integer');
+  assert.positiveInteger(
+    maxPerStatement,
+    'read wave maxPerStatement must be a positive integer'
+  );
   if (wave.length <= lanes) return wave.map((item) => [item]);
   const targetChunks = Math.max(
     lanes,
     Math.ceil(wave.length / maxPerStatement)
+  );
+  assert.positiveInteger(
+    targetChunks,
+    'read wave targetChunks must be a positive integer'
   );
   const chunkLimit = Math.min(
     maxPerStatement,

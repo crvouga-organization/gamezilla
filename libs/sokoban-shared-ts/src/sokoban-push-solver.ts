@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { encodeSokobanAction } from './sokoban-position';
 import {
   isStandable,
@@ -53,6 +54,7 @@ function neighbour(
   index: number,
   direction: SokobanDirection
 ): number {
+  assert.positiveInteger(grid.width, 'sokoban grid width must be positive');
   const [dx, dy] = DELTAS[direction];
   const x = (index % grid.width) + dx;
   const y = Math.floor(index / grid.width) + dy;
@@ -97,14 +99,18 @@ const OPPOSITE: Readonly<Record<SokobanDirection, SokobanDirection>> = {
 };
 
 function gridOf(board: SokobanBoard): Grid {
-  const walkable = board.squares.map((_, index) =>
-    isStandable(
-      squareAt(board, {
-        x: index % board.width,
-        y: Math.floor(index / board.width),
-      })
-    )
-  );
+  assert.positiveInteger(board.width, 'sokoban board width must be positive');
+  const walkable: boolean[] = [];
+  for (let index = 0; index < board.squares.length; index += 1) {
+    walkable.push(
+      isStandable(
+        squareAt(board, {
+          x: index % board.width,
+          y: Math.floor(index / board.width),
+        })
+      )
+    );
+  }
   const goal = board.squares.map((square) => square === 'goal');
   const goals = goal.flatMap((isGoal, index) => (isGoal ? [index] : []));
   const base = { width: board.width, height: board.height, walkable, goal };
@@ -480,7 +486,8 @@ export function solveSokobanByPushes(
     frontier.size > 0 && expanded < options.maxExpansions;
     expanded += 1
   ) {
-    const { node } = present(frontier.pop(), 'frontier.pop()');
+    const popped = frontier.pop();
+    const { node } = present(popped, 'frontier.pop()');
     if (done(node))
       return {
         status: 'solved',

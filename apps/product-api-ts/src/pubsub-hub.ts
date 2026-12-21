@@ -2,6 +2,7 @@
 
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -38,18 +39,22 @@ export class PubSubHub {
   private metricsAggregatorPromise: Promise<MetricsAggregator> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
-    this.ctx = ctx;
-    this.env = env;
+    this.ctx = present(ctx, 'pubsub hub durable object state');
+    this.env = present(env, 'pubsub hub env');
     this.hubHost = new BasePubSubHub(ctx);
   }
 
   private getAggregator(): Promise<MetricsAggregator> {
+    const storage = present(
+      this.ctx.storage,
+      'pubsub hub storage for metrics aggregator'
+    );
     this.metricsAggregatorPromise ??= import(
       '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
     )
       .then(({ createMetricsAggregator: build }) =>
         build({
-          storage: this.ctx.storage,
+          storage,
           defaultServiceName: SERVER_SERVICE_NAME,
           environment: deploymentTelemetryEnvironment(
             this.env.DEPLOYMENT_ENVIRONMENT

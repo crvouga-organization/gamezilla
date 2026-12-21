@@ -9,6 +9,7 @@ import {
   createNoopPerfSampler,
   EMPTY_PERF_SNAPSHOT,
 } from '@libs/app-root-shared-ts/types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
@@ -90,8 +91,10 @@ function flushBucket(bucket: FrameBucket, snap: MutableSnapshot): void {
     snap.fps = 0;
   } else {
     const secs = elapsed / 1000;
+    assert.positive(secs, 'perf bucket elapsed seconds must be positive');
     snap.fps = Math.round(bucket.frames / secs);
     const total = Math.max(bucket.frames, 1);
+    assert.positive(total, 'perf bucket frame sample count must be positive');
     snap.slowFramePct = Math.round((bucket.slowFrames / total) * 1000) / 10;
     snap.frozenFramePct = Math.round((bucket.frozenFrames / total) * 1000) / 10;
   }
@@ -177,6 +180,9 @@ class WallPerfSampler implements PerfSampler {
     private readonly frames: FrameScheduler,
     private readonly logger: Logger
   ) {
+    assert.defined(timers, 'WallPerfSampler requires timers');
+    assert.defined(frames, 'WallPerfSampler requires frame scheduler');
+    assert.defined(logger, 'WallPerfSampler requires logger');
     this.frameCallback = (ts) => this.onFrame(ts);
   }
 

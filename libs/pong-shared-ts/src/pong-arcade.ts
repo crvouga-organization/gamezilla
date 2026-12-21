@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import * as z from 'zod';
 import type { PongConfig } from './pong-config';
 import type { PongBall, PongSide, PongState } from './pong-state';
@@ -102,11 +103,14 @@ function spawn(a: Arcade, b: PongBall, c: PongConfig) {
   const x = b.x + b.vx * 0.52;
   if (x < 140 || x > c.width - 140) return;
   const span = c.height - 2 * c.ballRadius;
-  const u = Math.abs(b.y + b.vy * 0.52 - c.ballRadius) % (2 * span);
+  const period = 2 * span;
+  assert.positive(period, 'arcade pickup vertical period must be positive');
+  assert.positiveInteger(powers.length, 'arcade power list must be non-empty');
+  const u = Math.abs(b.y + b.vy * 0.52 - c.ballRadius) % period;
   a.pickup = {
     kind: powers[a.index % powers.length] ?? 'split',
     x,
-    y: c.ballRadius + Math.min(u, 2 * span - u),
+    y: c.ballRadius + Math.min(u, period - u),
     ready: a.clock + Math.round(c.tickRate * 0.32),
   };
   a.index++;
@@ -129,13 +133,17 @@ function collect(a: Arcade, b: PongBall, c: PongConfig) {
   if (p.kind === 'split') {
     const speed = Math.hypot(b.vx, b.vy);
     const slope = b.vy >= 0 ? -0.6 : 0.6;
-    const vx = (Math.sign(b.vx) * speed) / Math.hypot(1, slope);
+    const slopeNorm = Math.hypot(1, slope);
+    assert.positive(slopeNorm, 'split ball slope norm must be positive');
+    const vx = (Math.sign(b.vx) * speed) / slopeNorm;
     a.extra = { x: b.x, y: b.y, vx, vy: Math.abs(vx) * slope, cooldown: 0 };
   }
   return true;
 }
 function rescale(ball: PongBall, speed: number) {
-  const scale = speed / Math.hypot(ball.vx, ball.vy);
+  const currentSpeed = Math.hypot(ball.vx, ball.vy);
+  assert.positive(currentSpeed, 'pong ball speed must be positive');
+  const scale = speed / currentSpeed;
   return { ...ball, vx: ball.vx * scale, vy: ball.vy * scale };
 }
 function poweredBall(
@@ -198,10 +206,13 @@ export function aimHeld(state: PongState, c: PongConfig): PongState {
   if (!v?.arcade?.held) return state;
   const a = { ...v.arcade, held: v.arcade.held - 1 };
   const y = state.paddles[a.beneficiary].y;
+  assert.positive(c.height, 'pong court height must be positive');
   const slope = (y / c.height - 0.5) * 2 * c.maxBounceSlope;
+  const slopeNorm = Math.hypot(1, slope);
+  assert.positive(slopeNorm, 'held ball slope norm must be positive');
   const vx =
     (Math.sign(state.ball.vx) * Math.hypot(state.ball.vx, state.ball.vy)) /
-    Math.hypot(1, slope);
+    slopeNorm;
   if (!a.held) {
     a.active = null;
     a.remaining = 0;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import {
   parseRoomLiveState,
@@ -28,10 +29,15 @@ export class DurableObjectRoomStorage implements RoomStorage {
     private readonly kv: DurableObjectKvStorage,
     moduleName?: RoomModuleName
   ) {
+    assert.defined(kv, 'DurableObjectRoomStorage kv must be defined');
     this.ns = roomDoKeyNs(moduleName);
   }
 
   private ensureV3(): Promise<void> | void {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     if (this.migrated) return;
     if (this.migratePromise === null) {
       this.migratePromise = this.runMigrateIfNeeded();
@@ -40,6 +46,10 @@ export class DurableObjectRoomStorage implements RoomStorage {
   }
 
   private async runMigrateIfNeeded(): Promise<void> {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     if (meta === undefined) await migrateLegacyBlobToV3(this.kv, this.ns);
     this.migrated = true;
@@ -70,6 +80,10 @@ export class DurableObjectRoomStorage implements RoomStorage {
     payload: Message | null,
     revision?: number
   ): Promise<boolean> {
+    assert.nonNegativeInteger(
+      expectedSeq,
+      'replaceLiveState expectedSeq must be a non-negative integer'
+    );
     await this.ensureV3();
     const liveState =
       payload === null ? null : roomLiveState(expectedSeq, payload, revision);
@@ -96,6 +110,10 @@ export class DurableObjectRoomStorage implements RoomStorage {
     erasure: RoomIdentityErasure,
     invalidation: { commandId: string; entry: LogEntry }
   ): Promise<void> {
+    assert.nonEmptyString(
+      invalidation.commandId,
+      'eraseIdentity invalidation commandId must be non-empty'
+    );
     await this.ensureV3();
     await this.kv.transaction(async (tx) => {
       if (
@@ -139,6 +157,10 @@ export class DurableObjectRoomStorage implements RoomStorage {
     commandId: string,
     newEntries: LogEntry[]
   ): Promise<void> {
+    assert.nonEmptyString(
+      commandId,
+      'commitCommand commandId must be non-empty'
+    );
     await this.ensureV3();
     const decided = await this.getDedupOutcome(_topic, commandId);
     if (decided?.kind === 'committed') return;
@@ -195,6 +217,10 @@ export class DurableObjectRoomStorage implements RoomStorage {
   }
 
   private async readLastSeq(): Promise<number> {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     if (this.lastSeq !== null) return this.lastSeq;
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     const lastSeq = meta?.lastSeq ?? 0;

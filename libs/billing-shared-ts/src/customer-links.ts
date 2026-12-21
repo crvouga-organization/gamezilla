@@ -1,5 +1,6 @@
 import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
@@ -12,6 +13,7 @@ export class CustomerLinks {
   private readonly accounts: ExternalAccountRepository;
 
   constructor(tx: SqlTx) {
+    assert.defined(tx, 'CustomerLinks requires a SqlTx');
     this.accounts = new ExternalAccountRepository(tx);
   }
 

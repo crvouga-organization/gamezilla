@@ -11,6 +11,7 @@ import {
   SimulationStateChanged,
   SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RoomCommand, RoomError } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
@@ -77,6 +78,14 @@ export class SimulationAuthority<S, I> {
   ) {
     if (rules.epoch.length === 0 || rules.epoch.length > 256)
       throw new Error('invalid simulation epoch');
+    assert.nonEmptyString(
+      rules.epoch,
+      'simulation authority requires a non-empty epoch'
+    );
+    assert.defined(
+      simulation,
+      'simulation authority requires a simulation engine'
+    );
     this.controllers = new Map(rules.controllers);
     this.epoch = rules.epoch;
     this.inputProcessing = new SimulationInputProcessing(
@@ -255,6 +264,10 @@ export class SimulationAuthority<S, I> {
     audience?: readonly string[]
   ): void {
     if (this.disposed) return;
+    assert.nonNegativeInteger(
+      snapshot.tick,
+      'simulation snapshot tick must be a non-negative integer'
+    );
     this.revision += 1;
     this.ports.publish(
       SimulationStateChanged({
@@ -271,6 +284,7 @@ export class SimulationAuthority<S, I> {
   }
 
   setPaused(paused: boolean): void {
+    assert.boolean(paused, 'simulation pause state must be a boolean');
     if (this.disposed || this.paused === paused) return;
     this.paused = paused;
     this.inputProcessing.clear();
@@ -283,6 +297,10 @@ export class SimulationAuthority<S, I> {
   }
 
   dispose(): void {
+    assert.defined(
+      this.driver,
+      'simulation authority requires a driver on dispose'
+    );
     this.disposed = true;
     this.inputProcessing.clear();
     this.unsubscribeTicks();
@@ -292,6 +310,7 @@ export class SimulationAuthority<S, I> {
   resetInputEpoch(epoch: string): void {
     if (epoch.length === 0 || epoch.length > 256)
       throw new Error('invalid simulation input epoch');
+    assert.nonEmptyString(epoch, 'simulation input epoch must be non-empty');
     this.epoch = epoch;
     this.inputProcessing.clear();
     this.simulation.restore(this.simulation.snapshot());

@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
 import { lightCyclesCodec } from './light-cycles-codec';
 import {
@@ -148,12 +147,20 @@ export function decodeLightCyclesPosition(
   if (split < 1) return null;
   const encoded = position.slice(split + 1);
   const [, width, height, target, rounds] = encoded.split(';', 5).map(Number);
+  if (
+    width === undefined ||
+    height === undefined ||
+    target === undefined ||
+    rounds === undefined
+  ) {
+    return null;
+  }
   try {
     const config = lightCyclesConfig({
-      width: present(width, 'width'),
-      height: present(height, 'height'),
-      targetScore: present(target, 'target'),
-      maxRounds: present(rounds, 'rounds'),
+      width,
+      height,
+      targetScore: target,
+      maxRounds: rounds,
     });
     return lightCyclesCodec(config).decode(encoded);
   } catch {

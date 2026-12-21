@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BoardRulesPort } from './board-rules';
 import type { TryMoveOk } from './game';
 import { indexFromSquare } from './geometry';
@@ -56,6 +57,10 @@ export class BoardInteraction {
     interactive = true,
     premoveMax = 5
   ) {
+    assert.nonNegativeInteger(
+      premoveMax,
+      'BoardInteraction: premoveMax must be a non-negative integer'
+    );
     this.premoveCtl = createPremoveController(premoveMax);
     this.snapshot = {
       interactive,
@@ -78,6 +83,10 @@ export class BoardInteraction {
   };
 
   setPremovesEnabled(enabled: boolean): void {
+    assert.boolean(
+      enabled,
+      'BoardInteraction: premovesEnabled must be a boolean'
+    );
     if (this.premovesEnabled === enabled) return;
     this.premovesEnabled = enabled;
     if (enabled) return;
@@ -107,14 +116,23 @@ export class BoardInteraction {
   }
 
   setPlayerColor(color: PieceColor | null): void {
+    assert.ok(
+      color === null || color === 'w' || color === 'b',
+      'BoardInteraction: playerColor must be w, b, or null'
+    );
     this.playerColor = color;
   }
 
   setAutoPromoteQueen(enabled: boolean): void {
+    assert.boolean(
+      enabled,
+      'BoardInteraction: autoPromoteQueen must be a boolean'
+    );
     this.autoPromoteQueen = enabled;
   }
 
   private publish(patch: Partial<BoardInteractionSnapshot>): void {
+    assert.record(patch, 'BoardInteraction: snapshot patch must be an object');
     const next = { ...this.snapshot, ...patch };
     const origin = next.selected ?? next.dragFrom;
     next.legalTargets =

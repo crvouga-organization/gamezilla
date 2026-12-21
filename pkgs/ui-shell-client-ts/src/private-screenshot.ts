@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   ScreenshotAnnotationMark,
   ScreenshotOptions,
@@ -335,7 +336,10 @@ function createCaptureOptions(
     height,
     timeout: ASSET_TIMEOUT_MS,
     drawImageInterval: IMAGE_REDRAW_INTERVAL_MS,
-    scale: Math.min(view.devicePixelRatio || 1, MAX_WIDTH / width),
+    scale:
+      width > 0
+        ? Math.min(view.devicePixelRatio || 1, MAX_WIDTH / width)
+        : view.devicePixelRatio || 1,
     backgroundColor: view.getComputedStyle(document.body).backgroundColor,
     style: {
       transform: `translate(${-view.scrollX}px, ${-view.scrollY}px)`,
@@ -377,9 +381,14 @@ async function encodeCanvas(
     canvas.toBlob(resolve, 'image/jpeg', QUALITY)
   );
   if (!blob || signal?.aborted) return null;
+  const buffer = await blob.arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'encoded screenshot buffer length must be non-negative'
+  );
   return {
     contentType: 'image/jpeg',
-    bytes: new Uint8Array(await blob.arrayBuffer()),
+    bytes: new Uint8Array(buffer),
   };
 }
 

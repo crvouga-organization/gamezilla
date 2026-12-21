@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   pathColor,
   pathX,
@@ -33,6 +34,10 @@ const PITCH = Math.sqrt(3) / 2;
 const WRAP_OVERSHOOT = 0.15;
 
 function tileCenter(grid: WrapGrid, index: number): Point {
+  assert.positiveInteger(
+    grid.columns,
+    'wrap grid columns must be a positive integer'
+  );
   const row = Math.floor(index / grid.columns);
   return grid.terrain?.hex
     ? {
@@ -82,6 +87,10 @@ export function wrapStep(
   to: number
 ): WrapJump | null {
   if (!grid.terrain?.wrap) return null;
+  assert.positiveInteger(
+    grid.columns,
+    'wrap grid columns must be a positive integer'
+  );
   const ay = Math.floor(from / grid.columns);
   const by = Math.floor(to / grid.columns);
   const dy = wrappedDeltaY(grid, ay, by);
@@ -109,6 +118,10 @@ function wrappedHorizontalKey(
   index: number
 ): number | null {
   if (!wrapsGridX(grid)) return null;
+  assert.positiveInteger(
+    grid.columns,
+    'wrap grid columns must be a positive integer'
+  );
   const col = index % grid.columns;
   const row = Math.floor(index / grid.columns);
   if (key === 'ArrowLeft' && col === 0)
@@ -124,6 +137,10 @@ function wrappedVerticalKey(
   index: number
 ): number | null {
   if (!wrapsGridY(grid)) return null;
+  assert.positiveInteger(
+    grid.columns,
+    'wrap grid columns must be a positive integer'
+  );
   const col = index % grid.columns;
   const row = Math.floor(index / grid.columns);
   if (key === 'ArrowUp' && row === 0)
@@ -166,6 +183,10 @@ export function wrapOvershootTarget(
   lastCell: number
 ): number | null {
   if (!grid.terrain?.wrap || lastCell < 0) return null;
+  assert.positiveInteger(
+    grid.columns,
+    'wrap grid columns must be a positive integer'
+  );
   const col = lastCell % grid.columns;
   const row = Math.floor(lastCell / grid.columns);
   return (

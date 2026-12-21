@@ -1,5 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
@@ -9,19 +9,11 @@ import {
   resultScopeQualifier,
   scopeHash,
 } from '@pkgs/sync-engine-shared-ts/canonical';
-import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@pkgs/sync-engine-shared-ts/v2';
 import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
 import { createReconcileTick } from '@pkgs/sync-engine-snapshots-client-ts/reconcile-tick';
-import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import { DEFAULT_RETENTION_LIMITS } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import { createScopeActivity } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
-import type { MergeApplierDeps } from './merge';
 import { detachScope } from './merge';
 import * as queryRetry from './query-network-retry';
 import { createQueryRetryOutcomes } from './query-retry-outcomes';
@@ -30,14 +22,18 @@ import {
   resolveScopeTables,
 } from './subscription-cache-keys';
 import {
+  type ActiveSubscription,
   createAckFence,
   createSweepEntry,
   type FlushWaiter,
   mergePending,
   type PendingSweep,
+  type QuerySubscription,
+  type QuerySubscriptionSpec,
   resetSweepEntry,
   resolveFlushWaiters,
   resolveWaiters,
+  type SubscriptionRuntimeOptions,
   sumTableVersions,
 } from './subscription-pending';
 import type {
@@ -46,57 +42,23 @@ import type {
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
 
+export type {
+  ActiveSubscription,
+  QueryRequest,
+  QuerySubscription,
+  QuerySubscriptionSpec,
+  SubscriptionRuntimeOptions,
+} from './subscription-pending';
+
 export const QUERY_COALESCE_MS = 0;
 
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
 
 export const HARNESS_QUERY_RECONCILE_INTERVAL_MS = 500;
 
-export type QueryRequest = QueryRequestItem;
-
-export type QuerySubscriptionSpec = {
-  readonly name: string;
-  readonly params: Readonly<Record<string, unknown>>;
-  readonly version?: number;
-  readonly period?: string;
-  readonly settleOnNetworkError?: boolean;
-  readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
-};
-
-export type QuerySubscription = {
-  readonly unsubscribe: () => void;
-  readonly waitForFirstSync: () => Promise<void>;
-};
-
-export type ActiveSubscription = {
-  readonly scope: string;
-  readonly name: string;
-  readonly params: Readonly<Record<string, unknown>>;
-};
-
 type Entry = SweepEntry;
 
 const STOPPED_QUERY = new Error('Subscription query lifecycle stopped');
-
-export type SubscriptionRuntimeOptions = {
-  readonly db: SqlClient;
-  readonly postQueries: (
-    requests: readonly QueryRequest[]
-  ) => Promise<readonly QueryResponse[]>;
-  readonly getMergeDeps: () => MergeApplierDeps;
-  readonly queryRegistry?: QueryRegistry | undefined;
-  readonly onError: (error: unknown) => void;
-  readonly onSynced: () => void;
-  readonly onSweepStarted?: (scopes: readonly string[]) => void;
-  readonly onScopeSettled?: (scope: string) => void;
-  readonly lifecycle?: AppLifecycle | undefined;
-  readonly untilReachable?: queryRetry.UntilReachable | undefined;
-  readonly timers: Timers;
-  readonly coalesceMs?: number;
-  readonly reconcileIntervalMs?: number | undefined;
-  readonly retention?: RetentionLimits | undefined;
-  readonly actorId: () => string;
-};
 
 export function scopeOfSpec(
   spec: QuerySubscriptionSpec,
@@ -151,6 +113,8 @@ export class SubscriptionRuntime {
   });
 
   constructor(private readonly options: SubscriptionRuntimeOptions) {
+    assert.defined(options.db, 'subscription runtime requires db');
+    assert.defined(options.timers, 'subscription runtime requires timers');
     this.lifecycle = options.lifecycle ?? alwaysOnLifecycle();
     this.timers = options.timers;
     this.queryOutcomes = createQueryRetryOutcomes(
@@ -213,6 +177,7 @@ export class SubscriptionRuntime {
   }
 
   start(): void {
+    assert.defined(this.lifecycle, 'subscription runtime requires lifecycle');
     if (this.running) return;
     this.running = true;
     this.requestAbort = new AbortController();
@@ -242,6 +207,7 @@ export class SubscriptionRuntime {
   }
 
   private ensureBusWatch(): void {
+    assert.defined(this.tableVersions, 'tableVersions required');
     if (this.disposeBus !== null) return;
     try {
       const args = {
@@ -272,6 +238,7 @@ export class SubscriptionRuntime {
     this.disposeLifecycle = null;
     for (const entry of this.entries.values()) entry.generation += 1;
     resolveFlushWaiters(this.flushWaiters, Number.POSITIVE_INFINITY);
+    assert.ok(!this.running && this.pending === null, 'runtime stopped');
   }
 
   async stopAndDrain(): Promise<void> {
@@ -337,6 +304,7 @@ export class SubscriptionRuntime {
   }
 
   setAfterSweep(cb: ((scopes: readonly string[]) => void) | null): void {
+    assert.ok(cb === null || typeof cb === 'function', 'invalid afterSweep');
     this.afterSweep = cb;
   }
 
@@ -380,6 +348,11 @@ export class SubscriptionRuntime {
   }
 
   private onLifecycle(event: AppLifecycleEvent): void {
+    assert.oneOf(
+      event,
+      ['foreground', 'background', 'online', 'offline'] as const,
+      'invalid subscription lifecycle event'
+    );
     if (event === 'foreground') {
       this.foregrounded = true;
       this.reconcileTick.start();
@@ -428,12 +401,17 @@ export class SubscriptionRuntime {
   }
 
   private enqueue(scopes: 'all' | Iterable<string>): void {
+    assert.ok(
+      scopes === 'all' || typeof scopes[Symbol.iterator] === 'function',
+      'enqueue scopes must be all or iterable'
+    );
     if (!this.running || !this.foregrounded) return;
     this.pending = mergePending(this.pending, scopes);
     this.scheduleFlush();
   }
 
   private scheduleFlush(): void {
+    assert.nonNegative(this.coalesceMs, 'coalesceMs non-negative');
     if (this.coalesceTimer !== null || this.inFlight) return;
     if (this.coalesceMs <= 0) {
       this.coalesceTimer = 'microtask';
@@ -451,6 +429,7 @@ export class SubscriptionRuntime {
   }
 
   private async flushPending(): Promise<void> {
+    assert.boolean(this.inFlight, 'inFlight must be boolean');
     if (!this.running || !this.foregrounded) return this.settleIdleFlush();
     if (this.inFlight) return;
     if (!this.lifecycle.isOnline()) return;
@@ -477,6 +456,7 @@ export class SubscriptionRuntime {
     pending: PendingSweep,
     active: readonly Entry[]
   ): Promise<void> {
+    assert.nonEmptyArray(active, 'runSweep requires active entries');
     this.inFlight = true;
     this.inFlightScopes = active.map((entry) => entry.scope);
     this.ackFence.sweepStarted();
@@ -512,6 +492,7 @@ export class SubscriptionRuntime {
   }
 
   private endSweep(): void {
+    assert.nonNegativeInteger(this.sweepsDone, 'sweepsDone non-negative');
     this.activity.end(this.inFlightScopes);
     this.inFlight = false;
     this.inFlightScopes = [];
@@ -546,5 +527,6 @@ export class SubscriptionRuntime {
     if (this.coalesceTimer !== 'microtask')
       this.timers.clearTimeout(this.coalesceTimer);
     this.coalesceTimer = null;
+    assert.equals(this.coalesceTimer, null, 'coalesce timer must be cleared');
   }
 }

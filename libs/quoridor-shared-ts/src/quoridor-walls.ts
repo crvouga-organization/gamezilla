@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type Quoridor,
   type QuoridorBoardSize,
@@ -70,17 +71,18 @@ export function wallRefusal(
     : 'blocks-path';
 }
 
-const WALL_DIRECTIONS = ['h', 'v'] as const;
-
 function buildWallCandidates(size: QuoridorBoardSize): readonly string[] {
   const span = size - 1;
-  return Array.from({ length: span }, (_, row) => row + 1).flatMap((y) =>
-    Array.from({ length: span }, (_, x) => x).flatMap((x) =>
-      WALL_DIRECTIONS.map(
-        (direction) => `${String.fromCharCode(97 + x)}${y}${direction}`
-      )
-    )
-  );
+  assert.inRange(span, 1, 16, 'Quoridor wall candidate span must be bounded');
+  const candidates: string[] = [];
+  for (let row = 0; row < span; row += 1) {
+    const y = row + 1;
+    for (let x = 0; x < span; x += 1) {
+      const col = String.fromCharCode(97 + x);
+      candidates.push(`${col}${y}h`, `${col}${y}v`);
+    }
+  }
+  return candidates;
 }
 
 const WALL_CANDIDATES_BY_SIZE: Readonly<

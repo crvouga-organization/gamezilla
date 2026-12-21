@@ -5,6 +5,7 @@ import {
   rowMembershipLapsesAtMs,
 } from '@libs/billing-shared-ts/governing-row';
 import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   OfferPriceSpec,
   PlusMembershipOffer,
@@ -292,6 +293,7 @@ export function summarizeOffer(
   const monthly = specs.find((spec) => spec.interval === 'month');
   return specs.map((spec) => {
     const months = spec.interval === 'year' ? 12 : 1;
+    assert.positiveInteger(months, 'billing interval months must be positive');
     const fullPrice =
       monthly !== undefined && monthly.currency === spec.currency
         ? monthly.unitAmount * months
@@ -343,5 +345,7 @@ export function formatMinorUnits(
     currency: currency.toUpperCase(),
   });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(amount / 10 ** digits);
+  const minorUnitScale = 10 ** digits;
+  assert.positive(minorUnitScale, 'currency minor unit scale must be positive');
+  return format.format(amount / minorUnitScale);
 }

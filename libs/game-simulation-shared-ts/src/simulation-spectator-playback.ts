@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { SimulationPlayhead } from './simulation-playhead';
 
@@ -23,12 +24,19 @@ export class SimulationSpectatorPlayback {
 
   constructor(private readonly simulation: RegisteredSimulation) {
     const { tickRate, snapshotRate } = simulation.timing;
+    assert.positive(tickRate, 'spectator playback tick rate must be positive');
+    assert.positive(
+      snapshotRate,
+      'spectator playback snapshot rate must be positive'
+    );
     this.intervalMs = 1000 / tickRate;
     this.snapshotGapMs = 1000 / snapshotRate;
     this.playhead = new SimulationPlayhead(tickRate);
   }
 
   arrive(tick: number, state: unknown, atMs: number): void {
+    assert.nonNegative(tick, 'spectator frame tick must be nonnegative');
+    assert.number(atMs, 'spectator arrival timestamp must be finite');
     const last = this.frames.at(-1);
     if (last !== undefined && tick <= last.tick) return;
     if (atMs - this.arrivedAt > STALE_MS) this.reset();
@@ -41,6 +49,10 @@ export class SimulationSpectatorPlayback {
   }
 
   reset(): void {
+    assert.positive(
+      this.intervalMs,
+      'spectator playback interval must remain positive'
+    );
     this.count = 0;
     this.next = 0;
     this.arrivedAt = Number.NaN;
@@ -49,6 +61,10 @@ export class SimulationSpectatorPlayback {
   }
 
   private target(nowMs: number): number | null {
+    assert.positive(
+      this.intervalMs,
+      'spectator playback interval must be positive'
+    );
     if (this.count === 0) return null;
     let earliest = Number.POSITIVE_INFINITY;
     let latest = Number.NEGATIVE_INFINITY;
@@ -75,15 +91,21 @@ export class SimulationSpectatorPlayback {
   }
 
   private stateAt(tick: number): unknown {
+    assert.number(tick, 'spectator sample tick must be finite');
     const at = this.frames.findLastIndex((frame) => frame.tick <= tick);
     if (at > 0) this.frames = this.frames.slice(at);
     const [from, to] = this.frames;
     if (from === undefined) return null;
     if (to === undefined || tick <= from.tick) return from.state;
+    const tickSpan = to.tick - from.tick;
+    assert.positive(
+      tickSpan,
+      'spectator interpolation frame span must be positive'
+    );
     return this.simulation.presentation.interpolate(
       from.state,
       to.state,
-      (tick - from.tick) / (to.tick - from.tick)
+      (tick - from.tick) / tickSpan
     );
   }
 }

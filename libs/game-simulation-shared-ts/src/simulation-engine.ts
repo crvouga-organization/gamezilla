@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SimulationInput,
   SimulationInputResult,
@@ -84,9 +85,12 @@ export class FixedStepSimulation<S, I> {
   }
 
   private advanceOne(): void {
+    assert.positive(
+      this.options.tickRate,
+      'simulation tick rate must be positive'
+    );
     const tick = this.tick + 1;
-    if (!Number.isSafeInteger(tick))
-      throw new Error('simulation tick overflow');
+    assert.positiveInteger(tick, 'simulation tick overflow');
     const deltaMs = 1000 / this.options.tickRate;
     const inputs = this.inputs.at(tick);
     let state: S;
@@ -113,8 +117,10 @@ export class FixedStepSimulation<S, I> {
     readonly advanced: number;
     readonly dropped: number;
   } {
-    if (!Number.isFinite(elapsedMs) || elapsedMs < 0)
-      throw new Error('simulation elapsed time must be finite and nonnegative');
+    assert.nonNegative(
+      elapsedMs,
+      'simulation elapsed time must be finite and nonnegative'
+    );
     if (this.paused) return { advanced: 0, dropped: 0 };
     const due =
       this.fractionalTicks + (elapsedMs * this.options.tickRate) / 1000;
@@ -128,17 +134,21 @@ export class FixedStepSimulation<S, I> {
   }
 
   setPaused(paused: boolean): void {
+    assert.boolean(paused, 'simulation paused flag must be a boolean');
     this.paused = paused;
     this.fractionalTicks = 0;
   }
 
   rebase(state: S): void {
+    assert.nonNegativeInteger(
+      this.tick,
+      'simulation tick must remain nonnegative during rebase'
+    );
     this.state = state;
   }
 
   restore(snapshot: SimulationSnapshot<S>): void {
-    if (!simulationInteger(snapshot.tick, 0))
-      throw new Error('invalid simulation tick');
+    assert.nonNegativeInteger(snapshot.tick, 'invalid simulation tick');
     this.inputs.reset(snapshot.acknowledged);
     this.state = snapshot.state;
     this.tick = snapshot.tick;
