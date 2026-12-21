@@ -4,7 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { SpaceActor } from './stored-space-presence';
 import { membershipRole, readSpaceMembership } from './stored-space-presence';
 
-async function areFriends(
+export async function areSpaceFriends(
   tx: Pick<SqlClient, 'query'>,
   args: {
     readonly viewerMemberId: string;
@@ -55,7 +55,7 @@ export async function storedSpaceJoinScope(
     spaceAdmission: {
       visibility: row.visibility ?? 'private',
       listed: row.listed_id != null,
-      friendOfHost: await areFriends(db, {
+      friendOfHost: await areSpaceFriends(db, {
         viewerMemberId: actor.memberId,
         hostAccountId: row.host_account_id,
         hostMemberId: row.host_member_id,

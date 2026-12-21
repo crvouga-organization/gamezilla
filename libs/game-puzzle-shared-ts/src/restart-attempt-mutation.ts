@@ -1,6 +1,16 @@
+import {
+  readMutationPermissionSnapshot,
+  requireInMutationSnapshot,
+} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
-import { attemptDefinition, requireAttemptPlayer } from './attempt-store';
+import {
+  readAttemptWithSource,
+  readContentAttempt,
+  resolveAttemptDefinition,
+} from './attempt-store';
 import type { ContentMutationCtx } from './content-store';
 import { contentId } from './content-types';
 import { attemptStartSchema, createContentAttempt } from './create-attempt';
@@ -15,16 +25,34 @@ export const restartPuzzleAttemptMutation = (
     args: attemptStartSchema.extend({ earlierAttemptId: contentId }).strict(),
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
-      const earlier = await requireAttemptPlayer(ctx, args.earlierAttemptId);
-      const definition = await attemptDefinition(ctx, earlier);
-      await createContentAttempt(ctx, args, {
-        puzzleId: earlier.puzzle_id,
-        sourceId: earlier.source_id,
-        gameId: earlier.game_id,
-        definition,
-        mode: earlier.mode,
-        packRevisionId: earlier.pack_revision_id,
-        rulesVersion: earlier.rules_version,
+      const [earlierRows, permissions, existingAttempt] = await Promise.all([
+        readAttemptWithSource(ctx, args.earlierAttemptId),
+        readMutationPermissionSnapshot(ctx),
+        readContentAttempt(ctx.tx, args.attemptId),
+      ]);
+      const earlier = earlierRows[0] ?? null;
+      requireInMutationSnapshot(permissions, PERMISSION.puzzlesEditAttempt, {
+        puzzlePlayerId: earlier?.owner_id ?? '',
       });
+      if (earlier === null)
+        throw new MutationError(
+          'PUZZLE_ATTEMPT_UNAVAILABLE',
+          'Open one of your saved puzzle attempts.'
+        );
+      const definition = resolveAttemptDefinition(ctx, earlier);
+      await createContentAttempt(
+        ctx,
+        args,
+        {
+          puzzleId: earlier.puzzle_id,
+          sourceId: earlier.source_id,
+          gameId: earlier.game_id,
+          definition,
+          mode: earlier.mode,
+          packRevisionId: earlier.pack_revision_id,
+          rulesVersion: earlier.rules_version,
+        },
+        existingAttempt
+      );
     },
   });

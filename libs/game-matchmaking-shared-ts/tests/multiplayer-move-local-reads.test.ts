@@ -1,7 +1,28 @@
 import { expect, test } from 'bun:test';
+import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
+import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { countingRules } from './counting-rules';
+
+const TEST_GAMES = createTurnGames([
+  {
+    rules: countingRules('clockless'),
+    capabilities: {
+      matchmaking: {
+        namespace: 'clockless/',
+        notice: {
+          side: (side: string) => side,
+          ending: () => undefined,
+          timeoutDraw: () => 'drawn on time',
+        },
+      },
+      history: { record: () => '' },
+    },
+  },
+]);
 
 function fixtureRows(text: string): Record<string, unknown>[] {
   if (text.includes('FROM spaces')) {
@@ -16,12 +37,20 @@ function fixtureRows(text: string): Record<string, unknown>[] {
   if (text.includes('FROM chess_multiplayer_games')) {
     return [
       {
+        id: 'game-1',
         white_id: 'alice',
         black_id: 'bob',
         red_id: null,
         blue_id: null,
+        time_control: 'clockless/play',
+        outcome: 'white_won',
+        fen: 'start',
+        revision: 1,
       },
     ];
+  }
+  if (text.includes('FROM chess_opponent_searches')) {
+    return text.includes('search_id =') ? [{ id: 'search-1' }] : [];
   }
   return [];
 }
@@ -104,4 +133,48 @@ test('a client-side multiplayer move checks access and participant in a single p
   expect(
     statements.filter((text) => text.includes('FROM billing_subscriptions'))
   ).toHaveLength(1);
+});
+
+test('client-side stopFindingOpponent and findNewOpponent each complete their checks in a single pipelined read wave', async () => {
+  const stop = createRecordingTx();
+  await stopFindingOpponentMutation.run(
+    {
+      tx: stop.tx,
+      env: {
+        actorId: 'alice',
+        accountId: 'alice',
+        deviceId: 'dev-1',
+        isAnon: false,
+        now: () => new Date('2026-12-19T12:00:00.000Z'),
+        createId: () => 'id-1',
+      },
+    },
+    {
+      requestId: 'req-stop',
+      searchId: 'search-1',
+    }
+  );
+  expect(stop.waveCount()).toBe(1);
+
+  const rematchSearch = createRecordingTx();
+  await findNewOpponentMutation.run(
+    {
+      tx: rematchSearch.tx,
+      env: {
+        actorId: 'alice',
+        accountId: 'alice',
+        deviceId: 'dev-1',
+        isAnon: false,
+        now: () => new Date('2026-12-19T12:00:00.000Z'),
+        createId: () => 'id-2',
+        turnGames: TEST_GAMES,
+      },
+    },
+    {
+      spaceId: 'space-1',
+      gameId: 'game-1',
+      requestId: 'req-new',
+    }
+  );
+  expect(rematchSearch.waveCount()).toBe(1);
 });

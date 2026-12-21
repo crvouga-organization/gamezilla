@@ -117,6 +117,43 @@ type CoalescedLocalWrite = SqlClient & {
   finish(): Promise<void>;
 };
 
+class ReobservedPendingChoice extends Error {
+  constructor(readonly mutationId: string) {
+    super('reobserved pending choice');
+    this.name = 'ReobservedPendingChoice';
+  }
+}
+
+type PendingChoiceGate = {
+  settled: boolean;
+  existing: string | null;
+  readonly promise: Promise<string | null>;
+};
+
+function createPendingChoiceGate(
+  pendingChoice: Promise<string | null>
+): PendingChoiceGate {
+  const gate: PendingChoiceGate = {
+    settled: false,
+    existing: null,
+    promise: pendingChoice.then((existing) => {
+      gate.settled = true;
+      gate.existing = existing;
+      return existing;
+    }),
+  };
+  void gate.promise.catch(() => undefined);
+  return gate;
+}
+
+function reobservedOutcome(mutationId: string): QueuedMutationOutcome {
+  return {
+    mutationId,
+    capture: { tables: [], ids: {}, images: {} },
+    reobserved: true,
+  };
+}
+
 function isWriteSql(text: string): boolean {
   const trimmed = text.trimStart();
   if (/^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(trimmed)) return true;
@@ -188,17 +225,55 @@ function postEntries(
 
 function flushThen<T>(
   pending: Promise<unknown>[],
-  read: Promise<T>
+  read: () => Promise<T>
 ): Promise<T> {
-  if (pending.length === 0) return read;
-  return Promise.all(pending).then(() => read);
+  if (pending.length === 0) return read();
+  return Promise.all(pending).then(read);
 }
 
-function createCoalescedLocalWrite(raw: SqlClient): CoalescedLocalWrite {
+function flushBufferedWithGate(
+  raw: SqlClient,
+  buffer: BufferedEntry[],
+  gate: PendingChoiceGate | undefined
+): Promise<unknown>[] {
+  if (buffer.length === 0) return [];
+  const entries = buffer.splice(0, buffer.length);
+  if (gate === undefined) return postEntries(raw, entries);
+  if (gate.settled) {
+    if (gate.existing !== null) {
+      return [Promise.reject(new ReobservedPendingChoice(gate.existing))];
+    }
+    return postEntries(raw, entries);
+  }
+  return [
+    gate.promise.then((existing) => {
+      if (existing !== null) throw new ReobservedPendingChoice(existing);
+      return Promise.all(postEntries(raw, entries));
+    }),
+  ];
+}
+
+async function finishBufferedWithGate(
+  raw: SqlClient,
+  client: SqlClient,
+  buffer: BufferedEntry[],
+  gate: PendingChoiceGate | undefined
+): Promise<void> {
+  if (gate !== undefined) {
+    const existing = gate.settled ? gate.existing : await gate.promise;
+    if (existing !== null) throw new ReobservedPendingChoice(existing);
+  }
+  const pending = postEntries(raw, buffer.splice(0, buffer.length));
+  schedulePipelinedCommit(client);
+  await Promise.all(pending);
+}
+
+function createCoalescedLocalWrite(
+  raw: SqlClient,
+  gate?: PendingChoiceGate
+): CoalescedLocalWrite {
   const buffer: BufferedEntry[] = [];
   let finished = false;
-  const flushBuffer = (): Promise<unknown>[] =>
-    postEntries(raw, buffer.splice(0, buffer.length));
   const client: CoalescedLocalWrite = {
     connect: () => raw.connect(),
     disconnect: () => raw.disconnect(),
@@ -211,14 +286,14 @@ function createCoalescedLocalWrite(raw: SqlClient): CoalescedLocalWrite {
         buffer.push({ kind: 'query', statement: query, slot });
         return Promise.resolve(predictedWriteRows<T>(slot));
       }
-      const pending = flushBuffer();
-      return flushThen(pending, raw.query(query));
+      const pending = flushBufferedWithGate(raw, buffer, gate);
+      return flushThen(pending, () => raw.query(query));
     },
     run: (query) => {
       if (finished) return raw.run(query);
       if (!isWriteSql(query.sql)) {
-        const pending = flushBuffer();
-        return flushThen(pending, raw.run(query));
+        const pending = flushBufferedWithGate(raw, buffer, gate);
+        return flushThen(pending, () => raw.run(query));
       }
       const entry: RunEntry = { kind: 'run', statement: query, real: null };
       buffer.push(entry);
@@ -227,9 +302,7 @@ function createCoalescedLocalWrite(raw: SqlClient): CoalescedLocalWrite {
     finish: async () => {
       if (finished) return;
       finished = true;
-      const pending = flushBuffer();
-      schedulePipelinedCommit(client);
-      await Promise.all(pending);
+      await finishBufferedWithGate(raw, client, buffer, gate);
     },
   };
   return client;
@@ -367,9 +440,10 @@ function outcome(
 }
 
 async function writeCoalesced<A>(
-  attempt: Attempt<A>
+  attempt: Attempt<A>,
+  gate?: PendingChoiceGate
 ): Promise<QueuedMutationOutcome> {
-  const coalesced = createCoalescedLocalWrite(attempt.tx);
+  const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
   const wrapped = wrapMutationDbWithFallback(
@@ -409,7 +483,12 @@ export async function writeQueuedMutation<A>(input: {
   readonly args: QueueMutationArgs<A>;
   readonly attempt: number;
   readonly loadAst: () => Promise<AstMutationFallback>;
+  readonly pendingChoice?: Promise<string | null>;
 }): Promise<QueuedMutationOutcome> {
+  const gate =
+    input.pendingChoice === undefined
+      ? undefined
+      : createPendingChoiceGate(input.pendingChoice);
   const nowDate = input.args.env.now();
   const nowMs = nowDate.getTime();
   const mutationId =
@@ -427,8 +506,15 @@ export async function writeQueuedMutation<A>(input: {
     loadAst: input.loadAst,
   };
   try {
-    return await writeCoalesced(attempt);
+    return await writeCoalesced(attempt, gate);
   } catch (error) {
+    if (error instanceof ReobservedPendingChoice) {
+      return reobservedOutcome(error.mutationId);
+    }
+    if (gate !== undefined) {
+      const existing = gate.settled ? gate.existing : await gate.promise;
+      if (existing !== null) return reobservedOutcome(existing);
+    }
     if (!(error instanceof LocalWriteReplay)) throw error;
   }
   return writeDirect(attempt);
