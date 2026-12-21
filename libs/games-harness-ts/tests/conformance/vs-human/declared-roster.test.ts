@@ -50,16 +50,21 @@ function startRoster(
           side,
         })
       ).toBe(true);
+  for (const [index] of sides.entries())
+    expect(
+      send(present(PEOPLE[index], 'PEOPLE[index]'), { operation: 'ready' })
+    ).toBe(true);
+  expect(send('alice', { operation: 'start' })).toBe(true);
   for (const [index, side] of sides.entries()) {
     const setup = game.fixtures.setups?.[side];
-    expect(
-      send(present(PEOPLE[index], 'PEOPLE[index]'), {
-        operation: 'ready',
-        ...(setup === undefined ? {} : { setup }),
-      })
-    ).toBe(true);
+    if (setup !== undefined)
+      expect(
+        send(present(PEOPLE[index], 'PEOPLE[index]'), {
+          operation: 'setup',
+          setup,
+        })
+      ).toBe(true);
   }
-  expect(send('alice', { operation: 'start' })).toBe(true);
 }
 
 function session(game: TurnHarnessGame) {
