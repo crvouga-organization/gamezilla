@@ -52,19 +52,10 @@ function pgBool(value: boolean | string | number | null | undefined): boolean {
 function parseJsonStringArray(
   value: readonly string[] | string | null | undefined
 ): string[] {
-  if (Array.isArray(value)) {
-    return value.filter((item): item is string => typeof item === 'string');
-  }
-  if (typeof value !== 'string' || value.length === 0) return [];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((item): item is string => typeof item === 'string');
-    }
-  } catch {
-    return value.split(',');
-  }
-  return [];
+  const items: unknown = typeof value === 'string' ? JSON.parse(value) : value;
+  return Array.isArray(items)
+    ? items.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 function toIntrospectedColumn(row: ColumnRow): IntrospectedColumnOf {

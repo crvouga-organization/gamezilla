@@ -86,7 +86,7 @@ const index = {
   ...target,
   indisvalid: true,
   indexname: other,
-  key_columns: ['user_id', '"updated_at" DESC'],
+  key_columns: JSON.stringify(['user_id', '"updated_at" DESC']),
   include_columns: ['body'],
   predicate: '((deleted IS NULL) AND (active = true))',
 };
@@ -114,7 +114,7 @@ async function plan(
             indisprimary: true,
             indisunique: true,
             key_columns: ['id'],
-            include_columns: [],
+            include_columns: null,
             predicate: null,
           },
         ];

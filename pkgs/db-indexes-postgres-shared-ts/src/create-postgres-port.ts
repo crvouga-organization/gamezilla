@@ -156,25 +156,13 @@ function stripOuterParens(text: string): string {
 function parseColumnArray(
   value: readonly string[] | string | null | undefined
 ): string[] {
-  if (Array.isArray(value)) {
-    return value
-      .filter((item): item is string => typeof item === 'string')
-      .map(cleanColName)
-      .filter(Boolean);
-  }
-  if (typeof value !== 'string' || value.length === 0) return [];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      return parsed
+  const items: unknown = typeof value === 'string' ? JSON.parse(value) : value;
+  return Array.isArray(items)
+    ? items
         .filter((item): item is string => typeof item === 'string')
         .map(cleanColName)
-        .filter(Boolean);
-    }
-  } catch {
-    return value.split(',').map(cleanColName).filter(Boolean);
-  }
-  return [];
+        .filter(Boolean)
+    : [];
 }
 
 const INTROSPECT_INDEXES_SQL = `

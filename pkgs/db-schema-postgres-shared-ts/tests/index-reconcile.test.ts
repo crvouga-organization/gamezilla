@@ -210,6 +210,7 @@ const CATALOG_INDEX_FIXTURES = [
   ['partial_key', 1, 1, 'btree', 1, 2, 2, '["slug","body"]', 0],
   ['interrupted', 1, 0, 'btree', 0, 2, 2, '["slug","body"]', 0],
   ['ordinary', 0, 1, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['empty_cols', 0, 1, 'btree', 0, 0, 0, null, 0],
 ] as const;
 
 function createCatalogIndexFixtureDb(): Database {
@@ -240,6 +241,9 @@ test('catalog distinguishes a valid full unique index from a partial, interrupte
         },
       }
     );
+    const emptyCatalog = await readPostgresCatalogForTables(client, []);
+    expect(emptyCatalog.tables.size).toBe(0);
+    expect(emptyCatalog.indexes).toEqual([]);
     const catalog = await readPostgresCatalogForTables(client, ['notes']);
     expect(
       client.calls.some((call) =>
@@ -251,16 +255,15 @@ test('catalog distinguishes a valid full unique index from a partial, interrupte
         ix.name,
         ix.fullUniqueKey,
         ix.invalid ?? false,
+        ix.columns.join(','),
       ])
     ).toEqual([
-      ['full_key', true, false],
-      ['partial_key', false, false],
-      ['interrupted', true, true],
-      ['ordinary', false, false],
+      ['full_key', true, false, 'slug,body'],
+      ['partial_key', false, false, 'slug,body'],
+      ['interrupted', true, true, 'slug,body'],
+      ['ordinary', false, false, 'slug,body'],
+      ['empty_cols', false, false, ''],
     ]);
-    expect(
-      catalog.indexes.every((ix) => ix.columns.join(',') === 'slug,body')
-    ).toBe(true);
   } finally {
     db.close();
   }
