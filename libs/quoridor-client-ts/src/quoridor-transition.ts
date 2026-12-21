@@ -1,9 +1,22 @@
 import {
+  decodeQuoridor,
+  playQuoridor,
   type Quoridor,
   quoridorCellName,
 } from '@libs/quoridor-shared-ts/quoridor';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import type { BoardMove } from '@pkgs/quoridor-board-client-ts/position';
-import { type Accessor, createMemo } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
 
 function nextMove(
   before: Quoridor | undefined,
@@ -50,4 +63,52 @@ function matchesTurn(
     (count === 1 || (training && count === before.pawns.length)) &&
     before.actions.every((action, index) => action === after.actions[index])
   );
+}
+
+type OptimisticQuoridorSource = {
+  readonly position: string;
+  readonly syncKey?: number | undefined;
+  readonly interactive: boolean;
+  readonly onAction: (action: string) => void;
+};
+
+export function createOptimisticQuoridor(source: OptimisticQuoridorSource) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const baseGame = createMemo(() => decodeQuoridor(source.position));
+  const syncKey = createMemo(() => source.syncKey);
+  const rawInteractive = createMemo(() => source.interactive);
+  const [optimistic, setOptimistic] = createSignal<Quoridor | null>(() => {
+    baseGame();
+    syncKey();
+    rawInteractive();
+    return null;
+  });
+  let stopCommit = (): void => undefined;
+  onCleanup(() => stopCommit());
+  const game = createMemo(() => optimistic() ?? baseGame());
+  const interactive = createMemo(
+    () => source.interactive && optimistic() === null
+  );
+  const deliver = (action: string): void => {
+    source.onAction(action);
+  };
+  const commitAction = (action: string): void => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      deliver(action);
+      return;
+    }
+    const next = playQuoridor(game(), action);
+    if (next === null) {
+      deliver(action);
+      return;
+    }
+    setOptimistic(next);
+    stopCommit();
+    stopCommit = afterPaint(frame, timers, () => {
+      stopCommit = () => undefined;
+      if (untrack(optimistic) === next) deliver(action);
+    });
+  };
+  return { game, interactive, commitAction };
 }

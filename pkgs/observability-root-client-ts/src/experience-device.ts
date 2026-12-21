@@ -10,7 +10,11 @@ import {
   installResizeExperience,
 } from './experience-frames';
 import { installLaunchExperience } from './experience-launch';
-import { installInputsToPaint, type PaintSchedulers } from './experience-paint';
+import {
+  type InputsToPaint,
+  installInputsToPaint,
+  type PaintSchedulers,
+} from './experience-paint';
 import {
   INPUT_DURATION_THRESHOLD_MS,
   osFamilyOf,
@@ -180,13 +184,14 @@ function observeInputsToPaint(args: {
   readonly window: BrowserWindow;
   readonly paint: PaintSchedulers;
   readonly now: () => number;
-}): (() => void) | null {
+}): InputsToPaint | null {
   if (supports(args.window, 'event')) return null;
   return installInputsToPaint({
     source: args.window,
     paint: args.paint,
     now: args.now,
     record: (ms) => recordExperience('input', ms),
+    isHidden: () => args.window.document.visibilityState === 'hidden',
   });
 }
 
@@ -238,10 +243,11 @@ export function installDeviceExperience(args: {
   const document = window.document;
   const launch = installLaunchExperience({ window, now: args.now });
   const inputs = observeInputs(window, args.timers);
-  const releasePainted = observeInputsToPaint(args);
+  const paintedInputs = observeInputsToPaint(args);
   const visit = createVisit(window);
   if (args.initialFailed === true && visit.failed()) args.send();
   const ended = (): void => {
+    paintedInputs?.hidden();
     if (!visit.end()) return;
     launch.ended();
     inputs?.tally();
@@ -271,7 +277,7 @@ export function installDeviceExperience(args: {
     releaseIdle();
     releaseResize();
     inputs?.release();
-    releasePainted?.();
+    paintedInputs?.release();
     launch.release();
     window.removeEventListener('visibilitychange', visibility, true);
     window.removeEventListener('pagehide', ended, true);
