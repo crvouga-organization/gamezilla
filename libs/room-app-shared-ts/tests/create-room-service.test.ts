@@ -1,9 +1,14 @@
 import { expect, test } from 'bun:test';
 import {
+  parseAuthorityIndexQueryResponse,
+  parseAuthorityIndexRequest,
   ROOM_AUTHORITY_INDEX_PATH,
   ROOM_AUTHORITY_INDEX_TOPIC,
 } from '@libs/room-app-shared-ts/authority-index';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import {
+  createRoomService,
+  notifyRoomAuthority,
+} from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
@@ -288,4 +293,137 @@ test('hasAuthorities seeds an uninitialized index and falls back when the index 
     'space:dead',
   ]);
   expect([...(fallbackOnline ?? [])]).toEqual(['space:live']);
+});
+
+test('authority index request and response parsers validate every operation and reject malformed payloads', () => {
+  expect(parseAuthorityIndexRequest(null)).toBeNull();
+  expect(parseAuthorityIndexRequest([])).toBeNull();
+  expect(parseAuthorityIndexRequest({ operation: 'unknown' })).toBeNull();
+  expect(
+    parseAuthorityIndexRequest({ operation: 'query', topics: ['space:a'] })
+  ).toEqual({ operation: 'query', topics: ['space:a'] });
+  expect(
+    parseAuthorityIndexRequest({ operation: 'query', topics: [123] })
+  ).toBeNull();
+  expect(
+    parseAuthorityIndexRequest({
+      operation: 'set',
+      topic: 'space:a',
+      online: true,
+    })
+  ).toEqual({ operation: 'set', topic: 'space:a', online: true });
+  expect(
+    parseAuthorityIndexRequest({ operation: 'set', topic: '', online: true })
+  ).toBeNull();
+  expect(
+    parseAuthorityIndexRequest({
+      operation: 'set',
+      topic: 'space:a',
+      online: 'yes',
+    })
+  ).toBeNull();
+  expect(
+    parseAuthorityIndexRequest({ operation: 'seed', active: ['space:a'] })
+  ).toEqual({ operation: 'seed', active: ['space:a'] });
+  expect(
+    parseAuthorityIndexRequest({ operation: 'seed', active: 'space:a' })
+  ).toBeNull();
+
+  expect(parseAuthorityIndexQueryResponse(null)).toBeNull();
+  expect(
+    parseAuthorityIndexQueryResponse({ initialized: 'yes', active: [] })
+  ).toBeNull();
+  expect(
+    parseAuthorityIndexQueryResponse({ initialized: true, active: [1] })
+  ).toBeNull();
+  expect(
+    parseAuthorityIndexQueryResponse({
+      initialized: true,
+      active: ['space:a'],
+    })
+  ).toEqual({ initialized: true, active: ['space:a'] });
+});
+
+test('notifyRoomAuthority handles empty inputs, missing bindings, and transport failures', async () => {
+  expect(await notifyRoomAuthority(undefined, 'space:a', true)).toBe(false);
+  expect(
+    await notifyRoomAuthority(
+      namedNamespace(async () => new Response(null, { status: 204 })),
+      '',
+      true
+    )
+  ).toBe(false);
+  expect(
+    await notifyRoomAuthority(
+      namedNamespace(async () => new Response(null, { status: 204 })),
+      ROOM_AUTHORITY_INDEX_TOPIC,
+      true
+    )
+  ).toBe(false);
+  expect(
+    await notifyRoomAuthority(
+      namedNamespace(async () => new Response(null, { status: 204 })),
+      'space:a',
+      true
+    )
+  ).toBe(true);
+  expect(
+    await notifyRoomAuthority(
+      namedNamespace(async () => {
+        throw new Error('index offline');
+      }),
+      'space:a',
+      false
+    )
+  ).toBe(false);
+});
+
+test('hasAuthorities handles empty inputs, missing bindings, malformed index JSON, and index transport failures', async () => {
+  const missingService = createRoomService(undefined);
+  expect([...((await missingService.hasAuthorities?.([''])) ?? [])]).toEqual(
+    []
+  );
+  await expect(missingService.hasAuthorities?.(['space:a'])).rejects.toThrow(
+    'Room service binding is missing'
+  );
+
+  const malformedJson = createRoomService(
+    namedNamespace(async (target) => {
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        return new Response('not-json', { status: 200 });
+      }
+      return Response.json({ authority: target === 'space:live' });
+    })
+  );
+  expect([
+    ...((await malformedJson.hasAuthorities?.(['space:live'])) ?? []),
+  ]).toEqual(['space:live']);
+
+  const throwingIndex = createRoomService(
+    namedNamespace(async (target) => {
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        throw new Error('network error');
+      }
+      return Response.json({ authority: target === 'space:live' });
+    })
+  );
+  expect([
+    ...((await throwingIndex.hasAuthorities?.(['space:live'])) ?? []),
+  ]).toEqual(['space:live']);
+
+  const failingSeed = createRoomService(
+    namedNamespace(async (target, request) => {
+      const body: unknown = await request.json();
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        if (bodyOperation(body) === 'query') {
+          return Response.json({ initialized: false, active: [] });
+        }
+        throw new Error('seed failed');
+      }
+      return Response.json({ authority: target === 'space:live' });
+    })
+  );
+  expect([
+    ...((await failingSeed.hasAuthorities?.(['space:live'])) ?? []),
+  ]).toEqual(['space:live']);
 });
