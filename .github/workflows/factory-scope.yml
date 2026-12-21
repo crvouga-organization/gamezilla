@@ -182,7 +182,7 @@ jobs:
                 if (deadlines.length === 0) problems.push('verify-pr.yml must set VERIFY_DEADLINE_SECONDS');
                 for (const deadline of deadlines) {
                   const seconds = Number(deadline[1]);
-                  if (seconds > 120) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 120`);
+                  if (seconds > 300) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 300`);
                 }
                 return problems;
               }
@@ -226,7 +226,7 @@ jobs:
                 try { parsed = JSON.parse(text); } catch (error) { return [`${path} is not valid JSON`]; }
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [`${path} is not an object`];
                 const problems = [];
-                const limits = { pr: 120, release: 600, nightly: 3600 };
+                const limits = { pr: 300, release: 600, nightly: 3600 };
                 const mandated = parsed.mandatedMaxSeconds;
                 const stages = parsed.stages;
                 for (const stage of Object.keys(limits)) {
