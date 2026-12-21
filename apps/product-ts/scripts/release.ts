@@ -7,6 +7,11 @@ import {
   dataOutputLines,
   parseClaimRecord,
 } from '@libs/infra-server-ts/release-outputs';
+import {
+  identityInput,
+  requireConfiguredIdentity,
+} from '@libs/product-brand-shared-ts/identity-input';
+import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { REPO_ROOT } from '@libs/secrets-server-ts/paths';
 import { runAsync } from '@libs/secrets-server-ts/subprocess';
 
@@ -22,16 +27,20 @@ type Phase = keyof typeof PHASE_TASKS;
 
 function withSecrets(
   command: readonly string[],
-  label: string
+  label: string,
+  env: NodeJS.ProcessEnv = process.env
 ): Promise<unknown> {
   return runAsync(
     'bun',
     ['run', 'libs/secrets-server-ts/scripts/secrets-run.ts', '--', ...command],
-    { cwd: REPO_ROOT, label }
+    { cwd: REPO_ROOT, env, label }
   );
 }
 
-function turbo(phase: Phase): Promise<unknown> {
+function turbo(
+  phase: Phase,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<unknown> {
   return withSecrets(
     [
       'turbo',
@@ -40,7 +49,8 @@ function turbo(phase: Phase): Promise<unknown> {
       ...(phase === 'build' || phase === 'full' ? ['--cache=local:'] : []),
       ...(phase === 'data' ? ['--concurrency=100%'] : []),
     ],
-    `Release pipeline (${phase})`
+    `Release pipeline (${phase})`,
+    env
   );
 }
 
@@ -63,27 +73,117 @@ async function buildVersion(): Promise<void> {
   );
 }
 
-async function publishData(): Promise<void> {
-  await withSecrets(
-    ['bun', 'run', '--cwd', 'libs/runtime-server-ts', 'release:claim'],
-    'Release pipeline (claim)'
-  );
+function runPackageScript(
+  cwd: string,
+  script: string,
+  label: string,
+  env: NodeJS.ProcessEnv
+): Promise<unknown> {
+  return runAsync('bun', ['run', '--cwd', cwd, script], {
+    cwd: REPO_ROOT,
+    env,
+    label,
+  });
+}
+
+function claimSuperseded(): boolean {
   const outcome = parseClaimRecord(
     readFileSync(
       join(REPO_ROOT, 'libs/runtime-server-ts/.cache/release-data.json'),
       'utf8'
     )
   );
-  if (outcome === 'superseded') {
-    const lines = dataOutputLines(outcome);
-    process.stdout.write(
-      'A newer commit already claimed the release data; this commit publishes none.\n'
-    );
-    const output = process.env['GITHUB_OUTPUT'];
-    if (output) appendFileSync(output, `${lines.join('\n')}\n`);
+  if (outcome !== 'superseded') return false;
+  const lines = dataOutputLines(outcome);
+  process.stdout.write(
+    'A newer commit already claimed the release data; this commit publishes none.\n'
+  );
+  const output = process.env['GITHUB_OUTPUT'];
+  if (output) appendFileSync(output, `${lines.join('\n')}\n`);
+  return true;
+}
+
+async function runPreparedDataTasks(env: NodeJS.ProcessEnv): Promise<void> {
+  const billing = runPackageScript(
+    'libs/billing-server-ts',
+    'billing:sync',
+    'Release pipeline (billing:sync)',
+    env
+  );
+  const schema = runPackageScript(
+    'libs/runtime-server-ts',
+    'migrate:schema',
+    'Release pipeline (migrate:schema)',
+    env
+  );
+  const postSchema = schema.then(() =>
+    Promise.all([
+      runPackageScript(
+        'libs/runtime-server-ts',
+        'migrate:packs',
+        'Release pipeline (migrate:packs)',
+        env
+      ),
+      runPackageScript(
+        'libs/chess-puzzle-server-ts',
+        'initialize:catalog',
+        'Release pipeline (initialize:catalog)',
+        env
+      ),
+      runPackageScript(
+        'apps/product-api-ts',
+        'publish:permission-policy',
+        'Release pipeline (publish:permission-policy)',
+        env
+      ),
+    ])
+  );
+  await Promise.all([billing, postSchema]);
+  await runPackageScript(
+    'apps/product-ts',
+    'release:data',
+    'Release pipeline (release:data)',
+    env
+  );
+}
+
+async function publishPreparedData(): Promise<void> {
+  const identity = identityInput(process.env['PRODUCT_IDENTITY_JSON']);
+  requireConfiguredIdentity(process.env['PRODUCT_IDENTITY_JSON'], PRODUCT);
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    PRODUCT_IDENTITY_MODE: 'configured',
+    PRODUCT_IDENTITY_JSON: JSON.stringify(identity),
+    PRODUCT_IDENTITY_PREPARED: 'configured',
+  };
+  await runPackageScript(
+    'libs/runtime-server-ts',
+    'release:claim',
+    'Release pipeline (claim)',
+    env
+  );
+  if (claimSuperseded()) return;
+  await runPreparedDataTasks(env);
+}
+
+async function publishData(): Promise<void> {
+  if (
+    process.env['PRODUCT_IDENTITY_PREPARED'] === 'configured' &&
+    process.env['PRODUCT_IDENTITY_MODE'] !== 'fixture'
+  ) {
+    await publishPreparedData();
     return;
   }
-  await turbo('data');
+  await withSecrets(
+    ['bun', 'run', '--cwd', 'libs/runtime-server-ts', 'release:claim'],
+    'Release pipeline (claim)'
+  );
+  if (claimSuperseded()) return;
+  const dataEnv: NodeJS.ProcessEnv =
+    process.env['PRODUCT_IDENTITY_MODE'] === 'fixture'
+      ? process.env
+      : { ...process.env, PRODUCT_IDENTITY_PREPARED: 'configured' };
+  await turbo('data', dataEnv);
 }
 
 const phase = process.argv[2];

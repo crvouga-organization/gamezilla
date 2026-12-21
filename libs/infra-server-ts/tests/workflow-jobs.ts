@@ -17,6 +17,7 @@ const workflowStep = shape({
   uses: optional(text),
   run: optional(text),
   env: optional(isJsonRecord),
+  with: optional(isJsonRecord),
 });
 
 const workflowJob = shape({

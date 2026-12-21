@@ -97,13 +97,17 @@ async function write(path: string, data: string | Buffer) {
 }
 
 export async function generateMobileArtwork(identity: ProductIdentity) {
-  for (const image of mobileImages())
-    await write(image.path, await renderBrandImage(image, identity));
   const metadata = '/Splash.imageset/Contents.json';
-  await write(swift + metadata, await readFile(join(root, ios + metadata)));
-  for (const catalog of [ios, swift])
-    await write(
-      catalog + '/LaunchCanvas.colorset/Contents.json',
-      launchCanvasColorset()
-    );
+  const colorset = launchCanvasColorset();
+  await Promise.all([
+    ...mobileImages().map(async (image) => {
+      await write(image.path, await renderBrandImage(image, identity));
+    }),
+    readFile(join(root, ios + metadata)).then((data) =>
+      write(swift + metadata, data)
+    ),
+    ...[ios, swift].map((catalog) =>
+      write(catalog + '/LaunchCanvas.colorset/Contents.json', colorset)
+    ),
+  ]);
 }

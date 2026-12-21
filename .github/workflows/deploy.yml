@@ -298,15 +298,19 @@ jobs:
       - name: Check readiness, secrets, and schema evolution
         run: |
           set -euo pipefail
-          check_integrity() {
-            local remaining
-            remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
-            (( remaining > 0 )) || exit 1
-            timeout --kill-after=5 "$remaining" bun run "$1"
-          }
-          check_integrity libs/tools-harness-ts/scripts/factory-readiness.ts
-          check_integrity libs/tools-harness-ts/scripts/verify-secrets.ts
-          check_integrity libs/runtime-server-ts/scripts/verify-schema-evolution.ts
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining > 0 )) || exit 1
+          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/factory-readiness.ts &
+          pid_readiness=$!
+          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/verify-secrets.ts &
+          pid_secrets=$!
+          timeout --kill-after=5 "$remaining" bun run libs/runtime-server-ts/scripts/verify-schema-evolution.ts &
+          pid_schema=$!
+          status=0
+          wait "$pid_readiness" || status=$?
+          wait "$pid_secrets" || status=$?
+          wait "$pid_schema" || status=$?
+          exit "$status"
       - name: Fetch the build record for independent verification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -414,6 +418,7 @@ jobs:
           version: 2026.9.13
           install_args: node
           cache_key_prefix: mise-rollback-v1
+          cache_save_post: true
       - &reserve-production
         name: Reserve time for the production operation
         run: |
@@ -581,6 +586,7 @@ jobs:
         name: Publish the schema and data this commit owns, unless a newer commit already did
         id: data
         env:
+          PRODUCT_IDENTITY_PREPARED: configured
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
@@ -713,6 +719,7 @@ jobs:
       - name: Reconcile the workload indexes
         if: steps.order.outputs.superseded != 'true'
         env:
+          PRODUCT_IDENTITY_PREPARED: configured
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |

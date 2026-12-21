@@ -312,15 +312,15 @@ test('setup installs with no secret in the environment, restoring generation fro
   );
   expect(jsonField(steps[generate], 'if')).toBe("inputs.workspace == 'true'");
   expect(jsonField(steps[save], 'if')).toBe(
-    "inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || steps.pr-generation.outputs.changed == 'true') && steps.generation.outputs.cache-hit != 'true'"
+    "inputs.workspace == 'true' && (steps.pr-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'"
   );
 });
 
-test('only the first PR shard publishes newly generated archives', () => {
+test('only main and the first PR shard publish newly generated archives', () => {
   const steps = setupSteps(readFileSync(join(root, SETUP_ACTION), 'utf8'));
   const writer = steps.find((step) => text(step, 'id') === 'pr-generation');
   expect(text(writer, 'if')).toBe(
-    "github.event_name == 'pull_request' && inputs.workspace == 'true' && startsWith(env.VERIFY_PR_SHARD, '1/')"
+    "inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))"
   );
   expect(text(writer, 'run')).toContain("-name '*.tar.zst' -newer");
   expect(text(writer, 'run')).toContain('changed=true');
