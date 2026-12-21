@@ -322,3 +322,73 @@ test('onlineSpaceHosts returns only open, joinable spaces with an online host', 
   ]);
   expect(probed).not.toContain('space:stranger-private-online');
 });
+
+test('recommendedSpaces and onlineSpaceHosts use batch hasAuthorities in one call instead of per-space probes', async () => {
+  const db = await openWorld();
+  for (let i = 0; i < 12; i += 1) {
+    await seedSpace(db, {
+      id: `space-${String(i).padStart(2, '0')}`,
+      host: STRANGER,
+      visibility: 'public',
+    });
+  }
+  const batchCalls: (readonly string[])[] = [];
+  let singleCalls = 0;
+  const rooms = {
+    hasAuthority: async () => {
+      singleCalls += 1;
+      return false;
+    },
+    hasAuthorities: async (topics: readonly string[]) => {
+      batchCalls.push(topics);
+      return new Set(['space:space-01', 'space:space-05']);
+    },
+  };
+
+  const rec = await createRecommendedSpacesRunner(rooms).run(queryCtx(db), {
+    limit: 6,
+  });
+  const recSpaces = (isComputedResult(rec) ? rec.value : rec).spaces;
+  expect(recSpaces.map((s) => s.spaceId).sort()).toEqual([
+    'space-01',
+    'space-05',
+  ]);
+  expect(batchCalls).toHaveLength(1);
+  expect(singleCalls).toBe(0);
+
+  const hosts = await createOnlineSpaceHostsRunner(rooms).run(
+    queryCtx(db, Date.parse(NOW) + 10_000),
+    {
+      spaceIds: Array.from(
+        { length: 12 },
+        (_, i) => `space-${String(i).padStart(2, '0')}`
+      ),
+    }
+  );
+  const hostIds = (isComputedResult(hosts) ? hosts.value : hosts).spaceIds;
+  expect([...hostIds].sort()).toEqual(['space-01', 'space-05']);
+  expect(batchCalls).toHaveLength(2);
+  expect(singleCalls).toBe(0);
+});
+
+test('recommendedSpaces stops probing fallback hasAuthority once limit online spaces are found', async () => {
+  const db = await openWorld();
+  for (let i = 0; i < 10; i += 1) {
+    await seedSpace(db, {
+      id: `space-${String(i).padStart(2, '0')}`,
+      host: STRANGER,
+      visibility: 'public',
+    });
+  }
+  const probed: string[] = [];
+  const runner = createRecommendedSpacesRunner({
+    hasAuthority: async (topic) => {
+      probed.push(topic);
+      return true;
+    },
+  });
+  const result = await runner.run(queryCtx(db), { limit: 3 });
+  const { spaces } = isComputedResult(result) ? result.value : result;
+  expect(spaces).toHaveLength(3);
+  expect(probed).toHaveLength(3);
+});

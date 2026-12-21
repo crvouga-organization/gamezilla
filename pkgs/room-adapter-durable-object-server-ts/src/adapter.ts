@@ -60,6 +60,11 @@ export type CreateDurableObjectAdapterOptions<
   effectHandlers?: readonly RoomEffectHandler[];
   telemetry: (env: Env) => DurableObjectTelemetry;
   serviceIdentity?: string;
+  onAuthorityChange?: (
+    env: Env,
+    topic: string,
+    online: boolean
+  ) => Promise<void> | void;
 };
 
 function defaultParseIdentity(raw: string): string | null {
@@ -114,6 +119,7 @@ function resolveOptions<S extends RoomState, Env>(
     effectHandlers: options.effectHandlers ?? [],
     telemetry: options.telemetry,
     serviceIdentity: options.serviceIdentity ?? null,
+    onAuthorityChange: options.onAuthorityChange,
   };
 }
 

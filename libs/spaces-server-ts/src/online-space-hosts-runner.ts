@@ -20,7 +20,10 @@ type RunnerDb = {
   ) => Promise<readonly Record<string, unknown>[]>;
 };
 
-type SpaceAuthorityReader = Pick<RoomServicePort, 'hasAuthority'>;
+type SpaceAuthorityReader = Pick<
+  RoomServicePort,
+  'hasAuthority' | 'hasAuthorities'
+>;
 
 const HOST_CONNECT_GRACE_MS = 3_000;
 
@@ -151,6 +154,38 @@ function viewerMayEnter(
   });
 }
 
+async function resolveOnlineSpaceIds(
+  authorized: readonly { readonly id: string; readonly connecting: boolean }[],
+  rooms: SpaceAuthorityReader
+): Promise<readonly string[]> {
+  const onlineIds: string[] = [];
+  const toProbe: string[] = [];
+  for (const entry of authorized) {
+    if (entry.connecting) onlineIds.push(entry.id);
+    else toProbe.push(entry.id);
+  }
+  if (toProbe.length === 0) return onlineIds;
+  if (rooms.hasAuthorities !== undefined) {
+    const onlineTopics = await rooms.hasAuthorities(
+      toProbe.map((id) => spaceRoomTopic(id))
+    );
+    for (const id of toProbe) {
+      if (onlineTopics.has(spaceRoomTopic(id))) onlineIds.push(id);
+    }
+    return onlineIds;
+  }
+  const checks = await Promise.all(
+    toProbe.map(async (id) => ({
+      id,
+      online: await rooms.hasAuthority(spaceRoomTopic(id)),
+    }))
+  );
+  for (const entry of checks) {
+    if (entry.online) onlineIds.push(entry.id);
+  }
+  return onlineIds;
+}
+
 export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
   return implementQuery(onlineSpaceHosts, {
     singleStatement: true,
@@ -179,17 +214,7 @@ export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
               ];
         });
       if (authorized.length === 0) return { spaceIds: [] };
-      const checks = await Promise.all(
-        authorized.map(async ({ id, connecting }) => ({
-          id,
-          online: connecting || (await rooms.hasAuthority(spaceRoomTopic(id))),
-        }))
-      );
-      return {
-        spaceIds: checks
-          .filter((entry) => entry.online)
-          .map((entry) => entry.id),
-      };
+      return { spaceIds: await resolveOnlineSpaceIds(authorized, rooms) };
     },
   });
 }

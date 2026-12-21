@@ -6,6 +6,13 @@ import type {
 } from '@pkgs/room-root-shared-ts/room-service';
 import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPES } from '@pkgs/room-root-shared-ts/types';
+import {
+  type AuthorityIndexNamespace,
+  type AuthorityIndexQueryResponse,
+  authorityIndexRequest,
+  parseAuthorityIndexQueryResponse,
+  ROOM_AUTHORITY_INDEX_TOPIC,
+} from './authority-index';
 
 const ROOM_ERROR_TYPE_NAMES: readonly string[] = [...ROOM_ERROR_TYPES];
 
@@ -34,14 +41,126 @@ type RoomNamespace = {
   get(id: object): { fetch(request: Request): Promise<Response> };
 };
 
+function indexStub(namespace: AuthorityIndexNamespace) {
+  return namespace.get(namespace.idFromName(ROOM_AUTHORITY_INDEX_TOPIC));
+}
+
+async function queryRoomAuthorityIndex(
+  namespace: AuthorityIndexNamespace,
+  topics: readonly string[]
+): Promise<AuthorityIndexQueryResponse | null> {
+  try {
+    const response = await indexStub(namespace).fetch(
+      authorityIndexRequest({ operation: 'query', topics })
+    );
+    if (!response.ok) {
+      await response.body?.cancel();
+      return null;
+    }
+    const body: unknown = await response.json().catch(() => null);
+    return parseAuthorityIndexQueryResponse(body);
+  } catch {
+    return null;
+  }
+}
+
+export async function notifyRoomAuthority(
+  namespace: AuthorityIndexNamespace | undefined,
+  topic: string,
+  online: boolean
+): Promise<boolean> {
+  if (
+    namespace === undefined ||
+    topic.length === 0 ||
+    topic === ROOM_AUTHORITY_INDEX_TOPIC
+  ) {
+    return false;
+  }
+  try {
+    const response = await indexStub(namespace).fetch(
+      authorityIndexRequest({ operation: 'set', topic, online })
+    );
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function seedRoomAuthorityIndex(
+  namespace: AuthorityIndexNamespace,
+  active: readonly string[]
+): Promise<boolean> {
+  try {
+    const response = await indexStub(namespace).fetch(
+      authorityIndexRequest({ operation: 'seed', active })
+    );
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function probeAuthorities(
+  hasAuthority: (topic: string) => Promise<boolean>,
+  topics: readonly string[]
+): Promise<{ readonly online: Set<string>; readonly offline: string[] }> {
+  const results = await Promise.all(
+    topics.map(async (topic) => ({ topic, online: await hasAuthority(topic) }))
+  );
+  const online = new Set<string>();
+  const offline: string[] = [];
+  for (const entry of results) {
+    if (entry.online) online.add(entry.topic);
+    else offline.push(entry.topic);
+  }
+  return { online, offline };
+}
+
+async function resolveIndexedAuthorities(
+  namespace: RoomNamespace | undefined,
+  hasAuthority: (topic: string) => Promise<boolean>,
+  topics: readonly string[]
+): Promise<ReadonlySet<string>> {
+  const unique = [...new Set(topics.filter((topic) => topic.length > 0))];
+  if (unique.length === 0) return new Set();
+  if (namespace === undefined)
+    throw new Error('Room service binding is missing');
+  const indexed = await queryRoomAuthorityIndex(namespace, unique);
+  if (indexed === null) {
+    return (await probeAuthorities(hasAuthority, unique)).online;
+  }
+  if (!indexed.initialized) {
+    const probed = await probeAuthorities(hasAuthority, unique);
+    await seedRoomAuthorityIndex(namespace, [...probed.online]);
+    return probed.online;
+  }
+  if (indexed.active.length === 0) return new Set();
+  const verified = await probeAuthorities(hasAuthority, indexed.active);
+  if (verified.offline.length > 0) {
+    await Promise.all(
+      verified.offline.map((topic) =>
+        notifyRoomAuthority(namespace, topic, false)
+      )
+    );
+  }
+  return verified.online;
+}
+
 export function createRoomService(
   namespace: RoomNamespace | undefined
 ): RoomServicePort {
-  return roomServiceClient((topic, request) => {
+  const base = roomServiceClient((topic, request) => {
     if (namespace === undefined)
       throw new Error('Room service binding is missing');
     return namespace.get(namespace.idFromName(topic)).fetch(request);
   });
+  return {
+    ...base,
+    hasAuthorities: (topics) =>
+      resolveIndexedAuthorities(namespace, base.hasAuthority, topics),
+  };
 }
 
 function roomServiceRequest(topic: string, input: object): Request {

@@ -2,7 +2,11 @@ import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
 } from '@libs/games-shared-ts/game-plugins';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import type { AuthorityIndexNamespace } from '@libs/room-app-shared-ts/authority-index';
+import {
+  createRoomService,
+  notifyRoomAuthority,
+} from '@libs/room-app-shared-ts/create-room-service';
 import type { RoomServerEnv } from '@libs/room-app-shared-ts/room-server-env';
 import { composeRoomModules } from '@libs/spaces-shared-ts/load-game-plugins';
 import { createSpaceRoomAuthorizer } from '@libs/spaces-shared-ts/space-room-authorize';
@@ -19,7 +23,10 @@ const TURN_GAMES = createTurnGames(
 );
 
 export function createRoomServerDurableObject<
-  WorkerEnv extends { readonly ROOM?: Parameters<typeof createRoomService>[0] },
+  WorkerEnv extends {
+    readonly ROOM?: Parameters<typeof createRoomService>[0] &
+      AuthorityIndexNamespace;
+  },
 >(
   env: RoomServerEnv,
   telemetry: (workerEnv: WorkerEnv) => DurableObjectTelemetry
@@ -39,5 +46,8 @@ export function createRoomServerDurableObject<
     createId: env.createId,
     telemetry,
     serviceIdentity: ROOM_SERVICE_IDENTITY,
+    onAuthorityChange: async (workerEnv, topic, online) => {
+      await notifyRoomAuthority(workerEnv.ROOM, topic, online);
+    },
   });
 }

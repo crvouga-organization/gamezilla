@@ -1,4 +1,8 @@
 import { expect, test } from 'bun:test';
+import {
+  ROOM_AUTHORITY_INDEX_PATH,
+  ROOM_AUTHORITY_INDEX_TOPIC,
+} from '@libs/room-app-shared-ts/authority-index';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
@@ -165,4 +169,123 @@ test('room authority queries send the authority operation and parse boolean resp
     { operation: 'authority' },
     { operation: 'authority' },
   ]);
+});
+
+function namedNamespace(
+  handle: (target: string, request: Request) => Promise<Response>
+) {
+  const names = new WeakMap<object, string>();
+  return {
+    idFromName(name: string): object {
+      const token = {};
+      names.set(token, name);
+      return token;
+    },
+    get(id: object) {
+      const target = names.get(id) ?? '';
+      return { fetch: (request: Request) => handle(target, request) };
+    },
+  };
+}
+
+function bodyOperation(body: unknown): string | undefined {
+  if (typeof body !== 'object' || body === null || !('operation' in body)) {
+    return undefined;
+  }
+  const op = Reflect.get(body, 'operation');
+  return typeof op === 'string' ? op : undefined;
+}
+
+test('hasAuthorities queries the authority index once and verifies only active rooms', async () => {
+  const indexCalls: unknown[] = [];
+  const probedRooms: string[] = [];
+  const onlineRooms = new Set(['space:s-3', 'space:s-27']);
+  const service = createRoomService(
+    namedNamespace(async (target, request) => {
+      const url = new URL(request.url);
+      const body: unknown = await request.json();
+      if (
+        target === ROOM_AUTHORITY_INDEX_TOPIC &&
+        url.pathname === ROOM_AUTHORITY_INDEX_PATH
+      ) {
+        indexCalls.push(body);
+        return Response.json({
+          initialized: true,
+          active: ['space:s-3', 'space:s-27', 'space:s-stale'],
+        });
+      }
+      probedRooms.push(target);
+      return Response.json({ authority: onlineRooms.has(target) });
+    })
+  );
+  const topics = Array.from({ length: 40 }, (_, i) => `space:s-${i}`);
+  topics.push('space:s-stale');
+
+  const online = await service.hasAuthorities?.(topics);
+  expect([...(online ?? [])].sort()).toEqual(['space:s-27', 'space:s-3']);
+  expect(probedRooms.sort()).toEqual([
+    'space:s-27',
+    'space:s-3',
+    'space:s-stale',
+  ]);
+  expect(indexCalls).toEqual([
+    { operation: 'query', topics },
+    { operation: 'set', topic: 'space:s-stale', online: false },
+  ]);
+});
+
+test('hasAuthorities returns immediately with zero room probes when the index reports no active topics', async () => {
+  let roomProbes = 0;
+  const service = createRoomService(
+    namedNamespace(async (target, request) => {
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        await request.body?.cancel();
+        return Response.json({ initialized: true, active: [] });
+      }
+      roomProbes += 1;
+      return Response.json({ authority: false });
+    })
+  );
+  const topics = Array.from({ length: 40 }, (_, i) => `space:offline-${i}`);
+  const online = await service.hasAuthorities?.(topics);
+  expect([...(online ?? [])]).toEqual([]);
+  expect(roomProbes).toBe(0);
+});
+
+test('hasAuthorities seeds an uninitialized index and falls back when the index route is unavailable', async () => {
+  const seeded: unknown[] = [];
+  const uninitialized = createRoomService(
+    namedNamespace(async (target, request) => {
+      const body: unknown = await request.json();
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        if (bodyOperation(body) === 'query') {
+          return Response.json({ initialized: false, active: [] });
+        }
+        seeded.push(body);
+        return new Response(null, { status: 204 });
+      }
+      return Response.json({ authority: target === 'space:live' });
+    })
+  );
+  const seededOnline = await uninitialized.hasAuthorities?.([
+    'space:live',
+    'space:dead',
+  ]);
+  expect([...(seededOnline ?? [])]).toEqual(['space:live']);
+  expect(seeded).toEqual([{ operation: 'seed', active: ['space:live'] }]);
+
+  const fallback = createRoomService(
+    namedNamespace(async (target, request) => {
+      await request.body?.cancel();
+      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
+        return new Response(null, { status: 404 });
+      }
+      return Response.json({ authority: target === 'space:live' });
+    })
+  );
+  const fallbackOnline = await fallback.hasAuthorities?.([
+    'space:live',
+    'space:dead',
+  ]);
+  expect([...(fallbackOnline ?? [])]).toEqual(['space:live']);
 });

@@ -220,22 +220,48 @@ function viewerMayJoin(
   });
 }
 
+type RecommendedSpaceAuthorityReader = Pick<
+  RoomServicePort,
+  'hasAuthority' | 'hasAuthorities'
+>;
+
 async function filterOnlineHosts(
   spaces: readonly RecommendedSpace[],
-  rooms: Pick<RoomServicePort, 'hasAuthority'> | undefined
+  rooms: RecommendedSpaceAuthorityReader | undefined,
+  limit: number
 ): Promise<readonly RecommendedSpace[]> {
-  if (rooms === undefined || spaces.length === 0) return spaces;
-  const checks = await Promise.all(
-    spaces.map(async (space) => ({
-      space,
-      online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
-    }))
-  );
-  return checks.filter((entry) => entry.online).map((entry) => entry.space);
+  if (rooms === undefined || spaces.length === 0 || limit <= 0) {
+    return spaces.slice(0, limit);
+  }
+  if (rooms.hasAuthorities !== undefined) {
+    const onlineTopics = await rooms.hasAuthorities(
+      spaces.map((space) => spaceRoomTopic(space.spaceId))
+    );
+    return spaces
+      .filter((space) => onlineTopics.has(spaceRoomTopic(space.spaceId)))
+      .slice(0, limit);
+  }
+  const online: RecommendedSpace[] = [];
+  const waves = Math.ceil(spaces.length / limit);
+  for (let wave = 0; wave < waves; wave += 1) {
+    if (online.length >= limit) break;
+    const slice = spaces.slice(wave * limit, (wave + 1) * limit);
+    const checks = await Promise.all(
+      slice.map(async (space) => ({
+        space,
+        online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
+      }))
+    );
+    for (const entry of checks) {
+      if (entry.online) online.push(entry.space);
+      if (online.length >= limit) break;
+    }
+  }
+  return online;
 }
 
 export function createRecommendedSpacesRunner(
-  rooms?: Pick<RoomServicePort, 'hasAuthority'>
+  rooms?: RecommendedSpaceAuthorityReader
 ) {
   return implementQuery(recommendedSpaces, {
     singleStatement: true,
@@ -248,8 +274,8 @@ export function createRecommendedSpacesRunner(
         .map(scoreSpace)
         .filter((item): item is RecommendedSpace => item !== null)
         .sort((a, b) => b.score - a.score);
-      const online = await filterOnlineHosts(ranked, rooms);
-      return { spaces: online.slice(0, limit) };
+      const online = await filterOnlineHosts(ranked, rooms, limit);
+      return { spaces: online };
     },
   });
 }

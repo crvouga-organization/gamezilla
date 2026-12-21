@@ -215,3 +215,44 @@ describe('room Durable Object: cold authority service requests', () => {
     expect(storageCalls).toEqual([]);
   });
 });
+
+test('room Durable Object notifies onAuthorityChange when disconnecting the last authority socket', async () => {
+  const host = hibernatedSocket('alice', ['authority']);
+  const events: { topic: string; online: boolean }[] = [];
+  const pending: Promise<unknown>[] = [];
+  const state: DurableObjectInstanceState = {
+    storage: new CountingKv(),
+    acceptWebSocket: () => undefined,
+    getWebSockets: () => [host.ws],
+    blockConcurrencyWhile: (fn) => fn(),
+    waitUntil: (promise) => {
+      pending.push(promise);
+    },
+  };
+  const RoomObject = createDurableObjectAdapter({
+    modules: [
+      {
+        ...gameRoomModule,
+        connections: {
+          ...gameRoomModule.connections,
+          view: (grants) =>
+            grants.includes('authority')
+              ? { mode: 'authority' }
+              : { mode: 'full' },
+        },
+      },
+    ],
+    clock: { now: () => 1 },
+    createId: () => 'generated-id',
+    telemetry: () => ({ flushWith: () => undefined }),
+    serviceIdentity: ROOM_SERVICE_IDENTITY,
+    onAuthorityChange: (_env, topic, online) => {
+      events.push({ topic, online });
+    },
+  });
+  const room = new RoomObject(state, {});
+  const response = await room.fetch(disconnectRequest('alice'));
+  expect(response.status).toBe(204);
+  await Promise.all(pending);
+  expect(events).toEqual([{ topic: 'topic-1', online: false }]);
+});

@@ -19,3 +19,10 @@ export function sendJson(ws: WebSocket, payload: unknown): void {
     recordSocketFailure(error, 'send');
   }
 }
+
+export function errorResponse(status: number, error: string): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
