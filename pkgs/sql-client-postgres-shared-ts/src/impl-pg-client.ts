@@ -8,6 +8,7 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import {
   createPgSessionClient,
@@ -25,6 +26,18 @@ import {
   setPgSessionSchema,
 } from './session-schema';
 import { commitPgSession, rollbackPgSession } from './transaction-outcome';
+
+function unwrapTransactionFailure(
+  err: unknown,
+  txControl: ReturnType<typeof createPgSessionTxControl>,
+  commitError?: unknown
+): unknown {
+  if (isTransientConflict(err)) return err;
+  const conflict =
+    txControl.firstTransientConflict() ??
+    (isTransientConflict(commitError) ? commitError : undefined);
+  return conflict ?? err;
+}
 
 export class SqlClientImplPgClient implements PostgresSqlClient {
   constructor(
@@ -94,12 +107,15 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
   ): Promise<T> {
     await this.client.query(beginSql);
     let commitPromise: Promise<unknown> | undefined;
+    let commitError: unknown;
     attachPipelinedCommit(txSql, () => {
       if (commitPromise !== undefined) return;
       txControl.seal();
       const pending = commitPgSession(this.client);
       commitPromise = pending;
-      pending.catch(() => undefined);
+      pending.catch((error: unknown) => {
+        commitError = error;
+      });
     });
     try {
       const out = await fn(txSql);
@@ -109,11 +125,16 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
     } catch (err) {
       await txControl.closeAndDrain();
       if (commitPromise !== undefined) {
-        await commitPromise.catch(() => undefined);
+        await commitPromise.catch((error: unknown) => {
+          commitError ??= error;
+        });
       } else {
-        return rollbackPgSession(this.client, err);
+        return rollbackPgSession(
+          this.client,
+          unwrapTransactionFailure(err, txControl)
+        );
       }
-      throw err;
+      throw unwrapTransactionFailure(err, txControl, commitError);
     }
   }
 
@@ -142,7 +163,10 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
         return out;
       } catch (err) {
         await txControl.closeAndDrain();
-        return rollbackPgSession(this.client, err);
+        return rollbackPgSession(
+          this.client,
+          unwrapTransactionFailure(err, txControl)
+        );
       }
     });
   }

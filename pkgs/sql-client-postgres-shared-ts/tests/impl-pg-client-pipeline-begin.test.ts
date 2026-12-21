@@ -237,3 +237,117 @@ test('SqlClientImplPgClient propagates pipelined COMMIT failure without sending 
     'COMMIT',
   ]);
 });
+
+function pgError(
+  code: string,
+  message: string
+): Error & { readonly code: string } {
+  return Object.assign(new Error(message), { code });
+}
+
+function errorCodeOf(value: unknown): unknown {
+  return typeof value === 'object' && value !== null && 'code' in value
+    ? value.code
+    : undefined;
+}
+
+test('SqlClientImplPgClient preserves 40001 when a sibling pipelined query throws 25P02 first', async () => {
+  const executed: string[] = [];
+  const client: Client = {
+    pipeline: true,
+    connect: async () => undefined,
+    end: async () => undefined,
+    query: async <T extends QueryResultRow = QueryResultRow>(
+      text: string
+    ): Promise<QueryResult<T>> => {
+      executed.push(text.trim());
+      if (text.includes('outbox_events')) {
+        await yieldMicrotasks(3);
+        throw pgError(
+          '40001',
+          'could not serialize access due to concurrent update'
+        );
+      }
+      if (text.includes('outbox_deliveries')) {
+        await yieldMicrotasks(1);
+        throw pgError(
+          '25P02',
+          'current transaction is aborted, commands ignored until end of transaction block'
+        );
+      }
+      await yieldMicrotasks(1);
+      return { rows: [], rowCount: 0, fields: [] };
+    },
+  };
+  const db = new SqlClientImplPgClient(
+    client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  let caught: unknown;
+  try {
+    await db.transaction(async (tx) => {
+      await Promise.all([
+        tx.run(sql`SELECT 1 AS outbox_events`),
+        tx.run(sql`SELECT 1 AS outbox_deliveries`),
+      ]);
+    });
+  } catch (error) {
+    caught = error;
+  }
+
+  expect(caught).toBeInstanceOf(Error);
+  expect(errorCodeOf(caught)).toBe('40001');
+  expect(executed).toContain('ROLLBACK');
+});
+
+test('SqlClientImplPgClient preserves 40001 from a pipelined COMMIT when an in-flight statement throws 25P02', async () => {
+  const executed: string[] = [];
+  const client: Client = {
+    pipeline: true,
+    connect: async () => undefined,
+    end: async () => undefined,
+    query: async <T extends QueryResultRow = QueryResultRow>(
+      text: string
+    ): Promise<QueryResult<T>> => {
+      executed.push(text.trim());
+      if (text.trim() === 'COMMIT') {
+        await yieldMicrotasks(3);
+        throw pgError(
+          '40001',
+          'could not serialize access due to read/write dependencies'
+        );
+      }
+      if (text.includes('secondary')) {
+        await yieldMicrotasks(1);
+        throw pgError(
+          '25P02',
+          'current transaction is aborted, commands ignored until end of transaction block'
+        );
+      }
+      await yieldMicrotasks(1);
+      return { rows: [], rowCount: 0, fields: [] };
+    },
+  };
+  const db = new SqlClientImplPgClient(
+    client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  let caught: unknown;
+  try {
+    await db.transaction(async (tx) => {
+      const pending = tx.run(sql`SELECT 1 AS secondary`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    });
+  } catch (error) {
+    caught = error;
+  }
+
+  expect(caught).toBeInstanceOf(Error);
+  expect(errorCodeOf(caught)).toBe('40001');
+  expect(executed).not.toContain('ROLLBACK');
+});
