@@ -8,6 +8,7 @@ export type AudioBufferLike = { readonly duration: number };
 export type AudioSourceNodeLike = {
   buffer: AudioBufferLike | null;
   loop?: boolean;
+  readonly playbackRate?: { value: number };
   onended: (() => void) | null;
   connect(destination: unknown): unknown;
   disconnect(): void;
@@ -58,6 +59,7 @@ export type PlayerBackend = {
   pause(): void;
   seekTo(seconds: number): void;
   setVolume(value: number): void;
+  setPlaybackRate?(value: number): void;
   status(): Omit<AudioPlayerStatus, 'didJustFinish'>;
   dispose(): void;
 };
@@ -78,7 +80,11 @@ function decode(
   });
 }
 
-type Playback = { readonly source: AudioSourceNodeLike; startedAt: number };
+type Playback = {
+  readonly source: AudioSourceNodeLike;
+  readonly rate: number;
+  startedAt: number;
+};
 
 type Playhead = {
   readonly engine: BufferAudioEngine;
@@ -87,6 +93,7 @@ type Playhead = {
   readonly loop: boolean;
   buffer: AudioBufferLike | null;
   playback: Playback | null;
+  playbackRate: number;
   offset: number;
   wantedAt: number | null;
   disposed: boolean;
@@ -112,6 +119,9 @@ function begin(head: Playhead, decoded: AudioBufferLike): void {
   const source = context.createBufferSource();
   source.buffer = decoded;
   if (head.loop) source.loop = true;
+  if (source.playbackRate !== undefined) {
+    source.playbackRate.value = head.playbackRate;
+  }
   source.connect(head.gain);
   source.onended = () => {
     if (head.playback?.source !== source) return;
@@ -120,7 +130,11 @@ function begin(head: Playhead, decoded: AudioBufferLike): void {
     source.disconnect();
     head.events.ended();
   };
-  head.playback = { source, startedAt: context.currentTime };
+  head.playback = {
+    source,
+    rate: head.playbackRate,
+    startedAt: context.currentTime,
+  };
   source.start(0, head.offset);
   head.events.changed();
 }
@@ -199,13 +213,15 @@ function rampGain(
 function elapsed(head: Playhead): number {
   return head.playback === null
     ? 0
-    : head.engine.context.currentTime - head.playback.startedAt;
+    : (head.engine.context.currentTime - head.playback.startedAt) *
+        head.playback.rate;
 }
 
 type BufferBackendArgs = {
   readonly engine: BufferAudioEngine;
   readonly url: string;
   readonly volume: number;
+  readonly playbackRate?: number | undefined;
   readonly events: PlayerBackendEvents;
   readonly loop?: boolean | undefined;
 };
@@ -221,6 +237,7 @@ function createPlayhead(
     loop: args.loop === true,
     buffer: null,
     playback: null,
+    playbackRate: args.playbackRate ?? 1,
     offset: 0,
     wantedAt: null,
     disposed: false,
@@ -296,6 +313,9 @@ export function createBufferBackend(args: BufferBackendArgs): PlayerBackend {
     seekTo: (seconds) => seekBuffered(head, seconds),
     setVolume(value) {
       rampGain(context, gain.gain, value, args.loop === true ? 0.04 : 0.015);
+    },
+    setPlaybackRate(value) {
+      head.playbackRate = value;
     },
     status: () => statusBuffered(head),
     dispose: () => {

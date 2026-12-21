@@ -214,12 +214,28 @@ function enforceQueryLimit(
 }
 
 function sharedCacheKey(
-  deps: RunQueryDeps,
+  deps: Pick<RunQueryDeps, 'db'>,
   def: QueryDef<unknown>,
   params: unknown
 ): string {
   const schema = deps.db.dbScope?.schema ?? 'default';
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
+}
+
+export function hasWarmSharedCacheEntry(
+  deps: Pick<RunQueryDeps, 'db' | 'sharedQueryCache'>,
+  def: QueryDef<unknown>,
+  params: unknown
+): boolean {
+  if (
+    deps.sharedQueryCache === undefined ||
+    def.sharedCacheTopic === undefined
+  ) {
+    return false;
+  }
+  return (
+    deps.sharedQueryCache.get(sharedCacheKey(deps, def, params)) !== undefined
+  );
 }
 
 async function readSharedTopicSeq(

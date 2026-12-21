@@ -1,0 +1,4 @@
+{
+  "summary": "The next PR to merge was always the lowest-numbered one that was behind or running checks. A PR with slow checks was overtaken by a fresh one on every attempt, went behind again and took the next turn too, so it was re-verified a dozen times while nine green PRs waited. Turns now go to the PR that had the fewest in the last hour, and a PR on a repeat turn no longer holds the lane alone.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-merge-lane.test.ts"
+}

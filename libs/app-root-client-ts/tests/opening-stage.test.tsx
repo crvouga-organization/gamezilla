@@ -1,5 +1,19 @@
 import { expect, test } from 'bun:test';
+import { ClientEnvProvider } from '@libs/app-env-client-ts/client-env-context';
+import { createAppSyncEnginePool } from '@libs/app-env-client-ts/sync-engine-pool';
+import { AppProvidersOuter } from '@libs/app-root-client-ts/app-providers';
+import { AppCompositionProvider } from '@libs/app-root-client-ts/app-subs-context';
+import { LocalIdentityProvider } from '@libs/app-root-client-ts/identity-context';
+import ReadyEngineTree from '@libs/app-root-client-ts/sync-engine-ready-tree';
+import { SyncStatusRoot } from '@libs/app-root-client-ts/sync-status-context';
+import { defineSubClient } from '@libs/sub-client-ts/client';
+import { composeSubClients } from '@libs/sub-client-ts/compose-client';
+import { composeSubs } from '@libs/sub-shared-ts/compose';
+import { i18n } from '@lingui/core';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
+import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import {
   BrowserOpening,
@@ -8,7 +22,10 @@ import {
   OpeningStep,
 } from '@pkgs/ui-shell-client-ts/opening';
 import { render } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
+import { clientEnvDouble } from './client-env-double';
+import { syncEngineDouble } from './sync-engine-double';
 
 function heldFrames() {
   const waiting: Array<(timestampMs: number) => void> = [];
@@ -144,5 +161,148 @@ test('without an opening the children mount at once', () => {
     expect(view.container.textContent).toBe('Tabs');
   } finally {
     view.unmount();
+  }
+});
+
+function ReadyEngineFixture(props: {
+  readonly env: ReturnType<typeof clientEnvDouble>;
+  readonly onSessionMount: () => void;
+}): JSX.Element {
+  const syncEnginePool = createAppSyncEnginePool({
+    loadMutations: () => Promise.resolve({}),
+  });
+  const sub = defineSubClient({
+    name: 'test-session',
+    routes: [],
+    session: (inner: { readonly children: JSX.Element }) => {
+      props.onSessionMount();
+      return <>{inner.children}</>;
+    },
+  });
+  const engine = syncEngineDouble({
+    watch: () => ({
+      getSnapshot: () => [],
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+  });
+  return (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={props.env.clock} timers={props.env.timers}>
+        <AppPreferences kv={props.env.kv} motion={props.env.motion}>
+          <ClientEnvProvider env={props.env} syncEnginePool={syncEnginePool}>
+            <AppCompositionProvider
+              value={{
+                clients: composeSubClients([sub]),
+                loadApp: () => Promise.reject(new Error('unused')),
+              }}
+            >
+              <AppProvidersOuter embedded>
+                <SyncStatusRoot>
+                  <LocalIdentityProvider>
+                    <ReadyEngineTree
+                      ready={{
+                        engine,
+                        registry: {},
+                        turnGames: composeSubs([]).turnGames,
+                      }}
+                      userId="alice"
+                      deviceId="device-1"
+                      paintReady={() => true}
+                      localDbReady={() => false}
+                    >
+                      <Observation testId="routed-child">Spaces</Observation>
+                    </ReadyEngineTree>
+                  </LocalIdentityProvider>
+                </SyncStatusRoot>
+              </AppProvidersOuter>
+            </AppCompositionProvider>
+          </ClientEnvProvider>
+        </AppPreferences>
+      </ClockProvider>
+    </I18nProvider>
+  );
+}
+
+function mountReadyEngineOpening() {
+  const shell = document.createElement('div');
+  shell.dataset['startupShell'] = '';
+  const root = document.createElement('div');
+  document.body.append(shell, root);
+  const time = createHarnessClock();
+  const frames = heldFrames();
+  const env = clientEnvDouble({
+    clock: time.clock,
+    timers: time.timers,
+    server: async () => Response.json({}),
+  });
+  let sessionMounted = false;
+  const [showReady, setShowReady] = createSignal(false);
+  const view = render(
+    () => (
+      <BrowserOpening root={root} timers={time.timers} frames={frames}>
+        <OpeningContent>
+          {showReady() ? (
+            <ReadyEngineFixture
+              env={env}
+              onSessionMount={() => {
+                sessionMounted = true;
+              }}
+            />
+          ) : null}
+        </OpeningContent>
+      </BrowserOpening>
+    ),
+    { container: root }
+  );
+  return {
+    shell,
+    root,
+    frames,
+    sessionMounted: () => sessionMounted,
+    activate: () => setShowReady(true),
+    settle: async (): Promise<void> => {
+      for (let task = 0; task < 4; task++) {
+        await drain();
+        flush();
+        time.clock.advance(0);
+        flush();
+      }
+    },
+    dispose: () => {
+      view.unmount();
+      shell.remove();
+      root.remove();
+    },
+  };
+}
+
+test('after the cold shell reveals, ReadyEngineTree stages session providers and children on separate paints', async () => {
+  const harness = mountReadyEngineOpening();
+  try {
+    await harness.settle();
+    expect(harness.shell.isConnected).toBe(false);
+
+    harness.activate();
+    await harness.settle();
+    expect(harness.sessionMounted()).toBe(false);
+    expect(
+      harness.root.querySelector('[data-testid="routed-child"]')
+    ).toBeNull();
+
+    harness.frames.paint();
+    await harness.settle();
+    expect(harness.sessionMounted()).toBe(true);
+    expect(
+      harness.root.querySelector('[data-testid="routed-child"]')
+    ).toBeNull();
+
+    harness.frames.paint();
+    await harness.settle();
+    expect(
+      harness.root.querySelector('[data-testid="routed-child"]')
+    ).toBeTruthy();
+  } finally {
+    harness.dispose();
   }
 });

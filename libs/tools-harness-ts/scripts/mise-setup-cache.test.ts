@@ -223,3 +223,31 @@ test('release jobs install every workspace and devDependency their scripts execu
     production: true,
   });
 });
+
+test('release indexes alone populate the Bun cache used by data publication', () => {
+  const deploy = requireRecord(
+    Bun.YAML.parse(
+      readFileSync(join(REPO_ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    ),
+    'deploy'
+  );
+  const jobs = requireRecord(deploy['jobs'], 'deploy jobs');
+  const tools = (id: string) =>
+    present(
+      stepsIn(jobs[id], id).find((step) =>
+        step.uses?.startsWith('jdx/mise-action@')
+      )?.with,
+      id
+    );
+  const data = tools('release-data');
+  const indexes = tools('release-indexes');
+  expect(data['cache_save']).toBe(false);
+  expect(data['cache']).not.toBe(false);
+  expect(indexes['cache']).not.toBe(false);
+  expect(indexes['cache_save']).not.toBe(false);
+  expect(indexes['cache_save_post']).toBe(true);
+  for (const field of ['cache_key_prefix', 'version', 'install_args']) {
+    expect(data[field]).toBeDefined();
+    expect(data[field]).toBe(indexes[field]);
+  }
+});
