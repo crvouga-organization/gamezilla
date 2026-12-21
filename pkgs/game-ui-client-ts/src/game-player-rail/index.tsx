@@ -6,7 +6,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { children, createMemo, Show } from 'solid-js';
+import { children, createMemo, createUniqueId, Show } from 'solid-js';
 import {
   type GamePlayerState,
   GamePlayerStateBadge,
@@ -198,7 +198,7 @@ function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
 }): JSX.Element {
-  const scroll = createScrollStop(undefined, () => !props.chip.onPress);
+  const scroll = createScrollStop();
   const out = (): boolean => props.chip.state?.kind === 'out';
   return (
     <>
@@ -246,31 +246,29 @@ function ChipFaceSlot(props: {
   readonly look: Record<string, boolean>;
 }): JSX.Element {
   const cue = useUiCue();
+  const faceId = createUniqueId();
   return (
-    <Show
-      when={props.chip.onPress}
-      fallback={
-        <div class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}>
-          <ChipFace chip={props.chip} slots={props.slots} />
-        </div>
-      }
-    >
-      {(press) => (
-        <SdkButton
-          type="button"
-          class={[
-            `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
-            props.look,
-          ]}
-          onClick={() => {
-            cue('press');
-            press()();
-          }}
-        >
-          <ChipFace chip={props.chip} slots={props.slots} />
-        </SdkButton>
-      )}
-    </Show>
+    <>
+      <Show when={props.chip.onPress}>
+        {(press) => (
+          <SdkButton
+            type="button"
+            aria-labelledby={faceId}
+            class={`clickable clickableTint rounded-control ${styles['chipAction']}`}
+            onClick={() => {
+              cue('press');
+              press()();
+            }}
+          />
+        )}
+      </Show>
+      <div
+        id={faceId}
+        class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
+      >
+        <ChipFace chip={props.chip} slots={props.slots} />
+      </div>
+    </>
   );
 }
 
