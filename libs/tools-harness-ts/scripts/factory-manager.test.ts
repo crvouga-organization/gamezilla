@@ -321,23 +321,25 @@ test('the manager starts monitors GitHub did not schedule (regression: slo-incid
     prompt
   )?.[1];
   expect(command).toBeDefined();
+  const nowMs = Date.parse('2026-12-21T23:00:00Z');
   const dispatched = (startedSecondsAgo: number | null) => {
     const runs =
       startedSecondsAgo === null
         ? []
         : [
             {
-              created_at: `${new Date(Date.now() - startedSecondsAgo * 1000)
+              created_at: `${new Date(nowMs - startedSecondsAgo * 1000)
                 .toISOString()
                 .slice(0, 19)}Z`,
             },
           ];
-    const gh = `gh() { if [ "$1" = api ]; then printf '%s' "$RUNS" | jq -r "$4"; else echo "$*"; fi; }`;
+    const gh = `gh() { if [ "$1" = api ]; then printf '%s' "$RUNS" | jq -r "\${4/now/$NOW}"; else echo "$*"; fi; }`;
     const result = spawnSync('bash', ['-c', `${gh}\n${command ?? 'false'}`], {
       encoding: 'utf8',
       env: {
         ...process.env,
         REPO: 'o/r',
+        NOW: String(nowMs / 1000),
         RUNS: JSON.stringify({ workflow_runs: runs }),
       },
     });
