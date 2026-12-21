@@ -1,5 +1,10 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
-import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
+import {
+  createBootStore,
+  createLazyObjectStore,
+  createWorkerRoomService,
+  openSqlClientForBoot,
+} from './boot-dependencies';
 import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
 import { toHonoExecutionContext } from './worker-execution-context';
@@ -16,6 +21,7 @@ import {
 import {
   businessEventDeliveryOptions,
   ensureWorkerTelemetry,
+  observeRoomAuthority,
   recordScheduledHeartbeat,
   telemetryEndpointOptions,
   type WorkerTelemetryRuntime,
@@ -27,7 +33,6 @@ import {
 import { createServer } from '@libs/app-root-server-ts/create-server';
 import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
 import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
-import { PUBSUB_HEALTH_TOPIC } from '@libs/app-root-server-ts/pubsub-route';
 import type { ServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
@@ -54,8 +59,6 @@ import type {
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
@@ -236,11 +239,13 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     workerEnvToSecretRecord(env),
     wallClock.now
   );
-  const objectStore = await createApiObjectStore(secretStore, {
-    secretsEnv,
-    now: wallClock.now,
-    http: workerHttp,
-  });
+  const objectStore = createLazyObjectStore(() =>
+    createApiObjectStore(secretStore, {
+      secretsEnv,
+      now: wallClock.now,
+      http: workerHttp,
+    })
+  );
   const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
   const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
@@ -264,8 +269,11 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     serverUrl,
     databaseUrlOverride,
   });
-  const rooms = createRoomService(env.ROOM, {
-    authorityIndex: createRoomAuthorityIndex(env.PUBSUB_HUB),
+  const rooms = createWorkerRoomService({
+    env,
+    now: wallClock.now,
+    timers: wallTimers,
+    observeAuthority: observeRoomAuthority,
   });
   const hosts = createServerHosts();
   const mounted = mountProductApp({
@@ -398,18 +406,6 @@ function observedExecutionContext(
   };
 }
 
-async function touchPubSubHub(
-  namespace: NonNullable<ApiWorkerEnv['PUBSUB_HUB']>
-): Promise<void> {
-  try {
-    await createHubPublisher(namespace).publish(PUBSUB_HEALTH_TOPIC, {
-      ok: true,
-    });
-  } catch (error: unknown) {
-    log.warn('pubsub hub touch failed', { error });
-  }
-}
-
 function handleFetchError(
   request: Request,
   env: ApiWorkerEnv,
@@ -474,8 +470,6 @@ const workerImplementation = {
       workerHttp
     );
     const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
-    if (env.PUBSUB_HUB !== undefined)
-      ctx.waitUntil(touchPubSubHub(env.PUBSUB_HUB));
     try {
       await withSpan(
         'outbox.drain',

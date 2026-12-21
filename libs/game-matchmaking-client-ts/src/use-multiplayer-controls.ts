@@ -110,6 +110,7 @@ function useCommands(
         refusals.clearError();
         refusals.clearDenial();
       },
+      room: data.room,
       optimistic,
     };
   };

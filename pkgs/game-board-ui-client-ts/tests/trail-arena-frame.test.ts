@@ -13,4 +13,5 @@ test('the drawing fills the arena without an extra frame', () => {
   };
   expect(css).toMatch(/\.arena \{[^}]*background:\s*none;/);
   expect(rule('.drawing')).toMatch(/width:\s*100%;/);
+  expect(rule('.trail')).not.toMatch(/\bfilter\s*:/);
 });

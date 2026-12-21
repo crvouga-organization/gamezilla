@@ -4318,6 +4318,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/infra-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
@@ -5124,8 +5125,10 @@
       "name": "@pkgs/assert-root-shared-ts",
       "version": "0.0.0",
       "devDependencies": {
+        "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -7864,6 +7867,7 @@
       "name": "@pkgs/secret-store-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/secret-string-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -7885,6 +7889,9 @@
     "pkgs/secret-string-shared-ts": {
       "name": "@pkgs/secret-string-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",

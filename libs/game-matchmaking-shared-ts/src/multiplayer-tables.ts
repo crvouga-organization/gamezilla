@@ -62,6 +62,7 @@ export const multiplayerPlayers = defineTable({
   name: 'chess_multiplayer_players',
   columns: { owner_id: 'text', game_id: 'text' },
   uniqueIndexes: ['owner_id'],
+  indexes: ['game_id'],
 });
 
 export const opponentSearches = defineTable({

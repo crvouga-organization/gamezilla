@@ -495,9 +495,6 @@
     animation: grinding var(--ui-duration-fast) var(--ui-easing-standard)
       alternate infinite;
   }
-  .trail {
-    filter: var(--ui-drop-halo);
-  }
   @keyframes grinding {
     to {
       opacity: 0.25;

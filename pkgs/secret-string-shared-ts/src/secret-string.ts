@@ -1,11 +1,12 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export class SecretString {
   readonly #name: string;
   readonly #value: string;
 
   constructor(name: string, value: string) {
-    if (name.trim().length === 0) {
-      throw new Error('SecretString name must be non-empty');
-    }
+    assert.ok(name.trim().length > 0, 'SecretString name must be non-empty');
+    assert.string(value, 'SecretString value must be a string');
     this.#name = name;
     this.#value = value;
   }

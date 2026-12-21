@@ -1,10 +1,22 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { Message } from '@pkgs/message-shared-ts/message';
+import type {
+  CommandReceipt,
+  RoomStatus,
+} from '@pkgs/room-root-client-ts/room-client';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
   ActiveSearchSession,
   OptimisticMatchmaking,
   OptimisticSearchRow,
 } from './optimistic-matchmaking';
+
+export type MatchRoomMovePort = {
+  readonly status: { readonly read: () => RoomStatus };
+  readonly state: { readonly read: () => RoomState };
+  readonly command: (payload: Message) => CommandReceipt;
+};
 export type OptimisticCommandPort = {
   readonly send: <A>(
     mutation: Mutation<A>,
@@ -21,6 +33,7 @@ export type OptimisticCommandPort = {
   readonly now: () => number;
   readonly refresh: () => Promise<void>;
   readonly clearError?: (() => void) | undefined;
+  readonly room?: (() => MatchRoomMovePort | null) | undefined;
   readonly optimistic: OptimisticMatchmaking | undefined;
 };
 

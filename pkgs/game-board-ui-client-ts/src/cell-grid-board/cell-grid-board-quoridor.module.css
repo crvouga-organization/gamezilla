@@ -124,12 +124,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .board[data-board-theme="quoridor"] [data-emphasis="preview"] > span {
+  .board[data-board-theme="quoridor"] [data-emphasis="preview"] > .glyph {
     transition: scale var(--ui-duration-fast) var(--ui-easing-standard);
   }
+  .board[data-board-theme="quoridor"] [data-emphasis="preview"]:active > .glyph,
   .board[data-board-theme="quoridor"]
-    [data-emphasis="preview"]:is(:active, :focus-visible)
-    > span {
+    [data-emphasis="preview"]:focus-visible
+    > .glyph {
     scale: 1.14;
   }
 }
