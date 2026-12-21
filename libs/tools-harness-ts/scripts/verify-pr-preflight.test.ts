@@ -248,6 +248,8 @@ function runScope(
   const data = {
     pr,
     current: pr,
+    closing: { totalCount: 0, nodes: [] },
+    closingHead: HEAD,
     commits: [commit],
     reviews: [review, policy],
     labels: [{ name: 'allow-governance-change' }],
@@ -261,6 +263,7 @@ function runScope(
     const core = {info:()=>{},warning:()=>{},setFailed:msg=>{throw Error(msg)}};
     let reads = 0;
     const github = {
+      graphql: async()=>({repository:{pullRequest:{headRefOid:data.closingHead,closingIssuesReferences:data.closing}}}),
       rest:{
         pulls:{get:async()=>({data: reads++ ? data.current : data.pr}),listCommits:'commits',listFiles:'files',listReviews:'reviews'},
         issues:{listLabelsOnIssue:'labels'},
@@ -533,4 +536,14 @@ test('a rename retains the policy requirements of its prior domain', () => {
       impacts: { ...renamed.impacts, identity: 'Verified login behavior' },
     })
   ).toBe(0);
+});
+
+test('SLO recovery belongs to Health even when reviews are optional', () => {
+  const closing = (name: string) => ({totalCount: 1,nodes:[{labels:{totalCount:1,nodes:[{name}]}}]});
+  expect(runScope({closing:closing('bug')})).toBe(0);
+  expect(runScope({closing:closing('slo-failure')}, '', '')).toBe(1);
+  expect(runScope({closing:closing('SLO-Failure')})).toBe(1);
+  expect(runScope({closingHead:'stale'})).toBe(1);
+  expect(runScope({closing:{totalCount:1,nodes:[]}})).toBe(1);
+  expect(runScope({closing:{totalCount:1,nodes:[{labels:{totalCount:1,nodes:[]}}]}})).toBe(1);
 });

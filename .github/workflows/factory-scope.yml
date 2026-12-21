@@ -278,8 +278,35 @@ jobs:
               core.setFailed(violations.join('\n'));
               return;
             }
+            const links = await github.graphql(`
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    headRefOid
+                    closingIssuesReferences(first: 50) {
+                      totalCount
+                      nodes { labels(first: 100) { totalCount nodes { name } } }
+                    }
+                  }
+                }
+              }`, { ...repo, number: prNumber });
+            const linked = links.repository.pullRequest;
+            if (linked.headRefOid !== pr.head.sha) throw new Error('Stale issue links.');
+            const complete = connection => {
+              if (!Array.isArray(connection?.nodes) || connection.nodes.length !== connection.totalCount)
+                throw new Error('Incomplete closing issue metadata.');
+              return connection.nodes;
+            };
+            for (const issue of complete(linked.closingIssuesReferences)) {
+              for (const label of complete(issue.labels)) {
+                if (typeof label.name !== 'string' || !label.name) throw new Error('Invalid issue label.');
+                if (label.name.toLowerCase() === 'slo-failure')
+                  throw new Error('Use Refs instead of closing an SLO incident. Health must verify recovery.');
+              }
+            }
             const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: prNumber });
-            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha) {
+            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha ||
+                current.title !== pr.title || current.body !== pr.body) {
               throw new Error('Pull request moved during review.');
             }
             core.info('Governance invariants hold.');
