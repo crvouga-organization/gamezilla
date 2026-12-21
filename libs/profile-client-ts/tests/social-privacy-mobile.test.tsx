@@ -98,8 +98,7 @@ test('each dropdown stacks under its title inside a settings row, as the Appeara
   ];
 
   for (const label of selects) {
-    const value =
-      label === 'Location visibility' ? 'Hidden' : 'Everyone';
+    const value = label === 'Location visibility' ? 'Hidden' : 'Everyone';
     const trigger = screen.getByRole('button', { name: `${label} ${value}` });
     expect(trigger.getAttribute('aria-label')).toBe(label);
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
