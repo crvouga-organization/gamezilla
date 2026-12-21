@@ -269,6 +269,7 @@ function CellButton(props: CellButtonProps): JSX.Element {
         props.board.cellTestId?.(id()) ?? `${props.board.testId}-cell-${id()}`
       }
       data-shot-arrived={cell()?.arrivingShot}
+      data-power-drop={cell()?.powerDrop === true ? 'true' : undefined}
       data-tone={cell()?.tone ?? 'open'}
       data-emphasis={cell()?.emphasis ?? 'none'}
       data-outlined={String(cell()?.outlined === true)}

@@ -117,3 +117,15 @@ test('inlineScriptHashes handles spaced script end tags and skips external scrip
 
   expect(inlineScriptHashes(html)).toEqual([expectedHash]);
 });
+
+test('artifact-provenance.json keeps Cache-Control: no-store across releases', () => {
+  const headers = distHeadersFile([
+    'index.html',
+    'artifact-provenance.json',
+    'favicon.ico',
+    'sw.js',
+  ]);
+
+  expect(headers).not.toContain('/artifact-provenance.json');
+  expect(headers).toContain('/favicon.ico\n\t! Cache-Control');
+});

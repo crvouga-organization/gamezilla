@@ -14,8 +14,10 @@ const AVATAR_RENDERER = deferredModule(
   () => import('@libs/profile-shared-ts/profile-dicebear')
 );
 
+const RENDERER_UNAVAILABLE_KEY = '__renderer__';
+
 const arrivals = new WeakMap<Promise<unknown>, Accessor<boolean>>();
-function awaitArtwork(asset: Promise<unknown>, styleKey?: string) {
+function awaitArtwork(asset: Promise<unknown>, onError?: () => void) {
   let ready = arrivals.get(asset);
   if (!ready) {
     const [settled, finish] = createRoot(() => createSignal(false));
@@ -24,8 +26,7 @@ function awaitArtwork(asset: Promise<unknown>, styleKey?: string) {
     void asset.then(
       () => finish(true),
       () => {
-        if (styleKey === undefined) return;
-        unavailable.set(styleKey, true);
+        onError?.();
         finish(true);
       }
     );
@@ -40,15 +41,27 @@ export function avatarStyle(key: string): AvatarStyle | undefined {
   const style = loadedAvatarStyle(key);
   const id = styleKeyOrDefault(key);
   if (style === undefined && !unavailable.has(id)) {
-    awaitArtwork(loadAvatarStyle(id), id);
+    awaitArtwork(loadAvatarStyle(id), () => unavailable.set(id, true));
   }
   return style;
 }
 
+function avatarRenderer() {
+  const renderer = AVATAR_RENDERER.peek();
+  if (renderer === undefined && !unavailable.has(RENDERER_UNAVAILABLE_KEY)) {
+    awaitArtwork(AVATAR_RENDERER.load(), () => {
+      unavailable.set(RENDERER_UNAVAILABLE_KEY, true);
+    });
+  }
+  return renderer;
+}
+
 export function avatarStyleSettled(key: string): boolean {
-  return (
-    avatarStyle(key) !== undefined || unavailable.has(styleKeyOrDefault(key))
-  );
+  const styleReady =
+    avatarStyle(key) !== undefined || unavailable.has(styleKeyOrDefault(key));
+  const rendererReady =
+    avatarRenderer() !== undefined || unavailable.has(RENDERER_UNAVAILABLE_KEY);
+  return styleReady && rendererReady;
 }
 
 export function renderAvatarSvg(
@@ -56,10 +69,7 @@ export function renderAvatarSvg(
   size: number
 ): string | undefined {
   const style = avatarStyle(config.style);
-  const renderer = AVATAR_RENDERER.peek();
-  if (renderer === undefined) {
-    awaitArtwork(AVATAR_RENDERER.load());
-  }
+  const renderer = avatarRenderer();
   if (style === undefined || renderer === undefined) return undefined;
   const key = JSON.stringify([size, config.style, config.seed, config.options]);
   const cached = portraitImages.get(key);

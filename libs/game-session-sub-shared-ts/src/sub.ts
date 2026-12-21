@@ -28,6 +28,7 @@ import {
   lessonCompletions,
   lessonCompletionTopic,
   myLessonCompletions,
+  resetGameLessonProgress,
 } from './lesson-completions';
 
 export function createGameSessionSub(games: readonly RegisteredGame[]) {
@@ -64,6 +65,7 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
       ...MULTIPLAYER_MUTATIONS,
       noteGameSessionSeatsMutation,
       completeGameLesson,
+      resetGameLessonProgress,
     ],
   });
 }
@@ -121,6 +123,7 @@ export function createDeferredGameSessionSub(
         ),
         noteGameSessionSeatsMutation,
         completeGameLesson,
+        resetGameLessonProgress,
       ];
     },
   });

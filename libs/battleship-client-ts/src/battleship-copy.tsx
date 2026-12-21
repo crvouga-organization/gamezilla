@@ -4,6 +4,7 @@ import {
   otherSide,
   type Shot,
 } from '@libs/battleship-shared-ts/battleship-position';
+import type { Power } from '@libs/battleship-shared-ts/battleship-rounds';
 import { t } from '@lingui/core/macro';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import {
@@ -27,6 +28,14 @@ export function shipName(ship: ShipId): string {
     launch: t`Launch`,
   };
   return names[ship];
+}
+export function powerName(power: Power): string {
+  return {
+    row: t`Row`,
+    column: t`Column`,
+    pulse: t`Pulse`,
+    radar: t`Radar 3×3`,
+  }[power];
 }
 export function sideName(side: GameSide): string {
   return side === 'white' ? t`Blue fleet` : t`Red fleet`;

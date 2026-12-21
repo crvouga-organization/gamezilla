@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { DEFAULT_CANARY_POLICY } from '@libs/infra-server-ts/canary';
+import {
+  DEFAULT_CANARY_POLICY,
+  versionOverride,
+} from '@libs/infra-server-ts/canary';
+import { sha256 } from '@libs/infra-server-ts/cloudflare-wire';
 import { promote } from '@libs/infra-server-ts/promote';
 import {
   type CloudflareCall,
@@ -103,4 +107,118 @@ test('a single stale manifest among four canary samples still rolls back', async
     ],
     [{ version_id: OLD_VERSION, percentage: 100 }],
   ]);
+});
+
+function releaseManifest(commit: string): string {
+  return JSON.stringify({
+    schemaVersion: 1,
+    scope: 'release',
+    commit,
+    algorithm: 'sha256',
+    files: [{ path: 'index.html', sha256: sha256(commit) }],
+  });
+}
+
+const PRIOR_MANIFEST = releaseManifest('a'.repeat(40));
+const CANDIDATE_MANIFEST = releaseManifest('b'.repeat(40));
+const CANDIDATE_MANIFEST_URL = `https://app.test/artifact-provenance.json?sha256=${sha256(CANDIDATE_MANIFEST)}`;
+const CANDIDATE_OVERRIDE = versionOverride('app-prod', NEW_VERSION);
+
+test('a canary version-override manifest probe retries a previous-release manifest within its timeout', async () => {
+  let clock = 10_000;
+  let calls = 0;
+  const delays: number[] = [];
+  const lines: string[] = [];
+
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async () => {
+      calls += 1;
+      clock += 50;
+      return new Response(calls === 1 ? PRIOR_MANIFEST : CANDIDATE_MANIFEST);
+    },
+    report: (line) => lines.push(line),
+  });
+
+  expect(ok).toBe(true);
+  expect(calls).toBe(2);
+  expect(delays).toEqual([400]);
+  expect(lines).toEqual([]);
+});
+
+test('a persistent stale manifest exhausts bounded retries and logs its observed digest', async () => {
+  let clock = 10_000;
+  let calls = 0;
+  const delays: number[] = [];
+  const lines: string[] = [];
+
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async () => {
+      calls += 1;
+      clock += 50;
+      return new Response(PRIOR_MANIFEST);
+    },
+    report: (line) => lines.push(line),
+  });
+
+  expect(ok).toBe(false);
+  expect(calls).toBe(4);
+  expect(delays).toEqual([400, 800, 1200]);
+  expect(lines).toEqual([
+    `Probe failed (manifest, status 200, observed sha256:${sha256(PRIOR_MANIFEST)})`,
+  ]);
+});
+
+test('a non-manifest body or unpinned manifest probe fails immediately without retrying', async () => {
+  for (const scenario of [
+    { body: '<html>unexpected</html>', headers: CANDIDATE_OVERRIDE },
+    { body: PRIOR_MANIFEST, headers: {} },
+  ]) {
+    let calls = 0;
+    const delays: number[] = [];
+    const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, scenario.headers, {
+      sleep: async (ms) => {
+        delays.push(ms);
+      },
+      send: async () => {
+        calls += 1;
+        return new Response(scenario.body);
+      },
+      report: () => undefined,
+    });
+    expect(ok).toBe(false);
+    expect(calls).toBe(1);
+    expect(delays).toEqual([]);
+  }
+});
+
+test('a manifest probe with insufficient remaining timeout never sleeps past its deadline', async () => {
+  let clock = 10_000;
+  let calls = 0;
+  const delays: number[] = [];
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 500, CANDIDATE_OVERRIDE, {
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async () => {
+      calls += 1;
+      clock += 100;
+      return new Response(PRIOR_MANIFEST);
+    },
+    report: () => undefined,
+  });
+  expect(ok).toBe(false);
+  expect(calls).toBe(1);
+  expect(delays).toEqual([]);
 });
