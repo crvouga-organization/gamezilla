@@ -64,7 +64,7 @@ export type OperationWorkerDeps = {
   readonly limit?: number;
 };
 
-export type OperationRunDueOptions = {
+type OperationRunDueOptions = {
   readonly maintenance?: boolean;
 };
 
