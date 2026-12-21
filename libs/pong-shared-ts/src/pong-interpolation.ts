@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PongConfig } from './pong-config';
 import type { PongBall, PongState } from './pong-state';
 import { effectivePongConfig } from './pong-variant';
@@ -8,6 +9,7 @@ function fold(value: number, bounds: Bounds): number {
   const span = bounds.high - bounds.low;
   if (span <= 0) return value;
   const period = 2 * span;
+  assert.positive(period, 'interpolation fold period must be positive');
   const phase = (((value - bounds.low) % period) + period) % period;
   return bounds.low + (phase <= span ? phase : period - phase);
 }
@@ -36,6 +38,7 @@ function unfold(flight: Flight): number {
 function passed(flight: Flight, at: number): number {
   if (flight.bounces <= 0) return 0;
   const span = flight.bounds.high - flight.bounds.low;
+  assert.positive(span, 'interpolation flight span must be positive');
   const beyond =
     flight.velocity >= 0 ? at - flight.bounds.high : flight.bounds.low - at;
   return beyond < 0
@@ -59,6 +62,7 @@ function jumpedAcrossPortal(
   config: PongConfig
 ): boolean {
   if (current.variant?.arena !== 'portals') return false;
+  assert.positive(config.tickRate, 'pong tickRate must be positive');
   const maxStep =
     (effectivePongConfig(config, current.variant).maxBallSpeed /
       config.tickRate) *

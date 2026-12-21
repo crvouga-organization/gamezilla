@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
@@ -93,6 +94,8 @@ function shuffled(
   return out;
 }
 
+const MAX_DUPLICATE_COPIES = 1024;
+
 class SeededNotificationGate implements NotificationGate {
   private current: NotificationPolicy;
   private rngs = new Map<string, SeededRng>();
@@ -105,6 +108,8 @@ class SeededNotificationGate implements NotificationGate {
     private readonly clock: Timers,
     policy: NotificationPolicy
   ) {
+    assert.defined(clock, 'SeededNotificationGate requires timers');
+    assert.defined(policy, 'SeededNotificationGate requires a policy');
     this.current = policy;
   }
 
@@ -146,16 +151,29 @@ class SeededNotificationGate implements NotificationGate {
   }
 
   private sendLater(send: NotificationSend): void {
+    assert.positiveInteger(
+      this.waiting,
+      'sendLater requires pending delayed notifications'
+    );
     this.waiting -= 1;
     void Promise.resolve(send('configured'));
   }
 
   private delay(ms: number, send: NotificationSend): void {
+    assert.nonNegative(ms, 'notification delay ms must be non-negative');
     this.waiting += 1;
     this.later(ms, () => this.sendLater(send));
   }
 
   private hold(channel: string, windowMs: number, send: NotificationSend) {
+    assert.nonEmptyString(
+      channel,
+      'notification hold requires a non-empty channel'
+    );
+    assert.nonNegative(
+      windowMs,
+      'notification hold windowMs must be non-negative'
+    );
     this.waiting += 1;
     const open = this.held.get(channel);
     if (open !== undefined) {
@@ -196,13 +214,18 @@ class SeededNotificationGate implements NotificationGate {
           ? this.deliver('dropped', nothing)
           : this.deliver('delivered', () => send('configured'));
       case 'duplicate':
-        return this.deliver('duplicated', () =>
-          Promise.all(
-            Array.from({ length: Math.max(1, fault.copies) }, () =>
-              send('configured')
-            )
-          ).then(nothing)
-        );
+        return this.deliver('duplicated', () => {
+          const copies = Math.max(1, fault.copies);
+          assert.inRange(
+            copies,
+            1,
+            MAX_DUPLICATE_COPIES,
+            'duplicate notification copy count exceeds bound'
+          );
+          return Promise.all(
+            Array.from({ length: copies }, () => send('configured'))
+          ).then(nothing);
+        });
       case 'delay':
         return this.deliver('delayed', () => this.delay(fault.ms, send));
       case 'reorder':

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import {
   decodeFrontCoded,
@@ -114,6 +115,11 @@ export async function lexiconFromArtifact(
 export class LexiconUnavailableError extends Error {
   readonly key: string;
   constructor(key: string, reason: string) {
+    assert.string(key, 'LexiconUnavailableError requires a string lexicon key');
+    assert.nonEmptyString(
+      reason,
+      'LexiconUnavailableError requires a non-empty reason'
+    );
     super(`Word list ${key} is unavailable: ${reason}`);
     this.key = key;
   }

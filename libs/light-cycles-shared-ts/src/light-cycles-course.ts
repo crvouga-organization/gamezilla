@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   LIGHT_CYCLES_CONFIG,
   type LightCyclesSpeed,
@@ -296,10 +297,13 @@ const TOUR_NAMES: readonly CourseLayoutName[] = [
 ];
 
 function layoutNameFor(arena: Arena): CourseLayoutName | undefined {
-  if (arena.arena === 'tour')
+  if (arena.arena === 'tour') {
+    assert.positiveInteger(TOUR_NAMES.length, 'tour catalog non-empty');
     return TOUR_NAMES[((arena.round ?? 1) - 1) % TOUR_NAMES.length];
+  }
   if (arena.arena !== undefined) return arena.arena;
   if (!arena.circuit) return undefined;
+  assert.positiveInteger(CIRCUIT_NAMES.length, 'circuit catalog non-empty');
   return CIRCUIT_NAMES[(arena.round ?? 1) % CIRCUIT_NAMES.length];
 }
 
@@ -405,6 +409,7 @@ export function validCourse(arena: Arena & { trails: string }): boolean {
 }
 
 function wrapCoordinate(value: number, limit: number): number {
+  assert.positiveInteger(limit, 'wrap limit must be positive int');
   return ((value % limit) + limit) % limit;
 }
 

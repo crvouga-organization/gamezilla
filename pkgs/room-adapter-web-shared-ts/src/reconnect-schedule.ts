@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
 
@@ -21,6 +22,10 @@ export class ReconnectSchedule {
   schedule(): void {
     if (this.timer !== null) return;
     const delayMs = this.nextDelayMs();
+    assert.nonNegative(
+      delayMs,
+      'ReconnectSchedule: delayMs must be non-negative'
+    );
     this.timer = this.options.timers.setTimeout(() => {
       this.timer = null;
       this.options.onDue();
@@ -28,12 +33,20 @@ export class ReconnectSchedule {
   }
 
   cancel(): void {
+    assert.nonNegativeInteger(
+      this.attempt,
+      'ReconnectSchedule: attempt count must be non-negative'
+    );
     if (this.timer === null) return;
     this.options.timers.clearTimeout(this.timer);
     this.timer = null;
   }
 
   reset(): void {
+    assert.nonNegativeInteger(
+      this.attempt,
+      'ReconnectSchedule: attempt count must be non-negative before reset'
+    );
     this.attempt = 0;
   }
 

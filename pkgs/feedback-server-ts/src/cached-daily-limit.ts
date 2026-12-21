@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   DAILY_BUG_REPORT_LIMIT,
@@ -29,7 +30,9 @@ async function credentialKey(
   deviceId: string
 ): Promise<string> {
   const bytes = new TextEncoder().encode(`${authorization}\0${deviceId}`);
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const buffer = await crypto.subtle.digest('SHA-256', bytes);
+  assert.equals(buffer.byteLength, 32, 'SHA-256 digest must be 32 bytes');
+  const digest = new Uint8Array(buffer, 0, buffer.byteLength);
   let hex = '';
   for (const byte of digest) hex += byte.toString(16).padStart(2, '0');
   return hex;

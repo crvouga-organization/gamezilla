@@ -186,8 +186,17 @@ export class SqlClientImplSqliteWasm implements SqlClient {
   }
 
   importDatabaseBytes(bytes: Uint8Array): void {
+    assert.instanceOf(
+      bytes,
+      Uint8Array,
+      'importDatabaseBytes requires a Uint8Array snapshot'
+    );
     if (this.db.isOpen()) this.db.close();
     this.db = openDb(this.sqlite3, bytes);
+    assert.ok(
+      this.db.isOpen(),
+      'imported sqlite-wasm database must be open after deserialization'
+    );
   }
 
   private queryInConnection<T extends Record<string, unknown>>(

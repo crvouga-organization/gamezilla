@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -230,35 +231,15 @@ function chunkSequentially(
   return chunks;
 }
 
-function chunkReadWave(
-  wave: readonly QueuedRead[],
-  lanes: number,
+function chunkByWeight(
+  weighted: readonly WeightedRead[],
+  targetChunks: number,
   maxPerStatement: number
 ): QueuedRead[][] {
-  if (wave.length <= lanes) return wave.map((item) => [item]);
-  const weighted: WeightedRead[] = wave.map((item, index) => ({
-    item,
-    index,
-    values: item.query.values.length,
-    sqlWeight: readSqlWeight(item.query.sql),
-    balanceWeight: estimateReadWeight(item.query),
-  }));
-  const totalSqlWeight = weighted.reduce(
-    (sum, entry) => sum + entry.sqlWeight,
-    0
+  assert.positiveInteger(
+    targetChunks,
+    'read wave targetChunks must be a positive integer'
   );
-  const targetChunks = Math.max(
-    lanes,
-    Math.ceil(wave.length / maxPerStatement),
-    Math.ceil(totalSqlWeight / MAX_COMBINED_SQL_WEIGHT)
-  );
-  const chunkLimit = Math.min(
-    maxPerStatement,
-    Math.ceil(wave.length / targetChunks)
-  );
-  if (!weighted.some((entry) => entry.balanceWeight >= HEAVY_READ_WEIGHT)) {
-    return chunkSequentially(weighted, chunkLimit);
-  }
   const buckets: WeightedChunk[] = Array.from({ length: targetChunks }, () => ({
     items: [],
     boundValues: 0,
@@ -287,6 +268,47 @@ function chunkReadWave(
   return buckets
     .filter((bucket) => bucket.items.length > 0)
     .map((bucket) => bucket.items);
+}
+
+function chunkReadWave(
+  wave: readonly QueuedRead[],
+  lanes: number,
+  maxPerStatement: number
+): QueuedRead[][] {
+  assert.positiveInteger(lanes, 'read wave lanes must be a positive integer');
+  assert.positiveInteger(
+    maxPerStatement,
+    'read wave maxPerStatement must be a positive integer'
+  );
+  if (wave.length <= lanes) return wave.map((item) => [item]);
+  const weighted: WeightedRead[] = wave.map((item, index) => ({
+    item,
+    index,
+    values: item.query.values.length,
+    sqlWeight: readSqlWeight(item.query.sql),
+    balanceWeight: estimateReadWeight(item.query),
+  }));
+  const totalSqlWeight = weighted.reduce(
+    (sum, entry) => sum + entry.sqlWeight,
+    0
+  );
+  const targetChunks = Math.max(
+    lanes,
+    Math.ceil(wave.length / maxPerStatement),
+    Math.ceil(totalSqlWeight / MAX_COMBINED_SQL_WEIGHT)
+  );
+  assert.positiveInteger(
+    targetChunks,
+    'read wave targetChunks must be a positive integer'
+  );
+  const chunkLimit = Math.min(
+    maxPerStatement,
+    Math.ceil(wave.length / targetChunks)
+  );
+  if (!weighted.some((entry) => entry.balanceWeight >= HEAVY_READ_WEIGHT)) {
+    return chunkSequentially(weighted, chunkLimit);
+  }
+  return chunkByWeight(weighted, targetChunks, maxPerStatement);
 }
 
 type FlightTracker = {

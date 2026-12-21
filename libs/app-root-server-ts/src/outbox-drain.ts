@@ -1,6 +1,3 @@
-import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
-import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
-import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import { SpanStatusCode } from '@opentelemetry/api';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
@@ -19,16 +16,23 @@ import {
   type ObserveDelivery,
 } from '@pkgs/outbox-shared-ts/drain';
 import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
+import {
+  rememberedOutboxJournal,
+  withRememberedOutboxEvents,
+} from '@pkgs/outbox-shared-ts/remembered-events';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import {
-  type TopicMap,
-  topicMapCtxFromEnv,
-} from '@pkgs/sync-engine-shared-ts/topic-map';
-import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
+import type { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import {
+  notifyCommittedPass,
+  optionalDrainBounds,
+  orderedPublishes,
+  type PublishQueue,
+  wrapConsumerTxWith,
+} from './outbox-drain-notify';
 import {
   capturedOutboxScope,
   consumersForEvents,
@@ -38,7 +42,6 @@ import {
   countExhaustedOutboxDeliveries,
   longestReadyAgeReporter,
 } from './outbox-health';
-import { outboxNotificationPlan } from './outbox-notification-plan';
 import {
   getOutboxConsumerRegistry,
   nextComposedCheckpoint,
@@ -108,9 +111,7 @@ type DrainAndNotifyArgs = {
 };
 
 type WrappedCapture = ReturnType<typeof wrapMutationDb>;
-type MeasureDelivery = NonNullable<DrainOutboxDeps['measureDelivery']>;
 type AfterDelivery = NonNullable<DrainOutboxDeps['afterDelivery']>;
-type WrapConsumerTx = NonNullable<DrainOutboxDeps['wrapConsumerTx']>;
 
 type PendingDelivery = {
   readonly capture: WrappedCapture | undefined;
@@ -123,27 +124,13 @@ type PassTracker = {
   readonly committed: WrappedCapture[];
   pending: PendingDelivery | undefined;
   notified: number;
+  foregroundProcessed: number;
 };
 
 type PassState = {
   eventIds: Set<string> | undefined;
   eventTypes: Set<string> | undefined;
 };
-
-type PublishQueue = {
-  readonly later: (publish: () => Promise<void>) => void;
-  readonly sent: () => Promise<void>;
-};
-
-function orderedPublishes(): PublishQueue {
-  let tail = Promise.resolve();
-  return {
-    later: (publish) => {
-      tail = tail.then(publish);
-    },
-    sent: () => tail,
-  };
-}
 
 type PassContext = {
   readonly publishes: PublishQueue;
@@ -181,8 +168,8 @@ export async function drainAndNotifyOutbox(
   const scheduleAfterCommit = (run: () => Promise<void>): void => {
     postCommits.push(run());
   };
-  try {
-    return await drainPasses(
+  const runPasses = () =>
+    drainPasses(
       {
         args: passArgs,
         consumers,
@@ -194,6 +181,10 @@ export async function drainAndNotifyOutbox(
       },
       args.maxPasses ?? 8
     );
+  try {
+    return rememberedOutboxJournal() === undefined
+      ? await withRememberedOutboxEvents(runPasses)
+      : await runPasses();
   } finally {
     await Promise.all([publishes.sent(), ...postCommits]);
   }
@@ -206,32 +197,36 @@ type SinglePassResult = PassOutcome & {
 async function runSinglePass(
   context: PassContext,
   isLastPass: boolean,
-  scheduleAfterCommit: (run: () => Promise<void>) => void
+  scheduleAfterCommit: (run: () => Promise<void>) => void,
+  drainChildren?: (capture: WriteCaptureSnapshot) => Promise<number>
 ): Promise<SinglePassResult> {
   const { args, consumers, state } = context;
-  const capture = capturedPass(
+  const capture = capturedPass({
     context,
-    state.eventTypes === undefined
-      ? consumers
-      : consumersForEvents(consumers, state.eventTypes),
-    state.eventIds === undefined ? undefined : [...state.eventIds],
-    scheduleAfterCommit
-  );
+    registry:
+      state.eventTypes === undefined
+        ? consumers
+        : consumersForEvents(consumers, state.eventTypes),
+    eventIds: state.eventIds === undefined ? undefined : [...state.eventIds],
+    scheduleAfterCommit,
+    ...(drainChildren === undefined ? {} : { drainChildren }),
+  });
   const result = await drainOutbox(capture.deps);
   const committedCaptures = capture.committed.map((part) => part.getCapture());
+  const totalProcessed = result.processed + capture.foregroundProcessed();
   if (state.eventIds !== undefined) {
     const captured = capturedOutboxScope(committedCaptures, args.clock.now());
     for (const id of captured.eventIds) state.eventIds.add(id);
     state.eventTypes = extendEventTypes(state.eventTypes, captured.eventTypes);
   }
   if (result.processed === 0 || isLastPass) {
-    return { processed: result.processed, more: false, committedCaptures };
+    return { processed: totalProcessed, more: false, committedCaptures };
   }
   const eventWrites = capture.attempted.some((part) =>
     part.getCapture().tables.includes('outbox_events')
   );
   const more = eventWrites || (await hasDueOutboxWork(capture.deps));
-  return { processed: result.processed, more, committedCaptures };
+  return { processed: totalProcessed, more, committedCaptures };
 }
 
 async function drainScopedPasses(
@@ -253,7 +248,8 @@ async function drainScopedPasses(
 
 async function drainCapturedForegroundChildren(
   context: PassContext,
-  captures: readonly WriteCaptureSnapshot[]
+  captures: readonly WriteCaptureSnapshot[],
+  scheduleAfterCommit: (run: () => Promise<void>) => void
 ): Promise<number> {
   if (captures.length === 0) return 0;
   const foreground =
@@ -271,6 +267,7 @@ async function drainCapturedForegroundChildren(
   return drainScopedPasses(
     {
       ...context,
+      scheduleAfterCommit,
       args: childArgs,
       consumers: foreground,
       state: {
@@ -316,19 +313,22 @@ async function drainPass(
     passPostCommits.push(run());
   };
   let outcome: SinglePassResult;
-  let processed = 0;
   try {
-    outcome = await runSinglePass(context, isLastPass, schedulePassAfterCommit);
-    processed =
-      outcome.processed +
-      (await drainCapturedForegroundChildren(
-        context,
-        outcome.committedCaptures
-      ));
+    outcome = await runSinglePass(
+      context,
+      isLastPass,
+      schedulePassAfterCommit,
+      (committedCapture) =>
+        drainCapturedForegroundChildren(
+          context,
+          [committedCapture],
+          schedulePassAfterCommit
+        )
+    );
   } finally {
     if (passPostCommits.length > 0) await Promise.all(passPostCommits);
   }
-  return { processed, more: outcome.more };
+  return { processed: outcome.processed, more: outcome.more };
 }
 
 function drainServiceTargets(args: DrainAndNotifyArgs): OutboxServiceTargets {
@@ -360,10 +360,40 @@ export function kickRequestPassOns(args: {
   });
 }
 
+function kickCapturedPassOns(
+  context: PassContext,
+  capture: WriteCaptureSnapshot
+): void {
+  const { args, consumers, state } = context;
+  if (
+    state.eventIds !== undefined &&
+    (args.shouldYield !== undefined || args.limit !== undefined)
+  )
+    return;
+  const targetConsumers =
+    state.eventIds === undefined ? requestOutboxRegistry(consumers) : consumers;
+  const scoped = capturedOutboxScope([capture], {
+    nowMs: args.clock.now(),
+    consumers: targetConsumers,
+  });
+  if (scoped.eventIds.length === 0) return;
+  kickRequestPassOns({
+    db: args.db,
+    clock: args.clock,
+    createId: args.createId,
+    objectStore: args.objectStore,
+    registry:
+      scoped.eventTypes === undefined
+        ? targetConsumers
+        : consumersForEvents(targetConsumers, new Set(scoped.eventTypes)),
+    eventIds: scoped.eventIds,
+  });
+}
+
 function measureDeliveryFor(
   clock: Clock,
   registry: OutboxConsumerRegistry
-): MeasureDelivery {
+): NonNullable<DrainOutboxDeps['measureDelivery']> {
   return (info) =>
     registry.get(info.consumerId)?.delivery === undefined
       ? beginSyncMeasurement('delivery', clock.now() - info.eligibleAtMs)
@@ -383,19 +413,26 @@ function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {
 }
 
 function afterDeliveryFor(
-  { args, targets, publishes }: PassContext,
+  context: PassContext,
   registry: OutboxConsumerRegistry,
-  tracker: PassTracker
+  tracker: PassTracker,
+  drainChildren?: (capture: WriteCaptureSnapshot) => Promise<number>
 ): AfterDelivery {
+  const { args, targets, publishes } = context;
   return async (result) => {
     const pending = tracker.pending;
+    let committedCapture: WriteCaptureSnapshot | undefined;
     if (result.processed > 0 && pending?.capture !== undefined) {
       tracker.committed.push(pending.capture);
-      targets.noticesDelivered(pending.dueAtMs, pending.capture.getCapture());
+      committedCapture = pending.capture.getCapture();
+      targets.noticesDelivered(pending.dueAtMs, committedCapture);
     }
     tracker.pending = undefined;
     countExhaustedOutboxDeliveries(result.exhausted);
     targets.finished(result);
+    if (committedCapture !== undefined) {
+      kickCapturedPassOns(context, committedCapture);
+    }
     await notifyCommittedPass(
       args,
       registry,
@@ -403,48 +440,21 @@ function afterDeliveryFor(
       { notifyUserIds: result.notifyUserIds, publishLater: publishes.later }
     );
     tracker.notified = tracker.committed.length;
+    if (committedCapture !== undefined && drainChildren !== undefined) {
+      tracker.foregroundProcessed += await drainChildren(committedCapture);
+    }
   };
 }
 
-function wrapConsumerTxFor(
-  args: DrainAndNotifyArgs,
-  tracker: PassTracker
-): WrapConsumerTx {
-  return (tx, consumer) => {
-    const wrapped = wrapMutationDb(tx, accountMutationEnv('', args), {
-      hardDeletable: new Set(consumer.erases ?? []),
-    });
-    tracker.attempted.push(wrapped);
-    tracker.unobserved = wrapped;
-    return wrapped.tx;
-  };
-}
-
-function optionalDrainBounds(
-  args: DrainAndNotifyArgs,
-  eventIds: readonly string[] | undefined
-): Pick<
-  DrainOutboxDeps,
-  'limit' | 'eventIds' | 'causationIds' | 'reconcileSinceMs'
-> {
-  return {
-    ...(args.limit === undefined ? {} : { limit: args.limit }),
-    ...(eventIds === undefined ? {} : { eventIds }),
-    ...(args.causationIds === undefined
-      ? {}
-      : { causationIds: args.causationIds }),
-    ...(args.reconcileSinceMs === undefined
-      ? {}
-      : { reconcileSinceMs: args.reconcileSinceMs }),
-  };
-}
-
-function capturedPass(
-  context: PassContext,
-  registry: OutboxConsumerRegistry,
-  eventIds: readonly string[] | undefined,
-  scheduleAfterCommit: (run: () => Promise<void>) => void
-) {
+function capturedPass(input: {
+  readonly context: PassContext;
+  readonly registry: OutboxConsumerRegistry;
+  readonly eventIds: readonly string[] | undefined;
+  readonly scheduleAfterCommit: (run: () => Promise<void>) => void;
+  readonly drainChildren?: (capture: WriteCaptureSnapshot) => Promise<number>;
+}) {
+  const { context, registry, eventIds, scheduleAfterCommit, drainChildren } =
+    input;
   const { args, targets, reportReadyAge } = context;
   const tracker: PassTracker = {
     attempted: [],
@@ -452,6 +462,7 @@ function capturedPass(
     unobserved: undefined,
     pending: undefined,
     notified: 0,
+    foregroundProcessed: 0,
   };
   const deps: DrainOutboxDeps = {
     db: args.db,
@@ -465,61 +476,19 @@ function capturedPass(
       reportReadyAge(ms === null ? 0 : args.clock.now() - ms),
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
-    afterDelivery: afterDeliveryFor(context, registry, tracker),
+    afterDelivery: afterDeliveryFor(context, registry, tracker, drainChildren),
     scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),
     ...optionalDrainBounds(args, eventIds),
-    wrapConsumerTx: wrapConsumerTxFor(args, tracker),
+    wrapConsumerTx: wrapConsumerTxWith(args, (wrapped) => {
+      tracker.attempted.push(wrapped);
+      tracker.unobserved = wrapped;
+    }),
   };
-  return { deps, attempted: tracker.attempted, committed: tracker.committed };
-}
-
-function resolveDrainPubSub(args: DrainAndNotifyArgs): PubSub | null {
-  if (args.pubsub !== undefined) return args.pubsub;
-  const store = apiRequestAsyncLocalStorage.getStore();
-  if (store?.pubsub !== undefined) return store.pubsub;
-  return store === undefined ? null : (serverPubSub() ?? null);
-}
-
-async function notifyCommittedPass(
-  args: DrainAndNotifyArgs,
-  consumers: OutboxConsumerRegistry,
-  captures: readonly ReturnType<typeof wrapMutationDb>[],
-  {
-    notifyUserIds,
-    publishLater,
-  }: {
-    readonly notifyUserIds: readonly string[];
-    readonly publishLater: PublishQueue['later'];
-  }
-): Promise<void> {
-  const plan = await outboxNotificationPlan({
-    topicMap: args.topicMap ?? topicMapForRegistry(consumers),
-    captures: captures.map((capture) => capture.getCapture()),
-    notifyUserIds,
-    db: args.db,
-    ctx: topicMapCtxFromEnv(
-      accountMutationEnv(notifyUserIds[0] ?? 'system', args)
-    ),
-  });
-  if (plan.topics.length === 0) return;
-  const pubsub = resolveDrainPubSub(args);
-  if (pubsub === null) return;
-  await notifyChannels({
-    pubsub,
-    sql: args.db,
-    topics: plan.topics,
-    ...(plan.rowsByTopic === undefined || args.nextCheckpoint === undefined
-      ? {}
-      : { rowsByTopic: plan.rowsByTopic }),
-    ...(args.nextCheckpoint === undefined
-      ? {}
-      : { checkpoint: args.nextCheckpoint() }),
-    tables: [
-      ...new Set(captures.flatMap((capture) => capture.getCapture().tables)),
-    ].sort(),
-    label: 'outbox-drain',
-    now: args.clock.now,
-    publishLater,
-  });
+  return {
+    deps,
+    attempted: tracker.attempted,
+    committed: tracker.committed,
+    foregroundProcessed: () => tracker.foregroundProcessed,
+  };
 }

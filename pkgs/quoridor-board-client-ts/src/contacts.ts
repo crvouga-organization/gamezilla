@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { type Point, type WallReach, wallAtPoint } from './wall-at-point';
 
 export type BoardInput = {
@@ -38,11 +39,13 @@ export class BoardContacts {
   suppressClick = false;
 
   leave(): void {
+    assert.boolean(this.hovering, 'board contact hover state must be boolean');
     if (this.hovering) this.input.onWallPreview(null);
     this.hovering = false;
   }
 
   private hover(e: PointerEvent): void {
+    assert.defined(e, 'board contact hover requires a pointer event');
     if (
       this.input.canRotate ||
       e.pointerType !== 'mouse' ||
@@ -78,6 +81,7 @@ export class BoardContacts {
   }
 
   down(e: PointerEvent): void {
+    assert.defined(e, 'board contact down requires a pointer event');
     if (e.button !== 0 || !(e.target instanceof Element)) return;
     const cell = e.target.closest<HTMLElement>('[data-cell]');
     this.leave();
@@ -109,6 +113,7 @@ export class BoardContacts {
   }
 
   move(e: PointerEvent): void {
+    assert.defined(e, 'board contact move requires a pointer event');
     if (!this.points.size) return this.hover(e);
     if (!this.points.has(e.pointerId) || !this.grip) return;
     const next = point(e);
@@ -140,6 +145,7 @@ export class BoardContacts {
   }
 
   up(e: PointerEvent): void {
+    assert.defined(e, 'board contact up requires a pointer event');
     const grip = this.grip;
     if (!this.points.has(e.pointerId)) return;
     this.move(e);
@@ -203,9 +209,18 @@ export class BoardContacts {
     if (this.points.size) this.suppressClick = true;
     this.points.clear();
     this.clearGrip();
+    assert.equals(
+      this.points.size,
+      0,
+      'board contacts must clear active pointers on cancel'
+    );
   }
 
   private clearGrip(): void {
+    assert.defined(
+      this.input,
+      'board contacts requires board input before clearing grip'
+    );
     const cell = this.grip?.cell;
     if (cell) {
       delete cell.dataset['lifted'];

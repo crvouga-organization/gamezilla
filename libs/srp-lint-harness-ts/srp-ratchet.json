@@ -12,7 +12,6 @@
     "SRP-PKG-FILES": 1
   },
   "apps/product-client-ts": {
-    "SRP-MOD-EXPORTS": 0,
     "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
@@ -48,7 +47,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/app-root-client-ts": {
-    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-IO-CAPS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -542,8 +540,7 @@
   },
   "pkgs/bun-test-solid-client-ts": {
     "SRP-MOD-IO-CAPS": 1,
-    "SRP-PKG-COHESION": 1,
-    "SRP-PKG-DEPS": 1
+    "SRP-PKG-COHESION": 1
   },
   "pkgs/chess-board-core-shared-ts": {
     "SRP-FN-BOOL-FLAG": 3,
@@ -660,8 +657,7 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/observability-root-server-ts": {
-    "SRP-PKG-COHESION": 1,
-    "SRP-PKG-DEPS": 1
+    "SRP-PKG-COHESION": 1
   },
   "pkgs/observability-root-shared-ts": {
     "SRP-FN-BOOL-FLAG": 1,

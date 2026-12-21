@@ -76,7 +76,11 @@ function PackSolved(props: {
           scope={props.scope}
           state={isComplete(props.progress) ? 'completed' : 'active'}
           name={label()}
-          fraction={props.progress.completed / props.progress.total}
+          fraction={
+            props.progress.total > 0
+              ? props.progress.completed / props.progress.total
+              : 0
+          }
           segments={
             props.scope === 'sequence' ? props.progress.segments : undefined
           }

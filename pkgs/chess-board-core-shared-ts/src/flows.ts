@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { squareCenter } from './geometry';
 import type { ChessBoardProbe } from './probe';
@@ -20,6 +21,10 @@ export class ChessBoardFlows {
     private readonly ui: Driver,
     boardTestId: string = DEFAULT_CHESS_BOARD_TEST_ID
   ) {
+    assert.nonEmptyString(
+      boardTestId,
+      'ChessBoardFlows: boardTestId must be non-empty'
+    );
     this.boardTestId = boardTestId;
     this.probeTestId = chessBoardProbeTestId(boardTestId);
   }
@@ -120,6 +125,7 @@ function squareToRatio(
   size: number,
   orientation: BoardOrientation
 ): { xRatio: number; yRatio: number } {
+  assert.positive(size, 'ChessBoardFlows: board size must be positive');
   const { x, y } = squareCenter(square, size, orientation);
   return { xRatio: x / size, yRatio: y / size };
 }

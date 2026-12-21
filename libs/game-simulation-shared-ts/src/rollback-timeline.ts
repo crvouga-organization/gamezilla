@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SimulationInput,
   SimulationStep,
@@ -62,12 +63,18 @@ export class RollbackTimeline<S, I> {
     private readonly step: SimulationStep<S, I>,
     readonly options: RollbackOptions
   ) {
-    if (
-      !simulationInteger(options.tickRate, 1) ||
-      !simulationInteger(options.maxRollbackTicks, 1) ||
-      !simulationInteger(options.maxPendingInputs, 1)
-    )
-      throw new Error('rollback options must be positive integers');
+    assert.positiveInteger(
+      options.tickRate,
+      'rollback tickRate must be a positive integer'
+    );
+    assert.positiveInteger(
+      options.maxRollbackTicks,
+      'rollback maxRollbackTicks must be a positive integer'
+    );
+    assert.positiveInteger(
+      options.maxPendingInputs,
+      'rollback maxPendingInputs must be a positive integer'
+    );
     this.random = createSeededRng(options.seed);
     this.deltaMs = 1000 / options.tickRate;
     this.base = base;
@@ -113,8 +120,10 @@ export class RollbackTimeline<S, I> {
   }
 
   reset(base: RollbackBase<S>): void {
-    if (!simulationInteger(base.tick, 0))
-      throw new Error('rollback base tick must be a nonnegative integer');
+    assert.nonNegativeInteger(
+      base.tick,
+      'rollback base tick must be a nonnegative integer'
+    );
     this.base = base;
     this.states = [base.state];
     this.byTick.clear();
@@ -182,6 +191,10 @@ export class RollbackTimeline<S, I> {
     const state = this.stateAt(tick);
     for (let settled = this.base.tick + 1; settled <= tick; settled++)
       this.settle(settled);
+    assert.ok(
+      tick > this.base.tick && tick <= this.presentTick(),
+      'confirmed tick must lie within held rollback window'
+    );
     this.states = this.states.slice(tick - this.base.tick);
     this.base = { tick, state };
     return true;
@@ -200,6 +213,11 @@ export class RollbackTimeline<S, I> {
   }
 
   private place(key: string, input: SimulationInput<I>): void {
+    assert.nonEmptyString(key, 'rollback input key must be non-empty');
+    assert.ok(
+      input.tick > this.base.tick,
+      'placed input tick must be after confirmed base tick'
+    );
     const list = this.byTick.get(input.tick) ?? [];
     list.push(input);
     list.sort(compareInputs);
@@ -209,6 +227,8 @@ export class RollbackTimeline<S, I> {
   }
 
   private remove(key: string, tick: number): void {
+    assert.nonEmptyString(key, 'rollback input key must be non-empty');
+    assert.positiveInteger(tick, 'removed input tick must be positive');
     const list = this.byTick.get(tick) ?? [];
     const kept = list.filter(
       (item) => inputKey(item.playerId, item.sequence) !== key
@@ -220,6 +240,10 @@ export class RollbackTimeline<S, I> {
   }
 
   private resolve(): void {
+    assert.ok(
+      this.states.length >= 1,
+      'rollback timeline must hold at least the confirmed base state'
+    );
     const present = this.presentTick();
     if (this.dirtyFrom > present) {
       this.dirtyFrom = Number.POSITIVE_INFINITY;

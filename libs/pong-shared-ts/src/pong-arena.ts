@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PongConfig } from './pong-config';
 import type { PongBall } from './pong-state';
 
@@ -156,9 +157,12 @@ export function vortexCurveDelta(
   const dy = ball.y - vortex.y;
   const dist = Math.hypot(dx, dy);
   if (dist > vortex.radius || dist < 1e-6) return 0;
+  assert.positive(vortex.radius, 'vortex radius must be positive');
   const strength = 1 - dist / vortex.radius;
-  const cross =
-    (dx * ball.vy - dy * ball.vx) / (dist * Math.hypot(ball.vx, ball.vy));
+  const denom = dist * Math.hypot(ball.vx, ball.vy);
+  assert.positive(denom, 'vortex cross-product denominator must be positive');
+  const cross = (dx * ball.vy - dy * ball.vx) / denom;
   const swirl = cross >= 0 ? 1 : -1;
+  assert.positive(config.tickRate, 'pong tickRate must be positive');
   return (swirl * strength * 1.45) / config.tickRate;
 }

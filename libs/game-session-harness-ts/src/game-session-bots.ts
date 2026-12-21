@@ -1,6 +1,7 @@
 import { gameSessionLegalMoves } from '@libs/game-session-shared-ts/game-session-position';
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { HarnessComposition } from '@libs/harness-ts/composition';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { makeGameSessionMove } from './game-session-moves';
 import { readGameSessionProbe } from './game-session-probe';
 import { turnHarnessGameAt } from './harness-game-of';
@@ -32,6 +33,10 @@ export const chooseGameSessionBotMove = scenarioAction({
     );
     const index = moves.indexOf(action);
     if (index === -1) throw new Error(`${action} is not a legal bot choice`);
+    assert.positiveInteger(
+      moves.length,
+      'legal bot move list must be non-empty'
+    );
     queueRoomDraws(s, [(index + 0.5) / moves.length]);
   },
 });

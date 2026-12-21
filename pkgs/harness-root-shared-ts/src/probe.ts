@@ -1,10 +1,12 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Action } from './effect';
 import type { Rng } from './rng';
 
 export class ActionNotEnabled extends Error {
   readonly action: string;
   constructor(action: string) {
+    assert.nonEmptyString(action, 'ActionNotEnabled action must be non-empty');
     super(`ActionNotEnabled: '${action}'`);
     this.name = 'ActionNotEnabled';
     this.action = action;

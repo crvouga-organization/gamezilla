@@ -17,6 +17,7 @@
     "test:spec:0": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 0/1"
   },
   "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-inhouse-client-ts": "workspace:*",
     "@pkgs/auth-inhouse-server-ts": "workspace:*",
     "@pkgs/auth-inhouse-shared-ts": "workspace:*",

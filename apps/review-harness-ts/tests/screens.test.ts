@@ -1,5 +1,5 @@
-import { deepStrictEqual, match, strictEqual } from 'node:assert';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import {
   type ScreenReport,
   screenReport,
@@ -10,6 +10,18 @@ import {
   matrix,
   type Screen,
 } from '../src/screens';
+
+function expectCondition(ok: boolean, label: string): void {
+  if (!ok) throw new Error(`Assertion failed: ${label}`);
+}
+
+function expectDeepEqual(
+  actual: unknown,
+  expected: unknown,
+  label: string
+): void {
+  expectCondition(isDeepStrictEqual(actual, expected), label);
+}
 
 const image = 'a'.repeat(64);
 const base: Screen = {
@@ -67,10 +79,11 @@ const sample: ScreenReport = {
   rows: [base, failed],
 };
 test('screen report rejects invalid dates, verdicts and non-digest image references', () => {
-  deepStrictEqual(screenReport.parse(sample), sample);
-  deepStrictEqual(
-    screenReport.safeParse({ ...sample, generatedAt: 'yesterday' }).success,
-    false
+  expectDeepEqual(screenReport.parse(sample), sample, 'valid screen report');
+  expectCondition(
+    screenReport.safeParse({ ...sample, generatedAt: 'yesterday' }).success ===
+      false,
+    'invalid date must be rejected'
   );
   for (const delta of [
     { image: '../secret.png' },
@@ -78,24 +91,29 @@ test('screen report rejects invalid dates, verdicts and non-digest image referen
     { status: 'unknown' },
     { metrics: { renderMs: '20' } },
   ]) {
-    deepStrictEqual(
+    expectCondition(
       screenReport.safeParse({ ...sample, rows: [{ ...base, ...delta }] })
-        .success,
-      false
+        .success === false,
+      'invalid row delta must be rejected'
     );
   }
 });
 test('matrix includes new global dimensions and counts each variant once per finding category', () => {
   const { rows, choices } = indexScreens(sample, new Set());
-  deepStrictEqual(choices.get('Global · motion'), new Set(['reduced']));
-  deepStrictEqual(
+  expectDeepEqual(
+    [...(choices.get('Global · motion') ?? [])],
+    ['reduced'],
+    'global motion choice'
+  );
+  expectDeepEqual(
     matrix(rows, 'Category').map(([k, v]) => [k, { fail: v.fail }]),
     [
       ['accessibility', { fail: 1 }],
       ['layout', { fail: 1 }],
-    ]
+    ],
+    'category fail matrix'
   );
-  deepStrictEqual(
+  expectDeepEqual(
     filterScreens(
       rows,
       {
@@ -105,26 +123,38 @@ test('matrix includes new global dimensions and counts each variant once per fin
       },
       'clipped'
     ).map((r) => r.screen),
-    [failed]
+    [failed],
+    'filtered failed screen'
   );
-  deepStrictEqual(
+  expectDeepEqual(
     filterScreens(rows, { Category: 'layout', Rule: 'focus' }, ''),
-    []
+    [],
+    'non-matching category and rule filter'
   );
-  deepStrictEqual(
+  expectDeepEqual(
     filterScreens(rows, { Orientation: 'Portrait' }, 'renderMs').map(
       (r) => r.screen
     ),
-    [base]
+    [base],
+    'portrait screen filter'
   );
 });
 test('missing evidence never counts as passing or masks a failure', () => {
   const { rows } = indexScreens(sample, new Set([image]));
   const counts = matrix(rows, 'Screen')[0]?.[1];
-  strictEqual(counts?.pass, 0);
-  strictEqual(counts?.fail, 1);
-  strictEqual(counts?.unverified, 1);
-  match(rows[0]?.screen.reason ?? '', /without an available screenshot/);
-  deepStrictEqual(rows[1]?.screen.previousImage, failed.previousImage);
-  deepStrictEqual(base.status, 'pass');
+  expectCondition(
+    counts?.pass === 0,
+    'missing evidence must not count as pass'
+  );
+  expectCondition(counts?.fail === 1, 'failure count must remain 1');
+  expectCondition(counts?.unverified === 1, 'unverified count must be 1');
+  expectCondition(
+    /without an available screenshot/.test(rows[0]?.screen.reason ?? ''),
+    'missing screenshot reason must be explained'
+  );
+  expectCondition(
+    rows[1]?.screen.previousImage === failed.previousImage,
+    'previousImage must be preserved'
+  );
+  expectCondition(base.status === 'pass', 'base fixture must not be mutated');
 });

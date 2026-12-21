@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   DurableObjectKvStorage,
   DurableObjectKvTransaction,
@@ -17,6 +18,11 @@ export class TransactionalKv implements DurableObjectKvStorage {
   listCalls: { readonly limit: number | undefined }[] = [];
 
   armFault(fault: KvFault): void {
+    assert.oneOf(
+      fault.kind,
+      ['fail-before-commit', 'fail-after-commit'] as const,
+      'kv fault kind must be valid'
+    );
     this.pending = fault;
   }
 
@@ -72,6 +78,10 @@ export class TransactionalKv implements DurableObjectKvStorage {
   async transaction<T>(
     body: (tx: DurableObjectKvTransaction) => Promise<T>
   ): Promise<T> {
+    assert.ok(
+      typeof body === 'function',
+      'kv transaction requires body function'
+    );
     const saved = new Map(this.values);
     const fault = this.pending;
     this.pending = null;

@@ -5,6 +5,7 @@ import {
   SimulationStateChanged,
   SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   ROOM_SERVER_ENDPOINT,
   type RoomServerIngress,
@@ -205,5 +206,10 @@ export class LightCyclesWireTap {
     this.traffic = new Map();
     this.snapshots = empty();
     this.publications = empty();
+    assert.equals(
+      this.traffic.size,
+      0,
+      'resetTraffic must clear recorded traffic'
+    );
   }
 }

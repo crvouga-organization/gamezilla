@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
@@ -66,6 +67,11 @@ export class IdentityLinker {
     tx: SqlTx,
     private readonly deps: LinkerDeps
   ) {
+    assert.defined(tx, 'identity linker requires sql transaction');
+    assert.nonEmptyString(
+      deps.secret,
+      'identity linker requires non-empty secret'
+    );
     this.identities = new IdentityRepository(tx, deps.clock, deps.createId);
     this.users = new IdpRepository(tx, deps.clock, deps.createId, deps.secret);
     this.pending = new PendingLinkRepository(tx, deps);

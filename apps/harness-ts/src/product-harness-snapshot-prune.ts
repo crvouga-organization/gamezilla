@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ProductHarnessSnapshotInfo } from '@pkgs/harness-console-shared-ts/ports';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { getLocalSchemaTargetVersion } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
@@ -18,7 +19,12 @@ const INDEX_KEY = 'index.json';
 async function readBody(
   stream: ReadableStream<Uint8Array>
 ): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const buffer = await new Response(stream).arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'snapshot body byte length must be a nonnegative integer'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
 }
 
 async function putJson(

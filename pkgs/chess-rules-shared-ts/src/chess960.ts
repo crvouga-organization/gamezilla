@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Chess, type Color, type Square } from 'chess.js';
 import { parseFen } from './fen';
 import { playUci } from './moves';
@@ -75,7 +76,14 @@ function validRights(board: Chess, rights: string) {
 function between(from: Square, to: Square, color: Color) {
   const a = files.indexOf(from.charAt(0)),
     b = files.indexOf(to.charAt(0));
-  return Array.from({ length: Math.abs(a - b) + 1 }, (_, i) =>
+  const span = Math.abs(a - b) + 1;
+  assert.inRange(
+    span,
+    1,
+    files.length,
+    'chess960 castling path span must fit within board files'
+  );
+  return Array.from({ length: span }, (_, i) =>
     square(a + Math.sign(b - a) * i, color)
   );
 }

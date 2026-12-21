@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CheckpointAction, Property } from './effect';
 import { fingerprint } from './fingerprint';
 import type { Step } from './recording';
@@ -6,6 +7,10 @@ export class PropertyViolation extends Error {
   readonly property: string;
   readonly at: number | 'dispose';
   constructor(property: string, at: number | 'dispose', cause: unknown) {
+    assert.nonEmptyString(
+      property,
+      'PropertyViolation property must be non-empty'
+    );
     const msg = cause instanceof Error ? cause.message : String(cause);
     super(`PropertyViolation: ${property} at ${String(at)}: ${msg}`);
     this.name = 'PropertyViolation';
