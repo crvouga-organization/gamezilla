@@ -6,6 +6,7 @@ import { redactInfraOutput } from '@libs/infra-shared-ts/redact-output';
 import {
   mayPrintToolStdout,
   toolDeadline,
+  toolProcessEnv,
 } from '@libs/infra-shared-ts/tofu-process-policy';
 import { writeLine } from './stdout-line';
 
@@ -61,7 +62,7 @@ export function spawnTool(
   const label = `${bin} ${operation}`;
   const timeout = operation === 'apply' ? undefined : 180_000;
   writeLine(`[infra] ${label}: started${deadlineNote(timeout)}`);
-  const env = { ...process.env, ...options.env };
+  const env = toolProcessEnv(process.env, options.env);
   const result = Bun.spawnSync([...pinnedTool(bin), ...args], {
     env,
     ...toolDeadline(operation),
