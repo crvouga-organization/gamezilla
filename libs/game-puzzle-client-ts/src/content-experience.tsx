@@ -35,6 +35,7 @@ import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { createPuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import { useConfirmNavigation } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
@@ -419,11 +420,12 @@ function SpectatedContentExperience(
 function SpaceContentExperience(props: ContentExperienceProps): JSX.Element {
   const spaceId = useSpaceRoomSessionId();
   const access = useSpaceAccess(() => spaceId() ?? '');
+  const session = useSpaceSessionStatus();
   const leads = access.can(PERMISSION.spacesLeadPuzzle);
   return (
     <Show when={access.roleKnown()} fallback={<Loading scope="page" />}>
       <Show
-        when={leads()}
+        when={leads() && !session?.following}
         fallback={
           <SpectatedContentExperience
             gameId={props.gameId}
