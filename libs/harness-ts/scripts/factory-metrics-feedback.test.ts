@@ -11,6 +11,31 @@ import {
 } from './factory-feedback-source';
 import { collectFactoryMetrics, metricsMarkdown } from './factory-metrics';
 
+const reportId = 'a'.repeat(36);
+const reporterId = 'b'.repeat(36);
+const marker = `<!-- bug-report id=${reportId} reporter=${reporterId} -->`;
+
+test('a label alone cannot establish an in-app report', () => {
+  const data = {
+    number: 42,
+    createdAt: '2026-01-02T00:00:00Z',
+    state: 'OPEN',
+    labels: ['bug-report'],
+  };
+  expect(feedbackIssue({ ...data, body: 'manual' }, 'owner/repo')).toBeNull();
+  const truncated = feedbackIssue(
+    { ...data, body: marker + '\ntruncated' },
+    'owner/repo'
+  );
+  expect(truncated?.id).toBe('42');
+  expect(truncated?.reportedAtMs).toBeUndefined();
+  const mismatch =
+    marker + '\nBug report `aaa` from reporter `bbb` at 2026-01-01T00:00:00Z.';
+  expect(
+    feedbackIssue({ ...data, body: mismatch }, 'owner/repo')?.reportedAtMs
+  ).toBeUndefined();
+});
+
 const fix = 'a'.repeat(40);
 const release = 'b'.repeat(40);
 const issue = {
@@ -127,7 +152,13 @@ test('only a matching chronological full traffic and promotion pair counts', () 
 
 test('extracts a client timestamp without retaining customer text or foreign PRs', () => {
   const data = {
-    body: 'private\nBug report `aaa` from reporter `bbb` at 2026-01-01T00:00:00Z.',
+    body:
+      marker +
+      '\nprivate\nBug report `' +
+      reportId +
+      '` from reporter `' +
+      reporterId +
+      '` at 2026-01-01T00:00:00Z.',
     number: 1,
     createdAt: '2026-01-01T00:00:02Z',
     state: 'CLOSED',
@@ -144,6 +175,7 @@ test('extracts a client timestamp without retaining customer text or foreign PRs
     },
   };
   const row = feedbackIssue(data, 'my/repo');
+  if (!row) throw new Error('Missing report');
   expect(row.reportedAtMs).toBe(row.createdAtMs - 2000);
   expect(row.mergedRevision).toBeUndefined();
   expect(JSON.stringify(row)).not.toContain('private');
@@ -209,6 +241,7 @@ test('keeps a merged issue with a missing commit in the evidence gap', () => {
   const row = feedbackIssue(
     {
       number: 42,
+      body: marker,
       state: 'CLOSED',
       createdAt: '2026-01-01T00:00:00Z',
       timelineItems: {
@@ -226,6 +259,7 @@ test('keeps a merged issue with a missing commit in the evidence gap', () => {
     },
     'owner/repo'
   );
+  if (!row) throw new Error('Missing report');
   const result = feedbackMetrics({
     fromMs: row.createdAtMs,
     toMs: row.createdAtMs + 1,

@@ -45,12 +45,21 @@ function merged(
 
 export function feedbackIssue(value: unknown, repo: string) {
   const row = record(value);
+  const body = String(row['body']);
+  const marker =
+    /^<!-- bug-report id=([0-9a-f-]{36}) reporter=([0-9a-f-]{36}) -->/i.exec(
+      body
+    );
+  if (!marker) return null;
   const createdAtMs = Date.parse(text(row['createdAt']));
   const receipt =
-    /^Bug report `[a-f0-9-]+` from reporter `[a-f0-9-]+` at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\.$/.exec(
-      String(row['body']).trimEnd().split('\n').at(-1) ?? ''
+    /^Bug report `([a-f0-9-]+)` from reporter `([a-f0-9-]+)` at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\.$/.exec(
+      body.trimEnd().split('\n').at(-1) ?? ''
     );
-  const reportedAtMs = Date.parse(receipt?.[1] ?? '');
+  const reportedAtMs =
+    receipt && receipt[1] === marker[1] && receipt[2] === marker[2]
+      ? Date.parse(receipt[3] ?? '')
+      : Number.NaN;
   return {
     id: String(count(row['number'])),
     labels: ['bug-report'],
@@ -244,7 +253,9 @@ function collect(repo: string) {
     '--jq',
     '.data.repository.issues.nodes'
   );
-  const issues = list(JSON.parse(result)).map((i) => feedbackIssue(i, repo));
+  const issues = list(JSON.parse(result))
+    .map((i) => feedbackIssue(i, repo))
+    .filter((issue) => issue !== null);
   const revisions = new Set(
     issues.flatMap((i) => (i.mergedRevision ? [i.mergedRevision] : []))
   );
