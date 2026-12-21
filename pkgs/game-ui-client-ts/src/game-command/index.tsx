@@ -1,5 +1,6 @@
 import { ArrowKeyGroup } from '@pkgs/ui-root-client-ts/arrow-key-group';
 import { TestCommandProbe } from '@pkgs/ui-root-client-ts/test-command-probe';
+import { SwapText } from '@pkgs/ui-root-client-ts/text';
 
 export { GameRule } from '../game-option-field/index';
 
@@ -126,7 +127,11 @@ export function GameCommand(props: Command): JSX.Element {
     operation: () => props.run(),
     labels: {
       get idle() {
-        return props.label;
+        return (
+          <Show when={props.intent === 'readiness'} fallback={props.label}>
+            <SwapText>{props.label}</SwapText>
+          </Show>
+        );
       },
       get loading() {
         return (

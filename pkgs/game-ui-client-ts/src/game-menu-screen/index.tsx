@@ -216,9 +216,11 @@ export function Preparation(
 }
 type Step =
   | {
-      task: 'start' | 'search';
+      task: 'start';
+      reserveStart?: boolean | undefined;
       progress: JSX.Element;
     }
+  | { task: 'search'; progress: JSX.Element }
   | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
 /** Explain one requirement in the preparation sequence. */
 export function PreparationStep(
@@ -227,6 +229,10 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
+      reserveStart={
+        props.task === 'opening' ||
+        (props.task === 'start' && props.reserveStart)
+      }
       statusLines={props.task === 'opening' ? 2 : undefined}
     >
       {props.children}
