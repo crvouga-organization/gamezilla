@@ -138,7 +138,7 @@ export const puzzleContentPublished = defineQuery({
           AND owner_id <> ${BUNDLED_OWNER_ID}
           AND ${contentPublishedCondition(params)}
         ORDER BY published_at DESC, id DESC
-        LIMIT ${CONTENT_PAGE_SIZE}
+        LIMIT 32
       )
       SELECT d.*, ${REVISION_PROJECTION}
       FROM pubs AS d
@@ -166,7 +166,7 @@ export const puzzleContentPlatformPacks = defineQuery({
         WHERE game_id = ${params.gameId} AND kind = 'pack'
           AND owner_id = ${BUNDLED_OWNER_ID} AND published_revision_id IS NOT NULL
         ORDER BY published_at ASC NULLS FIRST, id ASC
-        LIMIT ${PLATFORM_PACK_LIMIT}
+        LIMIT 64
       )
       SELECT d.*, ${REVISION_PROJECTION}
       FROM pubs AS d
