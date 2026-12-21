@@ -7,6 +7,10 @@ import {
 import {
   autoFinishForced,
   autoFinishOnRelease,
+  createStrokeFlags,
+  finishNumberlinkStroke,
+  resetStrokeFlags,
+  stepNumberlinkStroke,
 } from '@libs/numberlink-shared-ts/numberlink-drawing-assist';
 import {
   applyNumberlinkAction,
@@ -334,6 +338,64 @@ test('autoFinishOnRelease snaps on soft corridors and magnetic edge pull, not op
   expect(
     autoFinishOnRelease(board, boxedState, openDrawing, { x: 1.5, y: 0.5 })
   ).toEqual(expected);
+});
+
+test('finishNumberlinkStroke auto-finishes and stepNumberlinkStroke tracks overshoot and holes', () => {
+  const board = rowBoard(3, 3).definition;
+  const openDrawing = {
+    pairId: 'row-0',
+    cells: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ],
+  };
+  const expected = {
+    pairId: 'row-0',
+    cells: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+    ],
+  };
+  const flags = createStrokeFlags();
+  expect(
+    finishNumberlinkStroke(board, { paths: [] }, flags, {
+      current: openDrawing,
+      cursor: { x: 1.85, y: 0.5 },
+    })
+  ).toEqual(expected);
+  expect(
+    finishNumberlinkStroke(board, { paths: [] }, flags, {
+      current: openDrawing,
+      cursor: { x: 1.5, y: 0.5 },
+    })
+  ).toEqual(openDrawing);
+
+  const overshootBoard = decodeNumberlinkDefinition('NL1:A1AB/4/4/B3');
+  if (!overshootBoard.valid) throw new Error('expected valid board');
+  const start = present(
+    startNumberlinkDrawing(overshootBoard.value, { paths: [] }, { x: 0, y: 0 }),
+    'start'
+  );
+  resetStrokeFlags(flags);
+  const pastEnd = stepNumberlinkStroke(
+    overshootBoard.value,
+    { paths: [] },
+    flags,
+    { current: start, at: { x: 3, y: 0 }, outside: false }
+  );
+  expect(pastEnd.drawing.cells).toHaveLength(3);
+  expect(flags.overshot).toBe(true);
+
+  const withHole = decodeNumberlinkDefinition('NL1:A1A/3/3;holes=B2');
+  if (!withHole.valid) throw new Error('expected valid hole board');
+  const holeStart = present(
+    startNumberlinkDrawing(withHole.value, { paths: [] }, { x: 0, y: 0 }),
+    'holeStart'
+  );
+  expect(
+    extendNumberlinkDrawing(withHole.value, holeStart, { x: 1, y: 1 }).outcome
+  ).toBe('blocked');
 });
 
 test('dense 20x20 non-adjacent bridging remains valid across repeated jumps', () => {

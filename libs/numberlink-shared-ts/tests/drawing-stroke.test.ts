@@ -380,16 +380,39 @@ test('bridging respects bridges and portals', () => {
   );
   expect(aJump.outcome).toBe('extended');
 
-  const bridgedOpen = boardOf('NL1:A2/3/2A;bridge=B2');
+  const bridgedOpen = boardOf('NL1:A2B/4/B2A;bridge=B2');
+  const boState: NumberlinkState = {
+    paths: [
+      {
+        pairId: 'B',
+        cells: [
+          { x: 0, y: 2 },
+          { x: 0, y: 1 },
+          { x: 1, y: 1 },
+          { x: 2, y: 1 },
+          { x: 3, y: 1 },
+          { x: 3, y: 0 },
+        ],
+      },
+    ],
+  };
   const boStart = present(
-    startNumberlinkDrawing(bridgedOpen, { paths: [] }, { x: 0, y: 0 }),
+    startNumberlinkDrawing(bridgedOpen, boState, { x: 0, y: 0 }),
     'boStart'
   );
+  const boStep = extendNumberlinkDrawing(
+    bridgedOpen,
+    boStart,
+    { x: 1, y: 0 },
+    boState
+  ).drawing;
   expect(
-    extendNumberlinkDrawing(bridgedOpen, boStart, { x: 2, y: 1 }, { paths: [] })
+    extendNumberlinkDrawing(bridgedOpen, boStep, { x: 2, y: 2 }, boState)
       .outcome
   ).toBe('extended');
+});
 
+test('bridging respects portals', () => {
   const portaled = boardOf(
     'NL1:A2B/4/B2A;teleport=B1,C3;walls=A1-B1,C1-C2,D1-D2,C2-C3'
   );

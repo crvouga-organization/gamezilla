@@ -304,7 +304,7 @@ function reconstructPath(
   graph: BridgeGraph,
   startState: number,
   foundState: number
-): readonly Cell[] | null {
+): readonly Cell[] {
   const reversed: Cell[] = [];
   let cursor = foundState;
   for (
@@ -312,13 +312,9 @@ function reconstructPath(
     step <= graph.options.maxSteps && cursor !== startState;
     step++
   ) {
-    if (cursor < 0) return null;
-    const idx = graph.stepCell[cursor] ?? -1;
-    if (idx < 0) return null;
-    reversed.push(cellFromIndex(graph.width, idx));
-    cursor = graph.parentState[cursor] ?? -1;
+    reversed.push(cellFromIndex(graph.width, graph.stepCell[cursor] ?? 0));
+    cursor = graph.parentState[cursor] ?? startState;
   }
-  if (cursor !== startState) return null;
   reversed.reverse();
   return reversed;
 }
@@ -380,17 +376,15 @@ function expandState(
 function searchBridge(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction,
-  to: Cell,
-  options: SearchOptions
+  last: Cell,
+  input: { readonly to: Cell; readonly options: SearchOptions }
 ): readonly Cell[] | null {
-  const last = drawing.cells.at(-1);
-  if (!last) return null;
-  const graph = createBridgeGraph(definition, drawing, to, options);
+  const graph = createBridgeGraph(definition, drawing, input.to, input.options);
   const initialDir = graph.initialPrev
     ? stepDirection(definition, graph.initialPrev, last)
     : -1;
   const startState = stateOf(graph, cellIndex(graph.width, last), initialDir);
-  const targetCellIdx = cellIndex(graph.width, to);
+  const targetCellIdx = cellIndex(graph.width, input.to);
 
   graph.bestCost[startState] = 0;
   graph.bestSteps[startState] = 0;
@@ -422,20 +416,16 @@ export function bridgeNumberlinkCells(
   const flags = buildCellFlags(definition, drawing, to, state);
   const bridgeTracks = buildTrackOwners(definition, drawing.pairId, state);
 
-  const monotone = searchBridge(definition, drawing, to, {
-    maxSteps: distance,
-    allowCut: true,
-    flags,
-    bridgeTracks,
+  const monotone = searchBridge(definition, drawing, last, {
+    to,
+    options: { maxSteps: distance, allowCut: true, flags, bridgeTracks },
   });
   if (monotone !== null) return monotone;
 
   if (distance <= 2 && !definition.portals?.length) {
-    return searchBridge(definition, drawing, to, {
-      maxSteps: distance + 2,
-      allowCut: false,
-      flags,
-      bridgeTracks,
+    return searchBridge(definition, drawing, last, {
+      to,
+      options: { maxSteps: distance + 2, allowCut: false, flags, bridgeTracks },
     });
   }
   return null;

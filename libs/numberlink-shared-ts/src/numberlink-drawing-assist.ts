@@ -97,13 +97,18 @@ function completesBoard(
 function terminalStep(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction
-): { readonly target: Cell; readonly finished: NumberlinkAction } | null {
+): {
+  readonly head: Cell;
+  readonly target: Cell;
+  readonly finished: NumberlinkAction;
+} | null {
   if (drawing.cells.length < 2) return null;
   const head = drawing.cells.at(-1);
   const target = matchingEndpoint(definition, drawing);
   if (!head || !target || sameCell(head, target)) return null;
   if (!canStepLegally(definition, drawing, target)) return null;
   return {
+    head,
     target,
     finished: { ...drawing, cells: [...drawing.cells, target] },
   };
@@ -116,10 +121,7 @@ export function autoFinishForced(
 ): NumberlinkAction | null {
   const step = terminalStep(definition, drawing);
   if (!step) return null;
-  const head = drawing.cells.at(-1);
-  if (!head) return null;
-
-  const hasOtherLegalMove = neighbors(definition, head).some(
+  const hasOtherLegalMove = neighbors(definition, step.head).some(
     (neighbor) =>
       !sameCell(neighbor, step.target) &&
       canStepLegally(definition, drawing, neighbor)
@@ -156,18 +158,15 @@ export function autoFinishOnRelease(
 ): NumberlinkAction | null {
   const step = terminalStep(definition, drawing);
   if (!step) return null;
-  const head = drawing.cells.at(-1);
-  if (!head) return null;
-
-  if (leansTowardTarget(definition, head, step.target, pointer))
+  if (leansTowardTarget(definition, step.head, step.target, pointer))
     return step.finished;
 
-  const hasOpenAlternative = neighbors(definition, head).some(
+  const hasOpenAlternative = neighbors(definition, step.head).some(
     (neighbor) =>
       !sameCell(neighbor, step.target) &&
       canStepLegally(definition, drawing, neighbor) &&
       !isOccupiedByOther(definition, state, drawing.pairId, {
-        from: head,
+        from: step.head,
         to: neighbor,
       })
   );
@@ -219,14 +218,20 @@ function smoothNumberlinkSegment(
   definition: NumberlinkDefinition,
   state: NumberlinkState,
   current: NumberlinkAction,
-  cells: readonly Cell[]
+  input: { readonly cells: readonly Cell[]; readonly target: Cell }
 ): DrawingMove | null {
-  const target = cells.at(-1);
-  if (cells.length <= 1 || !target) return null;
-  const direct = simulateCells(definition, state, current, cells);
+  const direct = simulateCells(definition, state, current, input.cells);
   if (!direct.blocked && !direct.cuts) return null;
-  const bridged = extendNumberlinkDrawing(definition, current, target, state);
-  if (bridged.outcome !== 'extended' || !hasCell(bridged.drawing.cells, target))
+  const bridged = extendNumberlinkDrawing(
+    definition,
+    current,
+    input.target,
+    state
+  );
+  if (
+    bridged.outcome !== 'extended' ||
+    !hasCell(bridged.drawing.cells, input.target)
+  )
     return null;
   if (
     direct.cuts &&
@@ -361,12 +366,10 @@ export function trySmoothStrokeSegment(
     shouldStopStroke(place, input.outside, flags.overshot)
   )
     return null;
-  const smoothed = smoothNumberlinkSegment(
-    definition,
-    state,
-    input.current,
-    input.cells
-  );
+  const smoothed = smoothNumberlinkSegment(definition, state, input.current, {
+    cells: input.cells,
+    target,
+  });
   if (smoothed === null) return null;
   flags.snappedFrom = null;
   flags.overshot = false;
@@ -391,14 +394,15 @@ function hasComplexTerrain(board: NumberlinkDefinition): boolean {
 function collectStraightRay(
   board: NumberlinkDefinition,
   state: NumberlinkState,
-  action: NumberlinkAction,
-  delta: readonly [number, number]
+  origin: Cell,
+  info: {
+    readonly action: NumberlinkAction;
+    readonly delta: readonly [number, number];
+  }
 ): number[] {
-  const origin = action.cells[0];
-  if (!origin) return [];
-  const [dx, dy] = delta;
+  const [dx, dy] = info.delta;
   const cells: number[] = [];
-  let drawing = action;
+  let drawing = info.action;
   for (let step = 1; step < Math.max(board.width, board.height); step++) {
     const at = { x: origin.x + dx * step, y: origin.y + dy * step };
     const next = extendNumberlinkDrawing(board, drawing, at);
@@ -429,7 +433,7 @@ export function planStraightCells(
     [0, 1],
     [0, -1],
   ] as const) {
-    cells.push(...collectStraightRay(board, state, action, delta));
+    cells.push(...collectStraightRay(board, state, origin, { action, delta }));
   }
   return cells;
 }
