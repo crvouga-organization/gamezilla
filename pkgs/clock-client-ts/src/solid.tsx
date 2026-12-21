@@ -89,16 +89,24 @@ export function useShownChoice() {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   const [opening, setOpening] = createSignal<string | undefined>(undefined);
+  let pendingChoice: string | undefined;
   let stop = (): void => undefined;
-  onCleanup(() => stop());
+  onCleanup(() => {
+    pendingChoice = undefined;
+    stop();
+  });
   const openAfterShowing = (choice: string, open: () => void): void => {
+    if (pendingChoice === choice) return;
     stop();
     if (timers === undefined) {
+      pendingChoice = undefined;
       open();
       return;
     }
+    pendingChoice = choice;
     setOpening(choice);
     stop = afterPaint(frame, timers, () => {
+      pendingChoice = undefined;
       setOpening(undefined);
       open();
     });
