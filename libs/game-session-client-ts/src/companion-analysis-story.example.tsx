@@ -1,5 +1,5 @@
 import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
@@ -44,7 +44,6 @@ const DAY = 86_400_000;
 const NOW = 1_700_000_000_000;
 const OWNER = PEOPLE.avery;
 
-/** Red wins along the bottom row; before move 3 only two discs are down. */
 export const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
 const GAME_ID = 'reviewed-game';
 
@@ -76,7 +75,6 @@ export const PRACTICE_RECORDS: readonly GameHistoryRecord[] = [
   gameRecord('older-game', [4, 2, 3, 2, 5, 1, 6], 9),
 ];
 
-/** Lines saved from the reviewed game's third move. */
 export function savedLine(
   actions: readonly string[],
   over: Partial<SavedVariation> = {}
@@ -104,13 +102,9 @@ export const DUE_LATER = {
 
 export type NotebookStorage =
   | 'ready'
-  /** Nothing can be read from this device. */
   | 'unreadable'
-  /** Reading works and saving does not. */
   | 'read-only'
-  /** The device never answers. */
   | 'waiting'
-  /** The device answers once and then stops answering. */
   | 'waiting-after-list';
 
 type Notebooks = Readonly<Record<string, readonly SavedVariation[]>>;
@@ -119,7 +113,6 @@ function never<T>(): Promise<T> {
   return new Promise(() => undefined);
 }
 
-/** This device's notebooks, keyed by the record each belongs to. */
 function storyKv(notebooks: Notebooks, storage: NotebookStorage): Kv {
   const memory = new KvImplInMemory();
   for (const [record, entries] of Object.entries(notebooks)) {
@@ -225,12 +218,10 @@ const PLAYERS: readonly GameReplayPlayer[] = [
 export type AnalysisStoryArgs = {
   readonly ply: number;
   readonly report: boolean;
-  /** How many moves the companion has read. */
   readonly read: number;
   readonly failed: boolean;
   readonly entries: readonly SavedVariation[];
   readonly storage: NotebookStorage;
-  /** The computer can answer in this position. */
   readonly replies: boolean;
   readonly onRetry: () => void;
 };
@@ -247,6 +238,17 @@ function analysisSource(args: AnalysisStoryArgs): AnalysisSource {
     game: CONNECT_FOUR_PRESENTATION,
     suggest: () => null,
   };
+}
+
+function replayMoves(moves: readonly RecordedMove[]) {
+  return moves.map((move, index) => ({
+    label: move.label,
+    sideLabel: index % 2 === 0 ? 'Red circle' : 'Yellow diamond',
+    participant: {
+      gameId: games.connectFour,
+      side: index % 2 === 0 ? ('white' as const) : ('black' as const),
+    },
+  }));
 }
 
 function ReviewedGame(props: {
@@ -291,14 +293,7 @@ function ReviewedGame(props: {
       outcome="won"
       endedAt={new Date(NOW - 4 * DAY).toISOString()}
       ply={ply()}
-      moves={moves.map((move, index) => ({
-        label: move.label,
-        sideLabel: index % 2 === 0 ? 'Red circle' : 'Yellow diamond',
-        participant: {
-          gameId: games.connectFour,
-          side: index % 2 === 0 ? 'white' : 'black',
-        },
-      }))}
+      moves={replayMoves(moves)}
       moveHeading=""
       position={`fixture:${String(ply())}`}
       review={review()}
@@ -313,7 +308,6 @@ function ReviewedGame(props: {
   );
 }
 
-/** A finished Connect Four game with the companion's review beside it. */
 export function AnalysisStory(props: {
   readonly args: AnalysisStoryArgs;
 }): JSX.Element {
@@ -334,32 +328,14 @@ export function AnalysisStory(props: {
 const GRID = ['A', 'B', 'C', 'D', 'E'];
 const SQUARES = GRID.flatMap((row) => GRID.map((_, at) => `${row}${at + 1}`));
 const GRID_START = 'grid:';
+const EMPTY_BOARD = '8/8/8/8/8/8/8/8 w';
 
 function placed(position: string): readonly string[] {
   return position.slice(GRID_START.length).split(',').filter(Boolean);
 }
 
 function GridBoard(props: GameBoardProps): JSX.Element {
-  return (
-    <CellGridBoard
-      label="Five by five"
-      testId={props.testId}
-      columnLabels={GRID.map((_, at) => String(at + 1))}
-      rowLabels={GRID}
-      cells={SQUARES.map((square) => {
-        const turn = placed(props.position).indexOf(square);
-        const mark = turn < 0 ? 'empty' : turn % 2 === 0 ? 'cross' : 'nought';
-        return {
-          id: square,
-          glyph: { empty: '', cross: '✕', nought: '○' }[mark],
-          tone: turn < 0 ? 'open' : 'occupied',
-          enabled: props.interactive && turn < 0,
-          label: `${square}: ${mark}`,
-        };
-      })}
-      onActivate={(square) => props.onAction(square)}
-    />
-  );
+  return <ChessDiagram fen={EMPTY_BOARD} testId={props.testId} />;
 }
 
 function gridMoves(squares: readonly string[]): readonly RecordedMove[] {
@@ -371,7 +347,6 @@ function gridMoves(squares: readonly string[]): readonly RecordedMove[] {
   }));
 }
 
-/** A game on a wide board, where a turn has dozens of legal moves. */
 const GRID_SOURCE: AnalysisSource = {
   moves: gridMoves(['C3', 'C2', 'B2', 'D4', 'B4', 'B3', 'D2']),
   viewer: 'white',
@@ -434,12 +409,10 @@ export function WideBoardAnalysisStory(props: {
 }
 
 export type PracticeStoryArgs = {
-  /** The lines saved from each game, newest game first. */
   readonly entries: readonly (readonly SavedVariation[])[];
   readonly storage: NotebookStorage;
 };
 
-/** The history of a game whose saved lines can be practiced. */
 export function PracticeStory(props: {
   readonly args: PracticeStoryArgs;
 }): JSX.Element {

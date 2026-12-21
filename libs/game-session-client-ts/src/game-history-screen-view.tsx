@@ -317,6 +317,37 @@ function NoHistory(props: {
   );
 }
 
+function NoMatchingGames(props: {
+  readonly searching: boolean;
+  readonly onShowAll: () => void;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.searching}
+      fallback={
+        <Empty
+          scope="section"
+          subject="history"
+          title={<Trans>No games with this result</Trans>}
+          body={<Trans>Your other finished games are still here.</Trans>}
+          action={{
+            label: <Trans>Show all games</Trans>,
+            onClick: props.onShowAll,
+          }}
+          dataSet={{ testid: 'game-history-filter-empty' }}
+        />
+      }
+    >
+      <Empty
+        scope="section"
+        subject="history"
+        title={<Trans>No matching games</Trans>}
+        body={<Trans>Try another search or adjust your filters.</Trans>}
+      />
+    </Show>
+  );
+}
+
 function HistoryRecords(props: {
   readonly history: GameHistoryScreenViewProps;
   readonly shown: readonly GameHistoryRow[];
@@ -356,25 +387,10 @@ function HistoryRecords(props: {
           pending={props.history.loading}
         />
       </Match>
-      <Match when={props.shown.length === 0 && props.searching}>
-        <Empty
-          scope="section"
-          subject="history"
-          title={<Trans>No matching games</Trans>}
-          body={<Trans>Try another search or adjust your filters.</Trans>}
-        />
-      </Match>
       <Match when={props.shown.length === 0}>
-        <Empty
-          scope="section"
-          subject="history"
-          title={<Trans>No games with this result</Trans>}
-          body={<Trans>Your other finished games are still here.</Trans>}
-          action={{
-            label: <Trans>Show all games</Trans>,
-            onClick: () => props.history.controls.onFilter('all'),
-          }}
-          dataSet={{ testid: 'game-history-filter-empty' }}
+        <NoMatchingGames
+          searching={props.searching}
+          onShowAll={() => props.history.controls.onFilter('all')}
         />
       </Match>
     </Switch>

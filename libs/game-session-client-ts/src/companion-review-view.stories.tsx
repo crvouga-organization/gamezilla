@@ -37,7 +37,6 @@ type Story = StoryObj<Omit<typeof meta, 'component'>>;
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);
 
-/** Presses each control in turn, on the screen or in the dialog over it. */
 async function press(canvasElement: HTMLElement, ...testIds: string[]) {
   const page = pageOf(canvasElement);
   for (const testId of testIds)
@@ -46,7 +45,6 @@ async function press(canvasElement: HTMLElement, ...testIds: string[]) {
 
 const OPEN = 'companion-analysis-open';
 
-/** Plays moves from the list of legal moves, as someone without the board would. */
 async function playMoves(canvasElement: HTMLElement, labels: string[]) {
   const page = pageOf(canvasElement);
   for (const label of labels) {

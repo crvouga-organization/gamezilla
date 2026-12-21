@@ -105,7 +105,6 @@ function winningCells(shown: Table): readonly number[] | undefined {
   return undefined;
 }
 
-/** The board alone, so games that reach it in another order compare equal. */
 export function connectFourBoardKey(moves: readonly number[]): string {
   return [...discs(moves)]
     .map(([cell, side]) => cell + side)
@@ -145,7 +144,6 @@ function legal(position: string): readonly string[] {
     .map(String);
 }
 
-/** The drops as a finished game records them. */
 export function connectFourMoves(
   columns: readonly number[],
   start: string = CONNECT_FOUR_START
@@ -262,7 +260,6 @@ export const CONNECT_FOUR_PRESENTATION: GamePresentation<JSX.Element> = {
   },
 };
 
-/** Plays the first open column nearest the middle. */
 export const CONNECT_FOUR_BOTS: GameBotChoices = {
   difficulties: ['easy', 'medium', 'hard'],
   choose: (position) => {

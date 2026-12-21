@@ -45,7 +45,6 @@ type Story = StoryObj<typeof meta>;
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);
 
-/** Finds a command where this width puts it: in view, or inside the game menu. */
 async function command(canvasElement: HTMLElement, testId: string) {
   const page = pageOf(canvasElement);
   const menu = page.queryByTestId('game-session-commands');

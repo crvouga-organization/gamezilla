@@ -13,16 +13,17 @@ import { createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
-  GameHowToPlay,
-  type StoryGame,
-  savedProgress,
-  storyLesson,
-} from './game-home-how-to-play.example';
-import {
   GameHomeScreenView,
   type GameHomeScreenViewProps,
 } from './game-home-screen-view';
-import { storyGame, storyGameAt } from './game-menu-catalog.example';
+import {
+  GameHowToPlay,
+  type StoryGame,
+  savedProgress,
+  storyGame,
+  storyGameAt,
+  storyLesson,
+} from './game-menu-catalog.example';
 import type { GameMenuPlace } from './game-menu-places';
 
 const meta = {

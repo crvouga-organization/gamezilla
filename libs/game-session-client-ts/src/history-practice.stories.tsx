@@ -44,7 +44,6 @@ async function press(canvasElement: HTMLElement, ...testIds: string[]) {
 const OPEN = 'history-practice-open';
 const START = 'history-practice-start';
 
-/** Recalls the saved line's only move for the person's side. */
 async function recallLine(canvasElement: HTMLElement) {
   await press(canvasElement, 'companion-analysis-legal');
   const choice = (

@@ -38,7 +38,6 @@ const press = async (canvasElement: HTMLElement, testId: string) =>
 const pressText = async (canvasElement: HTMLElement, text: string) =>
   userEvent.click(await within(canvasElement).findByText(text));
 
-/** Opens the explorer and plays the given labels from its lists. */
 async function explore(canvasElement: HTMLElement, line: readonly string[]) {
   await press(canvasElement, 'history-explore');
   for (const label of line) await pressText(canvasElement, label);
