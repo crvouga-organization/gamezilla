@@ -24,10 +24,7 @@ import {
   useClock,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
-import {
-  useGameAmbience,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -428,17 +425,9 @@ function createPlayGrids(
   };
 }
 
-function createBattlePresentation(
-  props: BattleshipBoardProps,
-  battle: () => PlayBattle
-) {
+function createBattlePresentation(props: BattleshipBoardProps) {
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
-  );
-  useGameAmbience(() =>
-    props.sound !== false && battle().winner === null
-      ? 'battleship-ocean'
-      : null
   );
   return { seated, preferences: useBoardAids() };
 }
@@ -451,7 +440,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   const targeting = createPlayTargeting(props, battle, interactive);
   const review = useBattleReview(battle);
   const grids = createPlayGrids(props, interactive, targeting, review);
-  const { seated, preferences } = createBattlePresentation(props, battle);
+  const { seated, preferences } = createBattlePresentation(props);
   return (
     <FleetEncounter
       review={

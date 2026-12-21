@@ -177,3 +177,43 @@ test('mounted menu and classroom share the latest result only on the same device
   classroom.close();
   elsewhere.close();
 });
+
+test('clearReviews removes only the current owner and game without restoring stale entries', async () => {
+  const storage = new KvImplInMemory();
+  const otherGame = {
+    owner: 'alice',
+    game: 'sprint',
+    id: 'dash',
+    status: 'clean',
+  };
+  const otherUser = {
+    owner: 'bob',
+    game: 'race',
+    id: 'opening',
+    status: 'clean',
+  };
+  await storage.put(key, { [attr]: [saved, otherGame, otherUser] });
+  const probe = mount(storage);
+  await probe.clearReviews();
+  await settle(storage);
+  expect(probe.reviewStatus('opening')).toBeUndefined();
+  probe.setGame('sprint');
+  flush();
+  expect(probe.reviewStatus('dash')).toBe('clean');
+  probe.setOwner('bob');
+  probe.setGame('race');
+  flush();
+  expect(probe.reviewStatus('opening')).toBe('clean');
+  expect(await settle(storage)).toEqual([otherGame, otherUser]);
+
+  probe.setOwner('alice');
+  probe.setGame('race');
+  flush();
+  probe.recordReview('opening', 'clean');
+  expect(await settle(storage)).toEqual([
+    otherGame,
+    otherUser,
+    { ...saved, status: 'clean' },
+  ]);
+  probe.close();
+});
