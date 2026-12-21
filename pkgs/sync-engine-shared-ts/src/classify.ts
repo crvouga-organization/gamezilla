@@ -269,10 +269,11 @@ function classifyAst(ast: AstNode): ClassifiedStatement {
   return { kind: 'other', reason: `unsupported_${type || 'unknown'}` };
 }
 
-const AST_CACHE_MAX = 256;
+const AST_CACHE_MAX = 512;
 const MAX_AST_TABLE_WALK_DEPTH = 64;
 const MAX_AST_CTE_VISITS = 1_000_000;
 const astCache = new Map<string, AstNode>();
+const classifiedCache = new Map<string, ClassifiedStatement>();
 
 function touchCache(text: string, node: AstNode): void {
   if (astCache.has(text)) astCache.delete(text);
@@ -281,6 +282,18 @@ function touchCache(text: string, node: AstNode): void {
     if (oldest !== undefined) astCache.delete(oldest);
   }
   astCache.set(text, node);
+}
+
+function touchClassifiedCache(
+  text: string,
+  classified: ClassifiedStatement
+): void {
+  if (classifiedCache.has(text)) classifiedCache.delete(text);
+  else if (classifiedCache.size >= AST_CACHE_MAX) {
+    const oldest = classifiedCache.keys().next().value;
+    if (oldest !== undefined) classifiedCache.delete(oldest);
+  }
+  classifiedCache.set(text, classified);
 }
 
 export function parseSqlAst(query: Sql<unknown>): AstNode | undefined {
@@ -307,10 +320,17 @@ export function classify(
   _dialect: SqlAstDialect = 'postgresql'
 ): ClassifiedStatement {
   const text = sqlTextForAst(query);
+  const cachedClassified = classifiedCache.get(text);
+  if (cachedClassified !== undefined) {
+    touchClassifiedCache(text, cachedClassified);
+    return cachedClassified;
+  }
   const cached = astCache.get(text);
   if (cached !== undefined) {
     touchCache(text, cached);
-    return classifyAst(cached);
+    const result = classifyAst(cached);
+    touchClassifiedCache(text, result);
+    return result;
   }
   try {
     const ast = sqlParser().astify(text, { database: 'PostgreSQL' });
@@ -320,7 +340,9 @@ export function classify(
       return { kind: 'other', reason: 'empty_ast' };
     }
     touchCache(text, node);
-    return classifyAst(node);
+    const result = classifyAst(node);
+    touchClassifiedCache(text, result);
+    return result;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return { kind: 'other', reason: `parse_error:${message}` };

@@ -225,10 +225,14 @@ const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
 const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
 
-function skipsClientConfigMaterialization(pathname: string): boolean {
+function skipsClientConfigMaterialization(
+  pathname: string,
+  hasWaitUntil: boolean
+): boolean {
   return (
     pathname === READINESS_PATH ||
     pathname === MUTATIONS_PATH ||
+    (pathname === QUERY_PATH && hasWaitUntil) ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/identity/')
   );
@@ -310,7 +314,7 @@ function deferClientConfigIfNeeded(args: {
   readonly followOns: ReturnType<typeof afterResponseWork>;
 }): void {
   if (
-    args.pathname !== MUTATIONS_PATH ||
+    (args.pathname !== MUTATIONS_PATH && args.pathname !== QUERY_PATH) ||
     args.waitUntil === undefined ||
     args.clientConfigLatch.done ||
     args.options.desiredClientConfig === null
@@ -326,13 +330,40 @@ function deferClientConfigIfNeeded(args: {
   );
 }
 
+function buildRequestStore(args: {
+  readonly options: RequestDbMiddlewareOptions;
+  readonly secretStore: SecretStore;
+  readonly sqlClient: SqlClient;
+  readonly sessionAuth: ObservedSessionAuth;
+  readonly waitUntil: WaitUntil | undefined;
+  readonly followOns: ReturnType<typeof afterResponseWork>;
+}) {
+  const { options, sqlClient, waitUntil, followOns } = args;
+  return {
+    objectStore: options.objectStore,
+    http: options.http,
+    sqlClient,
+    sessionAuth: args.sessionAuth,
+    kv: new KvImplPostgres(sqlClient, options.clock.now),
+    secretStore: args.secretStore,
+    clock: options.clock,
+    timers: options.timers,
+    createId: options.createId,
+    ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
+    ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
+  };
+}
+
 async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
 ): Promise<Response | void> {
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const { pathname } = new URL(c.req.url);
-  const skipConfigMaterialization = skipsClientConfigMaterialization(pathname);
-  const { authServer, clock, timers, createId } = options;
+  const waitUntil = requestWaitUntil(c);
+  const skipConfigMaterialization = skipsClientConfigMaterialization(
+    pathname,
+    waitUntil !== undefined
+  );
   const sqlClient = await openRequestSqlClient(
     options,
     await requestConnections(
@@ -340,28 +371,21 @@ async function attachRequestDatabase(
       clientConfigLatch.done || options.desiredClientConfig === null
     )
   );
-  const kv = new KvImplPostgres(sqlClient, clock.now);
   const sessionAuth = createSessionAuth(options);
-  const waitUntil = requestWaitUntil(c);
   const followOns = afterResponseWork();
-  const store = {
-    objectStore: options.objectStore,
-    http: options.http,
+  const store = buildRequestStore({
+    options,
+    secretStore,
     sqlClient,
     sessionAuth,
-    kv,
-    secretStore,
-    clock,
-    timers,
-    createId,
-    ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
-    ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
-  };
+    waitUntil,
+    followOns,
+  });
   return await withRememberedOutboxEvents(() =>
     apiRequestAsyncLocalStorage.run(store, async () => {
       c.set('sqlClient', sqlClient);
       c.set('sessionAuth', sessionAuth);
-      c.set('authServer', authServer);
+      c.set('authServer', options.authServer);
       try {
         if (!skipConfigMaterialization) {
           await materializeClientConfigIfNeeded(
