@@ -70,7 +70,7 @@ describe('a workflow that tries to escape its budget', () => {
       violations(
         withWorkflow(
           'verify-pr.yml',
-          pr.replace('    timeout-minutes: 2\n', '')
+          pr.replace('    timeout-minutes: 5\n', '')
         )
       )
     ).toContain('declare timeout-minutes');
@@ -81,10 +81,10 @@ describe('a workflow that tries to escape its budget', () => {
       violations(
         withWorkflow(
           'verify-pr.yml',
-          pr.replace('timeout-minutes: 2', 'timeout-minutes: 3')
+          pr.replace('timeout-minutes: 5', 'timeout-minutes: 6')
         )
       )
-    ).toContain('timeout-minutes 3 exceeds the 2 minute stage ceiling');
+    ).toContain('timeout-minutes 6 exceeds the 5 minute stage ceiling');
   });
 
   test('a stage stop that differs from the budget file is refused', () => {
@@ -92,10 +92,10 @@ describe('a workflow that tries to escape its budget', () => {
       violations(
         withWorkflow(
           'verify-pr.yml',
-          pr.replace("STAGE_SECONDS: '116'", "STAGE_SECONDS: '200'")
+          pr.replace("STAGE_SECONDS: '296'", "STAGE_SECONDS: '200'")
         )
       )
-    ).toContain('STAGE_SECONDS 200 differs from the stage stop of 116s');
+    ).toContain('STAGE_SECONDS 200 differs from the stage stop of 296s');
   });
 });
 
@@ -107,7 +107,7 @@ describe('a workflow that tries to escape its budget', () => {
           'verify-pr.yml',
           pr
             .replace('id: budget', 'id: other')
-            .replace("STAGE_SECONDS: '116'", 'OTHER: x')
+            .replace("STAGE_SECONDS: '296'", 'OTHER: x')
         )
       )
     ).toContain('check the remaining stage time');
