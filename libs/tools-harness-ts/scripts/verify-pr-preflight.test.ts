@@ -451,8 +451,8 @@ function mobileChanges(mobile: string): string[] {
     ),
     mobile.replace('pull_request:', 'pull_request_target:'),
     mobile.replace(
-      "github.event_name != 'pull_request'",
-      "github.event_name == 'pull_request'"
+      "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+      "github.event_name != 'pull_request'"
     ),
     mobile.replace(
       "github.event_name == 'workflow_dispatch' && github.ref",

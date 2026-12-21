@@ -140,7 +140,8 @@ export function verifyUiEvidence(
   const prepare = record(jobs.get('ui-quality:prepare'));
   const report = record(jobs.get('ui-quality:report'));
   successfulSteps(prepare, [
-    'Build and verify the Storybook catalog',
+    'Build static Storybook',
+    'Verify Storybook coverage',
     'Precompute UIClip prompt embeddings and manifest',
     'Size parallel shard matrix from runner headroom',
     'Pack Storybook bundle and manifest for shards',

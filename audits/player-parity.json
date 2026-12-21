@@ -544,7 +544,7 @@
       "partial": "personalTactics",
       "gap": "Connect Four immediate tactics and bounded two-turn search. Quoridor immediate wins and next-player defenses. Hearts final two tricks only after public verification. No persistent mistake queue. Word Tiles alternatives use only the publicly played tiles, without guessing racks.",
       "accept": "Replay an actual missed decision, judge legal alternatives from the original position and explain concrete outcomes without altering the result or exposing hidden play.",
-      "evidence": "118 Connect Four tests. Sampled cap and ordinary series automatic reply checks. No solver sign-off. quoridor-shared-ts/tests/quoridor-tactics.test.ts, quoridor-client-ts/tests/quoridor-wall-review.test.tsx, hearts-{shared,client}-ts/tests/hearts-ending.test.*, word-tiles-client-ts/tests/word-tiles-review.test.tsx"
+      "evidence": "118 Connect Four tests. Sampled cap and ordinary series automatic reply checks. No solver sign-off. quoridor-shared-ts/tests/quoridor-tactics.test.ts, quoridor-client-ts/tests/quoridor-wall-review.test.tsx, hearts-{shared,client}-ts/tests/hearts-ending.test.*, word-tiles-client-ts/tests/word-tiles-review-panel.test.tsx"
     },
     {
       "features": ["training feedback"],

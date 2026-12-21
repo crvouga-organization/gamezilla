@@ -248,8 +248,9 @@ test('the UI report verifies every prepared scenario for PRs and merge groups', 
     '${{ (' + event + ") && 'all' || inputs.scope || 'screens' }}"
   );
   const prepare = stepsOf(ui, 'ui-quality-prepare').map((step) => step['run']);
-  expect(prepare).toContain(
-    'bun run storybook:build\nbun pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts\n'
+  expect(prepare).toContain('bun run storybook:build');
+  expect(prepare.join('\n')).toContain(
+    'bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts'
   );
   const report = stepsOf(ui, 'ui-quality-report');
   expect(

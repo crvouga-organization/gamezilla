@@ -40,34 +40,13 @@
   "measurements": {
     "coverage": {
       "packages": 59,
-      "lines": [
-        66529,
-        72729
-      ],
-      "functions": [
-        7416,
-        8065
-      ],
-      "filesReached": [
-        862,
-        1016
-      ],
-      "branches": [
-        19513,
-        24816
-      ],
-      "statements": [
-        30046,
-        35493
-      ],
-      "changedStatements": [
-        1529,
-        1529
-      ],
-      "requiredMutationTests": [
-        16,
-        16
-      ],
+      "lines": [66529, 72729],
+      "functions": [7416, 8065],
+      "filesReached": [862, 1016],
+      "branches": [19513, 24816],
+      "statements": [30046, 35493],
+      "changedStatements": [1529, 1529],
+      "requiredMutationTests": [16, 16],
       "durationMs": 162765,
       "snapshot": {
         "head": "d042c5e2cad94de5f9f464c254a6774504005ef5",
@@ -77,10 +56,7 @@
       "failedRuns": 0,
       "violations": 0,
       "minimumChangedStatementPercentPerPackage": 95,
-      "detectedMutants": [
-        157,
-        157
-      ],
+      "detectedMutants": [157, 157],
       "campaigns": 12,
       "scope": "Two local fixture runs of the critical coverage command on identical unpublished inputs. The reference for hosted acceptance still needs independent approval."
     },
@@ -94,32 +70,17 @@
     "targeted": {
       "releaseTestsPassed": 225,
       "repositoryPolicyTestsPassed": 42,
-      "gameMutantsKilledOfTotal": [
-        13,
-        13
-      ],
-      "databaseAndSyncMutantsKilledOfTotal": [
-        8,
-        8
-      ],
+      "gameMutantsKilledOfTotal": [13, 13],
+      "databaseAndSyncMutantsKilledOfTotal": [8, 8],
       "harnessTestsPassed": 2807,
       "typecheckCommandsInspected": 393,
       "secretsTestsPassed": 33,
       "ciContractsPassed": 234,
       "gameSessionFormalPassed": 36,
       "databaseIndexFormalPassed": 23,
-      "schemaMutantsKilledOfTotal": [
-        8,
-        8
-      ],
-      "matchmakingMutantsKilledOfTotal": [
-        7,
-        7
-      ],
-      "roomMutantsKilledOfTotal": [
-        10,
-        10
-      ],
+      "schemaMutantsKilledOfTotal": [8, 8],
+      "matchmakingMutantsKilledOfTotal": [7, 7],
+      "roomMutantsKilledOfTotal": [10, 10],
       "syntheticWorkerPassedAcrossTwoRuns": 32,
       "runtimeHarnessPassed": 145,
       "uiHarnessPassedAfterStorybookBuild": 1579,
@@ -151,12 +112,7 @@
       "preflight": "passed",
       "contractsPassed": 234,
       "criticalCoverage": "passed",
-      "planHitsBeforeDeadline": [
-        503,
-        656,
-        767,
-        839
-      ],
+      "planHitsBeforeDeadline": [503, 656, 767, 839],
       "deadlineSeconds": 120,
       "queueTimeoutSeconds": 900,
       "resume": "mise run verify-pr"
@@ -172,18 +128,9 @@
       "accessibilityAndUiPassed": 209,
       "interactionPassed": 68,
       "metricsPassed": 15,
-      "authAndBillingMutants": [
-        8,
-        8
-      ],
-      "clockAndRatingMutants": [
-        11,
-        11
-      ],
-      "concurrentSessionMutants": [
-        5,
-        5
-      ],
+      "authAndBillingMutants": [8, 8],
+      "clockAndRatingMutants": [11, 11],
+      "concurrentSessionMutants": [5, 5],
       "workerBuildsMatched": 2,
       "workerModules": 91,
       "sbomComponents": 1663,
@@ -205,22 +152,13 @@
       "artifactAuthorizationInvalidInputsRejected": 8,
       "materialsRejectedAfterWorkflowEdit": true,
       "materialsSubstitutionsRejected": 9,
-      "authorizationMutants": [
-        14,
-        14
-      ],
+      "authorizationMutants": [14, 14],
       "sharedGameChecksPerSeed": 129,
       "registeredGameVariants": 13,
-      "gameSeeds": [
-        424242,
-        20261219
-      ],
+      "gameSeeds": [424242, 20261219],
       "gameCheckScope": "Direct rule and simulation law calls for the product catalog. Excludes reference games and browser journeys.",
       "coverageCountsRepeated": true,
-      "indexRetirementMutants": [
-        11,
-        11
-      ],
+      "indexRetirementMutants": [11, 11],
       "criticalWorkflowDefectsRejected": 39,
       "releaseTestsPassed": 130,
       "repackedFiles": 580,
@@ -240,10 +178,7 @@
         "pointInTimeRows": 1028,
         "restorePoint": "before_rounds_deletion",
         "fullReplayReproducedLoss": true,
-        "rejected": [
-          "missing backup_manifest",
-          "missing WAL segment"
-        ],
+        "rejected": ["missing backup_manifest", "missing WAL segment"],
         "applicationIndexOperations": {
           "declared": 75,
           "workload": 30,
@@ -260,16 +195,10 @@
       },
       "lintedWorkspaces": 106,
       "roomAndPermissionTestsPassed": 76,
-      "heartsMutants": [
-        19,
-        19
-      ],
+      "heartsMutants": [19, 19],
       "coverageCounterTests": 3,
       "criticalCoverageSequentialMs": 97804,
-      "criticalCoverageConcurrentMs": [
-        62670,
-        60185
-      ],
+      "criticalCoverageConcurrentMs": [62670, 60185],
       "signedRepairTestsPassed": 35,
       "loaderTestsPassed": 28,
       "holdTestsPassed": 18,
@@ -323,11 +252,7 @@
       },
       "uiRunnerSizing": {
         "packageTests": 25,
-        "shellFixtures": [
-          "normal",
-          "malformed",
-          "unavailable"
-        ],
+        "shellFixtures": ["normal", "malformed", "unavailable"],
         "mode": "Filter demand metadata before checkout. A missing snapshot uses the existing two-slot fallback."
       },
       "lintScope": "Package lint in each workspace with changed files.",
@@ -508,10 +433,7 @@
         "skipped": 0,
         "missing": 0,
         "ambiguous": 0,
-        "changedStatements": [
-          1529,
-          1529
-        ],
+        "changedStatements": [1529, 1529],
         "focusedFactoryAndTelemetryChecks": 123,
         "earlierIncomplete": 1,
         "earlierFloorViolations": 4,
@@ -524,10 +446,7 @@
         "specialPositions": 5,
         "scope": "Five generated lines through terminal positions, including runs beyond the companion undo limit. Count repetition by legal en passant rights. Reject play after draws. Twelve named mutations detected.",
         "deepReplayPlies": 623,
-        "changed": [
-          118,
-          118
-        ]
+        "changed": [118, 118]
       },
       "runnerAdmission": {
         "capacity": 1,
@@ -572,10 +491,7 @@
       "mutationRecheck": {
         "cases": 16,
         "campaigns": 12,
-        "killed": [
-          157,
-          157
-        ],
+        "killed": [157, 157],
         "invalidEvidenceRejected": 48,
         "scope": "Ran each required mutation suite independently. Removed, repeated, reassigned and substituted evidence rejected for every campaign.",
         "junitCasesRejected": 64
@@ -589,10 +505,7 @@
       "puzzleRatingRaces": {
         "packageTests": 368,
         "focusedTests": 22,
-        "changed": [
-          37,
-          37
-        ],
+        "changed": [37, 37],
         "mutantsDetected": 16,
         "postgresRaces": 7,
         "scope": "SQLite interleavings and separate local PostgreSQL sessions. Observe blocking, reject stale profiles and conflicting keys, preserve the winner for equal timestamps, and retry serializable failures without duplicate ratings."
@@ -604,20 +517,11 @@
         "localWorkers": 1,
         "scope": "Shared CPU, memory and configured process limit. Local 8 GiB permits serial execution only. Earlier timings predate this scheduler.",
         "tooling": "Also fingerprint harness source, runner scripts and manifests.",
-        "durationMs": [
-          168863,
-          162765
-        ]
+        "durationMs": [168863, 162765]
       },
       "formalHarnessDependencies": {
-        "matchmaking": [
-          6,
-          7
-        ],
-        "room": [
-          11,
-          12
-        ],
+        "matchmaking": [6, 7],
+        "room": [11, 12],
         "scope": "Compared the previous explicit Turbo source lists against workspace dependencies. Both retain all prior entries and include the shared property testing package."
       },
       "coverageRatchet": {
@@ -650,44 +554,20 @@
         "scope": "Raised floors on matching observations. Added eight independently measured packages. Exact integer products distinguish near-equal ratios.",
         "secondRound": {
           "@libs/auth-shared-ts": {
-            "lines": [
-              1347,
-              1449
-            ],
-            "functions": [
-              141,
-              151
-            ]
+            "lines": [1347, 1449],
+            "functions": [141, 151]
           },
           "@pkgs/sql-client-root-shared-ts": {
-            "lines": [
-              1363,
-              1375
-            ],
-            "functions": [
-              269,
-              281
-            ]
+            "lines": [1363, 1375],
+            "functions": [269, 281]
           },
           "@pkgs/sync-engine-results-shared-ts": {
-            "lines": [
-              548,
-              548
-            ],
-            "functions": [
-              68,
-              68
-            ]
+            "lines": [548, 548],
+            "functions": [68, 68]
           },
           "@pkgs/sync-engine-shared-ts": {
-            "lines": [
-              2481,
-              2899
-            ],
-            "functions": [
-              267,
-              333
-            ]
+            "lines": [2481, 2899],
+            "functions": [267, 333]
           }
         }
       },
@@ -726,12 +606,7 @@
         "wordTilesClientTests": 57,
         "quoridorMatches": 8,
         "pongMatches": 32,
-        "pongTickRates": [
-          30,
-          60,
-          120,
-          240
-        ],
+        "pongTickRates": [30, 60, 120, 240],
         "battleshipScenarios": 59,
         "quoridorScenarios": 50,
         "pongScenarios": 42,
@@ -742,14 +617,7 @@
         "pongRallies": 72,
         "pongEdgeCases": 1688,
         "pongCollisionControlsRejected": 5,
-        "pongReturnRates": [
-          30,
-          59,
-          60,
-          120,
-          144,
-          240
-        ],
+        "pongReturnRates": [30, 59, 60, 120, 144, 240],
         "chessRulesTests": 83,
         "missedShotsThroughGoal": 844
       },
@@ -798,10 +666,7 @@
       "scenarioIsolation": {
         "features": 48,
         "scenarios": 188,
-        "concurrentFocused": [
-          27,
-          14
-        ],
+        "concurrentFocused": [27, 14],
         "spacesHarness": 68,
         "scope": "The same 188 cases passed with the diagnostic guard. One repeat overlapped edits. Verified stable runtime files across the final run. Earlier cold sound and Profile timeouts were addressed by readiness checks."
       },
@@ -1373,10 +1238,7 @@
   "reviewContract": {
     "source": "Current GitHub approval body as JSON per configured identity. Review the exact diff and all applicable acceptance criteria. Include concrete evidence per area, with rationale for inapplicable checks.",
     "schema": 1,
-    "role": [
-      "general",
-      "policy"
-    ],
+    "role": ["general", "policy"],
     "base": "PR base SHA",
     "head": "PR head SHA",
     "checks": [

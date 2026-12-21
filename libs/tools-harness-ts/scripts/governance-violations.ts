@@ -18,7 +18,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     '.github/workflows/verify-merge-queue.yml':
       '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
     '.github/workflows/ui-quality.yml':
-      'd364b76e457cceb517439fc2af08d451be03fb4f985f59905a3f6ea0f2f46557',
+      'bc731c1cddc6206251640c59517644db79540cf6f96403d6f041ae2d78c237f6',
     'tsconfig.base.json':
       '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0',
     'oxlint.config.mts':
@@ -265,7 +265,7 @@ function readsSecrets(root: unknown): boolean {
 
 const MOBILE = '.github/workflows/mobile.yml';
 const INTERNAL_SIGNING =
-  "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'";
+  "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')";
 const PRODUCTION_SIGNING =
   "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''";
 
@@ -320,7 +320,7 @@ function mobilePolicy(
     !isRecord(jobs) ||
     !events.includes('pull_request') ||
     !events.every((event) =>
-      ['pull_request', 'push', 'workflow_dispatch'].includes(event)
+      ['pull_request', 'push', 'schedule', 'workflow_dispatch'].includes(event)
     )
   )
     return ['Unexpected mobile triggers or missing jobs'];

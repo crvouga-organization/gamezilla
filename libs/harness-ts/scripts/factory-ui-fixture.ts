@@ -35,7 +35,8 @@ export function evidence(target = candidate) {
   }
   const jobs = [
     job(1, 'ui-quality:prepare', [
-      'Build and verify the Storybook catalog',
+      'Build static Storybook',
+      'Verify Storybook coverage',
       'Precompute UIClip prompt embeddings and manifest',
       'Size parallel shard matrix from runner headroom',
       'Pack Storybook bundle and manifest for shards',
