@@ -332,17 +332,17 @@ async function sendNetworkRequest(
   return response.json();
 }
 
+type MeasuredStage = {
+  readonly stage: SyncPerformanceStage;
+  readonly success?: (result: unknown) => boolean;
+};
+
 async function retryAuthedOnUnauthorized(args: {
-  readonly first: Response;
   readonly send: AuthedSend;
   readonly bearer: string | null;
-  readonly finishRetry: ReturnType<typeof beginSyncMeasurement> | undefined;
+  readonly measured?: MeasuredStage | undefined;
 }): Promise<unknown> {
-  const { first, send, bearer, finishRetry } = args;
-  const refusal: unknown = await first.json().catch(() => null);
-  if (isUpgradeRequiredRefusal(refusal)) {
-    throw new SyncApiAuthError('upgrade_required');
-  }
+  const { send, bearer, measured } = args;
   const renewed = await resolveBearerToken(
     send.options.auth,
     send.options.getFreshAuthToken,
@@ -352,11 +352,15 @@ async function retryAuthedOnUnauthorized(args: {
   const retryBearer = isSameDeviceBearer(bearer, renewed, send.deviceId)
     ? null
     : renewed;
+  const finishRetry =
+    measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
   try {
-    return await sendNetworkRequest({
+    const result = await sendNetworkRequest({
       ...send,
       bearer: retryBearer,
     });
+    finishRetry?.(measured?.success?.(result) ?? true);
+    return result;
   } catch (error) {
     finishRetry?.(false);
     throw error;
@@ -367,12 +371,7 @@ async function readAuthedResult(args: {
   readonly response: Response;
   readonly path: string;
   readonly finish: ReturnType<typeof beginSyncMeasurement> | undefined;
-  readonly measured?:
-    | {
-        readonly stage: SyncPerformanceStage;
-        readonly success?: (result: unknown) => boolean;
-      }
-    | undefined;
+  readonly measured?: MeasuredStage | undefined;
 }): Promise<unknown> {
   const { response, path, finish, measured } = args;
   try {
@@ -390,10 +389,7 @@ async function sendAuthed(
   options: CreateSyncHttpClientOptions,
   anonIdHeader: string,
   request: SyncRequest,
-  measured?: {
-    readonly stage: SyncPerformanceStage;
-    readonly success?: (result: unknown) => boolean;
-  }
+  measured?: MeasuredStage
 ): Promise<unknown> {
   const deps = { now: options.now, timers: options.timers };
   const deviceId = options.auth.getDeviceId();
@@ -419,17 +415,17 @@ async function sendAuthed(
     throw error;
   }
   if (first.status === 401 && options.getFreshAuthToken !== undefined) {
+    const refusal: unknown = await first.json().catch(() => null);
+    if (isUpgradeRequiredRefusal(refusal)) {
+      finishFirst?.(false);
+      throw new SyncApiAuthError('upgrade_required');
+    }
     finishFirst?.discard();
-    const finishRetry =
-      measured === undefined ? undefined : beginSyncMeasurement(measured.stage);
-    const result = await retryAuthedOnUnauthorized({
-      first,
+    return retryAuthedOnUnauthorized({
       send,
       bearer,
-      finishRetry,
+      measured,
     });
-    finishRetry?.(measured?.success?.(result) ?? true);
-    return result;
   }
   return readAuthedResult({
     response: first,
