@@ -44,8 +44,12 @@ async function canViewUserMatchData(
   key: typeof PERMISSION.profileViewMatches | typeof PERMISSION.profileViewStats
 ): Promise<boolean> {
   const nowMs = ctx.env.now().getTime();
+  const isSelf = ctx.env.actorId === params.userId;
+  if (!isSelf && getRequestReadScope(ctx.db) !== undefined) {
+    void readFinishedGames(ctx.db, params.userId).catch(() => undefined);
+  }
   const [person, decide] = await Promise.all([
-    ctx.env.actorId === params.userId
+    isSelf
       ? Promise.resolve<PersonScope>({
           relation: 'self',
           friendInCommon: false,

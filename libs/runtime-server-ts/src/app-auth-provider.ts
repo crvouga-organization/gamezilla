@@ -1,3 +1,4 @@
+import { prefetchLinkedPopulationOwnership } from '@libs/synthetic-population-server-ts/session-fencing';
 import { syntheticPopulationSignInMail } from '@libs/synthetic-population-server-ts/sign-in-inbox';
 import { inhouseAuthProviderWith } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
 import { idpSchema } from '@pkgs/auth-inhouse-shared-ts/tables';
@@ -62,6 +63,8 @@ export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
       `);
       void ownership.catch(() => undefined);
       stashLinkedPopulationOwnershipLock(tx, ownership);
+    } else {
+      prefetchLinkedPopulationOwnership(tx, { tokenHash, provider });
     }
   },
   emailLinks: (env) =>
