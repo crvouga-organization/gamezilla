@@ -31,7 +31,7 @@ function renderBarFrame(
 function openingDirectoryFixture(): JSX.Element {
   return (
     <OpeningDirectory
-      product="Gamezilla"
+      product="Acme"
       navLabel="Navigation"
       breadcrumbLabel="Breadcrumb"
       title="Spaces"
