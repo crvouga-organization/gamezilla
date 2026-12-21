@@ -1,11 +1,67 @@
 import { afterEach, expect, test } from 'bun:test';
-import { GameCommandBar } from '@pkgs/game-ui-client-ts/game-action-bar';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  CommandSpace,
+  GameActionBar,
+  GameCommandBar,
+  type SessionFacts,
+} from '@pkgs/game-ui-client-ts/game-action-bar';
+import { SessionDecisions } from '@pkgs/game-ui-client-ts/game-command';
+import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CheckIcon, RotateCcwIcon } from '@pkgs/ui-root-client-ts/icons';
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
+import { Show } from 'solid-js';
 
 afterEach(cleanup);
+
+const COMMAND_BAR_CSS = readFileSync(
+  join(import.meta.dir, '../src/game-session-layout/command-bar.module.css'),
+  'utf8'
+);
+
+const WIDE_SESSION_FACTS: SessionFacts = {
+  canFlip: false,
+  observing: false,
+  accompanied: true,
+  record: 'played',
+  history: true,
+  otherGame: false,
+  stopped: false,
+  play: {
+    sessionActions: [],
+    canResign: true,
+    canOfferDraw: false,
+    canAnswerDraw: false,
+    canClaimWin: false,
+    heldResign: false,
+    heldOfferDraw: false,
+    offerAgainLater: false,
+    canCancel: false,
+  },
+};
+
+function commandBarFullWidthSelectors(): string[] {
+  const match =
+    /(\.row\s+\[data-component="GameActionBar"\][^\{]*)\{\s*grid-column:\s*1\s*\/\s*-1;\s*\}/.exec(
+      COMMAND_BAR_CSS
+    );
+  if (!match?.[1]) {
+    throw new Error(
+      'Expected full-width GameActionBar rule in command-bar CSS'
+    );
+  }
+  return match[1].split(',').map((selector) =>
+    selector
+      .trim()
+      .replace(/^\.row\b/, '[data-command-part="row"]')
+      .replace(/:global\(([^)]+(?:\([^)]*\)[^)]*)*)\)/g, '$1')
+  );
+}
 
 test('renders nothing when primary, row, and footer are absent', () => {
   const { container } = render(() => (
@@ -59,4 +115,106 @@ test('supports dialog layout mode', () => {
   ));
   const bar = container.querySelector('[data-component="GameCommandBar"]');
   expect(bar?.getAttribute('data-layout')).toBe('dialog');
+});
+
+function renderWideCommandBar(
+  items: Parameters<typeof GameActionBar>[0]['items'],
+  withInlineCommands: boolean
+) {
+  return render(() => (
+    <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
+      <CommandSpace value={() => 1440}>
+        <GameCommandBar>
+          <GameActions>
+            <GameActionBar
+              aria-label="Game actions"
+              width="content"
+              items={items}
+            >
+              <Show when={withInlineCommands}>
+                <SessionDecisions
+                  facts={WIDE_SESSION_FACTS}
+                  review={() => undefined}
+                  history={() => undefined}
+                  confirm={() => undefined}
+                  all={() => (
+                    <MenuSection>
+                      <MenuRow title="Review moves" onClick={() => undefined} />
+                      <MenuRow title="Resign" onClick={() => undefined} />
+                    </MenuSection>
+                  )}
+                />
+              </Show>
+            </GameActionBar>
+          </GameActions>
+        </GameCommandBar>
+      </CommandSpace>
+    </ThemeProvider>
+  ));
+}
+
+test('wide sidebar inline commands span full grid width even without dev-only StackVertical data-component', () => {
+  renderWideCommandBar(
+    [
+      {
+        id: 'hint',
+        label: 'Hint',
+        testId: 'play-bots-hint',
+        onPress: () => undefined,
+      },
+      {
+        id: 'flip',
+        label: 'Flip board',
+        testId: 'space-flip-board',
+        onPress: () => undefined,
+      },
+    ],
+    true
+  );
+
+  const inline = screen.getByTestId('game-session-commands-inline');
+  inline.removeAttribute('data-component');
+  expect(inline.hasAttribute('data-component')).toBe(false);
+
+  const nonHasSelectors = commandBarFullWidthSelectors().filter(
+    (selector) => !selector.includes(':has(')
+  );
+  expect(nonHasSelectors.some((selector) => inline.matches(selector))).toBe(
+    true
+  );
+  expect(
+    nonHasSelectors.some((selector) =>
+      screen.getByTestId('play-bots-hint').matches(selector)
+    )
+  ).toBe(false);
+  expect(
+    nonHasSelectors.some((selector) =>
+      screen.getByTestId('space-flip-board').matches(selector)
+    )
+  ).toBe(false);
+});
+
+test('wide side rail spans lone odd GameActionBar buttons without affecting paired buttons or move steps', () => {
+  renderWideCommandBar(
+    [
+      {
+        id: 'reopen',
+        label: 'Reopen game',
+        testId: 'play-bots-reopen',
+        onPress: () => undefined,
+      },
+    ],
+    false
+  );
+
+  const reopen = screen.getByTestId('play-bots-reopen');
+  const nonHasSelectors = commandBarFullWidthSelectors().filter(
+    (selector) => !selector.includes(':has(')
+  );
+  expect(nonHasSelectors.some((selector) => reopen.matches(selector))).toBe(
+    true
+  );
+  expect(COMMAND_BAR_CSS).toMatch(
+    /\[data-component="GameActionBar"\]:not\(\[data-move-steps\]\)\s*>\s*:global\(\.btn\):nth-child\(odd\):has\(\+\s*:global\(div\.box:not\(\.flex-row\)\)\)/
+  );
 });
