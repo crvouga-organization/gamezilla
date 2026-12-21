@@ -38,7 +38,7 @@ export const byNewestPublication = (
 export function contentPublishedCondition(
   cursor: PublishedPageCursor
 ): Sql<unknown> {
-  return sql`(published_at < ${cursor.beforeAt} OR (published_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))`;
+  return sql`(published_at <= ${cursor.beforeAt} AND (published_at < ${cursor.beforeAt} OR (published_at = ${cursor.beforeAt} AND id < ${cursor.beforeId})))`;
 }
 export const contentEditionParams = z
   .object({ ids: z.array(contentId).min(1).max(CONTENT_PAGE_SIZE) })

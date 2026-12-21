@@ -106,25 +106,25 @@ export async function runScheduledOutboxRound(
           limit,
           maxPasses: drainPassLimit(limit),
         });
-      const sweep = async (): Promise<number> => {
+      const sweep = async (maintenance: boolean): Promise<number> => {
         const processed = await deliver();
-        await reconcileConfirmedChanges(args);
+        if (maintenance) await reconcileConfirmedChanges(args);
         const operations =
           (await hosts?.operations
             .current()
-            ?.runDue(args.db, args.objectStore)) ?? 0;
+            ?.runDue(args.db, args.objectStore, { maintenance })) ?? 0;
         const events =
           (await hosts?.externalEvents.current()?.drain(args.db)) ?? 0;
         const settled = operations + events > 0 ? await deliver() : 0;
         return processed + operations + events + settled;
       };
-      let swept = await sweep();
+      let swept = await sweep(true);
       for (const atMs of SCHEDULED_LATER_SWEEPS_AT_MS) {
         if (shouldYield()) break;
         const waitMs = startedMs + atMs - args.clock.now();
         if (waitMs > 0) await pause(waitMs);
         if (shouldYield()) break;
-        swept += await sweep();
+        swept += await sweep(false);
       }
       return swept;
     }

@@ -8,7 +8,10 @@ import {
   isSpaceStopped,
   spaceStoppedAt,
 } from '@libs/spaces-shared-ts/space-participation-policy';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
+import {
+  SPACES_TABLES,
+  spacesOpenSessions,
+} from '@libs/spaces-shared-ts/tables';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -197,14 +200,34 @@ describe('closing open sessions avoids scanning all stopped spaces', () => {
       expect(await liveOpenSessions(db)).toEqual([]);
     }));
 
-  test('closeStoppedOpenSessions probes spaces with EXISTS instead of IN', () =>
+  test('closeStoppedOpenSessions probes spaces with EXISTS scoped to the calling device', () =>
     withDb(async (db) => {
       await seed(db, { stopped: EARLIER, ended: EARLIER });
       await seedOpenSession(db, 'os-2');
+      await db.run(sql`
+        INSERT INTO spaces_open_sessions (
+          id, space_id, device_id, opened_at, join_announced,
+          participation_revision, created_at, updated_at, deleted_at
+        ) VALUES (
+          ${'os-other'}, ${'s1'}, ${'other-device'}, ${EARLIER}, ${true},
+          ${1}, ${EARLIER}, ${EARLIER}, ${null}
+        )
+      `);
       const updates = await recordOpenSessionUpdates(db, runCloseStopped);
       expect(updates).toHaveLength(1);
+      expect(updates[0]).toContain('device_id =');
       expect(updates[0]).toContain('EXISTS');
       expect(updates[0]).not.toContain('space_id IN');
-      expect(await liveOpenSessions(db)).toEqual([]);
+      expect(await liveOpenSessions(db)).toEqual(['os-other']);
     }));
+
+  test('spaces_open_sessions declares a partial index on space_id for live sessions', () => {
+    expect(spacesOpenSessions._slice.partialIndexes).toEqual([
+      {
+        table: 'spaces_open_sessions',
+        columns: ['space_id'],
+        whereNull: ['deleted_at'],
+      },
+    ]);
+  });
 });

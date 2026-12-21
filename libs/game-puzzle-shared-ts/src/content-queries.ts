@@ -137,6 +137,8 @@ export const puzzleContentPublished = defineQuery({
         WHERE game_id = ${params.gameId} AND published_revision_id IS NOT NULL
           AND owner_id <> ${BUNDLED_OWNER_ID}
           AND ${contentPublishedCondition(params)}
+        ORDER BY published_at DESC, id DESC
+        LIMIT 32
       )
       SELECT d.*, ${REVISION_PROJECTION}
       FROM pubs AS d
@@ -159,11 +161,16 @@ export const puzzleContentPlatformPacks = defineQuery({
   sharedCacheTopic: puzzlePlatformContentTopic,
   async run(ctx, params) {
     const joined = await ctx.db.query(sql`
+      WITH pubs AS (
+        SELECT * FROM puzzle_content_publications
+        WHERE game_id = ${params.gameId} AND kind = 'pack'
+          AND owner_id = ${BUNDLED_OWNER_ID} AND published_revision_id IS NOT NULL
+        ORDER BY published_at ASC NULLS FIRST, id ASC
+        LIMIT 64
+      )
       SELECT d.*, ${REVISION_PROJECTION}
-      FROM puzzle_content_publications AS d
+      FROM pubs AS d
       LEFT JOIN puzzle_content_revisions AS r ON r.id = d.published_revision_id
-      WHERE d.game_id = ${params.gameId} AND d.kind = 'pack'
-        AND d.owner_id = ${BUNDLED_OWNER_ID} AND d.published_revision_id IS NOT NULL
       ORDER BY d.published_at ASC NULLS FIRST, d.id ASC
     `);
     return splitPublicationAndRevisionRows(joined, PLATFORM_PACK_LIMIT);

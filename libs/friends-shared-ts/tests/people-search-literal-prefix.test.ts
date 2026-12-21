@@ -41,3 +41,68 @@ test('username underscores are literal in the server query and shared prefix pat
     await db.disconnect();
   }
 });
+
+const RANGE_TEST_NAMES = [
+  '_lead',
+  '9_nine',
+  '9z_end',
+  'a_b',
+  'abc',
+  'az_1',
+  'b_first',
+  'z_tail',
+] as const;
+
+async function openTrackedSearchHarness() {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  for (const name of RANGE_TEST_NAMES) {
+    await db.run(sql`INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${name}, ${name}, ${name}, ${STAMP}, ${STAMP})`);
+  }
+  const statements: string[] = [];
+  const trackedDb = {
+    ...db,
+    query: <T extends Record<string, unknown>>(
+      query: Parameters<typeof db.query<T>>[0]
+    ) => {
+      statements.push(query.sql);
+      return db.query(query);
+    },
+  };
+  const runSearch = async (query: string) => {
+    const res = await searchProfiles.run(
+      queryCtxOver(trackedDb, {
+        actorId: 'viewer',
+        accountId: 'viewer',
+        deviceId: 'device',
+        isAnon: false,
+        now: () => new Date(STAMP),
+      }),
+      { query }
+    );
+    return res['profile']?.map((row) => row['username']);
+  };
+  return { db, statements, runSearch };
+}
+
+test('searchProfiles narrows alphanumeric prefixes with btree range bounds while keeping underscore and edge prefixes exact', async () => {
+  const { db, statements, runSearch } = await openTrackedSearchHarness();
+  try {
+    expect(await runSearch('a')).toEqual(['a_b', 'abc', 'az_1']);
+    expect(statements.at(-1)).toContain('p.username_norm >= ?');
+    expect(statements.at(-1)).toContain('p.username_norm < ?');
+    expect(statements.at(-1)).toContain('ORDER BY p.username_norm ASC');
+    expect(statements.at(-1)).not.toContain('ORDER BY p.username_norm ASC,');
+
+    expect(await runSearch('9')).toEqual(['9_nine', '9z_end']);
+    expect(await runSearch('az')).toEqual(['az_1']);
+    expect(await runSearch('z')).toEqual(['z_tail']);
+    expect(statements.at(-1)).toContain('p.username_norm >= ?');
+    expect(statements.at(-1)).not.toContain('p.username_norm < ?');
+
+    expect(await runSearch('_')).toEqual(['_lead']);
+    expect(statements.at(-1)).not.toContain('p.username_norm >= ?');
+  } finally {
+    await db.disconnect();
+  }
+});
