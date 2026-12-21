@@ -183,24 +183,41 @@ test('a worker that only watches its PR uses no slot (regression: factory-slots-
   expect(managerPrompt).toContain('`pull-request-watch:`');
 });
 
-test('PRs that are only behind main update one at a time (regression: factory-merge-order-thrash)', () => {
+test('only the merge lane updates PRs that are behind main (regression: factory-merge-order-thrash)', () => {
   const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
+  expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
   expect(managerPrompt).toContain(
-    'Never update any other PR that is only `BEHIND`.'
+    'run this fixed command exactly once per sweep'
   );
-  expect(managerPrompt).not.toContain(
-    'If NO open PR currently has `Verify PR` in progress'
+  expect(managerPrompt).toContain(
+    'Never merge a PR or run `gh pr update-branch` yourself'
   );
-  expect(managerPrompt).not.toContain('if BEHIND or DIRTY');
+  expect(managerPrompt.split('never run `gh pr update-branch`').length).toBe(3);
+  expect(managerPrompt).not.toContain('lowest-numbered');
+});
+
+test('no worker thread stays parked on a PR that cannot wake it (regression: factory-parked-threads-never-end)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
   expect(
-    managerPrompt.split('if only BEHIND, do not merge main by hand').length
+    managerPrompt.split(
+      'your work is done even though the PR is not merged yet'
+    ).length
   ).toBe(3);
+  expect(managerPrompt).toContain('listed in `queued` or `held`');
+  expect(managerPrompt).toContain('more than 20 minutes old');
   expect(managerPrompt).toContain(
-    'still blocked is not the next PR, so it cannot hold up the others'
+    'unwatch_pull_request({ environmentId, threadId, url })'
   );
+  expect(managerPrompt).toContain(
+    'A thread titled `· queued ·` finished its work and never counts.'
+  );
+  expect(managerPrompt).toContain('held and draft PRs do not count');
 });
 
 test('a worker that gives up counts against the retry budget (regression: factory-gave-up-relaunch-loop)', () => {
@@ -241,10 +258,9 @@ test('a ready PR is merged directly when auto-merge does not fire (regression: f
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
-  expect(managerPrompt).toContain('Merge what is ready first');
-  expect(managerPrompt).toContain('headRefOid');
-  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(4);
-  expect(managerPrompt.split('never `--admin`').length).toBe(3);
+  expect(managerPrompt).toContain(
+    'It merges one ready PR pinned to its head commit'
+  );
   expect(managerPrompt).toContain('never use `--admin`');
 });
 
@@ -259,7 +275,7 @@ test('both issue and PR workers leave SLO closure to verified recovery', () => {
   expect(prompt.split('Before any merge or auto-merge')).toHaveLength(4);
   expect(prompt.indexOf('Disable unsafe auto-merge')).toBeGreaterThan(0);
   expect(prompt.indexOf('Disable unsafe auto-merge')).toBeLessThan(
-    prompt.indexOf('Merge what is ready first')
+    prompt.indexOf('Merge lane:')
   );
   expect(prompt).toContain(
     'Skip without charging retries after a merged repair'
