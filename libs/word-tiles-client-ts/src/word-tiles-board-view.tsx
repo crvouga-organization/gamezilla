@@ -76,12 +76,13 @@ function submitTypedCandidate(
   if (
     confirmMode === 'all' ||
     !draft.props.interactive ||
+    draft.submitting() ||
     candidate.exchange !== null ||
     !(draft.preview()?.playable ?? false)
   )
     return;
   const proposal = candidateProposal(candidate);
-  if (proposal !== null) draft.props.onAction(proposal);
+  if (proposal !== null) draft.submit(proposal);
 }
 
 function seatTurn(

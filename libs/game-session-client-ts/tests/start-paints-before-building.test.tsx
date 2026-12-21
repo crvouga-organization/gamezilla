@@ -147,3 +147,19 @@ test('starting a bot game runs immediately when no paint-synchronized frame port
   ]);
   expect(rig.current()?.status).toBe('active');
 });
+
+test('marking ready waits for the button tap to paint before committing setup', async () => {
+  const rig = mountChoices();
+  const created = rig.choices.choose({ operation: 'create', mode: 'vs-human' });
+  rig.paintThenRun();
+  await created;
+  rig.sent.length = 0;
+
+  const readying = rig.choices.ready();
+  flush();
+  expect(rig.sent).toEqual([]);
+
+  rig.paintThenRun();
+  await readying;
+  expect(rig.sent.map((choice) => choice.operation)).toEqual(['ready']);
+});

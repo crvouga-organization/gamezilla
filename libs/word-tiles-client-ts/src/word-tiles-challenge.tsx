@@ -57,15 +57,17 @@ function ChallengeAnswers(props: { draft: WordTilesDraft }) {
           <Action
             scope="step"
             label={t`Accept play`}
+            disabled={props.draft.submitting()}
             dataSet={{ testid: props.draft.props.testId + '-accept' }}
-            run={() => props.draft.props.onAction('accept')}
+            run={() => props.draft.submit('accept')}
           />
         </Section>
         <Action
           purpose="alternative"
           label={t`Challenge words`}
+          disabled={props.draft.submitting()}
           dataSet={{ testid: props.draft.props.testId + '-challenge' }}
-          run={() => props.draft.props.onAction('challenge')}
+          run={() => props.draft.submit('challenge')}
         />
       </Section>
     </Section>

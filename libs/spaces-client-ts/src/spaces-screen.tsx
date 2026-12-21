@@ -1,12 +1,17 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
 import { preloadSpaceRoomComposer } from './space-room-composer';
@@ -51,7 +56,32 @@ function preloadSpaceEntry(): void {
 function useOpenNewSpace(): Creation['operation'] {
   const router = useRouter();
   const startSpace = useStartSpace();
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const waiting = new Set<() => void>();
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    for (const cancel of waiting) cancel();
+    waiting.clear();
+  });
+  const waitForPaint = (): Promise<boolean> => {
+    if (!frame?.synchronizedWithPaint || timers === undefined)
+      return Promise.resolve(true);
+    return new Promise<boolean>((resolve) => {
+      const stop = afterPaint(frame, timers, () => {
+        waiting.delete(cancel);
+        resolve(!disposed);
+      });
+      const cancel = () => {
+        stop();
+        resolve(false);
+      };
+      waiting.add(cancel);
+    });
+  };
   return async () => {
+    if (!(await waitForPaint())) return 'declined';
     preloadSpaceEntry();
     const result = await startSpace();
     if (result.kind === 'limited') return 'declined';
