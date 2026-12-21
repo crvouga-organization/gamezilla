@@ -25,13 +25,7 @@ import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
-import {
-  children,
-  createContext,
-  createMemo,
-  Show,
-  useContext,
-} from 'solid-js';
+import { createContext, createMemo, Show, useContext } from 'solid-js';
 import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
@@ -174,7 +168,6 @@ function DirectoryBody(
     props.onRefresh === false
       ? undefined
       : (props.onRefresh ?? screenRefresh());
-  const content = children(() => props.children);
   return (
     <CollectionScreen
       screenId={props.route}
@@ -206,7 +199,7 @@ function DirectoryBody(
         </>
       }
     >
-      {content()}
+      {props.children}
     </CollectionScreen>
   );
 }
