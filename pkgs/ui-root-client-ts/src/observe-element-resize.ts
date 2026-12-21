@@ -204,12 +204,56 @@ function leaveFitting(
   current.frame = null;
 }
 
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+function isInteriorSvgMutation(record: MutationRecord, el: Element): boolean {
+  if (el.namespaceURI !== SVG_NAMESPACE) return false;
+  if (el.localName !== 'svg') return true;
+  return record.type === 'childList' || record.type === 'characterData';
+}
+
+function isVisuallyHiddenMutation(
+  record: MutationRecord,
+  el: Element
+): boolean {
+  const hidden = el.closest('.sr-only');
+  if (hidden === null) return false;
+  return !(
+    record.type === 'attributes' &&
+    record.attributeName === 'class' &&
+    el === hidden
+  );
+}
+
+function recordAffectsLayout(record: MutationRecord): boolean {
+  if (
+    record.type === 'attributes' &&
+    record.attributeName === 'data-board-fits'
+  )
+    return true;
+  const el =
+    record.target instanceof Element
+      ? record.target
+      : record.target.parentElement;
+  if (el === null) return true;
+  if (isInteriorSvgMutation(record, el)) return false;
+  if (isVisuallyHiddenMutation(record, el)) return false;
+  return true;
+}
+
 function watchChanges(
   view: FrameScheduler,
-  current: Fitting
+  current: Fitting,
+  filter?: (record: MutationRecord) => boolean
 ): Pick<MutationObserver, 'observe' | 'disconnect'> | undefined {
   if (typeof MutationObserver === 'undefined') return undefined;
-  return new MutationObserver(() => settleAtNextPaint(view, current));
+  return new MutationObserver((records) => {
+    const relevant = records.some(
+      (record) =>
+        recordAffectsLayout(record) && (filter === undefined || filter(record))
+    );
+    if (relevant) settleAtNextPaint(view, current);
+  });
 }
 
 export type FitObserver = {
@@ -219,7 +263,8 @@ export type FitObserver = {
 
 export function createFitObserver(
   view: FrameScheduler,
-  read: FitReader
+  read: FitReader,
+  options?: { readonly mutationsFilter?: (record: MutationRecord) => boolean }
 ): FitObserver | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const targets = new Set<Element>();
@@ -239,7 +284,7 @@ export function createFitObserver(
       for (const target of targets) observer.observe(target);
     });
   });
-  const changes = watchChanges(view, shared);
+  const changes = watchChanges(view, shared, options?.mutationsFilter);
   const ancestorWatched = (element: Element): boolean => {
     for (const existing of watchedMutations) {
       if (existing === element || existing.contains(element)) return true;
