@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { AvatarEditorScreenView } from '@libs/profile-client-ts/avatar-editor-screen-view';
+import { prefetchAvatarStyles } from '@libs/profile-client-ts/avatar-style';
 import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { loadAvatarStyle } from '@libs/profile-shared-ts/dicebear-styles';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -31,7 +32,7 @@ function createI18n() {
 }
 
 test('a style with many trait inputs groups traits in an attribute grid separate from style and seed beside the preview', async () => {
-  await loadAvatarStyle('lorelei');
+  await Promise.all([prefetchAvatarStyles(), loadAvatarStyle('lorelei')]);
   const draft: AvatarConfig = {
     style: 'lorelei',
     seed: 'test-seed',

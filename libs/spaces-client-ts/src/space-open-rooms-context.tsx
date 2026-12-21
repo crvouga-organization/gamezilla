@@ -121,8 +121,11 @@ function SpaceRoomCandidate(props: {
       (rooms.viewingIds().has(props.spaceId) && preview().status === 'live')
   );
   createEffect(
-    () => needsRoom() && !moduleReady(),
-    (pending) => {
+    () => ({
+      pending: needsRoom() && !moduleReady(),
+      viewing: rooms.viewingIds().has(props.spaceId),
+    }),
+    ({ pending }) => {
       if (pending) ensureGamesLoaded();
     }
   );

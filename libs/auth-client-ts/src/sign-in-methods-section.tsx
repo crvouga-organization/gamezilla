@@ -152,6 +152,7 @@ function MethodsArriving(props: {
         <Entry
           behavior="read"
           title={<Trans>Loading your sign-in methods…</Trans>}
+          description={<Trans>Checking…</Trans>}
         />
       </Show>
     </Collection>

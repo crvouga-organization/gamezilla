@@ -27,6 +27,8 @@ export function healthAdmission(input: AdmissionInput): Admission {
   if (input.activeReleases === 0)
     return { run: true, reason: 'No Release is under way.' };
   const last = input.lastCheckStartedAt;
+  if (last !== undefined && !Number.isFinite(Date.parse(last)))
+    throw new Error('Invalid Health start timestamp');
   if (
     last === undefined ||
     input.nowMs - Date.parse(last) >= CHECK_OWED_AFTER_MS
@@ -82,8 +84,15 @@ function isStatusRecord(value: unknown): value is { readonly status: string } {
   return isJsonRecord(value) && typeof value['status'] === 'string';
 }
 
-function isRunRecord(value: unknown): value is { readonly id: number } {
-  return isJsonRecord(value) && typeof value['id'] === 'number';
+function isRunRecord(value: unknown): value is {
+  readonly id: number;
+  readonly display_title: string;
+} {
+  return (
+    isJsonRecord(value) &&
+    typeof value['id'] === 'number' &&
+    typeof value['display_title'] === 'string'
+  );
 }
 
 function isNullableString(value: unknown): value is string | null {
@@ -127,13 +136,16 @@ export function lastCheckStartedAt(gh: Gh, repo: string): string | undefined {
       '-f',
       'status=completed',
       '-f',
-      'per_page=10',
+      'per_page=100',
       '--jq',
-      '.workflow_runs[] | {id} | tojson',
+      '.workflow_runs[] | {id, display_title} | tojson',
     ]),
     isRunRecord
   );
-  for (const run of runs) {
+  const fullRuns = runs.filter(
+    (run) => run.display_title !== 'Health · diagnostic'
+  );
+  for (const run of fullRuns.slice(0, 10)) {
     const started = executedCheckStart(
       jsonLines(
         gh([

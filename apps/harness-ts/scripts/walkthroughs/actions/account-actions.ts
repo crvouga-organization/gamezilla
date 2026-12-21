@@ -94,13 +94,14 @@ export async function blockContact(
   );
   await d.step(
     ['block', 'Safety', 'A'],
-    report ? 'Choose Report harassment and block' : 'Choose Block',
+    report ? 'Choose Report and block' : 'Choose Block',
     'A confirmation protects the friendship from an accidental tap',
     async () => {
       await a.page.getByRole('button', { name: 'More', exact: true }).click();
-      await a.hit(
-        report ? H.friendReport(b.handle, action) : H.friendBlock(b.handle)
-      );
+      await a.hit(report ? H.friendReport(b.handle) : H.friendBlock(b.handle));
+      if (report) {
+        await a.hit(H.friendReportReason(action));
+      }
       await a.see(H.friendBlockConfirm(b.handle));
     }
   );
