@@ -2,6 +2,16 @@
 // @io-wall-ok clock process timers
 import { spawnSync } from 'node:child_process';
 
+export type { Gh, LaneCheck, LanePull } from './factory-lane-input';
+
+import {
+  FactoryPauseError,
+  type Gh,
+  type LaneCheck,
+  type LanePull,
+  readPulls,
+} from './factory-lane-input';
+
 const MINUTE = 60_000;
 export const TURN_WINDOW_MS = 60 * MINUTE;
 export const STALL_MS = 20 * MINUTE;
@@ -18,29 +28,6 @@ const FAILED = new Set([
 const READY = new Set(['CLEAN', 'HAS_HOOKS', 'UNSTABLE']);
 const MAIN_MERGE =
   /^Merge (?:branch 'main'|remote-tracking branch 'origin\/main')/;
-
-export type LaneCheck = {
-  readonly name: string;
-  readonly result: string | null;
-  readonly startedAt: string;
-};
-
-export type LanePull = {
-  readonly number: number;
-  readonly title: string;
-  readonly branch: string;
-  readonly head: string;
-  readonly draft: boolean;
-  readonly armed: boolean;
-  readonly mergeable: string;
-  readonly mergeState: string;
-  readonly labels: readonly string[];
-  readonly checks: readonly LaneCheck[];
-  readonly commits: readonly {
-    readonly at: string;
-    readonly headline: string;
-  }[];
-};
 
 export type LaneState =
   | 'held'
@@ -108,25 +95,26 @@ export function turnsTaken(pull: LanePull, now: number): number {
   ).length;
 }
 
-function isHeadStale(pull: LanePull, now: number): boolean {
-  return headAge(pull, now) >= STALL_MS;
-}
-
 function ownerState(pull: LanePull): LaneState | null {
-  if (pull.labels.includes(HELD_LABEL)) return 'held';
+  if (
+    pull.uncertainHold ||
+    pull.labels.some((label) => label.toLowerCase() === HELD_LABEL)
+  )
+    return 'held';
   if (pull.draft) return 'draft';
   const conflicting = pull.mergeable === 'CONFLICTING';
   return conflicting || pull.mergeState === 'DIRTY' ? 'conflict' : null;
 }
 
 function branchState(pull: LanePull): LaneState | null {
+  if (pull.excluded) return 'blocked';
   if (hasFailedCheck(pull)) return 'failed';
   if ([pull.mergeable, pull.mergeState].includes('UNKNOWN')) return 'unknown';
   return pull.mergeState === 'BEHIND' ? 'behind' : null;
 }
 
 function currentState(pull: LanePull, now: number): LaneState {
-  const stale = isHeadStale(pull, now);
+  const stale = headAge(pull, now) >= STALL_MS;
   if (pull.checks.length === 0 || hasRunningCheck(pull))
     return stale ? 'stalled' : 'running';
   if (READY.has(pull.mergeState)) return pull.armed ? 'ready' : 'unarmed';
@@ -170,6 +158,7 @@ export function laneReport(
     state: states.get(pull.number) ?? 'unknown',
     turns: turnsTaken(pull, now),
     checksRunning: hasRunningCheck(pull),
+    uncertainHold: pull.uncertainHold,
   }));
   return {
     needsWorker: rows.filter(({ state }) => NEEDS_WORKER.has(state)),
@@ -185,38 +174,19 @@ export function laneReport(
     held: rows
       .filter(({ state }) => state === 'held')
       .map(({ number }) => number),
-    openCount: rows.filter(({ state }) => state !== 'held' && state !== 'draft')
-      .length,
+    openCount: rows.filter(
+      ({ state, uncertainHold }) =>
+        (state !== 'held' || uncertainHold) && state !== 'draft'
+    ).length,
   };
 }
 
-const QUERY = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){
-pullRequests(states:OPEN,baseRefName:"main",first:50,orderBy:{field:CREATED_AT,direction:ASC}){nodes{
-number title headRefName headRefOid isDraft mergeable mergeStateStatus autoMergeRequest{enabledAt}
-labels(first:30){nodes{name}}
-history:commits(last:30){nodes{commit{committedDate messageHeadline}}}
-tip:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
-... on CheckRun{name conclusion startedAt checkSuite{workflowRun{workflow{name}}}}
-... on StatusContext{context state createdAt}}}}}}}
-}}}}`;
-
-const SHAPE = `[.data.repository.pullRequests.nodes[] | {
-number, title, branch: .headRefName, head: .headRefOid, draft: .isDraft,
-armed: (.autoMergeRequest != null), mergeable, mergeState: .mergeStateStatus,
-labels: [.labels.nodes[].name],
-commits: [.history.nodes[].commit | {at: .committedDate, headline: .messageHeadline}],
-checks: [.tip.nodes[0].commit.statusCheckRollup.contexts.nodes[]? | {
-name: (if .context then .context else "\\(.checkSuite.workflowRun.workflow.name // "")/\\(.name)" end),
-result: (if .context then (if .state == "PENDING" or .state == "EXPECTED" then null else .state end) else .conclusion end),
-startedAt: (.startedAt // .createdAt // "")}]}]`;
-
-export type Gh = (args: readonly string[]) => {
-  readonly ok: boolean;
-  readonly text: string;
-};
-
 const runGh: Gh = (args) => {
-  const run = spawnSync('gh', args, { encoding: 'utf8', timeout: 60_000 });
+  const run = spawnSync('gh', args, {
+    encoding: 'utf8',
+    timeout: 60_000,
+    maxBuffer: 16 * 1024 * 1024,
+  });
   return {
     ok: run.status === 0,
     text:
@@ -233,81 +203,10 @@ export type LaneIo = {
 const SETTLE_RETRIES = 5;
 const SETTLE_MS = 5000;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function hasTypes(
-  value: unknown,
-  types: Readonly<Record<string, string>>
-): value is Record<string, unknown> {
-  return (
-    isRecord(value) &&
-    Object.entries(types).every(([key, type]) => typeof value[key] === type)
-  );
-}
-
-function isListOf(value: unknown, item: (entry: unknown) => boolean): boolean {
-  return Array.isArray(value) && value.every(item);
-}
-
-function isCheck(value: unknown): boolean {
-  return (
-    hasTypes(value, { name: 'string', startedAt: 'string' }) &&
-    (value['result'] === null || typeof value['result'] === 'string')
-  );
-}
-
-function isLanePull(value: unknown): value is LanePull {
-  return (
-    hasTypes(value, {
-      number: 'number',
-      title: 'string',
-      branch: 'string',
-      head: 'string',
-      draft: 'boolean',
-      armed: 'boolean',
-      mergeable: 'string',
-      mergeState: 'string',
-    }) &&
-    isListOf(value['labels'], (label) => typeof label === 'string') &&
-    isListOf(value['checks'], isCheck) &&
-    isListOf(value['commits'], (commit) =>
-      hasTypes(commit, { at: 'string', headline: 'string' })
-    )
-  );
-}
-
-function parsePulls(text: string): readonly LanePull[] {
-  const value: unknown = JSON.parse(text);
-  if (!Array.isArray(value) || !value.every(isLanePull))
-    throw new Error('GitHub returned pull requests in an unknown shape.');
-  return value;
-}
-
-function readPulls(repo: string, gh: Gh): readonly LanePull[] {
-  const [owner, name] = repo.split('/');
-  const read = gh([
-    'api',
-    'graphql',
-    '-f',
-    `query=${QUERY}`,
-    '-f',
-    `owner=${owner}`,
-    '-f',
-    `name=${name}`,
-    '--jq',
-    SHAPE,
-  ]);
-  if (!read.ok) throw new Error(`Cannot read pull requests: ${read.text}`);
-  return parsePulls(read.text);
-}
-
 function readPlan(repo: string, io: LaneIo, merged: number | null) {
-  const pulls = readPulls(repo, io.gh).filter(
-    ({ number }) => number !== merged
-  );
-  return { pulls, plan: planLane(pulls, io.now()) };
+  const snapshot = readPulls(repo, io.gh);
+  const pulls = snapshot.pulls.filter(({ number }) => number !== merged);
+  return { errors: snapshot.errors, pulls, plan: planLane(pulls, io.now()) };
 }
 
 function isMoving(plan: LanePlan, merged: number | null): boolean {
@@ -325,38 +224,109 @@ async function readSettled(repo: string, io: LaneIo, merged: number | null) {
   return current;
 }
 
-export async function runLane(repo: string, io: LaneIo) {
-  const errors: string[] = [];
-  const act = (args: readonly string[]): boolean => {
-    const done = io.gh([...args, '--repo', repo]);
+const ENABLE = `mutation($id:ID!,$head:GitObjectID!){
+enablePullRequestAutoMerge(input:{pullRequestId:$id,expectedHeadOid:$head,mergeMethod:SQUASH}){
+pullRequest{number}}}`;
+
+function armBehind(
+  pulls: readonly LanePull[],
+  plan: LanePlan,
+  act: (pull: LanePull, args: readonly string[]) => boolean
+) {
+  const refused = new Set<number>();
+  for (const pull of pulls) {
+    if (plan.states.get(pull.number) !== 'behind' || pull.armed) continue;
+    if (
+      !act(pull, [
+        'api',
+        'graphql',
+        '-f',
+        `query=${ENABLE}`,
+        '-f',
+        `id=${pull.id}`,
+        '-f',
+        `head=${pull.head}`,
+      ])
+    )
+      refused.add(pull.number);
+  }
+  return pulls.filter((pull) => !refused.has(pull.number));
+}
+
+function confirmEligibility(repo: string, io: LaneIo, pull: LanePull) {
+  const [fresh] = readPulls(repo, io.gh, pull.number).pulls;
+  const now = io.now();
+  if (
+    !fresh ||
+    fresh.number !== pull.number ||
+    fresh.id !== pull.id ||
+    fresh.head !== pull.head ||
+    (pull.armed && !fresh.armed) ||
+    laneState(fresh, now) !== laneState(pull, now)
+  )
+    throw new Error('PR eligibility changed');
+}
+
+function guardedAction(repo: string, io: LaneIo, errors: string[]) {
+  const act = (pull: LanePull, args: readonly string[]): boolean => {
+    try {
+      confirmEligibility(repo, io, pull);
+    } catch (error) {
+      if (error instanceof FactoryPauseError) throw error;
+      errors.push(`#${pull.number}: ${String(error)}`);
+      return false;
+    }
+    const done = io.gh(args);
     if (!done.ok) errors.push(`gh ${args.join(' ')}: ${done.text.trim()}`);
     return done.ok;
   };
+  return act;
+}
+
+export async function runLane(repo: string, io: LaneIo) {
+  const errors: string[] = [];
+  const act = guardedAction(repo, io, errors);
   let merged: number | null = null;
-  let { pulls, plan } = await readSettled(repo, io, null);
+  let { pulls, plan, errors: skipped } = await readSettled(repo, io, null);
   const ready = plan.merge;
   if (
     ready !== null &&
-    act([
+    act(ready, [
       'pr',
       'merge',
       String(ready.number),
       '--squash',
       '--match-head-commit',
       ready.head,
+      '--repo',
+      repo,
     ])
   ) {
     merged = ready.number;
-    ({ pulls, plan } = await readSettled(repo, io, merged));
+    ({ pulls, plan, errors: skipped } = await readSettled(repo, io, merged));
   }
-  for (const pull of pulls)
-    if (plan.states.get(pull.number) === 'behind' && !pull.armed)
-      act(['pr', 'merge', String(pull.number), '--auto', '--squash']);
-  const next = plan.update;
-  const updated =
-    next !== null && act(['pr', 'update-branch', String(next.number)])
-      ? next.number
-      : null;
+  errors.push(...skipped);
+  let candidates = armBehind(pulls, plan, act);
+  let updated: number | null = null;
+  for (let attempt = 0; attempt < pulls.length; attempt++) {
+    const next = planLane(candidates, io.now()).update;
+    if (!next) break;
+    if (
+      act(next, [
+        'api',
+        '--method',
+        'PUT',
+        `repos/${repo}/pulls/${next.number}/update-branch`,
+        '-f',
+        `expected_head_sha=${next.head}`,
+      ])
+    ) {
+      updated = next.number;
+      break;
+    }
+    if (!errors.at(-1)?.includes('(HTTP 422)')) break;
+    candidates = candidates.filter((p) => p.number !== next.number);
+  }
   return {
     merged,
     updated,
