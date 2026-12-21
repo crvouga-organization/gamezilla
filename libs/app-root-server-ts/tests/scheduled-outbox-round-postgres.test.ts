@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
+import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -381,6 +382,53 @@ test('a busy round releases unstarted deliveries for the next round in order', a
     expect(await h.round(h.db, () => h.seen.length >= 2)).toBe(2);
     expect(await h.round()).toBe(2);
     expect(h.seen).toEqual(['ping-0', 'ping-1', 'ping-2', 'ping-3']);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('an idle scheduled round runs receipt reconciliation and operation maintenance once per round instead of on every sweep', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    const queries: string[] = [];
+    const tracked: SqlClient = {
+      connect: () => h.db.connect(),
+      disconnect: () => h.db.disconnect(),
+      query: (query) => {
+        queries.push(query.sql);
+        return h.db.query(query);
+      },
+      run: (query) => h.db.run(query),
+      prepare: (query) => h.db.prepare(query),
+      transaction: (fn, mode) => h.db.transaction(fn, mode),
+    };
+    const maintenanceFlags: (boolean | undefined)[] = [];
+    const hosts = createServerHosts();
+    hosts.operations.install({
+      runDue: async (_db, _objects, options) => {
+        maintenanceFlags.push(options?.maintenance);
+        return 0;
+      },
+      runWithinBudget: async () => undefined,
+    });
+    hosts.externalEvents.install({ drain: async () => 0 });
+    await runScheduledOutboxRound({
+      db: tracked,
+      hosts,
+      clock: { now: () => h.env.now().getTime() },
+      createId: h.env.createId,
+      consumerRegistry: pingRegistry(h.seen),
+      objectStore: new ObjectStoreImplInMemory(),
+      pubsub: null,
+      pause: async (ms) => {
+        h.advance(ms);
+      },
+    });
+    const receiptScans = queries.filter((q) =>
+      q.includes('sync_engine_receipt_checks')
+    );
+    expect(receiptScans).toHaveLength(1);
+    expect(maintenanceFlags).toEqual([true, false, false]);
   } finally {
     await h.db.disconnect();
   }

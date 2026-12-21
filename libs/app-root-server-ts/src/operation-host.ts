@@ -15,8 +15,16 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
 export const INLINE_OPERATION_BUDGET_MS = 2_000;
 
+export type OperationRunDueOptions = {
+  readonly maintenance?: boolean;
+};
+
 export type OperationHost = {
-  readonly runDue: (db: SqlClient, objects: ObjectStore) => Promise<number>;
+  readonly runDue: (
+    db: SqlClient,
+    objects: ObjectStore,
+    options?: OperationRunDueOptions
+  ) => Promise<number>;
   readonly runWithinBudget: (
     db: SqlClient,
     objects: ObjectStore
@@ -34,7 +42,11 @@ export type OperationHostDeps = {
 };
 
 export function createOperationHost(deps: OperationHostDeps): OperationHost {
-  const runDue = (db: SqlClient, objects: ObjectStore): Promise<number> =>
+  const runDue = (
+    db: SqlClient,
+    objects: ObjectStore,
+    options?: OperationRunDueOptions
+  ): Promise<number> =>
     withOperationObjects(objects, async () => {
       const worker = createOperationWorker({
         db,
@@ -52,7 +64,7 @@ export function createOperationHost(deps: OperationHostDeps): OperationHost {
           now: deps.now,
         }),
       });
-      return (await worker.runDue()).processed;
+      return (await worker.runDue(options)).processed;
     });
   return {
     runDue,

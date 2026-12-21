@@ -171,6 +171,7 @@ test('prior receipt lookup uses LAG over each queue instead of a quadratic b.seq
     ]);
     const receiptQuery = queries.find((q) => q.includes('WITH settled AS'));
     expect(receiptQuery).toBeDefined();
+    expect(receiptQuery).toContain('a.created_at >=');
     expect(receiptQuery).toContain('LAG(b.created_at)');
     expect(receiptQuery).not.toContain('b.seq < a.seq');
   } finally {
