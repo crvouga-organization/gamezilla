@@ -4,6 +4,7 @@ import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -175,6 +176,9 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
+  const guestRoster = () => !props.can.chooseGame && props.people !== undefined;
+  const scrollable = () => guestRoster() && copy.showPresence();
+  const roster = createScrollStop(undefined, scrollable);
   const artwork = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
@@ -197,13 +201,20 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
       <LauncherStatus launcher={props} copy={copy} />
-      <Show when={copy.showPresence()}>
-        <SpaceLauncherPresenceSection
-          people={props.people ?? []}
-          onMembers={props.onMembers}
-          testId={props.testIds?.presence}
-        />
-      </Show>
+      <div
+        class={styles['presenceSlot']}
+        data-guest={String(guestRoster())}
+        ref={roster.ref}
+        tabindex={scrollable() ? roster.tabIndex() : undefined}
+      >
+        <Show when={copy.showPresence()}>
+          <SpaceLauncherPresenceSection
+            people={props.people ?? []}
+            onMembers={props.onMembers}
+            testId={props.testIds?.presence}
+          />
+        </Show>
+      </div>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
