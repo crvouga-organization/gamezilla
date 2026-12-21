@@ -67,7 +67,7 @@ export function commandsOffered(props: Props): boolean {
     props.play.canOfferDraw ||
     props.play.offerAgainLater ||
     props.play.canResign ||
-    props.play.canCancel ||
+    (props.play.canCancel && !props.play.heldResign) ||
     props.record?.history === true
   );
 }

@@ -41,7 +41,7 @@ function PlayLine(props: { readonly session: Props }): JSX.Element {
 function commandsOffered(props: Props): boolean {
   return (
     props.play.canResign ||
-    props.play.canCancel ||
+    (props.play.canCancel && !props.play.heldResign) ||
     props.record?.history === true
   );
 }

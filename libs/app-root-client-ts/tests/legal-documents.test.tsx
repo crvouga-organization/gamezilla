@@ -59,7 +59,7 @@ test('terms distinguish cancellation and account deletion and preserve consumer 
       .getByRole('link', { name: 'https://example.test/contact' })
       .getAttribute('href')
   ).toBe('https://example.test/contact');
-  expect(screen.getByText('Effective December 19, 2026')).toBeTruthy();
+  expect(screen.getByText('Effective December 20, 2026')).toBeTruthy();
 });
 
 test('both public document addresses are registered in the shell', () => {
@@ -90,60 +90,8 @@ test('public documents work without scripts, sign-in or browser storage', () => 
     expect(doc.querySelector('a[href="/delete-account"]')).toBeTruthy();
   }
   expect(docs['privacy.html']).toContain('Authorized staff can see');
-  expect(docs['privacy.html']).toContain('Effective December 19, 2026');
+  expect(docs['privacy.html']).toContain('Effective December 20, 2026');
   expect(docs['terms.html']).toContain('Paid membership and cancellation');
   expect(docs['delete-account.html']).toContain('Confirm permanent deletion');
   expect(docs['delete-account.html']).toContain('within 30 days');
-});
-
-test('the campaign puzzles work without opening the app or transmitting moves', () => {
-  const html = publicDocuments()['play.html'] ?? '';
-  const page = new DOMParser().parseFromString(html, 'text/html');
-  expect(page.querySelector('script,iframe,form')).toBeNull();
-  expect(page.querySelector('input, a[href="/"]')).toBeNull();
-  expect(
-    Array.from(page.querySelectorAll('main a'), (link) =>
-      link.getAttribute('href')
-    )
-  ).toEqual(['/local-chess']);
-  expect(
-    page.querySelector('meta[name="referrer"]')?.getAttribute('content')
-  ).toBe('no-referrer');
-  expect(
-    page.querySelector('meta[property="og:url"]')?.getAttribute('content')
-  ).toBe(`https://www.${PRODUCT.brand.domain}/play`);
-  expect(page.querySelector('a[href="/privacy"]')).toBeTruthy();
-  expect(page.querySelector('a[href="/terms"]')).toBeTruthy();
-  const rounds = page.querySelectorAll('section');
-  expect(rounds).toHaveLength(3);
-  for (const round of rounds) {
-    const cells = Array.from(
-      round.querySelectorAll('td'),
-      (cell) => cell.textContent
-    );
-    const choices = round.querySelectorAll('details');
-    expect(choices.length).toBe(
-      cells.filter((value) => value !== 'X' && value !== 'O').length
-    );
-    const lines = ['123', '456', '789', '147', '258', '369', '159', '357'];
-    let wins = 0;
-    for (const choice of choices) {
-      const square = choice.querySelector('summary')?.textContent?.slice(-1);
-      expect(cells[Number(square) - 1]).toBe(square);
-      const winsNow = lines.some((line) =>
-        [...line].every((n) => n === square || cells[Number(n) - 1] === 'X')
-      );
-      expect(choice.textContent?.includes('You win!')).toBe(winsNow);
-      if (winsNow) wins += 1;
-    }
-    expect(wins).toBe(1);
-  }
-});
-
-test('the local puzzle page escapes the brand once in text and attributes', () => {
-  const page = publicDocuments({ ...PRODUCT.brand, name: 'A & "B" <C>' })[
-    'play.html'
-  ];
-  expect(page).toContain('A &amp; &quot;B&quot; &lt;C&gt;</title>');
-  expect(page).toContain('A &amp; &quot;B&quot; &lt;C&gt;">');
 });

@@ -101,30 +101,13 @@ function startWithFreshLanding(shell: HTMLElement): void {
   });
 }
 
-function startOnline(): void {
-  const freshShell = document.querySelector<HTMLElement>(
-    '[data-fresh-landing-shell]'
-  );
-  if (freshShell !== null) {
-    startWithFreshLanding(freshShell);
-  } else {
-    void import('./boot')
-      .then((mod) => mod.bootProductApp())
-      .catch(handleBootImportFailure);
-  }
-}
-
-const choice = document.querySelector('[data-play-choice]');
-const online = choice?.querySelector<HTMLButtonElement>('[data-online-choice]');
-if (choice && online) {
-  online.addEventListener(
-    'click',
-    () => {
-      choice.remove();
-      document.dispatchEvent(new Event('online-play'));
-      startOnline();
-    },
-    { once: true }
-  );
-  online.disabled = false;
+const freshShell = document.querySelector<HTMLElement>(
+  '[data-fresh-landing-shell]'
+);
+if (freshShell !== null) {
+  startWithFreshLanding(freshShell);
+} else {
+  void import('./boot')
+    .then((mod) => mod.bootProductApp())
+    .catch(handleBootImportFailure);
 }
