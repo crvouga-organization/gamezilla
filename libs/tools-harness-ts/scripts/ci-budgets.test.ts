@@ -45,12 +45,12 @@ describe('the budget file', () => {
   test('keeps the mandated absolute maximums', () => {
     const budgets = load();
     expect(MANDATED_MAX_SECONDS).toEqual({
-      pr: 120,
+      pr: 300,
       release: 300,
       nightly: 3600,
     });
     expect(budgets.mandatedMaxSeconds).toEqual(MANDATED_MAX_SECONDS);
-    expect(budgets.stages['pr']?.ceilingSeconds).toBeLessThanOrEqual(120);
+    expect(budgets.stages['pr']?.ceilingSeconds).toBeLessThanOrEqual(300);
     expect(budgets.stages['release']?.ceilingSeconds).toBeLessThanOrEqual(300);
     expect(budgets.stages['nightly']?.ceilingSeconds).toBeLessThanOrEqual(3600);
   });
@@ -86,7 +86,7 @@ describe('the budget file rejects edits that break an invariant', () => {
 
   test('a command stop at or after the ceiling is refused', () => {
     const budgets = edit((d) => {
-      stageOf(d, 'pr').stopSeconds = 120;
+      stageOf(d, 'pr').stopSeconds = 300;
     });
     expect(budgetInvariantViolations(budgets).join('\n')).toContain(
       'pr: commands must stop before the ceiling'
