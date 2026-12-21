@@ -25,6 +25,8 @@ import type { AccessScopeAccessor } from './use-permission-subject';
 import { usePermissionInputs } from './use-permission-subject';
 import { usePrivacyDecision } from './use-privacy-decision';
 
+const DAY_MS = 86_400_000;
+
 export function useLimitRead(
   key: AppLimit,
   used: Accessor<number>
@@ -69,7 +71,6 @@ export function useMatchedGameAllowance(
   readonly left: Accessor<MatchedGamesLeft | null>;
 } {
   const { policy, subject } = usePermissionInputs();
-  const day = 86_400_000;
   const me = useMyId();
   const rewards = createQuery(() => rewardRows(me()));
   const at = createTimedValue(
@@ -78,7 +79,7 @@ export function useMatchedGameAllowance(
       rewards: rewards.rows(),
       nowMs,
     }),
-    (_, nowMs) => (Math.floor(nowMs / day) + 1) * day
+    (_, nowMs) => (Math.floor(nowMs / DAY_MS) + 1) * DAY_MS
   );
   return {
     isLoading: rewards.isLoading,

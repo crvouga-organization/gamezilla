@@ -57,22 +57,106 @@ type Row = {
   >;
 };
 
-async function publish(tx: SqlTx, row: Row, iso: string): Promise<void> {
-  const document = starterDocumentId(row.gameId, row.id);
-  const revision = starterRevisionId(row.gameId, row.id);
-  const { title, description, difficulty, definition } = row.body;
+type StarterRowEntry = {
+  readonly document: string;
+  readonly revision: string;
+  readonly row: Row;
+};
+
+async function insertDocuments(
+  tx: SqlTx,
+  chunk: readonly StarterRowEntry[],
+  iso: string
+): Promise<void> {
   await tx.run(sql`INSERT INTO puzzle_content_documents
     (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status, created_at, updated_at, deleted_at)
-    VALUES (${document}, ${STARTER_CONTENT_OWNER}, ${row.gameId}, ${row.kind}, ${null}, ${revision}, ${1}, ${'published'}, ${iso}, ${iso}, ${null})
+    VALUES ${bulk(
+      chunk.map(({ document, revision, row }) => [
+        document,
+        STARTER_CONTENT_OWNER,
+        row.gameId,
+        row.kind,
+        null,
+        revision,
+        1,
+        'published',
+        iso,
+        iso,
+        null,
+      ])
+    )}
     ON CONFLICT (id) DO NOTHING`);
+}
+
+async function insertRevisions(
+  tx: SqlTx,
+  chunk: readonly StarterRowEntry[],
+  iso: string
+): Promise<void> {
   await tx.run(sql`INSERT INTO puzzle_content_revisions
     (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version, created_at, updated_at, deleted_at)
-    VALUES (${revision}, ${document}, ${STARTER_CONTENT_OWNER}, ${row.gameId}, ${row.kind}, ${1}, ${title}, ${description}, ${difficulty}, ${definition}, ${row.rulesVersion}, ${iso}, ${iso}, ${null})
+    VALUES ${bulk(
+      chunk.map(({ document, revision, row }) => [
+        revision,
+        document,
+        STARTER_CONTENT_OWNER,
+        row.gameId,
+        row.kind,
+        1,
+        row.body.title,
+        row.body.description,
+        row.body.difficulty,
+        row.body.definition,
+        row.rulesVersion,
+        iso,
+        iso,
+        null,
+      ])
+    )}
     ON CONFLICT (id) DO NOTHING`);
+}
+
+async function insertPublications(
+  tx: SqlTx,
+  chunk: readonly StarterRowEntry[],
+  iso: string
+): Promise<void> {
   await tx.run(sql`INSERT INTO puzzle_content_publications
     (id, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, created_at, updated_at, deleted_at)
-    VALUES (${document}, ${STARTER_CONTENT_OWNER}, ${row.gameId}, ${row.kind}, ${revision}, ${1}, ${'published'}, ${iso}, ${iso}, ${iso}, ${null})
+    VALUES ${bulk(
+      chunk.map(({ document, revision, row }) => [
+        document,
+        STARTER_CONTENT_OWNER,
+        row.gameId,
+        row.kind,
+        revision,
+        1,
+        'published',
+        iso,
+        iso,
+        iso,
+        null,
+      ])
+    )}
     ON CONFLICT (id) DO NOTHING`);
+}
+
+async function publishRows(
+  tx: SqlTx,
+  rows: readonly Row[],
+  iso: string
+): Promise<void> {
+  if (rows.length === 0) return;
+  const entries: StarterRowEntry[] = rows.map((row) => ({
+    document: starterDocumentId(row.gameId, row.id),
+    revision: starterRevisionId(row.gameId, row.id),
+    row,
+  }));
+  await runSqlChunks(entries, 100, async (chunk) => {
+    await insertDocuments(tx, chunk, iso);
+    await insertRevisions(tx, chunk, iso);
+    await insertPublications(tx, chunk, iso);
+  });
 }
 
 type PackStarter = {
@@ -106,26 +190,23 @@ function packDocument(
   };
 }
 
-async function insertPackItems(
+type PackItemRow = readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+  number,
+  string,
+  string,
+  null,
+];
+
+async function insertPackItemRows(
   tx: SqlTx,
-  pack: string,
-  items: readonly PackItemRef[],
-  iso: string
+  rows: readonly PackItemRow[]
 ): Promise<void> {
-  const rows = items.map(
-    (item, position) =>
-      [
-        `${pack}:${position}`,
-        STARTER_CONTENT_OWNER,
-        pack,
-        item.puzzleId,
-        item.revisionId,
-        position,
-        iso,
-        iso,
-        null,
-      ] as const
-  );
+  if (rows.length === 0) return;
   await runSqlChunks(rows, 100, async (chunk) => {
     await tx.run(sql`INSERT INTO puzzle_content_pack_items
       (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position, created_at, updated_at, deleted_at)
@@ -146,21 +227,6 @@ async function insertPackItems(
   });
 }
 
-async function publishPack(
-  tx: SqlTx,
-  game: StarterGame,
-  iso: string
-): Promise<void> {
-  const starter = game.puzzleContent?.starter;
-  if (starter === undefined) return;
-  const items = starter.puzzles.map((puzzle) => ({
-    puzzleId: starterDocumentId(game.id, puzzle.id),
-    revisionId: starterRevisionId(game.id, puzzle.id),
-  }));
-  await publish(tx, packDocument(game, starter, items), iso);
-  await insertPackItems(tx, starterRevisionId(game.id, starter.id), items, iso);
-}
-
 export async function seedStarterContent(
   tx: SqlTx,
   games: readonly StarterGame[],
@@ -170,20 +236,44 @@ export async function seedStarterContent(
   if (problems.length > 0)
     throw new Error(`starter content is not proven: ${problems.join('; ')}`);
   const iso = new Date(nowMs).toISOString();
+  const rows: Row[] = [];
+  const packItems: PackItemRow[] = [];
   for (const game of games) {
-    for (const puzzle of game.puzzleContent?.starter?.puzzles ?? [])
-      await publish(
-        tx,
-        {
-          gameId: game.id,
-          id: puzzle.id,
-          kind: 'puzzle',
-          body: puzzle,
-          rulesVersion: present(game.puzzleContent, 'game.puzzleContent')
-            .rulesVersion,
-        },
-        iso
-      );
-    await publishPack(tx, game, iso);
+    const starter = game.puzzleContent?.starter;
+    if (starter === undefined) continue;
+    const rulesVersion = present(
+      game.puzzleContent,
+      'game.puzzleContent'
+    ).rulesVersion;
+    for (const puzzle of starter.puzzles) {
+      rows.push({
+        gameId: game.id,
+        id: puzzle.id,
+        kind: 'puzzle',
+        body: puzzle,
+        rulesVersion,
+      });
+    }
+    const items = starter.puzzles.map((puzzle) => ({
+      puzzleId: starterDocumentId(game.id, puzzle.id),
+      revisionId: starterRevisionId(game.id, puzzle.id),
+    }));
+    rows.push(packDocument(game, starter, items));
+    const packRevision = starterRevisionId(game.id, starter.id);
+    for (const [position, item] of items.entries()) {
+      packItems.push([
+        `${packRevision}:${position}`,
+        STARTER_CONTENT_OWNER,
+        packRevision,
+        item.puzzleId,
+        item.revisionId,
+        position,
+        iso,
+        iso,
+        null,
+      ]);
+    }
   }
+  await publishRows(tx, rows, iso);
+  await insertPackItemRows(tx, packItems);
 }

@@ -212,7 +212,7 @@ export const startSpaceMutation = defineMutation({
   async run({ tx, env }, { spaceId }) {
     const actorAccountId = env.accountId;
     const actorMemberId = memberId(env);
-    const now = env.now().toISOString();
+    const now = (env.serverNow ?? env.now)().toISOString();
     const [existing, others, seats, access] = await readStartSpaceState(
       { tx, env },
       spaceId,

@@ -57,18 +57,12 @@ function playBotsStartPart1(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       entryProps({
-        onStartBots: () =>
-          new Promise<void>((resolve) => {
-            starts += 1;
-
-            resolve();
-          }),
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
+        onStartBots: async () => {
+          starts += 1;
+        },
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
       })
     );
     expect(filled()).toEqual(['game-session-start']);
@@ -92,59 +86,38 @@ function playBotsStartPart2(): void {
   });
 }
 
-function recordBotCall(calls: string[], label: string): Promise<void> {
-  calls.push(label);
-  return Promise.resolve();
-}
-
 function botBoardPreparation(): void {
-  test('the first bot screen lets you shuffle and start without opening a table first', () => {
+  test('the bot setup screen never shows a private setup board before starting', () => {
     const calls: string[] = [];
     mountBots(() =>
       entryProps({
         quickStart: false,
-        previewComplete: true,
         setupBoard: 'Your fleet',
         onStartBots: async () => {
-          return recordBotCall(calls, 'start');
-        },
-        onRandomSetup: async () => {
-          return recordBotCall(calls, 'shuffle');
+          calls.push('start');
         },
         onChoose: async (choice) => {
-          return recordBotCall(calls, choice.operation);
+          calls.push(choice.operation);
         },
       })
     );
-    expect(screen.getByText('Your fleet')).toBeDefined();
+    expect(screen.queryByText('Your fleet')).toBeNull();
+    expect(shown('game-session-setup-random')).toBe(false);
     // regression: bot-board-setup-omitted-play-bots-mode
     expect(screen.getByTestId('play-bots-mode').textContent).toContain(
       'Play against bots'
     );
     expect(filled()).toEqual(['game-session-start']);
-    expect(calls).toEqual([]);
-    fireEvent.click(screen.getByTestId('game-session-setup-random'));
     fireEvent.click(screen.getByTestId('game-session-start'));
-    expect(calls).toEqual(['shuffle', 'start']);
+    expect(calls).toEqual(['start']);
   });
-  test('the setup board sits in the lobby as a private setup, which gives it the wide measure', () => {
-    mountBots(() =>
-      entryProps({ quickStart: false, setupBoard: 'Your fleet' })
-    );
-    const place = screen
-      .getByText('Your fleet')
-      .closest('[data-place="private-setup"]');
-    expect(place?.closest('[data-component="GameLobbyScreen"]')).not.toBeNull();
-  });
-  test('removing a ship disables start without hiding the board', () => {
+  test('an offline bot game that needs a connection disables Start game', () => {
     mountBots(() =>
       entryProps({
         quickStart: false,
-        previewComplete: false,
-        setupBoard: 'Your fleet',
+        connection: 'needed',
       })
     );
-    expect(screen.getByText('Your fleet')).toBeDefined();
     expect(
       screen.getByTestId('game-session-start').hasAttribute('disabled')
     ).toBe(true);
@@ -186,18 +159,12 @@ function soloBotSetupPart1(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       soloSetup({
-        onStartBots: () =>
-          new Promise<void>((resolve) => {
-            starts += 1;
-
-            resolve();
-          }),
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
+        onStartBots: async () => {
+          starts += 1;
+        },
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
       })
     );
     expect(filled()).toEqual(['game-session-start']);
@@ -216,12 +183,9 @@ function soloBotSetupPart2(): void {
     const chosen: GameSessionInput[] = [];
     mountBots(() =>
       soloSetup({
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
         setup: hostSetup({
           start: UNREADY,
           options: {
@@ -263,42 +227,15 @@ function soloBotSetupPart3(): void {
     let starts = 0;
     mountBots(() =>
       setupProps({
-        onStartBots: () =>
-          new Promise<void>((resolve) => {
-            starts += 1;
-
-            resolve();
-          }),
+        onStartBots: async () => {
+          starts += 1;
+        },
       })
     );
     expect(filled()).toEqual(['game-session-start']);
     expect(shown('game-session-ready')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
-  });
-
-  test('a ready player with a private setup can still take readiness back to rearrange it', () => {
-    mountBots(() =>
-      setupProps({
-        setup: hostSetup({ privateSetup: { complete: true, locked: true } }),
-      })
-    );
-    expect(screen.getByTestId('game-session-ready').textContent).toBe(
-      "I'm not ready"
-    );
-  });
-
-  test('an incomplete private setup is still arranged first', () => {
-    mountBots(() =>
-      soloSetup({
-        setup: hostSetup({
-          privateSetup: { complete: false, locked: false },
-          start: { ...UNREADY, readiness: { ready: false, blocked: true } },
-        }),
-      })
-    );
-    expect(shown('game-session-setup-random')).toBe(true);
-    expect(shown('game-session-start')).toBe(false);
   });
 }
 
@@ -339,12 +276,9 @@ describe('a set-up that includes another person', () => {
     mountBots(() =>
       soloSetup({
         setup: withGuest(UNREADY),
-        onStartBots: () =>
-          new Promise<void>((resolve) => {
-            starts += 1;
-
-            resolve();
-          }),
+        onStartBots: async () => {
+          starts += 1;
+        },
       })
     );
     expect(filled()).toEqual(['game-session-ready']);
@@ -412,12 +346,9 @@ describe('pre-setup game options', () => {
       entryProps({
         quickStart: true,
         setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
       })
     );
     expect(shown('play-bots-white')).toBe(false);
@@ -441,12 +372,9 @@ describe('pre-setup game options', () => {
       entryProps({
         quickStart: true,
         setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
       })
     );
     expect(shown('game-session-option-arena-labyrinth')).toBe(true);

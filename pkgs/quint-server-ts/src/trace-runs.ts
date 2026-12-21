@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ItfTrace } from '@pkgs/quint-shared-ts/itf';
 import type {
   ModelParameters,
@@ -13,6 +14,7 @@ import { DEFAULT_REPLAY_TRACES } from '@pkgs/quint-shared-ts/wall';
 
 export type TraceRun = { readonly variant?: TraceVariant };
 export const ONCE: readonly TraceRun[] = [{}];
+const MAX_TRACE_VARIANTS = 10_000;
 
 export function runContext(ctx: TraceContext, run: TraceRun): TraceContext {
   const variant = run.variant;
@@ -38,9 +40,9 @@ export function runsOfTrace(
   runs: readonly TraceRun[],
   cover: ReadonlySet<number>
 ): readonly TraceRun[] {
-  return runs.length <= 1 || cover.has(i)
-    ? runs
-    : [present(runs[i % runs.length], 'runs[i % runs.length]')];
+  if (runs.length <= 1 || cover.has(i)) return runs;
+  assert.positiveInteger(runs.length, 'trace runs must be non-empty');
+  return [present(runs[i % runs.length], 'runs[i % runs.length]')];
 }
 
 export type TraceSlice = { readonly index: number; readonly count: number };
@@ -51,6 +53,10 @@ export function runInSlice(
   runCount: number,
   slice: TraceSlice
 ): boolean {
+  assert.positiveInteger(
+    slice.count,
+    'trace slice count must be a positive integer'
+  );
   return (test * runCount + run) % slice.count === slice.index;
 }
 
@@ -95,12 +101,23 @@ function sliceDrawReplays(
   profile: ReplayProfile,
   slice: TraceSlice
 ): number {
-  const runs: readonly TraceRun[] =
-    plan.variants <= 1
-      ? ONCE
-      : Array.from({ length: plan.variants }, (_, index) => ({
-          variant: { id: String(index), label: String(index) },
-        }));
+  const variantCount = plan.variants;
+  let runs: readonly TraceRun[] = ONCE;
+  if (variantCount > 1) {
+    assert.nonNegativeInteger(
+      variantCount,
+      'trace variant count must be a non-negative integer'
+    );
+    assert.inRange(
+      variantCount,
+      0,
+      MAX_TRACE_VARIANTS,
+      'trace variant count must be bounded'
+    );
+    runs = Array.from({ length: variantCount }, (_, index) => ({
+      variant: { id: String(index), label: String(index) },
+    }));
+  }
   const mine = (test: number, run: TraceRun): boolean =>
     runInSlice(test, runs.indexOf(run), runs.length, slice);
   return (

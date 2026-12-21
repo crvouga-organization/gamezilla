@@ -1,3 +1,80 @@
+import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import {
+  resultScopeQualifier,
+  scopeHash,
+} from '@pkgs/sync-engine-shared-ts/canonical';
+import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type {
+  QueryRequestItem,
+  QueryResponse,
+} from '@pkgs/sync-engine-shared-ts/v2';
+import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
+import type { MergeApplierDeps } from './merge';
+import type * as queryRetry from './query-network-retry';
+
+export type QueryRequest = QueryRequestItem;
+
+export type QuerySubscriptionSpec = {
+  readonly name: string;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly version?: number;
+  readonly period?: string;
+  readonly settleOnNetworkError?: boolean;
+  readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
+};
+
+export type QuerySubscription = {
+  readonly unsubscribe: () => void;
+  readonly waitForFirstSync: () => Promise<void>;
+};
+
+export type ActiveSubscription = {
+  readonly scope: string;
+  readonly name: string;
+  readonly params: Readonly<Record<string, unknown>>;
+};
+
+export type SubscriptionRuntimeOptions = {
+  readonly db: SqlClient;
+  readonly postQueries: (
+    requests: readonly QueryRequest[]
+  ) => Promise<readonly QueryResponse[]>;
+  readonly getMergeDeps: () => MergeApplierDeps;
+  readonly queryRegistry?: QueryRegistry | undefined;
+  readonly onError: (error: unknown) => void;
+  readonly onSynced: () => void;
+  readonly onSweepStarted?: (scopes: readonly string[]) => void;
+  readonly onScopeSettled?: (scope: string) => void;
+  readonly lifecycle?: AppLifecycle | undefined;
+  readonly untilReachable?: queryRetry.UntilReachable | undefined;
+  readonly timers: Timers;
+  readonly now?: (() => number) | undefined;
+  readonly coalesceMs?: number;
+  readonly reconcileIntervalMs?: number | undefined;
+  readonly retention?: RetentionLimits | undefined;
+  readonly actorId: () => string;
+};
+
+export function scopeOfSpec(
+  spec: QuerySubscriptionSpec,
+  actorId: string
+): string {
+  return scopeHash(
+    spec.name,
+    spec.params,
+    spec.version === undefined
+      ? undefined
+      : resultScopeQualifier({
+          version: spec.version,
+          period: spec.period ?? null,
+          actorId,
+        })
+  );
+}
+
 export type PendingSweep = 'all' | Set<string>;
 
 export type FlushWaiter = {

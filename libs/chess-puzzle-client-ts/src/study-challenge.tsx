@@ -13,6 +13,7 @@ import {
   useStudySession,
 } from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
 import {
   GameActivity,
@@ -195,7 +196,11 @@ function ProgressList(props: { options: Options }) {
           ? [{ line, clean: score.clean, attempts: score.attempts }]
           : [];
       })
-      .sort((a, b) => a.clean / b.attempts - b.clean / a.attempts)
+      .sort((a, b) => {
+        assert.positiveInteger(a.attempts, 'tactic attempts must be positive');
+        assert.positiveInteger(b.attempts, 'tactic attempts must be positive');
+        return a.clean / b.attempts - b.clean / a.attempts;
+      })
   );
   return (
     <Show when={ranked().length > 0}>
@@ -209,14 +214,22 @@ function ProgressList(props: { options: Options }) {
         <Narrative purpose="label">{t`First-try solves · weakest first`}</Narrative>
         <Narrative purpose="metadata">{t`A hint or a wrong move counts once. Select a tactic to practise it again.`}</Narrative>
         <For each={ranked()}>
-          {(row) => (
-            <Action
-              scope="item"
-              purpose="alternative"
-              label={t`${row.line.title} · ${row.clean}/${row.attempts} · ${Math.round((row.clean * 100) / row.attempts)}%`}
-              run={() => props.options.open({ line: row.line, practice: true })}
-            />
-          )}
+          {(row) => {
+            assert.positiveInteger(
+              row.attempts,
+              'tactic row attempts must be positive'
+            );
+            return (
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={t`${row.line.title} · ${row.clean}/${row.attempts} · ${Math.round((row.clean * 100) / row.attempts)}%`}
+                run={() =>
+                  props.options.open({ line: row.line, practice: true })
+                }
+              />
+            );
+          }}
         </For>
       </Show>
     </Show>

@@ -179,3 +179,17 @@ test('classic exports retain one-based columns and notices label the correct clo
   }
   expect(matchmaking.notice.ending('checkmate')).toBeUndefined();
 });
+
+test('recognizes checks the c4 prefix before decoding non-Connect-Four positions', () => {
+  expect(rules.recognizes(rules.initial())).toBe(true);
+  expect(rules.recognizes('c4:not-valid')).toBe(false);
+  expect(rules.recognizes('pong:{"phase":"playing"}')).toBe(false);
+  expect(
+    rules.recognizes(
+      'lc:L1;40;28;2;15;2;c;0;1;0,0;-;-;9,6,R1/30,21,L1;;249.a620.b249.'
+    )
+  ).toBe(false);
+  expect(
+    rules.recognizes('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
+  ).toBe(false);
+});

@@ -5,6 +5,7 @@ import {
   reconcileCheckpoint,
 } from '@libs/synthetic-population-shared-ts/config';
 import type { Inspection } from '@libs/synthetic-population-shared-ts/inspection';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import {
@@ -61,6 +62,8 @@ export class SessionRuntime {
       send: (value: SessionOutput) => void;
     }
   ) {
+    assert.nonEmptyString(origin, 'session runtime origin must be non-empty');
+    assert.defined(ports.timers, 'session runtime requires timers');
     this.checkpoint = reconcileCheckpoint(
       assignment.checkpoint,
       ports.clock.now(),
@@ -84,6 +87,10 @@ export class SessionRuntime {
     }
   }
   private async restoreTracked(): Promise<void> {
+    assert.defined(
+      this.ports.openApplication,
+      'session runtime restoreTracked requires openApplication'
+    );
     this.restoring = this.restore();
     try {
       await this.restoring;
@@ -92,6 +99,7 @@ export class SessionRuntime {
     }
   }
   receive(value: Exclude<SessionInput, { type: 'start' }>): void {
+    assert.defined(value, 'session runtime input must be defined');
     if (value.type === 'stop') {
       void this.close();
       return;
@@ -111,10 +119,18 @@ export class SessionRuntime {
   }
   private wakeNow(): void {
     if (this.stopped || this.ticking) return;
+    assert.nonNegative(
+      this.nextActionAt,
+      'wakeNow requires non-negative nextActionAt timestamp'
+    );
     this.nextActionAt = 0;
     this.loop.arm(1);
   }
   private async restore(): Promise<void> {
+    assert.defined(
+      this.ports.openApplication,
+      'session runtime restore requires openApplication'
+    );
     this.activated = false;
     const instance = await this.ports.openApplication(this.applicationInput());
     if (this.stopped) {
@@ -151,6 +167,7 @@ export class SessionRuntime {
     };
   }
   private createBehavior(instance: Instance): SyntheticUserApplication {
+    assert.defined(instance, 'createBehavior requires an application instance');
     const random = createHarnessIds(this.checkpoint.policySeed).random;
     for (let index = 0; index < this.checkpoint.decisions; index += 1) random();
     return new SyntheticUserApplication(instance.driver, {
@@ -170,6 +187,10 @@ export class SessionRuntime {
     });
   }
   private observeUiAction(action: UiAction): void {
+    assert.nonEmptyString(
+      action.action,
+      'observed UI action name must be non-empty'
+    );
     const next = this.actions.slice();
     const pendingIndex =
       action.outcome === 'started'
@@ -225,6 +246,7 @@ export class SessionRuntime {
       : Math.min(paced, Math.max(1, wake - this.ports.clock.now()));
   }
   private async tick(): Promise<void> {
+    assert.defined(this.loop, 'session runtime tick requires timer loop');
     this.ticking = true;
     try {
       await this.advance();
@@ -236,6 +258,7 @@ export class SessionRuntime {
     }
   }
   private async advance(): Promise<void> {
+    assert.defined(this.ports.clock, 'session runtime advance requires clock');
     const live = this.liveApplication();
     if (live === null) return;
     const renewal = this.renewal;
@@ -289,11 +312,14 @@ export class SessionRuntime {
     );
   }
   private completeRestoration(behavior: SyntheticUserApplication): void {
+    assert.defined(behavior, 'completeRestoration requires behavior');
     if (!this.restorationPending || !behavior.reconciled()) return;
     this.restorationPending = false;
     this.lifecycleEvent('SessionRestored');
   }
   private publishCheckpoint({ instance, behavior }: Live): void {
+    assert.defined(instance, 'publishCheckpoint requires instance');
+    assert.defined(behavior, 'publishCheckpoint requires behavior');
     const route = instance.route();
     this.checkpoint = {
       ...this.checkpoint,
@@ -313,6 +339,10 @@ export class SessionRuntime {
     });
   }
   private sendRequestedInspection(): void {
+    assert.defined(
+      this.ports.send,
+      'sendRequestedInspection requires send port'
+    );
     const instance = this.instance;
     const behavior = this.behavior;
     if (instance === null || behavior === null) return;
@@ -356,6 +386,10 @@ export class SessionRuntime {
   }
   private async recover(error: unknown): Promise<void> {
     if (this.stopped || this.recovering) return;
+    assert.defined(
+      this.checkpoint,
+      'recover requires an active session checkpoint'
+    );
     this.recovering = true;
     this.lifecycleEvent('SessionInterrupted');
     this.lifecycleEvent('RecoveryStarted');
@@ -406,6 +440,7 @@ export class SessionRuntime {
   }
   async close(): Promise<void> {
     if (this.stopped) return;
+    assert.defined(this.loop, 'session runtime close requires loop handle');
     this.stopped = true;
     this.loop.cancel();
     this.signInLinks.deliver(null);

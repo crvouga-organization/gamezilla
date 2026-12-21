@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
 import type {
   MembershipProviderEnv,
@@ -26,6 +27,10 @@ class LazyStripeMembershipBilling implements MembershipBilling {
   constructor(private readonly load: () => Promise<MembershipBilling>) {}
 
   private billing(): Promise<MembershipBilling> {
+    assert.ok(
+      typeof this.load === 'function',
+      'lazy Stripe billing loader must be a function'
+    );
     this.pending ??= this.load().catch((error: unknown) => {
       this.pending = undefined;
       throw error;
@@ -109,6 +114,11 @@ export const STRIPE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
       { callbackUrl: env.callbackUrl },
       env.log
     );
+    if (result.newWebhookSecret !== null) {
+      env.log.warn(
+        `stripe: created webhook endpoint ${result.webhookEndpointId}; store its secret as ${StripeSecretKeys.webhookSecret}`
+      );
+    }
     return {
       products: result.products.length,
       prices: result.prices.length,

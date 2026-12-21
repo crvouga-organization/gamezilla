@@ -128,8 +128,12 @@ export class ElevenLabsTtsProvider implements TtsProvider {
       !response.headers.get('content-type')?.startsWith('audio/')
     )
       throw new TtsProviderError('Invalid audio response', this.id);
+    assert.positiveInteger(
+      buffer.byteLength,
+      'ElevenLabs audio response byteLength must be a positive integer'
+    );
     return {
-      bytes: new Uint8Array(buffer),
+      bytes: new Uint8Array(buffer, 0, buffer.byteLength),
       contentType: contentTypeFor(input.format),
     };
   }

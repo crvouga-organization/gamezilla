@@ -1,4 +1,7 @@
-import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  gameSessionAwaitingSetup,
+  gameSessionPlayingSide,
+} from '@libs/game-session-shared-ts/game-session-state';
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 function canPlayLive(model: GameSessionFrameModel): boolean {
@@ -18,6 +21,7 @@ export function livePlayerSide(
   if (
     !review.live() ||
     game?.status !== 'active' ||
+    gameSessionAwaitingSetup(game) ||
     side === null ||
     game.standIns.includes(side) ||
     !canPlayLive(model)

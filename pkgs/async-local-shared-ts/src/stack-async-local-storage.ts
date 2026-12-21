@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 function isThenable(value: unknown): boolean {
   return (
     (typeof value === 'object' || typeof value === 'function') &&
@@ -20,6 +22,7 @@ export class StackAsyncLocalStorage<T> {
   enable(): void {}
 
   enterWith(store: T): void {
+    assert.array(this.stack, 'async local storage stack must be an array');
     this.store = store;
   }
 
@@ -28,6 +31,10 @@ export class StackAsyncLocalStorage<T> {
   }
 
   run<R>(store: T, callback: (...args: never[]) => R, ...args: never[]): R {
+    assert.ok(
+      typeof callback === 'function',
+      'async local storage run requires a callback function'
+    );
     this.stack.push(this.store);
     this.store = store;
     const restore = (): void => {

@@ -300,7 +300,7 @@ export function useFrameBoard(
           review.reviewing() && presentation(position()).directBoard === true
       )
     ),
-    () => presentation(position()).canFlip
+    () => presentation(model.current()?.fen ?? position()).canFlip
   );
   const frame = createMemo(() => {
     const game = model.current();

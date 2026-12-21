@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
 import {
   type CompanionMood,
@@ -97,6 +98,10 @@ export class ChessReviewer {
   private readonly named = new Set<string>();
 
   constructor(viewer: string | null) {
+    assert.ok(
+      viewer === null || typeof viewer === 'string',
+      'chess reviewer viewer must be a string or null'
+    );
     this.viewer = viewer === 'white' || viewer === 'black' ? viewer : null;
   }
 

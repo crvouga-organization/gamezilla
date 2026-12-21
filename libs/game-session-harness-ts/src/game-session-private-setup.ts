@@ -1,13 +1,23 @@
+import {
+  gameSessionAwaitingSetup,
+  gameSessionSetupReadySides,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
+import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import { readGameSessionProbe } from './game-session-probe';
-import { gameSessionReference, sendGameSessionChoice } from './game-session-ui';
+import {
+  gameSessionReference,
+  sendGameSessionChoice,
+  waitGameSessionSettled,
+} from './game-session-ui';
 import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameAt } from './harness-game-of';
 import { keepOwnPrivateSetup } from './own-private-setups';
 
 const GAME_SESSION_SETUP_BOARD = 'game-session-setup';
+const CHOOSE = 'game-session-setup-choose';
 
 async function openGameSessionSetupBoard(
   s: ProductHarness,
@@ -45,9 +55,9 @@ async function boardTakesSetup(
   return (
     game !== null &&
     probe.connected &&
-    game.status === 'configuring' &&
+    gameSessionAwaitingSetup(game) &&
     probe.mySide !== null &&
-    !game.ready.includes(probe.mySide) &&
+    !gameSessionSetupReadySides(game).includes(probe.mySide) &&
     (await openGameSessionSetupBoard(s, actor))
   );
 }
@@ -67,6 +77,35 @@ export const arrangeGameSessionPrivateSetup = scenarioAction({
   },
 });
 
+export const chooseGameSessionPrivateSetup = scenarioAction({
+  name: 'chooseGameSessionPrivateSetup',
+  act: async (s, actor: string) => {
+    const { probe } = await screenOf(s, actor);
+    const ui = await actorUi(s, actor);
+    await bringToFront(s, actor);
+    const control = ui.get(CHOOSE);
+    const enabled =
+      (await control.isVisible()) &&
+      controlIsEnabled(
+        await control.attribute('disabled'),
+        await control.attribute('aria-disabled')
+      );
+    if (enabled) {
+      await control.tap();
+      await waitGameSessionSettled(s, actor, probe.settled);
+      return;
+    }
+    const arranged = probe.privateSetup?.arranged;
+    if (arranged) {
+      await sendGameSessionChoice(s, actor, {
+        operation: 'setup',
+        setup: arranged,
+        ...(await gameSessionReference(s, actor)),
+      });
+    }
+  },
+});
+
 export const changeGameSessionPrivateSetup = scenarioAction({
   name: 'changeGameSessionPrivateSetup',
   act: async (s, actor: string, setup: string) => {
@@ -81,7 +120,7 @@ export const changeGameSessionPrivateSetup = scenarioAction({
       return;
     }
     await sendGameSessionChoice(s, actor, {
-      operation: 'ready',
+      operation: 'setup',
       setup,
       ...(await gameSessionReference(s, actor)),
     });

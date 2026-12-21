@@ -9,7 +9,7 @@ function registerAbsenceAndBulkDeleteTests(currentStore: CurrentStore): void {
   test('bulk delete removes only the named keys and tolerates absent keys', async () => {
     const store = currentStore();
     for (const key of ['bulk/a', 'bulk/b', 'bulk/keep'])
-      await store.put(key, new Uint8Array([1]), 'text/plain');
+      await store.put(key, Uint8Array.from([1]), 'text/plain');
     await store.deleteMany(['bulk/a', 'bulk/missing', 'bulk/b', 'bulk/a']);
     expect(await store.head('bulk/a')).toBe(false);
     expect(await store.head('bulk/b')).toBe(false);
@@ -30,7 +30,7 @@ function registerAbsenceAndBulkDeleteTests(currentStore: CurrentStore): void {
 function registerWriteAndReadTests(currentStore: CurrentStore): void {
   test('put then get round-trips bytes and contentType', async () => {
     const store = currentStore();
-    const bytes = new Uint8Array([1, 2, 3, 4, 5]);
+    const bytes = Uint8Array.from([1, 2, 3, 4, 5]);
     await store.put('k', bytes, 'application/octet-stream');
     const result = await store.get('k');
     expect(result).not.toBeNull();
@@ -42,14 +42,14 @@ function registerWriteAndReadTests(currentStore: CurrentStore): void {
 
   test('head returns true after put', async () => {
     const store = currentStore();
-    await store.put('k', new Uint8Array([1]), 'text/plain');
+    await store.put('k', Uint8Array.from([1]), 'text/plain');
     expect(await store.head('k')).toBe(true);
   });
 
   test('put is idempotent and overwrites', async () => {
     const store = currentStore();
-    await store.put('k', new Uint8Array([1]), 'text/plain');
-    await store.put('k', new Uint8Array([9, 9]), 'application/json');
+    await store.put('k', Uint8Array.from([1]), 'text/plain');
+    await store.put('k', Uint8Array.from([9, 9]), 'application/json');
     const result = await store.get('k');
     expect(result).not.toBeNull();
     if (result === null) return;
@@ -59,7 +59,7 @@ function registerWriteAndReadTests(currentStore: CurrentStore): void {
 
   test('delete removes the key', async () => {
     const store = currentStore();
-    await store.put('k', new Uint8Array([1]), 'text/plain');
+    await store.put('k', Uint8Array.from([1]), 'text/plain');
     await store.delete('k');
     expect(await store.head('k')).toBe(false);
     expect(await store.get('k')).toBeNull();
@@ -73,9 +73,9 @@ function registerWriteAndReadTests(currentStore: CurrentStore): void {
 function registerListingTests(currentStore: CurrentStore): void {
   test('listKeys returns sorted keys and respects prefix', async () => {
     const store = currentStore();
-    await store.put('b', new Uint8Array([1]), 'text/plain');
-    await store.put('a/x', new Uint8Array([2]), 'text/plain');
-    await store.put('a/y', new Uint8Array([3]), 'text/plain');
+    await store.put('b', Uint8Array.from([1]), 'text/plain');
+    await store.put('a/x', Uint8Array.from([2]), 'text/plain');
+    await store.put('a/y', Uint8Array.from([3]), 'text/plain');
     expect([...(await store.listKeys())]).toEqual(['a/x', 'a/y', 'b']);
     expect([...(await store.listKeys('a/'))]).toEqual(['a/x', 'a/y']);
   });

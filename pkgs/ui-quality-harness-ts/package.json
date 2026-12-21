@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "experience:coverage": "bun scripts/experience.ts",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test tests",
-    "experience:coverage": "bun scripts/experience.ts",
     "ui-quality": "bun scripts/run.ts",
     "ui-quality:prepare": "bun scripts/prepare.ts",
     "ui-quality:report": "bun scripts/report-cli.ts",
     "ui-quality:shard": "bun scripts/shard.ts"
+  },
+  "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@pkgs/experience-coverage-harness-ts": "workspace:*",

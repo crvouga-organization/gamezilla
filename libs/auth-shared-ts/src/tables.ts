@@ -9,7 +9,7 @@ export const authUsers = defineTable({
   },
 });
 
-const authDevices = defineTable({
+export const authDevices = defineTable({
   domain: 'auth',
   name: 'auth_devices',
   columns: {

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   computeSemanticEffectiveVolume,
   semanticBusFor,
@@ -213,6 +214,10 @@ function selectVariantIndex(
   if (count <= 1 || family.repeatPolicy === 'single') {
     return { index: 0, rngState: state.rngState };
   }
+  assert.positiveInteger(
+    count,
+    'variant count must be positive when selecting among multiple variants'
+  );
   const previous = state.lastVariantBySound[family.id];
   if (family.repeatPolicy === 'round-robin') {
     const nextIdx = previous === undefined ? 0 : (previous + 1) % count;

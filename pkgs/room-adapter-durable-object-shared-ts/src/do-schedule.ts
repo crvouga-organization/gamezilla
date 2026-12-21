@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import {
@@ -46,6 +47,13 @@ export class DoAlarmHub {
   ) {}
 
   setModuleEarliest(moduleName: string, at: number | null): Promise<void> {
+    assert.nonEmptyString(
+      moduleName,
+      'DO alarm hub moduleName must be non-empty'
+    );
+    if (at !== null) {
+      assert.integer(at, 'DO alarm timestamp must be an integer');
+    }
     const update = () => {
       this.earliestByModule.set(moduleName, at);
       return this.rearm();

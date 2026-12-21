@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type AsyncStatus =
   | 'idle'
   | 'running'
@@ -176,17 +178,30 @@ class AsyncRunnerImpl<TResult, TArgs extends unknown[]>
   private setState(next: StateUpdate<TResult>): void {
     if (!this.live) return;
     const resolved = typeof next === 'function' ? next(this.state) : next;
+    assert.nonEmptyString(
+      resolved.status,
+      'async runner state transition must produce a valid status'
+    );
     if (resolved === this.state) return;
     this.state = resolved;
     for (const listener of [...this.listeners]) listener();
   }
 
   private cancelInFlight(reason: string): void {
+    assert.nonNegativeInteger(
+      this.latestRequestId,
+      'async runner request id must be a non-negative integer'
+    );
     this.latestRequestId += 1;
     for (const { abortController } of this.inFlight.values()) {
       abortController.abort(reason);
     }
     this.inFlight.clear();
+    assert.equals(
+      this.inFlight.size,
+      0,
+      'async runner in-flight map must be empty after cancel'
+    );
   }
 }
 

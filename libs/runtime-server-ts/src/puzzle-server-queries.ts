@@ -262,7 +262,6 @@ async function packProgressServer(
           actor,
           gameId: params.gameId,
           bundled,
-          unfinished: unfinishedBy(actor),
         })
       ),
       ctx.db.query(

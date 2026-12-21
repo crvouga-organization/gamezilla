@@ -12,7 +12,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { For, Show } from 'solid-js';
+import { type Accessor, createMemo, For, Show } from 'solid-js';
 import {
   GameLobbyDock,
   GameLobbyScreen,
@@ -71,7 +71,7 @@ export type GameMenuScreenProps = {
 };
 
 function ChoiceTile(props: {
-  choice: GameMenuChoice;
+  choice: Accessor<GameMenuChoice | undefined>;
   opening: boolean;
 }): JSX.Element {
   const confirmNavigation = useConfirmNavigation();
@@ -83,18 +83,24 @@ function ChoiceTile(props: {
       class={`${styles['tile']} clickable clickableTint`}
       aria-busy={props.opening ? 'true' : undefined}
       onClick={() => {
+        const current = props.choice();
+        if (current === undefined) return;
         cue('forward');
-        confirmNavigation(props.choice.onClick);
+        confirmNavigation(current.onClick);
       }}
-      {...dataAttrs({ component: 'GameMenuChoice', ...props.choice.dataSet })}
+      {...dataAttrs({
+        component: 'GameMenuChoice',
+        ...props.choice()?.dataSet,
+      })}
     >
-      <Subject
-        subject={destinations[props.choice.destination]}
-        use="destination"
-      />
+      <Show when={props.choice()?.destination}>
+        {(destination) => (
+          <Subject subject={destinations[destination()]} use="destination" />
+        )}
+      </Show>
       <span class={styles['words']}>
-        <span class="text textHeading">{props.choice.title}</span>
-        <Show when={props.choice.status}>
+        <span class="text textHeading">{props.choice()?.title}</span>
+        <Show when={props.choice()?.status}>
           {(status) => (
             <span class={`${styles['status']} text textCaption`}>
               {status()}
@@ -111,6 +117,17 @@ function ChoiceTile(props: {
 
 /** A centered game identity followed by every destination in the game's order. */
 export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
+  const choiceByKey = createMemo(
+    () => new Map(props.choices.map((choice) => [choice.key, choice]))
+  );
+  const choiceKeys = createMemo(
+    () => props.choices.map((choice) => choice.key),
+    {
+      equals: (prev, next) =>
+        prev.length === next.length &&
+        prev.every((key, index) => key === next[index]),
+    }
+  );
   return (
     <GameLobbyScreen
       screenId={props.screenId}
@@ -135,12 +152,12 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
         </div>
       </header>
       <ul class={styles['grid']}>
-        <For each={props.choices}>
-          {(choice) => (
+        <For each={choiceKeys()}>
+          {(key) => (
             <li class={styles['item']}>
               <ChoiceTile
-                choice={choice}
-                opening={props.opening === choice.key}
+                choice={() => choiceByKey().get(key)}
+                opening={props.opening === key}
               />
             </li>
           )}
@@ -216,9 +233,11 @@ export function Preparation(
 }
 type Step =
   | {
-      task: 'start' | 'search';
+      task: 'start';
+      reserveStart?: boolean | undefined;
       progress: JSX.Element;
     }
+  | { task: 'search'; progress: JSX.Element }
   | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
 /** Explain one requirement in the preparation sequence. */
 export function PreparationStep(
@@ -227,10 +246,25 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
-      statusLines={2}
+      reserveStart={
+        props.task === 'opening' ||
+        (props.task === 'start' && props.reserveStart)
+      }
+      statusLines={props.task === 'opening' ? 2 : undefined}
     >
       {props.children}
     </GameLobbyDock>
+  );
+}
+
+/** Leave room for the seat badges to wrap as a live player name arrives. */
+export function SetupSeatIdentity(props: {
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+      {props.children}
+    </div>
   );
 }
 

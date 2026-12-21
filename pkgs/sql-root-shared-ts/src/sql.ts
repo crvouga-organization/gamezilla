@@ -194,8 +194,21 @@ function flattenSql(
   );
 
   const valuesLength = countFlattenedValues(rawValues);
+  assert.inRange(
+    valuesLength,
+    0,
+    MAX_BOUND_VALUES,
+    'Sql: flattened value count must be within MAX_BOUND_VALUES'
+  );
+  const stringsLength = valuesLength + 1;
+  assert.inRange(
+    stringsLength,
+    1,
+    MAX_BOUND_VALUES + 1,
+    'Sql: flattened string count must be within MAX_BOUND_VALUES + 1'
+  );
   const values = new Array<Value>(valuesLength);
-  const strings = new Array<string>(valuesLength + 1);
+  const strings = new Array<string>(stringsLength);
   strings[0] = atString(rawStrings, 0, 'raw-prefix');
 
   let pos = 0;

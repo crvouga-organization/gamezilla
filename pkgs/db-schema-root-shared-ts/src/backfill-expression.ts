@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 type BackfillFunction = 'coalesce' | 'trim' | 'lower' | 'upper';
 
@@ -248,6 +249,7 @@ class Parser {
   }
 
   private attachToExpr(frame: ExprFrame, value: BackfillExpression): void {
+    assert.nonNegativeInteger(this.at, 'parser cursor must be non-negative');
     frame.parts.push(value);
     if (this.isPunct('||')) {
       this.at += 1;
@@ -258,12 +260,14 @@ class Parser {
   }
 
   private closeGroup(value: BackfillExpression): void {
+    assert.nonNegativeInteger(this.at, 'parser cursor must be non-negative');
     this.expect(')');
     this.frames.pop();
     this.pending = value;
   }
 
   private attachToCall(frame: CallFrame, value: BackfillExpression): void {
+    assert.nonNegativeInteger(this.at, 'parser cursor must be non-negative');
     frame.args.push(value);
     if (this.isPunct(',')) {
       this.at += 1;
@@ -287,6 +291,7 @@ class Parser {
   }
 
   private readTerm(): void {
+    assert.nonNegativeInteger(this.at, 'parser cursor must be non-negative');
     const depth = this.currentDepth();
     const token = this.take();
     switch (token.kind) {
@@ -313,6 +318,7 @@ class Parser {
   }
 
   private readWord(word: string, depth: number): void {
+    assert.nonEmptyString(word, 'parser word token must be non-empty');
     const lower = word.toLowerCase();
     if (this.isPunct('(')) {
       this.openCall(word, lower, depth);
@@ -327,6 +333,7 @@ class Parser {
   }
 
   private openCall(word: string, name: string, depth: number): void {
+    assert.nonEmptyString(word, 'parser call name must be non-empty');
     if (!isBackfillFunction(name)) {
       return fail(this.source, `function '${word}' is not allowed`);
     }
@@ -351,6 +358,7 @@ class Parser {
   }
 
   private take(): Token {
+    assert.nonNegativeInteger(this.at, 'parser cursor must be non-negative');
     const token = this.peek();
     if (token === undefined) return fail(this.source, 'unexpected end');
     this.at += 1;
@@ -367,6 +375,10 @@ class Parser {
   }
 
   private expect(value: string): void {
+    assert.nonEmptyString(
+      value,
+      'expected punctuation token must be non-empty'
+    );
     if (!this.isPunct(value)) {
       return fail(this.source, `expected '${value}'`);
     }

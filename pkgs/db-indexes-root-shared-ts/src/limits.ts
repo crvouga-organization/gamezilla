@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const LIMITS = Object.freeze({
   maxStatements: 4096,
   maxTablesPerStatement: 16,
@@ -16,12 +18,14 @@ export const LIMITS = Object.freeze({
   hash8HexLength: 8,
 } as const);
 
-class LimitExceededError extends Error {
+export class LimitExceededError extends Error {
   readonly value: number;
   readonly limit: number;
   readonly label: string;
 
   constructor(label: string, value: number, limit: number) {
+    assert.nonEmptyString(label, 'limit error requires non-empty label');
+    assert.nonNegative(limit, 'limit error requires non-negative limit');
     super(`${label}: exceeds limit ${String(limit)} (got ${String(value)})`);
     this.name = 'LimitExceededError';
     this.label = label;

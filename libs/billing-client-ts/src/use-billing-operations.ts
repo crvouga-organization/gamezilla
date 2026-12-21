@@ -32,6 +32,9 @@ function useBillingOperationDeps(): BillingOperationDeps {
 
 export function useSubscribe(): (args: {
   readonly returnUrl: string;
+  readonly priceKey?: string | undefined;
+  readonly currency?: string | undefined;
+  readonly promotionCode?: string | undefined;
 }) => Promise<string> {
   const deps = useBillingOperationDeps();
   return (args) => runProviderHandoff(deps, startCheckout, args);

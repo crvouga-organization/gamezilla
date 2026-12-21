@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ObjectStoreWithPrefix } from './impl-with-prefix';
 import type { ObjectStore, StoredObject } from './interface';
 
@@ -22,7 +23,7 @@ type CacheProbe = {
 };
 
 function stored(bytes: Uint8Array, contentType: string): StoredObject {
-  const copy = new Uint8Array(bytes);
+  const copy = bytes.slice();
   return {
     body: new ReadableStream<Uint8Array>({
       start(controller) {
@@ -36,7 +37,12 @@ function stored(bytes: Uint8Array, contentType: string): StoredObject {
 }
 
 async function bytesOf(value: StoredObject): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(value.body).arrayBuffer());
+  const buffer = await new Response(value.body).arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    'layered object byte length must be non-negative'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
 }
 
 class ObjectStoreImplLayered implements ObjectStore {
@@ -46,6 +52,14 @@ class ObjectStoreImplLayered implements ObjectStore {
   private readonly staleOnError: boolean;
 
   constructor(private readonly options: LayeredObjectStoreOptions) {
+    assert.defined(
+      options.primary,
+      'layered object store requires primary store'
+    );
+    assert.ok(
+      typeof options.now === 'function',
+      'layered object store requires clock function'
+    );
     if (options.cacheTtlMs <= 0) throw new Error('cacheTtlMs must be positive');
     this.maxCacheBytes = options.maxCacheBytes ?? 8 * 1024 * 1024;
     this.staleOnError = options.staleOnError ?? false;

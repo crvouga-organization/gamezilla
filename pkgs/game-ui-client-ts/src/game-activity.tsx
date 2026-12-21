@@ -31,19 +31,14 @@ const chapters = {
   progress: { testid: 'puzzle-attempt-panel' },
 };
 function chapterName(request: Topic): JSX.Element {
-  switch (request.topic) {
-    case 'rules':
-      return <Trans>Options</Trans>;
-    case 'standings':
-      return <Trans>Match leaderboard</Trans>;
-    case 'match-moves':
-    case 'session-moves':
-      return <Trans>Moves</Trans>;
-    case 'private-setup':
-      return <Trans>Private setups</Trans>;
-    case 'progress':
-      return request.subject;
-  }
+  if (request.topic === 'progress') return request.subject;
+  return {
+    rules: <Trans>Options</Trans>,
+    standings: <Trans>Match leaderboard</Trans>,
+    'match-moves': <Trans>Moves</Trans>,
+    'session-moves': <Trans>Moves</Trans>,
+    'private-setup': <Trans>Private setups</Trans>,
+  }[request.topic];
 }
 /** Associate supplemental information with its topic in the current game. */
 export function GameInformation(
@@ -96,25 +91,18 @@ type Play =
   | { activity: 'study'; name: JSX.Element; finish: () => void }
   | { activity: 'practice'; startMove: number; review: () => void };
 
+const STATIC_ROUTES = {
+  result: 'game-session-result',
+  record: 'game-session-stage-moves',
+  lesson: 'game-lesson',
+  puzzle: 'puzzle-pack-stage',
+  study: 'chess-study',
+  practice: 'connect-four-practice',
+} as const;
 function playRoute(request: Play): string {
-  switch (request.activity) {
-    case 'play':
-      return request.mode + '-play';
-    case 'result':
-      return 'game-session-result';
-    case 'record':
-      return 'game-session-stage-moves';
-    case 'lesson':
-      return 'game-lesson';
-    case 'match':
-      return 'matchmaking-' + request.stage;
-    case 'puzzle':
-      return 'puzzle-pack-stage';
-    case 'study':
-      return 'chess-study';
-    case 'practice':
-      return 'connect-four-practice';
-  }
+  if (request.activity === 'play') return `${request.mode}-play`;
+  if (request.activity === 'match') return `matchmaking-${request.stage}`;
+  return STATIC_ROUTES[request.activity];
 }
 function playTitle(req: Play): JSX.Element {
   if (req.activity === 'record') return <Trans>Moves</Trans>;
@@ -260,8 +248,8 @@ import {
 
 const Briefing = createContext<{
   information: JSX.Element;
-  preparing: boolean;
-}>({ information: undefined, preparing: false });
+  deferBoard: boolean;
+}>({ information: undefined, deferBoard: false });
 type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
@@ -296,6 +284,7 @@ type ContestBoard = {
       source: 'session';
       state: SessionPosition | undefined;
       operations: JSX.Element;
+      preparation?: JSX.Element;
     }
   | {
       source: 'match';
@@ -363,7 +352,7 @@ export function Playfield(
   );
   const ready = useStageReady(
     untrack(() =>
-      briefing.preparing || props.source === 'match'
+      briefing.deferBoard || props.source === 'match'
         ? 'after-controls'
         : 'immediate'
     )
@@ -470,12 +459,18 @@ function moveAccess(round: Round) {
         : 'play-bots-all-moves';
   return { testId, label: <Trans>All moves</Trans>, onPress: round.review };
 }
-function sessionActivity(task: Round['task']) {
-  if (task === 'puzzle') return 'puzzle' as const;
-  if (task === 'match' || task === 'match-result' || task === 'search')
+function sessionActivity(round: Round) {
+  if (round.task === 'puzzle') return 'puzzle' as const;
+  if (
+    round.task === 'match' ||
+    round.task === 'match-result' ||
+    round.task === 'search'
+  )
     return 'match' as const;
-  if (task === 'play' || task === 'result') return 'play' as const;
-  return undefined;
+  if (round.task === 'play' || round.task === 'result') return 'play' as const;
+  return round.task === 'preparation' && round.phase !== undefined
+    ? ('play' as const)
+    : undefined;
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;
@@ -494,7 +489,7 @@ export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
     <FixedGameSession
-      activity={sessionActivity(props.task)}
+      activity={sessionActivity(props)}
       dataSet={sessionMark(props)}
       status={props.status}
       statusSpokenOnly={props.task === 'review' && props.turnExplained}
@@ -524,7 +519,10 @@ export function PlaySession(props: Session): JSX.Element {
     >
       {(information) => (
         <Briefing
-          value={{ information, preparing: props.task === 'preparation' }}
+          value={{
+            information,
+            deferBoard: props.task === 'preparation' || props.task === 'play',
+          }}
         >
           {props.children}
         </Briefing>

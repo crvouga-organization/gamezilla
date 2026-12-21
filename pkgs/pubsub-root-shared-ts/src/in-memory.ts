@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub, PubSubStatus } from './interface';
 import { decodePayload, encodePayload } from './payload';
@@ -74,6 +75,13 @@ export class InMemoryPubSub implements PubSub {
   private readonly logger: Logger;
 
   constructor(options: InMemoryPubSubOptions) {
+    assert.defined(options.logger, 'InMemoryPubSub logger must be defined');
+    if (options.maxBuffer !== undefined) {
+      assert.nonNegativeInteger(
+        options.maxBuffer,
+        'InMemoryPubSub maxBuffer must be a non-negative integer'
+      );
+    }
     this.logger = options.logger;
     this.bus = options.bus ?? createInMemoryBus();
     this.offlineBuffer = options.offlineBuffer !== false;
@@ -129,6 +137,10 @@ export class InMemoryPubSub implements PubSub {
     this.handlers.clear();
     this.statusListeners.clear();
     this.buffer.length = 0;
+    assert.ok(
+      this.closed && this.handlers.size === 0 && this.buffer.length === 0,
+      'close must clear pubsub handlers and buffered messages'
+    );
     this.bus.unregister(this);
   }
 
@@ -139,6 +151,7 @@ export class InMemoryPubSub implements PubSub {
   }
 
   setStatusForTest(status: PubSubStatus): void {
+    assert.nonEmptyString(status, 'pubsub test status must be non-empty');
     if (this.closed) return;
     const prev = this.status();
     this.forcedStatus = status;

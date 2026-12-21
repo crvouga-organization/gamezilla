@@ -21,6 +21,7 @@ import {
   FrameFacts,
   GameSessionBoardLayout,
 } from './game-session-board-layout';
+import { GameSessionSetupActions } from './game-session-private-setup';
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
@@ -121,8 +122,10 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
   );
 }
 
-function LiveActions(props: { readonly session: Props }): JSX.Element {
-  const bar = useBarFacts(props);
+function FriendTurnActions(props: {
+  readonly session: Props;
+  readonly bar: ReturnType<typeof useBarFacts>;
+}): JSX.Element {
   return (
     <TurnActions
       scope="session"
@@ -136,6 +139,11 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       }}
     >
       <FrameUndoActions session={props.session} />
+      <FramePlayMenu
+        session={props.session}
+        offered={commandsOffered(props.session)}
+        bar={props.bar}
+      />
       <LivePrimaryAction session={props.session} />
       <Show when={props.session.play.canAnswerDraw}>
         <GameCommand
@@ -149,19 +157,42 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <FramePlayMenu
-        session={props.session}
-        offered={commandsOffered(props.session)}
-        bar={bar}
-      />
       <HeldActions session={props.session} />
       <GameResponse
-        facts={bar.facts()}
-        spent={bar.spent()}
+        facts={props.bar.facts()}
+        spent={props.bar.spent()}
         offer={() => props.session.onChoose({ operation: 'offer' })}
         resign={() => props.session.onConfirm('resign')}
       />
     </TurnActions>
+  );
+}
+
+function LiveActions(props: { readonly session: Props }): JSX.Element {
+  const bar = useBarFacts(props);
+  return (
+    <Show
+      when={props.session.playSetup}
+      fallback={<FriendTurnActions session={props.session} bar={bar} />}
+    >
+      {(playSetup) => (
+        <>
+          <GameSessionSetupActions
+            playSetup={playSetup()}
+            offline={props.session.connection === 'needed'}
+            onRandomSetup={props.session.onRandomSetup}
+            onChooseSetup={() =>
+              props.session.onChooseSetup?.() ?? Promise.resolve()
+            }
+          />
+          <FramePlayMenu
+            session={props.session}
+            offered={commandsOffered(props.session)}
+            bar={bar}
+          />
+        </>
+      )}
+    </Show>
   );
 }
 

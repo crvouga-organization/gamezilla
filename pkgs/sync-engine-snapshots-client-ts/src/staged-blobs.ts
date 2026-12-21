@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SqlClient,
   SqlTx,
@@ -11,11 +12,19 @@ import type { BlobRef } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
 import type { BlobRefusalCode } from '@pkgs/sync-engine-shared-ts/failures';
 
 const SQLITE_VARS = 500;
+const MAX_ID_CHUNKS = 1_000_000;
 
 export function idChunks(
   ids: readonly string[]
 ): readonly (readonly string[])[] {
-  return Array.from({ length: Math.ceil(ids.length / SQLITE_VARS) }, (_, n) =>
+  const chunkCount = Math.ceil(ids.length / SQLITE_VARS);
+  assert.inRange(
+    chunkCount,
+    0,
+    MAX_ID_CHUNKS,
+    'staged blob id chunk count exceeds safe bound'
+  );
+  return Array.from({ length: chunkCount }, (_, n) =>
     ids.slice(n * SQLITE_VARS, (n + 1) * SQLITE_VARS)
   );
 }

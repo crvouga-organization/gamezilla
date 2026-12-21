@@ -50,6 +50,7 @@ export type WorkerPageHandle = {
   readonly viewport: { width: number; height: number };
   readonly pageErrors: string[];
   readonly consoleErrors: string[];
+  readonly consoleWarnings: string[];
   readonly failedRequests: FailedRequestEntry[];
   readonly visited: Set<string>;
   fontsReady: boolean;
@@ -130,23 +131,29 @@ async function attachPlayInputBridge(context: BrowserContext): Promise<void> {
   );
 }
 
+type RuntimeSignalBuffers = {
+  readonly pageErrors: string[];
+  readonly consoleErrors: string[];
+  readonly consoleWarnings: string[];
+  readonly failedRequests: FailedRequestEntry[];
+};
+
 function attachRuntimeListeners(
   page: Page,
-  pageErrors: string[],
-  consoleErrors: string[],
-  failedRequests: FailedRequestEntry[]
+  buffers: RuntimeSignalBuffers
 ): void {
   page.on('pageerror', (error) => {
-    pageErrors.push(error.message);
+    buffers.pageErrors.push(error.message);
   });
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
+    if (msg.type() === 'error') buffers.consoleErrors.push(msg.text());
+    else if (msg.type() === 'warning') buffers.consoleWarnings.push(msg.text());
   });
   page.on('response', (response) => {
     if (response.status() < 400) return;
     const url = response.url();
     if (!url.startsWith('http://127.0.0.1')) return;
-    failedRequests.push({
+    buffers.failedRequests.push({
       url,
       status: response.status(),
       resourceType: response.request().resourceType(),
@@ -171,8 +178,14 @@ export async function openWorkerPage(
   const page = await context.newPage();
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
+  const consoleWarnings: string[] = [];
   const failedRequests: FailedRequestEntry[] = [];
-  attachRuntimeListeners(page, pageErrors, consoleErrors, failedRequests);
+  attachRuntimeListeners(page, {
+    pageErrors,
+    consoleErrors,
+    consoleWarnings,
+    failedRequests,
+  });
   await page.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith('data:') || url.startsWith('blob:'))
@@ -192,6 +205,7 @@ export async function openWorkerPage(
     viewport: { width: 390, height: 844 },
     pageErrors,
     consoleErrors,
+    consoleWarnings,
     failedRequests,
     visited: new Set(),
     fontsReady: false,
@@ -419,6 +433,7 @@ async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   const { handle, width, height } = options;
   handle.pageErrors.length = 0;
   handle.consoleErrors.length = 0;
+  handle.consoleWarnings.length = 0;
   handle.failedRequests.length = 0;
   if (handle.viewport.width !== width || handle.viewport.height !== height) {
     await handle.page.setViewportSize({ width, height });
@@ -467,6 +482,7 @@ export async function captureStoryFrame(
     runtimeSignals: {
       pageErrors: [...handle.pageErrors],
       consoleErrors: [...handle.consoleErrors],
+      consoleWarnings: [...handle.consoleWarnings],
       failedRequests: [...handle.failedRequests],
       brokenImages: domBundle.brokenImages,
       brokenSvgs: domBundle.brokenSvgs,

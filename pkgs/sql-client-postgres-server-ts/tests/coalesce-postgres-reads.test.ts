@@ -415,3 +415,116 @@ test('dispatches large bulk-parameter queries directly instead of wrapping them 
   expect(seen[0]).not.toContain('WITH _b0 AS MATERIALIZED');
   expect(seen[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
 });
+
+test('spreads heavy CTE and window queries across separate lanes instead of stacking them on lane 0', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'direct' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 5 });
+
+  const heavyA = sql<{ id: number }>`
+    WITH ranked AS (
+      SELECT id, ROW_NUMBER() OVER (PARTITION BY p ORDER BY id DESC) AS rn FROM heavy_a
+    )
+    SELECT id FROM ranked WHERE rn = 1
+  `;
+  const heavyB = sql<{ id: number }>`
+    WITH friends AS (
+      SELECT user_high AS id FROM f WHERE user_low = ${'u1'}
+      UNION
+      SELECT user_low AS id FROM f WHERE user_high = ${'u1'}
+    )
+    SELECT s.id FROM spaces AS s INNER JOIN friends AS fr ON s.host_id = fr.id
+    UNION
+    SELECT s.id FROM spaces AS s INNER JOIN spaces_users AS su ON su.space_id = s.id
+  `;
+  const heavyC = sql<{ id: number }>`
+    WITH pubs AS (
+      SELECT id FROM pubs_table WHERE game_id = ${'sokoban'} ORDER BY id DESC LIMIT 32
+    )
+    SELECT p.id FROM pubs AS p LEFT JOIN revs AS r ON r.id = p.id
+  `;
+  const lights = Array.from(
+    { length: 12 },
+    (_, i) =>
+      sql<{ id: number }>`SELECT id FROM light_t WHERE id = ${String(i)}`
+  );
+
+  const results = await Promise.all([
+    db.query(heavyA),
+    db.query(heavyB),
+    db.query(heavyC),
+    ...lights.map((q) => db.query(q)),
+  ]);
+
+  expect(results).toHaveLength(15);
+  expect(seen).toHaveLength(5);
+  const statementContaining = (marker: string) =>
+    seen.findIndex((text) => text.includes(marker));
+  const laneA = statementContaining('FROM heavy_a');
+  const laneB = statementContaining('FROM spaces AS s');
+  const laneC = statementContaining('FROM pubs_table');
+  expect(laneA).toBeGreaterThanOrEqual(0);
+  expect(laneB).toBeGreaterThanOrEqual(0);
+  expect(laneC).toBeGreaterThanOrEqual(0);
+  expect(new Set([laneA, laneB, laneC]).size).toBe(3);
+  expect(seen[laneA]).not.toContain('WITH _b0 AS MATERIALIZED');
+  expect(seen[laneB]).not.toContain('WITH _b0 AS MATERIALIZED');
+});
+
+test('balances heavy CTE reads across lanes and splits oversized heavy waves to bound single-statement weight', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'single' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+
+  const makeHeavyCte = (tag: string) => {
+    const pad = Array.from(
+      { length: 50 },
+      (_, idx) => `c${String(idx)} AS col_${tag}_${String(idx)}`
+    ).join(', ');
+    return sql<
+      Record<string, unknown>
+    >`WITH pubs AS (SELECT ${raw(pad)} FROM puzzle_content_publications WHERE game_id = ${tag}) SELECT * FROM pubs`;
+  };
+
+  const dbFive = withPostgresReadBatching(rawClient, { lanes: 5 });
+  await Promise.all([
+    dbFive.query(makeHeavyCte('heavy_a')),
+    dbFive.query(makeHeavyCte('heavy_b')),
+    dbFive.query(makeHeavyCte('heavy_c')),
+    ...Array.from({ length: 12 }, (_, i) =>
+      dbFive.query(sql<{ id: number }>`SELECT id FROM light WHERE k = ${i}`)
+    ),
+  ]);
+  expect(seen).toHaveLength(5);
+  for (const statement of seen) {
+    const heavyMatches = statement.match(/col_heavy_[abc]_0/g) ?? [];
+    expect(heavyMatches.length).toBeLessThanOrEqual(1);
+  }
+
+  seen.length = 0;
+  const dbOne = withPostgresReadBatching(rawClient, { lanes: 1 });
+  const results = await Promise.all(
+    Array.from({ length: 11 }, (_, i) =>
+      dbOne.query(makeHeavyCte(`batch_${String(i)}`))
+    )
+  );
+  expect(results).toHaveLength(11);
+  expect(seen.length).toBeGreaterThanOrEqual(3);
+  for (const statement of seen) {
+    const count = (statement.match(/AS _r\d+/g) ?? []).length;
+    expect(count).toBeLessThanOrEqual(5);
+  }
+});

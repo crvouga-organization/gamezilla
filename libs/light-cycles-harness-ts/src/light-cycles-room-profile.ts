@@ -8,6 +8,7 @@ import { SimulationReplica } from '@libs/game-simulation-shared-ts/simulation-re
 import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import { lightCyclesQuadShared } from '@libs/light-cycles-shared-ts/light-cycles-game';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
@@ -101,6 +102,7 @@ async function createProfile(
   const { spectators } = args;
   if (!Number.isSafeInteger(spectators) || spectators < 0 || spectators > 100)
     throw new Error('Profile spectators must be an integer from 0 to 100');
+  assert.inRange(spectators, 0, 100, 'Profile spectators must be within bound');
   const tap = new LightCyclesWireTap(session.ports.clock.now);
   const network = orderedNetwork(session, (from, to, payload) =>
     tap.record(from, to, payload)
@@ -167,6 +169,7 @@ async function fireWorkloadEvents(
   frame: number,
   frames: number
 ): Promise<void> {
+  assert.positive(W.frameMs, 'profile workload frameMs must be positive');
   const away = Math.round(frames / 3);
   if (frame === away) await profile.kit.node(AWAY).disconnect();
   if (frame === away + W.awayMs / W.frameMs) await rejoin(profile);
@@ -179,9 +182,15 @@ async function runWorkload(
   ms: number,
   events: boolean
 ): Promise<void> {
+  assert.positive(W.frameMs, 'profile workload frameMs must be positive');
+  const steerEveryFrames = W.steerEveryMs / W.frameMs;
+  assert.positive(
+    steerEveryFrames,
+    'profile workload steer interval must be positive'
+  );
   const frames = Math.ceil(ms / W.frameMs);
   for (let frame = 0; frame < frames; frame++) {
-    if (frame % (W.steerEveryMs / W.frameMs) === 0) steer(profile);
+    if (frame % steerEveryFrames === 0) steer(profile);
     if (events) await fireWorkloadEvents(profile, frame, frames);
     await profile.kit.runFor(W.frameMs);
   }

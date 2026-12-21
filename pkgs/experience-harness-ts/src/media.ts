@@ -76,6 +76,10 @@ function probe(dir: string, file: string) {
   };
 }
 
+function isPulsePixel(r: number, g: number, b: number, end: boolean): boolean {
+  return b > 195 && (end ? r < 60 && g > 190 : g < 60 && r > 190);
+}
+
 function pulse(
   dir: string,
   file: string,
@@ -95,12 +99,15 @@ function pulse(
     'rawvideo',
     '-',
   ]);
+  const bytesPerSecond = fps * 3;
+  if (bytesPerSecond <= 0) {
+    throw new RangeError('video pulse byte rate must be positive');
+  }
   for (let i = 0; i < pixels.length; i += 3) {
     const r = pixels[i] ?? 0,
       g = pixels[i + 1] ?? 0,
       b = pixels[i + 2] ?? 0;
-    if (b > 195 && (end ? r < 60 && g > 190 : g < 60 && r > 190))
-      return start + i / (fps * 3);
+    if (isPulsePixel(r, g, b, end)) return start + i / bytesPerSecond;
   }
   return null;
 }
@@ -146,7 +153,11 @@ export function measure(
   return { actor, file, ...data, ...alignment(mark, start, end, epoch) };
 }
 export function grid(count: number) {
+  if (count <= 0) return { columns: 0, rows: 0 };
   const columns = Math.ceil(Math.sqrt(count));
+  if (columns <= 0) {
+    throw new RangeError('grid columns must be a positive integer');
+  }
   return { columns, rows: Math.ceil(count / columns) };
 }
 const safe = (label: string) => label.replace(/[^a-zA-Z0-9 .,+·–-]/g, ' ');
@@ -246,6 +257,9 @@ export async function thumbnails(dir: string, m: Manifest) {
 }
 function gridInputs(m: Manifest) {
   const { columns } = grid(m.media.length);
+  if (m.media.length === 0 || columns <= 0) {
+    return { inputs: [], cells: [], filters: [] };
+  }
   const w = m.media[0]?.width ?? 0,
     h = m.media[0]?.height ?? 0,
     header = 44;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   BoardRefusal,
   type BoardRefusalProps,
@@ -136,6 +137,8 @@ export function cellGridStep(
   index: number,
   size: CellGridSize
 ): number | null {
+  assert.positiveInteger(size.columns, 'columns must be positive int');
+  assert.positiveInteger(size.rows, 'rows must be positive int');
   const column = index % size.columns;
   const row = Math.floor(index / size.columns);
   const at = (c: number, r: number): number =>
@@ -338,7 +341,10 @@ function GridCell(
   );
 }
 
+const MAX_GRID_DIMENSION = 1024;
+
 function range(count: number): readonly number[] {
+  assert.inRange(count, 0, MAX_GRID_DIMENSION, 'grid dim out of bounds');
   return Array.from({ length: count }, (_, n) => n);
 }
 
@@ -475,6 +481,7 @@ function createGridFocus(props: CellGridBoardProps) {
   const [focus, setFocus] = createSignal({ row: 0, column: 0 });
   const setFocusIndex = (index: number): void => {
     const width = props.columnLabels.length;
+    assert.positiveInteger(width, 'column count must be positive int');
     setFocus({ row: Math.floor(index / width), column: index % width });
   };
   const focusIndex = createMemo(() => {

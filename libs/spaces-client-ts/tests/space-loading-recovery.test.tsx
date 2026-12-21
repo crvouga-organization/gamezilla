@@ -5,10 +5,15 @@ import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
 } from '@libs/auth-shared-ts/auth-storage-keys';
-import { useEnsureGamesLoaded } from '@libs/spaces-client-ts/game-registry-source';
+import { DeferredGamesProvider } from '@libs/spaces-client-ts/deferred-games-provider';
+import {
+  EnsureGamesLoadedContext,
+  useEnsureGamesLoaded,
+} from '@libs/spaces-client-ts/game-registry-source';
 import {
   AppGamesProvider,
   createDeferredGameRegistry,
+  type DeferredGameRegistry,
   type GameRegistry,
   type GameRegistrySource,
 } from '@libs/spaces-client-ts/games-provider';
@@ -17,6 +22,7 @@ import { SpaceOpenRoomsProvider } from '@libs/spaces-client-ts/space-open-rooms-
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomEntry,
+  useSpaceOpenRooms,
   useSpaceOpenRoomsRegistry,
 } from '@libs/spaces-client-ts/space-open-rooms-store';
 import {
@@ -190,6 +196,7 @@ function TestShell(props: {
   readonly engine: SyncEngine;
   readonly http: HttpClient;
   readonly registry: GameRegistrySource;
+  readonly deferred?: DeferredGameRegistry | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
@@ -210,9 +217,15 @@ function TestShell(props: {
                         <RoomTransportFactoryProvider
                           createTransport={stubTransport}
                         >
-                          <AppGamesProvider registry={props.registry}>
-                            {props.children}
-                          </AppGamesProvider>
+                          {props.deferred === undefined ? (
+                            <AppGamesProvider registry={props.registry}>
+                              {props.children}
+                            </AppGamesProvider>
+                          ) : (
+                            <DeferredGamesProvider registry={props.deferred}>
+                              {props.children}
+                            </DeferredGamesProvider>
+                          )}
                         </RoomTransportFactoryProvider>
                       </SyncEngineProvider>
                     </AuthClientProvider>
@@ -354,7 +367,8 @@ test('DeferredGamesProvider retries loading after a transient failure and opens 
       time={time}
       engine={makeSpaceEngine({ hostMemberId: USER_ID, joinPending: false })}
       http={makeStubHttp(() => 204)}
-      registry={registry}
+      registry={{ games: [], clients: [] }}
+      deferred={registry}
     >
       <SpaceOpenRoomsProvider>
         <Probe />
@@ -369,6 +383,104 @@ test('DeferredGamesProvider retries loading after a transient failure and opens 
     ensureRef.current?.();
     await waitFor(() => expect(attempts).toBe(2));
     await waitFor(() => expect(opened).toBe(true));
+  } finally {
+    view.unmount();
+  }
+});
+
+test('viewing an already-open space retries deferred game loading after an earlier failure', async () => {
+  const time = createHarnessClock();
+  let attempts = 0;
+  let opened = false;
+  const openViewRef: { current: (() => () => void) | null } = { current: null };
+
+  const registry = createDeferredGameRegistry(() => {
+    attempts += 1;
+    if (attempts === 1) {
+      return Promise.reject(new Error('transient boot chunk failure'));
+    }
+    return Promise.resolve<GameRegistry>({ games: [stubGame], clients: [] });
+  });
+
+  function Probe(): JSX.Element {
+    const rooms = useSpaceOpenRooms();
+    openViewRef.current = () => rooms.view(SPACE_ID);
+    const entry = useSpaceOpenRoomEntry(() => SPACE_ID);
+    createEffect(entry, (current) => {
+      if (current !== null) opened = true;
+    });
+    return null;
+  }
+
+  const view = render(() => (
+    <TestShell
+      time={time}
+      engine={makeSpaceEngine({ hostMemberId: USER_ID, joinPending: false })}
+      http={makeStubHttp(() => 204)}
+      registry={{ games: [], clients: [] }}
+      deferred={registry}
+    >
+      <SpaceOpenRoomsProvider>
+        <Probe />
+      </SpaceOpenRoomsProvider>
+    </TestShell>
+  ));
+
+  let stopViewing: (() => void) | null = null;
+  try {
+    await waitFor(() => expect(attempts).toBe(1));
+    expect(opened).toBe(false);
+
+    stopViewing = openViewRef.current?.() ?? null;
+    flush();
+    await waitFor(() => expect(attempts).toBe(2));
+    await waitFor(() => expect(opened).toBe(true));
+  } finally {
+    stopViewing?.();
+    view.unmount();
+  }
+});
+
+test('useSpaceReach retries loading the space module when no room entry exists yet', async () => {
+  const time = createHarnessClock();
+  let ensureCalls = 0;
+  const reachRef: { current: ReturnType<typeof useSpaceReach> | null } = {
+    current: null,
+  };
+
+  function ReachHarness(): JSX.Element {
+    reachRef.current = useSpaceReach(() => SPACE_ID);
+    return null;
+  }
+
+  const view = render(() => (
+    <TestShell
+      time={time}
+      engine={makeSpaceEngine({ hostMemberId: USER_ID, joinPending: false })}
+      http={makeStubHttp(() => 204)}
+      registry={{ games: [], clients: [] }}
+    >
+      <EnsureGamesLoadedContext
+        value={() => {
+          ensureCalls += 1;
+        }}
+      >
+        <SpaceOpenRoomsStoreProvider>
+          <RoomClientsProvider rooms={null}>
+            <ReachHarness />
+          </RoomClientsProvider>
+        </SpaceOpenRoomsStoreProvider>
+      </EnsureGamesLoadedContext>
+    </TestShell>
+  ));
+
+  try {
+    time.clock.advance(SPACE_REACH_WAIT_MS);
+    await waitFor(() => expect(ensureCalls).toBe(1));
+
+    reachRef.current?.tryAgain();
+    flush();
+    expect(ensureCalls).toBe(2);
   } finally {
     view.unmount();
   }

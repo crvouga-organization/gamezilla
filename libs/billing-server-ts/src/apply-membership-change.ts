@@ -1,14 +1,58 @@
 import { scheduleMembershipRecheck } from '@libs/billing-shared-ts/membership-recheck';
 import type { MembershipChange } from '@pkgs/billing-root-shared-ts/membership';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
+import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
 import type {
   SqlClient,
   SqlTx,
 } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import { BillingSubscriptionRepository } from './billing-subscription-repository';
 import { scheduleMembershipShown } from './membership-shown';
 import { isAlreadyShown } from './webhook-timeliness';
+
+type PreviousSubscriptionState = {
+  readonly status: string | null;
+  readonly disputed_at: string | Date | null;
+};
+
+async function readPreviousSubscriptionState(
+  tx: SqlTx,
+  change: MembershipChange
+): Promise<PreviousSubscriptionState | undefined> {
+  const [row] = await tx.query(sql<PreviousSubscriptionState>`
+    SELECT status, disputed_at
+    FROM billing_subscriptions
+    WHERE id = ${`${change.provider}:${change.subscriptionId}`}
+      AND deleted_at IS NULL
+    LIMIT 1
+  `);
+  return row;
+}
+
+function recordLifecycleMetrics(
+  previous: PreviousSubscriptionState | undefined,
+  change: MembershipChange
+): void {
+  const previousDisputedMs =
+    previous?.disputed_at == null
+      ? null
+      : new Date(previous.disputed_at).getTime();
+  if (
+    change.disputedAtMs != null &&
+    change.disputedAtMs !== previousDisputedMs
+  ) {
+    createMetric(BILLING_LIFECYCLE_METRICS.disputes)(1, {});
+  }
+  if (
+    change.membership.status === 'delinquent' &&
+    previous?.status !== 'delinquent'
+  ) {
+    createMetric(BILLING_LIFECYCLE_METRICS.paymentFailed)(1, {});
+  }
+}
 
 export async function projectMembershipChange(args: {
   readonly tx: SqlTx;
@@ -19,6 +63,7 @@ export async function projectMembershipChange(args: {
 }): Promise<boolean> {
   const { change } = args;
   const alreadyShown = await isAlreadyShown(args.tx, change);
+  const previous = await readPreviousSubscriptionState(args.tx, change);
   const applied = await new BillingSubscriptionRepository(
     args.tx,
     args.clock
@@ -27,13 +72,19 @@ export async function projectMembershipChange(args: {
     accountId: args.accountId,
     subscriptionId: change.subscriptionId,
     offerPriceKey: change.offerPriceKey,
+    currency: change.currency ?? null,
+    unitAmountMinor: change.unitAmountMinor ?? null,
+    priceVersion: change.priceVersion ?? null,
+    providerPriceId: change.providerPriceId ?? null,
     status: change.membership.status,
     periodEndMs: change.membership.periodEndMs,
     endsAtPeriodEnd: change.membership.endsAtPeriodEnd,
     creditCents: change.creditCents ?? null,
+    disputedAtMs: change.disputedAtMs ?? null,
     readAtMs: args.readAtMs,
   });
   if (applied) {
+    recordLifecycleMetrics(previous, change);
     await scheduleMembershipRecheck(args.tx, change, args.clock.now());
     if (!alreadyShown)
       await scheduleMembershipShown(args.tx, change, args.clock.now());
@@ -43,8 +94,8 @@ export async function projectMembershipChange(args: {
 
 export type Transact = <T>(work: (tx: SqlTx) => Promise<T>) => Promise<T>;
 
-export function transactWith(sql: SqlClient): Transact {
-  return (work) => sql.transaction(work);
+export function transactWith(sqlClient: SqlClient): Transact {
+  return (work) => sqlClient.transaction(work);
 }
 
 export function transactWithin(tx: SqlTx): Transact {
@@ -65,14 +116,32 @@ export function applyMembershipChange(args: {
   });
 }
 
+function sameNullable<T>(
+  a: T | null | undefined,
+  b: T | null | undefined
+): boolean {
+  return (a ?? null) === (b ?? null);
+}
+
+function samePriceFields(a: MembershipChange, b: MembershipChange): boolean {
+  return (
+    a.offerPriceKey === b.offerPriceKey &&
+    sameNullable(a.currency, b.currency) &&
+    sameNullable(a.unitAmountMinor, b.unitAmountMinor) &&
+    sameNullable(a.priceVersion, b.priceVersion) &&
+    sameNullable(a.providerPriceId, b.providerPriceId)
+  );
+}
+
 function sameReading(a: MembershipChange, b: MembershipChange): boolean {
   return (
     a.subscriptionId === b.subscriptionId &&
-    a.offerPriceKey === b.offerPriceKey &&
+    samePriceFields(a, b) &&
     a.membership.status === b.membership.status &&
     a.membership.periodEndMs === b.membership.periodEndMs &&
     a.membership.endsAtPeriodEnd === b.membership.endsAtPeriodEnd &&
-    (a.creditCents ?? null) === (b.creditCents ?? null)
+    sameNullable(a.creditCents, b.creditCents) &&
+    sameNullable(a.disputedAtMs, b.disputedAtMs)
   );
 }
 

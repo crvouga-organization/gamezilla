@@ -1,0 +1,226 @@
+import { expect, test } from 'bun:test';
+import { Assert } from '@pkgs/assert-root-shared-ts/assert';
+import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
+import { getCrashCount } from '@pkgs/assert-root-shared-ts/crash';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { ValidationError } from '@pkgs/assert-root-shared-ts/validation-error';
+
+test('enforces ok, fail, and never fail-closed across modes', () => {
+  const a: Assert = assert;
+  a.ok(true, 'passing condition');
+  expect(() => a.ok(false, 'broken invariant', { step: 1 })).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.fail('unconditional failure')).toThrow(AssertCrashError);
+  const v: Assert = Assert.validation();
+  expect(() => v.ok(false, 'invalid input')).toThrow(ValidationError);
+  expect(() => v.fail('invalid state')).toThrow(ValidationError);
+});
+
+test('enforces contains for arrays and sets and hasKey for maps', () => {
+  const a: Assert = assert;
+  const roles = ['owner', 'member'] as const;
+  const roleSet = new Set(roles);
+  const roleMap = new Map<string, number>([
+    ['owner', 1],
+    ['member', 2],
+  ]);
+  a.contains(roles, 'owner', 'must be known role');
+  a.contains(roleSet, 'member', 'must be in role set');
+  a.hasKey(roleMap, 'owner', 'must have role key');
+  expect(() => a.contains(roles, 'guest', 'unknown role')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.contains(roleSet, 'guest', 'unknown set role')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.hasKey(roleMap, 'guest', 'missing key')).toThrow(
+    AssertCrashError
+  );
+});
+
+test('enforces enum, oneOf, equals, notEquals, and defined', () => {
+  const a: Assert = assert;
+  const states = ['idle', 'running'] as const;
+  a.enum('idle', states, 'valid state');
+  a.oneOf(2, [1, 2, 3] as const, 'valid choice');
+  a.equals('idle', 'idle', 'equal literal');
+  a.notEquals('running', 'idle', 'must not be idle');
+  a.defined(0, 'zero is defined');
+  a.defined('', 'empty string is defined');
+  a.defined(false, 'false is defined');
+  expect(() => a.enum('stopped', states, 'bad state')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.oneOf(4, [1, 2, 3] as const, 'bad choice')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.equals('a', 'b', 'mismatch')).toThrow(AssertCrashError);
+  expect(() => a.notEquals('a', 'a', 'forbidden value')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.defined(null, 'null value')).toThrow(AssertCrashError);
+  expect(() => a.defined(undefined, 'undefined value')).toThrow(
+    AssertCrashError
+  );
+});
+
+test('enforces numeric, range, and boundedLength contracts', () => {
+  const a: Assert = assert;
+  a.number(0, 'zero');
+  a.number(-3.5, 'negative float');
+  a.integer(-7, 'negative int');
+  a.nonNegative(0, 'zero non-negative');
+  a.nonNegativeInteger(0, 'zero non-negative int');
+  a.positive(0.5, 'positive float');
+  a.positiveInteger(1, 'positive int');
+  a.inRange(5, 0, 10, 'within range');
+  a.inRange(0, 0, 0, 'degenerate closed range');
+  a.boundedLength([1, 2, 3], 3, 'within length bound');
+  a.boundedLength('abc', 3, 'string within length bound');
+  expect(() => a.number(Number.NaN, 'nan')).toThrow(AssertCrashError);
+  expect(() => a.number(Number.POSITIVE_INFINITY, 'inf')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.integer(1.5, 'float')).toThrow(AssertCrashError);
+  expect(() => a.nonNegative(-0.1, 'neg')).toThrow(AssertCrashError);
+  expect(() => a.nonNegativeInteger(-1, 'neg int')).toThrow(AssertCrashError);
+  expect(() => a.positive(0, 'zero not positive')).toThrow(AssertCrashError);
+  expect(() => a.positiveInteger(0, 'zero not pos int')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.positiveInteger(1.5, 'float not pos int')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.inRange(-1, 0, 10, 'below min')).toThrow(AssertCrashError);
+  expect(() => a.inRange(11, 0, 10, 'above max')).toThrow(AssertCrashError);
+  expect(() => a.inRange(5, 10, 0, 'inverted bounds')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.boundedLength([1, 2, 3, 4], 3, 'too long')).toThrow(
+    AssertCrashError
+  );
+  expect(() => a.boundedLength('abcd', 3, 'string too long')).toThrow(
+    AssertCrashError
+  );
+});
+
+test('enforces structural and predicate assertions', () => {
+  const a: Assert = assert;
+  a.boolean(false, 'bool');
+  a.string('', 'str');
+  a.nonEmptyString('x', 'non-empty');
+  a.array([], 'arr');
+  a.nonEmptyArray([1], 'non-empty arr');
+  a.record({ k: 1 }, 'rec');
+  a.field({ k: 1 }, 'k', 'has field');
+  a.instanceOf(new RangeError('x'), Error, 'error instance');
+  a.predicate(
+    'abc' as unknown,
+    (v): v is string => typeof v === 'string' && v.startsWith('a'),
+    'starts with a'
+  );
+  a.notThrows(() => 42, 'does not throw');
+  a.all(['a', 'b'], (v): asserts v is string => a.string(v, 'item string'));
+  const wrapped = a.fn({
+    fn: (n: number) => n + 1,
+    pre: (n) => a.nonNegativeInteger(n, 'pre n'),
+    post: (r) => a.positiveInteger(r, 'post r'),
+  });
+  expect(wrapped(2)).toBe(3);
+  expect(() => wrapped(-1)).toThrow(AssertCrashError);
+  expect(() => {
+    const unreachable = 'x';
+    if (typeof unreachable === 'number') a.never(unreachable, 'unreachable');
+    a.fail('unreachable');
+  }).toThrow(AssertCrashError);
+  expect(() => a.boolean('true', 'not bool')).toThrow(AssertCrashError);
+  expect(() => a.string(123, 'not string')).toThrow(AssertCrashError);
+  expect(() => a.array('nope', 'not array')).toThrow(AssertCrashError);
+  expect(() => a.nonEmptyString('', 'empty')).toThrow(AssertCrashError);
+  expect(() => a.nonEmptyArray([], 'empty arr')).toThrow(AssertCrashError);
+  expect(() => a.record([], 'array not record')).toThrow(AssertCrashError);
+  expect(() => a.record(null, 'null not record')).toThrow(AssertCrashError);
+  expect(() => a.field({}, 'missing', 'no field')).toThrow(AssertCrashError);
+  expect(() => a.instanceOf({}, Error, 'not error')).toThrow(AssertCrashError);
+  expect(() =>
+    a.predicate(
+      'zzz' as unknown,
+      (v): v is string => typeof v === 'string' && v.startsWith('a'),
+      'does not start with a'
+    )
+  ).toThrow(AssertCrashError);
+  expect(() =>
+    a.notThrows(() => {
+      throw new Error('boom');
+    }, 'unexpected throw')
+  ).toThrow(AssertCrashError);
+});
+
+test('bounds diagnostic context depth, arrays, strings, errors, and keys', () => {
+  const manyKeys: Record<string, unknown> = {};
+  for (let i = 0; i < 40; i++) manyKeys[`k${String(i)}`] = i;
+  const err = new AssertCrashError('bounded context', {
+    long: 'a'.repeat(600),
+    cause: new Error('inner boom'),
+    items: Array.from({ length: 20 }, (_, i) => i),
+    deep: { a: { b: { c: { d: 1 } } } },
+    manyKeys,
+  });
+  expect(String(err.context?.['long'])).toContain('...(600 chars)');
+  expect(err.context?.['cause']).toEqual({
+    name: 'Error',
+    message: 'inner boom',
+  });
+  const items = err.context?.['items'];
+  expect(Array.isArray(items) && items.length === 17).toBe(true);
+  const deep = err.context?.['deep'];
+  expect(deep).toBeDefined();
+  const many = err.context?.['manyKeys'];
+  expect(many).toMatchObject({ __truncatedKeys: 8 });
+});
+
+test('guarantees fail-closed crash dispatch, re-entrancy guard, and bounded context', () => {
+  const before = getCrashCount();
+  let observed = false;
+  const dispose = Assert.registerCrashHandler({
+    priority: 1,
+    match: () => true,
+    crash: () => {
+      observed = true;
+    },
+  });
+  try {
+    const a: Assert = assert;
+    expect(() => a.ok(false, 'handler returned normally')).toThrow(
+      AssertCrashError
+    );
+    expect(observed).toBe(true);
+    expect(getCrashCount()).toBe(before + 1);
+  } finally {
+    dispose();
+  }
+
+  const circular: Record<string, unknown> = { label: 'loop' };
+  circular['self'] = circular;
+  const err = new AssertCrashError('circular context', circular);
+  expect(err.__assertion_failure).toBe(true);
+  expect(err.isAssertCrash).toBe(true);
+  expect(err.context?.['self']).toBe('[Circular]');
+});
+
+test('guards against re-entrant crashes without infinite recursion', () => {
+  const a: Assert = assert;
+  const dispose = Assert.registerCrashHandler({
+    priority: 1,
+    match: () => true,
+    crash: () => {
+      a.ok(false, 'nested crash inside handler');
+    },
+  });
+  try {
+    expect(() => a.ok(false, 'outer crash')).toThrow(AssertCrashError);
+  } finally {
+    dispose();
+  }
+});

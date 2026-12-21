@@ -12,6 +12,7 @@ import {
 import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import {
   arrangeGameSessionPrivateSetup,
+  chooseGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
 } from '@libs/game-session-harness-ts/game-session-private-setup';
 import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
@@ -22,6 +23,7 @@ import {
   ownMatchedPrivateSetup,
 } from '@libs/game-session-harness-ts/matched-game-private-setup';
 import { playedRulesOf } from '@libs/game-session-harness-ts/played-rules';
+import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
 import { identityOf } from './game-session-set-up-world';
@@ -129,6 +131,16 @@ async function shownReady(w: HarnessWorld, actor: string) {
 
 export async function chosenSetup(w: HarnessWorld, actor: string) {
   await arrangeKnownSetup(w, actor);
+  if (!inMatchedGame(w)) {
+    const side = await sideOfPerson(w, actor);
+    await w.s.apply(chooseGameSessionPrivateSetup, actor);
+    await w.s.until((s) => readGameSessionScreen(s, actor), {
+      pred: (screen) =>
+        screen?.current != null &&
+        gameSessionSetupReadySides(screen.current).includes(side),
+    });
+    return;
+  }
   await w.s.apply(chooseMatchedPrivateSetup, actor);
   await shownReady(w, actor);
   await w.s.until((world) => ownMatchedPrivateSetup(world, actor), {

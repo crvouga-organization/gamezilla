@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
@@ -33,6 +34,7 @@ import {
   readId,
   readNumber,
   readOfferPriceKey,
+  readPriceFields,
   readString,
   stripeChangedAt,
   toMembership,
@@ -54,6 +56,47 @@ function isMissing(error: unknown): boolean {
     error instanceof Stripe.errors.StripeInvalidRequestError &&
     error.statusCode === 404
   );
+}
+
+function subscriptionIdFromInvoice(invoice: UnknownRecord): string | null {
+  const parent = asRecord(invoice['parent']);
+  const subDetails =
+    parent === null ? null : asRecord(parent['subscription_details']);
+  const fromParent =
+    subDetails === null ? null : readId(subDetails, 'subscription');
+  return fromParent ?? readId(invoice, 'subscription');
+}
+
+function disputeTimestampMs(
+  dispute: UnknownRecord | null,
+  event: Stripe.Event,
+  nowMs: number
+): number {
+  const fromDispute = dispute === null ? null : readNumber(dispute, 'created');
+  if (fromDispute !== null) return fromDispute * 1000;
+  if (typeof event.created === 'number' && Number.isFinite(event.created)) {
+    return event.created * 1000;
+  }
+  return nowMs;
+}
+
+function disputePatch(
+  event: Stripe.Event,
+  nowMs: number
+): Pick<MembershipChange, 'disputedAtMs'> {
+  if (
+    event.type !== 'charge.dispute.created' &&
+    event.type !== 'charge.dispute.closed'
+  ) {
+    return {};
+  }
+  const dispute = asRecord(event.data.object);
+  const disputedMs = disputeTimestampMs(dispute, event, nowMs);
+  if (event.type === 'charge.dispute.created') {
+    return { disputedAtMs: disputedMs };
+  }
+  const status = dispute === null ? null : readString(dispute, 'status');
+  return { disputedAtMs: status === 'lost' ? disputedMs : null };
 }
 
 export type StripeMembershipTransport = {
@@ -121,6 +164,11 @@ export class StripeMembershipBilling implements MembershipBilling {
     readonly now: () => number;
     readonly provider?: string;
   }) {
+    assert.defined(options.stripe, 'Stripe client must be provided');
+    assert.ok(
+      typeof options.now === 'function',
+      'Stripe membership clock must be a function'
+    );
     this.stripe = options.stripe;
     this.offer = options.offer;
     this.webhookSecret = options.webhookSecret;
@@ -167,6 +215,10 @@ export class StripeMembershipBilling implements MembershipBilling {
   private portalConfigurationId: string | null = null;
 
   private async portalConfiguration(): Promise<string | null> {
+    assert.defined(
+      this.stripe,
+      'Stripe client must be initialized before reading portal configuration'
+    );
     if (this.portalConfigurationId !== null) return this.portalConfigurationId;
     const listed = await this.stripe.billingPortal.configurations.list({
       active: true,
@@ -240,11 +292,40 @@ export class StripeMembershipBilling implements MembershipBilling {
     return typeof subscription === 'string' ? subscription : subscription.id;
   }
 
+  private async subscriptionIdFromDispute(
+    dispute: UnknownRecord
+  ): Promise<string | null> {
+    const direct = await this.subscriptionPaidBy(dispute);
+    if (direct !== null) return direct;
+    const expandedCharge = asRecord(dispute['charge']);
+    if (expandedCharge !== null) {
+      return await this.subscriptionPaidBy(expandedCharge);
+    }
+    const chargeId = readString(dispute, 'charge');
+    if (chargeId === null) return null;
+    try {
+      const charge = asRecord(await this.stripe.charges.retrieve(chargeId));
+      return charge === null ? null : await this.subscriptionPaidBy(charge);
+    } catch (error) {
+      if (isMissing(error)) return null;
+      throw error;
+    }
+  }
+
   private async subscriptionIdOf(event: Stripe.Event): Promise<string | null> {
     const object = asRecord(event.data.object);
     if (object === null) return null;
     if (event.type === 'charge.refunded') {
       return await this.subscriptionPaidBy(object);
+    }
+    if (event.type === 'invoice.payment_failed') {
+      return subscriptionIdFromInvoice(object);
+    }
+    if (
+      event.type === 'charge.dispute.created' ||
+      event.type === 'charge.dispute.closed'
+    ) {
+      return await this.subscriptionIdFromDispute(object);
     }
     return readString(object, 'id');
   }
@@ -316,6 +397,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       : {
           kind: 'membership',
           ...change,
+          ...disputePatch(event, this.now()),
           ...changedAt([event.created * 1000]),
         };
   }
@@ -369,6 +451,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
       membership: await this.membershipOf(subscription, deleted),
+      ...readPriceFields(subscription),
       ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),
     };

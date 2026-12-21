@@ -1,4 +1,8 @@
-import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
+import {
+  readWaitingSearches,
+  scheduleFormationRetry,
+  scheduleFormationRetryFor,
+} from '@libs/game-matchmaking-shared-ts/formation-retry';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import {
@@ -56,24 +60,28 @@ async function formWaitingMatches(
 ) {
   let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
-  const ids = await formGameMatches(
-    ctx.tx,
-    {
-      nowMs: ctx.clock.now(),
-      serverNow: () => new Date(ctx.clock.now()),
-      createId: ctx.createId,
-      duringWrites: (tx) => {
-        retry ??= scheduleFormationRetry(tx, ctx.clock.now());
-        return retry.then((searchIds) => {
-          waiting = searchIds;
-        });
+  const [ids, initialWaiting] = await Promise.all([
+    formGameMatches(
+      ctx.tx,
+      {
+        nowMs: ctx.clock.now(),
+        serverNow: () => new Date(ctx.clock.now()),
+        createId: ctx.createId,
+        duringWrites: (tx) => {
+          retry ??= scheduleFormationRetry(tx, ctx.clock.now());
+          return retry.then((searchIds) => {
+            waiting = searchIds;
+          });
+        },
       },
-    },
-    rules
-  );
-  if (retry === undefined)
-    waiting = await scheduleFormationRetry(ctx.tx, ctx.clock.now());
-  else await retry;
+      rules
+    ),
+    readWaitingSearches(ctx.tx),
+  ]);
+  waiting =
+    retry === undefined
+      ? await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting)
+      : await retry;
   return {
     notifyUserIds: ids,
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),

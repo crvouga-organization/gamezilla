@@ -1,15 +1,26 @@
 import { expect, test } from 'bun:test';
+import { needsTurnGameRulesForService } from '@libs/room-app-server-ts/create-room-server-durable-object';
 import {
   createLazyRoomServerDurableObject,
   type DurableObjectClass,
   type DurableObjectInstance,
   type DurableObjectInstanceState,
 } from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+import {
+  ApplySpaceMembership,
+  ApplySpaceRestrictions,
+  ObserveSpacePresence,
+} from '@libs/spaces-shared-ts/space-service-command';
 
-function fakeState(): DurableObjectInstanceState {
+function fakeState(
+  socketsByTag: Readonly<Record<string, readonly WebSocket[]>> = {}
+): DurableObjectInstanceState {
   return {
     acceptWebSocket: () => {},
-    getWebSockets: () => [],
+    getWebSockets: (tag) =>
+      tag === undefined
+        ? Object.values(socketsByTag).flat()
+        : [...(socketsByTag[tag] ?? [])],
     storage: {
       get: () => Promise.resolve(undefined),
       put: async () => {
@@ -129,4 +140,128 @@ test('lazy RoomServer retries loading if an earlier load rejected', async () => 
   const recovered = await room.fetch(new Request('https://room.internal/'));
   expect(await recovered.text()).toBe('recovered');
   expect(attempts).toBe(2);
+});
+
+function serviceRequest(
+  moduleName: string,
+  topic: string,
+  body: Record<string, unknown>
+): Request {
+  return new Request(
+    `https://room-service/room-service?module=${encodeURIComponent(moduleName)}&topic=${encodeURIComponent(topic)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }
+  );
+}
+
+test('cold lazy RoomServer answers authority and disconnect without loading room runtime when no sockets are attached', async () => {
+  let loads = 0;
+  const calls: string[] = [];
+  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+    loads += 1;
+    return makeFakeRoomClass(calls, 'loaded');
+  });
+
+  const room = new LazyRoom(fakeState(), {});
+
+  const authority = await room.fetch(
+    serviceRequest('space', 'space:abandoned', { operation: 'authority' })
+  );
+  expect(authority.status).toBe(200);
+  expect(await authority.json()).toEqual({ authority: false });
+
+  const disconnectOne = await room.fetch(
+    serviceRequest('space', 'space:abandoned', {
+      operation: 'disconnect',
+      identity: 'alice',
+    })
+  );
+  expect(disconnectOne.status).toBe(204);
+
+  const disconnectAll = await room.fetch(
+    serviceRequest('space', 'space:abandoned', {
+      operation: 'disconnect',
+      identity: null,
+    })
+  );
+  expect(disconnectAll.status).toBe(204);
+  expect(loads).toBe(0);
+  expect(calls).toEqual([]);
+
+  const read = await room.fetch(
+    serviceRequest('space', 'space:abandoned', { operation: 'read' })
+  );
+  expect(await read.text()).toBe('loaded');
+  expect(loads).toBe(1);
+
+  const warmAuthority = await room.fetch(
+    serviceRequest('space', 'space:abandoned', { operation: 'authority' })
+  );
+  expect(await warmAuthority.text()).toBe('loaded');
+  expect(calls).toEqual(['fetch:/room-service', 'fetch:/room-service']);
+});
+
+test('cold lazy RoomServer delegates authority checks when a hibernated socket is attached', async () => {
+  let loads = 0;
+  const calls: string[] = [];
+  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+    loads += 1;
+    return makeFakeRoomClass(calls, JSON.stringify({ authority: true }));
+  });
+
+  const socket: WebSocket = Object.create(null);
+  const room = new LazyRoom(fakeState({ space: [socket] }), {});
+  const response = await room.fetch(
+    serviceRequest('space', 'space:live', { operation: 'authority' })
+  );
+  expect(await response.json()).toEqual({ authority: true });
+  expect(loads).toBe(1);
+  expect(calls).toEqual(['fetch:/room-service']);
+});
+
+test('needsTurnGameRulesForService skips eager turn-game lexicon loading for space service and match room commands', () => {
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ApplySpaceMembership.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ApplySpaceRestrictions.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ObserveSpacePresence.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'chess-match',
+      operation: 'send',
+      commandType: 'chess-match/game-changed',
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'read',
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: 'game-session/play-turn',
+    })
+  ).toBe(true);
 });

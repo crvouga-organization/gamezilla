@@ -183,6 +183,14 @@ function newestRun<T>(
   fromJson: (value: unknown) => T
 ): T | undefined {
   const { repo, workflow, completedOnly } = query;
+  const hasDiagnostics =
+    workflow === 'health.yml' || workflow === NIGHTLY_WORKFLOW;
+  const keepFailure = completedOnly
+    ? `(.conclusion as $result | ${JSON.stringify([...RED_CONCLUSIONS])} | index($result) != null) or `
+    : '';
+  const selectRun = hasDiagnostics
+    ? `map(select(${keepFailure}(((.display_title // "") | contains(" · diagnostic")) | not))) | .[:1]`
+    : '.';
   const [first] = jsonLines(
     gh([
       'api',
@@ -193,9 +201,9 @@ function newestRun<T>(
       'branch=main',
       ...(completedOnly ? ['-f', 'status=completed'] : []),
       '-f',
-      'per_page=1',
+      hasDiagnostics ? 'per_page=100' : 'per_page=1',
       '--jq',
-      `.workflow_runs[] | ${RUN_FIELDS} | tojson`,
+      `.workflow_runs | ${selectRun} | .[] | ${RUN_FIELDS} | tojson`,
     ])
   );
   return first === undefined ? undefined : fromJson(first);

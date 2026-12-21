@@ -248,7 +248,9 @@ function separatedHexagons(first: GeometryNode, second: GeometryNode): boolean {
   const a = first.rect;
   const b = second.rect;
   if (a.width !== b.width || a.height !== b.height) return false;
-  const slope = a.height / (2 * a.width);
+  const doubleWidth = 2 * a.width;
+  if (doubleWidth <= 0) return false;
+  const slope = a.height / doubleWidth;
   const separation = Math.abs(a.y - b.y) + slope * Math.abs(a.x - b.x);
   return separation >= a.height - GEOMETRY_TOLERANCE;
 }

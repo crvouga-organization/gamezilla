@@ -323,3 +323,82 @@ test('onlineSpaceHosts returns only open, joinable spaces with an online host', 
   ]);
   expect(probed).not.toContain('space:stranger-private-online');
 });
+
+test('recommendedSpaces uses batch onlineAuthorities with limit and stops early on per-space fallback', async () => {
+  const db = await openWorld();
+  for (let index = 0; index < 10; index += 1) {
+    await seedSpace(db, {
+      id: `space-${String(index).padStart(2, '0')}`,
+      host: STRANGER,
+      visibility: 'public',
+    });
+  }
+
+  let batchCalls = 0;
+  let batchLimit: number | undefined;
+  let singleCalls = 0;
+  const batchedRunner = createRecommendedSpacesRunner({
+    hasAuthority: async () => {
+      singleCalls += 1;
+      return false;
+    },
+    onlineAuthorities: async (topics, options) => {
+      batchCalls += 1;
+      batchLimit = options?.limit;
+      return new Set(topics.slice(0, 2));
+    },
+  });
+  const batched = await batchedRunner.run(queryCtx(db), { limit: 2 });
+  const batchedSpaces = isComputedResult(batched)
+    ? batched.value.spaces
+    : batched.spaces;
+  expect(batchedSpaces).toHaveLength(2);
+  expect(batchCalls).toBe(1);
+  expect(batchLimit).toBe(2);
+  expect(singleCalls).toBe(0);
+
+  const fallbackProbed: string[] = [];
+  const fallbackRunner = createRecommendedSpacesRunner({
+    hasAuthority: async (topic) => {
+      fallbackProbed.push(topic);
+      return true;
+    },
+  });
+  const fallback = await fallbackRunner.run(queryCtx(db), { limit: 3 });
+  const fallbackSpaces = isComputedResult(fallback)
+    ? fallback.value.spaces
+    : fallback.spaces;
+  expect(fallbackSpaces).toHaveLength(3);
+  expect(fallbackProbed).toHaveLength(3);
+});
+
+test('onlineSpaceHosts batches non-connecting space checks through onlineAuthorities', async () => {
+  const db = await openWorld();
+  await seedSpace(db, { id: 'recent', host: FRIEND, visibility: 'public' });
+  await seedSpace(db, { id: 'older-a', host: FRIEND, visibility: 'public' });
+  await seedSpace(db, { id: 'older-b', host: STRANGER, visibility: 'public' });
+  await db.run(sql`
+    UPDATE spaces SET created_at = ${'2026-12-11T07:59:00.000Z'}
+    WHERE id IN (${'older-a'}, ${'older-b'})
+  `);
+
+  const batchArgs: string[][] = [];
+  let singleCalls = 0;
+  const runner = createOnlineSpaceHostsRunner({
+    hasAuthority: async () => {
+      singleCalls += 1;
+      return false;
+    },
+    onlineAuthorities: async (topics) => {
+      batchArgs.push([...topics]);
+      return new Set(['space:older-a']);
+    },
+  });
+  const result = await runner.run(queryCtx(db, Date.parse(NOW) + 1_000), {
+    spaceIds: ['recent', 'older-a', 'older-b'],
+  });
+  const { spaceIds } = isComputedResult(result) ? result.value : result;
+  expect([...spaceIds].sort()).toEqual(['older-a', 'recent']);
+  expect(singleCalls).toBe(0);
+  expect(batchArgs).toEqual([['space:older-a', 'space:older-b']]);
+});

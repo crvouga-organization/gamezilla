@@ -29,12 +29,11 @@ const { pool, sqlClient } = createPgPool({
   max: 1,
 });
 try {
-  await publishDeploymentPolicy(
-    sqlClient,
-    wallClock,
-    null,
-    ENV_FILES[env.env]?.worker.admin_account_ids ?? []
-  );
+  const usageLimitsJson = process.env['USAGE_LIMITS_JSON']?.trim();
+  await publishDeploymentPolicy(sqlClient, wallClock, null, {
+    adminAccountIds: ENV_FILES[env.env]?.worker.admin_account_ids ?? [],
+    ...(usageLimitsJson ? { usageLimitsJson } : {}),
+  });
 } finally {
   await pool.end();
 }

@@ -103,6 +103,21 @@ function friendRoom(tournament: boolean) {
   return { current, play, refuse, move };
 }
 
+function chooseBattleshipSetups(
+  table: ReturnType<typeof friendRoom>,
+  game: string
+) {
+  if (game !== 'battleship') return;
+  const current = table.current();
+  for (const side of current.sides) {
+    if (current[side].kind !== 'person') continue;
+    table.play(players[side], {
+      operation: 'setup',
+      setup: side === 'white' ? BLUE_FLEET : RED_FLEET,
+    });
+  }
+}
+
 function startTable(
   game: string,
   setting: 'untimed' | 'timed' | 'bot' | 'tournament' | 'local' = 'untimed'
@@ -122,15 +137,10 @@ function startTable(
       play(players[side], { operation: 'claim', side });
   for (const side of current().sides) {
     if (current()[side].kind !== 'person') continue;
-    const setup =
-      game === 'battleship'
-        ? side === 'white'
-          ? BLUE_FLEET
-          : RED_FLEET
-        : undefined;
-    play(players[side], { operation: 'ready', setup });
+    play(players[side], { operation: 'ready' });
   }
   expect(play('alice', { operation: 'start' }).status).toBe('active');
+  chooseBattleshipSetups(table, game);
   return table;
 }
 

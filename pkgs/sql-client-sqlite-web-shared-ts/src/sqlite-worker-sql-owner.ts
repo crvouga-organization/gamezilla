@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -65,6 +66,10 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
   }
 
   async open(): Promise<SqlClient> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'sqlite owner generation must be a non-negative integer'
+    );
     const generation = ++this.generation;
     await this.closeLive();
     this.assertGeneration(generation);
@@ -92,11 +97,19 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
   }
 
   close(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'sqlite owner generation must be a non-negative integer'
+    );
     this.generation += 1;
     return this.closeLive();
   }
 
   private async closeLive(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'sqlite owner generation must be a non-negative integer'
+    );
     const live = this.live;
     if (live === null) return;
     this.live = null;
@@ -120,6 +133,10 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
   }
 
   release(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'sqlite owner generation must be a non-negative integer'
+    );
     this.generation += 1;
     const live = this.live;
     this.live = null;

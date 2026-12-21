@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   PreparedStatement,
   RunResult,
@@ -84,6 +85,10 @@ class TransactionScope implements SqlClient {
   private readonly writes: string[];
 
   constructor(gen: Generation, tx: SqlClient, writes: string[]) {
+    assert.nonEmptyString(
+      gen.clientId,
+      'transaction scope clientId must be non-empty'
+    );
     this.gen = gen;
     this.tx = tx;
     this.writes = writes;

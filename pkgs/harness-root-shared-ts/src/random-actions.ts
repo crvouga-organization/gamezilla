@@ -1,5 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { checkpoint, transitionCoverage } from './checkpoint';
+import {
+  type CheckpointResult,
+  checkpoint,
+  transitionCoverage,
+} from './checkpoint';
 import type { AppliedAction, CatalogAction } from './effect';
 import { ACTION_TAG } from './effect';
 import { errorText } from './error-text';
@@ -158,8 +162,9 @@ async function applyPicked<S>(args: {
   const { internal, picked, applyArgs, acc } = args;
   const actionName = picked.action.name;
   internal.step += 1;
+  let result: CheckpointResult;
   try {
-    const result = await checkpoint({
+    result = await checkpoint({
       observe: internal.system.observe,
       actionName,
       applyArgs,
@@ -169,18 +174,19 @@ async function applyPicked<S>(args: {
       monitors: internal.monitors,
       t: internal.step,
     });
-    internal.transitions.push(result.transition);
-    internal.steps.push(result.step);
-
-    if (result.violations.length > 0) {
-      acc.violations.push({
-        error: present(result.violations[0], 'result.violations[0]').message,
-      });
-      if (args.stopOnViolation) return 'stop';
-    }
   } catch (e) {
     internal.steps.push({ action: actionName, args: applyArgs });
     acc.violations.push({ error: errorText(e) });
+    if (args.stopOnViolation) return 'stop';
+    return 'continue';
+  }
+  internal.transitions.push(result.transition);
+  internal.steps.push(result.step);
+
+  if (result.violations.length > 0) {
+    acc.violations.push({
+      error: present(result.violations[0], 'result.violations[0]').message,
+    });
     if (args.stopOnViolation) return 'stop';
   }
   return 'continue';

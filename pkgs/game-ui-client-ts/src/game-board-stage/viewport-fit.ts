@@ -21,11 +21,13 @@ export function compositeScale(
   contentHeight: number
 ): number {
   if (width <= 0 || height <= 0) return 1;
-  return Math.min(
-    1,
-    contentHeight > height ? (height - 1) / contentHeight : 1,
-    contentWidth > width ? (width - 1) / contentWidth : 1
-  );
+  const heightScale =
+    contentHeight > height && contentHeight > 0
+      ? (height - 1) / contentHeight
+      : 1;
+  const widthScale =
+    contentWidth > width && contentWidth > 0 ? (width - 1) / contentWidth : 1;
+  return Math.min(1, heightScale, widthScale);
 }
 
 function workspaceFillState(

@@ -59,9 +59,16 @@ function register(variant: HarnessGame, options?: string[]) {
       ? variant.fixtures.setups
       : undefined;
     for (const side of game.sides)
-      play(game[side].person, { operation: 'ready', setup: setups?.[side] });
+      play(game[side].person, { operation: 'ready' });
     play('alice', { operation: 'start' });
     expect(current().status).toBe('active');
+    if (setups !== undefined) {
+      for (const side of game.sides) {
+        const setup = setups[side];
+        if (setup !== undefined)
+          play(game[side].person, { operation: 'setup', setup });
+      }
+    }
     return current();
   }
   return { ...table, pair, start, id };

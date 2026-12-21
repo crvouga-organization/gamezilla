@@ -66,6 +66,8 @@ export type PaddleTransaction = {
   readonly id: string;
   readonly customer_id: string;
   readonly status: string;
+  readonly subscription_id?: string | null;
+  readonly custom_data?: PaddleCustomData;
   readonly checkout: { readonly url: string | null } | null;
 };
 
@@ -120,5 +122,6 @@ export type PaddleEvent = {
 export const PADDLE_CUSTOM_DATA = {
   catalogProductId: 'catalog_product_id',
   catalogPriceId: 'catalog_price_id',
+  priceVersion: 'price_version',
   accountId: 'account_id',
 } as const;

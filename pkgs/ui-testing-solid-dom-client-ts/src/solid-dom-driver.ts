@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
   readDomErrors,
@@ -62,15 +63,24 @@ export class SolidDomDriver<TContext = void> implements Driver {
   private app: RenderedApp | undefined;
 
   constructor(options: SolidDomDriverOptions<TContext>) {
+    assert.defined(options.clock, 'solid dom driver requires a clock');
     this.harness = options.harness;
     this.clock = options.clock;
     this.pump = options.pump ?? microtaskPump;
     this.defaultTimeoutMs = options.defaultTimeoutMs ?? DEFAULT_WAIT_TIMEOUT_MS;
+    assert.positive(
+      this.defaultTimeoutMs,
+      'solid dom driver defaultTimeoutMs must be positive'
+    );
     this.document = options.document ?? requireGlobalDocument();
     this.layoutProvider = options.layoutProvider;
   }
 
   async launch(): Promise<void> {
+    assert.defined(
+      this.harness,
+      'solid dom driver requires a harness to launch'
+    );
     await this.close();
     const harness = this.harness;
     if (harness.setup) {
@@ -82,34 +92,31 @@ export class SolidDomDriver<TContext = void> implements Driver {
   }
 
   async close(): Promise<void> {
+    assert.defined(this.document, 'solid dom driver requires a document');
     await this.app?.unmount();
     this.app = undefined;
     await this.releaseContext?.();
     this.releaseContext = undefined;
   }
 
-  private mountWith<T>(hooks: SolidAppHooks<T>, ctx: T): Promise<RenderedApp> {
-    return new Promise<RenderedApp>((resolve) => {
-      const teardown = hooks.teardown;
-      this.releaseContext =
-        teardown && ctx !== undefined ? () => teardown(ctx) : undefined;
-      if (hooks.mount) {
-        resolve(hooks.mount(ctx));
-        return;
-      }
-      if (hooks.createRoot) {
-        resolve(
-          mountSolidApp(hooks.createRoot(ctx), {
-            document: this.document,
-            layoutProvider: this.layoutProvider,
-          })
-        );
-        return;
-      }
-      throw new Error(
-        'SolidAppHarness must provide createRoot() or mount() for launch'
-      );
-    });
+  private async mountWith<T>(
+    hooks: SolidAppHooks<T>,
+    ctx: T
+  ): Promise<RenderedApp> {
+    assert.defined(hooks, 'solid dom driver mount requires app hooks');
+    const teardown = hooks.teardown;
+    this.releaseContext =
+      teardown && ctx !== undefined ? () => teardown(ctx) : undefined;
+    if (hooks.mount) return hooks.mount(ctx);
+    if (hooks.createRoot) {
+      return mountSolidApp(hooks.createRoot(ctx), {
+        document: this.document,
+        layoutProvider: this.layoutProvider,
+      });
+    }
+    throw new Error(
+      'SolidAppHarness must provide createRoot() or mount() for launch'
+    );
   }
 
   get(testId: string): DriverNode {

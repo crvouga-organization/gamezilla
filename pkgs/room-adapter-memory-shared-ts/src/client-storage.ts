@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type {
   ClientRoomStorage,
@@ -16,67 +17,54 @@ export class InMemoryClientStorage implements ClientRoomStorage {
   private queue: readonly QueuedCommand[] = [];
   private liveState: RoomLiveState | null = null;
 
-  loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
-    return new Promise<{ lastSeq: number; entries: LogEntry[] }>((resolve) => {
-      const n = this.entries.length;
-      resolve({
-        lastSeq:
-          n === 0 ? 0 : present(this.entries[n - 1], 'this.entries[n - 1]').seq,
-        entries: this.entries.slice(),
-      });
-    });
+  async loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
+    const n = this.entries.length;
+    return {
+      lastSeq:
+        n === 0 ? 0 : present(this.entries[n - 1], 'this.entries[n - 1]').seq,
+      entries: this.entries.slice(),
+    };
   }
 
-  appendCommitted(entries: readonly LogEntry[]): Promise<void> {
-    return new Promise<void>((resolve) => {
-      for (let i = 0; i < entries.length; i++)
-        this.entries.push(present(entries[i], 'entries[i]'));
-
-      resolve();
-    });
+  async appendCommitted(entries: readonly LogEntry[]): Promise<void> {
+    for (let i = 0; i < entries.length; i++)
+      this.entries.push(present(entries[i], 'entries[i]'));
   }
 
-  resetCommitted(): Promise<void> {
-    return new Promise<void>((resolve) => {
-      this.entries = [];
-      this.liveState = null;
-
-      resolve();
-    });
+  async resetCommitted(): Promise<void> {
+    this.entries = [];
+    this.liveState = null;
+    assert.equals(
+      this.entries.length,
+      0,
+      'committed entries must be empty after reset'
+    );
   }
 
-  loadQueued(): Promise<QueuedCommand[]> {
-    return new Promise<QueuedCommand[]>((resolve) => {
-      resolve(this.queue.slice());
-    });
+  async loadQueued(): Promise<QueuedCommand[]> {
+    return this.queue.slice();
   }
 
-  saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
-    return new Promise<void>((resolve) => {
-      this.queue = queue.slice();
-
-      resolve();
-    });
+  async saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
+    assert.array(queue, 'queued commands must be an array');
+    this.queue = queue.slice();
   }
 
-  loadLiveState(): Promise<RoomLiveState | null> {
-    return new Promise<RoomLiveState | null>((resolve) => {
-      resolve(parseRoomLiveState(this.liveState));
-    });
+  async loadLiveState(): Promise<RoomLiveState | null> {
+    return parseRoomLiveState(this.liveState);
   }
 
-  replaceLiveState(
+  async replaceLiveState(
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      if ((this.entries.at(-1)?.seq ?? 0) !== expectedSeq) {
-        resolve(false);
-        return;
-      }
-      this.liveState =
-        payload === null ? null : roomLiveState(expectedSeq, payload);
-      resolve(true);
-    });
+    assert.nonNegativeInteger(
+      expectedSeq,
+      'expected sequence must be a non-negative integer'
+    );
+    if ((this.entries.at(-1)?.seq ?? 0) !== expectedSeq) return false;
+    this.liveState =
+      payload === null ? null : roomLiveState(expectedSeq, payload);
+    return true;
   }
 }

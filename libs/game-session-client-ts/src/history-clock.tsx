@@ -31,9 +31,11 @@ export function clockShare(
 ) {
   const ms = finalBalance(record, remainingMs);
   const minutes = record.timeControl?.minutes;
-  return ms !== undefined && minutes && Number.isFinite(minutes)
-    ? ms / (minutes * 60_000)
-    : undefined;
+  if (ms === undefined || minutes === undefined || !Number.isFinite(minutes))
+    return undefined;
+  const totalMs = minutes * 60_000;
+  if (totalMs <= 0) return undefined;
+  return ms / totalMs;
 }
 
 export function clockBand(share: number | undefined) {

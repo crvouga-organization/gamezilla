@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { normalizePersonName } from './person-name';
 
 export type ResolvedIdentity = {
@@ -24,6 +25,14 @@ export class LookupIdentityResolver implements IdentityResolver {
     readonly byEmail: IdentityLookup;
     readonly byName?: NameLookup;
   }) {
+    assert.defined(
+      lookups.byUsername,
+      'LookupIdentityResolver requires byUsername lookup'
+    );
+    assert.defined(
+      lookups.byEmail,
+      'LookupIdentityResolver requires byEmail lookup'
+    );
     this.#byUsername = lookups.byUsername;
     this.#byEmail = lookups.byEmail;
     this.#byName = lookups.byName;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { BUG_REPORT_ID } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
   BugReport,
@@ -49,6 +50,35 @@ function countIssuesOnDay(
   }
   return { fromDevice, total, reachedPriorDay: false };
 }
+
+function dayEntryOf(issue: Issue): DayBugReportEntry | null {
+  const marker = markerOf(issue);
+  if (marker) return { id: marker.id, reporterId: marker.reporterId };
+  return typeof issue.number === 'number'
+    ? { id: `issue:${issue.number}`, reporterId: null }
+    : null;
+}
+
+function collectDayEntries(
+  issues: readonly Issue[],
+  day: string,
+  entries: DayBugReportEntry[]
+): boolean {
+  for (const issue of issues) {
+    const created =
+      typeof issue.created_at === 'string' ? issue.created_at.slice(0, 10) : '';
+    if (created < day) return true;
+    if (created !== day) continue;
+    const entry = dayEntryOf(issue);
+    if (entry) entries.push(entry);
+  }
+  return false;
+}
+
+export type DayBugReportEntry = {
+  readonly id: string;
+  readonly reporterId: string | null;
+};
 
 export type GitHubBugReportRecordsOptions = {
   readonly http: HttpClient;
@@ -117,6 +147,10 @@ export class GitHubBugReportRecords implements BugReportRecords {
     if (!/^[a-z0-9-]+$/.test(options.environment))
       throw new Error('Invalid bug report environment');
     this.labels = [...BUG_REPORT_LABELS, `env:${options.environment}`];
+    assert.nonEmptyArray(
+      this.labels,
+      'GitHubBugReportRecords: labels must be non-empty'
+    );
   }
 
   private url(path: string): string {
@@ -269,6 +303,17 @@ export class GitHubBugReportRecords implements BugReportRecords {
       if (pageCount.reachedPriorDay || issues.length < PAGE) break;
     }
     return { fromDevice, total };
+  }
+
+  async listOnDay(day: string): Promise<readonly DayBugReportEntry[]> {
+    const entries: DayBugReportEntry[] = [];
+    const since = daySince(day);
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const issues = await this.newest(page, PAGE, since);
+      const reachedPriorDay = collectDayEntries(issues, day, entries);
+      if (reachedPriorDay || issues.length < PAGE) break;
+    }
+    return entries;
   }
 
   async check(): Promise<void> {

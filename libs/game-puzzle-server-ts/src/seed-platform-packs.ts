@@ -9,6 +9,7 @@ import type {
   ContentDocument,
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -49,6 +50,7 @@ const PLATFORM_TABLES = [
 
 type Stored = {
   readonly id: string;
+  readonly game_id: string;
   readonly kind: string;
   readonly status: string;
   readonly published_revision_id: string;
@@ -88,10 +90,13 @@ type PlanBuilder = {
 };
 
 function chunks<T>(rows: readonly T[]): readonly (readonly T[])[] {
-  return Array.from(
-    { length: Math.ceil(rows.length / ROWS_PER_STATEMENT) },
-    (_, index) =>
-      rows.slice(index * ROWS_PER_STATEMENT, (index + 1) * ROWS_PER_STATEMENT)
+  const chunkCount = Math.ceil(rows.length / ROWS_PER_STATEMENT);
+  assert.nonNegativeInteger(
+    chunkCount,
+    'platform pack seed chunk count must be a non-negative integer'
+  );
+  return Array.from({ length: chunkCount }, (_, index) =>
+    rows.slice(index * ROWS_PER_STATEMENT, (index + 1) * ROWS_PER_STATEMENT)
   );
 }
 
@@ -212,7 +217,10 @@ export class SeedPlatformPacks {
         throw new Error(
           `${set.gameId}: ${set.packs.length} packs exceed the ${PLATFORM_PACK_LIMIT} a library lists`
         );
-      const plan = await this.#plan(set);
+    }
+    const storedByGame = await this.#storedAll(sets.map((set) => set.gameId));
+    for (const set of sets) {
+      const plan = this.#plan(set, storedByGame.get(set.gameId) ?? new Map());
       if (
         plan.documents.length > 0 ||
         plan.reordered.length > 0 ||
@@ -248,27 +256,38 @@ export class SeedPlatformPacks {
     return summaries;
   }
 
-  async #stored(gameId: string): Promise<Map<string, Stored>> {
+  async #storedAll(
+    gameIds: readonly string[]
+  ): Promise<Map<string, Map<string, Stored>>> {
+    const byGame = new Map<string, Map<string, Stored>>();
+    const unique = [...new Set(gameIds)];
+    if (unique.length === 0) return byGame;
     const rows = await this.db.query(sql<Stored>`
-          SELECT d.id, d.kind, d.status, d.published_revision_id, d.publication_count, p.published_at
+          SELECT d.id, d.game_id, d.kind, d.status, d.published_revision_id, d.publication_count, p.published_at
           FROM puzzle_content_documents d
           LEFT JOIN puzzle_content_publications p ON p.id = d.id
-          WHERE d.owner_id = 'bundled' AND d.game_id = ${gameId} AND d.deleted_at IS NULL
+          WHERE d.owner_id = 'bundled' AND d.game_id IN (${join(
+            unique.map((id) => sql`${id}`)
+          )}) AND d.deleted_at IS NULL
         `);
-    return new Map(rows.map((row) => [row.id, row]));
+    for (const row of rows) {
+      let map = byGame.get(row.game_id);
+      if (map === undefined) {
+        map = new Map<string, Stored>();
+        byGame.set(row.game_id, map);
+      }
+      map.set(row.id, row);
+    }
+    return byGame;
   }
 
-  async #plan(set: PlatformPackSet): Promise<Plan> {
+  #plan(set: PlatformPackSet, stored: ReadonlyMap<string, Stored>): Plan {
     const editions = platformEditions(
       set.gameId,
       { rulesVersion: set.rulesVersion },
       set.packs
     );
-    return planEditions(
-      editions,
-      await this.#stored(set.gameId),
-      packOrder(set)
-    );
+    return planEditions(editions, stored, packOrder(set));
   }
 
   async #write(tx: SqlClient, plan: Plan, at: string): Promise<void> {

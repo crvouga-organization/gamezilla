@@ -1,4 +1,5 @@
 import type { ISerializer } from '@opentelemetry/otlp-transformer';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { acknowledgementBytes } from './otlp-acknowledgement';
@@ -22,6 +23,10 @@ export class HttpOtlpExporter<T, R> {
   ) {}
 
   export(payload: T, callback: (outcome: Outcome) => void): void {
+    assert.ok(
+      typeof callback === 'function',
+      'OTLP export requires a callback function'
+    );
     if (this.#closed) {
       callback({ code: 1, error: new Error('OTLP exporter is closed') });
       return;
@@ -42,6 +47,7 @@ export class HttpOtlpExporter<T, R> {
   }
 
   async forceFlush(): Promise<void> {
+    assert.defined(this.http, 'OTLP exporter requires an HTTP client');
     await Promise.all(this.#pending);
     const error = this.#failure;
     this.#failure = undefined;
@@ -49,6 +55,7 @@ export class HttpOtlpExporter<T, R> {
   }
 
   async shutdown(): Promise<void> {
+    assert.defined(this.http, 'OTLP exporter requires an HTTP client');
     this.#closed = true;
     await this.forceFlush();
   }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   createHistory,
   type DialogueHistory,
@@ -52,6 +53,7 @@ function pickRecordedLine(
   lines: readonly string[],
   ready: (line: string) => boolean
 ): { readonly text: string; readonly next: number } | null {
+  if (lines.length === 0) return null;
   for (let i = 0; i < lines.length; i++) {
     const index = (startIndex + i) % lines.length;
     const text = lines[index];
@@ -119,6 +121,10 @@ function pickCandidateDecision(args: {
 } {
   for (const candidate of args.candidates) {
     const lines = companionScript[candidate.response];
+    assert.positiveInteger(
+      lines.length,
+      'companion script group must have at least one line'
+    );
     const start =
       args.cursor.get(candidate.response) ?? args.seed % lines.length;
     const line = pickRecordedLine(start, lines, args.ready);

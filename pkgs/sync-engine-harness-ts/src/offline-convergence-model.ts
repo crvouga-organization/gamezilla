@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import fc from 'fast-check';
 import type { FaultProfileName } from './fault-profiles';
@@ -32,6 +33,10 @@ type ConvergenceReal = {
 export type Cmd = fc.AsyncCommand<ConvergenceModel, ConvergenceReal>;
 
 function deviceOf(model: ConvergenceModel, device: number): string {
+  assert.positiveInteger(
+    model.devices.length,
+    'convergence model requires at least one device'
+  );
   return requiredValue(
     model.devices[device % model.devices.length],
     'model device'
@@ -203,6 +208,10 @@ function expectedNotes({
   devices,
   writes,
 }: Workload): Record<string, string[]> {
+  assert.positiveInteger(
+    devices,
+    'convergence workload requires at least one device'
+  );
   const expected: Record<string, string[]> = {};
   for (const [n, step] of writes.entries()) {
     if (step.kind === 'refused') continue;

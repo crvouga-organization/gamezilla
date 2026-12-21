@@ -11,7 +11,11 @@ import {
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  attachPipelinedCommit,
+  type SqlClient,
+  type SqlTransactionMode,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -273,6 +277,74 @@ test('a claim is let go when the check for missing deliveries fails', async () =
         }>`SELECT claimed_until FROM outbox_deliveries`
       )
     ).toEqual([{ claimed_until: null }]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+function wrapPipelinedTxSpy(raw: SqlClient) {
+  const modes: Array<SqlTransactionMode | undefined> = [];
+  let pipelinedCommits = 0;
+  const db: SqlClient = {
+    connect: () => raw.connect(),
+    disconnect: () => raw.disconnect(),
+    prepare: (q) => raw.prepare(q),
+    query: (q) => raw.query(q),
+    run: (q) => raw.run(q),
+    transaction: (fn, mode) => {
+      modes.push(mode);
+      return raw.transaction((tx) => {
+        attachPipelinedCommit(tx, () => {
+          pipelinedCommits += 1;
+        });
+        return fn(tx);
+      }, mode);
+    },
+  };
+  return { db, modes, pipelinedCommits: () => pipelinedCommits };
+}
+
+test('drainOutbox uses serializable-pipelined-begin and pipelines commit after markDeliveryProcessed only on success', async () => {
+  const clock = { now: () => Date.UTC(2026, 11, 9) };
+  let shouldFail = false;
+  const registry = new OutboxConsumerRegistry();
+  registry.register({
+    id: 'worker',
+    on: Ping,
+    handler: async () => {
+      if (shouldFail) throw new Error('handler failed');
+    },
+  });
+  const { raw, createId } = await announcedWithItsDelivery(registry, clock);
+  try {
+    const spy = wrapPipelinedTxSpy(raw);
+    const ok = await drainOutbox({
+      db: spy.db,
+      clock,
+      createId,
+      registry,
+      eventIds: ['evt-1'],
+    });
+    expect(ok.processed).toBe(1);
+    expect(spy.modes).toEqual(['serializable-pipelined-begin']);
+    expect(spy.pipelinedCommits()).toBe(1);
+
+    shouldFail = true;
+    await raw.transaction((tx) =>
+      new Outbox({
+        tx: withOutboxCausation(tx, 'save-2', registry),
+        env: { now: () => new Date(clock.now()), createId },
+      }).send({ id: 'evt-2', message: Ping({ n: 2 }) })
+    );
+    const failed = await drainOutbox({
+      db: spy.db,
+      clock,
+      createId,
+      registry,
+      eventIds: ['evt-2'],
+    });
+    expect(failed.processed).toBe(0);
+    expect(spy.pipelinedCommits()).toBe(1);
   } finally {
     await raw.disconnect();
   }

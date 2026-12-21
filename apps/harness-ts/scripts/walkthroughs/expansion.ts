@@ -15,12 +15,14 @@ import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
 import { activate, membership, membershipPlans } from './membership';
+import { monetizationPlans } from './monetization';
 import { chessRules } from './motifs';
 import { openings } from './openings';
 import { puzzles } from './puzzles';
 import { recovery } from './recovery';
 import { reports } from './reports';
 import { signals } from './signals';
+import { usageLimitsPlans } from './usage-limits';
 
 const outage = membership([
   'provider-outage',
@@ -214,6 +216,8 @@ export const expansion = [
   ...signals,
   ...recovery,
   ...membershipPlans,
+  ...monetizationPlans,
+  ...usageLimitsPlans,
   ...competition,
   ...away,
   openings,

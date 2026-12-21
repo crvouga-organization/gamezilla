@@ -386,6 +386,14 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
     readonly dbScope: PostgresDbScope,
     private readonly openOptions: EmulatesPostgresOpenOptions | undefined
   ) {
+    assert.defined(
+      db,
+      'SqlClientImplEmulatesPostgres requires an open Database'
+    );
+    assert.nonEmptyString(
+      dbScope.schema,
+      'SqlClientImplEmulatesPostgres requires a non-empty schema'
+    );
     this.db = db;
   }
 
@@ -455,6 +463,11 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
   }
 
   importDatabaseBytes(bytes: Uint8Array): void {
+    assert.instanceOf(
+      bytes,
+      Uint8Array,
+      'importDatabaseBytes requires a Uint8Array snapshot'
+    );
     const prev = this.requireDb();
     emulatesSession(prev).assertIdle();
     const pgmm = parseEmulatesPostgresSnapshotEnvelope(bytes);

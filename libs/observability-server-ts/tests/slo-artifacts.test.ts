@@ -32,9 +32,12 @@ const POLICIES_FILE =
   'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
 const FIX = 'bun run libs/observability-server-ts/scripts/slo-generate.ts';
 
-const docs = () => objectiveFiles().map((file) => file.doc);
-const slos = () => metricBackedSlos(docs());
-const rules = () => generateAlertRules(docs()).groups.flatMap((g) => g.rules);
+const ALL_DOCS = objectiveFiles().map((file) => file.doc);
+const docs = () => ALL_DOCS;
+const ALL_SLOS = metricBackedSlos(ALL_DOCS);
+const slos = () => ALL_SLOS;
+const ALL_RULES = generateAlertRules(ALL_DOCS).groups.flatMap((g) => g.rules);
+const rules = () => ALL_RULES;
 const objectiveRules = () => rules().filter((r) => r.slo !== '');
 const ruleNamed = (predicate: (rule: AlertRule) => boolean) =>
   requiredValue(objectiveRules().find(predicate), 'a matching objective rule');

@@ -38,33 +38,80 @@ const GAMES_BOOTSTRAP_RUNTIME = deferredModule(
   () => import('./games-bootstrap-runtime')
 );
 
+function useLoadedBootstrapRuntime(
+  ready: () => boolean,
+  retryToken: () => number
+) {
+  const cachedRuntime = GAMES_BOOTSTRAP_RUNTIME.peek();
+  const [loadedRuntime, setLoadedRuntime] = createSignal<{
+    readonly Component: RuntimeComponent;
+  } | null>(
+    cachedRuntime === undefined
+      ? null
+      : { Component: cachedRuntime.GamesBootstrapRuntime }
+  );
+  const [attempt, setAttempt] = createSignal(0);
+  let requested = false;
+  let retryPending = false;
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
+  createEffect(
+    () => ({
+      ready: ready(),
+      mounted: loadedRuntime() !== null,
+      retry: retryToken(),
+      attempt: attempt(),
+    }),
+    ({ ready: isReady, mounted }) => {
+      if (!isReady || mounted) return;
+      const cached = GAMES_BOOTSTRAP_RUNTIME.peek();
+      if (cached !== undefined) {
+        setLoadedRuntime({ Component: cached.GamesBootstrapRuntime });
+        return;
+      }
+      if (requested) {
+        retryPending = true;
+        return;
+      }
+      requested = true;
+      retryPending = false;
+      void GAMES_BOOTSTRAP_RUNTIME.load()
+        .then((mod) => {
+          requested = false;
+          retryPending = false;
+          if (!disposed) {
+            setLoadedRuntime({ Component: mod.GamesBootstrapRuntime });
+          }
+        })
+        .catch(() => {
+          requested = false;
+          if (!disposed && retryPending) {
+            retryPending = false;
+            setAttempt((count) => count + 1);
+          }
+        });
+    }
+  );
+  return loadedRuntime;
+}
+
 function LazyGamesRuntimeMount(props: {
   readonly registry: GameRegistry | null;
   readonly retryToken: number;
   readonly onRuntime: (runtime: LoadedGamesRuntime) => void;
   readonly onCuePort: (port: GameCuePort | undefined) => void;
 }): JSX.Element {
-  const [Runtime, setRuntime] = createSignal<RuntimeComponent | null>(null);
-  let requested = false;
-  createEffect(
-    () => ({ ready: props.registry !== null, retry: props.retryToken }),
-    ({ ready }) => {
-      if (!ready || requested || Runtime() !== null) return;
-      requested = true;
-      void GAMES_BOOTSTRAP_RUNTIME.load()
-        .then((mod) => {
-          setRuntime(() => mod.GamesBootstrapRuntime);
-        })
-        .catch(() => {
-          requested = false;
-        });
-    }
+  const loadedRuntime = useLoadedBootstrapRuntime(
+    () => props.registry !== null,
+    () => props.retryToken
   );
   const readyEntry = () => {
-    const Component = Runtime();
+    const entry = loadedRuntime();
     const registry = props.registry;
-    return Component !== null && registry !== null
-      ? { Component, registry }
+    return entry !== null && registry !== null
+      ? { Component: entry.Component, registry }
       : null;
   };
   return (

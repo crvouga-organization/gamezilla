@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { ATTR } from './attributes';
@@ -79,14 +80,15 @@ export class NdjsonTraceStore implements TraceStore {
     private readonly store: ObjectStore,
     source = 'ndjson'
   ) {
+    assert.defined(store, 'NdjsonTraceStore requires an ObjectStore');
+    assert.nonEmptyString(source, 'NdjsonTraceStore source must be non-empty');
     this.source = source;
   }
 
-  private spans(): Promise<readonly NarrateSpan[]> {
-    return new Promise<readonly NarrateSpan[]>((resolve) => {
-      this.spansPromise ??= this.load();
-      resolve(this.spansPromise);
-    });
+  private async spans(): Promise<readonly NarrateSpan[]> {
+    assert.defined(this.store, 'NdjsonTraceStore requires an ObjectStore');
+    this.spansPromise ??= this.load();
+    return this.spansPromise;
   }
 
   private async load(): Promise<readonly NarrateSpan[]> {

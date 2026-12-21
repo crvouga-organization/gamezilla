@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
@@ -81,6 +82,10 @@ async function concat(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
     parts.push(part);
     total += part.byteLength;
   }
+  assert.nonNegativeInteger(
+    total,
+    'blob stream total byte length must be a non-negative integer'
+  );
   const out = new Uint8Array(total);
   let offset = 0;
   for (const part of parts) {

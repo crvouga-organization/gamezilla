@@ -5,14 +5,45 @@ import {
 } from '@libs/billing-shared-ts/payment-evidence';
 import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
 import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { settleDeletedAccountPayments } from './settle-deleted-payments';
 
+const STORE_MANAGED_NAMES: Readonly<Record<string, string>> = {
+  apple: 'App Store',
+  google: 'Google Play',
+};
+
+function warnIfStoreManaged(
+  payload: {
+    readonly provider: string;
+    readonly accountId: string;
+    readonly subscriptionId: string;
+  },
+  now: () => number,
+  log?: Logger
+): void {
+  const store = STORE_MANAGED_NAMES[payload.provider];
+  if (store === undefined) return;
+  const logger = log ?? createLogger({ name: 'billing', now });
+  logger.warn(
+    'billing account deletion: store-managed subscription requires user cancellation in store',
+    {
+      provider: payload.provider,
+      store,
+      accountId: payload.accountId,
+      subscriptionId: payload.subscriptionId,
+      userActionRequired: `User must also cancel subscription in ${store}`,
+    }
+  );
+}
+
 export function registerBillingPrivacyConsumers(
   registry: OutboxConsumerRegistry,
-  providers: MembershipProviders | null
+  providers: MembershipProviders | null,
+  log?: Logger
 ): void {
   registry.register({
     id: 'billing-erase-expired-payment',
@@ -38,6 +69,7 @@ export function registerBillingPrivacyConsumers(
       );
       if (rows[0] === undefined)
         throw new Error('Confirmed account withdrawal missing');
+      warnIfStoreManaged(payload, () => ctx.clock.now(), log);
       await provider.cancelMembership(payload.subscriptionId);
       if (payload.customerId === null)
         throw new Error(

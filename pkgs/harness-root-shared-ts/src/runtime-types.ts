@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type {
@@ -15,6 +16,10 @@ export type Capability = 'virtualTime' | 'partition' | 'trace';
 export class CapabilityError extends Error {
   readonly capability: Capability;
   constructor(capability: Capability, message?: string) {
+    assert.nonEmptyString(
+      capability,
+      'CapabilityError capability must be non-empty'
+    );
     super(message ?? `CapabilityError: runtime lacks '${capability}'`);
     this.name = 'CapabilityError';
     this.capability = capability;

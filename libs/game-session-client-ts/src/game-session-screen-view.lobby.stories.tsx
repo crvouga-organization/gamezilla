@@ -233,21 +233,6 @@ export const TimedGuest: Story = {
   },
 };
 
-/** The private board stays visible while readiness is blocked. */
-export const PrivateSetupIncomplete: Story = {
-  args: {
-    setup: setup(CONFIGURING.setup?.seats ?? [], {
-      privateSetup: { complete: false, locked: false },
-      start: {
-        reason: { kind: 'unready', count: 1 },
-        hostStarts: false,
-        readiness: { ready: false, blocked: true },
-        canStart: true,
-      },
-    }),
-  },
-};
-
 /** A guest on this device and a closed seat, the other ways to fill a place. */
 export const LocalAndClosedSeats: Story = {
   args: {

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
 import {
   exampleAppSchema,
@@ -80,6 +81,12 @@ export async function openLobby(
   const opened = await openHarnessStore(backend);
   const store = opened.openClient();
   let nextId = 0;
+  assert.inRange(
+    options.replicas,
+    1,
+    64,
+    'lobby replica count must be between 1 and 64'
+  );
   const replicas = Array.from(
     { length: options.replicas },
     () =>

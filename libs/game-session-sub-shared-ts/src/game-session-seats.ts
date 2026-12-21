@@ -8,6 +8,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
 import * as z from 'zod';
 
@@ -87,12 +88,16 @@ export function gameSessionSeatsNoteHolds(
 export const noteGameSessionSeatsMutation = defineMutation({
   name: 'noteGameSessionSeats',
   startedByApp: true,
+  sealsAtWrite: true,
   args: noteGameSessionSeatsArgs,
   async run(ctx, args) {
     const iso = ctx.env.now().toISOString();
     if (!args.underWay) {
-      await ctx.tx.run(
-        sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+      await finishWriteWave(
+        ctx.tx,
+        ctx.tx.run(
+          sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+        )
       );
       return;
     }
@@ -101,7 +106,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
     );
     const people = [...new Set(args.people)];
     if (people.length === 0) {
-      await clearOthers;
+      await finishWriteWave(ctx.tx, clearOthers);
       return;
     }
     const upsertSeats = ctx.tx.run(
@@ -112,7 +117,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
         )
       )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
     );
-    await Promise.all([clearOthers, upsertSeats]);
+    await finishWriteWave(ctx.tx, Promise.all([clearOthers, upsertSeats]));
   },
 });
 

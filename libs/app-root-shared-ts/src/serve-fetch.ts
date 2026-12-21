@@ -1,6 +1,8 @@
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
+const MAX_RESPONSE_BODY_BYTES = 100 * 1024 * 1024;
 
 function abortReasonOf(signal: AbortSignal): unknown {
   if (signal.reason !== undefined) return signal.reason;
@@ -12,34 +14,50 @@ function isAbortError(err: unknown, signal: AbortSignal): boolean {
   return err instanceof Error && err.name === 'AbortError';
 }
 
+function bufferToBytes(buffer: ArrayBuffer): Uint8Array {
+  assert.inRange(
+    buffer.byteLength,
+    0,
+    MAX_RESPONSE_BODY_BYTES,
+    'HTTP body buffer length exceeds maximum allowed size'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
+}
+
 async function bodyInitToBytes(init: unknown): Promise<Uint8Array | null> {
   if (init == null) return null;
   if (typeof init === 'string') return new TextEncoder().encode(init);
   if (typeof ArrayBuffer !== 'undefined' && init instanceof ArrayBuffer) {
-    return new Uint8Array(init);
+    return bufferToBytes(init);
   }
   if (typeof Uint8Array !== 'undefined' && ArrayBuffer.isView(init)) {
     return new Uint8Array(init.buffer, init.byteOffset, init.byteLength);
   }
   if (typeof Blob !== 'undefined' && init instanceof Blob) {
-    return new Uint8Array(await init.arrayBuffer());
+    const buffer = await init.arrayBuffer();
+    return bufferToBytes(buffer);
   }
   return null;
+}
+
+async function readResponseBuffer(res: Response): Promise<ArrayBuffer | null> {
+  try {
+    return await res.clone().arrayBuffer();
+  } catch {
+    try {
+      return await res.arrayBuffer();
+    } catch {
+      return null;
+    }
+  }
 }
 
 async function readResponseBytes(res: Response): Promise<Uint8Array> {
   const bodyInit: unknown = '_bodyInit' in res ? res._bodyInit : undefined;
   const fromInit = await bodyInitToBytes(bodyInit);
   if (fromInit !== null) return fromInit;
-  try {
-    return new Uint8Array(await res.clone().arrayBuffer());
-  } catch {
-    try {
-      return new Uint8Array(await res.arrayBuffer());
-    } catch {
-      return new Uint8Array(0);
-    }
-  }
+  const buffer = await readResponseBuffer(res);
+  return buffer === null ? new Uint8Array(0) : bufferToBytes(buffer);
 }
 
 async function materializeResponse(res: Response): Promise<Response> {
@@ -53,7 +71,13 @@ async function materializeResponse(res: Response): Promise<Response> {
     });
   }
   const bytes = await readResponseBytes(res);
-  return new Response(new Uint8Array(bytes), {
+  assert.inRange(
+    bytes.byteLength,
+    0,
+    MAX_RESPONSE_BODY_BYTES,
+    'materialized response byte length exceeds maximum allowed size'
+  );
+  return new Response(bytes.slice(), {
     status: res.status,
     statusText: res.statusText,
     headers,

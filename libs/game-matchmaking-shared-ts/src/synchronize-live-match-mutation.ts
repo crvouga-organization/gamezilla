@@ -5,6 +5,18 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 
+function hasRoomProgress(
+  stored: MultiplayerGame,
+  accepted: MultiplayerGame
+): boolean {
+  return (
+    accepted.revision > stored.revision ||
+    accepted.outcome !== stored.outcome ||
+    accepted.fen !== stored.fen ||
+    accepted.pgn !== stored.pgn
+  );
+}
+
 export async function synchronizeLockedLiveMatch(
   repository: MultiplayerGameRepository,
   stored: MultiplayerGame,
@@ -22,6 +34,7 @@ export async function synchronizeLockedLiveMatch(
     { actorId: env.actorId, kind: 'sync' },
     requestId
   );
+  if (!hasRoomProgress(stored, accepted)) return stored;
   return repository.save(stored, accepted, nowMs, {
     server: true,
     publish: env,
@@ -30,11 +43,14 @@ export async function synchronizeLockedLiveMatch(
 
 export const synchronizeLiveMatchMutation = defineMutation({
   name: 'synchronizeLiveMatch',
+  startedByApp: true,
+  sealsAtWrite: true,
+  requiresOnline: true,
   args: z.object({ gameId: z.string().min(1), requestId: z.string().min(1) }),
   async run(ctx, args) {
-    const rooms = ctx.env.rooms;
     const nowMs = ctx.env.serverNow?.().getTime();
-    if (rooms === undefined || nowMs === undefined)
+    if (nowMs === undefined) return;
+    if (ctx.env.rooms === undefined)
       throw new Error(
         'match projection requires the injected server room service'
       );

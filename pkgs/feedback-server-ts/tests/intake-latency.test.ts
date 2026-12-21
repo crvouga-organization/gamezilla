@@ -136,3 +136,61 @@ test('report.json is uploaded in parallel with screenshots and all finish before
   expect(reportJsonStartedWhileScreenshotPending).toBe(true);
   expect(recordedBeforeUploadsFinished).toBe(false);
 });
+
+test('intake answers immediately without waiting for dailyLimitFor when device count is below the guest limit', async () => {
+  const { clock } = createHarnessClock({
+    startMs: Date.parse('2026-03-02T10:00:00.000Z'),
+  });
+  const { records, attachments } = objectStoreBugReportStore(
+    new ObjectStoreImplInMemory(),
+    clock
+  );
+  const stalledLimit = Promise.withResolvers<number | null>();
+  const app = createBugReportHttpApp({
+    store: { records, attachments },
+    clock,
+    allowedOrigins: [ORIGIN],
+    dailyLimitFor: () => stalledLimit.promise,
+  });
+
+  expect((await sendReport(app, clock)).status).toBe(201);
+  stalledLimit.resolve(null);
+});
+
+test('intake waits for dailyLimitFor once device count reaches the guest limit', async () => {
+  const { clock } = createHarnessClock({
+    startMs: Date.parse('2026-03-02T10:00:00.000Z'),
+  });
+  const { records, attachments } = objectStoreBugReportStore(
+    new ObjectStoreImplInMemory(),
+    clock
+  );
+  const limitGate = Promise.withResolvers<number | null>();
+  let waitCount = 0;
+  const app = createBugReportHttpApp({
+    store: {
+      records: {
+        ...records,
+        countOnDay: async () => ({ fromDevice: 20, total: 20 }),
+      },
+      attachments,
+    },
+    clock,
+    allowedOrigins: [ORIGIN],
+    dailyLimitFor: async () => {
+      waitCount++;
+      return limitGate.promise;
+    },
+  });
+
+  let finished = false;
+  const pending = sendReport(app, clock).then((res) => {
+    finished = true;
+    return res;
+  });
+  for (let tick = 0; tick < 10; tick++) await Promise.resolve();
+  expect(waitCount).toBe(1);
+  expect(finished).toBe(false);
+  limitGate.resolve(100);
+  expect((await pending).status).toBe(201);
+});

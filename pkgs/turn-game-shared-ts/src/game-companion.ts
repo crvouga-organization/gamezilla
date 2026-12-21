@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide, RecordedMove } from './game-rules';
 
 export const MOVE_GRADES = [
@@ -156,9 +157,15 @@ function noGrades(): Record<MoveGrade, number> {
 function gameAccuracy(values: readonly number[]): number | null {
   if (values.length === 0) return null;
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const harmonic =
-    values.length /
-    values.reduce((sum, value) => sum + 1 / Math.max(value, 1), 0);
+  const reciprocalSum = values.reduce(
+    (sum, value) => sum + 1 / Math.max(value, 1),
+    0
+  );
+  assert.positive(
+    reciprocalSum,
+    'harmonic mean reciprocal sum must be positive'
+  );
+  const harmonic = values.length / reciprocalSum;
   return Math.round(((mean + harmonic) / 2) * 10) / 10;
 }
 
@@ -174,7 +181,7 @@ function breakdown(moves: readonly MoveVerdict[]) {
   }
   return {
     ...(Object.keys(phaseAccuracy).length ? { phaseAccuracy } : {}),
-    ...(losses.length
+    ...(losses.length > 0
       ? {
           averageLoss: Math.round(
             losses.reduce((a, b) => a + b, 0) / losses.length

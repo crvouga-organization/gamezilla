@@ -66,7 +66,7 @@ function matchExportPattern(
     if (!subpath.startsWith(prefix) || !subpath.endsWith(suffix)) continue;
     const mid = subpath.slice(prefix.length, subpath.length - suffix.length);
     for (const target of targets) {
-      out.push(stripSourceExt(posix.join(dir, target.replace('*', mid))));
+      out.push(stripSourceExt(posix.join(dir, target.replaceAll('*', mid))));
     }
   }
   return out;

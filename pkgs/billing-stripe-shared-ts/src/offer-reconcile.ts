@@ -24,14 +24,17 @@ const STRIPE_CANCELLATION_REASON: Readonly<
   other: 'other',
 };
 
-import type { LivePriceSnapshot } from './offer-price-compare';
 import {
-  currencyOptionsToSnake,
+  buildStripePriceCreateParams,
   decidePriceReconcile,
-  normalizeSnakeCurrencyOptions,
   priceMatchesSpec,
   priceProductId,
+  STRIPE_CATALOG_PRICE_METADATA_KEY,
+  STRIPE_PRICE_VERSION_METADATA_KEY,
+  toLivePriceSnapshot,
 } from './offer-price-compare';
+
+export { STRIPE_CATALOG_PRICE_METADATA_KEY, STRIPE_PRICE_VERSION_METADATA_KEY };
 
 export const STRIPE_CATALOG_PRODUCT_METADATA_KEY =
   'catalog_product_id' as const;
@@ -56,27 +59,8 @@ export type OfferReconcileResult = {
   }[];
   readonly portalConfigurationId: string;
   readonly webhookEndpointId: string;
+  readonly newWebhookSecret: string | null;
 };
-
-function toLiveSnapshot(price: Stripe.Price): LivePriceSnapshot {
-  const snakeCo = normalizeSnakeCurrencyOptions(price.currency_options);
-  const currencyOptions: Record<string, { unitAmount?: number | null }> = {};
-  for (const [k, v] of Object.entries(snakeCo)) {
-    currencyOptions[k] = { unitAmount: v };
-  }
-  return {
-    unitAmount: price.unit_amount,
-    currency: price.currency,
-    interval:
-      (price.recurring?.interval_count ?? 1) === 1
-        ? (price.recurring?.interval ?? null)
-        : null,
-    trialPeriodDays: price.recurring?.trial_period_days ?? null,
-    active: price.active,
-    product: price.product,
-    currencyOptions,
-  };
-}
 
 async function findProductByCatalogId(
   stripe: Stripe,
@@ -219,7 +203,7 @@ async function reconcileOnePrice(args: {
     log
   );
 
-  const liveSnap = liveDetail === null ? null : toLiveSnapshot(liveDetail);
+  const liveSnap = liveDetail === null ? null : toLivePriceSnapshot(liveDetail);
   const action = decidePriceReconcile(
     live ?? undefined,
     liveSnap ?? undefined,
@@ -241,20 +225,13 @@ async function reconcileOnePrice(args: {
     log.info(`[${TAG}] archived price ${live.id} (${spec.catalogPriceId})`);
   }
 
-  const created = await stripe.prices.create({
-    product: productId,
-    unit_amount: spec.unitAmount,
-    currency: spec.currency,
-    recurring: {
-      interval: spec.interval,
-      ...(spec.trialPeriodDays === undefined
-        ? {}
-        : { trial_period_days: spec.trialPeriodDays }),
-    },
-    lookup_key: spec.catalogPriceId,
-    transfer_lookup_key: live !== null,
-    currency_options: currencyOptionsToSnake(spec.currencyOptions),
-  });
+  const created = await stripe.prices.create(
+    buildStripePriceCreateParams({
+      productId,
+      spec,
+      transferLookupKey: live !== null,
+    })
+  );
   log.info(`[${TAG}] created price ${created.id} (${spec.catalogPriceId})`);
   return created.id;
 }
@@ -458,7 +435,7 @@ async function reconcileWebhookEndpoint(args: {
   readonly description: string;
   readonly stripe: Stripe;
   readonly log: Logger;
-}): Promise<string> {
+}): Promise<{ readonly id: string; readonly secret: string | null }> {
   const wantedEvents = [...STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES];
   const listed = await args.stripe.webhookEndpoints.list({ limit: 100 });
   const live =
@@ -472,7 +449,7 @@ async function reconcileWebhookEndpoint(args: {
       description: args.description,
     });
     args.log.info(`[${TAG}] created webhook endpoint ${created.id}`);
-    return created.id;
+    return { id: created.id, secret: created.secret ?? null };
   }
   const drift =
     live.url !== args.ctx.callbackUrl ||
@@ -481,7 +458,7 @@ async function reconcileWebhookEndpoint(args: {
     live.status !== 'enabled';
   if (!drift) {
     args.log.info(`[${TAG}] webhook endpoint ${live.id} unchanged`);
-    return live.id;
+    return { id: live.id, secret: null };
   }
   await args.stripe.webhookEndpoints.update(live.id, {
     url: args.ctx.callbackUrl,
@@ -490,7 +467,7 @@ async function reconcileWebhookEndpoint(args: {
     disabled: false,
   });
   args.log.info(`[${TAG}] updated webhook endpoint ${live.id}`);
-  return live.id;
+  return { id: live.id, secret: null };
 }
 
 export async function reconcileStripeOffer(
@@ -523,16 +500,22 @@ export async function reconcileStripeOffer(
     priceIdsByKey,
     log,
   });
-  const webhookEndpointId = await reconcileWebhookEndpoint({
+  const webhook = await reconcileWebhookEndpoint({
     stripe,
     ctx,
     description: offer.callbackDescription,
     log,
   });
+  if (webhook.secret !== null) {
+    log.warn(
+      `[${TAG}] new webhook endpoint: store its signing secret as STRIPE_WEBHOOK_SECRET`
+    );
+  }
   return {
     products: [{ key: offer.product.catalogProductId, productId: product.id }],
     prices,
     portalConfigurationId,
-    webhookEndpointId,
+    webhookEndpointId: webhook.id,
+    newWebhookSecret: webhook.secret,
   };
 }

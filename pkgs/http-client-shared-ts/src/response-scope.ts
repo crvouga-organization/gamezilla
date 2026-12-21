@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { HttpClient } from './types';
 
 type PendingBody = {
@@ -25,6 +26,11 @@ export class HttpResponseScope implements HttpClient {
   #closed = false;
 
   constructor(private readonly inner: HttpClient) {
+    assert.defined(inner, 'HttpResponseScope requires an inner HttpClient');
+    assert.ok(
+      typeof inner.fetch === 'function',
+      'HttpResponseScope inner.fetch must be a function'
+    );
     this.#retrack = (response, label) => this.track(response, label);
   }
 
@@ -118,20 +124,19 @@ export class HttpResponseScope implements HttpClient {
     });
   }
 
-  finish(forwarded?: Response): Promise<void> {
-    return new Promise<void>((resolve) => {
-      this.#closed = true;
-      if (forwarded?.body !== null && forwarded?.body !== undefined)
-        this.#bodies.delete(forwarded.body);
-      const leaked = [...this.#bodies.values()];
-      if (leaked.length === 0 && this.#requests === 0) {
-        resolve();
-        return;
-      }
-      void Promise.allSettled(leaked.map((entry) => entry.cancel()));
-      throw new Error(
-        `HTTP response body leak: ${leaked.map((entry) => entry.label).join(', ')}; ${this.#requests} unfinished requests. Read every body to EOF or cancel it.`
-      );
-    });
+  async finish(forwarded?: Response): Promise<void> {
+    assert.nonNegativeInteger(
+      this.#requests,
+      'unfinished HTTP request count must be a non-negative integer'
+    );
+    this.#closed = true;
+    if (forwarded?.body !== null && forwarded?.body !== undefined)
+      this.#bodies.delete(forwarded.body);
+    const leaked = [...this.#bodies.values()];
+    if (leaked.length === 0 && this.#requests === 0) return;
+    void Promise.allSettled(leaked.map((entry) => entry.cancel()));
+    throw new Error(
+      `HTTP response body leak: ${leaked.map((entry) => entry.label).join(', ')}; ${this.#requests} unfinished requests. Read every body to EOF or cancel it.`
+    );
   }
 }

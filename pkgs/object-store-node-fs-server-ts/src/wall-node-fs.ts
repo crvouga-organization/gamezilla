@@ -9,6 +9,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   NodeFs,
   NodeFsStats,
@@ -22,7 +23,15 @@ function readFileBytes(
 ): Promise<Uint8Array | string> {
   return encoding === 'utf8'
     ? readFile(path, 'utf8')
-    : readFile(path).then((b) => new Uint8Array(b));
+    : readFile(path).then((b) => {
+        assert.nonNegativeInteger(
+          b.byteLength,
+          'file byte length must be a non-negative integer'
+        );
+        const copy = new Uint8Array(b.byteLength);
+        copy.set(b);
+        return copy;
+      });
 }
 
 export function wallNodeFs(): NodeFs {

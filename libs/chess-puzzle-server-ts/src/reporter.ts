@@ -1,4 +1,5 @@
 // @io-wall-ok process locale
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 
@@ -59,6 +60,10 @@ export class PuzzleSeedReporter {
     logger: Logger;
     now: Clock['now'];
   }) {
+    assert.ok(
+      typeof args.now === 'function',
+      'reporter clock must be a function'
+    );
     this.#now = args.now;
     this.#logger = args.logger;
     this.#tty = args.pretty && process.stderr.isTTY;
@@ -89,6 +94,10 @@ export class PuzzleSeedReporter {
     receivedBytes: number;
     totalBytes: number | null;
   }): void {
+    assert.nonNegative(
+      args.receivedBytes,
+      'receivedBytes must be non-negative'
+    );
     if (this.#tty) {
       this.#downloadLineActive = true;
       const total = args.totalBytes;
@@ -111,6 +120,10 @@ export class PuzzleSeedReporter {
   }
 
   endDownloadProgressLine(): void {
+    assert.boolean(
+      this.#downloadLineActive,
+      'download line active flag must be boolean'
+    );
     if (this.#tty && this.#downloadLineActive) {
       writeErr('\n');
       this.#downloadLineActive = false;
@@ -118,6 +131,10 @@ export class PuzzleSeedReporter {
   }
 
   parseProgress(parsedRows: number): void {
+    assert.nonNegativeInteger(
+      parsedRows,
+      'parsedRows must be a non-negative integer'
+    );
     if (this.#tty) {
       this.#parseLineActive = true;
       writeErr(
@@ -129,6 +146,10 @@ export class PuzzleSeedReporter {
   }
 
   endParseProgressLine(): void {
+    assert.boolean(
+      this.#parseLineActive,
+      'parse line active flag must be boolean'
+    );
     if (this.#tty && this.#parseLineActive) {
       writeErr('\n');
       this.#parseLineActive = false;

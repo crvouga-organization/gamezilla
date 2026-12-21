@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
 import { lightCyclesCodec } from './light-cycles-codec';
 import {
@@ -141,22 +140,52 @@ export function lightCyclesStart(
   };
 }
 
-export function decodeLightCyclesPosition(
+function decodeUncachedLightCyclesPosition(
   position: string
 ): LightCyclesState | null {
   const split = position.indexOf(':');
   if (split < 1) return null;
   const encoded = position.slice(split + 1);
   const [, width, height, target, rounds] = encoded.split(';', 5).map(Number);
+  if (
+    width === undefined ||
+    height === undefined ||
+    target === undefined ||
+    rounds === undefined
+  ) {
+    return null;
+  }
   try {
     const config = lightCyclesConfig({
-      width: present(width, 'width'),
-      height: present(height, 'height'),
-      targetScore: present(target, 'target'),
-      maxRounds: present(rounds, 'rounds'),
+      width,
+      height,
+      targetScore: target,
+      maxRounds: rounds,
     });
     return lightCyclesCodec(config).decode(encoded);
   } catch {
     return null;
   }
 }
+
+function createLightCyclesPositionDecoder(): (
+  position: string
+) => LightCyclesState | null {
+  let latestPosition: string | undefined;
+  let latestState: LightCyclesState | null = null;
+  let previousPosition: string | undefined;
+  let previousState: LightCyclesState | null = null;
+  return (position: string) => {
+    if (position === latestPosition) return latestState;
+    if (position === previousPosition) return previousState;
+    const decoded = decodeUncachedLightCyclesPosition(position);
+    if (decoded === null) return null;
+    previousPosition = latestPosition;
+    previousState = latestState;
+    latestPosition = position;
+    latestState = decoded;
+    return decoded;
+  };
+}
+
+export const decodeLightCyclesPosition = createLightCyclesPositionDecoder();

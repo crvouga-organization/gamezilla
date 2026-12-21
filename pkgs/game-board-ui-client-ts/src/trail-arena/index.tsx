@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -52,8 +53,10 @@ function wallRoom(board: TrailArenaProps) {
 }
 
 function arenaShape(width: number, height: number, room: number) {
+  const totalHeight = height + 2 * room;
+  assert.positive(totalHeight, 'trail arena total height must be positive');
   return {
-    '--arena-fit': String((width + 2 * room) / (height + 2 * room)),
+    '--arena-fit': String((width + 2 * room) / totalHeight),
   } satisfies JSX.CSSProperties;
 }
 
@@ -259,6 +262,8 @@ function followOrigin(board: TrailArenaProps, follow: RiderCamera) {
     const margin = wallRoom(board);
     const width = board.width + 2 * margin,
       height = board.height + 2 * margin;
+    assert.positive(width, 'trail arena follow width must be positive');
+    assert.positive(height, 'trail arena follow height must be positive');
     const prior = previous?.session === session ? previous : undefined;
     const axis = (cell: number, size: number, last?: number) =>
       followAxis(
@@ -443,7 +448,12 @@ function bracketScale(
       Math.max(Math.abs(here.x - there.x), Math.abs(here.y - there.y))
     );
   }
-  return Math.max(0.65, Math.min(1, distance / (3.16 * scale)));
+  const divisor = 3.16 * scale;
+  assert.positive(
+    divisor,
+    'trail arena bracket scale divisor must be positive'
+  );
+  return Math.max(0.65, Math.min(1, distance / divisor));
 }
 
 function Markers(

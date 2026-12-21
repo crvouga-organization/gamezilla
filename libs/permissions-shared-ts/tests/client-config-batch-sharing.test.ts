@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
 import { clientConfig } from '@libs/app-config-shared-ts/client-config-query';
+import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
+import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import {
   readAccess,
   readBillingGracePeriodMs,
@@ -65,4 +67,40 @@ test('clientConfig and readAccess share one client_config query in either batch 
     expect(cfg['client_config']).toHaveLength(ROWS.length);
     expect(graceMs).toBe(42_000);
   }
+});
+
+test('readAccess and parsePermissionPolicy memoize the parsed permission policy across repeated checks in a batch', async () => {
+  const serialized = JSON.stringify(DEFAULT_PERMISSION_POLICY);
+  const firstParsed = parsePermissionPolicy(serialized);
+  const secondParsed = parsePermissionPolicy(serialized);
+  expect(secondParsed).toBe(firstParsed);
+
+  const objectRaw: unknown = JSON.parse(serialized);
+  expect(parsePermissionPolicy(objectRaw)).toBe(
+    parsePermissionPolicy(objectRaw)
+  );
+
+  const rowsWithPolicy = [
+    ...ROWS,
+    {
+      id: ClientConfigKey.permissionPolicy,
+      value: objectRaw,
+      deleted_at: null,
+    },
+  ];
+  const db = attachRequestReadScope({
+    query: async () => rowsWithPolicy,
+  });
+  const env = {
+    actorId: 'alice',
+    accountId: null,
+    deviceId: 'dev-1',
+    isAnon: true,
+    now: () => new Date(1_700_000_000_000),
+  };
+  const [snap1, snap2] = await Promise.all([
+    readAccess(db, env, 1_700_000_000_000),
+    readAccess(db, env, 1_700_000_000_000),
+  ]);
+  expect(snap1.policy).toBe(snap2.policy);
 });

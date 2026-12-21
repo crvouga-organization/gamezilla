@@ -197,6 +197,7 @@ export class SqlClientImplEmulatesSqlite implements SqlClient {
   transaction = this.serialized.transaction;
 
   private constructor(db: Database, openOptions?: EmulatesSqliteOpenOptions) {
+    assert.defined(db, 'SqlClientImplEmulatesSqlite requires an open Database');
     this.db = db;
     this.openOptions = openOptions;
   }
@@ -219,16 +220,17 @@ export class SqlClientImplEmulatesSqlite implements SqlClient {
     await applySqliteConnectionPragmas(this.connection);
   }
 
-  private closeConnection(): Promise<void> {
-    return new Promise<void>((resolve) => {
-      try {
-        this.db?.close();
-      } finally {
-        this.db = null;
-      }
-
-      resolve();
-    });
+  private async closeConnection(): Promise<void> {
+    try {
+      this.db?.close();
+    } finally {
+      this.db = null;
+    }
+    assert.equals(
+      this.db,
+      null,
+      'SqlClientImplEmulatesSqlite must clear db handle on close'
+    );
   }
 
   exportDatabaseBytes(): Uint8Array {
@@ -243,6 +245,11 @@ export class SqlClientImplEmulatesSqlite implements SqlClient {
   }
 
   importDatabaseBytes(bytes: Uint8Array): void {
+    assert.instanceOf(
+      bytes,
+      Uint8Array,
+      'importDatabaseBytes requires a Uint8Array snapshot'
+    );
     const { userVersion, sqlm } = parseSnapshotPayload(bytes);
     const next = Snapshot.decode(sqlm).open(this.openOptions);
     const prev = this.requireDb();

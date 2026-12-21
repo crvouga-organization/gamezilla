@@ -1,9 +1,9 @@
 // @io-wall-ok network filesystem process
 
-import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { chromium, expect, type Page } from '@playwright/test';
 import {
   rejectBrokenUpdate,
@@ -68,25 +68,32 @@ const server = createServer((req, res) => {
 const browser = await chromium.launch();
 await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 const address = server.address();
-assert(address && typeof address !== 'string');
-const base = `http://127.0.0.1:${address.port}`;
+if (address === null || typeof address === 'string') {
+  throw new Error('offline play server must bind to a TCP address');
+}
+const base = 'http://127.0.0.1:' + address.port;
 const viewport = { width: 420, height: 860 };
 async function verifyDisconnected(page: Page) {
-  assert.equal(
-    await page.evaluate(async () =>
-      fetch('/api/probe').then(
-        () => true,
-        () => false
-      )
-    ),
-    false
+  const probeReached = await page.evaluate(async () =>
+    fetch('/api/probe').then(
+      () => true,
+      () => false
+    )
+  );
+  assert.equals(
+    probeReached,
+    false,
+    'offline probe request must fail while disconnected'
   );
 }
 const capture = async (page: Page, name: string) => {
   await verifyDisconnected(page);
-  assert.doesNotMatch(
-    await page.locator('body').innerText(),
-    /You[’']re offline|You are offline|Solo play only|Your local game can continue|^Offline$/im
+  const bodyText = await page.locator('body').innerText();
+  assert.ok(
+    !/You[’']re offline|You are offline|Solo play only|Your local game can continue|^Offline$/im.test(
+      bodyText
+    ),
+    'offline banner copy must not appear during offline play'
   );
   await page.waitForTimeout(800);
   await page.screenshot({
@@ -162,14 +169,18 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
 }
 async function verifyConnected(resumed: Page, before: number) {
   await resumed.goto(base + '/more');
-  assert.equal(
+  assert.equals(
     fixture.visits,
     before,
     'Reconnecting must still open the installed release locally'
   );
-  assert.equal(
-    await resumed.evaluate(async () => (await fetch('/api/probe')).status),
-    404
+  const probeStatus = await resumed.evaluate(
+    async () => (await fetch('/api/probe')).status
+  );
+  assert.equals(
+    probeStatus,
+    404,
+    'reconnected probe request must reach local server with 404'
   );
   await expect(
     resumed.getByText(/Ready to play\. Your bots/).first()
@@ -214,7 +225,10 @@ async function scenario(game: 'bot' | 'puzzle') {
     const page = await context.newPage();
     const response = await page.goto(url);
     page.setDefaultTimeout(6500);
-    assert(response?.fromServiceWorker());
+    assert.ok(
+      response?.fromServiceWorker() === true,
+      'reopened page must be served from the service worker'
+    );
     await verifyDisconnected(page);
     return page;
   };
@@ -230,7 +244,12 @@ async function scenario(game: 'bot' | 'puzzle') {
   await verifyConnected(resumed, before);
   if (game === 'puzzle') await verifyUpdate(resumed, fixture);
   await context.close();
-  assert.deepEqual(errors, []);
+  assert.equals(
+    errors.length,
+    0,
+    'offline play scenario must not emit page errors',
+    { errors }
+  );
   process.stdout.write(
     [
       game,

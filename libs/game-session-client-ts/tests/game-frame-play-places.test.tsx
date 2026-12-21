@@ -403,8 +403,12 @@ function thePlacePart10(): void {
         },
       })
     );
-    expect(shown('game-session-agree')).toBe(true);
+    const accept = screen.getByTestId('game-session-agree');
+    expect(accept).toBeVisible();
     expect(shown('game-session-reject')).toBe(true);
+    const menu = screen.getByTestId('game-session-commands');
+    const order = menu.compareDocumentPosition(accept);
+    expect(order).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(
       screen.getByTestId('game-session-white').getAttribute('aria-current')
     ).toBe('step');

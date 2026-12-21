@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { OpfsDirHandle, OpfsFileHandle } from './opfs';
 import { notFoundError } from './opfs';
 
@@ -11,7 +12,11 @@ function makeFileHandle(parent: DirNode, name: string): OpfsFileHandle {
       let buf = new Uint8Array(0);
       return Promise.resolve({
         write(data: Uint8Array) {
-          buf = new Uint8Array(data);
+          assert.nonNegativeInteger(
+            data.byteLength,
+            'memory OPFS write byte length must be a nonnegative integer'
+          );
+          buf = data.slice();
           return Promise.resolve();
         },
         close() {
@@ -25,8 +30,12 @@ function makeFileHandle(parent: DirNode, name: string): OpfsFileHandle {
       if (node === undefined || node.kind !== 'file') {
         return Promise.reject(notFoundError(name));
       }
+      assert.nonNegativeInteger(
+        node.bytes.byteLength,
+        'memory OPFS file byte length must be a nonnegative integer'
+      );
       const ab = new ArrayBuffer(node.bytes.byteLength);
-      new Uint8Array(ab).set(node.bytes);
+      new Uint8Array(ab, 0, ab.byteLength).set(node.bytes);
       return Promise.resolve({
         arrayBuffer: () => Promise.resolve(ab),
         type: 'application/octet-stream',

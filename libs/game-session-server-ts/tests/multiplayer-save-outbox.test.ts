@@ -434,3 +434,76 @@ test('separate publications at one move number reach the room and retries reuse 
   expect(ids[1]).not.toBe(ids[0]);
   expect(ids[2]).toBe(ids[1]);
 });
+
+function createSoloSearchWaveTx() {
+  let inFlight = 0;
+  let waves = 0;
+  const statements: Array<{ readonly sql: string; readonly wave: number }> = [];
+  const track = async <T>(text: string, result: T): Promise<T> => {
+    if (inFlight === 0) waves += 1;
+    const wave = waves;
+    inFlight += 1;
+    statements.push({ sql: text, wave });
+    await Promise.resolve();
+    await Promise.resolve();
+    inFlight -= 1;
+    return result;
+  };
+  const tx: SqlTx = {
+    query: async <T extends Record<string, unknown>>(query: {
+      readonly sql: string;
+    }) => {
+      const rows: unknown[] = query.sql.includes('chess_opponent_searches')
+        ? [{ id: 'search-alice', owner_id: 'alice' }]
+        : query.sql.includes('INSERT INTO outbox_deliveries')
+          ? [{ id: 'del-1' }]
+          : [];
+      if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+      return track(query.sql, rows);
+    },
+    run: (query) => track(query.sql, { changes: 1, lastInsertRowid: 0 }),
+  };
+  return { tx, statements, waves: () => waves };
+}
+
+test('form-opponent-match pipelines waiting partition check and retry search lookup into one wave on solo search', async () => {
+  const matchmakingGames = createTurnGames([
+    {
+      rules: stubRules,
+      capabilities: {
+        matchmaking: {
+          clockChoices: true as const,
+          namespace: '',
+          notice: {
+            side: (side) => side,
+            ending: () => undefined,
+            timeoutDraw: () => 'drawn on time',
+          },
+        },
+        history: { record: () => '' },
+      },
+      unprefixedNamespace: true as const,
+    },
+  ]);
+  const registry = new OutboxConsumerRegistry();
+  createGameSessionServer(testRooms([]), matchmakingGames).registerOutbox?.(
+    registry
+  );
+  const consumer = registry.get('chess.form-opponent-match');
+  expect(consumer).toBeDefined();
+  const tracked = createSoloSearchWaveTx();
+  const outcome = await consumer?.handler(
+    { tx: tracked.tx, clock: { now: () => 1_000 }, createId: () => 'id-1' },
+    { ownerId: 'alice' }
+  );
+  expect(outcome?.notifyUserIds).toEqual([]);
+  expect(tracked.waves()).toBeLessThanOrEqual(2);
+  const partitionsWave = tracked.statements.find((entry) =>
+    entry.sql.includes('SELECT DISTINCT w.partition_signature')
+  )?.wave;
+  const waitingWave = tracked.statements.find((entry) =>
+    entry.sql.includes('FROM matchmaking_waiting AS w')
+  )?.wave;
+  expect(partitionsWave).toBe(1);
+  expect(waitingWave).toBe(1);
+});

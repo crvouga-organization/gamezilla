@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
@@ -130,6 +131,12 @@ export class KeyValueClientRoomStorage implements ClientRoomStorage {
     private readonly committedKey: Keyword,
     private readonly queueKey: Keyword
   ) {
+    assert.defined(kv, 'KeyValueClientRoomStorage requires a Kv store');
+    assert.defined(
+      committedKey,
+      'KeyValueClientRoomStorage requires a committedKey'
+    );
+    assert.defined(queueKey, 'KeyValueClientRoomStorage requires a queueKey');
     this.log = createSegmentedCommittedLog(
       kvCommittedLogBlobs(kv, committedKey)
     );

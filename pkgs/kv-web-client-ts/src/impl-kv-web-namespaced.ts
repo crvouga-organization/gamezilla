@@ -1,5 +1,6 @@
 // @io-wall-ok storage
 import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import {
@@ -32,6 +33,10 @@ export class KvImplWebNamespaced implements Kv {
   }
 
   private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    assert.ok(
+      typeof fn === 'function',
+      'namespaced kv queue operation must be a function'
+    );
     const run = this.chain.then(fn);
     this.chain = run.then(
       () => undefined,

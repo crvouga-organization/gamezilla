@@ -1,3 +1,4 @@
+import type { RoomServiceReadyContext } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import {
   readRoomSocketAttachment,
   writeRoomSocketAttachment,
@@ -27,11 +28,15 @@ type RoomServiceFetchDeps<S extends RoomState> = {
   readonly wsMeta: WeakMap<WebSocket, WsMeta<string>>;
   readonly serviceIdentity: string;
   readonly hasAuthorityGrants: (grants: readonly string[]) => boolean;
+  readonly onAuthorityLost?: (topic: string) => void;
   readonly ensureRestored: () => Promise<void>;
+  readonly ensureReady: () => Promise<void>;
+  readonly needsReady: (context: RoomServiceReadyContext) => boolean;
   readonly getOrCreateServer: (
     topic: string,
     moduleName: RoomModuleName
   ) => Promise<RoomServer<S, RoomCommandPayload, RoomEvent, string>>;
+  readonly flushStorage?: (moduleName: RoomModuleName) => Promise<void>;
 };
 
 function hasMatchingSocket(
@@ -79,15 +84,31 @@ function disconnectSockets(
   }
 }
 
-export async function handleDoRoomServiceFetch<S extends RoomState>(
-  request: Request,
+function serviceReadyContext(
   moduleName: RoomModuleName,
-  topic: string,
+  body: Record<string, unknown>
+): RoomServiceReadyContext {
+  const operation =
+    typeof body['operation'] === 'string' ? body['operation'] : '';
+  const payload = body['payload'];
+  const commandType =
+    typeof payload === 'object' &&
+    payload !== null &&
+    'type' in payload &&
+    typeof payload.type === 'string'
+      ? payload.type
+      : undefined;
+  return commandType === undefined
+    ? { moduleName, operation }
+    : { moduleName, operation, commandType };
+}
+
+function coldServiceShortcut<S extends RoomState>(
+  body: Record<string, unknown>,
+  moduleName: RoomModuleName,
   deps: RoomServiceFetchDeps<S>
-): Promise<Response> {
-  const parsed = await parseRoomServiceRequest(request);
-  if (!parsed.ok) return parsed.response;
-  if (isAuthorityServiceRequest(parsed.body)) {
+): Response | null {
+  if (isAuthorityServiceRequest(body)) {
     const server = deps.servers.get(moduleName);
     if (server !== undefined)
       return Response.json({ authority: server.hasAuthority() });
@@ -99,23 +120,41 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
       ),
     });
   }
-  const disconnect = disconnectServiceIdentity(parsed.body);
-  if (disconnect !== null) {
-    if (!disconnect.valid) return new Response(null, { status: 400 });
-    if (
-      !deps.servers.has(moduleName) &&
-      !hasMatchingSocket(deps.ctx, moduleName, disconnect.identity)
-    )
-      return new Response(null, { status: 204 });
+  const disconnect = disconnectServiceIdentity(body);
+  if (disconnect === null) return null;
+  if (!disconnect.valid) return new Response(null, { status: 400 });
+  if (
+    !deps.servers.has(moduleName) &&
+    !hasMatchingSocket(deps.ctx, moduleName, disconnect.identity)
+  )
+    return new Response(null, { status: 204 });
+  return null;
+}
+
+export async function handleDoRoomServiceFetch<S extends RoomState>(
+  request: Request,
+  moduleName: RoomModuleName,
+  topic: string,
+  deps: RoomServiceFetchDeps<S>
+): Promise<Response> {
+  const parsed = await parseRoomServiceRequest(request);
+  if (!parsed.ok) return parsed.response;
+  const shortcut = coldServiceShortcut(parsed.body, moduleName, deps);
+  if (shortcut !== null) return shortcut;
+  if (deps.needsReady(serviceReadyContext(moduleName, parsed.body))) {
+    await deps.ensureReady();
   }
   await deps.ensureRestored();
-  return await handleRoomServiceBody(
-    parsed.body,
-    await deps.getOrCreateServer(topic, moduleName),
-    {
-      identity: deps.serviceIdentity,
-      disconnect: (identity) =>
-        disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
-    }
-  );
+  const server = await deps.getOrCreateServer(topic, moduleName);
+  const hadAuthority = server.hasAuthority();
+  const response = await handleRoomServiceBody(parsed.body, server, {
+    identity: deps.serviceIdentity,
+    disconnect: (identity) =>
+      disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
+  });
+  await deps.flushStorage?.(moduleName);
+  if (hadAuthority && !server.hasAuthority()) {
+    deps.onAuthorityLost?.(topic);
+  }
+  return response;
 }

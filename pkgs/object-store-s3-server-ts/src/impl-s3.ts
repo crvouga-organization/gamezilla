@@ -6,6 +6,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
 import type {
   ObjectStore,
@@ -59,7 +60,12 @@ async function readTransformableBody(body: {
   transformToByteArray: () => Promise<Uint8Array | ArrayBuffer>;
 }): Promise<Uint8Array> {
   const bytes = await body.transformToByteArray();
-  return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (bytes instanceof Uint8Array) return bytes;
+  assert.nonNegativeInteger(
+    bytes.byteLength,
+    's3 transformable byte length must be non-negative'
+  );
+  return new Uint8Array(bytes, 0, bytes.byteLength);
 }
 
 function isTransformableBody(
@@ -73,40 +79,42 @@ function isTransformableBody(
   );
 }
 
-function bodyToBytes(body: unknown): Promise<Uint8Array> {
-  return new Promise<Uint8Array>((resolve) => {
-    if (body === null || body === undefined) {
-      resolve(new Uint8Array());
-      return;
-    }
-    if (isTransformableBody(body)) {
-      resolve(readTransformableBody(body));
-      return;
-    }
-    if (body instanceof ReadableStream) {
-      resolve(readStreamBytes(body));
-      return;
-    }
-    if (body instanceof Uint8Array) {
-      resolve(body);
-      return;
-    }
-    if (body instanceof ArrayBuffer) {
-      resolve(new Uint8Array(body));
-      return;
-    }
-    throw new Error('ObjectStoreImplS3: unsupported S3 response body type');
-  });
+async function bodyToBytes(body: unknown): Promise<Uint8Array> {
+  if (body === null || body === undefined) {
+    return new Uint8Array();
+  }
+  if (isTransformableBody(body)) {
+    return readTransformableBody(body);
+  }
+  if (body instanceof ReadableStream) {
+    return readStreamBytes(body);
+  }
+  if (body instanceof Uint8Array) {
+    return body;
+  }
+  if (body instanceof ArrayBuffer) {
+    assert.nonNegativeInteger(
+      body.byteLength,
+      's3 array buffer length must be non-negative'
+    );
+    return new Uint8Array(body, 0, body.byteLength);
+  }
+  throw new Error('ObjectStoreImplS3: unsupported S3 response body type');
 }
 
 async function readStreamBytes(
   stream: ReadableStream<Uint8Array>
 ): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const buffer = await new Response(stream).arrayBuffer();
+  assert.nonNegativeInteger(
+    buffer.byteLength,
+    's3 stream byte length must be non-negative'
+  );
+  return new Uint8Array(buffer, 0, buffer.byteLength);
 }
 
 function bytesStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
-  const copy = new Uint8Array(bytes);
+  const copy = bytes.slice();
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(copy);
@@ -123,6 +131,8 @@ class ObjectStoreImplS3 implements ObjectStore {
     private readonly bucket: string,
     config: S3ObjectStoreConfig
   ) {
+    assert.nonEmptyString(bucket, 's3 object store requires bucket name');
+    assert.defined(config.http, 's3 object store requires http client');
     installS3DomParser();
     this.namespace = normalizeObjectStoreRootPrefix(config.rootPrefix);
     this.client = new S3Client({
@@ -250,23 +260,21 @@ class ObjectStoreImplS3 implements ObjectStore {
       );
   }
 
-  getUri(_key: string): Promise<string | null> {
-    return Promise.resolve(null);
+  async getUri(_key: string): Promise<string | null> {
+    return null;
   }
 
-  listKeys(prefix = ''): Promise<readonly string[]> {
-    return new Promise<readonly string[]>((resolve) => {
-      const listPrefix = prefix.length > 0 ? prefix : this.namespace;
-      if (
-        !listPrefix.startsWith(this.namespace) &&
-        listPrefix !== this.namespace
-      ) {
-        throw new Error(
-          `ObjectStoreImplS3: listKeys prefix must start with "${this.namespace}": ${listPrefix}`
-        );
-      }
-      resolve(listS3Keys(this.client, this.bucket, listPrefix));
-    });
+  async listKeys(prefix = ''): Promise<readonly string[]> {
+    const listPrefix = prefix.length > 0 ? prefix : this.namespace;
+    if (
+      !listPrefix.startsWith(this.namespace) &&
+      listPrefix !== this.namespace
+    ) {
+      throw new Error(
+        `ObjectStoreImplS3: listKeys prefix must start with "${this.namespace}": ${listPrefix}`
+      );
+    }
+    return listS3Keys(this.client, this.bucket, listPrefix);
   }
 
   withPrefix(_prefix: string): ObjectStore {

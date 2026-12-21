@@ -142,13 +142,20 @@ async function openApp() {
   return { runtime, server, live, ticksAsking, close };
 }
 
-test('an unchanged query live updates cover is asked for less and less often (regression: idle-app-reloads-everything-every-tick)', async () => {
+test('unchanged queries progressively back off whether push-covered or not (regression: idle-app-reloads-everything-every-tick)', async () => {
   const app = await openApp();
   try {
-    expect(await app.ticksAsking('announced', 24)).toEqual([1, 3, 7, 15, 23]);
-    expect(await app.ticksAsking('silent', 3)).toEqual([1, 2, 3]);
+    expect(await app.ticksAsking('announced', 32)).toEqual([1, 3, 7, 15, 31]);
   } finally {
     await app.close();
+  }
+  const appSilent = await openApp();
+  try {
+    expect(await appSilent.ticksAsking('silent', 24)).toEqual([
+      1, 3, 7, 15, 23,
+    ]);
+  } finally {
+    await appSilent.close();
   }
 });
 
@@ -167,12 +174,12 @@ test('a changed answer or a saved change brings a query back to every tick', asy
   }
 });
 
-test('every query is asked for each tick while live updates are not connected', async () => {
+test('losing live updates triggers an immediate reconcile then progressively backs off when idle', async () => {
   const app = await openApp();
   try {
     await app.ticksAsking('announced', 7);
     app.live.status = 'down';
-    expect(await app.ticksAsking('announced', 3)).toEqual([1, 2, 3]);
+    expect(await app.ticksAsking('announced', 10)).toEqual([1, 3, 7]);
   } finally {
     await app.close();
   }

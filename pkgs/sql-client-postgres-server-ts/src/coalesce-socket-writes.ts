@@ -6,6 +6,7 @@ export type CoalescedWriteStream = {
     encoding?: BufferEncoding | WriteCallback,
     callback?: WriteCallback
   ): boolean;
+  end?(cb?: () => void): unknown;
   cork?: () => void;
   uncork?: () => void;
 };
@@ -47,22 +48,6 @@ function writeArgs(
   return { encoding: encodingOrCallback, callback };
 }
 
-function passThrough(
-  stream: CoalescedWriteStream,
-  write: CoalescedWriteStream['write'],
-  data: Uint8Array | string,
-  args: WriteArgs
-): boolean {
-  if (args.callback !== undefined && args.encoding !== undefined) {
-    return write.call(stream, data, args.encoding, args.callback);
-  }
-  if (args.callback !== undefined)
-    return write.call(stream, data, args.callback);
-  if (args.encoding !== undefined)
-    return write.call(stream, data, args.encoding);
-  return write.call(stream, data);
-}
-
 function writeBatch(
   stream: CoalescedWriteStream,
   write: CoalescedWriteStream['write'],
@@ -93,29 +78,51 @@ export function coalesceSocketWrites(stream: CoalescedWriteStream): void {
     return;
   }
   const write = stream.write;
+  const end = stream.end;
   let depth = 0;
   let pending: PendingWrite[] = [];
+  let flushScheduled = false;
+
+  const flushNow = (): void => {
+    const batch = pending;
+    pending = [];
+    if (batch.length === 0) return;
+    writeBatch(stream, write, batch);
+  };
+
+  const scheduleFlush = (): void => {
+    if (flushScheduled || depth > 0 || pending.length === 0) return;
+    flushScheduled = true;
+    queueMicrotask(() => {
+      flushScheduled = false;
+      if (depth === 0) flushNow();
+    });
+  };
+
   stream.cork = () => {
     depth += 1;
   };
   stream.uncork = () => {
     if (depth === 0) return;
     depth -= 1;
-    if (depth !== 0) return;
-    const batch = pending;
-    pending = [];
-    if (batch.length === 0) return;
-    writeBatch(stream, write, batch);
+    if (depth === 0) scheduleFlush();
   };
   stream.write = (data, encodingOrCallback, callback) => {
     const parsed = writeArgs(encodingOrCallback, callback);
-    if (depth === 0) return passThrough(stream, write, data, parsed);
     const dataBytes = bytesOf(data, parsed.encoding);
     pending.push(
       parsed.callback === undefined
         ? { data: dataBytes }
         : { data: dataBytes, callback: parsed.callback }
     );
+    if (depth === 0) scheduleFlush();
     return true;
   };
+  if (typeof end === 'function') {
+    stream.end = (cb?: () => void) => {
+      depth = 0;
+      flushNow();
+      return cb === undefined ? end.call(stream) : end.call(stream, cb);
+    };
+  }
 }

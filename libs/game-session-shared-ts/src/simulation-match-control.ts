@@ -4,6 +4,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
 import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
@@ -119,6 +120,10 @@ export class MatchSimulationControl {
   }
 
   private schedule(): void {
+    assert.defined(
+      this.ports.timers,
+      'match simulation control requires timers to schedule refresh'
+    );
     if (this.disposed || this.timer !== undefined || this.tracked.size === 0)
       return;
     this.timer = this.ports.timers.setInterval(() => {
@@ -127,6 +132,10 @@ export class MatchSimulationControl {
   }
 
   private async refresh(): Promise<void> {
+    assert.defined(
+      this.ports.enqueue,
+      'match simulation control requires enqueue port to refresh'
+    );
     if (this.refreshing || this.disposed) return;
     this.refreshing = true;
     const checked = await Promise.all(
@@ -151,6 +160,10 @@ export class MatchSimulationControl {
   }
 
   clear(): void {
+    assert.defined(
+      this.ports.timers,
+      'match simulation control requires timers to clear pending reads'
+    );
     for (const [expire, timer] of this.pendingReads) {
       this.ports.timers.clearTimeout(timer);
       expire();
@@ -162,6 +175,10 @@ export class MatchSimulationControl {
   }
 
   dispose(): void {
+    assert.defined(
+      this.ports,
+      'match simulation control requires room ports on dispose'
+    );
     this.disposed = true;
     this.clear();
   }

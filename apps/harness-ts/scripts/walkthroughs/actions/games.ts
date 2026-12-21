@@ -34,16 +34,13 @@ function bot(id: string, name: string, control: string, source: string): Plan {
   return {
     spec: journey({
       id,
-      title: name + ' against bots',
-      description:
-        'Explore the ' +
-        name +
-        ' choices and start a local table with computer opponents.',
+      title: `${name} against bots`,
+      description: `Explore the ${name} choices and start a local table with computer opponents.`,
       features: ['games', id],
       roles: ['Player'],
       states: ['discovery', 'playing', control],
       routes: spaceRoutes,
-      sources: ['journeys/' + source],
+      sources: [`journeys/${source}`],
     }),
     async perform(d) {
       await hosting(d);
@@ -63,8 +60,12 @@ function bot(id: string, name: string, control: string, source: string): Plan {
         'The ' + name + ' board shows its ' + control + ' control',
         async () => {
           await a.hit(H.gameChoice('vs-bot'));
-          if (id === 'battleship') await a.see('game-session-setup');
           await a.hit('game-session-start');
+          if (id === 'battleship') {
+            await a.see('game-session-setup');
+            await a.hit('game-session-setup-random');
+            await a.hit('game-session-setup-choose');
+          }
           await a.see(board + control);
           await a.see('game-session-content');
         }
@@ -199,7 +200,7 @@ async function checkSeats(d: Director) {
           ? await p.loc('multiplayer-colour').innerText()
           : await p.loc('multiplayer-seat-near').getAttribute('data-side');
       if (!seat || seats.has(seat))
-        throw Error('Missing or duplicate seat ' + seat);
+        throw Error(`Missing or duplicate seat ${seat}`);
       seats.add(seat);
       return seat;
     })
@@ -338,13 +339,8 @@ export const games: Plan[] = [
             if (!(await a.loc(H.chessPuzzleSummary).isVisible())) throw e;
           });
           await a.see(H.chessPuzzleSummary);
-          await a.verify(
-            'Puzzle solved',
-            async () =>
-              await a.page
-                .getByText('Solved', { exact: true })
-                .first()
-                .innerText()
+          await a.verify('Puzzle solved', () =>
+            a.page.getByText('Solved', { exact: true }).first().innerText()
           );
         }
       );
@@ -438,6 +434,7 @@ games.push({
     );
   },
 });
+const pairNames = (pair: Player[]) => pair.map((p) => p.meta.name).join(' vs ');
 async function orderSeats(pair: Player[]) {
   expect(pair).toHaveLength(2);
   const colours = await Promise.all(
@@ -446,10 +443,6 @@ async function orderSeats(pair: Player[]) {
   expect(colours.filter((c) => c.includes('White'))).toHaveLength(1);
   expect(colours.filter((c) => c.includes('Black'))).toHaveLength(1);
   if (colours[0]?.includes('Black')) pair.reverse();
-}
-
-function pairNames(pair: Player[]) {
-  return pair.map((p) => p.meta.name).join(' vs ');
 }
 games.push({
   spec: journey({

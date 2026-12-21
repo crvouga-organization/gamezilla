@@ -7,40 +7,12 @@ import {
   PR_DEADLINE_SECONDS,
   VERIFY_CI_COMMAND,
 } from './factory-limits';
+import { reviewedFiles } from './governance-reviewed-files';
 import { isNumber, isRecord } from './json-narrow';
 import { reviewWorkflow } from './p10-config-policy';
 import { runBodies } from './workflow-run-bodies';
 
-export const reviewedFiles: ReadonlyMap<string, string> = new Map(
-  Object.entries({
-    '.github/workflows/verify-pr.yml':
-      'be0bf6306f08a55b453fa00cdd0516b03cedf4cf68289013e1d88c493e5b1e3f',
-    '.github/workflows/verify-merge-queue.yml':
-      '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
-    '.github/workflows/ui-quality.yml':
-      'bc731c1cddc6206251640c59517644db79540cf6f96403d6f041ae2d78c237f6',
-    'tsconfig.base.json':
-      '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0',
-    'oxlint.config.mts':
-      '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232',
-    'biome.json':
-      '408873ad7181abb3cd00fd64f3961a7bc01539d027f119211d1f328484a26e96',
-    'libs/tools-harness-ts/port/solid-scope.json':
-      'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b',
-    'libs/tools-harness-ts/scripts/lint-package.ts':
-      '70d509dd67ed20595aef1c4d179b9e56c2664adbb66d5b220035f709437ef255',
-    'libs/tools-harness-ts/scripts/p10-policy.ts':
-      '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d',
-    'libs/tools-harness-ts/scripts/source-comments.ts':
-      '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796',
-    'libs/tools-harness-ts/scripts/p10-config-policy.ts':
-      '5ff54907bedb610b2f38827850492ee0f81abfcb7983e809d7ef842a5c9bfa36',
-    'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
-      'a54f635dbd0f69279e9624ff549dcef895beb48172d87fc1de8265e4de080dc1',
-    'libs/tools-harness-ts/scripts/verify-coverage.ts':
-      'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062',
-  })
-);
+export { reviewedFiles };
 
 export const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
   ...reviewedFiles.keys(),
@@ -101,7 +73,7 @@ export function governanceInvariantViolations(
 }
 
 const requiredSuites = [
-  'factory-readiness verify-coverage p10-config-policy bun-test-batches in-process-default',
+  'factory-readiness verify-coverage p10-config-policy dbc-analyze dbc-mutation dbc-coverage bun-test-batches in-process-default',
   'ci-budgets ci-duration workflow-budget-policy workflow-deadline workflow-pr-sizing',
   'verify-nightly-workflow workflow-cache coverage-worker-scheduling mise-setup-cache nightly-game-spec-turn',
   'chrome-for-testing nightly-visual-guard ci-stage verify-profile turbo-ci-plan',

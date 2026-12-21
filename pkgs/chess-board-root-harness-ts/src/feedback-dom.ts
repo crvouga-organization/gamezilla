@@ -50,7 +50,8 @@ function badgePlacement(host: HTMLElement, group: SVGGElement, square: string) {
   const cell = cellPercent(host, square);
   const badge = badgeTranslate(group);
   const side = viewBoxSide(group);
-  if (cell === null || badge === null || side === null) return 'unrecognized';
+  if (cell === null || badge === null || side === null || side <= 0)
+    return 'unrecognized';
   const x = (badge.x / side - cell.x / 100) * 8;
   const y = (badge.y / side - cell.y / 100) * 8;
   return placementOf(x, y);

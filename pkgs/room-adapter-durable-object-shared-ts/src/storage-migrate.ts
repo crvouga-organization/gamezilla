@@ -66,9 +66,17 @@ function parseLegacyPersistedBlob(raw: unknown): LegacyPersisted {
 }
 
 function chunkKeys(keys: readonly string[], size: number): string[][] {
-  return Array.from({ length: Math.ceil(keys.length / size) }, (_, n) =>
-    keys.slice(n * size, (n + 1) * size)
+  assert.positiveInteger(size, 'storage migration batch size must be positive');
+  const chunkCount = Math.ceil(keys.length / size);
+  assert.nonNegativeInteger(
+    chunkCount,
+    'storage migration chunk count must be non-negative'
   );
+  const chunks: string[][] = [];
+  for (let n = 0; n < chunkCount; n += 1) {
+    chunks.push(keys.slice(n * size, (n + 1) * size));
+  }
+  return chunks;
 }
 
 export async function putEntriesBatched(

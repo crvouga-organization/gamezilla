@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import {
   BUG_REPORT_PATH,
@@ -31,11 +32,17 @@ async function collectBody(
   for await (const chunk of req) {
     if (!(chunk instanceof Uint8Array))
       throw new Error('Unexpected bug report chunk');
-    const bytes = new Uint8Array(chunk);
+    const bytes = chunk.slice();
     size += bytes.byteLength;
     if (size > MAX_REQUEST_BYTES) return null;
     chunks.push(bytes);
   }
+  assert.inRange(
+    size,
+    0,
+    MAX_REQUEST_BYTES,
+    'bug report request body size must not exceed MAX_REQUEST_BYTES'
+  );
   const body = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
@@ -80,5 +87,10 @@ async function dispatch(
   })(request);
   res.statusCode = response.status;
   response.headers.forEach((value, name) => res.setHeader(name, value));
-  res.end(new Uint8Array(await response.arrayBuffer()));
+  const responseBuffer = await response.arrayBuffer();
+  assert.nonNegativeInteger(
+    responseBuffer.byteLength,
+    'bug report response byteLength must be a non-negative integer'
+  );
+  res.end(new Uint8Array(responseBuffer, 0, responseBuffer.byteLength));
 }

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BundledPuzzle } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import {
   type NotationPair,
@@ -76,6 +77,9 @@ export class CatalogPuzzle implements BundledPuzzle {
     },
     entry: CatalogEntry
   ) {
+    assert.nonEmptyString(pack.id, 'catalog puzzle pack requires id');
+    assert.nonEmptyString(entry.id, 'catalog puzzle entry requires id');
+    assert.nonEmptyString(entry.board, 'catalog puzzle entry requires board');
     this.id = `${pack.id}-${entry.id}`;
     this.title = `${pack.title} ${Number(entry.id)}`;
     this.difficulty = pack.difficulty;

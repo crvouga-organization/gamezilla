@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type XmlElement = {
   readonly kind: 'element';
   readonly name: string;
@@ -19,6 +21,12 @@ export class XmlError extends Error {
   readonly column: number;
 
   constructor(message: string, at: XmlLocation) {
+    assert.nonEmptyString(message, 'XmlError message must be non-empty');
+    assert.positiveInteger(at.line, 'XmlError line must be a positive integer');
+    assert.positiveInteger(
+      at.column,
+      'XmlError column must be a positive integer'
+    );
     super(`${String(at.line)}:${String(at.column)}: ${message}`);
     this.name = 'XmlError';
     this.line = at.line;

@@ -10,6 +10,7 @@ import {
 } from './game-session-position';
 import type { GameSession, GameSessionSide } from './game-session-state';
 import {
+  gameSessionAwaitingSetup,
   gameSessionCommitting,
   gameSessionPersonSide,
   gameSessionPlayingSide,
@@ -96,6 +97,7 @@ export function expireGameSession(
     game.status !== 'active' ||
     game.minutes === 0 ||
     gameSessionCommitting(game) ||
+    gameSessionAwaitingSetup(game) ||
     gameSessionTimeLeft(game, game.turn, now) > 0
   )
     return game;
@@ -191,10 +193,16 @@ function startGameSession(
 ): GameSession {
   if (game.status === 'active') return game;
   const minutesInMs = game.minutes * 60_000;
+  const hasSetup = rules.forPosition(game.fen).setup !== undefined;
   return openedCommitments(
     {
       ...game,
       status: 'active',
+      ...(hasSetup
+        ? {
+            setupReady: game.sides.filter((side) => game[side].kind === 'bot'),
+          }
+        : {}),
       startedAt: Math.floor(now),
       turnStartedAt: Math.floor(now),
       remaining: {

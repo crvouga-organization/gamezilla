@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 
 export type HarnessCorruptionVariant =
@@ -16,10 +17,8 @@ export function corruptJsonString(
       return '__harness_corrupt__';
     case 'flipField':
       return json.replace(/"(body|title|checkpoint)":/g, '"$1_corrupt":');
-    default: {
-      const _exhaustive: never = variant;
-      return _exhaustive;
-    }
+    default:
+      return assert.never(variant, 'unhandled corruption variant');
   }
 }
 

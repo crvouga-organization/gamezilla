@@ -1,6 +1,9 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
+import type {
+  ResolvedAdapterConfig,
+  RoomServiceReadyContext,
+} from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
 import type {
   DurableObjectClass,
@@ -21,6 +24,7 @@ import type {
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { RoomDurableObjectAdapterBase } from './adapter-base';
+import { createDefaultCoalesceOptions } from './storage-coalesce';
 
 const DEFAULT_IDENTITY_HEADER = 'x-actor-id' as const;
 const DEFAULT_CLIENT_ID_HEADER = 'x-actor-client-id' as const;
@@ -49,6 +53,7 @@ export type CreateDurableObjectAdapterOptions<
   >['authorize'];
   readRoom?: (env: Env, topic: string) => Promise<RoomState>;
   ready?: () => Promise<void>;
+  readyForService?: (context: RoomServiceReadyContext) => boolean;
   createStorage?: (
     state: DurableObjectInstanceState,
     env: Env,
@@ -60,18 +65,27 @@ export type CreateDurableObjectAdapterOptions<
   effectHandlers?: readonly RoomEffectHandler[];
   telemetry: (env: Env) => DurableObjectTelemetry;
   serviceIdentity?: string;
+  onAuthorityChange?: (
+    env: Env,
+    topic: string,
+    online: boolean
+  ) => Promise<void>;
 };
 
 function defaultParseIdentity(raw: string): string | null {
   return raw.length === 0 ? null : raw;
 }
 
-function defaultCreateStorage(
+function createDefaultStorage(
   state: DurableObjectInstanceState,
-  _env: unknown,
-  moduleName: RoomModuleName
+  moduleName: RoomModuleName,
+  clock: Clock
 ): RoomStorage {
-  return new DurableObjectRoomStorage(state.storage, moduleName);
+  return new DurableObjectRoomStorage(
+    state.storage,
+    moduleName,
+    createDefaultCoalesceOptions(state, clock)
+  );
 }
 
 function indexModulesByName<S extends RoomState>(
@@ -104,16 +118,21 @@ function resolveOptions<S extends RoomState, Env>(
     clientIdHeader: options.clientIdHeader ?? DEFAULT_CLIENT_ID_HEADER,
     grantsHeader: options.grantsHeader ?? ROOM_GRANTS_HEADER,
     parseIdentity: options.parseIdentity ?? defaultParseIdentity,
-    createStorage: options.createStorage ?? defaultCreateStorage,
+    createStorage:
+      options.createStorage ??
+      ((state, _env, moduleName) =>
+        createDefaultStorage(state, moduleName, options.clock)),
     clock: options.clock,
     timers: options.timers,
     createId: options.createId,
     authorize: options.authorize,
     readRoom: options.readRoom,
     ready: options.ready ?? (() => Promise.resolve()),
+    readyForService: options.readyForService ?? (() => true),
     effectHandlers: options.effectHandlers ?? [],
     telemetry: options.telemetry,
     serviceIdentity: options.serviceIdentity ?? null,
+    onAuthorityChange: options.onAuthorityChange,
   };
 }
 

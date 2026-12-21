@@ -12,6 +12,9 @@ const ms = (seconds: number) => Math.round(seconds * 1000);
 const r = Math.round;
 
 export function project(e: InputMark, canvas: Canvas): Sample {
+  if (e.width <= 0 || e.height <= 0) {
+    throw new RangeError('input mark viewport dimensions must be positive');
+  }
   const scale = Math.min(canvas.width / e.width, canvas.height / e.height, 1);
   return {
     kind: e.kind,

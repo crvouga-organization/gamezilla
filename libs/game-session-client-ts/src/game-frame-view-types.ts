@@ -134,12 +134,18 @@ export type FrameSetup = {
   readonly viewerNotice: string | null;
   readonly takeSeat: GameSide | null;
   readonly seats: readonly FrameSetupSeat[];
-  readonly privateSetup: {
-    readonly complete: boolean;
-    readonly locked: boolean;
-  } | null;
   readonly options: FrameOptions | null;
   readonly start: FrameStart;
+};
+
+export type FramePlaySetup = {
+  readonly showBoard: boolean;
+  readonly choosing: boolean;
+  readonly complete: boolean;
+  readonly ready: boolean;
+  readonly allReady: boolean;
+  readonly locked: boolean;
+  readonly manyPlayers: boolean;
 };
 
 export type FrameStatus = {

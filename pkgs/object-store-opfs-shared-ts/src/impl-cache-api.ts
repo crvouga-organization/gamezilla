@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
 import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
 import type {
@@ -38,6 +39,10 @@ class ObjectStoreImplCacheApi implements ObjectStore {
   }
 
   private openCache(): Promise<CacheLike> {
+    assert.nonEmptyString(
+      this.baseDir,
+      'cache API object store baseDir must be non-empty'
+    );
     if (this.cachePromise === null) {
       this.cachePromise = this.caches.open(`object-store:${this.baseDir}`);
     }
@@ -53,7 +58,12 @@ class ObjectStoreImplCacheApi implements ObjectStore {
     const cache = await this.openCache();
     const res = await cache.match(this.request(key));
     if (res === undefined) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const buffer = await res.arrayBuffer();
+    assert.nonNegativeInteger(
+      buffer.byteLength,
+      'cached object byte length must be a nonnegative integer'
+    );
+    const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
     const contentType =
       res.headers.get('content-type') ?? 'application/octet-stream';
     return { body: bytesStream(bytes), contentType, size: bytes.byteLength };

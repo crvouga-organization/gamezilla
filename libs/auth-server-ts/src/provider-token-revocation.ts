@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   AuthProvider,
   ReleasedProviderToken,
@@ -27,6 +28,7 @@ const releasedProviderToken = createMessageNamespace('auth')(
 
 class ProviderTokenUnrevokedError extends Error {
   constructor(provider: string) {
+    assert.nonEmptyString(provider, 'provider name must be non-empty');
     super(`${provider} could not be reached to revoke a released token`);
     this.name = 'ProviderTokenUnrevokedError';
   }

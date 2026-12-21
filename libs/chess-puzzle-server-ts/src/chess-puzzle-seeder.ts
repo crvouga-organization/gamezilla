@@ -6,6 +6,7 @@ import {
   recordCatalogueLoadProgress,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-progress';
 import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -92,6 +93,7 @@ export class ChessPuzzleSeeder {
     ports: ChessPuzzleSeederPorts,
     stores: ChessPuzzleSeederStores
   ) {
+    assert.nonEmptyString(config.cacheDir, 'seeder cacheDir must be non-empty');
     this.#cli = config;
     this.#clock = ports.clock;
     this.#timers = ports.timers;

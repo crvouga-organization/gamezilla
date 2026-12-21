@@ -32,9 +32,14 @@ type StoredRow = {
   readonly provider: string | null;
   readonly status: string | null;
   readonly price_key: string | null;
+  readonly currency: string | null;
+  readonly unit_amount_minor: number | string | null;
+  readonly price_version: string | null;
+  readonly provider_price_id: string | null;
   readonly current_period_end: string | null;
   readonly cancel_at_period_end: number | boolean | null;
   readonly credit_cents: number | string | null;
+  readonly disputed_at: string | null;
   readonly confirmed_at: string | Date | null;
 };
 
@@ -58,14 +63,21 @@ function amountOrNull(value: unknown): number | string | null {
 
 function storedRowOf(row: QueryRow): StoredRow {
   const periodEnd = momentOrNull(row['current_period_end']);
+  const disputedAt = momentOrNull(row['disputed_at']);
   return {
     provider: textOrNull(row['provider']),
     status: textOrNull(row['status']),
     price_key: textOrNull(row['price_key']),
+    currency: textOrNull(row['currency']),
+    unit_amount_minor: amountOrNull(row['unit_amount_minor']),
+    price_version: textOrNull(row['price_version']),
+    provider_price_id: textOrNull(row['provider_price_id']),
     current_period_end:
       periodEnd instanceof Date ? periodEnd.toISOString() : periodEnd,
     cancel_at_period_end: flagOrNull(row['cancel_at_period_end']),
     credit_cents: amountOrNull(row['credit_cents']),
+    disputed_at:
+      disputedAt instanceof Date ? disputedAt.toISOString() : disputedAt,
     confirmed_at: momentOrNull(row['confirmed_at']),
   };
 }

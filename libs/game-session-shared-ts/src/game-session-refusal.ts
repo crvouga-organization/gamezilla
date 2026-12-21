@@ -16,6 +16,7 @@ import type {
   GameSessionSide,
 } from './game-session-state';
 import {
+  gameSessionAwaitingSetup,
   gameSessionPersonSide,
   gameSessionPlayingSide,
   gameSessionSharesBoard,
@@ -54,6 +55,7 @@ const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] = [
   'untimed',
 ];
 const ACTIVE_PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
+  'setup',
   'takeback',
   'requestUndo',
   'approveUndo',
@@ -297,11 +299,9 @@ function drawOfferRefusal(
   game: GameSession,
   choice: GameSessionChoice
 ): string {
-  if (
-    choice.operation !== 'offer' ||
-    game.sides.every((side) => game[side].kind === 'person')
-  )
-    return '';
+  if (choice.operation !== 'offer') return '';
+  if (gameSessionAwaitingSetup(game)) return 'every side chooses a setup first';
+  if (game.sides.every((side) => game[side].kind === 'person')) return '';
   return game.sides.length === 2
     ? 'draw agreement needs two people'
     : 'draw agreement needs every participant to be a person';
@@ -406,6 +406,7 @@ function commitRefusal(
 }
 
 function moveTurnRefusal(game: GameSession, actor: string): string {
+  if (gameSessionAwaitingSetup(game)) return 'every side chooses a setup first';
   if (game.awaiting.length > 0) return 'every side chooses first';
   return gameSessionPlayingSide(game, actor) === game.turn
     ? ''

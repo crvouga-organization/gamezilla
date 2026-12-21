@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { usePreviewLabel } from '@pkgs/ui-root-client-ts/preview-thumbnail';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -118,14 +119,28 @@ export function ChessDiagram(props: ChessDiagramProps): JSX.Element {
   );
 }
 
+const MAX_COUNTING_STEPS = 256;
+
 /** Represent the count required to reach a positive target. */
 export function CountingTrack(props: {
   target: number;
   current?: number;
   testId: string;
 }): JSX.Element {
-  const steps = () =>
-    Array.from({ length: props.target + 1 }, (_, step) => step);
+  const steps = () => {
+    const count = props.target + 1;
+    assert.nonNegativeInteger(
+      count,
+      'counting track length must be a non-negative integer'
+    );
+    assert.inRange(
+      count,
+      0,
+      MAX_COUNTING_STEPS,
+      'counting track length exceeds bound'
+    );
+    return Array.from({ length: count }, (_, step) => step);
+  };
   const current = () => props.current ?? 0;
   usePreviewLabel(() => `Count to ${props.target} from ${current()}`);
   return (

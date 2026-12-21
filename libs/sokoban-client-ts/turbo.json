@@ -10,6 +10,7 @@
         "@libs/sokoban-mechanics-shared-ts#src",
         "@libs/sokoban-shared-ts#src",
         "@libs/spaces-client-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/sokoban-board-client-ts#src",

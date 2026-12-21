@@ -1,6 +1,10 @@
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, untrack } from 'solid-js';
-import type { GameRegistry, GameRegistrySource } from './game-registry-source';
+import type {
+  DeferredGameRegistry,
+  GameRegistry,
+  GameRegistrySource,
+} from './game-registry-source';
 import {
   createDeferredGameRegistry,
   EnsureGamesLoadedContext,
@@ -10,6 +14,7 @@ import { GamesBootstrapFromPlugins } from './games-bootstrap-from-plugins';
 
 export {
   createDeferredGameRegistry,
+  type DeferredGameRegistry,
   type GameRegistry,
   type GameRegistrySource,
   isDeferredGameRegistry,

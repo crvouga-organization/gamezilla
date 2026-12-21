@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import type { OperationWatch } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
@@ -8,6 +9,10 @@ class OperationDidNotSettle extends Error {
   constructor() {
     super('The notification action did not settle in time.');
     this.name = 'OperationDidNotSettle';
+    assert.nonEmptyString(
+      this.message,
+      'OperationDidNotSettle must carry a diagnostic message'
+    );
   }
 }
 

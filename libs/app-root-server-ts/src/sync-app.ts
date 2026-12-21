@@ -36,7 +36,11 @@ import {
   requestOutboxRegistry,
 } from './outbox-drain';
 import { countTruncatedQuery } from './query-truncation';
-import { createSaveAuthHintCache, resolveSaveAuth } from './resolve-save-auth';
+import {
+  createSaveAuthHintCache,
+  resolveSaveAuth,
+  type SaveAuthHintCache,
+} from './resolve-save-auth';
 import type { ServerHosts } from './server-hosts';
 
 function openRequestSqlClient(): SqlClient {
@@ -119,6 +123,7 @@ type SyncAppDeps = {
   readonly createId: () => string;
   readonly nextCheckpoint?: () => string;
   readonly moderation: ModerationRules;
+  readonly authHintCache?: SaveAuthHintCache;
   readonly strictQueryLimits?: boolean;
 };
 
@@ -215,14 +220,15 @@ function syncEngineRequestSettings(
     'profile_account_privacy' in deps.app.schema._declared.tables;
   const prefetchPopulationOwnership =
     'population_users' in deps.app.schema._declared.tables;
-  const authHintCache = createSaveAuthHintCache(deps.now);
+  const authHintCache = deps.authHintCache ?? createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
-    resolveAuth: (request, sql) =>
+    resolveAuth: (request, sql, mutationNames) =>
       resolveSaveAuth(request, sql, {
         prefetchAccountPrivacy,
         prefetchPopulationOwnership,
         authHintCache,
+        ...(mutationNames === undefined ? {} : { mutationNames }),
       }),
     resolveAuthHint: (request) => authHintCache.read(request),
     getSql: openRequestSqlClient,

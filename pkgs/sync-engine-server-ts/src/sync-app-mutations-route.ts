@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -50,6 +51,7 @@ class SaveAuthRejected extends Error {
   readonly body: AuthErrorBody;
 
   constructor(body: AuthErrorBody) {
+    assert.record(body, 'SaveAuthRejected: auth error body must be a record');
     super('auth');
     this.name = 'SaveAuthRejected';
     this.body = body;
@@ -112,7 +114,8 @@ async function prepareMutationNotifyIn(args: {
 export type MountMutationsRouteDeps = MutationLifecycle & {
   readonly resolveAuth: (
     request: Request,
-    sql?: SqlClient
+    sql?: SqlClient,
+    mutationNames?: readonly string[]
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
@@ -204,40 +207,39 @@ function unreplayedBatch(): MutationNotification {
   };
 }
 
-function replayMutationsOnce(input: {
+async function replayMutationsOnce(input: {
   readonly c: MutationsContext;
   readonly deps: MountMutationsRouteDeps;
   readonly db: SqlClient;
   readonly parsed: MutationsBatchBody;
   readonly rememberAuth: (auth: SyncAppAuth) => void;
 }): Promise<MutationNotification> {
-  return new Promise<MutationNotification>((resolve) => {
-    const { c, deps, db, parsed, rememberAuth } = input;
-    let attempt = 0;
-    resolve(
-      retryMutationTransaction(db, async (tx) => {
-        attempt += 1;
-        const scoped = withScopedRequestCache(
-          tx,
-          attempt === 1 ? getRequestReadScope(db) : undefined
-        );
-        const authHint =
-          attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
-        const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
-          if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
-          return auth;
-        });
-        const notified = await prepareMutationNotifyIn({
-          deps,
-          auth: authP,
-          authHint,
-          mutationRows: parsed.mutations,
-          tx: scoped,
-        });
-        rememberAuth(await authP);
-        return notified;
-      })
+  const { c, deps, db, parsed, rememberAuth } = input;
+  let attempt = 0;
+  return retryMutationTransaction(db, async (tx) => {
+    attempt += 1;
+    const scoped = withScopedRequestCache(
+      tx,
+      attempt === 1 ? getRequestReadScope(db) : undefined
     );
+    const authHint =
+      attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
+    const mutationNames = parsed.mutations.map((row) => row.name);
+    const authP = deps
+      .resolveAuth(c.req.raw, scoped, mutationNames)
+      .then((auth) => {
+        if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
+        return auth;
+      });
+    const notified = await prepareMutationNotifyIn({
+      deps,
+      auth: authP,
+      authHint,
+      mutationRows: parsed.mutations,
+      tx: scoped,
+    });
+    rememberAuth(await authP);
+    return notified;
   });
 }
 

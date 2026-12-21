@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
 import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -11,6 +12,11 @@ export class LocalWriteReplay extends Error {
   constructor() {
     super('local write replay');
     this.name = 'LocalWriteReplay';
+    assert.equals(
+      this.name,
+      'LocalWriteReplay',
+      'local write replay error name must be initialized'
+    );
   }
 }
 

@@ -1,4 +1,5 @@
 import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
@@ -72,6 +73,14 @@ export class LocalSimulationSession {
   private elsewhere = false;
 
   constructor(private readonly options: LocalSimulationOptions) {
+    assert.nonEmptyString(
+      options.owner,
+      'local simulation session requires a non-empty owner'
+    );
+    assert.defined(
+      options.room,
+      'local simulation session requires a room binding'
+    );
     this.session = this.createSession(options);
     this.session.presenceChanged([{ id: options.owner, clientId: 'local' }]);
     this.unsubscribe = options.room.state.watch(() => {
@@ -82,6 +91,10 @@ export class LocalSimulationSession {
   }
 
   private createSession(options: LocalSimulationOptions): SessionSimulation {
+    assert.nonEmptyString(
+      options.owner,
+      'local simulation session creation requires a non-empty owner'
+    );
     return new SessionSimulation(
       {
         clock: options.clock,
@@ -137,6 +150,10 @@ export class LocalSimulationSession {
   }
 
   private async restore(): Promise<void> {
+    assert.defined(
+      this.options.room,
+      'local simulation restore requires a room binding'
+    );
     const room = this.options.room;
     const saved = await room.persistence.load();
     if (!this.ownsControl()) return;
@@ -239,6 +256,10 @@ export class LocalSimulationSession {
   }
 
   private enqueue(work: () => Promise<void>): Promise<void> {
+    assert.ok(
+      typeof work === 'function',
+      'local simulation queue work must be a function'
+    );
     const run = this.chain.then(() =>
       this.ownsControl() ? work() : undefined
     );
@@ -266,6 +287,10 @@ export class LocalSimulationSession {
   }
 
   dispose(): void {
+    assert.defined(
+      this.session,
+      'local simulation dispose requires an active session'
+    );
     if (this.disposed) return;
     const checkpoint = this.ownsControl();
     this.disposed = true;

@@ -6,6 +6,7 @@ export function nextIncompleteStep<T extends Pick<LessonStep, 'id'>>(
   progress: Pick<ClassroomProgress, 'completed'>,
   current = -1
 ): T | undefined {
+  if (lesson.length === 0) return undefined;
   const start = current + 1;
   const otherSteps = current < 0 ? lesson.length : lesson.length - 1;
   for (let offset = 0; offset < otherSteps; offset++) {

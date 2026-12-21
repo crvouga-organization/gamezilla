@@ -1,4 +1,5 @@
 import type { SpaceDeviceControls } from '@libs/spaces-shared-ts/space-device-control';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -33,6 +34,8 @@ export class SimulationSteering {
     people: readonly string[],
     controls: SpaceDeviceControls = {}
   ): boolean {
+    assert.array(actors, 'SimulationSteering.presence requires an actor list');
+    assert.array(people, 'SimulationSteering.presence requires a people list');
     this.actors = actors;
     let changed = false;
     for (const person of new Set([...this.steering.keys(), ...people])) {

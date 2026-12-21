@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
 import type { JSX } from '@solidjs/web';
@@ -400,10 +401,12 @@ export function pathColor(tone: PathTone): string {
 }
 
 export function pathX(cell: number, columns: number): number {
+  assert.positiveInteger(columns, 'path columns must be a positive integer');
   return ((cell % columns) + 0.5) * 100;
 }
 
 export function pathY(cell: number, columns: number): number {
+  assert.positiveInteger(columns, 'path columns must be a positive integer');
   return (Math.floor(cell / columns) + 0.5) * 100;
 }
 

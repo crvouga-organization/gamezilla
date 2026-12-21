@@ -9,6 +9,7 @@ import {
   quoridorWall,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Boundary, Square } from '@pkgs/quoridor-board-client-ts/position';
 
 export type QuoridorTool = 'move' | 'h' | 'v';
@@ -38,6 +39,7 @@ function gridAxes(
   size: QuoridorBoardSize,
   horizontal: boolean
 ): { readonly cross: number; readonly along: number } {
+  assert.positiveInteger(size, 'quoridor board size must be positive');
   const column = cell % size;
   const row = Math.floor(cell / size);
   return horizontal
@@ -91,6 +93,7 @@ function anchorEnabled(
   tool: QuoridorTool,
   legalMove: boolean
 ): boolean {
+  assert.positiveInteger(size, 'quoridor board size must be positive');
   const limit = size - 1;
   return tool === 'move'
     ? legalMove
@@ -172,13 +175,25 @@ export function quoridorBoardCells(
     goalPlayer: marks.goalPlayer ?? game.winner ?? game.turn,
   };
   const size = game.size;
-  return Array.from({ length: size * size }, (_, index) =>
-    boardCell(
-      game,
-      (size - 1 - Math.floor(index / size)) * size + (index % size),
-      context
-    )
+  assert.positiveInteger(size, 'quoridor board size must be positive');
+  const cellCount = size * size;
+  assert.inRange(
+    cellCount,
+    1,
+    256,
+    'quoridor board cell count must fit within board limits'
   );
+  const cells: Square[] = [];
+  for (let index = 0; index < cellCount; index += 1) {
+    cells.push(
+      boardCell(
+        game,
+        (size - 1 - Math.floor(index / size)) * size + (index % size),
+        context
+      )
+    );
+  }
+  return cells;
 }
 
 function previewEdge(

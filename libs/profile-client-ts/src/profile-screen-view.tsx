@@ -10,7 +10,10 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   EditPortrait,
   Profile,
@@ -252,13 +255,21 @@ function ProfileIdentityWords(
   return (
     <>
       <ProfileName status={props.status} identity={props.identity} />
-      <Show when={props.status !== 'loading'}>
-        <ProfileFacts
-          friendsCount={props.friendsCount}
-          onOpenFriends={props.onOpenFriends}
-          joinedAt={props.identity?.joinedAt ?? null}
-        />
-      </Show>
+      <ProfileFacts
+        friendsCount={
+          props.status === 'loading' && props.friendsCount !== undefined ? (
+            <Phrase purpose="label">–</Phrase>
+          ) : (
+            props.friendsCount
+          )
+        }
+        onOpenFriends={
+          props.status === 'loading' ? undefined : props.onOpenFriends
+        }
+        joinedAt={
+          props.status === 'loading' ? null : (props.identity?.joinedAt ?? null)
+        }
+      />
     </>
   );
 }

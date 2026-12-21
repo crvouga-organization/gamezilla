@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createBoardArrival } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
 import { DiscStamp } from '@pkgs/game-ui-client-ts/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
@@ -16,6 +17,13 @@ export function DiscCell(props: {
   const disc = createMemo(() => props.board.cells[index()] ?? 0);
   const arrived = createBoardArrival(() => disc() !== 0);
   const distance = () => props.board.rows - props.row;
+  const fallScale = () => {
+    assert.positiveInteger(
+      props.board.rows,
+      'disc drop board rows must be a positive integer'
+    );
+    return Math.sqrt(distance() / props.board.rows);
+  };
   const poppable = () =>
     (props.board.interactive || props.target === index()) &&
     props.board.popMode === true &&
@@ -39,7 +47,7 @@ export function DiscCell(props: {
       data-last={String(props.board.lastCell === index() && disc() !== 0)}
       style={{
         '--disc-steps': distance(),
-        '--disc-time': `calc(var(--ui-duration-slow) * ${Math.sqrt(distance() / props.board.rows)})`,
+        '--disc-time': `calc(var(--ui-duration-slow) * ${fallScale()})`,
       }}
     >
       <span class={styles['disc']} aria-hidden="true">

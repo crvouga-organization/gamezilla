@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   beginSyncMeasurement,
@@ -44,6 +45,11 @@ export class SyncApiAuthError extends Error {
     reason: 'expired' | 'revoked' | 'upgrade_required',
     message?: string
   ) {
+    assert.oneOf(
+      reason,
+      ['expired', 'revoked', 'upgrade_required'] as const,
+      'sync auth error requires valid reason'
+    );
     super(message ?? `auth:${reason}`);
     this.reason = reason;
   }

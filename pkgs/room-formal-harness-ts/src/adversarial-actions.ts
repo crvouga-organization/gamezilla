@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import fc from 'fast-check';
 import {
@@ -145,6 +146,10 @@ function isPeerAction(action: Action): action is PeerAction {
 }
 
 function hostileIdAt(which: number): string {
+  assert.positiveInteger(
+    HOSTILE_IDS.length,
+    'hostile id list must be non-empty'
+  );
   return required(
     HOSTILE_IDS[which % HOSTILE_IDS.length],
     'HOSTILE_IDS[action.which % HOSTILE_IDS.length]'
@@ -152,6 +157,7 @@ function hostileIdAt(which: number): string {
 }
 
 function reservedIdAt(which: number): string {
+  assert.positiveInteger(RESERVED.length, 'reserved id list must be non-empty');
   return required(
     RESERVED[which % RESERVED.length],
     'RESERVED[action.which % RESERVED.length]'

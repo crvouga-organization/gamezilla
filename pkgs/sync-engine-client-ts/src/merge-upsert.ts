@@ -131,6 +131,7 @@ async function upsertRowsSameCols(args: {
     (c) => sql`${ident(table)}.${ident(c)} IS NOT excluded.${ident(c)}`
   );
 
+  assert.positiveInteger(cols.length, `${table}: upsert requires columns`);
   const maxRows = Math.max(2, Math.floor(MAX_SQLITE_VARS / cols.length));
   let changes = 0;
   await runSqlChunks(filledRows, maxRows, async (chunk) => {

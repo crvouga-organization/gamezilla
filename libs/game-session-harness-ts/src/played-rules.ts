@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   DealtHandsRules,
   GameRules,
@@ -251,9 +252,16 @@ function dealtLegal(
   );
   if (options.some((own) => own.length === 0)) return [];
   const count = Math.max(...options.map((own) => own.length));
+  assert.positiveInteger(count, 'dealt legal proposal count must be positive');
   return Array.from({ length: count }, (_, i) =>
     committedProposal(
-      options.map((own) => present(own[i % own.length], 'own[i % own.length]'))
+      options.map((own) => {
+        assert.positiveInteger(
+          own.length,
+          'committing side must have at least one legal proposal'
+        );
+        return present(own[i % own.length], 'own[i % own.length]');
+      })
     )
   );
 }

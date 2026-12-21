@@ -107,9 +107,10 @@ function start(game: string, settings: GameSessionInput[] = []) {
   const table = commands();
   table.play({ operation: 'create', game, mode: 'vs-bot' });
   for (const setting of settings) table.play(setting);
-  const setup = game === 'battleship' ? BLUE_FLEET : undefined;
-  table.play({ operation: 'ready', setup });
+  table.play({ operation: 'ready' });
   expect(table.play({ operation: 'start' }).status).toBe('active');
+  if (game === 'battleship')
+    table.play({ operation: 'setup', setup: BLUE_FLEET });
   return table;
 }
 

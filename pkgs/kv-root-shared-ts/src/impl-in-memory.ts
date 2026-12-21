@@ -1,4 +1,5 @@
 import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { assertNamespacedKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { assertKvRecord } from './assert-kv-record';
@@ -16,10 +17,19 @@ export class KvImplInMemory implements Kv {
   private armedFault: Error | null = null;
 
   constructor(options?: KvImplInMemoryOptions) {
+    assert.ok(
+      options?.onFault === undefined || typeof options.onFault === 'function',
+      'KvImplInMemory: onFault must be a function when provided'
+    );
     this.fault = options?.onFault ?? null;
   }
 
   armFault(error: Error): void {
+    assert.instanceOf(
+      error,
+      Error,
+      'KvImplInMemory: armed fault must be an Error'
+    );
     this.armedFault = error;
   }
 
@@ -31,6 +41,11 @@ export class KvImplInMemory implements Kv {
     if (this.armedFault !== null) {
       const err = this.armedFault;
       this.armedFault = null;
+      assert.instanceOf(
+        err,
+        Error,
+        'KvImplInMemory: armed fault must be an Error'
+      );
       throw err;
     }
     if (this.fault !== null) {
@@ -40,6 +55,10 @@ export class KvImplInMemory implements Kv {
   }
 
   private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    assert.ok(
+      typeof fn === 'function',
+      'KvImplInMemory: enqueued task must be a function'
+    );
     const run = this.chain.then(async () => {
       this.maybeThrow();
       return fn();

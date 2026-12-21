@@ -31,6 +31,7 @@ import { signedInAccountOf } from '@libs/harness-ts/identity';
 import { backToTabs, openSettings } from '@libs/harness-ts/shell-actions';
 import { closeSpaceScreen } from '@libs/spaces-harness-ts/space-actions';
 import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { existing, original } from './journey-account';
 import { type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
@@ -88,6 +89,7 @@ export function checkout(d: Device): Transition[] {
       await payOnCheckoutPage(d.s, d.id);
       await backOnBilling(d.s, d.id);
       const trial = await state(d, 'trialing');
+      assert.positive(day, 'day duration in milliseconds must be positive');
       expect(Math.round(((trial.periodEndMs ?? 0) - now) / day)).toBe(7);
       await dismissPlusWelcome(d.s, d.id);
     }),
