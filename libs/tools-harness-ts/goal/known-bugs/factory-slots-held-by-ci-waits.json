@@ -1,0 +1,4 @@
+{
+  "summary": "The fleet cap counted workers that were only watching their PR through CI, so five parked threads stopped every launch while the machines sat idle and issues piled up. Only busy workers now use a slot, and the cap is ten.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}

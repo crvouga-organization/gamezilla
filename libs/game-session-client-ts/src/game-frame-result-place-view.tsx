@@ -185,7 +185,7 @@ export function FrameResultPlace(
           />
         }
         companion={
-          <Show when={!session?.paused}>
+          <Show when={!session?.paused && !session?.following}>
             <SessionCompanion session={props.session} />
           </Show>
         }

@@ -30,6 +30,8 @@ export type ChipProps = {
   disabled?: boolean | undefined;
   /** Rendered before the label (sized to match the chip text). */
   startIcon?: JSX.Element | undefined;
+  /** Accessible name when the visible label is shorthand (e.g. "5+0"). */
+  'aria-label'?: string | undefined;
   /** ARIA role. Defaults to `button` (with `aria-pressed`); `ChipGroup` uses `radio`. */
   role?: 'button' | 'radio' | undefined;
   /**
@@ -68,6 +70,7 @@ export function Chip(props: ChipProps): JSX.Element {
       {...dataAttrs({ component: 'Chip', ...props.dataSet })}
       pressed={selected()}
       role={role()}
+      aria-label={props['aria-label']}
       aria-pressed={role() === 'button' ? ariaBoolean(selected()) : undefined}
       aria-checked={role() === 'radio' ? ariaBoolean(selected()) : undefined}
       tabindex={props.tabStop === false ? -1 : undefined}

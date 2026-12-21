@@ -69,7 +69,7 @@ export function spaceStoryBarActions(
   const held = viewpoint.following;
   return [
     { name: /^People(?:, \d+)? in this space/, enabled: true },
-    ...(host ? [{ name: /space settings$/i, enabled: !held }] : []),
+    ...(host ? [{ name: /space settings$/i, enabled: true }] : []),
     { name: 'Minimize space', enabled: true },
     host
       ? { name: 'Stop space', enabled: !held }

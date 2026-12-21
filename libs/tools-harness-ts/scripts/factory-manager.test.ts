@@ -60,7 +60,7 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
   expect(managerPrompt).not.toContain('instanceId `claudeAgent`');
   expect(managerPrompt).not.toContain('instanceId `codex`');
   expect(managerPrompt).not.toContain('instanceId `antigravity`');
-  expect(managerPrompt).toContain('Total fleet cap: 5 active `Factory ·`');
+  expect(managerPrompt).toContain('Total fleet cap: 10 busy `Factory ·`');
   expect(managerPrompt).toContain(
     'environmentId="7f0953b7-0e00-41b1-958f-b386a11f7d3a"'
   );
@@ -160,4 +160,90 @@ test('a launch on a provider without usage is checked and moved to the next cand
   expect(managerPrompt).not.toContain(
     'Do not relaunch the same PR or issue on another candidate in this sweep.'
   );
+});
+
+test('a worker that only watches its PR uses no slot (regression: factory-slots-held-by-ci-waits)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  const machineCaps = [...managerPrompt.matchAll(/maxBusy=(\d+)/g)].map(
+    (match) => Number(match[1])
+  );
+  const fleetCap = Number(
+    /Total fleet cap: (\d+) busy/.exec(managerPrompt)?.[1]
+  );
+  expect(machineCaps).toHaveLength(3);
+  expect(machineCaps.reduce((sum, cap) => sum + cap, 0)).toBe(fleetCap);
+  expect(managerPrompt).toContain(
+    `While under the fleet cap (${fleetCap} busy;`
+  );
+  expect(managerPrompt).not.toContain('maxActive');
+  expect(managerPrompt).toContain('is parked: it still owns its PR and issues');
+  expect(managerPrompt).toContain('`pull-request-watch:`');
+});
+
+test('PRs that are only behind main update one at a time (regression: factory-merge-order-thrash)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain(
+    'Never update any other PR that is only `BEHIND`.'
+  );
+  expect(managerPrompt).not.toContain(
+    'If NO open PR currently has `Verify PR` in progress'
+  );
+  expect(managerPrompt).not.toContain('if BEHIND or DIRTY');
+  expect(
+    managerPrompt.split('if only BEHIND, do not merge main by hand').length
+  ).toBe(3);
+  expect(managerPrompt).toContain(
+    'still blocked is not the next PR, so it cannot hold up the others'
+  );
+});
+
+test('a worker that gives up counts against the retry budget (regression: factory-gave-up-relaunch-loop)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('A `completed` thread also counts');
+  expect(managerPrompt).toContain(
+    'the last assistant message of the newest counted thread'
+  );
+  expect(managerPrompt).toContain('Name every skipped item');
+});
+
+test('a provider block ends on recovery or at the stated quota reset (regression: factory-idle-after-quota-reset)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('(a) Recovery:');
+  expect(managerPrompt).toContain('(b) Quota reset:');
+  expect(managerPrompt).toContain(
+    'A stated reset never makes a block longer than 90 minutes.'
+  );
+});
+
+test('related issues share one worker and one PR', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('code scanning alerts for the same file');
+  expect(managerPrompt).toContain('a separate `Fixes #<N>` line for each');
+});
+
+test('a ready PR is merged directly when auto-merge does not fire (regression: factory-clean-pr-never-merges)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('Merge what is ready first');
+  expect(managerPrompt).toContain('headRefOid');
+  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(4);
+  expect(managerPrompt.split('never `--admin`').length).toBe(3);
+  expect(managerPrompt).toContain('never use `--admin`');
 });

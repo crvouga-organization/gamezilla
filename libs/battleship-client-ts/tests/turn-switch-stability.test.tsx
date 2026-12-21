@@ -1,9 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { BattleshipBoard } from '@libs/battleship-client-ts/battleship-board';
+import {
+  BattleshipBoard,
+  LOCK_ON_MS,
+} from '@libs/battleship-client-ts/battleship-board';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { renderBoard } from './render';
+import { byTestId, renderBoard } from './render';
 
 afterEach(cleanup);
 
@@ -230,4 +233,88 @@ test('spectators do not reserve an empty confirmation slot', () => {
   expect(
     document.querySelector('[data-component="BattleshipConfirmationSlot"]')
   ).toBeNull();
+});
+
+test('the confirmation slot stays transparent while idle so the fleet roster remains visible', () => {
+  const view = renderBoard(
+    () => (
+      <BattleshipBoard
+        position={MIDGAME}
+        orientation="white"
+        interactive
+        sound={false}
+        syncKey={0}
+        setup={FLEET}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        testId="roster-clear"
+        onAction={() => undefined}
+      />
+    ),
+    414
+  );
+
+  const slots = () =>
+    document.querySelectorAll('[data-component="BattleshipConfirmationSlot"]');
+  const targetSlot = () => slots().item(1);
+  expect(targetSlot()?.getAttribute('data-quiet')).toBe('true');
+
+  fireEvent.click(byTestId('roster-clear-target-e5'));
+  flush();
+  expect(targetSlot()?.getAttribute('data-quiet')).toBeNull();
+
+  view.clock.advance(LOCK_ON_MS);
+  flush();
+  expect(targetSlot()?.getAttribute('data-quiet')).toBeNull();
+});
+
+test('toggling density adds no visible guidance paragraph and stays steady across turn switches', () => {
+  const [position, setPosition] = createSignal(MIDGAME);
+  const [interactive, setInteractive] = createSignal(true);
+  const view = renderBoard(
+    () => (
+      <BattleshipBoard
+        position={position()}
+        orientation="white"
+        interactive={interactive()}
+        sound={false}
+        syncKey={0}
+        setup={FLEET}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        testId="density-steady"
+        onAction={() => undefined}
+      />
+    ),
+    414
+  );
+
+  fireEvent.click(view.getByRole('button', { name: 'Show likely spots' }));
+  flush();
+  expect(view.getByRole('button', { name: 'Hide likely spots' })).toBeTruthy();
+  expect(
+    document.querySelectorAll('[data-component="GameActions"] > p')
+  ).toHaveLength(0);
+  expect(
+    byTestId('density-steady-target-e5').getAttribute('aria-label')
+  ).toMatch(/likely ship spot/);
+
+  setPosition(encodeBattleshipPosition(['f10:hit', 'a2:miss', 'e5:miss']));
+  setInteractive(false);
+  flush();
+  expect(view.getByRole('button', { name: 'Hide likely spots' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+  expect(
+    byTestId('density-steady-target-g5').getAttribute('aria-label')
+  ).toMatch(/likely ship spot/);
+
+  fireEvent.click(byTestId('density-steady-view-own'));
+  fireEvent.click(view.getByRole('button', { name: 'Hide likely spots' }));
+  fireEvent.click(view.getByRole('button', { name: 'Show likely spots' }));
+  flush();
+  expect(
+    byTestId('density-steady-view-panels').getAttribute('data-selected')
+  ).toBe('target');
 });

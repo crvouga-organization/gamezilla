@@ -30,6 +30,7 @@ import {
 } from '@libs/spaces-shared-ts/space-members-messages';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGameSessionCan } from './use-game-session-can';
 import { useGameSessionChoices } from './use-game-session-choices';
@@ -151,9 +152,11 @@ function useCanSubmit(
 
 function useMySide(
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  following: Accessor<boolean>
 ): Accessor<GameSessionSide | null> {
   return createMemo(() => {
+    if (following()) return null;
     const game = current();
     return game === null ? null : gameSessionPersonSide(game, myId());
   });
@@ -236,19 +239,26 @@ type GameSessionPermissions = ReturnType<typeof useGameSessionPermissions>;
 function useGameSessionPermissions(
   scope: Accessor<string>,
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  following: Accessor<boolean>
 ) {
-  const can = (permission: AppPermission) =>
-    useGameSessionCan(scope, current, permission);
+  const can = (permission: AppPermission): Accessor<boolean> => {
+    const allowed = useGameSessionCan(scope, current, permission);
+    return createMemo(() => !following() && allowed());
+  };
+  const canInviteAtNew = useGameSessionCan(
+    scope,
+    () => ({ creator: myId() }),
+    PERMISSION.gameSessionInvite
+  );
+  const canInviteAtNewTable: Accessor<boolean> = createMemo(
+    () => !following() && canInviteAtNew()
+  );
   return {
     canCreate: can(PERMISSION.gameSessionCreate),
     canConfigure: can(PERMISSION.gameSessionConfigure),
     canInvite: can(PERMISSION.gameSessionInvite),
-    canInviteAtNewTable: useGameSessionCan(
-      scope,
-      () => ({ creator: myId() }),
-      PERMISSION.gameSessionInvite
-    ),
+    canInviteAtNewTable,
     canBot: can(PERMISSION.gameSessionBot),
     canStart: can(PERMISSION.gameSessionStart),
     canCancel: can(PERMISSION.gameSessionCancel),
@@ -330,9 +340,10 @@ function useGameSessionOverview(args: {
   readonly current: Accessor<GameSession | null>;
   readonly games: Accessor<SelectedGameSessions>;
   readonly myId: Accessor<string>;
+  readonly following: Accessor<boolean>;
   readonly away: Accessor<Record<string, number | null>>;
 }) {
-  const { gameId, current, games, myId, away } = args;
+  const { gameId, current, games, myId, following, away } = args;
   const rules = useTurnGames();
   return {
     sides: () => current()?.sides ?? gameSides(rules.byId(gameId())),
@@ -348,8 +359,64 @@ function useGameSessionOverview(args: {
       levels: rules.capability(gameId(), 'vs-bot')?.bots.difficulties ?? [],
     })),
     quickStart: () => rules.byId(gameId()).setup === undefined,
-    mySide: useMySide(current, myId),
+    mySide: useMySide(current, myId, following),
     awaySince: (person: string): number | null => away()[person] ?? null,
+  };
+}
+
+function useOwnSecrets(
+  current: Accessor<GameSession | null>,
+  myId: Accessor<string>,
+  following: Accessor<boolean>
+) {
+  const hand = useGameSessionHand(current, myId);
+  const commitment = useGameSessionCommitment(current, myId);
+  return {
+    ownHand: createMemo(() => (following() ? null : hand())),
+    ownCommitment: createMemo(() => (following() ? null : commitment())),
+  };
+}
+
+function useSessionState(args: {
+  readonly mode: PlayMode;
+  readonly gameId: Accessor<string>;
+  readonly myId: Accessor<string>;
+  readonly scope: Accessor<string>;
+  readonly following: Accessor<boolean>;
+}) {
+  const { mode, gameId, myId, scope, following } = args;
+  const selection = useGameSessionSelection(gameId, mode, myId);
+  const { current, games, visible } = selection;
+  const presence = useGameSessionPresence(current);
+  const permissions = useGameSessionPermissions(
+    scope,
+    current,
+    myId,
+    following
+  );
+  const workflow = useGameSessionWorkflow({
+    mode,
+    current,
+    visible,
+    myId,
+    gameId,
+    canPlay: permissions.canPlay,
+  });
+  return {
+    selection,
+    presence,
+    permissions,
+    canSubmit: useCanSubmit(presence.connected, permissions, current),
+    workflow,
+    overview: useGameSessionOverview({
+      gameId,
+      current,
+      games,
+      myId,
+      following,
+      away: presence.away,
+    }),
+    secrets: useOwnSecrets(current, myId, following),
   };
 }
 
@@ -360,50 +427,38 @@ export function useGameSessionScreen(
   openHistory?: () => void
 ) {
   const myId = useMyId();
+  const session = useSpaceSessionStatus();
+  const following = () => session?.following === true;
   const scope = useGameSessionScope();
-  const { roomGames, visible, games, current, dismiss } =
-    useGameSessionSelection(gameId, mode, myId);
-  const presence = useGameSessionPresence(current);
-  const { away, connected } = presence;
-  const permissions = useGameSessionPermissions(scope, current, myId);
-  const canSubmit = useCanSubmit(connected, permissions, current);
-  const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
-    {
-      mode,
-      current,
-      visible,
-      myId,
-      gameId,
-      canPlay: permissions.canPlay,
-    }
-  );
+  const s = useSessionState({ mode, gameId, myId, scope, following });
+  const { roomGames, visible, games, current, dismiss } = s.selection;
+  const { simulation, command, privateSetup, choices } = s.workflow;
   return {
     myId,
     games,
     visible,
     current,
     dismiss,
-    ...useGameSessionOverview({ gameId, current, games, myId, away }),
-    ...presence,
-    canSubmit,
+    ...s.overview,
+    ...s.presence,
+    canSubmit: s.canSubmit,
     simulation,
     ...choices,
     privateSetup,
-    ownHand: useGameSessionHand(current, myId),
-    ownCommitment: useGameSessionCommitment(current, myId),
+    ...s.secrets,
     attempt: command.send,
     error: command.error,
     settled: command.settled,
     submitting: command.submitting,
     waiting: command.waiting,
-    movesWait: useMovesWait(connected, current, myId),
+    movesWait: useMovesWait(s.presence.connected, current, myId),
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
-    ...permissions,
+    ...s.permissions,
     underWay: createMemo(() => gameSessionUnderWay(roomGames())),
     back,
     leaveSetup: leavingSetup({
       current,
-      canCancel: permissions.canCancel,
+      canCancel: s.permissions.canCancel,
       cancel: () => choices.choose({ operation: 'cancel' }),
     }),
     openHistory,

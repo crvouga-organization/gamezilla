@@ -29,6 +29,7 @@ import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
@@ -104,10 +105,11 @@ function useSharedClassroom(props: {
     () => spaceId() ?? '',
     PERMISSION.spacesLeadClassroom
   );
+  const session = useSpaceSessionStatus();
   const board = useSpaceRoomSelector(ClassroomBoard.from);
   const dispatch = useSpaceRoomDispatch();
   const progress = useMyLessonProgress(() => props.gameId);
-  const watching = () => !leads();
+  const watching = () => !leads() || session?.following === true;
   const choose = (lesson: string | null): void => {
     if (watching()) return;
     dispatch(

@@ -394,16 +394,34 @@ function detectBottomChrome(root: ParentNode): BottomChromeState {
   };
 }
 
-function isOutsideToastHost(records: readonly MutationRecord[]): boolean {
-  for (const record of records) {
+const BOTTOM_CHROME_SELECTOR =
+  '[data-component="BottomTabBar"], [data-component="AppTabBar"], [data-component="ScreenFooter"], [data-component="GameCommandBar"], [data-game-tools], [data-bottom-actions], [data-view-actions], [data-component="LiveSpacePill"][data-placement="dock"]';
+
+function nodeTouchesBottomChrome(node: Node): boolean {
+  return (
+    node instanceof Element &&
+    (node.matches(BOTTOM_CHROME_SELECTOR) ||
+      node.querySelector(BOTTOM_CHROME_SELECTOR) !== null)
+  );
+}
+
+function affectsBottomChrome(records: readonly MutationRecord[]): boolean {
+  return records.some((record) => {
     if (
-      !(record.target instanceof Element) ||
-      record.target.closest('[data-toast-host]') === null
-    ) {
-      return true;
-    }
-  }
-  return false;
+      record.target instanceof Element &&
+      record.target.closest('[data-toast-host], [data-game-board]') !== null
+    )
+      return false;
+    if (record.type === 'attributes')
+      return (
+        record.attributeName === 'data-bottom-actions' ||
+        nodeTouchesBottomChrome(record.target)
+      );
+    return (
+      Array.from(record.addedNodes).some(nodeTouchesBottomChrome) ||
+      Array.from(record.removedNodes).some(nodeTouchesBottomChrome)
+    );
+  });
 }
 
 function useBottomChrome(
@@ -425,7 +443,7 @@ function useBottomChrome(
       if (typeof MutationObserver === 'undefined') return undefined;
       const observed: Node = target instanceof Document ? target.body : target;
       const observer = new MutationObserver((records) => {
-        if (isOutsideToastHost(records)) bump();
+        if (affectsBottomChrome(records)) bump();
       });
       observer.observe(observed, {
         childList: true,
