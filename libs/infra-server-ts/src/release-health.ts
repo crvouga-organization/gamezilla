@@ -1,4 +1,11 @@
-import { isDigest, sha256 } from './cloudflare-wire.ts';
+import {
+  type Deployment,
+  deploymentsOf,
+  isDigest,
+  latestDeployment,
+  requireSameDeployment,
+  sha256,
+} from './cloudflare-wire.ts';
 import { COMMIT_SHA } from './promotion.ts';
 import { list, literal, parseShape, shape, text } from './wire-shape.ts';
 
@@ -270,4 +277,27 @@ export function trafficWindowMs(canary?: {
     (canary.canarySamples - 1) * canary.sampleIntervalMs +
     canary.settleMs
   );
+}
+
+export async function confirmationDeployments(
+  read: () => Promise<unknown>,
+  ports: Pick<HealthPorts, 'sleep'> & { readonly remainingMs?: () => number },
+  expected?: Deployment
+) {
+  const history = deploymentsOf(await read());
+  const latest = latestDeployment(history);
+  if (expected?.versions.length !== 2 || latest?.versions.length !== 2)
+    return history;
+  requireSameDeployment(latest, expected);
+  const reserve =
+    ROLLBACK_CONFIRMATION_DELAY_MS +
+    ROLLBACK_READ_TIMEOUT_MS +
+    1000 *
+      (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS);
+  if (ports.remainingMs) {
+    const remaining = ports.remainingMs();
+    if (!Number.isFinite(remaining) || remaining < reserve) return history;
+  }
+  await ports.sleep(ROLLBACK_CONFIRMATION_DELAY_MS);
+  return deploymentsOf(await read());
 }
