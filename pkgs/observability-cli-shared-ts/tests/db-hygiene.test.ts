@@ -294,6 +294,13 @@ test('resolves schema-qualified pg_stat_statements when installed outside search
   expect(onError).toBe('pg_stat_statements');
 });
 
+test('statements run by the database provider own role are not counted as app time', () => {
+  const query = statementHygieneQuery('pg_stat_statements');
+  expect(query.sql).toContain('s.userid NOT IN');
+  expect(query.sql).toContain('FROM pg_roles WHERE rolname =');
+  expect(query.values).toContain('pscale_admin');
+});
+
 test('retiring indexes cannot justify removing active indexes', () => {
   const index = {
     table_name: 'profile',
