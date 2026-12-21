@@ -262,6 +262,41 @@ describe('a browser without Event Timing or long frames', () => {
   });
 });
 
+describe('inputs interrupted by hiding a browser without Event Timing', () => {
+  test('an input interrupted by hiding the page is not timed across the background spell', () => {
+    const { clock, counted, page, painted } = install(WEBKIT);
+    clock.advanceTo(1_000);
+    page.fire('pointerdown', 1_000);
+    page.fire('pointerup', 1_002);
+    page.fire('click', 1_004);
+    clock.advanceTo(1_008);
+    page.hide();
+    clock.advanceTo(61_000);
+    page.show();
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([]);
+
+    page.fire('click', 61_010);
+    clock.advanceTo(61_026);
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+    ]);
+  });
+
+  test('an input fired while the page is hidden is not timed on return', () => {
+    const { clock, counted, page, painted } = install(WEBKIT);
+    clock.advanceTo(1_000);
+    page.hide();
+    page.fire('click', 1_005);
+    clock.advanceTo(31_000);
+    page.show();
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([]);
+  });
+});
+
 // regression: idle-memory-never-counted-once-the-app-was-backgrounded
 describe('memory of an app left in the background', () => {
   const memory = (counted: readonly string[]) =>
