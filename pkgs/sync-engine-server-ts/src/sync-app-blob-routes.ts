@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
 import {
@@ -78,10 +79,15 @@ export function mountBlobRoutes(
   app.put('/blobs/:id/chunks/:index', syncBodyCap(BLOB_CHUNK_BYTES), (c) =>
     guarded(c, deps, async (actorId) => {
       const header = (name: string): string => c.req.header(name) ?? '';
+      const buffer = await c.req.arrayBuffer();
+      assert.nonNegativeInteger(
+        buffer.byteLength,
+        'blob chunk byteLength must be a non-negative integer'
+      );
       await storeBlobChunk(service(c), actorId, {
         id: c.req.param('id'),
         index: Number(c.req.param('index')),
-        bytes: new Uint8Array(await c.req.arrayBuffer()),
+        bytes: new Uint8Array(buffer, 0, buffer.byteLength),
         sha256: header(BLOB_HEADERS.chunkSha256),
         declaration: {
           size: Number(header(BLOB_HEADERS.size)),

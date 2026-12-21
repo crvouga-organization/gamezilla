@@ -6,6 +6,7 @@ import {
   SpaceDeviceControlAttr,
   type SpaceDeviceControls,
 } from '@libs/spaces-shared-ts/space-device-control';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type {
   LiveRoomPorts,
@@ -90,6 +91,8 @@ class RoomSimulationRuntime
     private readonly ports: LiveRoomPorts<Message>,
     private readonly rules: TurnGames
   ) {
+    assert.defined(ports, 'RoomSimulationRuntime requires live room ports');
+    assert.defined(rules, 'RoomSimulationRuntime requires turn games rules');
     this.relay = new LocalSimulationRelay(ports, rules);
     this.shared = sharedRoomSession(ports, rules);
   }
@@ -147,6 +150,10 @@ class RoomSimulationRuntime
   }
 
   stateChanged(state: RoomState) {
+    assert.defined(
+      state,
+      'RoomSimulationRuntime.stateChanged requires room state'
+    );
     const next = SpaceDeviceControlAttr.controls.from(state);
     const transferred = this.people().some(
       (id) =>
@@ -165,6 +172,10 @@ class RoomSimulationRuntime
   }
 
   presenceChanged(next: readonly RoomActor[]) {
+    assert.array(
+      next,
+      'RoomSimulationRuntime.presenceChanged requires an actor list'
+    );
     this.actors = next;
     this.shared.presenceChanged(this.activeActors());
     this.relay.presence(next);

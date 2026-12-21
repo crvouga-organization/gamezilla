@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type {
@@ -64,6 +65,14 @@ export type AuthProviderModule = {
 
 export class AuthProviderConfigError extends Error {
   constructor(provider: string, message: string) {
+    assert.nonEmptyString(
+      provider,
+      'auth provider config error requires a non-empty provider'
+    );
+    assert.nonEmptyString(
+      message,
+      'auth provider config error requires a non-empty message'
+    );
     super(`auth provider ${provider}: ${message}`);
     this.name = 'AuthProviderConfigError';
   }

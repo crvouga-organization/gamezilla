@@ -1,4 +1,5 @@
 import { PROFILES_BY_IDS_QUERY_NAME } from '@libs/profile-shared-ts/profiles-by-ids-name';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import {
@@ -57,10 +58,13 @@ function allIdsSettled(pool: ProfilePool, ids: readonly string[]): boolean {
 }
 
 function chunkIds(list: readonly string[]): string[][] {
-  return Array.from(
-    { length: Math.ceil(list.length / MAX_SYNCED_PROFILES) },
-    (_, index) =>
-      list.slice(index * MAX_SYNCED_PROFILES, (index + 1) * MAX_SYNCED_PROFILES)
+  const chunkCount = Math.ceil(list.length / MAX_SYNCED_PROFILES);
+  assert.nonNegativeInteger(
+    chunkCount,
+    'synced profile chunk count must be a nonnegative integer'
+  );
+  return Array.from({ length: chunkCount }, (_, index) =>
+    list.slice(index * MAX_SYNCED_PROFILES, (index + 1) * MAX_SYNCED_PROFILES)
   );
 }
 

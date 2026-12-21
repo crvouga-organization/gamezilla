@@ -11,6 +11,7 @@ import {
   BOXOBAN_PACK_SIZE,
   BOXOBAN_SETS,
   BOXOBAN_SOURCE,
+  boxobanFileUrl,
 } from '@libs/sokoban-shared-ts/boxoban-sources';
 import {
   sokobanBoxobanSource as boxoban,
@@ -142,6 +143,10 @@ test('ranking is total and spreading never repeats an entry', () => {
   expect(new Set(spread).size).toBe(192);
   expect(spread[0]).toBe(0);
   expect(spreadEvenly([1, 2], 5)).toEqual([1, 2]);
+  expect(spreadEvenly([1, 2, 3], 0)).toEqual([]);
+  expect(boxobanFileUrl(present(BOXOBAN_SETS[0], 'BOXOBAN_SETS[0]'))).toBe(
+    `https://raw.githubusercontent.com/google-deepmind/boxoban-levels/${BOXOBAN_SOURCE.commit}/${present(BOXOBAN_SETS[0], 'BOXOBAN_SETS[0]').path}`
+  );
 });
 
 test('the imported catalog names its pinned source and every file it read', () => {

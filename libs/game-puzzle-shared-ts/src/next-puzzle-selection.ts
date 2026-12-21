@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -19,6 +20,7 @@ export const PUZZLE_WINDOW_HALF_MAX = 200;
 export function puzzleSelectionHalfWindow(ratingDeviation: number): number {
   if (!Number.isFinite(ratingDeviation)) return PUZZLE_WINDOW_HALF_MAX;
   const span = PUZZLE_RATING_DEFAULT_RD - PUZZLE_RATING_RD_MIN;
+  assert.positive(span, 'puzzle rating deviation span must be positive');
   const over = Math.min(
     Math.max(ratingDeviation - PUZZLE_RATING_RD_MIN, 0),
     span
@@ -405,6 +407,10 @@ export function pickPuzzleIdFromPool(args: {
     (r) => Math.abs(r.rating - rating) <= preferredBand
   );
   const pool = inBand.length > 0 ? inBand : rows;
+  assert.positiveInteger(
+    pool.length,
+    'puzzle candidate pool must be non-empty'
+  );
   const idx = hashSeed(seed) % pool.length;
   return pool[idx]?.id ?? null;
 }

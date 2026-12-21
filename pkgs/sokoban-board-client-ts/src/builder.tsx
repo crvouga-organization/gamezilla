@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   CellGridBoard,
   type CellGridCell,
@@ -109,12 +110,16 @@ function ToolPalette({ model: props }: { model: Build }) {
 
 function Board({ model: props }: { model: Build }) {
   const { t } = useLingui();
-  const columns = () =>
-    Array.from({ length: props.board.width }, (_, x) =>
-      String.fromCharCode(65 + x)
-    );
-  const rows = () =>
-    Array.from({ length: props.board.height }, (_, y) => String(y + 1));
+  const columns = () => {
+    const width = props.board.width;
+    assert.inRange(width, 0, 128, 'sokoban board width must be bounded');
+    return Array.from({ length: width }, (_, x) => String.fromCharCode(65 + x));
+  };
+  const rows = () => {
+    const height = props.board.height;
+    assert.inRange(height, 0, 128, 'sokoban board height must be bounded');
+    return Array.from({ length: height }, (_, y) => String(y + 1));
+  };
   const cells = createMemo((): readonly CellGridCell[] =>
     props.board.squares.map((square, index) => ({
       id: props.words.name(cellOf(props.board, index)),

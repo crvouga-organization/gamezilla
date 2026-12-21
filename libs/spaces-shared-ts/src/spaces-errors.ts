@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type SpacesErrorCode =
   | 'SPACE_NOT_FOUND'
   | 'SPACE_STOPPED'
@@ -11,6 +13,8 @@ export class SpacesError extends Error {
   readonly code: SpacesErrorCode;
 
   constructor(code: SpacesErrorCode, message: string) {
+    assert.nonEmptyString(code, 'SpacesError code must be non-empty');
+    assert.nonEmptyString(message, 'SpacesError message must be non-empty');
     super(message);
     this.name = 'SpacesError';
     this.code = code;

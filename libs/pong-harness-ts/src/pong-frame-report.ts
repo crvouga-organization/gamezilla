@@ -5,6 +5,7 @@ import {
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 const config = pongConfig();
 const FACE = config.paddleInset + config.paddleWidth / 2 + config.ballRadius;
@@ -76,16 +77,25 @@ function contactGap(
   return null;
 }
 
+function isActiveOwnStep(before: FrameSample, after: FrameSample): boolean {
+  return (
+    before.state !== null &&
+    after.state !== null &&
+    before.state.phase === 'playing' &&
+    after.state.phase === 'playing' &&
+    after.held !== 0
+  );
+}
+
 function ownStep(before: FrameSample, after: FrameSample): number | null {
   if (
+    !isActiveOwnStep(before, after) ||
     before.state === null ||
-    after.state === null ||
-    before.state.phase !== 'playing' ||
-    after.state.phase !== 'playing' ||
-    after.held === 0
+    after.state === null
   )
     return null;
   const travel = (config.paddleSpeed * (after.at - before.at)) / 1000;
+  if (travel <= 0) return null;
   const margin = config.paddleHeight / 2 + travel * 2;
   const from = before.state.paddles[after.own].y;
   const to = after.state.paddles[after.own].y;
@@ -134,6 +144,10 @@ export function frameEvidence(input: {
   readonly tickRate: number;
   readonly responses: readonly FrameEvidence[];
 }): PongFrameEvidence {
+  assert.positive(
+    input.tickRate,
+    'pong frame evidence tickRate must be positive'
+  );
   const ballPace: FrameEvidence[] = [];
   const bounceContact: FrameEvidence[] = [];
   const paddlePace: FrameEvidence[] = [];
@@ -152,6 +166,7 @@ export function frameEvidence(input: {
     const speed = Math.hypot(after.state.ball.vx, after.state.ball.vy);
     if (speed === 0) continue;
     const expected = (speed * (after.at - before.at)) / 1000;
+    if (expected <= 0) continue;
     const moved = Math.hypot(
       after.state.ball.x - before.state.ball.x,
       after.state.ball.y - before.state.ball.y

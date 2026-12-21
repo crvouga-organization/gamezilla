@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { StackAsyncLocalStorage } from './stack-async-local-storage';
 
 type NativeAlsInstance<T> = {
@@ -70,10 +71,15 @@ export class AsyncLocalStorage<T> {
   private resolveImpl(): AlsImpl<T> {
     if (this.impl !== undefined) return this.impl;
     const NativeCtor = nativeCtorCache.get();
-    this.impl =
+    const resolved =
       NativeCtor != null
         ? new NativeCtor<T>()
         : new StackAsyncLocalStorage<T>();
+    assert.defined(
+      resolved,
+      'async local storage implementation must be constructed'
+    );
+    this.impl = resolved;
     return this.impl;
   }
 

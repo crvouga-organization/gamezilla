@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
@@ -225,6 +226,10 @@ export class AppleMembershipBilling implements MembershipBilling {
   private readonly verifyJws: AppleJwsVerifier;
 
   constructor(private readonly config: AppleMembershipConfig) {
+    assert.nonEmptyString(
+      config.bundleId,
+      'AppleMembershipBilling: bundleId must be non-empty'
+    );
     this.verifyJws =
       config.verifyJws ?? createAppleJwsVerifier({ now: config.now });
   }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { preservationTargets } from './induction-frame';
 import { inductionSteps } from './induction-steps';
 import { inductionTargets } from './induction-targets';
@@ -183,6 +184,7 @@ function groupSteps(
 }
 
 function groupsOf<T>(items: readonly T[], size: number): T[][] {
+  assert.positiveInteger(size, 'group size must be a positive integer');
   const count = Math.ceil(items.length / size);
   const groups: T[][] = [];
   for (let group = 0; group < count; group++)

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { useTimers } from '@pkgs/clock-client-ts/solid';
 
 export type CompanionQuery = {
@@ -128,11 +129,20 @@ export class CompanionDirector {
   private readonly watchdog;
 
   constructor(private readonly out: DirectorOutput) {
+    assert.defined(out.timers, 'CompanionDirector: timers must be defined');
     this.wake = alarm(out.timers, this.deliver);
     this.watchdog = alarm(out.timers, this.finish);
   }
 
   show(prompt: CompanionPrompt) {
+    assert.nonEmptyString(
+      prompt.scope,
+      'CompanionDirector: prompt scope must be non-empty'
+    );
+    assert.nonEmptyString(
+      prompt.key,
+      'CompanionDirector: prompt key must be non-empty'
+    );
     const sameScope = this.prompt?.scope === prompt.scope;
     if (!sameScope) this.leave();
     if (this.prompt?.key === prompt.key) return;
@@ -162,6 +172,11 @@ export class CompanionDirector {
     this.out.timers.clearTimeout(this.idle);
     this.wake.clear();
     this.out.busy(this.active);
+    assert.equals(
+      this.prompt,
+      undefined,
+      'CompanionDirector: prompt must be cleared on leave'
+    );
   }
 
   silence() {
@@ -169,6 +184,10 @@ export class CompanionDirector {
     this.finish();
     this.restUntil = 0;
     this.out.busy(false);
+    assert.ok(
+      !this.active && this.prompt === undefined,
+      'CompanionDirector: silenced director must be inactive'
+    );
   }
 
   playing() {
@@ -190,6 +209,10 @@ export class CompanionDirector {
     query: CompanionQuery,
     focus: CompanionFocus | undefined
   ) {
+    assert.nonEmptyString(
+      query.concept,
+      'CompanionDirector: query concept must be non-empty'
+    );
     if (query.concept === 'observing') {
       this.next = undefined;
       this.schedule();

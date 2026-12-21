@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   LightCyclesCell,
   LightCyclesHeading,
@@ -29,6 +30,10 @@ export function lightCyclesSpawn(
   seatIndex: number,
   round: number
 ): LightCyclesSpawn {
+  assert.positiveInteger(
+    count,
+    'light cycles rider count must be a positive integer'
+  );
   const spawn = lightCyclesStarts(arena)[(seatIndex + round - 1) % count];
   if (spawn === undefined) throw new Error('unknown Light Cycles spawn');
   return spawn;

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   readObjectBytes,
   readUtf8,
@@ -127,11 +128,14 @@ export async function ensureHarnessSqliteSeedBuffer(
   await args.migrate({ sqlClient, sqlite: memDb });
   const seedBuffer = memDb.serialize();
   memDb.close();
-  await args.store.put(
-    seedKey,
-    new Uint8Array(seedBuffer),
-    'application/octet-stream'
+  const seedSize = seedBuffer.byteLength;
+  assert.nonNegativeInteger(
+    seedSize,
+    'serialized SQLite seed byte length must be a nonnegative integer'
   );
+  const seedBytes = new Uint8Array(seedSize);
+  seedBytes.set(seedBuffer);
+  await args.store.put(seedKey, seedBytes, 'application/octet-stream');
   await writeUtf8(args.store, fingerprintKey, `${fingerprint}\n`);
   return { seedBuffer, didMigrate: true };
 }

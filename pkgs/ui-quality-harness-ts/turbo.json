@@ -25,6 +25,7 @@
     },
     "src": {
       "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/experience-coverage-harness-ts#src",
         "@pkgs/ui-quality-shared-ts#src"
       ]

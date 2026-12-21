@@ -6,6 +6,7 @@ import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-sco
 import type { PackDefinition } from '@libs/game-puzzle-shared-ts/content-types';
 import type { ContentSubject } from '@libs/puzzle-draft-client-ts/content-places';
 import type { ContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SyncEngineQuerySubscriptionSpec } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 
 type Plan = SyncEngineQuerySubscriptionSpec[];
@@ -21,6 +22,10 @@ type Attempt = AttemptLibrary['attempts'][number];
 function batches(name: string, ids: readonly string[], key = 'ids'): Plan {
   const sorted = [...new Set(ids)].sort();
   const pageCount = Math.ceil(sorted.length / CONTENT_PAGE_SIZE);
+  assert.nonNegativeInteger(
+    pageCount,
+    'subscription batch pageCount must be a non-negative integer'
+  );
   const starts = Array.from(
     { length: pageCount },
     (_, page) => page * CONTENT_PAGE_SIZE

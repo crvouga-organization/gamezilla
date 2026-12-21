@@ -1,4 +1,5 @@
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { DecisionOutput } from '@pkgs/dmn-shared-ts/evaluate';
 import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
@@ -31,6 +32,7 @@ import {
 
 export class OperationRefused extends Error {
   constructor(detail: string) {
+    assert.nonEmptyString(detail, 'OperationRefused detail must be non-empty');
     super(`the server refused: ${detail}`);
     this.name = 'OperationRefused';
   }

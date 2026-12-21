@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { actionLayout, parseAction } from './word-tiles-action';
 import { CELL_COUNT, layoutValid, sizeFor } from './word-tiles-board';
 import { RULESET, type WordTilesSeatCount } from './word-tiles-ruleset';
@@ -27,6 +28,7 @@ export function newPosition(
   lexicon: string,
   ruleset: string = RULESET.id
 ): WordTilesPosition {
+  assert.inRange(seats, 2, 4, 'word tiles seat count must be between 2 and 4');
   return {
     seats,
     ruleset,

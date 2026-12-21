@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { isMergeableArgs, isRecord, spreadableArgs } from './args-merge';
 import { disposeMonitors, transitionCoverage } from './checkpoint';
 import { isRuntimeDef } from './define-runtime';
@@ -23,6 +24,11 @@ import type { RandomActionsReport, Run } from './run-types';
 export class ExploreFailedError extends Error {
   readonly report: Report;
   constructor(report: Report) {
+    assert.defined(report, 'ExploreFailedError requires a report');
+    assert.nonNegativeInteger(
+      report.episodes,
+      'ExploreFailedError report episodes must be a non-negative integer'
+    );
     super(
       `ExploreFailedError: ${report.failures.length} failure(s)${
         report.vacuity.length > 0

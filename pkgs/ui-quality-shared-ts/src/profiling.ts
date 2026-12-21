@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ScreenTimings } from './types';
 
 export type { ScreenTimings };
@@ -112,6 +113,7 @@ export function buildShardProfile(options: {
   readonly results: readonly { readonly timings: ScreenTimings }[];
 }): ShardProfile {
   const wallSec = Math.max(0.001, options.totalWallMs / 1000);
+  assert.positive(wallSec, 'shard profile wall time must be positive');
   return {
     modelLoadMs: Math.round(options.modelLoadMs),
     browserLaunchMs: Math.round(options.browserLaunchMs),

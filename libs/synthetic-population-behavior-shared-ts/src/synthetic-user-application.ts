@@ -13,8 +13,8 @@ import {
   type OpponentDemand,
   type PolicyInputs,
 } from '@libs/synthetic-population-shared-ts/decision-policy';
-import type { Persona } from '@libs/synthetic-population-shared-ts/persona';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { GameAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
@@ -40,33 +40,16 @@ import {
   streakAfterGame,
   wantsRematch,
 } from './rematch-policy';
-import { policyInputsFor, type TickContext } from './tick-inputs';
+import {
+  DEFAULT_PERSONA,
+  type PlayingPersona,
+  type PlayMemory,
+  policyInputsFor,
+  STRENGTH,
+  type TickContext,
+} from './tick-inputs';
 
-export type PlayingPersona = Pick<
-  Persona,
-  | 'thinkingTime'
-  | 'skillLevel'
-  | 'rematchWeight'
-  | 'hostingWeight'
-  | 'favoriteGames'
->;
-const DEFAULT_PERSONA: PlayingPersona = {
-  thinkingTime: { minMs: 2_000, maxMs: 8_000 },
-  skillLevel: 'intermediate',
-  rematchWeight: 0.35,
-  hostingWeight: 0.3,
-  favoriteGames: [],
-};
-const STRENGTH = {
-  beginner: 'easy',
-  casual: 'easy',
-  intermediate: 'medium',
-  strong: 'hard',
-} as const;
-export type PlayMemory = {
-  readonly previousThinkingMs?: number;
-  readonly streak?: OpponentStreak;
-};
+export type { PlayingPersona, PlayMemory } from './tick-inputs';
 
 const MULTIPLAYER_BOARD = Handles.multiplayerBoard;
 const SPACE_OPEN_MS = 5_000;
@@ -99,6 +82,8 @@ export class SyntheticUserApplication {
       emit: (event: ApplicationEvent) => void;
     }
   ) {
+    assert.defined(driver, 'synthetic user requires driver');
+    assert.nonEmptyString(ports.username, 'synthetic user requires username');
     this.persona = ports.persona ?? DEFAULT_PERSONA;
     this.continuous = new ContinuousInputPlayer(driver, {
       clock: ports.clock,
@@ -160,6 +145,7 @@ export class SyntheticUserApplication {
     this.ports.emit({ name, action, context, activity: this.activity() });
   }
   async tick(context: TickContext): Promise<boolean> {
+    assert.defined(context, 'synthetic user tick requires context');
     const waiting = context.waitingOpponents ?? [];
     this.reserved = context.reservedGames ?? [];
     const preferred = [
@@ -255,6 +241,7 @@ export class SyntheticUserApplication {
     decision: Decision,
     preferred: readonly string[]
   ): Promise<void> {
+    assert.defined(decision, 'synthetic user act requires decision');
     if (await this.tryRematch(decision)) return;
     if (decision.game !== undefined) {
       if (await this.answer(decision.game)) return;
@@ -313,6 +300,7 @@ export class SyntheticUserApplication {
     return true;
   }
   private async tryRematch(decision: Decision): Promise<boolean> {
+    assert.defined(decision, 'tryRematch requires decision');
     if (this.activity() !== 'postGame') return false;
     if (await this.answerRematch()) return true;
     const offer = this.driver.get('multiplayer-offer-rematch');
@@ -341,6 +329,7 @@ export class SyntheticUserApplication {
     return false;
   }
   private async answer(demand: OpponentDemand): Promise<boolean> {
+    assert.nonEmptyString(demand.gameId, 'opponent demand requires game id');
     const status = await stopSearch(this.driver);
     if (status === 'matched') return true;
     if (status === 'unavailable') return false;
@@ -409,6 +398,7 @@ export class SyntheticUserApplication {
     await this.playCurrentGame();
   }
   private async playCurrentGame(): Promise<boolean> {
+    assert.defined(this.driver, 'playCurrentGame requires driver');
     if (
       !(await this.driver.get('multiplayer-game').isVisible()) ||
       !(await isMatchParticipant(this.driver))
@@ -444,6 +434,7 @@ export class SyntheticUserApplication {
     return true;
   }
   private async takeTurn(position: string, enabled: boolean): Promise<void> {
+    assert.nonEmptyString(position, 'takeTurn requires position');
     if (this.pendingPosition !== null && position !== this.pendingPosition) {
       this.pendingPosition = null;
       this.transition({ type: 'ACKNOWLEDGED' });
@@ -461,6 +452,7 @@ export class SyntheticUserApplication {
       );
   }
   private async move(position: string): Promise<void> {
+    assert.nonEmptyString(position, 'move requires position');
     const automation = gameForPosition(this.ports.games, position).turns;
     if (automation === undefined) return;
     const action = automation.choose(
@@ -484,6 +476,7 @@ export class SyntheticUserApplication {
     });
   }
   private async recordOpponent(gameId: string | null): Promise<void> {
+    assert.ok(gameId === null || gameId.length > 0, 'valid gameId');
     if (gameId === null || gameId === this.streakGame) return;
     const seat = this.driver.get('multiplayer-seat-far');
     if (!(await seat.isVisible())) return;
