@@ -38,7 +38,7 @@ function sweepWhereCancelFails(message: string) {
     },
     repo: 'o/r',
     checkedOutWorkflows: new Set(),
-    nowSeconds: START + 130,
+    nowSeconds: START + 310,
   });
 }
 
