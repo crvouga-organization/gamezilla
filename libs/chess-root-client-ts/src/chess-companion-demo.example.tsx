@@ -168,9 +168,8 @@ export function ChessPhaseStory(): JSX.Element {
     'd7b8',
     'd1d8',
   ];
-  const rules = chessTurnGame.rules;
   return renderCompanionReview(
-    { ...GAME, moves: rules.moves(rules.initial(), '', actions) },
+    { ...GAME, moves: chessStoryMoves(actions) },
     { ply: actions.length, report: true }
   );
 }

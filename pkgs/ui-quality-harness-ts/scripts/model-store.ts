@@ -26,7 +26,7 @@ import {
   parseSafetensorsHeader,
   requireFloat32Tensor,
   type SafetensorsHeader,
-} from '../src/safetensors';
+} from '../src/onnx-proto';
 import type { WeightLocationMap, WeightSpec } from '../src/transformer-ops';
 
 export const UICLIP_MODEL_ID =

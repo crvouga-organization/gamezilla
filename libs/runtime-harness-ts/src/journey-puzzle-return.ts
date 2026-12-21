@@ -200,24 +200,7 @@ export async function help(w: AppWorld): Promise<Path> {
         fen = await board(d);
         expect(fen).toBeTruthy();
       }),
-      via(
-        'Reviews an earlier reached position',
-        'Puzzles: Reviewing',
-        async () => {
-          await d.hit(H.chessPuzzleMovePly(0));
-          await d.see('chess-puzzle-return-live');
-          expect(await board(d)).not.toBe(fen);
-        }
-      ),
-      via(
-        'Returns to the current puzzle position',
-        'Puzzles: Solving',
-        async () => {
-          await d.hit('chess-puzzle-return-live');
-          await d.hidden('chess-puzzle-return-live');
-          expect(await board(d)).toBe(fen);
-        }
-      ),
+      ...reviewAndReturn(d, () => fen),
       solve(d),
     ],
     ends: {
@@ -232,6 +215,29 @@ export async function help(w: AppWorld): Promise<Path> {
     },
   };
 }
+function reviewAndReturn(d: Device, reached: () => string | null) {
+  return [
+    via(
+      'Reviews an earlier reached position',
+      'Puzzles: Reviewing',
+      async () => {
+        await d.hit(H.chessPuzzleMovePly(0));
+        await d.see('chess-puzzle-return-live');
+        expect(await board(d)).not.toBe(reached());
+      }
+    ),
+    via(
+      'Returns to the current puzzle position',
+      'Puzzles: Solving',
+      async () => {
+        await d.hit('chess-puzzle-return-live');
+        await d.hidden('chess-puzzle-return-live');
+        expect(await board(d)).toBe(reached());
+      }
+    ),
+  ];
+}
+
 async function signInAtLimit(d: Device) {
   await d.hit(H.chessPuzzleLimit + '-action');
   await d.hit(H.authMethodGoogle);

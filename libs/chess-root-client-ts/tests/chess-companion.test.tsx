@@ -11,9 +11,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessCompanion } from '../src/chess-companion';
-import {
-  chessStoryMoves,
-} from '../src/chess-companion-demo.example';
+import { chessStoryMoves } from '../src/chess-companion-demo.example';
 import { praiseRemarks } from '../src/chess-live-praise';
 import { slipRemarks } from '../src/chess-live-slips';
 import { ChessReviewer } from '../src/chess-review-lines';

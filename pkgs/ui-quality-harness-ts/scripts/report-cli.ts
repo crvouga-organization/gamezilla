@@ -231,6 +231,42 @@ function loadCapture(shardsDir: string, sha: string | undefined) {
   return { artifacts, shards, first };
 }
 
+function publishBaseline(options: {
+  readonly summary: UiQualitySummary;
+  readonly reference: ReturnType<typeof comparableBaseline>;
+  readonly baselinePath: string | undefined;
+  readonly images: ReadonlyMap<string, string>;
+  readonly outDir: string;
+  readonly output: string;
+  readonly generatedAt: string;
+  readonly commit: string;
+}): void {
+  const { summary, reference, baselinePath } = options;
+  if (baselinePath && reference) {
+    stageComparisons({
+      results: summary.results,
+      images: options.images,
+      baseline: dirname(baselinePath),
+      output: join(options.outDir, 'comparisons'),
+      sha: reference.sha,
+    });
+  }
+  writeFileSync(
+    options.output,
+    JSON.stringify(
+      buildBaselineSnapshot(summary.results, {
+        generatedAt: options.generatedAt,
+        sha: options.commit,
+        modelId: summary.modelId,
+        revision: summary.revision,
+        defectCalibration: summary.defectCalibration,
+      }),
+      null,
+      2
+    )
+  );
+}
+
 export { stageComparisons };
 
 export function generateUiQualityReport(options: {
@@ -274,30 +310,16 @@ export function generateUiQualityReport(options: {
     artifacts,
   });
   requireAccessibleStories(shards);
-  const reference = comparableBaseline(baseline, summary);
-  if (options.baselinePath && reference) {
-    stageComparisons({
-      results: summary.results,
-      images: artifacts.screenshots,
-      baseline: dirname(options.baselinePath),
-      output: join(options.outDir, 'comparisons'),
-      sha: reference.sha,
-    });
-  }
-  writeFileSync(
+  publishBaseline({
+    summary,
+    reference: comparableBaseline(baseline, summary),
+    baselinePath: options.baselinePath,
+    images: artifacts.screenshots,
+    outDir: options.outDir,
     output,
-    JSON.stringify(
-      buildBaselineSnapshot(summary.results, {
-        generatedAt,
-        sha: first.commit,
-        modelId: summary.modelId,
-        revision: summary.revision,
-        defectCalibration: summary.defectCalibration,
-      }),
-      null,
-      2
-    )
-  );
+    generatedAt,
+    commit: first.commit,
+  });
   return summary;
 }
 

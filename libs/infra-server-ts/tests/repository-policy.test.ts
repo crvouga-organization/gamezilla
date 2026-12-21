@@ -31,6 +31,18 @@ const actions = readFileSync(
 );
 const imports = readFileSync(join(TOFU, 'stacks/bootstrap/imports.tf'), 'utf8');
 
+function expectCodeScanning() {
+  const main = repository
+    .split('resource "github_repository_ruleset" "main"')[1]
+    ?.split('resource "')[0];
+  const scanning = main?.match(
+    /required_code_scanning\s*\{\s*required_code_scanning_tool\s*\{([^}]*)\}/
+  )?.[1];
+  expect(scanning).toMatch(/\btool\s*=\s*"CodeQL"/);
+  expect(scanning).toMatch(/\balerts_threshold\s*=\s*"none"/);
+  expect(scanning).toMatch(/\bsecurity_alerts_threshold\s*=\s*"none"/);
+}
+
 // regression: repository-ruleset-solo-approval
 test('main requires independent approval after the last push and refuses deletion and force-pushes', () => {
   expect(repository).toMatch(/resource "github_repository_ruleset" "main"/);
@@ -73,15 +85,7 @@ test('main requires independent approval after the last push and refuses deletio
     { context: 'factory-scope', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
-  const main = repository
-    .split('resource "github_repository_ruleset" "main"')[1]
-    ?.split('resource "')[0];
-  const scanning = main?.match(
-    /required_code_scanning\s*\{\s*required_code_scanning_tool\s*\{([^}]*)\}/
-  )?.[1];
-  expect(scanning).toMatch(/\btool\s*=\s*"CodeQL"/);
-  expect(scanning).toMatch(/\balerts_threshold\s*=\s*"none"/);
-  expect(scanning).toMatch(/\bsecurity_alerts_threshold\s*=\s*"none"/);
+  expectCodeScanning();
   expect(repository).toMatch(
     /required_check\s*\{\s*context\s*=\s*"factory\/merge"\s*integration_id\s*=\s*var.factory_attestor_app_id\s*\}/
   );

@@ -124,6 +124,21 @@ describe('the docked pill row of a live space', () => {
     await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
   });
 
+  test('stays held until the pill itself is there, then gives way to it', async () => {
+    const { kv, controls } = await open({ remembered: false });
+    controls.report(2);
+    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
+    controls.showPill(true);
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-component="LiveSpacePill"]')
+      ).not.toBeNull()
+    );
+    expect(held()).toBeNull();
+  });
+});
+
+describe('a docked pill row whose live space changes', () => {
   test('a remote stop removes the action without moving the footer', async () => {
     const { kv, controls } = await open({ remembered: false });
     controls.report(1);
@@ -160,18 +175,5 @@ describe('the docked pill row of a live space', () => {
     await waitFor(async () => expect((await get(KEY))?.[VALUE]).toBe(false));
     expect(held()).toBeNull();
     read.mockRestore();
-  });
-
-  test('stays held until the pill itself is there, then gives way to it', async () => {
-    const { kv, controls } = await open({ remembered: false });
-    controls.report(2);
-    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
-    controls.showPill(true);
-    await waitFor(() =>
-      expect(
-        document.querySelector('[data-component="LiveSpacePill"]')
-      ).not.toBeNull()
-    );
-    expect(held()).toBeNull();
   });
 });

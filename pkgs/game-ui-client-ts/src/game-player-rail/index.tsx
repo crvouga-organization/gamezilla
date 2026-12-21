@@ -162,6 +162,21 @@ function swatchName(
   return [label, mark].filter(Boolean).join(' ');
 }
 
+function ChipSwatch(props: {
+  readonly chip: GamePlayerChipProps;
+}): JSX.Element {
+  return (
+    <Show when={props.chip.swatch}>
+      {(look) => (
+        <GameSeatSwatch
+          look={look()}
+          label={swatchName(look().mark, props.chip.swatchLabel)}
+        />
+      )}
+    </Show>
+  );
+}
+
 function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
@@ -175,14 +190,7 @@ function ChipFace(props: {
         <span
           class={`box flex-row items-center gap-1 min-w-0 max-w-full ${styles['chipNameLine']}`}
         >
-          <Show when={props.chip.swatch}>
-            {(look) => (
-              <GameSeatSwatch
-                look={look()}
-                label={swatchName(look().mark, props.chip.swatchLabel)}
-              />
-            )}
-          </Show>
+          <ChipSwatch chip={props.chip} />
           <span
             class={[
               `text textLabel min-w-0 max-w-full ${styles['chipName']}`,
