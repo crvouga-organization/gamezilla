@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
+import { OutlineDialog } from '@pkgs/ui-root-client-ts/heading';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { OutlineDialog } from '@pkgs/ui-root-client-ts/outline-heading';
 import { render } from '@solidjs/testing-library';
 
 function outline(container: Element): string[] {

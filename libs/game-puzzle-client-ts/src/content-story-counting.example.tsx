@@ -139,7 +139,7 @@ export const SHIPPED = platformEditions(COUNTING, COUNTING_CONTENT, [
 
 /** The shipped edition with this title. */
 export function shippedEdition(title: string): ContentRevision {
-  const found = SHIPPED.revisions.find((row) => row.title === title);
+  const found = SHIPPED.revisions.find((row) => storedText(row.title) === title);
   if (found === undefined) throw new Error(`No shipped edition ${title}`);
   return found;
 }

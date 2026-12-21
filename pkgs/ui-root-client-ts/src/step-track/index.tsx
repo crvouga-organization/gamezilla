@@ -3,8 +3,8 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
+import { OutlineHeading } from '../heading/index';
 import { CheckIcon, ChevronRightIcon } from '../icons';
-import { OutlineHeading } from '../outline-heading/index';
 import { useUiCue } from '../theme-context/index';
 import styles from './step-track.module.css';
 

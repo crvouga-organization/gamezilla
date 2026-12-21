@@ -1,6 +1,11 @@
 import type { HeadingProps } from '@pkgs/ui-root-client-ts/heading';
-import { H1, H2, H3, H4 } from '@pkgs/ui-root-client-ts/heading';
-import { useOutlineLevel } from '@pkgs/ui-root-client-ts/outline-heading';
+import {
+  H1,
+  H2,
+  H3,
+  H4,
+  useOutlineLevel,
+} from '@pkgs/ui-root-client-ts/heading';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { Outline } from './content-policy';

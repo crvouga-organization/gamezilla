@@ -1739,6 +1739,14 @@
       "outputs": [],
       "outputLogs": "errors-only"
     },
+    "//#task:storybook:states": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "//#task:storybook:triage": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "//#task:agents:sync": {
       "cache": false,
       "passThroughEnv": ["*"]

@@ -140,7 +140,7 @@ export function SpaceJoinRecoveryActions(props: {
     <>
       <Action
         scope="turn"
-        purpose={offline() ? 'alternative' : undefined}
+        purpose={offline() ? 'alternative' : 'primary'}
         cue="back"
         label={<Trans>Back to Spaces</Trans>}
         run={() => props.joining.onBackToSpaces()}

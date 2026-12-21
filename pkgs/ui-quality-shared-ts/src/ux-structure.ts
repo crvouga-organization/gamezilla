@@ -101,7 +101,7 @@ export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
 };
 
 /** Rules that fail a check. A rule joins once no screen breaks it. */
-export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set([
+export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set<UxRule>([
   'competing-primary-actions',
   'heading-level-skipped',
   'near-miss-alignment',
