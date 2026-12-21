@@ -42,6 +42,7 @@ import {
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
+  readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@libs/app-root-shared-ts/env';
@@ -108,7 +109,7 @@ type BootedApp = {
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-async function createMembershipBilling(args: {
+export async function createMembershipBilling(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly now: () => number;
@@ -131,6 +132,7 @@ async function createMembershipBilling(args: {
           readBillingProviderBinding(args.env),
           configured
         ),
+      log: args.log,
     });
   } catch (error) {
     if (
@@ -139,6 +141,8 @@ async function createMembershipBilling(args: {
     ) {
       args.log.error('Invalid billing configuration. Purchases are disabled.', {
         kind: error.name,
+        message: error.message,
+        configuredProvider: readBillingProviderBinding(args.env),
       });
       return null;
     }
@@ -188,6 +192,7 @@ function buildServerEnv(args: {
     serverUrl,
     databaseUrlOverride,
   } = args;
+  const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -214,6 +219,7 @@ function buildServerEnv(args: {
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
+    ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
     ...telemetryEndpointOptions(env),

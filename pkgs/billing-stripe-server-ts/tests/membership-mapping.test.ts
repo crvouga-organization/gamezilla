@@ -130,6 +130,7 @@ function expected(c: Case): CallbackResult {
     customerId: 'cus_matrix',
     subscriptionId: 'sub_matrix',
     offerPriceKey: c.price[1],
+    providerPriceId: 'price_matrix',
     membership: {
       status,
       periodEndMs: ended ? c.endedAt[2] : PERIOD_END_S * 1000,
