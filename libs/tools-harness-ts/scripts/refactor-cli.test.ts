@@ -21,6 +21,8 @@ function setupDemoPackage(root: string): string {
       compilerOptions: {
         strict: true,
         noEmit: true,
+        noLib: true,
+        types: [],
         module: 'ESNext',
         target: 'ESNext',
         moduleResolution: 'bundler',
