@@ -3,7 +3,11 @@
   min-inline-size: fit-content;
 }
 
-[data-placeholder] {
+:is(
+  [data-placeholder="short"],
+  [data-placeholder="medium"],
+  [data-placeholder="long"]
+) {
   display: inline-block;
   vertical-align: middle;
   block-size: 0.75em;
@@ -24,7 +28,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-placeholder] {
+  :is(
+    [data-placeholder="short"],
+    [data-placeholder="medium"],
+    [data-placeholder="long"]
+  ) {
     animation: semantic-placeholder-pulse var(--ui-duration-breathe)
       var(--ui-easing-standard) infinite;
   }
