@@ -22,18 +22,20 @@ import { BattleshipBoard } from './battleship-board';
 import { battleshipPresentation } from './battleship-presentation';
 import {
   after,
-  aimCell,
-  assertTargetViewport,
-  assertWholeBoardAim,
   BLUE_FLEET,
   BLUE_VICTORY,
-  correctAim,
   FLEETS,
-  outlastLockOn,
   RED_FLEET,
   recorded,
   VOLLEYS,
 } from './battleship-setup-placement.example';
+import {
+  aimCell,
+  assertTargetViewport,
+  assertWholeBoardAim,
+  correctAim,
+  outlastLockOn,
+} from './battleship-targeting.example';
 
 function renderSending(
   args: GameBoardProps,
