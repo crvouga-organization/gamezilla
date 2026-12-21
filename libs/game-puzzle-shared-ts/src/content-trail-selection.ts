@@ -9,6 +9,14 @@ import {
 } from '@pkgs/message-shared-ts/message';
 import { createMessageRouter } from '@pkgs/message-shared-ts/router';
 import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
+import {
+  contentWatchCmdNs,
+  contentWatchCommandPermission,
+  contentWatchCommandRouter,
+  contentWatchEventReducer,
+  contentWatchEvtNs,
+  reactContentWatchToSpaceEvent,
+} from './content-watch';
 
 export type ContentTrails = Readonly<
   Record<string, Readonly<Record<string, string | null>>>
@@ -151,10 +159,14 @@ export const CONTENT_TRAILS: SharedGameModule = {
     id: 'puzzle-content-trail',
     commandRouters: [
       { namespace: contentTrailCmdNs, router: contentTrailCommandRouter },
+      { namespace: contentWatchCmdNs, router: contentWatchCommandRouter },
     ],
     eventRouters: [
       { namespace: contentTrailEvtNs, router: contentTrailEventReducer },
+      { namespace: contentWatchEvtNs, router: contentWatchEventReducer },
     ],
     recoverEffects: () => [],
+    permissionForCommand: contentWatchCommandPermission,
+    reactToSpaceEvent: reactContentWatchToSpaceEvent,
   }),
 };

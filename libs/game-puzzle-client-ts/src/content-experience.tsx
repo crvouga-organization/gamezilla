@@ -1,4 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import { ContentWatchAttr } from '@libs/game-puzzle-shared-ts/content-watch';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   CONTENT_PLACES,
   type ContentSection,
@@ -16,11 +18,16 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
+import {
+  useHasSpaceRoomSession,
+  useSpaceRoomSessionId,
+} from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { useSpaceAccess } from '@libs/spaces-client-ts/use-space-can';
+import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
@@ -32,6 +39,7 @@ import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -39,6 +47,11 @@ import {
   Switch,
 } from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
+import {
+  SpectatedContentAttemptScreen,
+  SpectatedContentWaitingView,
+  useClearContentAttemptOnLeave,
+} from './content-attempt-watch';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
 import { ContentEditionScreen } from './content-edition-screen';
@@ -300,13 +313,18 @@ function useExperienceState(props: ContentExperienceProps) {
   return { content, play, nav, pages, started, fetching };
 }
 
-/** One shared content experience for both independent and turn-based games. */
-export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+function EditableContentExperience(
+  props: ContentExperienceProps
+): JSX.Element {
   const { content, play, nav, pages, started, fetching } =
     useExperienceState(props);
   const game = contentGameValue(props, nav);
-  const rooms = useRoomNavigation(props, nav);
+  const rooms = useRoomNavigation(props, nav.subject, nav.back);
   const { room, current, openRoom, back } = rooms;
+  useClearContentAttemptOnLeave(
+    () => props.gameId,
+    () => !current() && nav.subject().kind === 'attempt'
+  );
   return (
     <ContentGameProvider value={game}>
       <nav.Dialog />
@@ -351,9 +369,89 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
   );
 }
 
+function SpectatedContentExperience(
+  props: ContentExperienceProps
+): JSX.Element {
+  const watched = useSpaceRoomSelector(ContentWatchAttr.active.from);
+  const activeWatched = createMemo(() => {
+    const attempt = watched();
+    return attempt !== null && attempt.game === props.gameId ? attempt : null;
+  });
+  const rooms = useRoomNavigation(
+    props,
+    () => ({ kind: 'library' }),
+    () => props.onBack(),
+    false
+  );
+  const { room, current, openRoom, back } = rooms;
+  const game = contentGameValue(props, {
+    subject: () => ({ kind: 'library' }),
+    place: () => ({ screen: 'packs' }),
+    openPlace: () => undefined,
+    open: () => undefined,
+    back,
+    Dialog: () => null,
+  });
+  return (
+    <ContentGameProvider value={game}>
+      <rooms.Dialog />
+      <ContentBack onPress={back} atLibrary={!current()} />
+      <Show
+        when={current()}
+        keyed
+        fallback={
+          <Show
+            when={activeWatched()}
+            keyed
+            fallback={
+              <SpectatedContentWaitingView
+                gameId={props.gameId}
+                section={props.section}
+                room={room()?.occupied ? room() : undefined}
+                onRoom={openRoom}
+              />
+            }
+          >
+            {(attempt) => <SpectatedContentAttemptScreen attempt={attempt} />}
+          </Show>
+        }
+      >
+        {(pack) => <RoomPuzzleStage pack={pack} gameId={props.gameId} />}
+      </Show>
+    </ContentGameProvider>
+  );
+}
+
+function SpaceContentExperience(props: ContentExperienceProps): JSX.Element {
+  const spaceId = useSpaceRoomSessionId();
+  const access = useSpaceAccess(() => spaceId() ?? '');
+  const leads = access.can(PERMISSION.spacesLeadPuzzle);
+  return (
+    <Show when={access.roleKnown()} fallback={<Loading scope="page" />}>
+      <Show
+        when={leads()}
+        fallback={<SpectatedContentExperience {...props} />}
+      >
+        <EditableContentExperience {...props} />
+      </Show>
+    </Show>
+  );
+}
+
+/** One shared content experience for both independent and turn-based games. */
+export function ContentExperience(props: ContentExperienceProps): JSX.Element {
+  return useHasSpaceRoomSession() ? (
+    <SpaceContentExperience {...props} />
+  ) : (
+    <EditableContentExperience {...props} />
+  );
+}
+
 function useRoomNavigation(
   props: ContentExperienceProps,
-  nav: ContentNavigation
+  subject: Accessor<ContentSubject>,
+  onLeave: () => void,
+  takeSeatOnOpen = true
 ) {
   const identity = useMyId();
   const inSpace = useHasSpaceRoomSession();
@@ -364,15 +462,21 @@ function useRoomNavigation(
       : undefined
   );
   const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
+  createEffect(
+    () => room()?.occupied ?? false,
+    (occupied) => {
+      if (!occupied) setVisiting(undefined);
+    }
+  );
   const current = () =>
-    nav.subject().kind === 'library' && (visiting() ?? room()?.occupied)
+    subject().kind === 'library' && (visiting() ?? room()?.occupied)
       ? room()
       : undefined;
   const openRoom = () => {
     const active = room();
     if (!active) return;
     setVisiting(true);
-    if (active.seat < 0 && !active.disabled) active.take();
+    if (takeSeatOnOpen && active.seat < 0 && !active.disabled) active.take();
   };
   const exit = usePuzzleExit(
     createMemo(() => {
@@ -388,7 +492,7 @@ function useRoomNavigation(
   const back = () => {
     const active = current();
     if (!active) {
-      nav.back();
+      onLeave();
       return;
     }
     exit.request(() => {

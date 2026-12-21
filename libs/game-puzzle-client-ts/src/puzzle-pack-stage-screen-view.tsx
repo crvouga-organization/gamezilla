@@ -8,12 +8,14 @@ import {
 } from '@pkgs/game-companion-client-ts/guidance';
 import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import {
+  Audience,
   GameActivity,
   Playfield,
   PlaySession,
   useResultReveal,
 } from '@pkgs/game-ui-client-ts/game-activity';
 import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
+import { GameWatchingFooter } from '@pkgs/game-ui-client-ts/game-watching';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -128,6 +130,8 @@ export type PuzzlePackStageScreenViewProps = {
   readonly figuresPlacement?: PuzzleContentFrame['figuresPlacement'];
   /** The attempt's confirmation dialogs, kept whichever place is shown. */
   readonly confirms?: JSX.Element;
+  /** True when a space guest is spectating the host's live attempt. */
+  readonly spectating?: boolean | undefined;
   readonly onRetryChange: () => void;
   readonly onNextPack?: (() => void) | undefined;
   readonly onReturnToLibrary: () => void;
@@ -200,6 +204,9 @@ function AttemptFacts(props: {
   const { t } = useLingui();
   return (
     <>
+      <Show when={props.attempt.spectating}>
+        <Audience subject="puzzle" />
+      </Show>
       <Show when={props.attempt.pack}>
         {(pack) => (
           <Status
@@ -360,7 +367,7 @@ function PuzzleProgressActions(props: {
 }) {
   const device = useSpaceSessionStatus();
   return (
-    <Show when={!device?.readOnly}>
+    <Show when={!device?.readOnly && !props.attempt.spectating}>
       {props.attempt.replay}
       <Show
         when={props.attempt.packComplete || props.attempt.next !== undefined}
@@ -374,6 +381,7 @@ type AttemptCompanionProps = {
   readonly solved: boolean;
   readonly description: string;
   readonly prompt: CompanionPrompt | undefined;
+  readonly spectating?: boolean | undefined;
 };
 
 function usePackMessage(props: AttemptCompanionProps) {
@@ -395,7 +403,9 @@ function usePackMessage(props: AttemptCompanionProps) {
       default:
         return (
           props.description.trim() ||
-          t`Try a move. You can undo it or restart at any time.`
+          (props.spectating
+            ? t`Watching the host solve this puzzle.`
+            : t`Try a move. You can undo it or restart at any time.`)
         );
     }
   };
@@ -431,8 +441,10 @@ type StageSessionProps = {
 function useAttemptPrompts(props: StageSessionProps) {
   const solved = () => props.attempt.complete && !props.attempt.unopenable;
   const device = useSpaceSessionStatus();
+  const readOnly = () =>
+    props.attempt.spectating === true || device?.readOnly === true;
   const prompt = () =>
-    device?.readOnly || props.attempt.rulesChanged || props.attempt.unopenable
+    readOnly() || props.attempt.rulesChanged || props.attempt.unopenable
       ? undefined
       : props.attempt.prompt;
   const showingResult = () => solved() && !props.resultDismissed;
@@ -441,11 +453,11 @@ function useAttemptPrompts(props: StageSessionProps) {
     showingResult() && prompt()?.query.concept === 'puzzleSolved'
       ? prompt()
       : undefined;
-  return { solved, device, board, result };
+  return { solved, readOnly, board, result };
 }
 
 function AttemptStageSession(props: StageSessionProps): JSX.Element {
-  const { solved, device, board, result } = useAttemptPrompts(props);
+  const { solved, readOnly, board, result } = useAttemptPrompts(props);
   const reveal = useResultReveal(solved);
   return (
     <PlaySession
@@ -455,9 +467,10 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
           solved={solved()}
           description={props.attempt.attempt.description}
           prompt={board()}
+          spectating={props.attempt.spectating}
         />
       }
-      history={<Show when={!device?.readOnly}>{props.attempt.support}</Show>}
+      history={<Show when={!readOnly()}>{props.attempt.support}</Show>}
       packComplete={props.attempt.packComplete === true}
       notices={<ChangeNotSaved attempt={props.attempt} />}
       acknowledged={props.resultDismissed}
@@ -468,12 +481,18 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
         </Show>
       }
       next={
-        <Show when={solved() && !device?.readOnly}>
+        <Show when={solved() && !readOnly()}>
           <SolvedPrimaryAction attempt={props.attempt} />
         </Show>
       }
       commands={
-        device?.readOnly ? undefined : (
+        props.attempt.spectating ? (
+          <GameWatchingFooter
+            title={<Trans>You're watching</Trans>}
+            detail={<Trans>The host leads this puzzle.</Trans>}
+            dataSet={{ testid: 'content-attempt-watching' }}
+          />
+        ) : readOnly() ? undefined : (
           <AttemptBoardActions attempt={props.attempt} />
         )
       }

@@ -81,13 +81,15 @@ function Steering(props: {
   board: SokobanBoard;
   position: SokobanPosition;
   disabled: boolean;
+  readOnly?: boolean | undefined;
   onAction: (action: string) => void;
   onUndo?: (() => void) | undefined;
 }): JSX.Element {
   const device = useSpaceSessionStatus();
-  const active = createMemo(() => !props.tour && !device?.readOnly);
+  const readOnly = createMemo(() => props.readOnly === true || !!device?.readOnly);
+  const active = createMemo(() => !props.tour && !readOnly());
   const steering = createSokobanSteering({
-    readOnly: () => !!device?.readOnly,
+    readOnly,
     board: () => props.board,
     position: () => props.position,
     disabled: () => props.disabled,
@@ -123,16 +125,18 @@ function Steering(props: {
             feedback={steeringFeedback(steering, props.disabled)}
           />
         }
-        tapEnabled={stepOnTap() && !device?.readOnly}
+        tapEnabled={stepOnTap() && !readOnly()}
         onDrag={steering.drag}
         onTile={(index) => stepOnTap() && steering.tap(index)}
       />
-      <SokobanDeadlockAlert
-        report={deadlock.report()}
-        push={deadlock.push()}
-        disabled={props.disabled || !!device?.readOnly}
-        onUndo={props.onUndo}
-      />
+      <Show when={!readOnly()}>
+        <SokobanDeadlockAlert
+          report={deadlock.report()}
+          push={deadlock.push()}
+          disabled={props.disabled}
+          onUndo={props.onUndo}
+        />
+      </Show>
     </>
   );
 }
@@ -145,6 +149,7 @@ export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
       definition={props.definition}
       state={props.state}
       disabled={props.disabled}
+      readOnly={props.readOnly}
       onAction={props.onAction}
       onUndo={props.onUndo}
       pathPreview={props.pathPreview}
@@ -222,6 +227,7 @@ export function SokobanPlayerView(
           board={value().board}
           position={value().position}
           disabled={props.disabled}
+          readOnly={props.readOnly}
           onAction={props.onAction}
           onUndo={props.onUndo}
         />

@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { SessionTerms } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   GameCommand,
   GameResponse,
@@ -9,6 +8,7 @@ import {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Perspective } from '@pkgs/space-ui-client-ts/visit';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -18,10 +18,21 @@ import {
   FrameStatusView,
   frameStageHeldUp,
 } from './game-frame-status-view';
-import { GameSessionBoardLayout } from './game-session-board-layout';
+import type { FramePlaySeat } from './game-frame-view-types';
+import {
+  FrameFacts,
+  GameSessionBoardLayout,
+} from './game-session-board-layout';
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
+
+function moverName(props: Props): string | null {
+  const seats = [props.table.near, ...props.table.others].filter(
+    (seat): seat is FramePlaySeat => seat !== null && seat.deciding
+  );
+  return seats.length === 1 ? (seats[0]?.plainName ?? null) : null;
+}
 
 function PlayLine(props: { readonly session: Props }): JSX.Element {
   const status = (): Props['status'] => {
@@ -31,10 +42,46 @@ function PlayLine(props: { readonly session: Props }): JSX.Element {
     return { ...line, description: t`Bot to move.` };
   };
   return (
-    <FrameStatusView
-      status={status()}
-      context={props.session.record?.turns === false ? 'real-time' : 'play'}
-    />
+    <Show
+      when={
+        props.session.phase === 'active' && props.session.viewerSide === null
+      }
+      fallback={
+        <FrameStatusView
+          status={status()}
+          context={props.session.record?.turns === false ? 'real-time' : 'play'}
+        />
+      }
+    >
+      <Narrative
+        purpose="guidance"
+        meaning="inactive"
+        testId="game-session-watching"
+      >
+        <Show
+          when={props.session.status?.plainTurn ? props.session.status : null}
+          fallback={
+            <Show
+              when={props.session.status?.description}
+              fallback={
+                <Trans>You're watching. Moves appear as they're played.</Trans>
+              }
+            >
+              {(description) => description()}
+            </Show>
+          }
+        >
+          {(line) => (
+            <Show
+              when={moverName(props.session)}
+              fallback={<Trans>You're watching. {line().description}</Trans>}
+            >
+              {(name) => <Trans>You're watching. {name()} to move.</Trans>}
+            </Show>
+          )}
+        </Show>
+      </Narrative>
+    </Show>
   );
 }
 
@@ -140,13 +187,25 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         <Show
           when={commandsOffered(props.session) || bar.spent()}
           fallback={
-            <Perspective
-              viewer="player"
-              reversible={props.session.canFlip === true}
-            />
+            props.session.viewerSide === null ? (
+              <Perspective viewer="spectator" />
+            ) : (
+              <Perspective
+                viewer="player"
+                reversible={props.session.canFlip === true}
+              />
+            )
           }
         >
           <FrameGameMenu session={props.session} facts={bar.facts()} />
+        </Show>
+        <Show
+          when={
+            props.session.viewerSide === null &&
+            (commandsOffered(props.session) || bar.spent())
+          }
+        >
+          <Perspective viewer="spectator" />
         </Show>
       </TurnActions>
     </Show>
@@ -154,8 +213,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
 }
 
 /**
- * Play Bots' board. The opponent is a bot, so there is no draw to offer
- * and nobody else watches the table.
+ * Play Bots' board. The host plays against a bot while space guests watch.
  */
 export function PlayBotsStagePlace(props: {
   readonly session: Props;
@@ -163,7 +221,12 @@ export function PlayBotsStagePlace(props: {
   return (
     <GameSessionBoardLayout
       session={props.session}
-      facts={<SessionTerms status={props.session.status} />}
+      facts={
+        <FrameFacts
+          status={props.session.status}
+          watchers={props.session.watchers}
+        />
+      }
       turnExplained={companionExplainsTurn(props.session)}
       statusLine={
         <Show

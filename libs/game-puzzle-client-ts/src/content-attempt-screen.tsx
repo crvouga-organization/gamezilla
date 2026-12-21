@@ -53,6 +53,7 @@ import {
   useContentPositionChoice,
 } from './content-kept-positions';
 import { AttemptReport } from './content-report';
+import { usePublishContentAttempt } from './content-attempt-watch';
 import { isTransientConnectionError } from './content-sync-error';
 import {
   type ContentAttemptStatus,
@@ -364,6 +365,17 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const position = useContentPositionChoice(() => props.attempt);
   const text = useContentText();
   const standing = useAttemptStanding(props);
+  usePublishContentAttempt({
+    attempt: () => props.attempt,
+    source: () => props.source,
+    positionId: standing.positionId,
+    state: () => standing.progress()?.state,
+    complete: () => standing.progress()?.complete ?? false,
+    hintsUsed: () => standing.progress()?.hintsUsed ?? 0,
+    pack: standing.pack,
+    readable: () => !standing.unreadable(),
+    rulesChanged: standing.rulesChanged,
+  });
   const { prompt, play, hint } = useAttemptPlay(props, standing);
   const slots = { active: props, ...standing, restart, position, play, hint };
   const activity = attemptPlaySlots(slots);
