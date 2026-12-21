@@ -24,10 +24,11 @@ function WholeWaters(props: {
   onAim: (cell: string) => void;
   legend?: JSX.Element;
   finished?: boolean | undefined;
+  focus?: 'active' | 'resting' | undefined;
 }): JSX.Element {
   return (
     <Section purpose="board">
-      <BattleshipWholeBoard finished={props.finished}>
+      <BattleshipWholeBoard finished={props.finished} focus={props.focus}>
         <Supplement purpose="description">
           {props.aim ? t`Choose a cell` : t`Shots so far`}
           {props.legend}
@@ -76,6 +77,8 @@ type BattleshipTargetGridProps = {
   reserveConfirmation?: boolean | undefined;
   /** The confirmation says nothing to the eye, so the roster under it shows. */
   quietConfirmation?: boolean | undefined;
+  /** During live seated play, marks whether this grid currently holds turn focus. */
+  focus?: 'active' | 'resting' | undefined;
 };
 
 /**
@@ -114,6 +117,7 @@ export function TargetWaters(props: BattleshipTargetGridProps): JSX.Element {
         onAim={props.onAim}
         legend={props.legend}
         finished={props.finished}
+        focus={props.focus}
       />
     </Section>
   );
