@@ -135,43 +135,42 @@ export function AppBar(props: AppBarProps): JSX.Element {
   const live = (): JSX.Element => props.live ?? published();
   const trailing = (): JSX.Element => props.trailing ?? globalTrailing();
   return (
-    <div class={styles['appBarFrame']}>
-      <Bar as="header" dataSet={{ component: 'AppBar', ...props.dataSet }}>
-        <div class={styles['appBarBrand']}>{props.leading}</div>
-        <Show
-          when={breadcrumbs().length > 1}
-          fallback={
-            <Show when={(props.items?.length ?? 0) > 0}>
-              <nav class={styles['appBarNav']} aria-label={t`Navigation`}>
-                <For each={props.items ?? []} keyed={(item) => item.id}>
-                  {(item) => <NavItem item={item()} />}
-                </For>
-              </nav>
-            </Show>
-          }
-        >
-          <Show when={trail()} keyed>
-            <div class={styles['appBarNav']}>
-              <BreadcrumbPills
-                breadcrumbs={breadcrumbs()}
-                titleId={titleId()}
-              />
-            </div>
+    <Bar
+      as="header"
+      frame="wide"
+      dataSet={{ component: 'AppBar', ...props.dataSet }}
+    >
+      <div class={styles['appBarBrand']}>{props.leading}</div>
+      <Show
+        when={breadcrumbs().length > 1}
+        fallback={
+          <Show when={(props.items?.length ?? 0) > 0}>
+            <nav class={styles['appBarNav']} aria-label={t`Navigation`}>
+              <For each={props.items ?? []} keyed={(item) => item.id}>
+                {(item) => <NavItem item={item()} />}
+              </For>
+            </nav>
           </Show>
+        }
+      >
+        <Show when={trail()} keyed>
+          <div class={styles['appBarNav']}>
+            <BreadcrumbPills breadcrumbs={breadcrumbs()} titleId={titleId()} />
+          </div>
         </Show>
-        <div class={styles['appBarEnd']}>
-          <Show when={breadcrumbs().length > 1 ? screenActions() : null}>
-            {(node) => <div class={styles['appBarLive']}>{node()}</div>}
-          </Show>
-          <Show when={live()}>
-            {(node) => <div class={styles['appBarLive']}>{node()}</div>}
-          </Show>
-          <Show when={trailing()}>
-            {(node) => <div class={styles['appBarAccount']}>{node()}</div>}
-          </Show>
-        </div>
-      </Bar>
-    </div>
+      </Show>
+      <div class={styles['appBarEnd']}>
+        <Show when={breadcrumbs().length > 1 ? screenActions() : null}>
+          {(node) => <div class={styles['appBarLive']}>{node()}</div>}
+        </Show>
+        <Show when={live()}>
+          {(node) => <div class={styles['appBarLive']}>{node()}</div>}
+        </Show>
+        <Show when={trailing()}>
+          {(node) => <div class={styles['appBarAccount']}>{node()}</div>}
+        </Show>
+      </div>
+    </Bar>
   );
 }
 

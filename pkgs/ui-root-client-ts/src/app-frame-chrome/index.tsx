@@ -11,6 +11,7 @@ import {
   createSignal,
   onCleanup,
   onSettled,
+  Show,
   useContext,
 } from 'solid-js';
 import barStyles from '../app-bar/bar-surface.module.css';
@@ -34,33 +35,62 @@ export type BarProps = {
   as?: 'header' | 'nav' | 'div' | undefined;
   /** Names a `nav` landmark. */
   label?: string | undefined;
+  /**
+   * Shared top-bar shell frame:
+   * - `'wide'`: wide floating bar surface (`AppBar`, `OpeningDirectory`).
+   * - `'responsive'`: wide floating bar surface on wide layouts and full-bleed
+   *   surface strip with bottom hairline on compact layouts (`SpaceBar`).
+   * Omit for an unframed flat bar row (`BottomTabBar`).
+   */
+  frame?: 'wide' | 'responsive' | undefined;
+  /** Optional class added to the outer frame element (e.g. for container queries). */
+  frameClass?: string | undefined;
   children: JSX.Element;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
 
-/**
- * `Bar` -- one row across the top or the bottom of the app, at the bar
- * height. It is flat: its controls sit straight on the page, with no
- * surface, edge or shadow of its own. `AppBar`, `SpaceBar` and
- * `BottomTabBar` are made of it.
- *
- * @example
- * ```tsx
- * <Bar as="header">…</Bar>
- * ```
- */
-export function Bar(props: BarProps): JSX.Element {
-  const Host = dynamic(() => props.as ?? 'div');
+function BarRow(props: { bar: BarProps }): JSX.Element {
+  const Host = dynamic(() => props.bar.as ?? 'div');
   return (
     <Host
       class={barStyles['bar']}
       data-bar=""
-      aria-label={props.label}
-      {...dataAttrs({ component: 'Bar', ...props.dataSet })}
+      aria-label={props.bar.label}
+      {...dataAttrs({ component: 'Bar', ...props.bar.dataSet })}
     >
-      {props.children}
+      {props.bar.children}
     </Host>
+  );
+}
+
+/**
+ * `Bar` -- one row across the top or the bottom of the app, at the bar
+ * height. When `frame` is set, wraps the row in the single shared top-bar
+ * frame so `AppBar`, `SpaceBar`, and `OpeningDirectory` share one surface,
+ * geometry, and width constraint without competing chrome implementations.
+ *
+ * @example
+ * ```tsx
+ * <Bar as="header" frame="wide">…</Bar>
+ * ```
+ */
+export function Bar(props: BarProps): JSX.Element {
+  return (
+    <Show when={props.frame} fallback={<BarRow bar={props} />}>
+      {(frame) => {
+        const mode = useLayoutMode();
+        return (
+          <div
+            class={[barStyles['barFrame'], props.frameClass]}
+            data-bar-frame=""
+            data-layout={frame() === 'wide' ? 'wide' : mode()}
+          >
+            <BarRow bar={props} />
+          </div>
+        );
+      }}
+    </Show>
   );
 }
 

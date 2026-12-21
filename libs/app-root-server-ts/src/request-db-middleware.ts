@@ -31,6 +31,7 @@ import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statemen
 import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
+import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
 
 const DB_URL_CACHE_TTL_MS = 60_000;
@@ -246,7 +247,8 @@ async function requestConnections(
   }
   if (
     pathname === AUTH_SESSION_PATH ||
-    pathname === IDENTITY_ANON_ENSURE_PATH
+    pathname === IDENTITY_ANON_ENSURE_PATH ||
+    pathname === BUG_REPORTER_TRUST_PATH
   ) {
     return { connections: 1 };
   }

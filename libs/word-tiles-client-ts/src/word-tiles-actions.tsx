@@ -26,14 +26,14 @@ function propose(draft: WordTilesDraft, cues: GameCuePort): void {
   if (proposal === null) return;
   if (candidate.exchange === null && candidate.placed.length === 7)
     cues.play('combo');
-  draft.props.onAction(proposal);
+  draft.submit(proposal);
 }
 
 function exchangeActions(
   draft: WordTilesDraft,
   cues: GameCuePort
 ): readonly RackAction[] {
-  const interactive = draft.props.interactive;
+  const interactive = draft.props.interactive && !draft.submitting();
   if (draft.candidate().exchange === null)
     return [
       {
@@ -105,7 +105,7 @@ export function wordTilesActions(
   const cues = useGameCuePort();
   if (!draft.editable()) return [];
   const candidate = draft.candidate();
-  const interactive = draft.props.interactive;
+  const interactive = draft.props.interactive && !draft.submitting();
   return [
     {
       id: 'submit',
@@ -140,7 +140,7 @@ export function wordTilesActions(
       id: 'pass',
       label: t`Pass`,
       enabled: interactive,
-      run: () => draft.props.onAction('pass'),
+      run: () => draft.submit('pass'),
     },
     ...exchangeActions(draft, cues),
   ];

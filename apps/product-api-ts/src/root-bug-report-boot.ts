@@ -147,6 +147,7 @@ function createGitHubRecords(
     reportBaseUrl: `${origin}${BUG_REPORT_PATH}/reports`,
     notes: agentNotes,
     labels: bugReportLabels,
+    historyScope: env,
   });
 }
 

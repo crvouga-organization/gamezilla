@@ -608,41 +608,39 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
   return (
-    <div class={styles['spaceBarFrame']}>
-      <Bar
-        as="header"
-        dataSet={{ component: 'SpaceBar', 'space-row': 'actions' }}
-      >
-        <div class={styles['spaceBarContext']}>
-          <BarButton
-            action="back"
-            cue="back"
-            label={props.backLabel ?? t`Back to spaces`}
-            shortLabel={t`Back`}
-            icon={ChevronLeftIcon}
-            onPress={() => props.onBack()}
-            disabled={props.backDisabled}
-            testId={props.testIds?.back}
-          />
-          {notifications()}
-          <span class={styles['statusPlace']}>{globalStatus()}</span>
-          <Where {...props} />
-          <Show when={mode() !== 'wide'}>
-            <SpaceNameSettings {...props} />
-          </Show>
-          {session?.toolbar}
-          <Show when={session?.readOnly && mode() === 'wide'}>
-            <div class={styles['barViewActions']}>
-              <BoardViewActions canFlip focus size="sm" />
-            </div>
-          </Show>
-        </div>
-        <Show when={following() ? 'following' : 'controlling'} keyed>
-          {(state) => (
-            <SpaceTools {...props} following={state === 'following'} />
-          )}
+    <Bar
+      as="header"
+      frame="responsive"
+      frameClass={styles['spaceBarFrame']}
+      dataSet={{ component: 'SpaceBar', 'space-row': 'actions' }}
+    >
+      <div class={styles['spaceBarContext']}>
+        <BarButton
+          action="back"
+          cue="back"
+          label={props.backLabel ?? t`Back to spaces`}
+          shortLabel={t`Back`}
+          icon={ChevronLeftIcon}
+          onPress={() => props.onBack()}
+          disabled={props.backDisabled}
+          testId={props.testIds?.back}
+        />
+        {notifications()}
+        <span class={styles['statusPlace']}>{globalStatus()}</span>
+        <Where {...props} />
+        <Show when={mode() !== 'wide'}>
+          <SpaceNameSettings {...props} />
         </Show>
-      </Bar>
-    </div>
+        {session?.toolbar}
+        <Show when={session?.readOnly && mode() === 'wide'}>
+          <div class={styles['barViewActions']}>
+            <BoardViewActions canFlip focus size="sm" />
+          </div>
+        </Show>
+      </div>
+      <Show when={following() ? 'following' : 'controlling'} keyed>
+        {(state) => <SpaceTools {...props} following={state === 'following'} />}
+      </Show>
+    </Bar>
   );
 }

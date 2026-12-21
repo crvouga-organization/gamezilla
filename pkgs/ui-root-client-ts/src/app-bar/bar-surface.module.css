@@ -1,12 +1,11 @@
 .topBar {
-  background-color: transparent;
+  background-color: var(--ui-color-surface);
   transition:
     background-color var(--ui-duration-fast) var(--ui-easing-standard),
     border-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
 .topBar[data-component="ScreenBaseHeader"][data-scrolled="false"] {
-  background-color: var(--ui-color-surface);
   border-bottom-color: var(--ui-color-border);
 }
 
@@ -28,6 +27,7 @@
 .bar[data-component="AppBar"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  container: app-bar / inline-size;
 }
 
 .appBarBrand {
@@ -182,20 +182,41 @@
   }
 }
 
-.appBarFrame {
-  contain: layout style;
+.barFrame {
   width: 100%;
   max-width: var(--ui-max-width-wide);
   margin-inline: auto;
+}
+
+.barFrame[data-layout="wide"] {
+  contain: layout style;
   padding-block: var(--ui-space-xs);
   border-radius: var(--ui-radius-bar);
   background-color: var(--ui-color-surface);
   box-shadow: var(--ui-elev-inset), var(--ui-elev-card);
 }
 
-.appBarFrame > .bar {
-  container: app-bar / inline-size;
+.barFrame[data-layout="wide"] > .bar {
   padding-inline: var(--ui-space-md);
+}
+
+.barFrame[data-layout="compact"] {
+  --bar-px: var(--ui-space-sm);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: calc(var(--bar-px) + env(safe-area-inset-left, 0px))
+    calc(var(--bar-px) + env(safe-area-inset-right, 0px));
+  background-color: var(--ui-color-surface);
+  border-bottom: var(--ui-space-hairline) solid var(--ui-color-border);
+}
+
+.barFrame[data-layout="compact"] > .bar {
+  min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
+}
+
+@container (max-width: 340px) {
+  .barFrame[data-layout="compact"] {
+    --bar-px: var(--ui-space-xs);
+  }
 }
 
 .livePill {
