@@ -16,10 +16,12 @@ import {
   BUG_REPORT_PATH,
   createBugReportHttpApp,
 } from '@pkgs/feedback-server-ts/bug-report-http-app';
+import { createCachedDailyLimit } from '@pkgs/feedback-server-ts/cached-daily-limit';
 import {
   GitHubBugReportRecords,
   type GitHubBugReportRecordsOptions,
 } from '@pkgs/feedback-server-ts/github-bug-report-records';
+import { createIndexedBugReportRecords } from '@pkgs/feedback-server-ts/indexed-bug-report-records';
 import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
 import {
   type DailyBugReportLimit,
@@ -172,22 +174,23 @@ function bugReportUnavailable(
   });
 }
 
-async function askDailyLimit(
-  request: Request,
-  env: ApiWorkerEnv,
-  ctx: ExecutionContext
-): Promise<DailyBugReportLimit> {
-  const authorization = request.headers.get('Authorization');
-  const deviceId = request.headers.get(ANON_ID_HEADER);
-  if (!authorization?.startsWith('Bearer ') || !deviceId)
-    return bugReportDailyLimitForTrust('guest');
+async function lookupDailyLimit(args: {
+  readonly requestUrl: string;
+  readonly authorization: string;
+  readonly deviceId: string;
+  readonly env: ApiWorkerEnv;
+  readonly ctx: ExecutionContext;
+}): Promise<DailyBugReportLimit> {
   const product = await import('./product-server');
   const response = await product.default.fetch(
-    new Request(new URL(BUG_REPORTER_TRUST_PATH, request.url), {
-      headers: { Authorization: authorization, [ANON_ID_HEADER]: deviceId },
+    new Request(new URL(BUG_REPORTER_TRUST_PATH, args.requestUrl), {
+      headers: {
+        Authorization: args.authorization,
+        [ANON_ID_HEADER]: args.deviceId,
+      },
     }),
-    env,
-    ctx
+    args.env,
+    args.ctx
   );
   if (!response.ok) {
     await response.body?.cancel();
@@ -197,17 +200,21 @@ async function askDailyLimit(
   return trust === null ? 'unknown' : bugReportDailyLimitForTrust(trust);
 }
 
-function dailyLimitFor(env: ApiWorkerEnv, ctx: ExecutionContext) {
-  return (request: Request): Promise<DailyBugReportLimit> =>
-    new Promise((resolve, reject) => {
-      const handle = wallTimers.setTimeout(
-        () => resolve('unknown'),
-        DAILY_LIMIT_TIMEOUT_MS
-      );
-      askDailyLimit(request, env, ctx)
-        .then(resolve, reject)
-        .finally(() => wallTimers.clearTimeout(handle));
-    });
+function dailyLimitFor(
+  requestUrl: string,
+  env: ApiWorkerEnv,
+  ctx: ExecutionContext
+) {
+  return createCachedDailyLimit({
+    scope: env,
+    now: wallClock.now,
+    timers: wallTimers,
+    timeoutMs: DAILY_LIMIT_TIMEOUT_MS,
+    guestLimit: bugReportDailyLimitForTrust('guest'),
+    waitUntil: ctx.waitUntil.bind(ctx),
+    lookup: (authorization, deviceId) =>
+      lookupDailyLimit({ requestUrl, authorization, deviceId, env, ctx }),
+  });
 }
 
 export async function handleRootBugReport(
@@ -220,21 +227,28 @@ export async function handleRootBugReport(
     const store = await openBugReportStore(env, http);
     const origin = new URL(request.url).origin;
     const github = createGitHubRecords(env, origin, http);
+    const indexed = createIndexedBugReportRecords({
+      inner: github,
+      store,
+      clock: wallClock,
+      onIndexError: (error) =>
+        console.error('bug report index write failed', error),
+    });
     const response = createBugReportHttpApp({
       requestScope: env,
       store: {
         records: {
-          readForSubmission: () => github.readForSubmission(),
-          find: (id) => github.find(id),
-          countOnDay: (day, reporterId) => github.countOnDay(day, reporterId),
-          record: (report) => github.record(report),
+          readForSubmission: () => indexed.readForSubmission?.() ?? indexed,
+          find: (id) => indexed.find(id),
+          countOnDay: (day, reporterId) => indexed.countOnDay(day, reporterId),
+          record: (report) => indexed.record(report),
           check: () => throttledDestinationCheck(() => github.check()),
         },
         attachments: objectStoreBugReportAttachments(store),
       },
       clock: wallClock,
       allowedOrigins: bugReportOrigins(env, origin),
-      dailyLimitFor: dailyLimitFor(env, ctx),
+      dailyLimitFor: dailyLimitFor(request.url, env, ctx),
       onFailure: (error) => console.error('bug report not received', error),
     })(request);
     if (request.method === 'POST')
