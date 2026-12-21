@@ -199,7 +199,12 @@ export async function resolveRemoteHits(
 export function artifactUrl(api: string, team: string, hash?: string): string {
   const param = team.startsWith('team_') ? 'teamId' : 'slug';
   const suffix = hash ? `/${hash}` : '';
-  return `${api.replace(/\/+$/, '')}/v8/artifacts${suffix}?${param}=${encodeURIComponent(team)}`;
+  let end = api.length;
+  for (let i = api.length - 1; i >= 0 && api.charCodeAt(i) === 47; i -= 1) {
+    end = i;
+  }
+  const base = end === api.length ? api : api.slice(0, end);
+  return `${base}/v8/artifacts${suffix}?${param}=${encodeURIComponent(team)}`;
 }
 
 const REMOTE_LOOKUP_TIMEOUT_MS = 10_000;
