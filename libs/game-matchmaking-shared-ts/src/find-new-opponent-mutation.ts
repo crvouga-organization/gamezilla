@@ -2,7 +2,7 @@ import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
-import { beginOpponentSearch } from './opponent-search';
+import { beginOpponentSearch, readSearchGates } from './opponent-search';
 
 export const findNewOpponentMutation = defineMutation({
   name: 'findNewChessOpponent',
@@ -15,15 +15,22 @@ export const findNewOpponentMutation = defineMutation({
     gameId: z.string().min(1),
   }),
   async run(ctx, args) {
-    const game = await new MultiplayerGameRepository(ctx.tx).owned(
-      args.gameId,
-      ctx.env.actorId
+    const [game, gates] = await Promise.all([
+      new MultiplayerGameRepository(ctx.tx).owned(args.gameId, ctx.env.actorId),
+      readSearchGates(ctx, {
+        requestId: args.requestId,
+        spaceId: args.spaceId,
+      }),
+    ]);
+    await beginOpponentSearch(
+      ctx,
+      {
+        requestId: args.requestId,
+        timeControl: game.time_control ?? '',
+        spaceId: args.spaceId,
+        spaceControl: args.spaceControl,
+      },
+      gates
     );
-    await beginOpponentSearch(ctx, {
-      requestId: args.requestId,
-      timeControl: game.time_control ?? '',
-      spaceId: args.spaceId,
-      spaceControl: args.spaceControl,
-    });
   },
 });

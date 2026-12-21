@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
 import { appendPuzzleInteractionMutation } from '@libs/game-puzzle-shared-ts/append-puzzle-interaction-mutation';
 import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
+import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
+import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
 import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
+import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
 import {
   createAppModeration,
@@ -276,6 +279,134 @@ test('createPuzzleContent, savePuzzleContentDraft, and startPuzzlePlaytest each 
       source_id: 'draft-1',
       activity_order: 1,
     });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+const STRICT_ATTEMPT_ENV = {
+  actorId: 'alice',
+  accountId: 'alice',
+  deviceId: 'dev-1',
+  isAnon: false,
+  now: () => new Date('2026-12-19T00:00:01.000Z'),
+  createId: () => 'id-1',
+};
+
+async function runStrictAttemptWaves(
+  db: SqlTx,
+  work: (tx: SqlTx) => Promise<void>
+): Promise<number> {
+  const tracked = waveTrackingTx(db);
+  const noChangesReadTx: SqlTx = {
+    query: (q) => tracked.tx.query(q),
+    run: async (q) => {
+      await tracked.tx.run(q);
+      return {
+        get changes(): number {
+          throw new Error(`unexpected .changes read on: ${q.sql}`);
+        },
+        get lastInsertRowid(): number {
+          throw new Error(`unexpected .lastInsertRowid read on: ${q.sql}`);
+        },
+      };
+    },
+  };
+  const scopedTx = attachRequestReadScope(noChangesReadTx);
+  let astLoaded = false;
+  const wrapped = wrapMutationDbWithFallback(
+    scopedTx,
+    STRICT_ATTEMPT_ENV,
+    () => {
+      astLoaded = true;
+      return Promise.reject(new Error('unexpected AST fallback'));
+    }
+  );
+  await work(wrapped.tx);
+  expect(astLoaded).toBe(false);
+  return tracked.waveCount();
+}
+
+async function seedPublishedPuzzle(db: SqlTx): Promise<void> {
+  await db.run(sql`INSERT INTO puzzle_content_documents
+    (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status)
+    VALUES (${'puz-1'}, ${'author'}, ${'counter'}, ${'puzzle'}, ${null}, ${'ed-1'}, ${1}, ${'published'})`);
+  await db.run(sql`INSERT INTO puzzle_content_revisions
+    (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version)
+    VALUES (${'ed-1'}, ${'puz-1'}, ${'author'}, ${'counter'}, ${'puzzle'}, ${1}, ${'Test'}, ${''}, ${'easy'}, ${'def'}, ${1})`);
+}
+
+async function runAttemptLifecycleWaves(db: SqlTx): Promise<void> {
+  const env = STRICT_ATTEMPT_ENV;
+  const start = startPuzzleAttemptMutation(CATALOG);
+  const change = changePuzzleAttemptMutation(CATALOG);
+  const restart = restartPuzzleAttemptMutation(CATALOG);
+  const check = async (work: (tx: SqlTx) => Promise<void>) => {
+    expect(await runStrictAttemptWaves(db, work)).toBeLessThanOrEqual(2);
+  };
+  await check((tx) =>
+    start.run(
+      { tx, env },
+      {
+        revisionId: 'ed-1',
+        packRevisionId: null,
+        attemptId: 'att-1',
+        positionId: 'pos-0',
+      }
+    )
+  );
+  await check((tx) =>
+    change.run(
+      { tx, env },
+      {
+        attemptId: 'att-1',
+        parentId: 'pos-0',
+        positionId: 'pos-1',
+        command: { kind: 'play', action: 'step' },
+      }
+    )
+  );
+  await check((tx) =>
+    change.run(
+      { tx, env },
+      {
+        attemptId: 'att-1',
+        parentId: 'pos-0',
+        positionId: 'pos-branch',
+        command: { kind: 'play', action: 'alt' },
+      }
+    )
+  );
+  await check((tx) =>
+    choosePuzzleContinuationMutation.run(
+      { tx, env },
+      {
+        attemptId: 'att-1',
+        expectedPositionId: 'pos-1',
+        positionId: 'pos-branch',
+        continuationId: 'pos-2',
+      }
+    )
+  );
+  await check((tx) =>
+    restart.run(
+      { tx, env },
+      { earlierAttemptId: 'att-1', attemptId: 'att-2', positionId: 'pos-r0' }
+    )
+  );
+}
+
+test('startPuzzleAttempt, changePuzzleAttempt, choosePuzzleContinuation, and restartPuzzleAttempt avoid LocalWriteReplay and complete in at most 2 waves', async () => {
+  const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
+  try {
+    await seedPublishedPuzzle(db);
+    await runAttemptLifecycleWaves(db);
+    const [branch] = await db.query(
+      sql<{
+        conflicted: number | boolean;
+      }>`SELECT conflicted FROM puzzle_content_positions WHERE id = ${'pos-branch'}`
+    );
+    expect(Boolean(branch?.conflicted)).toBe(true);
   } finally {
     await db.disconnect();
   }

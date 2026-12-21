@@ -21,6 +21,7 @@ type SpaceHostRow = {
   readonly stopped_at: string | null;
   readonly ended_at: string | null;
   readonly visibility: string | null;
+  readonly deleted_at: string | null;
 };
 
 export const spaceIdArgs = z.object({ spaceId: z.string().min(1) });
@@ -42,7 +43,7 @@ export async function getSpaceHost(
   spaceId: string
 ): Promise<SpaceHostRow> {
   const rows = await tx.query(sql<SpaceHostRow>`
-    SELECT host_id, host_member_id, host_account_id, stopped_at, ended_at, visibility
+    SELECT host_id, host_member_id, host_account_id, stopped_at, ended_at, visibility, deleted_at
     FROM spaces WHERE id = ${spaceId} LIMIT 1
   `);
   const row = rows[0];
@@ -131,12 +132,12 @@ export async function closeSession(
   env: MutationEnv,
   spaceId: string
 ): Promise<void> {
+  const id = spaceOpenSessionEntityId(env.deviceId, spaceId);
   const now = env.now().toISOString();
   await tx.run(sql`
     UPDATE spaces_open_sessions
     SET deleted_at = ${now}
-    WHERE space_id = ${spaceId}
-      AND device_id = ${env.deviceId}
+    WHERE id = ${id}
       AND deleted_at IS NULL
   `);
 }
@@ -153,6 +154,19 @@ export async function stopSpace(
     memberId(env)
   );
   const now = env.now().toISOString();
+  const closeSessions =
+    env.serverNow === undefined
+      ? tx.run(sql`
+          UPDATE spaces_open_sessions
+          SET deleted_at = ${now}
+          WHERE id = ${spaceOpenSessionEntityId(env.deviceId, spaceId)}
+            AND deleted_at IS NULL
+        `)
+      : tx.run(sql`
+          UPDATE spaces_open_sessions
+          SET deleted_at = ${now}
+          WHERE space_id = ${spaceId} AND deleted_at IS NULL
+        `);
   await settleAll([
     announced,
     tx.run(sql`
@@ -168,10 +182,6 @@ export async function stopSpace(
         host_account_id = ${env.accountId}
     WHERE id = ${spaceId} AND (stopped_at IS NULL AND ended_at IS NULL)
   `),
-    tx.run(sql`
-    UPDATE spaces_open_sessions
-    SET deleted_at = ${now}
-    WHERE space_id = ${spaceId} AND deleted_at IS NULL
-  `),
+    closeSessions,
   ]);
 }
