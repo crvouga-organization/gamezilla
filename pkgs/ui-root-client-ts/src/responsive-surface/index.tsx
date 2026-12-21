@@ -91,6 +91,8 @@ export type ResponsiveSurfaceProps = {
   children?: JSX.Element | undefined;
 };
 
+const SIDE_DRAWER_PADDING_STEP = 6;
+
 function SurfaceBody(props: {
   bodyHeight: number | undefined;
   fill: boolean;
@@ -169,6 +171,7 @@ function SurfaceContent(props: {
   scroll: boolean;
   showGrabHandle: boolean;
   isBottomSheet: boolean;
+  isSideDrawer: boolean;
 }): JSX.Element {
   const header = (): JSX.Element => (
     <ResponsiveSurfaceHeader
@@ -191,7 +194,12 @@ function SurfaceContent(props: {
       }
     >
       <div
-        class={['box px-4', props.showGrabHandle ? 'pt-1' : 'pt-4']}
+        class={[
+          'box',
+          props.isSideDrawer
+            ? 'px-6 pt-5'
+            : ['px-4', props.showGrabHandle ? 'pt-1' : 'pt-4'],
+        ]}
         data-component="ResponsiveSurfaceHeaderPad"
       >
         <Show when={props.showGrabHandle}>
@@ -202,8 +210,8 @@ function SurfaceContent(props: {
       <ScrollView
         flushEdge={false}
         height="full"
-        paddingX="lg"
-        paddingBottom="lg"
+        paddingX={props.isSideDrawer ? 'xl' : 'lg'}
+        paddingBottom={props.isSideDrawer ? 'xl' : 'lg'}
       >
         {props.surface.children}
         <Show when={props.isBottomSheet}>
@@ -219,6 +227,7 @@ function SurfaceChrome(props: {
   maxHeight: number | undefined;
   showGrabHandle: boolean;
   isBottomSheet: boolean;
+  isSideDrawer: boolean;
 }): JSX.Element {
   const scroll = (): boolean => surfaceScrolls(props.surface);
   const shellStyle = (): JSX.CSSProperties =>
@@ -227,17 +236,26 @@ function SurfaceChrome(props: {
       : { 'max-height': cssPx(props.maxHeight) };
   return (
     <ContentEdgePaddingProvider
-      step={CONTENT_EDGE_PADDING_STEP}
-      bottomStep={SURFACE_BOTTOM_PADDING_STEP}
+      step={
+        props.isSideDrawer
+          ? SIDE_DRAWER_PADDING_STEP
+          : CONTENT_EDGE_PADDING_STEP
+      }
+      bottomStep={
+        props.isSideDrawer
+          ? SIDE_DRAWER_PADDING_STEP
+          : SURFACE_BOTTOM_PADDING_STEP
+      }
     >
       <OnColorReset>
         <div
           class={[
             'box grow shrink min-h-0 overflow-hidden w-full',
             {
-              'px-4 pb-4': !scroll(),
-              'pt-4': !scroll() && !props.showGrabHandle,
-              'pt-1': !scroll() && props.showGrabHandle,
+              'px-6 pt-5 pb-6': !scroll() && props.isSideDrawer,
+              'px-4 pb-4': !scroll() && !props.isSideDrawer,
+              'pt-4': !scroll() && !props.isSideDrawer && !props.showGrabHandle,
+              'pt-1': !scroll() && !props.isSideDrawer && props.showGrabHandle,
               surfaceScrollShell: scroll(),
             },
           ]}
@@ -249,6 +267,7 @@ function SurfaceChrome(props: {
             scroll={scroll()}
             showGrabHandle={props.showGrabHandle}
             isBottomSheet={props.isBottomSheet}
+            isSideDrawer={props.isSideDrawer}
           />
         </div>
       </OnColorReset>
@@ -296,6 +315,7 @@ function SurfaceDialog(
               props.dismissOnBackdrop !== false
             }
             isBottomSheet={props.edge === 'bottom'}
+            isSideDrawer={props.edge === 'side'}
           />
         </ModalContent>
       </ModalBackdrop>
