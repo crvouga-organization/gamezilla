@@ -97,6 +97,27 @@ function CancelMessage(props: {
   );
 }
 
+function ConfirmFailure(props: { readonly cancelling: boolean }): JSX.Element {
+  return (
+    <Show
+      when={props.cancelling}
+      fallback={<Trans>Couldn't resign the game</Trans>}
+    >
+      <Trans>Couldn't cancel the game</Trans>
+    </Show>
+  );
+}
+
+function UndoneTitle(props: {
+  readonly bot: boolean | undefined;
+}): JSX.Element {
+  return props.bot ? (
+    <Trans>Your previous turn is restored</Trans>
+  ) : (
+    <Trans>Last move undone</Trans>
+  );
+}
+
 function ConfirmModal(props: {
   readonly confirm: FrameConfirm;
   readonly asked: AskedConfirm;
@@ -136,6 +157,12 @@ function ConfirmModal(props: {
       operation={() => props.onChoose({ operation: props.asked.operation })}
       submitLabel={<ConfirmTitle operation={props.asked.operation} />}
       successTitle={<Trans>Game finished</Trans>}
+      errorTitle={<ConfirmFailure cancelling={cancelling()} />}
+      errorBody={
+        <Trans>
+          The game may still be going. Check your connection and try again.
+        </Trans>
+      }
       submitDataSet={{
         testid: `game-session-${props.asked.operation}-confirm`,
       }}
@@ -189,14 +216,14 @@ function TakebackDialog(props: {
           <Trans>Undo last move</Trans>
         )
       }
-      successTitle={
-        props.bot ? (
-          <Trans>Your previous turn is restored</Trans>
-        ) : (
-          <Trans>Last move undone</Trans>
-        )
-      }
+      successTitle={<UndoneTitle bot={props.bot} />}
       errorTitle={<Trans>Could not undo the last move</Trans>}
+      errorBody={
+        <Trans>
+          The move may still be on the board. Check your connection and try
+          again.
+        </Trans>
+      }
       submitDataSet={{ testid: 'game-session-takeback-confirm' }}
     />
   );

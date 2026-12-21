@@ -8,6 +8,7 @@ import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iterati
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 
@@ -67,7 +68,7 @@ function createDraftDrain(ports: DraftDrainPorts) {
       body: value,
     });
     if (!result.ok)
-      throw new Error(result.failures[0]?.message ?? ports.unsavedMessage());
+      throw explained(result.failures[0]?.message ?? ports.unsavedMessage());
     ports.onSaved(parentId, nextId);
     keep({ draftId: nextId, dirty: kept.body !== value });
     return false;

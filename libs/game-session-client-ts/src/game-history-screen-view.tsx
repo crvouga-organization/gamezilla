@@ -10,11 +10,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section, Topics } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Empty,
-  Loading,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Status,
   useEventTime,
@@ -295,9 +291,11 @@ function ResultFilter(props: {
 
 function NoHistory(props: {
   readonly onPlay: GameHistoryScreenViewProps['onPlay'];
+  readonly pending: boolean;
 }): JSX.Element {
   return (
     <Empty
+      read={{ pending: props.pending }}
       scope="section"
       subject="history"
       title={<Trans>No finished games yet</Trans>}
@@ -343,19 +341,20 @@ function HistoryRecords(props: {
         </Collection>
       }
     >
-      <Match when={props.history.records.length === 0 && props.history.loading}>
-        <Loading scope="section" dataSet={{ testid: 'game-history-loading' }} />
-      </Match>
       <Match
         when={
           props.history.records.length === 0 &&
+          !props.history.loading &&
           props.history.bookmarks?.active()
         }
       >
         <NoSavedGames />
       </Match>
       <Match when={props.history.records.length === 0}>
-        <NoHistory onPlay={props.history.onPlay} />
+        <NoHistory
+          onPlay={props.history.onPlay}
+          pending={props.history.loading}
+        />
       </Match>
       <Match when={props.shown.length === 0 && props.searching}>
         <Empty

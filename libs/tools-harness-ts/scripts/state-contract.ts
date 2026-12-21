@@ -23,86 +23,28 @@ const ADVICE: Readonly<Record<StateRule, string>> = {
     'use <Empty subject="private">, which owns the words for private content',
 };
 
-const THROWS_ITS_COPY =
-  'its operations still throw their own words; add errorBody and throw explained';
-
 export const STATE_CONTRACT_EXCEPTIONS: Readonly<
   Record<string, Readonly<Partial<Record<StateRule, string>>>>
 > = {
   'libs/friends-client-ts/src/friend-user-screen-content.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/game-matchmaking-client-ts/src/matchmaking-screen-view.tsx': {
-    change: THROWS_ITS_COPY,
-  },
   'libs/game-matchmaking-client-ts/src/multiplayer-link-screen-view.tsx': {
-    'failed-read': 'moves to read on Failure with the other game screens',
+    'failed-read':
+      'an old link, not a read: it says the link may be out of date',
   },
   'libs/game-matchmaking-client-ts/src/multiplayer-status-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/game-puzzle-client-ts/src/catalogue-load-stop.tsx': {
-    change: THROWS_ITS_COPY,
-  },
   'libs/game-puzzle-client-ts/src/catalogue-load.ts': {
     'thrown-copy':
       'a developer source view prints the reason a catalogue file failed',
-  },
-  'libs/game-puzzle-client-ts/src/content-attempt-restart.tsx': {
-    change: THROWS_ITS_COPY,
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/game-puzzle-client-ts/src/content-kept-positions.tsx': {
-    change: THROWS_ITS_COPY,
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/game-puzzle-client-ts/src/content-start-attempt.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
   },
   'libs/game-puzzle-client-ts/src/puzzle-link-screen-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
   'libs/game-puzzle-client-ts/src/puzzle-review-screen-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
-  },
-  'libs/game-puzzle-client-ts/src/use-content-create.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/game-session-client-ts/src/game-frame-shell.tsx': {
-    change: THROWS_ITS_COPY,
-  },
-  'libs/game-session-client-ts/src/game-history-screen-view.tsx': {
-    'empty-wait': 'moves to read on Empty with the other game screens',
-  },
-  'libs/game-session-client-ts/src/notebook-notes.tsx': {
-    change: THROWS_ITS_COPY,
-  },
-  'libs/puzzle-builder-client-ts/src/content-draft-playtest.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-draft-client-ts/src/use-content-copy-choice.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-draft-client-ts/src/use-draft-edit-history.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-pack-builder-client-ts/src/content-pack-items.tsx': {
-    change: THROWS_ITS_COPY,
-  },
-  'libs/puzzle-pack-builder-client-ts/src/use-content-pack-edit.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-publication-client-ts/src/author-publication.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-workspace-client-ts/src/content-author-copies-list.tsx': {
-    change: THROWS_ITS_COPY,
-  },
-  'libs/puzzle-workspace-client-ts/src/content-draft-history.tsx': {
-    'thrown-copy': THROWS_ITS_COPY,
-  },
-  'libs/puzzle-workspace-client-ts/src/content-withdraw.tsx': {
-    change: THROWS_ITS_COPY,
   },
   'libs/search-client-ts/src/search-screen-view.tsx': {
     'empty-wait':

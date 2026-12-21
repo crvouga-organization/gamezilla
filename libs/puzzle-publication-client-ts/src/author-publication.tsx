@@ -5,6 +5,7 @@ import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { type Accessor, createMemo } from 'solid-js';
 import { contentBuilderStanding } from './content-builder-standing';
 import { useContentPublicationStatus } from './content-publication-status';
@@ -20,7 +21,7 @@ function useWithdraw(documentId: () => string): () => Promise<void> {
       documentId: documentId(),
     });
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The publication could not be withdrawn. Try again.`
       );

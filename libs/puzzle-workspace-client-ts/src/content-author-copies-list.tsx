@@ -244,6 +244,13 @@ export function ContentCopyConfirm(props: {
           and your other draft copies stay saved.
         </Trans>
       }
+      errorTitle={<Trans>Couldn't switch to this copy</Trans>}
+      errorBody={
+        <Trans>
+          You're still on the copy you had, and every copy is saved. Check your
+          connection and try again.
+        </Trans>
+      }
       operation={() => props.onChoose()}
       submitLabel={<Trans>Use copy</Trans>}
       successTitle={<Trans>Working copy chosen</Trans>}

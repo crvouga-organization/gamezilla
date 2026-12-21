@@ -425,12 +425,6 @@ function registerFailureReason(): void {
       copy: {},
       told: UNEXPLAINED,
     },
-    {
-      name: 'a flow that still throws its copy keeps it',
-      error: new Error('Finish this step first.'),
-      copy: { unexplained: 'shown' as const },
-      told: 'Finish this step first.',
-    },
   ];
   test.each(cases)('$name', async ({ error, copy, told }) => {
     renderUi(() => (

@@ -12,6 +12,7 @@ import {
   type OperationLabels,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -63,7 +64,7 @@ function useStartAttempt(
         }
       );
       if (!result.ok)
-        throw new Error(
+        throw explained(
           result.failures[0]?.message ??
             t`The attempt could not be saved. Try starting again.`
         );

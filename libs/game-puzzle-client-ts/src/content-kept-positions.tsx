@@ -10,6 +10,7 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -35,7 +36,7 @@ export function useContentPositionChoice(attempt: Accessor<ContentAttempt>) {
       ...selected,
     });
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The continuation was not chosen. Review your kept positions and try again.`
       );
@@ -128,6 +129,13 @@ export function ContentPositionConfirm(props: {
       message={<Trans>Your other saved positions stay saved.</Trans>}
       submitLabel={<Trans>Continue from here</Trans>}
       successTitle={<Trans>Position chosen</Trans>}
+      errorTitle={<Trans>Couldn't switch to this position</Trans>}
+      errorBody={
+        <Trans>
+          You're still on the position you had. Check your connection and try
+          again.
+        </Trans>
+      }
       operation={props.choice.choose}
       submitDataSet={{ testid: 'content-position-confirm' }}
       dismissDataSet={{ testid: 'content-position-dismiss' }}

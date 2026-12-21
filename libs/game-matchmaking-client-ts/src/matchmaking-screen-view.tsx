@@ -1,6 +1,7 @@
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
+  explained,
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -143,7 +144,7 @@ function useConfirmation(props: ConfirmationRequest) {
     const reason = unavailable();
     return reason === null
       ? props.match.onConfirm()
-      : Promise.reject(new Error(reason));
+      : Promise.reject(explained(reason));
   };
   return { ended, unavailable, confirm };
 }
@@ -160,6 +161,14 @@ function ConfirmCommand(props: { readonly abort: boolean }): JSX.Element {
   return (
     <Show when={props.abort} fallback={<Trans>Resign</Trans>}>
       <Trans>Abort game</Trans>
+    </Show>
+  );
+}
+
+function ConfirmFailure(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Couldn't resign the game</Trans>}>
+      <Trans>Couldn't abort the game</Trans>
     </Show>
   );
 }
@@ -194,6 +203,12 @@ export function MatchmakingConfirmView(
         </Switch>
       }
       submitDisabled={unavailable() !== null}
+      errorTitle={<ConfirmFailure abort={props.match.confirming === 'abort'} />}
+      errorBody={
+        <Trans>
+          The game may still be going. Check your connection and try again.
+        </Trans>
+      }
       operation={confirm}
       submitLabel={
         <ConfirmCommand abort={props.match.confirming === 'abort'} />

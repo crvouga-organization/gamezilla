@@ -135,7 +135,6 @@ export type ChangeRequest = Pick<
   | 'successTitle'
   | 'successBody'
   | 'errorTitle'
-  | 'errorBody'
   | 'onError'
   | 'onSuccess'
   | 'submitDataSet'
@@ -143,8 +142,10 @@ export type ChangeRequest = Pick<
   | 'successDataSet'
   | 'errorDataSet'
   | 'dismissDataSet'
-> &
-  (
+> & {
+  /** What is still true and what to do next. An `explained` reason replaces it. */
+  errorBody: JSX.Element;
+} & (
     | {
         consequence: Consequence;
         message: JSX.Element;
@@ -206,7 +207,6 @@ export function Change(props: ChangeProps): JSX.Element {
       successBody={props.successBody}
       errorTitle={props.errorTitle}
       errorBody={props.errorBody}
-      unexplained={props.errorBody === undefined ? 'shown' : undefined}
       onError={props.onError}
       onSuccess={props.onSuccess}
       dataSet={props.dataSet}

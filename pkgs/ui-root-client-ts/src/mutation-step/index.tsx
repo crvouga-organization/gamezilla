@@ -52,8 +52,6 @@ export type MutationStepProps = {
    * goes only to `onError`; without this a general sentence is shown.
    */
   errorBody?: JSX.Element | undefined;
-  /** Prints an unexplained error's own message, for flows that still throw their copy. */
-  unexplained?: 'shown' | undefined;
   /** Success dismiss button label. Defaults to "Done". */
   dismissLabel?: JSX.Element | undefined;
   /** Error retry button label. Defaults to "Try again". */
@@ -125,9 +123,6 @@ function stepLabels(props: MutationStepProps): MutationModalLabels {
     },
     get errorBody() {
       return props.errorBody;
-    },
-    get unexplained() {
-      return props.unexplained;
     },
     get dismissLabel() {
       return props.dismissLabel;

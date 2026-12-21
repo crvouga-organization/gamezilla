@@ -24,6 +24,7 @@ import type {
 } from '@pkgs/room-root-shared-ts/types';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { createSignal, onCleanup } from 'solid-js';
 import { confirmGameSessionChoice } from './confirm-game-session-choice';
 import { gameSessionHostKnownAbsent } from './game-session-host-absence';
@@ -133,7 +134,7 @@ export function useGameSessionCommand(
     if (reason !== '') {
       setError(reason);
       setSettled((value) => value + 1);
-      throw new Error(reason);
+      throw explained(reason);
     }
     try {
       setSubmitting(true);

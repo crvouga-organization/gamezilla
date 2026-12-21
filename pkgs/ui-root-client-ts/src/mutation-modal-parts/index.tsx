@@ -22,7 +22,6 @@ export type MutationModalLabels = {
   successBody: JSX.Element | undefined;
   errorTitle: JSX.Element | undefined;
   errorBody: JSX.Element | undefined;
-  unexplained: 'shown' | undefined;
   dismissLabel: JSX.Element | undefined;
   retryLabel: JSX.Element | undefined;
 };
@@ -166,7 +165,6 @@ function useFailureReason(props: {
   return () => {
     const reason = explanationOf(props.error) ?? props.labels.errorBody;
     if (reason !== undefined) return reason;
-    if (props.labels.unexplained === 'shown') return props.error?.message;
     return t`This didn't go through. Check your connection and try again.`;
   };
 }

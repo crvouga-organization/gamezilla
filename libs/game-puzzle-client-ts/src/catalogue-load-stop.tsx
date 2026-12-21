@@ -72,6 +72,10 @@ export function CatalogueLoadStop(props: CatalogueLoadStopProps): JSX.Element {
       submitLabel={saving() ? t`Stop uploading` : t`Stop loading`}
       submitDisabled={!props.online && !saving()}
       successTitle={stopped()}
+      errorTitle={
+        saving() ? t`Couldn't stop uploading` : t`Couldn't stop loading`
+      }
+      errorBody={t`It may still be running. Check your connection and try again.`}
     />
   );
 }

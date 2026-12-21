@@ -6,6 +6,7 @@ import type {
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
 import { useContentLibraryState } from './library-context';
@@ -45,7 +46,7 @@ export function useContentCopyChoice(props: {
       draftId: selected.draftId,
     });
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The working draft changed. Open the kept copies and choose again.`
       );

@@ -352,7 +352,6 @@ describe('State blocks: mutation error', () => {
           successBody: 'Done',
           errorTitle: 'Could not save',
           errorBody: message,
-          unexplained: undefined,
           dismissLabel: 'Done',
           retryLabel: 'Try again',
         }}

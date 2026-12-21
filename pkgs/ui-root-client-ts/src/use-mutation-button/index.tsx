@@ -120,9 +120,12 @@ function reportFailure(
   const { lifecycle } = args;
   const error = lifecycle.error();
   const unknown = error instanceof MutationOutcomeUnknownError;
-  const reason = explanationOf(error) ?? args.labels().error ?? texts.generic;
-  const dismiss = toast.error(unknown ? texts.unconfirmed : reason, {
+  const what = unknown
+    ? texts.unconfirmed
+    : (args.labels().error ?? texts.generic);
+  const dismiss = toast.error(what, {
     cue: 'none',
+    reason: explanationOf(error),
     retry: {
       label: unknown ? texts.checkAgain : texts.tryAgain,
       onClick: () => {
