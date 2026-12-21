@@ -5,7 +5,7 @@ import type { ScreenReport } from '@pkgs/experience-harness-ts/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Choice } from './controls';
 import type { DashboardState } from './main';
-import { Evidence, Inventory, Trend } from './screen-evidence';
+import { CoverageSummary, Evidence, Inventory, Trend } from './screen-evidence';
 import {
   type Entry,
   filterScreens,
@@ -89,6 +89,7 @@ function Explorer({ report, state }: Props) {
   }
   return (
     <>
+      {report.coverage && <CoverageSummary coverage={report.coverage} />}
       <div className="metrics">
         {statuses.map((status) => (
           <div key={status}>
@@ -187,7 +188,7 @@ function Toolbar(props: ToolbarProps) {
           variant="secondary"
           onPress={() => select('Status', 'unverified')}
         >
-          Show gaps
+          Show unverified rows
         </Button>
       </div>
     </>

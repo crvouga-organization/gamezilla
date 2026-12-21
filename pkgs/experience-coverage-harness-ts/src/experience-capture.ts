@@ -62,7 +62,7 @@ async function probe(
       }))
     );
   }
-  if (run.interactive.has(state.key)) {
+  if (run.interactive.has(state.key) || metrics['modalSurfaces']) {
     const probe = await probeExperience(handle.page);
     findings.push(...probe.findings);
     Object.assign(metrics, probe.metrics);
@@ -101,6 +101,9 @@ async function measure(
       detail: 'No visible foreground pixels',
     });
   const metrics: Observation['metrics'] = {
+    modalSurfaces: frame.domBundle.surfaceSamples.filter(
+      (surface) => surface.kind === 'modal'
+    ).length,
     navMs: frame.navMs,
     readyMs: frame.readyMs,
     domMs: frame.domMs,

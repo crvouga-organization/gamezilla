@@ -20,7 +20,6 @@ export function Inventory({
         {routes.length} routes · {exclusions.length} exclusions
       </summary>
       <p>{policy || 'No policy recorded.'}</p>
-      {report.coverage && <CoverageSummary coverage={report.coverage} />}
       <h2>Exclusions</h2>
       {exclusions.length ? (
         <ul>
@@ -41,7 +40,7 @@ export function Inventory({
   );
 }
 
-function CoverageSummary({
+export function CoverageSummary({
   coverage,
 }: {
   coverage: NonNullable<ScreenReport['coverage']>;
@@ -50,9 +49,10 @@ function CoverageSummary({
   return (
     <>
       <p>
-        {stories} stories · seed {seed} · {selected} selected from{' '}
-        {combinations} modeled combinations. {combinations - selected}{' '}
-        combinations outside this selection.
+        <strong>{selected.toLocaleString('en-US')} selected</strong> from{' '}
+        {combinations.toLocaleString('en-US')} modeled combinations ·{' '}
+        {(combinations - selected).toLocaleString('en-US')} outside this run ·{' '}
+        {stories.toLocaleString('en-US')} stories · seed {seed}
       </p>
       {gaps.length > 0 && (
         <ul role="alert">
@@ -196,7 +196,13 @@ export function Evidence({ screen, lost }: { screen: Screen; lost: Lost }) {
         </span>
       </div>
       <small>
-        <code>{storyId}</code> · <code>{key}</code>
+        <code>{key}</code>
+        {key !== storyId && (
+          <>
+            {' '}
+            · Story <code>{storyId}</code>
+          </>
+        )}
       </small>
       <div className="row roster">
         {Object.entries(globals).map(([name, value]) => (
@@ -246,7 +252,7 @@ function Findings({ screen }: { screen: Screen }) {
         {Object.entries(metrics).map(([name, value]) => (
           <div key={name}>
             <dt>{name}</dt>
-            <dd>{value}</dd>
+            <dd>{name.endsWith('Ms') ? value.toFixed(2) + ' ms' : value}</dd>
           </div>
         ))}
       </dl>

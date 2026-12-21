@@ -74,6 +74,7 @@ function fixtureRows(
         metrics: {
           readyMs: 12,
           ink: 0.2,
+          modalSurfaces: 0,
           domElements: 16,
           tabPresses: 3,
           dialogChecks: 0,

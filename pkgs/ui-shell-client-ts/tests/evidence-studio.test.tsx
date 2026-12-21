@@ -184,8 +184,11 @@ test('ScreenshotAnnotator renders all markup tools, ink swatches, and cancels cl
   const cancel = host.querySelector<HTMLButtonElement>(
     '[data-testid="annotator-cancel"]'
   );
-  cancel?.click();
+  expect(host.querySelector('[role="dialog"]')).toBe(document.activeElement);
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   expect(cancelled).toBe(1);
+  cancel?.click();
+  expect(cancelled).toBe(2);
 });
 
 test('ElementPickerOverlay shows initial pins, edits pin notes, and confirms annotations', () => {
@@ -222,6 +225,7 @@ test('ElementPickerOverlay shows initial pins, edits pin notes, and confirms ann
   flush();
 
   expect(host.querySelector('[data-testid="element-picker"]')).not.toBeNull();
+  expect(host.querySelector('[role="dialog"]')).toBe(document.activeElement);
   const noteInput = host.querySelector<HTMLInputElement>(
     '[data-testid="element-picker-note"]'
   );

@@ -64,7 +64,8 @@ Keep game and role matrices in ui-quality-shared-ts/src/presets.ts.
 PR and merge smoke sample owners and roles plus fixed regressions. Scheduled sweep
 adds each story and globals at a rotating profile plus every canonical space viewpoint.
 Full adds every canonical case. Use consecutive seeds for complete profile rotation.
-Only smoke and explicit targets run keyboard, motion and resize probes.
+Smoke, explicit targets and detected dialogs run keyboard, 200% root text,
+motion and resize probes.
 Inspect .cache/experience-coverage/{plan,report}.json or bun run walkthrough review
 under Screens. Run bun run walkthrough:run watchers --small --no-review for a
 synchronized multiplayer journey. Profile rotation cannot discover missing fixtures.

@@ -74,7 +74,10 @@ function probed({ metrics }: Observation) {
 }
 
 function verifyPass(row: Observation, interactive: boolean) {
-  if (interactive && !probed(row))
+  const surfaces = row.metrics['modalSurfaces'] ?? -1;
+  if (!Number.isSafeInteger(surfaces) || surfaces < 0)
+    throw Error('Missing overlay inventory for ' + row.key);
+  if ((interactive || surfaces > 0) && !probed(row))
     throw Error('Missing interaction evidence for ' + row.key);
   if (!substantiated(row)) throw Error('Unsubstantiated pass for ' + row.key);
 }

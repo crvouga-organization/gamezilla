@@ -91,6 +91,8 @@ function representatives<T>(
 }
 
 export const regressions = [
+  'product-bug-report-surface--element-picker-active@915x560-dark-iphone',
+  'product-bug-report-surface--markup-studio-active@430x932-light-iphone',
   'screens-games-hearts-variants--guaranteed-claim@390x480-light-iphone',
   'screens-games-hearts-board--passing@599x360-dark-none',
   'screens-games-battleship-board--correct-target-before-firing@600x360-light-iphone',
