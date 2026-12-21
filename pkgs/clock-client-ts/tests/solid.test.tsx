@@ -1,15 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ClockProvider,
+  type FramePort,
   useClock,
   useOptionalFramePort,
   useOptionalVisibilityPort,
+  useShownChoice,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { render, screen } from '@solidjs/testing-library';
-import { createSignal, onCleanup } from 'solid-js';
+import { createSignal, flush, onCleanup } from 'solid-js';
 
 function Probe() {
   useClock();
@@ -57,5 +59,68 @@ describe('ClockProvider (solid)', () => {
     expect(screen.getByTestId('optional-probe')).toBeTruthy();
     expect(frame).toBeUndefined();
     expect(visibility).toBeUndefined();
+  });
+});
+
+function createControlledFramePort() {
+  const callbacks = new Map<number, (at: number) => void>();
+  const cancelled: number[] = [];
+  let nextId = 0;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (cb) => {
+      nextId += 1;
+      callbacks.set(nextId, cb);
+      return nextId;
+    },
+    cancel: (id) => {
+      cancelled.push(id);
+      callbacks.delete(id);
+    },
+  };
+  const paint = (): void => {
+    for (const cb of [...callbacks.values()]) cb(0);
+    callbacks.clear();
+  };
+  return { frame, callbacks, cancelled, paint };
+}
+
+describe('useShownChoice', () => {
+  test('keeps a pending paint on repeated same-choice taps and cancels on another choice', () => {
+    const harness = createHarnessClock();
+    const { frame, callbacks, cancelled, paint } = createControlledFramePort();
+    const opened: string[] = [];
+    let shown: ReturnType<typeof useShownChoice> | undefined;
+    function ChoiceProbe() {
+      shown = useShownChoice();
+      return <Observation>{shown.opening() ?? 'idle'}</Observation>;
+    }
+    const view = render(() => (
+      <ClockProvider
+        clock={harness.clock}
+        timers={harness.timers}
+        frame={frame}
+      >
+        <ChoiceProbe />
+      </ClockProvider>
+    ));
+    try {
+      shown?.openAfterShowing('vs-human', () => opened.push('vs-human'));
+      shown?.openAfterShowing('vs-human', () => opened.push('vs-human-2'));
+      flush();
+      expect(cancelled).toEqual([]);
+      expect(callbacks.size).toBe(1);
+
+      shown?.openAfterShowing('vs-bot', () => opened.push('vs-bot'));
+      flush();
+      expect(cancelled).toEqual([1]);
+
+      paint();
+      harness.clock.advance(0);
+      flush();
+      expect(opened).toEqual(['vs-bot']);
+    } finally {
+      view.unmount();
+    }
   });
 });
