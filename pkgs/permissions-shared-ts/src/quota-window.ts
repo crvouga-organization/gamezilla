@@ -6,7 +6,7 @@ export const QUOTA_WINDOWS = [
   'lifetime',
 ] as const;
 
-type QuotaWindow = (typeof QUOTA_WINDOWS)[number];
+export type QuotaWindow = (typeof QUOTA_WINDOWS)[number];
 
 export const RESET_BOUNDARIES = ['utcMidnight', 'userLocalMidnight'] as const;
 

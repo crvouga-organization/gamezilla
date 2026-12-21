@@ -411,3 +411,7 @@ export function selectSourceTables(
   touchSourceTablesCache(text, sorted);
   return sorted;
 }
+
+export function hasReturningClause(query: Sql<unknown>): boolean {
+  return /\bRETURNING\b/i.test(query.sql);
+}

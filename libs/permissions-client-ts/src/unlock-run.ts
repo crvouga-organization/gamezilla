@@ -12,7 +12,7 @@ const CTA_ROUTE: Readonly<Record<string, string>> = {
   usage: '/more/usage',
 };
 
-function unlockCtaRoute(target: string): string | undefined {
+export function unlockCtaRoute(target: string): string | undefined {
   return CTA_ROUTE[target];
 }
 

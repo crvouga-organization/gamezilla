@@ -1,7 +1,7 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
 
-const BILLING_SERIAL_KEY = 'membership';
+export const BILLING_SERIAL_KEY = 'membership';
 const CHECKOUT_ACTION_LIFETIME_MS = 30 * 60_000;
 const PORTAL_ACTION_LIFETIME_MS = 5 * 60_000;
 const BILLING_REQUEST_EXPIRY_MS = 60 * 60_000;

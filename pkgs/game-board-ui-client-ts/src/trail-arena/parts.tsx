@@ -295,7 +295,6 @@ export function ArenaOverlay(props: {
 
 const FLAT = { kind: 'linear', x2: '0%', y2: '100%' } as const;
 
-/** The arena's two flat paints: its deck and the wall around it. */
 function TrailMaterial(props: { id: string }): JSX.Element {
   return (
     <>

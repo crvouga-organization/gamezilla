@@ -17,7 +17,7 @@ export const PHONE = '11111111-1111-4111-8111-111111111111';
 export const TABLET = '22222222-2222-4222-8222-222222222222';
 export const EXTERNAL_USER = 'ext_bob';
 
-const APPLE: AuthIdentity = {
+export const APPLE: AuthIdentity = {
   provider: 'apple',
   providerUserId: 'apple-sub-bob',
   email: 'bob@icloud.com',
