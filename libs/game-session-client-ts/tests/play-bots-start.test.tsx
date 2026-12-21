@@ -335,3 +335,93 @@ describe('a set-up that includes another person', () => {
     );
   });
 });
+
+const ARENA_OPTIONS = {
+  players: { count: 2, min: 2, max: 4 },
+  groups: [
+    {
+      kind: 'count' as const,
+      id: 'target-score',
+      label: () => 'Round wins to win',
+      min: 1,
+      max: 9,
+      default: 3,
+      read: () => 3,
+      encode: String,
+    },
+    {
+      kind: 'choice' as const,
+      id: 'arena',
+      label: () => 'Arena',
+      default: 'open',
+      options: [
+        { value: 'open', label: () => 'Open grid' },
+        { value: 'labyrinth', label: () => 'Labyrinth' },
+      ],
+      read: () => 'open',
+      encode: String,
+    },
+    {
+      kind: 'choice' as const,
+      id: 'speed',
+      label: () => 'Speed',
+      default: 'classic',
+      options: [
+        { value: 'classic', label: () => 'Classic · 10 steps/s' },
+        { value: 'hyper', label: () => 'Hyper · 15 steps/s' },
+      ],
+      read: () => 'classic',
+      encode: String,
+    },
+  ],
+  position: 'fixture',
+  editable: true,
+  clock: null,
+};
+
+describe('pre-setup game options', () => {
+  test('bot pre-setup surfaces Arena inline, summarizes remaining rules, hides solo You, and omits read-only Players', () => {
+    const chosen: GameSessionInput[] = [];
+    mountBots(() =>
+      entryProps({
+        quickStart: true,
+        setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
+      })
+    );
+    expect(shown('play-bots-white')).toBe(false);
+    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
+    fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
+    expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
+
+    const toggle = screen.getByTestId('game-session-options');
+    expect(toggle.textContent).toContain('Round wins to win: 3 · Classic');
+    fireEvent.click(toggle);
+    expect(shown('game-session-players')).toBe(false);
+    expect(shown('game-session-option-speed-hyper')).toBe(true);
+    expect(
+      screen.getAllByTestId('game-session-option-arena-open')
+    ).toHaveLength(1);
+  });
+
+  test('friend pre-setup surfaces Arena inline and exposes secondary rules before opening a table', () => {
+    const chosen: GameSessionInput[] = [];
+    mountFrame(() =>
+      entryProps({
+        quickStart: true,
+        setup: hostSetup({ start: UNREADY, options: ARENA_OPTIONS }),
+        onChoose: async (input) => {
+          chosen.push(input);
+        },
+      })
+    );
+    expect(shown('game-session-option-arena-labyrinth')).toBe(true);
+    fireEvent.click(screen.getByTestId('game-session-option-arena-labyrinth'));
+    expect(chosen).toEqual([{ operation: 'rules', choice: 'labyrinth' }]);
+    fireEvent.click(screen.getByTestId('game-session-options'));
+    expect(shown('game-session-option-speed-hyper')).toBe(true);
+    expect(shown('game-session-players')).toBe(false);
+  });
+});

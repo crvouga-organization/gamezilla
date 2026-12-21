@@ -11,6 +11,11 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
 import { FriendInvitees } from './friend-invitees';
+import {
+  FrameAgreedSections,
+  FramePrimaryOption,
+  primaryRuleOption,
+} from './game-frame-agreed-view';
 import { createFrameChoices } from './game-frame-choice';
 import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
@@ -122,6 +127,38 @@ export function useFriendSettings(props: {
   };
   return { where, setWhere, settings, local, clock };
 }
+function FriendEntryRules(props: {
+  readonly session: FramePlaceProps;
+}): JSX.Element {
+  const entryRules = () => {
+    const options = props.session.setup?.options;
+    return options && options.groups.length > 0
+      ? { ...options, clock: null }
+      : null;
+  };
+  const promoted = () =>
+    props.session.quickStart ? primaryRuleOption(entryRules()) : null;
+  return (
+    <Show when={props.session.canCreate ? entryRules() : null}>
+      {(options) => (
+        <>
+          <Show when={props.session.quickStart}>
+            <FramePrimaryOption
+              options={options()}
+              onChoose={props.session.onChoose}
+            />
+          </Show>
+          <FrameAgreedSections
+            options={options()}
+            excludeOptionId={promoted()?.id}
+            onChoose={props.session.onChoose}
+          />
+        </>
+      )}
+    </Show>
+  );
+}
+
 type FriendChoices = {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
@@ -151,6 +188,7 @@ export function FriendTerms(props: FriendChoices): JSX.Element {
       <Show when={props.session.canCreate && props.session.entry?.clock}>
         <ClockChoice choices={props.choices.clock} />
       </Show>
+      <FriendEntryRules session={props.session} />
     </>
   );
 }
