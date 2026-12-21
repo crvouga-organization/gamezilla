@@ -1,18 +1,23 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
-import { decodePackDefinition } from './content-pack';
 import {
-  readContentDraft,
-  requireContentAuthor,
-  requireDraftOf,
-} from './content-store';
+  requireAuthorOfDocument,
+  scopedMutationDecider,
+} from './content-author-access';
+import { decodePackDefinition } from './content-pack';
+import { requireDraftOf } from './content-store';
 import { contentBody, contentId } from './content-types';
 import { editPackDefinition, packEditSchema } from './pack-edit';
-import { savePuzzleContentDraftMutation } from './save-content-draft-mutation';
+import {
+  readContentDocumentCached,
+  readContentDraftPairCached,
+  writeSavedDraft,
+} from './save-content-draft-mutation';
 
 export const editPuzzlePackMutation = defineMutation({
   name: 'editPuzzlePack',
+  sealsAtWrite: true,
   args: z
     .object({
       documentId: contentId,
@@ -21,12 +26,18 @@ export const editPuzzlePackMutation = defineMutation({
       edit: packEditSchema,
     })
     .strict(),
+  readAhead(tx, args) {
+    void readContentDocumentCached(tx, args.documentId);
+    void readContentDraftPairCached(tx, args.parentId, args.draftId);
+  },
   async run(ctx, args) {
-    const doc = await requireContentAuthor(ctx, args.documentId);
-    const draft = requireDraftOf(
-      doc,
-      await readContentDraft(ctx.tx, args.parentId)
-    );
+    const [rawDoc, drafts, decider] = await Promise.all([
+      readContentDocumentCached(ctx.tx, args.documentId),
+      readContentDraftPairCached(ctx.tx, args.parentId, args.draftId),
+      scopedMutationDecider(ctx),
+    ]);
+    const doc = await requireAuthorOfDocument(ctx, rawDoc, undefined, decider);
+    const draft = requireDraftOf(doc, drafts.get(args.parentId) ?? null);
     const pack =
       doc.kind === 'pack' ? decodePackDefinition(draft.definition) : null;
     if (pack === null)
@@ -35,9 +46,11 @@ export const editPuzzlePackMutation = defineMutation({
         'Open a readable pack draft before changing its puzzles.'
       );
     const edited = await editPackDefinition(ctx, doc, pack, args.edit);
-    await savePuzzleContentDraftMutation.run(ctx, {
-      documentId: doc.id,
-      parentId: draft.id,
+    await writeSavedDraft({
+      ctx,
+      doc,
+      parent: draft,
+      existing: drafts.get(args.draftId) ?? null,
       draftId: args.draftId,
       body: { ...contentBody(draft), definition: JSON.stringify(edited) },
     });

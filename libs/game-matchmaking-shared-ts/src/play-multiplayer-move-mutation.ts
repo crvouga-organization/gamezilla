@@ -2,14 +2,17 @@ import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { playMultiplayerMove } from './game';
-import { gameCommandArgs, runGameCommand } from './game-command';
+import {
+  gameCommandArgs,
+  readGameCommandAhead,
+  runGameCommand,
+} from './game-command';
 import {
   multiplayerHandsRules,
   readMultiplayerHidden,
   saveMultiplayerHands,
 } from './multiplayer-hands';
 import { readMultiplayerSetups } from './multiplayer-setup';
-import { readParticipantGameRow } from './multiplayer-space-access';
 
 export const playMultiplayerMoveMutation = defineMutation({
   name: 'playMultiplayerMove',
@@ -19,8 +22,8 @@ export const playMultiplayerMoveMutation = defineMutation({
     revision: z.number().int().nonnegative(),
     uci: z.string().min(1).max(256),
   }),
-  readAhead(tx, args) {
-    void readParticipantGameRow(tx, args.spaceId, args.gameId);
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
   },
   run: (ctx, args) =>
     runGameCommand(

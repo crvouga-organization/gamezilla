@@ -1,11 +1,15 @@
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationDb,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
 import {
@@ -33,6 +37,51 @@ import {
   contentId,
 } from './content-types';
 import { validateContentDraft } from './content-validation';
+import { readContentDocumentCached } from './save-content-draft-mutation';
+
+function isContentDraft(value: unknown): value is ContentDraft | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'document_id' in value)
+  );
+}
+
+function isContentRevision(value: unknown): value is ContentRevision | null {
+  return (
+    value === null ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      'edition' in value)
+  );
+}
+
+function readPublishDraftCached(
+  tx: MutationDb,
+  draftId: string
+): Promise<ContentDraft | null> {
+  return rememberRead(
+    tx,
+    `puzzle-content-draft:${draftId}`,
+    () => readContentDraft(tx, draftId),
+    isContentDraft
+  );
+}
+
+function readPublishRevisionCached(
+  tx: MutationDb,
+  draftId: string
+): Promise<ContentRevision | null> {
+  return rememberRead(
+    tx,
+    `puzzle-content-revision:${draftId}`,
+    () => readContentRevision(tx, draftId),
+    isContentRevision
+  );
+}
 
 async function requirePublishableDraft(
   ctx: ContentMutationCtx,
@@ -87,23 +136,27 @@ async function writePublicHead(
   edition: number
 ): Promise<void> {
   const syntheticAt = syntheticPublicationAt(ctx.env);
-  await writeContentPublication(
-    ctx.tx,
-    {
-      id: doc.id,
-      owner_id: doc.owner_id,
-      game_id: doc.game_id,
-      kind: doc.kind,
-      published_revision_id: revisionId,
-      publication_count: edition,
-      status: 'published',
-      published_at: ctx.env.now().toISOString(),
-      deleted_at: null,
-    },
-    syntheticAt
-  );
-  if (syntheticAt !== null)
-    await scheduleSyntheticPublicationExpiry(ctx, doc.id, syntheticAt);
+  const writes: Promise<unknown>[] = [
+    writeContentPublication(
+      ctx.tx,
+      {
+        id: doc.id,
+        owner_id: doc.owner_id,
+        game_id: doc.game_id,
+        kind: doc.kind,
+        published_revision_id: revisionId,
+        publication_count: edition,
+        status: 'published',
+        published_at: ctx.env.now().toISOString(),
+        deleted_at: null,
+      },
+      syntheticAt
+    ),
+  ];
+  if (syntheticAt !== null) {
+    writes.push(scheduleSyntheticPublicationExpiry(ctx, doc.id, syntheticAt));
+  }
+  await Promise.all(writes);
 }
 
 async function claimPublicationEdition(
@@ -149,13 +202,17 @@ async function writePublishedRecords(
   }
 ): Promise<void> {
   const { doc, draft, edition, definition } = publication;
-  await Promise.all([
+  const writes: Promise<unknown>[] = [
     writeContentRevision(ctx.tx, publication),
-    doc.kind === 'pack'
-      ? writePackReferences(ctx.tx, doc, definition)
-      : Promise.resolve(),
     writePublicHead(ctx, doc, draft.id, edition),
-  ]);
+  ];
+  if (doc.kind === 'pack') {
+    writes.push(writePackReferences(ctx.tx, doc, definition));
+  }
+  const pending = Promise.all(writes);
+  await (doc.owner_id === ctx.env.actorId
+    ? finishWriteWave(ctx.tx, pending)
+    : pending);
 }
 
 function assertPublishableWorkingDraft(
@@ -169,7 +226,7 @@ function assertPublishableWorkingDraft(
     );
 }
 
-function isDraftAlreadyPublished(
+function draftAlreadyPublished(
   doc: ContentDocument,
   existing: ContentRevision | null
 ): boolean {
@@ -189,6 +246,7 @@ export const publishPuzzleContentMutation = (
 ) =>
   defineMutation({
     name: 'publishPuzzleContent',
+    sealsAtWrite: true,
     args: z
       .object({
         documentId: contentId,
@@ -196,12 +254,17 @@ export const publishPuzzleContentMutation = (
         playtestAttemptId: contentId.optional(),
       })
       .strict(),
+    readAhead(tx, args) {
+      void readContentDocumentCached(tx, args.documentId);
+      void readPublishDraftCached(tx, args.draftId);
+      void readPublishRevisionCached(tx, args.draftId);
+    },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
-      const [rawDoc, existingRevision, rawDraft, decider] = await Promise.all([
-        readContentDocument(ctx.tx, args.documentId),
-        readContentRevision(ctx.tx, args.draftId),
-        readContentDraft(ctx.tx, args.draftId),
+      const [rawDoc, rawDraft, existingRevision, decider] = await Promise.all([
+        readContentDocumentCached(ctx.tx, args.documentId),
+        readPublishDraftCached(ctx.tx, args.draftId),
+        readPublishRevisionCached(ctx.tx, args.draftId),
         scopedMutationDecider(ctx),
       ]);
       const doc = await requireAuthorOfDocument(
@@ -210,7 +273,7 @@ export const publishPuzzleContentMutation = (
         PERMISSION.puzzlesPublishContent,
         decider
       );
-      if (isDraftAlreadyPublished(doc, existingRevision)) return;
+      if (draftAlreadyPublished(doc, existingRevision)) return;
       assertPublishableWorkingDraft(doc, args.draftId);
       const draft = await requirePublishableDraft(
         ctx,

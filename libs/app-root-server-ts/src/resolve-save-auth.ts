@@ -10,6 +10,11 @@ import {
   takeLinkedAccountPrivacyRead,
 } from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
 import { takeLinkedSubscriptionRead } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
+import {
+  enableLinkedPopulationOwnershipPrefetch,
+  rememberPrefetchedPopulationOwnership,
+  takeLinkedPopulationOwnershipLock,
+} from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
@@ -19,6 +24,7 @@ import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
 export type ResolveSaveAuthOptions = {
   readonly prefetchAccountPrivacy?: boolean;
+  readonly prefetchPopulationOwnership?: boolean;
 };
 
 function isMutationsSaveRequest(request: Request): boolean {
@@ -76,6 +82,22 @@ function prepareAccountPrivacyPrefetch(
   return startGuestAccountPrivacyPrefetch(db, request);
 }
 
+function preparePopulationOwnershipPrefetch(
+  request: Request,
+  db: SqlClient | undefined,
+  options: ResolveSaveAuthOptions | undefined
+): void {
+  if (
+    options?.prefetchPopulationOwnership !== true ||
+    db === undefined ||
+    !isMutationsSaveRequest(request) ||
+    !hasBearerToken(request)
+  ) {
+    return;
+  }
+  enableLinkedPopulationOwnershipPrefetch(db);
+}
+
 export async function resolveSaveAuth(
   request: Request,
   db?: SqlClient,
@@ -83,10 +105,13 @@ export async function resolveSaveAuth(
 ): Promise<SyncAppAuth | AuthErrorBody> {
   const config = db === undefined ? undefined : readAccessConfig(db);
   const guestPrivacy = prepareAccountPrivacyPrefetch(request, db, options);
+  preparePopulationOwnershipPrefetch(request, db, options);
   const auth = await resolveSessionReplayAuth(request, db);
   if (config !== undefined) await config;
   const linkedPrivacy =
     db === undefined ? undefined : takeLinkedAccountPrivacyRead(db);
+  const unclaimedPopulationLock =
+    db === undefined ? undefined : takeLinkedPopulationOwnershipLock(db);
   if (db !== undefined && !isAuthErrorBody(auth)) {
     const subscriptions = takeLinkedSubscriptionRead(db);
     if (subscriptions !== undefined) {
@@ -96,6 +121,7 @@ export async function resolveSaveAuth(
       linked: linkedPrivacy,
       guest: guestPrivacy,
     });
+    rememberPrefetchedPopulationOwnership(db, auth, unclaimedPopulationLock);
   }
   return auth;
 }
