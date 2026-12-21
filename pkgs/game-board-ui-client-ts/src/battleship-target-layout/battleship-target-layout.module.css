@@ -153,6 +153,10 @@
     flex-basis: 20rem;
   }
 }
+[data-game-fixed="true"]
+  [data-game-board-content]:has(.whole[data-scrolls="false"]) {
+  margin-block-start: 0;
+}
 .whole {
   display: flex;
   flex-direction: column;

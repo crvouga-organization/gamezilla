@@ -1,4 +1,4 @@
-export type GapKind =
+type GapKind =
   | 'service'
   | 'fixture'
   | 'component'

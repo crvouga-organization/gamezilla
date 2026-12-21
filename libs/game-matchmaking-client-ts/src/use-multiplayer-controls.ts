@@ -83,7 +83,7 @@ function useCommands(
       const gameId = origin ?? data.gameId();
       const result = await client.mutate(
         mutation,
-        captureControl(args),
+        await captureControl(args, sync.status().online),
         retryWhile
       );
       if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {

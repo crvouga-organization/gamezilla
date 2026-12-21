@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   analyzeSokobanDeadlock,
   computeDeadSquares,
+  createDeadlockAnalyzer,
   type DeadlockBoard,
   type DeadlockSquare,
 } from '../src/sokoban-deadlock';
@@ -41,4 +42,14 @@ test('identifies static dead squares, corners, wall traps, and freeze blocks', (
   });
   expect(report.deadlocked).toBe(true);
   expect(report.kind).toBe('corner');
+});
+
+test('a board analyzer reuses the terrain and rechecks moved crates', () => {
+  const board = parseRows(['######', '#$  .#', '#  @ #', '######']);
+  const analyze = createDeadlockAnalyzer(board);
+  const worker = { x: 3, y: 2 };
+  for (const x of [1, 3, 4, 1]) {
+    const position = { worker, crates: [{ x, y: 1 }] };
+    expect(analyze(position)).toEqual(analyzeSokobanDeadlock(board, position));
+  }
 });

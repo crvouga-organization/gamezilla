@@ -348,8 +348,8 @@ export function GameSetupDetails(props: {
   testId: string;
   children: JSX.Element;
 }): JSX.Element {
-  const [open, setOpen] = createSignal(false);
   const cue = useUiCue();
+  const [open, setOpen] = createSignal(false);
   return (
     <>
       <SdkButton

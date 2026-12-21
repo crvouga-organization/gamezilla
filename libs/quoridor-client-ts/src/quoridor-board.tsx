@@ -204,10 +204,15 @@ function BoardReview(props: {
   );
 }
 
-function BoardFooter(
-  props: BoardControls & { precise: boolean; review?: JSX.Element }
-): JSX.Element {
-  const game = (): Quoridor => props.board.state.game();
+function reviewing(board: BoardViewProps): boolean {
+  return (
+    (board.completedReplay ?? board.state.game().winner !== null) &&
+    !board.interactive &&
+    !board.training
+  );
+}
+
+function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
   return (
     <Switch
       fallback={
@@ -219,15 +224,7 @@ function BoardFooter(
         </>
       }
     >
-      <Match
-        when={
-          (props.board.completedReplay ?? game().winner !== null) &&
-          !props.board.interactive &&
-          !props.board.training
-        }
-      >
-        {props.review}
-      </Match>
+      <Match when={reviewing(props.board)}>{null}</Match>
       <Match when={props.board.state.mustPass()}>
         <QuoridorBoardTools
           testId={props.board.testId}
@@ -328,6 +325,11 @@ function QuoridorBoardView(
       mode={game().mode}
       training={
         <RouteControls
+          review={
+            <Show when={!props.hideControls && reviewing(props)}>
+              {props.review}
+            </Show>
+          }
           board={props}
           routes={routes}
           selected={selection.selected() !== null}
@@ -346,7 +348,6 @@ function QuoridorBoardView(
       commands={
         <Show when={!props.hideControls}>
           <BoardFooter
-            review={props.review}
             board={props}
             selection={selection}
             setPrecise={setPrecise}

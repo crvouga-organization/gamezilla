@@ -309,8 +309,18 @@
   font-variant-numeric: tabular-nums;
 }
 .activity strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--ui-color-game-pong-two);
   text-align: end;
+}
+
+.activity span:empty {
+  display: none;
+}
+.activity span:empty + strong {
+  text-align: start;
 }
 
 @media (orientation: landscape) and (max-height: 560px) {

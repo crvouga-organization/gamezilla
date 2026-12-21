@@ -127,6 +127,34 @@ test('local language service resolves aliases and invalidates edits, config and 
   }
 }, 20000);
 
+test('focused checks regenerate feature variants before testing a stale workspace', () => {
+  const cache = join(import.meta.dir, '../../../.cache');
+  mkdirSync(cache, { recursive: true });
+  const root = mkdtempSync(join(cache, 'agent-'));
+  try {
+    const ask = fixture(root);
+    const dir = join(root, 'libs/example');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({
+        name: '@libs/example',
+        scripts: { 'generate:feature-variants': 'bun run generate.ts' },
+      })
+    );
+    writeFileSync(join(dir, 'count'), '2');
+    writeFileSync(join(dir, 'generate.ts'), "await Bun.write('count', '4')");
+    writeFileSync(
+      join(dir, 'fixture.test.ts'),
+      "import {expect,test} from 'bun:test';test('variants', async () => expect(await Bun.file('count').text()).toBe('4'))"
+    );
+    ask('check', '--tests', '--path', 'libs/example/fixture.test.ts');
+    expect(readFileSync(join(dir, 'count'), 'utf8')).toBe('4');
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
 test('sessions are opt-in and omit queries, content and arguments', () => {
   const cache = join(import.meta.dir, '../../../.cache');
   mkdirSync(cache, { recursive: true });
@@ -191,4 +219,19 @@ test('Knip rejects replacement, relocation and duplicates at unchanged totals', 
     ).added
   ).toEqual([]);
   expect(() => compareKnip({}, before)).toThrow();
+});
+
+test('knip config skips executing review-harness vite config when HeroUI Pro is absent', () => {
+  expect(
+    JSON.parse(
+      readFileSync(join(import.meta.dir, '../../../knip.json'), 'utf8')
+    )
+  ).toMatchObject({
+    workspaces: {
+      'apps/review-harness-ts': {
+        vite: false,
+        entry: ['src/main.tsx', 'vite.config.mts', 'types/*.d.ts'],
+      },
+    },
+  });
 });

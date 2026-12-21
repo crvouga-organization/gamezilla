@@ -63,7 +63,8 @@ Feature: Copy the game record of a finished matched game
     No counter-example: changing a username changes the name a game record gives, never the matched game it holds.
 
     Scenario: A game record names a person by the username they have now
-      Given Alice's 5+0 matched game with Bob was drawn by agreement after their first moves
+      Given Alice's username is @early_rook
+      And Alice's 5+0 matched game with Bob was drawn by agreement after their first moves
       And Alice has renamed themselves to @alice_atlas
       When Bob copies the game record
       Then the game record Bob copied names Alice as @alice_atlas

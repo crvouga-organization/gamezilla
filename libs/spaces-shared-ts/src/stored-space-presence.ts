@@ -30,28 +30,44 @@ function hostsSpace(row: SpaceHostRow, actor: SpaceActor): boolean {
 }
 
 type SpacePresenceRow = SpaceHostRow & {
+  readonly visibility: string | null;
+  readonly listed_id: string | null;
   readonly joined_id: string | null;
 };
+
+export async function readSpaceMembership(
+  db: Pick<SqlClient, 'query'>,
+  spaceId: string,
+  actor: SpaceActor
+): Promise<SpacePresenceRow | undefined> {
+  const rows = await db.query(sql<SpacePresenceRow>`
+    SELECT s.host_id, s.host_member_id, s.host_account_id, s.visibility,
+      su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id
+    FROM spaces AS s
+    LEFT JOIN spaces_users AS su
+      ON su.id = ${spaceUserEntityId(spaceId, actor.memberId)}
+      AND su.deleted_at IS NULL
+    WHERE s.id = ${spaceId}
+      AND s.deleted_at IS NULL
+      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
+    LIMIT 1
+  `);
+  return rows[0];
+}
+
+export function membershipRole(
+  row: SpacePresenceRow | undefined,
+  actor: SpaceActor
+): SpacePresenceRole | null {
+  if (row === undefined || (row.host_id ?? '').length === 0) return null;
+  if (hostsSpace(row, actor)) return 'host';
+  return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
+}
 
 export async function storedSpacePresence(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   actor: SpaceActor
 ): Promise<SpacePresenceRole | null> {
-  const rows = await db.query(sql<SpacePresenceRow>`
-    SELECT s.host_id, s.host_member_id, s.host_account_id, su.id AS joined_id
-    FROM spaces AS s
-    LEFT JOIN spaces_users AS su
-      ON su.id = ${spaceUserEntityId(spaceId, actor.memberId)}
-      AND su.deleted_at IS NULL
-      AND su.joined = ${true}
-    WHERE s.id = ${spaceId}
-      AND s.deleted_at IS NULL
-      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
-    LIMIT 1
-  `);
-  const row = rows[0];
-  if (row === undefined || (row.host_id ?? '').length === 0) return null;
-  if (hostsSpace(row, actor)) return 'host';
-  return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
+  return membershipRole(await readSpaceMembership(db, spaceId, actor), actor);
 }

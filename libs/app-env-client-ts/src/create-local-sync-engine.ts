@@ -316,29 +316,32 @@ type EngineLifecycle = DisposableAppLifecycle & {
   readonly warmWrites: (isOwner: boolean) => void;
 };
 
-function engineLifecycle(
-  args: CreateAppLocalSyncEngineArgs,
-  isOwner: boolean
-): EngineLifecycle {
+function engineLifecycle(args: CreateAppLocalSyncEngineArgs): EngineLifecycle {
   const lifecycle = createAppSyncLifecycle(args.network, args.lifecycle);
-  let stop: (() => void) | undefined;
+  const stopReads = keepWritePermissionWarm({
+    prime: () => primeAppReads(args),
+    timers: args.timers,
+    lifecycle,
+    askImmediately: false,
+  });
+  let stopWrites: (() => void) | undefined;
   const warmWrites = (owner: boolean): void => {
-    if (!owner || stop !== undefined) return;
-    stop = keepWritePermissionWarm({
+    if (!owner || stopWrites !== undefined) return;
+    stopWrites = keepWritePermissionWarm({
       prime: () => primeAppWrites(args),
       timers: args.timers,
       lifecycle,
     });
   };
-  warmWrites(isOwner);
   return {
     isForeground: () => lifecycle.isForeground(),
     isOnline: () => lifecycle.isOnline(),
     subscribe: (cb) => lifecycle.subscribe(cb),
     warmWrites,
     dispose: () => {
-      stop?.();
-      stop = undefined;
+      stopReads();
+      stopWrites?.();
+      stopWrites = undefined;
       lifecycle.dispose();
     },
   };
@@ -391,16 +394,47 @@ async function buildOnUsableDb(
   }
 }
 
+function attachEngineTeardown(params: {
+  readonly engine: SyncEngine;
+  readonly db: SqlClient;
+  readonly databaseName: string;
+  readonly lifecycle: EngineLifecycle;
+  readonly lease: Awaited<ReturnType<typeof acquireSyncLease>>;
+}): SyncEngine {
+  const { engine, db, databaseName, lifecycle, lease } = params;
+  const disconnect = engine.disconnect.bind(engine);
+  return {
+    ...engine,
+    ensurePush: () => {
+      void readPubSubUrl(db).then((url) => {
+        pubsubUrlHolderFor(databaseName).url = url;
+        engine.ensurePush();
+      });
+    },
+    disconnect: async () => {
+      try {
+        await disconnect();
+      } finally {
+        releasePubSubUrlForDatabase(databaseName);
+        lifecycle.dispose();
+        lease.release();
+      }
+    },
+  };
+}
+
 export async function createAppLocalSyncEngine(
   args: CreateAppLocalSyncEngineArgs
 ): Promise<SyncEngine> {
   void primeAppReads(args);
-  const syncLease = await traceBrowserStartup('client.boot.lease', () =>
-    acquireSyncLease(args)
-  );
-  const lifecycle = engineLifecycle(args, syncLease.isOwner);
+  const lifecycle = engineLifecycle(args);
+  let syncLease: Awaited<ReturnType<typeof acquireSyncLease>> | undefined;
   const held: { db?: SqlClient | undefined } = {};
   try {
+    syncLease = await traceBrowserStartup('client.boot.lease', () =>
+      acquireSyncLease(args)
+    );
+    lifecycle.warmWrites(syncLease.isOwner);
     const [appResult, dbResult, moderationResult] = await Promise.allSettled([
       traceBrowserStartup('client.boot.app', args.loadApp),
       openAppLocalDb(args),
@@ -413,41 +447,25 @@ export async function createAppLocalSyncEngine(
     const { engine, db } = await buildOnUsableDb(
       args,
       appResult.value,
-      {
-        result: dbResult,
-        held,
-        isOwner: syncLease.isOwner,
-      },
+      { result: dbResult, held, isOwner: syncLease.isOwner },
       lifecycle
     );
     pubsubUrlHolderFor(args.databaseName).url = await traceBrowserStartup(
       'client.boot.config',
       () => readPubSubUrl(db)
     );
-    const disconnect = engine.disconnect.bind(engine);
-    return {
-      ...engine,
-      ensurePush: () => {
-        void readPubSubUrl(db).then((url) => {
-          pubsubUrlHolderFor(args.databaseName).url = url;
-          engine.ensurePush();
-        });
-      },
-      disconnect: async () => {
-        try {
-          await disconnect();
-        } finally {
-          releasePubSubUrlForDatabase(args.databaseName);
-          lifecycle.dispose();
-          syncLease.release();
-        }
-      },
-    };
+    return attachEngineTeardown({
+      engine,
+      db,
+      databaseName: args.databaseName,
+      lifecycle,
+      lease: syncLease,
+    });
   } catch (error: unknown) {
     releasePubSubUrlForDatabase(args.databaseName);
     lifecycle.dispose();
     await held.db?.disconnect().catch(() => undefined);
-    syncLease.release();
+    syncLease?.release();
     throw error;
   }
 }

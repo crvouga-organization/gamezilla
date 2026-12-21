@@ -41,9 +41,12 @@ function unescape(text: string): string {
 }
 
 function withoutTags(markup: string): string {
-  let text = markup;
-  for (let pass = 0; pass < markup.length; pass++) {
-    text = text.replace(/<[^>]*>/g, '');
+  let text = '';
+  let insideTag = false;
+  for (const character of markup) {
+    if (character === '<') insideTag = true;
+    else if (insideTag && character === '>') insideTag = false;
+    else if (!insideTag) text += character;
   }
   return text;
 }

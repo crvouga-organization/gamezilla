@@ -4,6 +4,7 @@ import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-o
 import { CHESS_HARNESS_ACTIONS } from '@libs/chess-puzzle-harness-ts/chess-actions';
 import { seedChessPuzzlesForHarness } from '@libs/chess-puzzle-harness-ts/chess-harness-seed';
 import { nextPuzzleDifferent } from '@libs/chess-puzzle-harness-ts/chess-properties';
+import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
 import { FRIENDS_HARNESS_ACTIONS } from '@libs/friends-harness-ts/friends-actions';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import type { HarnessComposition } from '@libs/harness-ts/composition';
@@ -49,6 +50,7 @@ export const APP_COMPOSITION: HarnessComposition = {
   billingOffer: PLUS_MEMBERSHIP_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],
   actions: [
+    preparePuzzleModelPool,
     prepareRecoveryCopy,
     recoverApp,
     recordTrail,

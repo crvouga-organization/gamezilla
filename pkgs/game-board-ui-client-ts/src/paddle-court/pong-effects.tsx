@@ -130,7 +130,6 @@ function FlightEffects(props: EffectProps) {
           stroke-dasharray="12 8"
         />
       </Show>
-
       <g
         transform={`translate(${props.state.stats?.x ?? 0} ${props.state.stats?.y ?? 0})`}
         opacity={impact() / 12}

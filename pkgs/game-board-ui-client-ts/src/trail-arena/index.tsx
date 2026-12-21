@@ -132,6 +132,7 @@ export function TrailArena(props: TrailArenaProps): JSX.Element {
       data-height={props.height}
       data-rider-count={props.riders.length}
       data-board-sizing="width"
+      data-board-fits="itself"
       data-board-drawing
       {...dataAttrs({ component: 'TrailArena', testid: props.testId })}
       role="application"

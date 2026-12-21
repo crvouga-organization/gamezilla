@@ -397,7 +397,6 @@ function AttemptPanel(props: {
         </Section>
       </Show>
       <MorePuzzles attempt={props.attempt} />
-      <AttemptBookmark attempt={props.attempt} />
       <AttemptFigures attempt={props.attempt} />
       <AttemptStars attempt={props.attempt} />
       <ContentAttemptSaveStatus
@@ -419,10 +418,11 @@ function AttemptPanel(props: {
 }
 
 /**
- * `progress`: where the attempt stands (its place in its pack, how much of
- * the pack is solved and the way on, the game's figures, the save status,
- * the completion), then the earlier positions kept for it, and the way
- * back to the board. A solved puzzle on its own leads on to more puzzles.
+ * `progress`: the way back to the board and the bookmark, then where the
+ * attempt stands (its place in its pack, how much of the pack is solved and
+ * the way on, the game's figures, the save status, the completion), then the
+ * earlier positions kept for it. A solved puzzle on its own leads on to more
+ * puzzles.
  */
 export function ContentAttemptProgressView(props: {
   view: PuzzlePackStageScreenViewProps;
@@ -430,9 +430,6 @@ export function ContentAttemptProgressView(props: {
   const { t } = useLingui();
   return (
     <Section purpose="chapter" dataSet={{ testid: 'content-attempt-progress' }}>
-      <AttemptPanel attempt={props.view} />
-      {props.view.keptPositions}
-      {props.view.report}
       <Action
         scope="step"
         purpose="alternative"
@@ -441,6 +438,10 @@ export function ContentAttemptProgressView(props: {
         run={() => props.view.onOpen({ screen: 'attempt' })}
         dataSet={{ testid: 'content-return-board' }}
       />
+      <AttemptBookmark attempt={props.view} />
+      <AttemptPanel attempt={props.view} />
+      {props.view.keptPositions}
+      {props.view.report}
     </Section>
   );
 }
