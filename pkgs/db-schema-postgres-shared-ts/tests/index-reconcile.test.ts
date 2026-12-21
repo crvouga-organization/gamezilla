@@ -205,62 +205,74 @@ test('a locked computed rewrite advances past a NULL source and updates only the
   }
 });
 
-test('catalog distinguishes a valid full unique index from a partial, interrupted or nonunique build', async () => {
+const CATALOG_INDEX_FIXTURES = [
+  ['full_key', 1, 1, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['partial_key', 1, 1, 'btree', 1, 2, 2, '["slug","body"]', 0],
+  ['interrupted', 1, 0, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['ordinary', 0, 1, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['empty_cols', 0, 1, 'btree', 0, 0, 0, null, 0],
+] as const;
+
+function createCatalogIndexFixtureDb(): Database {
   const db = new Database(':memory:');
-  try {
+  db.run(
+    'CREATE TABLE pg_index_fixture (indexname TEXT, tablename TEXT, indisunique INTEGER, indisvalid INTEGER, access_method TEXT, has_predicate INTEGER, indnkeyatts INTEGER, indnatts INTEGER, key_columns TEXT, has_expr INTEGER)'
+  );
+  for (const row of CATALOG_INDEX_FIXTURES) {
     db.run(
-      'CREATE TABLE pg_indexes (indexname TEXT, tablename TEXT, indexdef TEXT, schemaname TEXT)'
+      "INSERT INTO pg_index_fixture VALUES (?, 'notes', ?, ?, ?, ?, ?, ?, ?, ?)",
+      [...row]
     );
-    for (const [name, kind, predicate] of [
-      ['full_key', 'UNIQUE ', ''],
-      ['partial_key', 'UNIQUE ', ' WHERE (slug IS NOT NULL)'],
-      ['interrupted', 'UNIQUE ', ''],
-      ['ordinary', '', ''],
-    ] as const) {
-      db.run("INSERT INTO pg_indexes VALUES (?, 'notes', ?, 'public')", [
-        name,
-        `CREATE ${kind}INDEX ${name} ON public.notes USING btree (slug, body)${predicate}`,
-      ]);
-    }
+  }
+  return db;
+}
+
+test('catalog distinguishes a valid full unique index from a partial, interrupted or nonunique build without querying information_schema or pg_indexes', async () => {
+  const db = createCatalogIndexFixtureDb();
+  try {
     const client = createRecordingPostgresClient(
       createPostgresDbScope('public'),
       {
         async query<T extends Record<string, unknown>>(q: Sql<T>) {
-          if (q.sql.includes('FROM pg_indexes'))
-            return db
-              .query<T, SQLQueryBindings[]>(q.sql)
-              .all(...q.values.map(scalar));
-          if (q.sql.includes('NOT i.indisvalid'))
-            return db.query<T, []>("SELECT 'interrupted' AS name").all();
+          if (q.sql.includes('FROM pg_index i')) {
+            return db.query<T, []>('SELECT * FROM pg_index_fixture').all();
+          }
           return [];
         },
       }
     );
+    const emptyCatalog = await readPostgresCatalogForTables(client, []);
+    expect(emptyCatalog.tables.size).toBe(0);
+    expect(emptyCatalog.indexes).toEqual([]);
     const catalog = await readPostgresCatalogForTables(client, ['notes']);
     expect(
-      client.calls.filter((call) => /information_schema/i.test(call.sql))
+      client.calls.filter((call) =>
+        /\b(information_schema|pg_indexes)\b/i.test(call.sql)
+      )
     ).toEqual([]);
     expect(
       client.calls.some((call) => /FROM pg_attribute\b/i.test(call.sql))
     ).toBe(true);
     expect(
-      client.calls.some((call) => /FROM pg_constraint\b/i.test(call.sql))
+      client.calls.some((call) => /JOIN pg_constraint\b/i.test(call.sql))
+    ).toBe(true);
+    expect(
+      client.calls.some((call) => /FROM pg_index i\b/i.test(call.sql))
     ).toBe(true);
     expect(
       catalog.indexes.map((ix) => [
         ix.name,
         ix.fullUniqueKey,
         ix.invalid ?? false,
+        ix.columns.join(','),
       ])
     ).toEqual([
-      ['full_key', true, false],
-      ['partial_key', false, false],
-      ['interrupted', true, true],
-      ['ordinary', false, false],
+      ['full_key', true, false, 'slug,body'],
+      ['partial_key', false, false, 'slug,body'],
+      ['interrupted', true, true, 'slug,body'],
+      ['ordinary', false, false, 'slug,body'],
+      ['empty_cols', false, false, ''],
     ]);
-    expect(
-      catalog.indexes.every((ix) => ix.columns.join(',') === 'slug,body')
-    ).toBe(true);
   } finally {
     db.close();
   }

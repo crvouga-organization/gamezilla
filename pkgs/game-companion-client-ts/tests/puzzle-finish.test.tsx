@@ -30,7 +30,7 @@ test('PuzzleFinish marks the board wrapper only while flashing', () => {
   ).not.toBeNull();
 });
 
-test('the puzzle completion checkmark is a centered standard-size overlay that preserves its 1:1 aspect ratio', () => {
+test('the puzzle completion checkmark scales consistently with the board while preserving its 1:1 aspect ratio', () => {
   const match =
     /\.puzzle\[data-puzzle-flash\][\s\S]*?::before\s*\{([\s\S]*?)\n\}/.exec(
       FINISH_CSS
@@ -43,8 +43,10 @@ test('the puzzle completion checkmark is a centered standard-size overlay that p
   expect(block).toContain('position: absolute;');
   expect(block).toContain('inset: 0;');
   expect(block).toContain('margin: auto;');
-  expect(block).toMatch(/width:\s*min\([^;]+rem,\s*\d+%\);/);
-  expect(block).toMatch(/height:\s*min\([^;]+rem,\s*\d+%\);/);
+  expect(block).not.toMatch(/width:\s*min\([^;]+rem/);
+  expect(block).not.toMatch(/height:\s*min\([^;]+rem/);
+  expect(block).toMatch(/width:\s*82%;/);
+  expect(block).toMatch(/height:\s*82%;/);
 
   expect(block).toContain("viewBox='0 0 100 100'");
   expect(block).toContain('mask-size: contain;');
