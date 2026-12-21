@@ -4,11 +4,14 @@ import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-
 import { choosePuzzleContinuationMutation } from '@libs/game-puzzle-shared-ts/choose-attempt-position-mutation';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-content-mutation';
+import { editPuzzlePackMutation } from '@libs/game-puzzle-shared-ts/edit-pack-mutation';
+import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { restartPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/restart-attempt-mutation';
 import { savePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/save-content-draft-mutation';
 import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
+import { validatePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/validate-content-mutation';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
@@ -264,22 +267,24 @@ test('createPuzzleContent, savePuzzleContentDraft, and startPuzzlePlaytest each 
   try {
     expect(await createContentDoc(db)).toBeLessThanOrEqual(2);
 
-    const saveWaves = await measureContentWaves(db, (tx) =>
-      savePuzzleContentDraftMutation.run(
+    const saveArgs = {
+      documentId: 'doc-1',
+      draftId: 'draft-1',
+      parentId: 'draft-0',
+      body: {
+        title: 'Draft 1',
+        description: 'updated',
+        difficulty: 'medium',
+        definition: 'def-1',
+      },
+    };
+    const saveWaves = await measureContentWaves(db, (tx) => {
+      savePuzzleContentDraftMutation.readAhead?.(tx, saveArgs);
+      return savePuzzleContentDraftMutation.run(
         { tx, env: CONTENT_ENV },
-        {
-          documentId: 'doc-1',
-          draftId: 'draft-1',
-          parentId: 'draft-0',
-          body: {
-            title: 'Draft 1',
-            description: 'updated',
-            difficulty: 'medium',
-            definition: 'def-1',
-          },
-        }
-      )
-    );
+        saveArgs
+      );
+    });
     expect(saveWaves).toBeLessThanOrEqual(2);
 
     const playtestWaves = await measureContentWaves(db, (tx) =>
@@ -441,6 +446,64 @@ test('startPuzzleAttempt, changePuzzleAttempt, choosePuzzleContinuation, and res
       }>`SELECT conflicted FROM puzzle_content_positions WHERE id = ${'pos-branch'}`
     );
     expect(Boolean(branch?.conflicted)).toBe(true);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('editPuzzlePack, validatePuzzleContentDraft, and publishPuzzleContent seal at write and collapse serial save waves', async () => {
+  const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
+  try {
+    await createContentDoc(db);
+    const validate = validatePuzzleContentDraftMutation(CATALOG);
+    const publish = publishPuzzleContentMutation(CATALOG);
+    expect(editPuzzlePackMutation.sealsAtWrite).toBe(true);
+    expect(editPuzzlePackMutation.readAhead).toBeDefined();
+    expect(validate.sealsAtWrite).toBe(true);
+    expect(validate.readAhead).toBeDefined();
+    expect(publish.sealsAtWrite).toBe(true);
+    expect(publish.readAhead).toBeDefined();
+
+    const validateWaves = await measureContentWaves(db, (tx) => {
+      const args = { documentId: 'doc-1', draftId: 'draft-0' };
+      validate.readAhead?.(tx, args);
+      return validate.run({ tx, env: CONTENT_ENV }, args);
+    });
+    expect(validateWaves).toBeLessThanOrEqual(2);
+
+    const publishWaves = await measureContentWaves(db, (tx) => {
+      const args = { documentId: 'doc-1', draftId: 'draft-0' };
+      publish.readAhead?.(tx, args);
+      return publish.run({ tx, env: CONTENT_ENV }, args);
+    });
+    expect(publishWaves).toBeLessThanOrEqual(3);
+
+    await createPuzzleContentMutation(CATALOG).run(
+      { tx: db, env: CONTENT_ENV },
+      {
+        documentId: 'pack-1',
+        draftId: 'pack-draft-0',
+        gameId: 'counter',
+        kind: 'pack',
+        body: {
+          title: 'Pack 0',
+          description: '',
+          difficulty: 'easy',
+          definition: JSON.stringify({ items: [] }),
+        },
+      }
+    );
+    const packEditWaves = await measureContentWaves(db, (tx) => {
+      const args = {
+        documentId: 'pack-1',
+        parentId: 'pack-draft-0',
+        draftId: 'pack-draft-1',
+        edit: { kind: 'add' as const, puzzleId: 'doc-1' },
+      };
+      editPuzzlePackMutation.readAhead?.(tx, args);
+      return editPuzzlePackMutation.run({ tx, env: CONTENT_ENV }, args);
+    });
+    expect(packEditWaves).toBeLessThanOrEqual(3);
   } finally {
     await db.disconnect();
   }

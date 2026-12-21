@@ -15,7 +15,10 @@ import {
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
-import { MultiplayerGameRepository } from './game-repository';
+import {
+  MultiplayerGameRepository,
+  readMultiplayerCommandReceipt,
+} from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { isMatchIntentKind, type MatchDecision } from './match-intent';
@@ -45,7 +48,7 @@ export type GameCommandArgs = z.infer<typeof gameCommandArgs>;
 export function readGameCommandAhead(
   tx: MutationDb,
   args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
-  auth?: MutationReadAheadAuth
+  auth: MutationReadAheadAuth | undefined
 ): void {
   void readParticipantGameRow(tx, args.spaceId, args.gameId);
   if (auth === undefined) return;
@@ -54,10 +57,7 @@ export function readGameCommandAhead(
     accountId: auth.accountId,
     deviceId: auth.deviceId,
   });
-  void new MultiplayerGameRepository(tx).readReceipt(
-    auth.actorId,
-    args.requestId
-  );
+  void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
 }
 
 export function gameCommandPrefetchTopics(
@@ -180,6 +180,36 @@ async function decideCommand(
   );
 }
 
+type DeviceControlCheck = Promise<
+  { readonly ok: true } | { readonly ok: false; readonly error: unknown }
+>;
+
+function startDeviceControlCheck(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  receiptP: Promise<unknown>
+): DeviceControlCheck | undefined {
+  if (args.kind === 'settle') return undefined;
+  return receiptP.then(
+    (receipt) =>
+      receipt !== undefined
+        ? { ok: true as const }
+        : requireMultiplayerDeviceControl(ctx, args).then(
+            () => ({ ok: true as const }),
+            (error: unknown) => ({ ok: false as const, error })
+          ),
+    () => ({ ok: true as const })
+  );
+}
+
+async function assertDeviceControl(
+  check: DeviceControlCheck | undefined
+): Promise<void> {
+  if (check === undefined) return;
+  const result = await check;
+  if (!result.ok) throw result.error;
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
@@ -230,13 +260,15 @@ export async function runGameCommand(
   }
   const nowMs = serverNow().getTime();
   const repository = new MultiplayerGameRepository(ctx.tx);
+  const receiptP = repository.readReceipt(ctx.env.actorId, args.requestId);
+  const deviceControlP = startDeviceControlCheck(ctx, args, receiptP);
   const [{ permissions, game: stored }, receipt] = await Promise.all([
     requireMultiplayerParticipantGame(ctx, args),
-    repository.readReceipt(ctx.env.actorId, args.requestId),
+    receiptP,
   ]);
   requireInMutationSnapshot(permissions, permission);
   if (repository.checkReceipt(receipt, args.gameId, args.kind)) return;
-  if (args.kind !== 'settle') await requireMultiplayerDeviceControl(ctx, args);
+  await assertDeviceControl(deviceControlP);
   if (args.kind === 'settle' && stored.outcome !== 'ongoing') return;
   requireGameNotPaused(stored);
   const rules = requireTurnGames(ctx.env);

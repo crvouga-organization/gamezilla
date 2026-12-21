@@ -99,9 +99,11 @@ export async function validatePackDefinition(
         'A puzzle may appear only once in a pack. Remove its duplicate.'
       );
     seen.add(item.puzzleId);
-    const issue = await packItemIssue(tx, doc, item);
-    if (issue !== null) return issue;
   }
+  const issues = await Promise.all(
+    pack.items.map((item) => packItemIssue(tx, doc, item))
+  );
+  for (const issue of issues) if (issue !== null) return issue;
   return { valid: true };
 }
 
@@ -111,19 +113,22 @@ export async function resolvePackDraft(
 ): Promise<string> {
   const pack = decodePackDefinition(text);
   if (pack === null) return text;
-  const items = [];
-  for (const item of pack.items) {
-    const puzzle =
-      item.revisionId === null
-        ? await readContentDocument(tx, item.puzzleId)
-        : null;
-    items.push({
-      ...item,
-      revisionId:
-        item.revisionId ??
-        (puzzle?.status === 'published' ? puzzle.published_revision_id : null),
-    });
-  }
+  const items = await Promise.all(
+    pack.items.map(async (item) => {
+      const puzzle =
+        item.revisionId === null
+          ? await readContentDocument(tx, item.puzzleId)
+          : null;
+      return {
+        ...item,
+        revisionId:
+          item.revisionId ??
+          (puzzle?.status === 'published'
+            ? puzzle.published_revision_id
+            : null),
+      };
+    })
+  );
   return JSON.stringify({ items });
 }
 

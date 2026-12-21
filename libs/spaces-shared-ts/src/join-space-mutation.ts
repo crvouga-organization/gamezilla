@@ -17,9 +17,11 @@ import type {
   MutationCtx,
   MutationDb,
   MutationReadAheadAuth,
+  TopicPrefetchRow,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
 import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   getSpaceHost,
@@ -41,6 +43,62 @@ type ExistingSeat = {
   readonly joined: boolean | number;
   readonly deleted_at: string | null;
 };
+
+function isExistingSeats(value: unknown): value is ExistingSeat[] {
+  return Array.isArray(value);
+}
+
+function readExistingSeatCached(
+  tx: MutationDb,
+  seatId: string
+): Promise<ExistingSeat[]> {
+  return rememberRead(
+    tx,
+    `join-space:seat:${seatId}`,
+    () =>
+      tx.query(sql<ExistingSeat>`
+        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
+        WHERE id = ${seatId}
+        LIMIT 1
+      `),
+    isExistingSeats
+  );
+}
+
+function joinSpacePrefetchTopics(
+  args: { readonly spaceId: string },
+  ctx: TopicMapCtx
+): readonly TopicPrefetchRow[] {
+  const actorId = ctx.accountId ?? ctx.actorId;
+  if (actorId.length === 0) return [];
+  const actorMemberId = resolveSpaceMemberId(actorId);
+  return [
+    {
+      table: 'spaces_users',
+      row: { space_id: args.spaceId, user_id: actorMemberId },
+      match: (row) =>
+        row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
+    },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: ctx.deviceId },
+      match: () => true,
+    },
+  ];
+}
+
+function readJoinSpaceAhead(
+  tx: MutationDb,
+  args: { readonly spaceId: string },
+  auth: MutationReadAheadAuth | undefined
+): void {
+  void getSpaceHost(tx, args.spaceId).catch(() => undefined);
+  if (auth === undefined) return;
+  const actorId = auth.accountId ?? auth.actorId;
+  if (actorId.length === 0) return;
+  const seatId = spaceUserEntityId(args.spaceId, resolveSpaceMemberId(actorId));
+  void readExistingSeatCached(tx, seatId);
+}
 
 function assertSpaceNotStopped(row: SpaceHost): void {
   if (isSpaceStopped(row)) {
@@ -152,58 +210,6 @@ async function transferHostIfHosting(
   `);
 }
 
-function isExistingSeats(value: unknown): value is ExistingSeat[] {
-  return Array.isArray(value);
-}
-
-function readExistingSeat(
-  tx: MutationDb,
-  seatId: string
-): Promise<ExistingSeat[]> {
-  return rememberRead(
-    tx,
-    `join-space:seat:${seatId}`,
-    () =>
-      tx.query(sql<ExistingSeat>`
-        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
-        WHERE id = ${seatId}
-        LIMIT 1
-      `),
-    isExistingSeats
-  );
-}
-
-function readJoinSpaceAhead(
-  tx: MutationDb,
-  args: { readonly spaceId: string },
-  auth?: MutationReadAheadAuth
-): void {
-  void getSpaceHost(tx, args.spaceId).catch(() => undefined);
-  if (auth === undefined) return;
-  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
-  void readExistingSeat(tx, spaceUserEntityId(args.spaceId, actorMemberId));
-}
-
-function joinSpacePrefetchTopics(
-  args: { readonly spaceId: string },
-  auth: MutationReadAheadAuth
-) {
-  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
-  return [
-    {
-      table: 'spaces_users',
-      row: { space_id: args.spaceId, user_id: actorMemberId },
-      match: (row: Readonly<Record<string, unknown>>) =>
-        row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
-    },
-    {
-      table: 'spaces_open_sessions',
-      row: { space_id: args.spaceId, device_id: auth.deviceId },
-      match: () => true,
-    },
-  ] as const;
-}
-
 export const joinSpaceMutation = defineMutation({
   name: 'joinSpace',
   sealsAtWrite: true,
@@ -217,7 +223,7 @@ export const joinSpaceMutation = defineMutation({
     const id = spaceUserEntityId(spaceId, actorMemberId);
     const [row, present, permissions] = await Promise.all([
       getSpaceHost(tx, spaceId),
-      readExistingSeat(tx, id),
+      readExistingSeatCached(tx, id),
       readMutationPermissionSnapshot(ctx),
     ]);
     assertSpaceNotStopped(row);

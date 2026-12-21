@@ -5,6 +5,7 @@ import {
 } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationCtx,
+  type MutationDb,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
@@ -66,6 +67,31 @@ function draftPairKey(parentId: string, draftId: string): string {
   return `puzzle-content-draft-pair:${parentId}:${draftId}`;
 }
 
+export function readContentDocumentCached(
+  tx: MutationDb,
+  documentId: string
+): Promise<ContentDocument | null> {
+  return rememberRead(
+    tx,
+    documentKey(documentId),
+    () => readContentDocument(tx, documentId),
+    isContentDocument
+  );
+}
+
+export function readContentDraftPairCached(
+  tx: MutationDb,
+  parentId: string,
+  draftId: string
+): Promise<ReadonlyMap<string, ContentDraft>> {
+  return rememberRead(
+    tx,
+    draftPairKey(parentId, draftId),
+    () => readContentDraftPair(tx, parentId, draftId),
+    isDraftPair
+  );
+}
+
 function queueDraftSaveWrites(input: {
   readonly ctx: MutationCtx;
   readonly draftId: string;
@@ -112,6 +138,40 @@ function queueDraftSaveWrites(input: {
   return writes;
 }
 
+export async function writeSavedDraft(input: {
+  readonly ctx: MutationCtx;
+  readonly doc: { readonly id: string; readonly owner_id: string };
+  readonly parent: ContentDraft;
+  readonly existing: ContentDraft | null;
+  readonly draftId: string;
+  readonly body: ContentBody;
+}): Promise<void> {
+  const { ctx, doc, parent, existing, draftId, body } = input;
+  if (existing !== null) {
+    assertExistingDraftMatches(existing, {
+      documentId: doc.id,
+      parentId: parent.id,
+      body,
+    });
+  }
+  const evidence =
+    parent.definition === body.definition ? parent.validation_solution : null;
+  const writes = Promise.all(
+    queueDraftSaveWrites({
+      ctx,
+      draftId,
+      parentId: parent.id,
+      doc,
+      body,
+      evidence,
+      insert: existing === null,
+    })
+  );
+  await (doc.owner_id === ctx.env.actorId
+    ? finishWriteWave(ctx.tx, writes)
+    : writes);
+}
+
 export const savePuzzleContentDraftMutation = defineMutation({
   name: 'savePuzzleContentDraft',
   sealsAtWrite: true,
@@ -124,61 +184,25 @@ export const savePuzzleContentDraftMutation = defineMutation({
     })
     .strict(),
   readAhead(tx, args) {
-    void rememberRead(
-      tx,
-      documentKey(args.documentId),
-      () => readContentDocument(tx, args.documentId),
-      isContentDocument
-    );
-    void rememberRead(
-      tx,
-      draftPairKey(args.parentId, args.draftId),
-      () => readContentDraftPair(tx, args.parentId, args.draftId),
-      isDraftPair
-    );
+    void readContentDocumentCached(tx, args.documentId);
+    void readContentDraftPairCached(tx, args.parentId, args.draftId);
   },
   async run(ctx, args) {
     const [rawDoc, drafts, decider] = await Promise.all([
-      rememberRead(
-        ctx.tx,
-        documentKey(args.documentId),
-        () => readContentDocument(ctx.tx, args.documentId),
-        isContentDocument
-      ),
-      rememberRead(
-        ctx.tx,
-        draftPairKey(args.parentId, args.draftId),
-        () => readContentDraftPair(ctx.tx, args.parentId, args.draftId),
-        isDraftPair
-      ),
+      readContentDocumentCached(ctx.tx, args.documentId),
+      readContentDraftPairCached(ctx.tx, args.parentId, args.draftId),
       scopedMutationDecider(ctx),
     ]);
     const doc = await requireAuthorOfDocument(ctx, rawDoc, undefined, decider);
     const parent = requireDraftOf(doc, drafts.get(args.parentId) ?? null);
     const existing = drafts.get(args.draftId) ?? null;
-    if (existing !== null) {
-      assertExistingDraftMatches(existing, {
-        documentId: doc.id,
-        parentId: args.parentId,
-        body: args.body,
-      });
-    }
-    const body = args.body;
-    const evidence =
-      parent.definition === body.definition ? parent.validation_solution : null;
-    await finishWriteWave(
-      ctx.tx,
-      Promise.all(
-        queueDraftSaveWrites({
-          ctx,
-          draftId: args.draftId,
-          parentId: args.parentId,
-          doc,
-          body,
-          evidence,
-          insert: existing === null,
-        })
-      )
-    );
+    await writeSavedDraft({
+      ctx,
+      doc,
+      parent,
+      existing,
+      draftId: args.draftId,
+      body: args.body,
+    });
   },
 });

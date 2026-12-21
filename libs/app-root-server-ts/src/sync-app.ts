@@ -211,12 +211,15 @@ function syncEngineRequestSettings(
   );
   const prefetchAccountPrivacy =
     'profile_account_privacy' in deps.app.schema._declared.tables;
+  const prefetchPopulationOwnership =
+    'population_users' in deps.app.schema._declared.tables;
   const authHintCache = createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
     resolveAuth: (request, sql) =>
       resolveSaveAuth(request, sql, {
         prefetchAccountPrivacy,
+        prefetchPopulationOwnership,
         authHintCache,
       }),
     resolveAuthHint: (request) => authHintCache.read(request),
