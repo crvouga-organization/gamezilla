@@ -9,6 +9,10 @@ import type {
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report';
 import { isPlacedRoundRequest, runRoundInPlacedFetch } from './placed-schedule';
+import {
+  corsAllowedOriginsForEnv,
+  preflightResponse,
+} from './worker-route-responses';
 
 export { PubSubHub } from './pubsub-hub';
 export { RoomServer } from './room';
@@ -19,6 +23,11 @@ function isRootHealthRequest(pathname: string, method: string): boolean {
     return method === 'GET';
   }
   return false;
+}
+
+async function warmProductServer(env: ApiWorkerEnv): Promise<void> {
+  const product = await import('./product-server');
+  await product.warmProductApp(env);
 }
 
 async function runPlacedRound(
@@ -56,6 +65,16 @@ export default {
     ) {
       const { handleRootBugReport } = await import('./root-bug-report-boot');
       return handleRootBugReport(request, env, ctx);
+    }
+    if (request.method === 'OPTIONS') {
+      const preflight = preflightResponse(
+        request,
+        corsAllowedOriginsForEnv(env, request)
+      );
+      if (preflight.ok) {
+        ctx.waitUntil(warmProductServer(env).catch(() => undefined));
+      }
+      return preflight;
     }
     const product = await import('./product-server');
     return product.default.fetch(request, env, ctx);

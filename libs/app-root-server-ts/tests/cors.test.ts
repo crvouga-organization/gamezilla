@@ -63,6 +63,13 @@ async function reflectsOriginOnRawResponse(): Promise<void> {
   );
 }
 
+function normalizedAllowHeaders(res: Response): string[] {
+  return (res.headers.get('Access-Control-Allow-Headers') ?? '')
+    .split(',')
+    .map((header) => header.trim().toLowerCase())
+    .filter((header) => header.length > 0);
+}
+
 async function answersOptionsWith204(): Promise<void> {
   const app = new Hono()
     .use('*', apiCors)
@@ -78,8 +85,14 @@ async function answersOptionsWith204(): Promise<void> {
   expect(res.headers.get('Access-Control-Allow-Origin')).toBe(
     'http://localhost:5173'
   );
-  expect(res.headers.get('Access-Control-Allow-Headers')).toBe(
-    'content-type,x-anon-id'
+  expect(normalizedAllowHeaders(res)).toEqual(
+    expect.arrayContaining([
+      'authorization',
+      'content-type',
+      'traceparent',
+      'x-anon-id',
+      'x-sync-protocol-version',
+    ])
   );
 }
 
@@ -89,7 +102,8 @@ async function letsBrowsersReuseThePreflight(): Promise<void> {
     headers: {
       origin: 'https://www.example.app',
       'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'authorization,content-type,x-anon-id',
+      'Access-Control-Request-Headers':
+        'content-type,x-anon-id,x-sync-protocol-version',
     },
   };
   const url = 'http://harness.local/api/query';
@@ -97,8 +111,18 @@ async function letsBrowsersReuseThePreflight(): Promise<void> {
   for (const res of [
     await app.request(url, init),
     preflightResponse(new Request(url, init)),
-  ])
+  ]) {
     expect(res.headers.get('Access-Control-Max-Age')).toBe('86400');
+    expect(normalizedAllowHeaders(res)).toEqual(
+      expect.arrayContaining([
+        'authorization',
+        'content-type',
+        'traceparent',
+        'x-anon-id',
+        'x-sync-protocol-version',
+      ])
+    );
+  }
 }
 
 async function recreatedResponseLosesBody(): Promise<void> {

@@ -3,9 +3,37 @@ import { resolveWebClientOrigin } from './web-client-origin';
 
 const EXPOSE_HEADERS = 'set-auth-token, traceparent';
 const ALLOW_METHODS = 'GET, HEAD, PUT, POST, PATCH, DELETE, OPTIONS';
-const DEFAULT_ALLOW_HEADERS =
-  'Authorization, Cache-Control, Content-Type, Pragma, x-anon-id';
+const STANDARD_ALLOW_HEADERS = [
+  'Authorization',
+  'Cache-Control',
+  'Content-Type',
+  'Pragma',
+  'traceparent',
+  'x-anon-id',
+  'x-sync-protocol-version',
+] as const;
+const DEFAULT_ALLOW_HEADERS = STANDARD_ALLOW_HEADERS.join(', ');
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
+
+function allowHeadersForPreflight(
+  requestHeaders: string | null | undefined
+): string {
+  const requested = requestHeaders?.trim() ?? '';
+  if (requested.length === 0) return DEFAULT_ALLOW_HEADERS;
+  const merged: string[] = [];
+  const seen = new Set<string>();
+  const add = (header: string): void => {
+    const trimmed = header.trim();
+    if (trimmed.length === 0) return;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(trimmed);
+  };
+  for (const header of requested.split(',')) add(header);
+  for (const header of STANDARD_ALLOW_HEADERS) add(header);
+  return merged.join(', ');
+}
 
 export const MOBILE_APP_ORIGINS = [
   'capacitor://localhost',
@@ -146,11 +174,12 @@ export function buildPreflightResponse(
   headers.set('Access-Control-Allow-Methods', ALLOW_METHODS);
   headers.set('Access-Control-Max-Age', String(PREFLIGHT_MAX_AGE_SECONDS));
   const requested = requestHeaders?.trim() ?? '';
+  headers.set(
+    'Access-Control-Allow-Headers',
+    allowHeadersForPreflight(requestHeaders)
+  );
   if (requested.length > 0) {
-    headers.set('Access-Control-Allow-Headers', requested);
     headers.append('Vary', 'Access-Control-Request-Headers');
-  } else {
-    headers.set('Access-Control-Allow-Headers', DEFAULT_ALLOW_HEADERS);
   }
   return new Response(null, { status: 204, headers });
 }
