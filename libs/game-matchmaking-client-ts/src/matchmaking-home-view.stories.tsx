@@ -120,13 +120,13 @@ export const GuestAllowanceUsed: Story = {
   },
 };
 
-/** J13: the dock's Sign in is the way back to ranked play. */
+/** J13: the modal's Sign in is the way back to ranked play. */
 export const GuestAllowanceSignIn: Story = {
   args: GuestAllowanceUsed.args ?? {},
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByTestId('multiplayer-find-forward')
+      await body.findByTestId('multiplayer-command-denial-action')
     );
     await expect(args.commandDenial?.action?.onPress).toHaveBeenCalledTimes(1);
   },

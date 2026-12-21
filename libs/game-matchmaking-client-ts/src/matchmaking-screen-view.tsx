@@ -9,7 +9,7 @@ import {
   type DenialView,
   Loading,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
@@ -62,8 +62,9 @@ export type MatchmakingScreenViewProps = {
   readonly onLeave: () => void;
   /** Set in the `denied` stage: why, and the way forward. */
   readonly denial?: DenialView | undefined;
-  /** A command the person may not give, such as finishing their current game first. */
+  /** A command the person may not give, such as a daily limit or finishing their current game first. */
   readonly commandDenial?: DenialView | undefined;
+  readonly onDismissCommandDenial?: (() => void) | undefined;
   /** A refused command, in words. */
   readonly error: string | null;
   readonly online: boolean;
@@ -249,7 +250,6 @@ const STAGES_WITH_THEIR_OWN_ALERT_STACK: ReadonlySet<MultiplayerStage> =
 function MatchNotices(props: { match: Props }): JSX.Element {
   return (
     <MultiplayerNotices
-      denial={props.match.commandDenial}
       error={props.match.stage === 'playing' ? null : props.match.error}
       online={props.match.online}
       searching={props.match.stage === 'searching'}
@@ -288,18 +288,8 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       retry={
         Boolean(props.match.error) && props.match.commandDenial === undefined
       }
-      findRefused={
-        props.match.commandDenial !== undefined || !canCommand(props.match)
-      }
+      findRefused={!canCommand(props.match)}
       offline={!props.match.online}
-      forward={
-        props.match.online ? props.match.commandDenial?.action : undefined
-      }
-      denial={
-        props.match.returnTo === undefined
-          ? props.match.commandDenial
-          : undefined
-      }
       ratings={props.match.ratings}
       onChooseTimeControl={props.match.onChooseTimeControl}
       onFind={props.match.onFind}
@@ -567,6 +557,15 @@ export function MatchmakingScreenView(props: Props): JSX.Element {
         <MatchmakingPlayView match={props} />
       </Show>
       <MatchmakingConfirmView match={props} />
+      <Show when={props.commandDenial}>
+        {(denial) => (
+          <Refusal
+            denial={denial()}
+            visible={true}
+            onDismiss={() => props.onDismissCommandDenial?.()}
+          />
+        )}
+      </Show>
     </>
   );
 }

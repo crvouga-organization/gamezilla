@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createSignal, flush } from 'solid-js';
-import { Surface } from '../src/semantic-surface';
+import { Refusal, Surface } from '../src/semantic-surface';
 import { FeedbackRecorder, TaskContext } from './task-context';
 
 test('a stepped dialog sounds only on entering and leaving the task with the current theme', () => {
@@ -96,6 +96,38 @@ test('an initially open modal sounds once and a denial warns only upon entry', (
     setVisible(false);
     flush();
     expect(heard).toEqual(['modal-open', 'warning', 'modal-close']);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('Refusal plays the warning cue when shown and renders artwork above its body', () => {
+  const [visible, setVisible] = createSignal(false);
+  const heard: string[] = [];
+  const view = renderWithI18n(() => (
+    <TaskContext viewport={{ width: 1200, height: 800 }}>
+      <FeedbackRecorder record={(cue) => heard.push(cue)}>
+        <Refusal
+          visible={visible()}
+          onDismiss={() => setVisible(false)}
+          denial={{
+            subject: 'quota',
+            title: "You've reached today's limit",
+            body: 'Come back tomorrow or upgrade to Plus.',
+            dataSet: { testid: 'usage-limit-refusal' },
+          }}
+        />
+      </FeedbackRecorder>
+    </TaskContext>
+  ));
+  try {
+    flush();
+    expect(heard).toEqual([]);
+    setVisible(true);
+    flush();
+    expect(heard).toEqual(['warning']);
+    const dialog = view.getByTestId('usage-limit-refusal');
+    expect(dialog.querySelector('svg, img')).not.toBeNull();
   } finally {
     view.unmount();
   }

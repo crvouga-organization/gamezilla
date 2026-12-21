@@ -378,6 +378,7 @@ export function useMultiplayerControls(
       });
     },
     denial: refusals.denial,
+    clearDenial: refusals.clearDenial,
     error: refusals.error,
     clearError: refusals.clearError,
   };

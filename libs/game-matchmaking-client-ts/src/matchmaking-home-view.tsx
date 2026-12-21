@@ -11,7 +11,6 @@ import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -42,8 +41,7 @@ type FindProps = MultiplayerPlaceFrame & {
   readonly goal?: string | undefined;
   readonly find: MultiplayerFindChoice;
   /**
-   * Searching is refused for now (a guest's daily games are used up): the
-   * notice says why and how to go on, and the command waits, held back.
+   * Searching is held back (offline or device pending).
    */
   readonly findRefused?: boolean | undefined;
   /**
@@ -51,19 +49,6 @@ type FindProps = MultiplayerPlaceFrame & {
    * command it explains, never in a card that can be dismissed.
    */
   readonly offline?: boolean | undefined;
-  /**
-   * The way past a refusal (Sign in, once a guest's games are used): it
-   * takes the dock's place, the one filled command, instead of a Find
-   * that cannot be pressed.
-   */
-  readonly forward?:
-    | { readonly label: string; readonly onPress: () => void }
-    | undefined;
-  /**
-   * Why searching is refused (a guest's daily games are used), said right
-   * over the dock's command that answers it, never a screen away.
-   */
-  readonly denial?: DenialView | undefined;
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChooseTimeControl: (timeControl: string) => void;
@@ -131,32 +116,6 @@ function MatchNotes(props: {
   );
 }
 
-function DockDenial(props: { readonly denial: DenialView }): JSX.Element {
-  const body = () => props.denial.body;
-  return (
-    <>
-      <Narrative
-        purpose="conclusion"
-        update="event"
-        dataSet={body() === undefined ? props.denial.dataSet : undefined}
-      >
-        {props.denial.title}
-      </Narrative>
-      <Show when={body()}>
-        {(text) => (
-          <Narrative
-            purpose="guidance"
-            meaning="inactive"
-            dataSet={props.denial.dataSet}
-          >
-            {text()}
-          </Narrative>
-        )}
-      </Show>
-    </>
-  );
-}
-
 function DockOfflineLine(props: { readonly players: number }): JSX.Element {
   return (
     <Narrative
@@ -210,30 +169,12 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
     <PreparationStep
       task="search"
       progress={
-        <>
-          <Show when={props.match.denial}>
-            {(denial) => <DockDenial denial={denial()} />}
-          </Show>
-          <Show when={props.match.offline === true}>
-            <DockOfflineLine players={props.match.find.players} />
-          </Show>
-        </>
+        <Show when={props.match.offline === true}>
+          <DockOfflineLine players={props.match.find.players} />
+        </Show>
       }
     >
-      <Show when={props.match.forward} keyed>
-        {(forward) => (
-          <Action
-            scope="step"
-            purpose="primary"
-            label={forward.label}
-            run={() => forward.onPress()}
-            dataSet={{ testid: 'multiplayer-find-forward' }}
-          />
-        )}
-      </Show>
-      <Show when={props.match.forward === undefined}>
-        <DockFindButton match={props.match} />
-      </Show>
+      <DockFindButton match={props.match} />
     </PreparationStep>
   );
 }

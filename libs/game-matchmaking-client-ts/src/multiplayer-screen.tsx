@@ -1,6 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
@@ -205,10 +206,6 @@ export function useMultiplayerScreen(props: ScreenProps) {
     pending
   );
   const goal = useGameGoal();
-  const commandDenial = useDenial(
-    props.controls.denial,
-    'multiplayer-command-denial'
-  );
   const simulated = createSignal<SimulationReport | null>(null);
   const arrival = useMatchedCues({
     game: props.data.game,
@@ -228,7 +225,6 @@ export function useMultiplayerScreen(props: ScreenProps) {
         ? undefined
         : multiplayerResultShown(game, props.data.myId());
     },
-    commandDenial,
     confirm: useMultiplayerConfirm(
       props.data,
       props.controls,
@@ -402,6 +398,23 @@ function useDevicePending(stage: () => string): () => boolean {
     (hasRoom && stage() === 'idle' && !synced());
 }
 
+function MultiplayerCommandDenial(props: {
+  readonly controls: ScreenProps['controls'];
+}): JSX.Element {
+  return (
+    <Show when={props.controls.denial()}>
+      {(decision) => (
+        <DenialModal
+          decision={decision()}
+          visible={true}
+          onDismiss={props.controls.clearDenial}
+          testId="multiplayer-command-denial"
+        />
+      )}
+    </Show>
+  );
+}
+
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const content = useMatchContent(props);
@@ -420,7 +433,6 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         stage={screen.stage()}
         onLeave={props.onLeave}
         denial={screen.denial()}
-        commandDenial={screen.commandDenial()}
         error={controls.error()}
         online={sync.status().online}
         devicePending={devicePending()}
@@ -453,6 +465,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         status={<MatchStatus data={data} boardLine={screen.boardLine[0]()} />}
         result={content.navigation.exiting() ? undefined : screen.result()}
       />
+      <MultiplayerCommandDenial controls={controls} />
     </>
   );
 }

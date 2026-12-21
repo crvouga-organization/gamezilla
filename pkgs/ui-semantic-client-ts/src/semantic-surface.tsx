@@ -258,9 +258,9 @@ export function Prompt(
   );
 }
 
-type VictoryProps = Pick<IconProps, 'size' | 'dataSet'>;
+type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
 
-function VictoryPlaceholder(props: VictoryProps): JSX.Element {
+function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
   const edge = (): number =>
     typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
   return (
@@ -268,29 +268,41 @@ function VictoryPlaceholder(props: VictoryProps): JSX.Element {
   );
 }
 
-const victoryArtCache: { component?: Component<VictoryProps> } = {};
+const illustrationCache: {
+  victory?: Component<IllustrationProps>;
+  rewards?: Component<IllustrationProps>;
+} = {};
 const ILLUSTRATION_MODULE = deferredModule(
   () => import('@pkgs/ui-root-client-ts/illustration')
 );
 
-function DeferredVictoryArt(props: VictoryProps): JSX.Element {
+function cachedIllustration(
+  kind: 'victory' | 'rewards'
+): { readonly component: Component<IllustrationProps> } | null {
+  const cached = illustrationCache[kind];
+  return cached === undefined ? null : { component: cached };
+}
+
+function DeferredIllustration(
+  props: IllustrationProps & { readonly kind: 'victory' | 'rewards' }
+): JSX.Element {
   const [loaded, setLoaded] = createSignal<{
-    readonly component: Component<VictoryProps>;
-  } | null>(
-    victoryArtCache.component === undefined
-      ? null
-      : { component: victoryArtCache.component }
-  );
-  if (victoryArtCache.component === undefined) {
+    readonly component: Component<IllustrationProps>;
+  } | null>(cachedIllustration(props.kind));
+  if (illustrationCache[props.kind] === undefined) {
     void ILLUSTRATION_MODULE.load().then((module) => {
-      victoryArtCache.component = module.VictoryArt;
-      setLoaded({ component: module.VictoryArt });
+      illustrationCache.victory = module.VictoryArt;
+      illustrationCache.rewards = module.RewardsArt;
+      setLoaded({
+        component:
+          props.kind === 'victory' ? module.VictoryArt : module.RewardsArt,
+      });
     });
   }
   const Mark = dynamicComponent(
-    () => loaded()?.component ?? VictoryPlaceholder
+    () => loaded()?.component ?? IllustrationPlaceholder
   );
-  return <Mark {...props} />;
+  return <Mark size={props.size} dataSet={props.dataSet} />;
 }
 
 export function Milestone(props: {
@@ -320,7 +332,7 @@ export function Milestone(props: {
           >
             <Section purpose="description">
               <Section purpose="celebration">
-                <DeferredVictoryArt size="2xl" />
+                <DeferredIllustration kind="victory" size="2xl" />
               </Section>
               {props.children}
             </Section>
@@ -348,6 +360,9 @@ export function Refusal(props: {
       title={props.denial.title}
       dataSet={{ component: 'DenialModal', ...props.denial.dataSet }}
     >
+      <Section purpose="celebration">
+        <DeferredIllustration kind="rewards" size="2xl" />
+      </Section>
       <ModalBody message={props.denial.body} />
       <ModalFooter>
         <Show when={props.denial.action}>
