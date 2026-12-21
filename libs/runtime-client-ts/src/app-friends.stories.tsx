@@ -1,5 +1,6 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { AppHost } from './app-host';
 import {
   AVERY,
   CASEY,
@@ -14,7 +15,7 @@ import {
   seedRequest,
   seedSpace,
 } from './app-people.example';
-import { AppStory } from './app-story.example';
+import { AppStory, type AppStoryProps } from './app-story.example';
 
 const FRIENDS = [
   seedPeople,
@@ -28,19 +29,20 @@ const FRIENDS = [
 const meta = {
   id: 'screens-app-friends',
   title: 'Screens/App/Friends',
-  component: AppStory,
+  component: AppHost,
+  render: (args) => <AppStory {...args} />,
   parameters: { liveAudio: true },
   args: {
     path: '/profile/friends',
-    signedIn: true,
+    withSession: true,
     data: FRIENDS,
     answers: {
       onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id, ROBINS_SPACE.id] },
     },
   },
-} satisfies Meta<typeof AppStory>;
+} satisfies Meta<AppStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Friends in a live room come first and can be joined from the list. */
 export const SomeFriendsPlaying: Story = {
@@ -77,7 +79,9 @@ export const SearchFindsWhoAskedYou: Story = {
       'sam'
     );
     await expect(
-      (await canvas.findAllByText('Asked you', undefined, { timeout: 15_000 }))[0]
+      (
+        await canvas.findAllByText('Asked you', undefined, { timeout: 15_000 })
+      )[0]
     ).toBeVisible();
   },
 };

@@ -1,8 +1,9 @@
-import type { RecommendedSpacesResult } from '@libs/spaces-shared-ts/recommended-spaces-query';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import type { RecommendedSpacesResult } from '@libs/spaces-shared-ts/recommended-spaces-query';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { AppHost } from './app-host';
 import {
   type ExampleSpace,
   GAME_NIGHT,
@@ -15,7 +16,7 @@ import {
   seedPeople,
   seedSpace,
 } from './app-people.example';
-import { AppStory } from './app-story.example';
+import { AppStory, type AppStoryProps } from './app-story.example';
 
 const LOADED = { timeout: 15_000 };
 
@@ -25,8 +26,7 @@ function recommended(
 ): RecommendedSpacesResult['spaces'][number] {
   return {
     spaceId: space.id,
-    title:
-      space.title === null ? null : markWritten('spaceTitle', space.title),
+    title: space.title === null ? null : markWritten('spaceTitle', space.title),
     hostId: space.host.id,
     hostUsername: markWritten('username', space.host.username),
     hostAvatarConfig: null,
@@ -45,33 +45,40 @@ const RECOMMENDED: RecommendedSpacesResult = {
   ],
 };
 
+const DISCOVER_ARGS = {
+  data: [seedPeople, seedFriends(JORDAN, MORGAN)],
+  answers: { recommendedSpaces: RECOMMENDED },
+};
+
 const meta = {
   id: 'screens-app-spaces',
   title: 'Screens/App/Spaces',
-  component: AppStory,
+  component: AppHost,
+  render: (args) => <AppStory {...args} />,
   parameters: { liveAudio: true },
-  args: { path: '/', signedIn: true, data: [seedPeople] },
-} satisfies Meta<typeof AppStory>;
+  args: { path: '/', withSession: true, data: [seedPeople] },
+} satisfies Meta<AppStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** A first visit has no spaces yet and offers to sign in to keep progress. */
 export const FirstVisit: Story = {
-  args: { signedIn: false, data: [] },
+  args: { withSession: false, data: [] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText('Sign in to save your progress', undefined, LOADED)
+      await canvas.findByText(
+        'Sign in to save your progress',
+        undefined,
+        LOADED
+      )
     ).toBeVisible();
   },
 };
 
 /** Discover lists spaces to join, with friends' spaces to filter by. */
 export const Discover: Story = {
-  args: {
-    data: [seedPeople, seedFriends(JORDAN, MORGAN)],
-    answers: { recommendedSpaces: RECOMMENDED },
-  },
+  args: DISCOVER_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -85,7 +92,7 @@ export const Discover: Story = {
 
 /** Reporting a space asks first, because it also blocks the host. */
 export const ReportSpace: Story = {
-  args: Discover.args,
+  args: DISCOVER_ARGS,
   play: async (context) => {
     await Discover.play?.(context);
     const page = within(document.body);
@@ -107,7 +114,9 @@ export const Stopped: Story = {
   args: { data: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Stopped', undefined, LOADED));
+    await userEvent.click(
+      await canvas.findByText('Stopped', undefined, LOADED)
+    );
     await expect(
       await canvas.findByText('Chess with friends', undefined, LOADED)
     ).toBeVisible();

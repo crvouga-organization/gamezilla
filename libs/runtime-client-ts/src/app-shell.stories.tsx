@@ -7,8 +7,9 @@ import {
 import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { AppHost } from './app-host';
 import { seedPeople } from './app-people.example';
-import { AppStory } from './app-story.example';
+import { AppStory, type AppStoryProps } from './app-story.example';
 import { APP_SUB_CLIENTS } from './app-sub-clients';
 
 const LOADED = { timeout: 15_000 };
@@ -28,12 +29,13 @@ const WITH_BROKEN_SCREEN = [
 const meta = {
   id: 'screens-app-shell',
   title: 'Screens/App/Shell',
-  component: AppStory,
+  component: AppHost,
+  render: (args) => <AppStory {...args} />,
   parameters: { liveAudio: true },
-  args: { path: '/more', signedIn: true, data: [seedPeople] },
-} satisfies Meta<typeof AppStory>;
+  args: { path: '/more', withSession: true, data: [seedPeople] },
+} satisfies Meta<AppStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Settings, in the shell the whole product shares. */
 export const Settings: Story = {
@@ -92,7 +94,9 @@ export const ScreenCrashed: Story = {
 export const DeviceOffline: Story = {
   args: {
     path: '/more/troubleshooting',
-    env: () => ({ network: createInMemoryNetworkStatePort(networkStateNone()) }),
+    env: () => ({
+      network: createInMemoryNetworkStatePort(networkStateNone()),
+    }),
   },
   play: async ({ canvasElement }) => {
     await expect(
@@ -123,7 +127,7 @@ export const CommandPalette: Story = {
 
 /** The performance monitor floats over any screen until it is hidden. */
 export const PerformanceMonitor: Story = {
-  args: CommandPalette.args,
+  args: { host: { manageShortcutScope: true } },
   play: async (context) => {
     await CommandPalette.play?.(context);
     const page = within(document.body);

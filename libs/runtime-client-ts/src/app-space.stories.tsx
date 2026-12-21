@@ -1,10 +1,8 @@
-import {
-  GameScreenShown,
-  GameSelected,
-} from '@libs/spaces-shared-ts/games';
+import { GameScreenShown, GameSelected } from '@libs/spaces-shared-ts/games';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { AppHost } from './app-host';
 import {
   AVERY,
   type ExampleSpace,
@@ -48,12 +46,13 @@ const CHESS_VS_BOT = [
 const meta = {
   id: 'screens-app-space',
   title: 'Screens/App/Space',
-  component: AppStory,
+  component: AppHost,
+  render: (args) => <AppStory {...args} />,
   parameters: { liveAudio: true },
-  args: { signedIn: true, ...inSpace(HOSTED) },
-} satisfies Meta<typeof AppStory>;
+  args: { withSession: true, ...inSpace(HOSTED) },
+} satisfies Meta<AppStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** The host's own space, open and ready for a game to be picked. */
 export const HostPicksAGame: Story = {
