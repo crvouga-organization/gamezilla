@@ -158,6 +158,7 @@ async function checkTurnSwitchStability(
 
 for (const size of [
   { width: 2560, height: 1318, grids: ['own', 'target'] as const },
+  { width: 2327, height: 1198, grids: ['own', 'target'] as const },
   { width: 1440, height: 844, grids: ['shown'] as const },
 ]) {
   test(`storybook integration: battleship desktop boards stay put when turns switch at ${size.width}x${size.height}`, async ({
@@ -166,3 +167,35 @@ for (const size of [
     await checkTurnSwitchStability(page, info, size);
   });
 }
+
+test('storybook integration: battleship stacks boards in one vertical column on tall desktop stages', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 2327, height: 1198 });
+  await openBattleStory(page, 'screens-games-battleship-board--vs-bot', info);
+  const own = await page
+    .getByTestId('game-session-board-own-grid')
+    .boundingBox();
+  const target = await page
+    .getByTestId('game-session-board-target-grid')
+    .boundingBox();
+  const density = await page
+    .getByRole('button', { name: /likely spots/i })
+    .boundingBox();
+  if (!own || !target || !density)
+    throw new Error('Missing stacked Battleship boards or controls');
+  await page.screenshot({
+    path: info.outputPath('desktop-stacked-2327x1198.png'),
+  });
+  expect(Math.abs(own.x - target.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(own.width - target.width)).toBeLessThanOrEqual(1);
+  expect(target.y).toBeGreaterThanOrEqual(own.y + own.height);
+  expect(own.width).toBeGreaterThanOrEqual(420);
+  expect(target.y + target.height).toBeLessThanOrEqual(1198);
+  expect(density.y).toBeGreaterThanOrEqual(target.y + target.height);
+  expect(density.y + density.height).toBeLessThanOrEqual(1198);
+  await expect(page.locator('[data-game-board-content]')).not.toHaveAttribute(
+    'style',
+    /zoom/
+  );
+});

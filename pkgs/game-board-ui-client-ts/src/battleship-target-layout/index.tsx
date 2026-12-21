@@ -196,14 +196,17 @@ export function wholeBoardFit(measured: {
   contentHeight: number;
   roomHeight: number;
   smallest?: number | undefined;
+  stacked?: number | undefined;
 }): number | undefined {
   if (measured.boardWidth <= 0 || measured.roomHeight <= 0) return undefined;
+  const rows = Math.max(1, measured.stacked ?? 1);
   const overflow =
     Math.ceil(measured.contentHeight) - Math.floor(measured.roomHeight);
-  return Math.max(
-    measured.smallest ?? SMALLEST_WHOLE_BOARD,
-    Math.floor(measured.boardWidth) - overflow
-  );
+  const fitted =
+    rows === 1
+      ? Math.floor(measured.boardWidth) - overflow
+      : Math.floor((rows * measured.boardWidth - overflow) / rows);
+  return Math.max(measured.smallest ?? SMALLEST_WHOLE_BOARD, fitted);
 }
 
 function stageRoom(
@@ -252,20 +255,58 @@ function observeStageRoom(
     }
 }
 
-function isSideBySide(whole: HTMLElement): boolean {
+type PanelArrangement = 'single' | 'side-by-side' | 'stacked';
+
+type PanelLayout = {
+  readonly panels: readonly HTMLElement[];
+  readonly arrangement: PanelArrangement;
+};
+
+function panelLayout(whole: HTMLElement): PanelLayout {
   const panel = whole.closest<HTMLElement>('[data-panel]');
   const pair = panel?.parentElement;
-  if (!panel || !pair) return false;
-  let visible = 0;
+  if (!panel || !pair) return { panels: [], arrangement: 'single' };
+  const panels: HTMLElement[] = [];
   for (const candidate of pair.querySelectorAll<HTMLElement>(
     ':scope > [data-panel]'
   ))
-    if (candidate.getBoundingClientRect().height > 0) visible += 1;
-  return visible > 1;
+    if (candidate.getBoundingClientRect().height > 0) panels.push(candidate);
+  if (panels.length < 2) return { panels, arrangement: 'single' };
+  const [first, second] = panels;
+  if (!first || !second) return { panels, arrangement: 'single' };
+  const arrangement =
+    second.getBoundingClientRect().top >=
+    first.getBoundingClientRect().bottom - 1
+      ? 'stacked'
+      : 'side-by-side';
+  return { panels, arrangement };
 }
 
-function boardContentHeight(whole: HTMLElement, content: HTMLElement): number {
-  if (isSideBySide(whole))
+function stackedBoardWidth(
+  panels: readonly HTMLElement[],
+  fallback: number
+): number {
+  let sum = 0;
+  let count = 0;
+  for (const panel of panels) {
+    const board = panel.querySelector<HTMLElement>(
+      '[data-board-fits="itself"]'
+    );
+    const width = board?.getBoundingClientRect().width ?? 0;
+    if (width > 0) {
+      sum += width;
+      count += 1;
+    }
+  }
+  return count > 0 ? sum / count : fallback;
+}
+
+function boardContentHeight(
+  whole: HTMLElement,
+  content: HTMLElement,
+  arrangement: PanelArrangement
+): number {
+  if (arrangement === 'side-by-side')
     return Math.max(
       0,
       whole.getBoundingClientRect().bottom - content.getBoundingClientRect().top
@@ -273,14 +314,23 @@ function boardContentHeight(whole: HTMLElement, content: HTMLElement): number {
   return Math.max(content.getBoundingClientRect().height, content.scrollHeight);
 }
 
-function fitInput(whole: HTMLElement, room: StageRoom, width: number) {
+function fitInput(
+  whole: HTMLElement,
+  room: StageRoom,
+  width: number,
+  layout: PanelLayout
+) {
   return {
-    boardWidth: width,
-    contentHeight: boardContentHeight(whole, room.content),
+    boardWidth:
+      layout.arrangement === 'stacked'
+        ? stackedBoardWidth(layout.panels, width)
+        : width,
+    contentHeight: boardContentHeight(whole, room.content, layout.arrangement),
     roomHeight: Math.min(
       room.region.clientHeight,
       room.region.getBoundingClientRect().height
     ),
+    stacked: layout.arrangement === 'stacked' ? layout.panels.length : 1,
     smallest:
       whole.dataset['finished'] === 'true'
         ? SMALLEST_WHOLE_BOARD
@@ -327,9 +377,10 @@ function watchWholeBoard(
       setFit(undefined);
       return undefined;
     }
-    const next = wholeBoardFit(fitInput(whole, room, width));
+    const layout = panelLayout(whole);
+    const next = wholeBoardFit(fitInput(whole, room, width, layout));
     const fit = setFit((last) => steadyFit(last, next));
-    if (pair && fit !== undefined && !isSideBySide(whole))
+    if (pair && fit !== undefined && layout.arrangement !== 'side-by-side')
       pair.style.setProperty('--whole-board-fit', `${fit}px`);
     else pair?.style.removeProperty('--whole-board-fit');
     return next;
