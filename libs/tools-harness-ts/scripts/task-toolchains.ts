@@ -10,6 +10,11 @@ export type TaskToolchain = {
 
 export const TASK_TOOLCHAINS: readonly TaskToolchain[] = [
   {
+    taskId: '@pkgs/experience-coverage-harness-ts#test',
+    directory: '.',
+    tools: ['http:chrome-for-testing'],
+  },
+  {
     taskId: '//#task:verify:coverage',
     directory: '.',
     tools: ['http:lean', 'http:apalache', 'java'],
