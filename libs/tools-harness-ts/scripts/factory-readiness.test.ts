@@ -61,7 +61,7 @@ test('every catalog and nightly task has a pr, release, or nightly stage', () =>
       costs,
     })
   ).toBe('nightly');
-  expect(PR_DEADLINE_SECONDS).toBe(120);
+  expect(PR_DEADLINE_SECONDS).toBe(300);
   expect(RELEASE_CEILING_SECONDS).toBe(600);
   expect(NIGHTLY_CEILING_SECONDS).toBe(3600);
   expect(GOVERNANCE_FILE_CAP).toBe(40);

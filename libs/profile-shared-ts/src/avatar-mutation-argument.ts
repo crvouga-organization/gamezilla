@@ -3,9 +3,9 @@ import {
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
-import { approvedChoices } from './avatar-choices';
 import { parseAvatarConfig, serializeAvatarConfig } from './avatar-config';
-import { isStyleKey, loadAvatarStyle } from './dicebear-styles';
+import { approvedChoicesForStyle } from './avatar-style-choices';
+import { isStyleKey } from './avatar-style-keys';
 
 export const avatarConfigArg = z.union([
   z.string(),
@@ -40,10 +40,7 @@ export async function avatarConfigJson(
   const options = { ...avatarConfig.options };
   if (avatarConfig.style === 'initials') delete options['chars'];
   if (Object.keys(options).length > 0) {
-    const choices = approvedChoices(
-      await loadAvatarStyle(avatarConfig.style),
-      options
-    );
+    const choices = approvedChoicesForStyle(avatarConfig.style, options);
     if (Object.keys(choices).length !== Object.keys(options).length)
       throw new MutationError(
         'INVALID_AVATAR_CONFIG',
