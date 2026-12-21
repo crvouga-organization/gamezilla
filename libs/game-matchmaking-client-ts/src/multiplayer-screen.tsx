@@ -435,14 +435,21 @@ function useMatchContent(props: ScreenProps) {
   };
 }
 
-function MultiplayerContent(props: ScreenProps): JSX.Element {
+function useDevicePending(stage: () => string): () => boolean {
   const session = useSpaceSessionStatus();
+  const hasRoom = useHasSpaceRoomSession();
+  const synced = useSpaceRoomStatusField('isSynced');
+  return () =>
+    session?.checking === true ||
+    session?.readOnly === true ||
+    (hasRoom && stage() === 'idle' && !synced());
+}
+
+function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const content = useMatchContent(props);
   const { sync, screen } = content;
-  const hasRoom = useHasSpaceRoomSession();
-  const synced = useSpaceRoomStatusField('isSynced');
-  const searchReady = () => !hasRoom || screen.stage() !== 'idle' || synced();
+  const devicePending = useDevicePending(screen.stage);
   return (
     <>
       <Show when={data.game()}>
@@ -459,8 +466,8 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         commandDenial={screen.commandDenial()}
         watchAd={screen.watchAd()}
         error={controls.error()}
-        online={sync.status().online && searchReady()}
-        devicePending={session?.checking === true || session?.readOnly === true}
+        online={sync.status().online}
+        devicePending={devicePending()}
         find={screen.finding.find()}
         onChooseTimeControl={(timeControl) => {
           controls.clearError();

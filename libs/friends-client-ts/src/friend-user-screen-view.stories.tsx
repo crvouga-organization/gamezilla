@@ -143,9 +143,11 @@ const meta = {
     onChanged: fn(),
     onRequestRemove: fn(),
     onRequestBlock: fn(),
+    onRequestReport: fn(),
     onCancelConfirm: fn(),
     onRemove: resolved(),
     onBlock: resolved(),
+    onReport: resolved(),
   },
 } satisfies Meta<typeof FriendUserScreenView>;
 export default meta;
@@ -258,6 +260,27 @@ export const ConfirmRemove: Story = {
 
 /** Blocking asks first, and says what it stops. */
 export const ConfirmBlock: Story = { args: { confirming: 'block' } };
+
+/** Reporting asks for a reason in one unified dialog before blocking. */
+export const ConfirmReport: Story = {
+  args: { confirming: 'report' },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const submit = await body.findByTestId(
+      Handles.friendBlockConfirm('morgan')
+    );
+    await expect(submit).toBeDisabled();
+    for (const label of ['Offensive content', 'Harassment', 'Spam']) {
+      await expect(
+        await body.findByRole('radio', { name: label })
+      ).toBeVisible();
+    }
+    await userEvent.click(
+      await body.findByTestId(Handles.friendReportReason('harassment'))
+    );
+    await expect(submit).toBeEnabled();
+  },
+};
 
 /** A refused friend change (an unblock, say) is told under the identity. */
 export const RefusedChange: Story = {
@@ -553,7 +576,7 @@ export const SocialStatsTabPrivate: Story = {
   ),
 };
 
-/** The header's More menu on a friend: Remove friend, Block and each report reason. */
+/** The header's More menu on a friend: Remove friend, Block and one unified Report action. */
 export const FriendMenu: Story = {
   args: { status: 'friends' },
   play: async ({ canvasElement }) => {
@@ -562,12 +585,13 @@ export const FriendMenu: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText('Remove friend')).toBeVisible();
     await expect(await body.findByText('Block')).toBeVisible();
+    await expect(await body.findByText('Report and block')).toBeVisible();
     for (const label of [
       'Report offensive content and block',
       'Report harassment and block',
       'Report spam and block',
     ]) {
-      await expect(await body.findByText(label)).toBeVisible();
+      await expect(body.queryByText(label)).toBeNull();
     }
   },
 };
