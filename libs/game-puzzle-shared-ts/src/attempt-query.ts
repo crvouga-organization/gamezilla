@@ -1,7 +1,7 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import {
   DEFAULT_QUERY_LIMIT,
@@ -10,9 +10,98 @@ import {
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
+import {
+  DRAFT_COLUMNS,
+  draftColumns,
+  REVISION_COLUMNS,
+  revisionColumns,
+} from './content-document-query';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
 import { savedStars } from './puzzle-stars';
+
+const ATTEMPT_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'owner_id',
+  'puzzle_id',
+  'source_id',
+  'game_id',
+  'mode',
+  'pack_revision_id',
+  'current_position_id',
+  'activity_order',
+  'rules_version',
+] as const;
+
+const POSITION_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'owner_id',
+  'attempt_id',
+  'parent_id',
+  'history',
+  'conflicted',
+] as const;
+
+const COMPLETION_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'owner_id',
+  'puzzle_id',
+  'puzzle_revision_id',
+  'attempt_id',
+  'position_id',
+  'statistics',
+] as const;
+
+const attemptColumns = sql`
+  attempts.id AS attempts_id,
+  attempts.created_at AS attempts_created_at,
+  attempts.updated_at AS attempts_updated_at,
+  attempts.deleted_at AS attempts_deleted_at,
+  attempts.owner_id AS attempts_owner_id,
+  attempts.puzzle_id AS attempts_puzzle_id,
+  attempts.source_id AS attempts_source_id,
+  attempts.game_id AS attempts_game_id,
+  attempts.mode AS attempts_mode,
+  attempts.pack_revision_id AS attempts_pack_revision_id,
+  attempts.current_position_id AS attempts_current_position_id,
+  attempts.activity_order AS attempts_activity_order,
+  attempts.rules_version AS attempts_rules_version,
+  attempts._attempt_ord AS attempts_ord
+`;
+
+const positionColumns = sql`
+  positions.id AS positions_id,
+  positions.created_at AS positions_created_at,
+  positions.updated_at AS positions_updated_at,
+  positions.deleted_at AS positions_deleted_at,
+  positions.owner_id AS positions_owner_id,
+  positions.attempt_id AS positions_attempt_id,
+  positions.parent_id AS positions_parent_id,
+  positions.history AS positions_history,
+  positions.conflicted AS positions_conflicted
+`;
+
+const completionColumns = sql`
+  completions.id AS completions_id,
+  completions.created_at AS completions_created_at,
+  completions.updated_at AS completions_updated_at,
+  completions.deleted_at AS completions_deleted_at,
+  completions.owner_id AS completions_owner_id,
+  completions.puzzle_id AS completions_puzzle_id,
+  completions.puzzle_revision_id AS completions_puzzle_revision_id,
+  completions.attempt_id AS completions_attempt_id,
+  completions.position_id AS completions_position_id,
+  completions.statistics AS completions_statistics
+`;
 
 type AttemptDetailIds = {
   readonly positions: readonly string[];
@@ -37,6 +126,56 @@ function attemptDetailIds(attempts: readonly QueryRow[]): AttemptDetailIds {
     ),
   };
 }
+
+function projectPrefixedRows(
+  rows: readonly QueryRow[],
+  alias: string,
+  columns: readonly string[]
+): QueryRow[] {
+  return rows.flatMap((row) =>
+    typeof row[`${alias}_id`] === 'string'
+      ? [
+          Object.fromEntries(
+            columns.map((column) => [column, row[`${alias}_${column}`]])
+          ),
+        ]
+      : []
+  );
+}
+
+function splitAttemptBundleRows(rows: readonly QueryRow[]) {
+  const orderedAttempts = rows
+    .filter((row) => typeof row['attempts_id'] === 'string')
+    .sort(
+      (a, b) => Number(a['attempts_ord'] ?? 0) - Number(b['attempts_ord'] ?? 0)
+    )
+    .map((row) =>
+      Object.fromEntries(
+        ATTEMPT_COLUMNS.map((column) => [column, row[`attempts_${column}`]])
+      )
+    );
+  return {
+    puzzle_content_attempts: orderedAttempts,
+    puzzle_content_positions: projectPrefixedRows(
+      rows,
+      'positions',
+      POSITION_COLUMNS
+    ),
+    puzzle_content_completions: projectPrefixedRows(
+      rows,
+      'completions',
+      COMPLETION_COLUMNS
+    ),
+    puzzle_content_revisions: projectPrefixedRows(
+      rows,
+      'revisions',
+      REVISION_COLUMNS
+    ),
+    puzzle_content_drafts: projectPrefixedRows(rows, 'drafts', DRAFT_COLUMNS),
+  };
+}
+
+const MISSING_RELATION = /no such table|relation "[^"]+" does not exist/;
 
 async function readAttemptDetails(
   ctx: QueryCtx,
@@ -68,19 +207,77 @@ async function readAttemptDetails(
   return { positions, completions, revisions, drafts };
 }
 
-async function loadAttemptDetails(
+function attemptBundleDetailCtes(actor: string) {
+  return sql`
+    positions AS (
+      SELECT * FROM puzzle_content_positions
+      WHERE owner_id = ${actor}
+        AND id IN (SELECT current_position_id FROM attempts WHERE current_position_id IS NOT NULL)
+    ), completions AS (
+      SELECT * FROM puzzle_content_completions
+      WHERE owner_id = ${actor}
+        AND puzzle_revision_id IN (SELECT source_id FROM attempts WHERE mode = 'ordinary')
+    ), revisions AS (
+      SELECT * FROM puzzle_content_revisions
+      WHERE id IN (
+        SELECT source_id FROM attempts WHERE mode = 'ordinary'
+        UNION
+        SELECT pack_revision_id FROM attempts WHERE pack_revision_id IS NOT NULL
+      )
+    ), drafts AS (
+      SELECT * FROM puzzle_content_drafts
+      WHERE owner_id = ${actor}
+        AND id IN (SELECT source_id FROM attempts WHERE mode = 'playtest')
+    ), matching_ids AS (
+      SELECT id FROM attempts
+      UNION SELECT id FROM positions
+      UNION SELECT id FROM completions
+      UNION SELECT id FROM revisions
+      UNION SELECT id FROM drafts
+    ), matching_content AS (
+      SELECT matching_ids.id, ${attemptColumns}, ${positionColumns}, ${completionColumns}, ${revisionColumns}, ${draftColumns}
+      FROM matching_ids
+      LEFT JOIN attempts ON attempts.id = matching_ids.id
+      LEFT JOIN positions ON positions.id = matching_ids.id
+      LEFT JOIN completions ON completions.id = matching_ids.id
+      LEFT JOIN revisions ON revisions.id = matching_ids.id
+      LEFT JOIN drafts ON drafts.id = matching_ids.id
+    )
+    SELECT * FROM matching_content ORDER BY id
+  `;
+}
+
+async function runAttemptBundleOrFallback(
   ctx: QueryCtx,
   actor: string,
-  attempts: readonly QueryRow[]
+  bundleQuery: SqlFragment,
+  fallback: {
+    readonly sql: SqlFragment;
+    readonly limit?: number;
+  }
 ) {
-  const read = await readAttemptDetails(ctx, actor, attemptDetailIds(attempts));
-  return {
-    puzzle_content_attempts: attempts,
-    puzzle_content_positions: read.positions,
-    puzzle_content_completions: read.completions,
-    puzzle_content_revisions: read.revisions,
-    puzzle_content_drafts: read.drafts,
-  };
+  try {
+    return splitAttemptBundleRows(await ctx.db.query(sql`${bundleQuery}`));
+  } catch (error) {
+    if (!MISSING_RELATION.test(String(error))) throw error;
+    const rawAttempts = await ctx.db.query(sql`${fallback.sql}`);
+    const attempts =
+      fallback.limit === undefined
+        ? rawAttempts
+        : rawAttempts.slice(0, fallback.limit);
+    const read = await readAttemptDetails(
+      ctx,
+      actor,
+      attemptDetailIds(attempts)
+    );
+    return {
+      puzzle_content_attempts: attempts,
+      puzzle_content_positions: read.positions,
+      puzzle_content_completions: read.completions,
+      puzzle_content_revisions: read.revisions,
+      puzzle_content_drafts: read.drafts,
+    };
+  }
 }
 
 export const contentAttemptParams = z
@@ -132,13 +329,32 @@ async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
       ? sql`1 = 1`
       : sql`pack_revision_id = ${params.packRevisionId}`;
   const unfinished = params.unfinishedOnly ? unfinishedBy(actor) : sql`1 = 1`;
-  const attempts = (
-    await ctx.db.query(sql`
-      SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-        AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-    `)
-  ).slice(0, CONTENT_PAGE_SIZE);
-  return loadAttemptDetails(ctx, actor, attempts);
+  return runAttemptBundleOrFallback(
+    ctx,
+    actor,
+    sql`
+      WITH attempts AS (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
+          source_id, game_id, mode, pack_revision_id, current_position_id,
+          activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS _attempt_ord
+        FROM puzzle_content_attempts
+        WHERE owner_id = ${actor} AND game_id = ${params.gameId}
+          AND ${selected} AND ${source} AND ${pack} AND ${unfinished}
+        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+        LIMIT 32
+      ), ${attemptBundleDetailCtes(actor)}
+    `,
+    {
+      sql: sql`
+        SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${params.gameId}
+          AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+      `,
+      limit: CONTENT_PAGE_SIZE,
+    }
+  );
 }
 
 type PackAttemptParams = AttemptParams & {
@@ -170,6 +386,32 @@ function within(
   return rows.filter((row) => wanted.has(String(row[column])));
 }
 
+function sliceAttemptDetailsForPack(
+  read: ReturnType<typeof splitAttemptBundleRows>,
+  own: readonly QueryRow[]
+) {
+  const ids = attemptDetailIds(own);
+  return {
+    puzzle_content_attempts: own,
+    puzzle_content_positions: within(
+      read.puzzle_content_positions,
+      'id',
+      ids.positions
+    ),
+    puzzle_content_completions: within(
+      read.puzzle_content_completions,
+      'puzzle_revision_id',
+      ids.editions
+    ),
+    puzzle_content_revisions: within(
+      read.puzzle_content_revisions,
+      'id',
+      ids.revisions
+    ),
+    puzzle_content_drafts: within(read.puzzle_content_drafts, 'id', ids.drafts),
+  };
+}
+
 async function unfinishedPackAttempts(
   ctx: QueryCtx,
   requests: readonly PackAttemptParams[]
@@ -177,39 +419,43 @@ async function unfinishedPackAttempts(
   const actor = ctx.env.actorId;
   const games = [...new Set(requests.map((request) => request.gameId))];
   const packs = [...new Set(requests.map((request) => request.packRevisionId))];
-  const found = await ctx.db.query(sql`
-    SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
-      AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
-      ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-  `);
-  const attempts = requests.map((request) =>
-    found
-      .filter(
-        (row) =>
-          row['game_id'] === request.gameId &&
-          row['pack_revision_id'] === request.packRevisionId
-      )
-      .slice(0, CONTENT_PAGE_SIZE)
-  );
-  const read = await readAttemptDetails(
+  const read = await runAttemptBundleOrFallback(
     ctx,
     actor,
-    attemptDetailIds([...new Set(attempts.flat())])
+    sql`
+      WITH attempts AS (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
+          source_id, game_id, mode, pack_revision_id, current_position_id,
+          activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS _attempt_ord
+        FROM puzzle_content_attempts
+        WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
+          AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
+        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+      ), ${attemptBundleDetailCtes(actor)}
+    `,
+    {
+      sql: sql`
+        SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
+          AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
+        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+      `,
+    }
   );
-  return attempts.map((own) => {
-    const ids = attemptDetailIds(own);
-    return {
-      puzzle_content_attempts: own,
-      puzzle_content_positions: within(read.positions, 'id', ids.positions),
-      puzzle_content_completions: within(
-        read.completions,
-        'puzzle_revision_id',
-        ids.editions
-      ),
-      puzzle_content_revisions: within(read.revisions, 'id', ids.revisions),
-      puzzle_content_drafts: within(read.drafts, 'id', ids.drafts),
-    };
-  });
+  return requests.map((request) =>
+    sliceAttemptDetailsForPack(
+      read,
+      read.puzzle_content_attempts
+        .filter(
+          (row) =>
+            row['game_id'] === request.gameId &&
+            row['pack_revision_id'] === request.packRevisionId
+        )
+        .slice(0, CONTENT_PAGE_SIZE)
+    )
+  );
 }
 
 async function attemptsOwnedMany(

@@ -1,3 +1,4 @@
+import { prefetchLinkedPopulationOwnership } from '@libs/synthetic-population-server-ts/session-fencing';
 import { syntheticPopulationSignInMail } from '@libs/synthetic-population-server-ts/sign-in-inbox';
 import { inhouseAuthProviderWith } from '@pkgs/auth-inhouse-server-ts/inhouse-auth-provider';
 import { idpSchema } from '@pkgs/auth-inhouse-shared-ts/tables';
@@ -13,6 +14,7 @@ export const APP_AUTH_SCHEMA = idpSchema;
 export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
   linkAppAccount: true,
   onLinkedSessionPrefetch(tx, { tokenHash, provider }) {
+    prefetchLinkedPopulationOwnership(tx, { tokenHash, provider });
     if (!wantsLinkedAccountPrivacyPrefetch(tx)) return;
     const privacy = tx.query(sql<Record<string, unknown>>`
       SELECT pap.deletion_at

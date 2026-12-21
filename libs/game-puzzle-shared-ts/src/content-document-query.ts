@@ -44,7 +44,7 @@ const PUBLICATION_COLUMNS = [
   'synthetic_at',
 ] as const;
 
-const DRAFT_COLUMNS = [
+export const DRAFT_COLUMNS = [
   'id',
   'created_at',
   'updated_at',
@@ -62,7 +62,7 @@ const DRAFT_COLUMNS = [
   'validation_solution',
 ] as const;
 
-const REVISION_COLUMNS = [
+export const REVISION_COLUMNS = [
   'id',
   'created_at',
   'updated_at',
@@ -108,7 +108,7 @@ const publicationColumns = sql`
   publications.synthetic_at AS publications_synthetic_at
 `;
 
-const draftColumns = sql`
+export const draftColumns = sql`
   drafts.id AS drafts_id,
   drafts.created_at AS drafts_created_at,
   drafts.updated_at AS drafts_updated_at,
@@ -126,7 +126,7 @@ const draftColumns = sql`
   drafts.validation_solution AS drafts_validation_solution
 `;
 
-const revisionColumns = sql`
+export const revisionColumns = sql`
   revisions.id AS revisions_id,
   revisions.created_at AS revisions_created_at,
   revisions.updated_at AS revisions_updated_at,
@@ -166,6 +166,29 @@ const sources = [
   },
 ] as const;
 
+export const CONTENT_DOCUMENT_PROJECTION = sql`
+  ${documentColumns}, ${publicationColumns}, ${draftColumns}, ${revisionColumns}
+`;
+
+export function splitDocumentContentRows(
+  rows: readonly Record<string, unknown>[]
+): Record<string, Record<string, unknown>[]> {
+  return Object.fromEntries(
+    sources.map(({ alias, table, columns }) => [
+      table,
+      rows.flatMap((row) =>
+        typeof row[`${alias}_id`] === 'string'
+          ? [
+              Object.fromEntries(
+                columns.map((column) => [column, row[`${alias}_${column}`]])
+              ),
+            ]
+          : []
+      ),
+    ])
+  );
+}
+
 export const puzzleContentDocumentsById = defineQuery({
   name: 'puzzleContentDocumentsById',
   params: contentEditionParams,
@@ -197,7 +220,7 @@ export const puzzleContentDocumentsById = defineQuery({
         UNION SELECT id FROM drafts
         UNION SELECT id FROM revisions
       ), matching_content AS (
-        SELECT matching_ids.id, ${documentColumns}, ${publicationColumns}, ${draftColumns}, ${revisionColumns}
+        SELECT matching_ids.id, ${CONTENT_DOCUMENT_PROJECTION}
         FROM matching_ids
         LEFT JOIN documents ON documents.id = matching_ids.id
         LEFT JOIN publications ON publications.id = matching_ids.id
@@ -206,19 +229,6 @@ export const puzzleContentDocumentsById = defineQuery({
       )
       SELECT * FROM matching_content ORDER BY id
     `);
-    return Object.fromEntries(
-      sources.map(({ alias, table, columns }) => [
-        table,
-        rows.flatMap((row) =>
-          typeof row[`${alias}_id`] === 'string'
-            ? [
-                Object.fromEntries(
-                  columns.map((column) => [column, row[`${alias}_${column}`]])
-                ),
-              ]
-            : []
-        ),
-      ])
-    );
+    return splitDocumentContentRows(rows);
   },
 });

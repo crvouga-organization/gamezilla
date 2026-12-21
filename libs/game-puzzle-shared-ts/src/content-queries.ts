@@ -6,8 +6,11 @@ import * as z from 'zod';
 import { BUNDLED_OWNER_ID } from './bundled-content';
 import { compareCodeUnit } from './code-unit-compare';
 import {
+  CONTENT_DOCUMENT_PROJECTION,
+  splitDocumentContentRows,
+} from './content-document-query';
+import {
   CONTENT_PAGE_SIZE,
-  contentIds,
   contentPageCondition,
   contentPageParams,
   contentPublishedCondition,
@@ -82,43 +85,43 @@ export const puzzleContentOwned = defineQuery({
   limit: CONTENT_PAGE_SIZE * 4,
   authorize: queryRequires(PERMISSION.puzzlesReadOwnContent),
   async run(ctx, params) {
-    const documents = (
-      await ctx.db.query(sql`
-      SELECT * FROM puzzle_content_documents
-      WHERE owner_id = ${ctx.env.actorId} AND game_id = ${params.gameId}
-        AND ${contentPageCondition(params)} ORDER BY id
-    `)
-    ).slice(0, CONTENT_PAGE_SIZE);
-    const heads = documents.map((row) => String(row['working_draft_id']));
-    const docIds = documents.map((row) => String(row['id']));
-    const editions = documents.flatMap((row) =>
-      typeof row['published_revision_id'] === 'string'
-        ? [row['published_revision_id']]
-        : []
-    );
-    const [publications, drafts, revisions] = await Promise.all([
-      docIds.length === 0
-        ? Promise.resolve([])
-        : ctx.db.query(
-            sql`SELECT * FROM puzzle_content_publications WHERE owner_id = ${ctx.env.actorId} AND id IN (${contentIds(docIds)}) ORDER BY id`
-          ),
-      heads.length === 0
-        ? Promise.resolve([])
-        : ctx.db.query(
-            sql`SELECT * FROM puzzle_content_drafts WHERE owner_id = ${ctx.env.actorId} AND id IN (${contentIds(heads)}) ORDER BY id`
-          ),
-      editions.length === 0
-        ? Promise.resolve([])
-        : ctx.db.query(
-            sql`SELECT * FROM puzzle_content_revisions WHERE owner_id = ${ctx.env.actorId} AND id IN (${contentIds(editions)}) ORDER BY id`
-          ),
-    ]);
-    return {
-      puzzle_content_documents: documents,
-      puzzle_content_publications: publications,
-      puzzle_content_drafts: drafts,
-      puzzle_content_revisions: revisions,
-    };
+    const actor = ctx.env.actorId;
+    const rows = await ctx.db.query(sql`
+      WITH documents AS (
+        SELECT * FROM puzzle_content_documents
+        WHERE owner_id = ${actor} AND game_id = ${params.gameId}
+          AND ${contentPageCondition(params)}
+        ORDER BY id
+        LIMIT 32
+      ), publications AS (
+        SELECT * FROM puzzle_content_publications
+        WHERE owner_id = ${actor} AND id IN (SELECT id FROM documents)
+      ), drafts AS (
+        SELECT * FROM puzzle_content_drafts
+        WHERE owner_id = ${actor} AND id IN (
+          SELECT working_draft_id FROM documents WHERE working_draft_id IS NOT NULL
+        )
+      ), revisions AS (
+        SELECT * FROM puzzle_content_revisions
+        WHERE owner_id = ${actor} AND id IN (
+          SELECT published_revision_id FROM documents WHERE published_revision_id IS NOT NULL
+        )
+      ), matching_ids AS (
+        SELECT id FROM documents
+        UNION SELECT id FROM publications
+        UNION SELECT id FROM drafts
+        UNION SELECT id FROM revisions
+      ), matching_content AS (
+        SELECT matching_ids.id, ${CONTENT_DOCUMENT_PROJECTION}
+        FROM matching_ids
+        LEFT JOIN documents ON documents.id = matching_ids.id
+        LEFT JOIN publications ON publications.id = matching_ids.id
+        LEFT JOIN drafts ON drafts.id = matching_ids.id
+        LEFT JOIN revisions ON revisions.id = matching_ids.id
+      )
+      SELECT * FROM matching_content ORDER BY id
+    `);
+    return splitDocumentContentRows(rows);
   },
 });
 
