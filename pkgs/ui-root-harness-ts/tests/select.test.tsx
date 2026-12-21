@@ -264,6 +264,26 @@ describe('Select', () => {
     expect(screen.getAllByRole('option')).toHaveLength(4);
   });
 
+  test('searchable select fills its side drawer without a 360px cap and suppresses search autofill', () => {
+    renderUi(() => <Harness searchable />, { width: 1440, height: 900 });
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
+    const scroller = mustQuery('[data-component="ScrollView"]');
+    expect(scroller.className).toMatch(/\bflex-1\b/);
+    expect(scroller.className).not.toMatch(/\bmax-h-90\b/);
+    const search = screen.getByRole('searchbox', { name: 'Search…' });
+    expect(search).toHaveAttribute('autocomplete', 'off');
+    expect(screen.getByRole('option', { name: 'Apple' }).className).toMatch(
+      /\brounded-control\b/
+    );
+  });
+
+  test('popover select keeps its max-height cap', () => {
+    renderUi(() => <Harness />, { width: 1440, height: 900 });
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
+    const scroller = mustQuery('[data-component="ScrollView"]');
+    expect(scroller.className).toMatch(/\bmax-h-90\b/);
+  });
+
   test('disabled trigger does not open; placeholder shows when nothing matches', () => {
     renderUi(() => (
       <SurfaceStackProvider>
