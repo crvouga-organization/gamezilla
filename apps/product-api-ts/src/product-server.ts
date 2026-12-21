@@ -2,6 +2,7 @@ import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import {
   createBootStore,
   createLazyObjectStore,
+  createWorkerRoomService,
   openSqlClientForBoot,
 } from './boot-dependencies';
 import { mountProductApp } from './product-server-mount';
@@ -20,6 +21,7 @@ import {
 import {
   businessEventDeliveryOptions,
   ensureWorkerTelemetry,
+  observeRoomAuthority,
   recordScheduledHeartbeat,
   telemetryEndpointOptions,
   type WorkerTelemetryRuntime,
@@ -57,8 +59,6 @@ import type {
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
@@ -269,8 +269,11 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     serverUrl,
     databaseUrlOverride,
   });
-  const rooms = createRoomService(env.ROOM, {
-    authorityIndex: createRoomAuthorityIndex(env.PUBSUB_HUB),
+  const rooms = createWorkerRoomService({
+    env,
+    now: wallClock.now,
+    timers: wallTimers,
+    observeAuthority: observeRoomAuthority,
   });
   const hosts = createServerHosts();
   const mounted = mountProductApp({
