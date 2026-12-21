@@ -221,6 +221,36 @@ async function checkKeyboard(page: Page, findings: Finding[]) {
   }
 }
 
+async function checkTextSize(page: Page, findings: Finding[]) {
+  const initial = await page.evaluate(afterLayout);
+  const fontSize = () =>
+    parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const size = await page.evaluate(fontSize);
+  const sheet = await page.addStyleTag({
+    content: `:root { font-size: ${size * 2}px !important; }`,
+  });
+  try {
+    const textOverflowPx = await page.evaluate(afterLayout);
+    const textScale = (await page.evaluate(fontSize)) / size;
+    if (!Number.isFinite(textScale) || textScale < 1.99)
+      throw new Error('Unable to apply 200% root text size');
+    if (textOverflowPx > initial + 1)
+      findings.push({
+        category: 'responsive',
+        rule: 'text-size-overflow',
+        target: 'document',
+        detail: `Horizontal overflow grew from ${initial}px to ${textOverflowPx}px at 200% text size`,
+      });
+    return { textScale, textOverflowPx };
+  } finally {
+    await sheet.evaluate((node) => {
+      node.parentNode?.removeChild(node);
+    });
+    await sheet.dispose();
+    await page.evaluate(afterLayout);
+  }
+}
+
 async function checkResize(page: Page, findings: Finding[]) {
   const initial = page.viewportSize();
   if (!initial) throw new Error('Experience probe requires a managed viewport');
@@ -282,12 +312,14 @@ export async function probeExperience(page: Page): Promise<Experience> {
           'Spatial animation runs for at least 500ms under reduced motion',
       });
     const keyboard = await checkKeyboard(page, findings);
+    const text = await checkTextSize(page, findings);
     const resize = await checkResize(page, findings);
     return {
       metrics: {
         domElements,
         reducedMotionTargets: motion.length,
         ...keyboard,
+        ...text,
         ...resize,
       },
       findings,

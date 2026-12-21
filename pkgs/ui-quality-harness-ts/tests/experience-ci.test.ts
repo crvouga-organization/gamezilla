@@ -78,6 +78,8 @@ function fixtureRows(
           tabPresses: 3,
           dialogChecks: 0,
           resizeWidth: 1024,
+          textScale: 2,
+          textOverflowPx: 0,
           reducedMotionTargets: 0,
         },
       };

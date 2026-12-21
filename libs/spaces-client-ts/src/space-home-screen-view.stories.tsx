@@ -151,7 +151,7 @@ export const Viewpoint: Story = {
         await expect(game).not.toHaveAttribute('aria-pressed');
       }
     }
-    const shortcuts = canvas.queryByRole('region', { name: 'Quick actions' });
+    const shortcuts = canvas.queryByRole('region', { name: 'Play now' });
     if (!viewpoint.can.chooseGame) await expect(shortcuts).toBeNull();
     else if (!viewpoint.online) {
       await expect(shortcuts).toBeVisible();

@@ -176,3 +176,24 @@ test('an informational story at the DOM budget with no interactive controls pass
     expect(metrics['focusedStops']).toBe(0);
   });
 });
+
+test('200% root text detects new overflow and restores the original size', async () => {
+  await withStory(
+    '<button style="width:18rem">Keep reading</button>',
+    async (page) => {
+      await page.addStyleTag({
+        content: ':root { font-size: 15px !important; }',
+      });
+      const { findings, metrics } = await probeExperience(page);
+      expect(metrics['textScale']).toBe(2);
+      expect(findings.map((finding) => finding.rule)).toEqual([
+        'text-size-overflow',
+      ]);
+      expect(
+        await page.evaluate(
+          () => getComputedStyle(document.documentElement).fontSize
+        )
+      ).toBe('15px');
+    }
+  );
+});

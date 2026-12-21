@@ -63,8 +63,11 @@ function probed({ metrics }: Observation) {
       'tabPresses',
       'dialogChecks',
       'resizeWidth',
+      'textScale',
+      'textOverflowPx',
       'reducedMotionTargets',
     ].every((k) => Number.isFinite(metrics[k])) &&
+    (metrics['textScale'] ?? 0) >= 1.99 &&
     (metrics['resizeWidth'] ?? 0) > 0 &&
     (metrics['tabPresses'] ?? 0) > 0
   );
