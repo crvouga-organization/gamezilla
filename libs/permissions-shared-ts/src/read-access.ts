@@ -378,23 +378,25 @@ async function readSubscriptionRows(
   );
 }
 
-function accessSnapshotOf(
-  configRows: readonly ClientConfigDbRow[],
-  identity: AccessIdentity,
-  subscriptions: readonly SubscriptionRow[],
-  nowMs: number
-): AccessSnapshot {
-  const signedIn = !identity.isAnon && identity.accountId !== null;
-  const { policy, config } = parsedConfigOf(configRows);
+function accessSnapshotOf(args: {
+  readonly configRows: readonly ClientConfigDbRow[];
+  readonly identity: AccessIdentity;
+  readonly subscriptions: readonly SubscriptionRow[];
+  readonly nowMs: number;
+  readonly confirmedAtMs?: number | null;
+}): AccessSnapshot {
+  const signedIn = !args.identity.isAnon && args.identity.accountId !== null;
+  const { policy, config } = parsedConfigOf(args.configRows);
   return {
     policy,
     facts: resolveAccessFacts({
       signedIn,
-      accountId: identity.accountId,
-      subscription: governingSubscription(subscriptions),
-      nowMs,
+      accountId: args.identity.accountId,
+      subscription: governingSubscription(args.subscriptions),
+      nowMs: args.nowMs,
       graceMs: config.billing_grace_period_ms,
-      confirmedAtMs: nowMs,
+      confirmedAtMs:
+        args.confirmedAtMs === undefined ? args.nowMs : args.confirmedAtMs,
       billingEnabled: config.billing_enabled,
     }),
   };
@@ -403,13 +405,20 @@ function accessSnapshotOf(
 export async function readAccess(
   db: AccessReader,
   identity: AccessIdentity,
-  nowMs: number
+  nowMs: number,
+  confirmedAtMs: number | null = nowMs
 ): Promise<AccessSnapshot> {
   const [configRows, subscriptions] = await Promise.all([
     readAccessConfig(db),
     readSubscriptionRows(db, identity),
   ]);
-  return accessSnapshotOf(configRows, identity, subscriptions, nowMs);
+  return accessSnapshotOf({
+    configRows,
+    identity,
+    subscriptions,
+    nowMs,
+    confirmedAtMs,
+  });
 }
 
 export async function readAccessForPolicy(
@@ -422,7 +431,12 @@ export async function readAccessForPolicy(
 ): Promise<AccessSnapshot> {
   if (identity.isAnon || identity.accountId === null) {
     const configRows = await readAccessConfig(db);
-    return accessSnapshotOf(configRows, identity, [], nowMs);
+    return accessSnapshotOf({
+      configRows,
+      identity,
+      subscriptions: [],
+      nowMs,
+    });
   }
   if (!hasCachedAccessConfig(db)) {
     return readAccess(db, identity, nowMs);
@@ -431,5 +445,5 @@ export async function readAccessForPolicy(
   const subscriptions = needsSubscriptions(policyOf(configRows))
     ? await readSubscriptionRows(db, identity)
     : [];
-  return accessSnapshotOf(configRows, identity, subscriptions, nowMs);
+  return accessSnapshotOf({ configRows, identity, subscriptions, nowMs });
 }

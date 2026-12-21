@@ -11,6 +11,11 @@ def config = new groovy.json.JsonSlurper().parse(file('src/main/assets/capacitor
 def identity = new groovy.json.JsonSlurper().parse(rootProject.file('../../../libs/product-identity/product-identity.json'))
 def product = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
 def measureDrag = providers.gradleProperty("measureDrag").isPresent()
+def admobTestAppId = 'ca-app-pub-3940256099942544~3347511713'
+def admobAndroidAppId = System.getenv('ADMOB_ANDROID_APP_ID')?.trim()
+def admobAndroidUnit = System.getenv('ADMOB_ANDROID_UNIT')?.trim()
+def requireProductionAdmobAppId = System.getenv('REQUIRE_PRODUCTION_ADMOB_APP_ID')?.trim() == 'true'
+def admobAppIdPattern = ~/^ca-app-pub-\d{16}~\d{10}$/
 
 android {
     buildFeatures { resValues = true }
@@ -19,7 +24,7 @@ android {
     defaultConfig {
         applicationId config.appId
         resValue 'string', 'app_name', config.appName
-        manifestPlaceholders = [admobAppId: System.getenv('ADMOB_ANDROID_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713', webHost: 'www.' + identity.brand.domain]
+        manifestPlaceholders = [webHost: 'www.' + identity.brand.domain]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode providers.environmentVariable("MOBILE_BUILD_NUMBER").orElse("1").get().toInteger()
         versionName product.version
@@ -31,13 +36,18 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: admobAndroidAppId ?: admobTestAppId]
+        }
         release {
+            manifestPlaceholders = [admobAppId: admobAndroidAppId ?: admobTestAppId]
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         if (measureDrag) {
             benchmark {
                 initWith release
+                manifestPlaceholders = [admobAppId: admobAndroidAppId ?: admobTestAppId]
                 signingConfig signingConfigs.debug
                 debuggable false
                 minifyEnabled false
@@ -47,6 +57,32 @@ android {
     }
     if (measureDrag) {
         testBuildType = "benchmark"
+    }
+}
+
+tasks.register('verifyReleaseAdmobAppId') {
+    doLast {
+        if (admobAndroidAppId) {
+            if (
+                admobAndroidAppId == admobTestAppId ||
+                admobAndroidAppId.contains('pub-3940256099942544') ||
+                !admobAppIdPattern.matcher(admobAndroidAppId).matches()
+            ) {
+                throw new GradleException(
+                    "ADMOB_ANDROID_APP_ID must be a valid production AdMob App ID (not Google's test ID) for release builds."
+                )
+            }
+        } else if (admobAndroidUnit || requireProductionAdmobAppId) {
+            throw new GradleException(
+                "ADMOB_ANDROID_APP_ID must be set to a production AdMob App ID when ADMOB_ANDROID_UNIT or REQUIRE_PRODUCTION_ADMOB_APP_ID is configured."
+            )
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name in ['preReleaseBuild', 'assembleRelease', 'bundleRelease']) {
+        task.dependsOn(tasks.named('verifyReleaseAdmobAppId'))
     }
 }
 
