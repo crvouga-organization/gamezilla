@@ -158,4 +158,29 @@ test('profile match runners prefetch finished games in parallel for non-self vie
   expect(
     tracker.queries.some((q) => q.includes('chess_multiplayer_games'))
   ).toBe(true);
+
+  const failingDb = attachRequestReadScope({
+    async query(statement: Sql<unknown>): Promise<Record<string, unknown>[]> {
+      if (statement.sql.includes('chess_multiplayer_games')) {
+        throw new Error('prefetch failed');
+      }
+      return [];
+    },
+  });
+  await expect(
+    matchRunner?.authorize?.(
+      {
+        db: failingDb,
+        env: {
+          actorId: 'alice',
+          deviceId: 'dev-1',
+          accountId: 'alice',
+          isAnon: false,
+          now: () => new Date(0),
+        },
+      },
+      { userId: 'bob' }
+    )
+  ).resolves.toBe(true);
+  await Promise.resolve();
 });
