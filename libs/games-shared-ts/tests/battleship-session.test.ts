@@ -74,3 +74,36 @@ test('two seated players retain configured rules, turns and public replay across
   );
   expect(next.fen).toBe(combo);
 });
+
+test('drops mode spawns random ? drops through session moves without leaking setups', () => {
+  let game = newGameSession({
+    id: 'drops-session',
+    creator: 'alice',
+    position: rules.initial(),
+  });
+  game.black = { kind: 'person', person: 'bob' };
+  game = configuredGameSession(
+    game,
+    {
+      operation: 'rules',
+      choice: 'powers-drops',
+      gameId: game.id,
+      revision: game.revision,
+    },
+    'alice',
+    catalog
+  ).game;
+  game.status = 'active';
+  game.startedAt = 1;
+  game.turnStartedAt = 1;
+  const firstAction = resolveBattleshipShot(game.fen, 'a1', fleets, {
+    review: 'reveal-on-victory',
+    random: () => 0.25,
+  });
+  if (!firstAction) throw new Error('expected first drops action');
+  const afterFirst = playGameSessionMove(game, firstAction, 10, catalog);
+  if (!afterFirst) throw new Error('expected played drops move');
+  expect(afterFirst.moves[0]?.uci).toContain('?');
+  expect(JSON.stringify(afterFirst)).not.toContain('fleet:');
+  assertGameSessionPosition(structuredClone(afterFirst), catalog);
+});
