@@ -420,3 +420,46 @@ test('storybook integration: phone puzzles fill the full height between companio
     }
   }
 });
+
+test('storybook integration: Sokoban deadlock warning floats without shifting or resizing the board', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+    [2327, 1198],
+  ] as const) {
+    await openGame(page, 'screens-games-sokoban-puzzle--fresh', width, height);
+    const board = page.getByTestId('sokoban-board');
+    const stage = page.locator('[data-game-board]');
+    const beforeBoard = await board.boundingBox();
+    const beforeStage = await stage.boundingBox();
+    expect(beforeBoard).not.toBeNull();
+    expect(beforeStage).not.toBeNull();
+
+    await board.focus();
+    await board.press('ArrowRight');
+    await board.press('ArrowRight');
+    await board.press('ArrowRight');
+
+    const warning = page.getByTestId('sokoban-deadlock');
+    await expect(warning).toBeVisible();
+    expect(await board.boundingBox()).toEqual(beforeBoard);
+    expect(await stage.boundingBox()).toEqual(beforeStage);
+    expect(
+      await stage.evaluate(
+        (element) => element.scrollHeight - element.clientHeight
+      )
+    ).toBeLessThanOrEqual(1);
+
+    await page.getByTestId('sokoban-deadlock-explain').click();
+    await expect(page.getByTestId('sokoban-deadlock-recovery')).toBeVisible();
+    expect(await board.boundingBox()).toEqual(beforeBoard);
+    expect(await stage.boundingBox()).toEqual(beforeStage);
+
+    await page.getByTestId('sokoban-deadlock-undo').click();
+    await expect(warning).toHaveCount(0);
+    expect(await board.boundingBox()).toEqual(beforeBoard);
+    expect(await stage.boundingBox()).toEqual(beforeStage);
+  }
+});

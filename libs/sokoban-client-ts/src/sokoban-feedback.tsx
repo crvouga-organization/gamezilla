@@ -15,7 +15,7 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
@@ -168,21 +168,23 @@ export function SokobanDeadlockAlert(props: {
   readonly onUndo?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.report.deadlocked}>
-      <Alert
-        severity="warning"
-        dataSet={{
-          testid: 'sokoban-deadlock',
-          kind: props.report.kind ?? 'unknown',
-        }}
-      >
-        <DeadlockAdvice
-          report={props.report}
-          push={props.push}
-          onUndo={props.disabled ? undefined : props.onUndo}
-        />
-      </Alert>
-    </Show>
+    <Alerts scope="turn" lifetime="condition">
+      <Show when={props.report.deadlocked}>
+        <Alert
+          severity="warning"
+          dataSet={{
+            testid: 'sokoban-deadlock',
+            kind: props.report.kind ?? 'unknown',
+          }}
+        >
+          <DeadlockAdvice
+            report={props.report}
+            push={props.push}
+            onUndo={props.disabled ? undefined : props.onUndo}
+          />
+        </Alert>
+      </Show>
+    </Alerts>
   );
 }
 
