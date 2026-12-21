@@ -422,3 +422,49 @@ test('SqlClientImplPgClient rolls back cleanly when a body query fails in serial
     'ROLLBACK',
   ]);
 });
+
+test('SqlClientImplPgClient swallows pipelined COMMIT rejection when BEGIN also fails in serializable-pipelined-begin mode', async () => {
+  const executed: string[] = [];
+  const client: Client = {
+    pipeline: true,
+    connect: async () => undefined,
+    end: async () => undefined,
+    query: async <T extends QueryResultRow = QueryResultRow>(
+      text: string
+    ): Promise<QueryResult<T>> => {
+      const trimmed = text.trim();
+      executed.push(trimmed);
+      await yieldMicrotasks(1);
+      if (trimmed.startsWith('BEGIN') || trimmed === 'COMMIT') {
+        throw new Error(`boom:${trimmed}`);
+      }
+      if (trimmed.includes('fail_body')) {
+        throw new Error('boom:body');
+      }
+      return { rows: [], rowCount: 0, fields: [] };
+    },
+  };
+  const db = new SqlClientImplPgClient(
+    client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await expect(
+    db.transaction(async (tx) => {
+      const pending = tx.query(sql<{ n: number }>`SELECT 1 AS ok`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    }, 'serializable-pipelined-begin')
+  ).rejects.toThrow('boom:BEGIN');
+
+  await expect(
+    db.transaction(async (tx) => {
+      const pending = tx.query(sql<{ n: number }>`SELECT 1 AS fail_body`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    }, 'serializable-pipelined-begin')
+  ).rejects.toThrow('boom:BEGIN');
+
+  expect(executed).not.toContain('ROLLBACK');
+});
