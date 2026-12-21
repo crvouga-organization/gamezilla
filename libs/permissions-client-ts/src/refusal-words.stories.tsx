@@ -45,7 +45,7 @@ function RefusalWords(): JSX.Element {
 
 const meta = {
   id: 'components-permissions-refusal-words',
-  title: 'Molecules/Permissions/Refusal words',
+  title: 'Screens/Permissions/Refusal words',
   component: DenialSurface,
   tags: ['autodocs'],
   parameters: { controls: { disable: true } },
