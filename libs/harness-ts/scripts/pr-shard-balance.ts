@@ -28,7 +28,7 @@ const SOLO_PACKAGES: ReadonlySet<string> = new Set([
 ]);
 
 const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
-  '@libs/tools-harness-ts#test': 45,
+  '@libs/tools-harness-ts#test': 380,
   '@libs/tools-harness-ts#lint': 45,
   '@pkgs/chess-board-root-harness-ts#test': 65,
   '@libs/spaces-harness-ts#tc': 50,
@@ -213,7 +213,11 @@ function reservedSetFor(
 }
 
 function reservesSuiteSlot(task: ShardableTask): boolean {
-  return task.taskId === '@apps/product-ts#tc' || usesWebBuild(task);
+  return (
+    task.taskId === '@apps/product-ts#tc' ||
+    task.taskId === '@libs/tools-harness-ts#test' ||
+    usesWebBuild(task)
+  );
 }
 
 function balancedRunner(loads: readonly number[], skipFirst: boolean) {
