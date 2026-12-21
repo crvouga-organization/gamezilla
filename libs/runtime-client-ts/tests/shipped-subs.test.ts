@@ -247,6 +247,7 @@ const MUTATION_NAMES = [
   'stopFindingChessOpponent',
   'stopPuzzleImport',
   'stopSpace',
+  'synchronizeLiveMatch',
   'toggleActivityReaction',
   'unblockUser',
   'updatePrivacySettings',
