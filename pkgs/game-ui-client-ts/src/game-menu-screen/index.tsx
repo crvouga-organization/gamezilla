@@ -227,7 +227,7 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
-      statusLines={2}
+      statusLines={props.task === 'opening' ? 2 : undefined}
     >
       {props.children}
     </GameLobbyDock>
