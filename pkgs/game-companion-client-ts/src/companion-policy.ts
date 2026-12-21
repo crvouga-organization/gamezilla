@@ -1,3 +1,5 @@
+import { fitCommands } from '@pkgs/game-ui-client-ts/game-action-bar';
+
 type PuzzlePlayStatus =
   | 'idle'
   | 'solving'
@@ -186,26 +188,6 @@ export function rowSlotsBesidePrimary(stageWidth: number): number {
   return slotsIn((bar - PRIMARY_GAP) * ROW_SHARE_BESIDE_PRIMARY);
 }
 
-function rankOf(id: BarCommandId): number {
-  return COMMAND_RANK[id];
-}
-
-export function fitBarCommands(
-  ids: readonly BarCommandId[],
-  slots: number
-): { direct: BarCommandId[]; more: BarCommandId[] } {
-  if (ids.length <= slots) return { direct: [...ids], more: [] };
-  const ranks = [...new Set(ids.map(rankOf))].sort((a, b) => a - b);
-  const kept = new Set<BarCommandId>();
-  let room = slots - 1;
-  for (const rank of ranks) {
-    const tier = ids.filter((id) => rankOf(id) === rank);
-    if (tier.length > room) break;
-    for (const id of tier) kept.add(id);
-    room -= tier.length;
-  }
-  return {
-    direct: ids.filter((id) => kept.has(id)),
-    more: ids.filter((id) => !kept.has(id)),
-  };
+export function fitBarCommands(ids: readonly BarCommandId[], slots: number) {
+  return fitCommands(ids, slots, (id) => COMMAND_RANK[id]);
 }

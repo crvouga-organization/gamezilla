@@ -509,7 +509,7 @@ export const Radar: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-target-g2'));
     advanceStoryTime(canvasElement, 1050);
     await expect(
-      await canvas.findByText(/Radar at G2 · Occupied cells 3 of 9/)
+      await canvas.findByText(/Radar at G2 · Ships in 3 of 9/)
     ).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Radar 3×3' })

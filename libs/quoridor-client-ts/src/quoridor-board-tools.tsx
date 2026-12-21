@@ -1,4 +1,3 @@
-import { quoridorCellName } from '@libs/quoridor-shared-ts/quoridor';
 import { t } from '@lingui/core/macro';
 import {
   QuoridorInteraction,
@@ -11,7 +10,6 @@ import type {
   Continuation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
@@ -185,42 +183,6 @@ export function TurnChoice(props: {
         </Show>
       </Show>
     </QuoridorInteraction>
-  );
-}
-
-type BoardEdge = 'top' | 'bottom';
-
-function farEdge(game: BoardControls): BoardEdge {
-  const position = game.board.state.game();
-  const rank = (cell: string): number => Number(cell[1]);
-  const pawns = position.pawns.map((pawn) =>
-    rank(quoridorCellName(pawn, position.size))
-  );
-  const wall = game.selection.selected();
-  if (wall !== null && rank(wall) <= 2) return 'top';
-  if (wall !== null && rank(wall) >= position.size - 2) return 'bottom';
-  const far: BoardEdge =
-    (pawns[position.turn] ?? 1) > position.size / 2 ? 'bottom' : 'top';
-  const near: BoardEdge = far === 'top' ? 'bottom' : 'top';
-  const holdsPawn = (edge: BoardEdge): boolean =>
-    pawns.includes(edge === 'top' ? position.size : 1);
-  return holdsPawn(far) && !holdsPawn(near) ? near : far;
-}
-
-/** Why the last press changed nothing, said on the board where it was pressed. */
-export function BoardRefusal(props: {
-  readonly game: BoardControls;
-}): JSX.Element {
-  return (
-    <Show when={props.game.selection.refusal()} keyed>
-      {(reason) => (
-        <QuoridorInteraction task="notice" edge={farEdge(props.game)}>
-          <Narrative purpose="distance" meaning="failure" repeated>
-            {reason}
-          </Narrative>
-        </QuoridorInteraction>
-      )}
-    </Show>
   );
 }
 

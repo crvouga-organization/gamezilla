@@ -15,13 +15,12 @@ import { expect } from '@playwright/test';
 import { accounts, open } from './actions/people';
 import { hosting } from './actions/variants';
 
-const puzzleMore = 'game-session-commands';
+const moreCommands = ['game-session-commands', 'game-command-more'];
 export async function reach(a: Player, handle: string) {
-  if (
-    !(await a.loc(handle).isVisible()) &&
-    (await a.loc(puzzleMore).isVisible())
-  )
-    await a.hit(puzzleMore);
+  for (const more of moreCommands) {
+    if (await a.loc(handle).isVisible()) break;
+    if (await a.loc(more).isVisible()) await a.hit(more);
+  }
   await a.see(handle);
 }
 

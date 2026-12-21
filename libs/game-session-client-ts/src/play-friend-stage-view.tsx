@@ -196,7 +196,6 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       >
         <FrameGameMenu session={props.session} facts={bar.facts()} />
       </Show>
-      <HeldActions session={props.session} />
       <Show
         when={
           props.session.viewerSide === null && commandsOffered(props.session)

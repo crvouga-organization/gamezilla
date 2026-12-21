@@ -140,7 +140,7 @@ export async function playQuoridorWallChoice(canvasElement: HTMLElement) {
 }
 
 async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
-  const notice = canvasElement.querySelector('[data-quoridor-notice]');
+  const notice = canvasElement.querySelector('[data-board-refusal]');
   if (!notice) throw new Error('The board shows no refusal');
   await expect(notice).toHaveTextContent(words);
   const board = within(canvasElement).getByTestId(BOARD);

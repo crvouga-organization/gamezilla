@@ -1,6 +1,7 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
+import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -27,10 +28,16 @@ export {
   useGameBoardPreview,
 } from './board-presentation';
 
-type Refusal = { readonly owner: object; readonly reason: string };
+export type BoardRefusalProps = {
+  /** Why the last press changed nothing, in words. */
+  readonly reason: string;
+  readonly dataSet?: ComponentDataSet | undefined;
+};
+
+type Refusal = BoardRefusalProps & { readonly owner: object };
 
 type RefusalDesk = {
-  readonly show: (owner: object, reason: string) => void;
+  readonly show: (refusal: Refusal) => void;
   readonly drop: (owner: object) => void;
 };
 
@@ -38,27 +45,31 @@ const BoardRefusalDesk = createContext<RefusalDesk | null>(null);
 
 function createBoardRefusals(): {
   readonly desk: RefusalDesk;
-  readonly reason: Accessor<string | null>;
+  readonly shown: Accessor<Refusal | null>;
 } {
   const [shown, setShown] = createSignal<Refusal | null>(null);
   return {
     desk: {
-      show: (owner, reason) => setShown({ owner, reason }),
+      show: setShown,
       drop: (owner) => setShown((now) => (now?.owner === owner ? null : now)),
     },
-    reason: () => shown()?.reason ?? null,
+    shown,
   };
 }
 
 function DeskRefusal(props: {
   readonly desk: RefusalDesk;
-  readonly reason: string;
+  readonly refusal: BoardRefusalProps;
 }): JSX.Element {
   const owner = {};
   createEffect(
-    () => props.reason,
-    (reason) => {
-      props.desk.show(owner, reason);
+    () => ({
+      owner,
+      reason: props.refusal.reason,
+      dataSet: props.refusal.dataSet,
+    }),
+    (refusal) => {
+      props.desk.show(refusal);
     }
   );
   onCleanup(() => props.desk.drop(owner));
@@ -69,27 +80,33 @@ function DeskRefusal(props: {
  * `BoardRefusal` -- the one way a board says why a move was refused
  * (`That wall would block every path.`). Render it anywhere inside the board
  * while the refusal stands and remove it when the next move is made. On a
- * stage it is drawn in the board's feedback line, which every viewport shows
- * and a screen reader hears, never in guidance that a phone hides; outside a
- * stage it is a status line where it was written.
+ * stage it is drawn in the board's feedback line, over the playing surface
+ * and away from the press it answers, which every viewport shows and a screen
+ * reader hears; outside a stage it floats over the playing surface that holds
+ * it, or stands where it was written.
  *
  * @example
  * ```tsx
  * <Show when={refusal()}>{(reason) => <BoardRefusal reason={reason()} />}</Show>
  * ```
  */
-export function BoardRefusal(props: { readonly reason: string }): JSX.Element {
+export function BoardRefusal(props: BoardRefusalProps): JSX.Element {
   const desk = useContext(BoardRefusalDesk);
   return (
     <Show
       when={desk}
       fallback={
-        <p class="text textCaption" role="status" data-board-refusal="">
-          {props.reason}
+        <p
+          class={`${componentStyles['refusal']} text textCaption`}
+          role="status"
+          data-board-refusal=""
+          {...dataAttrs(props.dataSet)}
+        >
+          <SwapText>{props.reason}</SwapText>
         </p>
       }
     >
-      {(found) => <DeskRefusal desk={found()} reason={props.reason} />}
+      {(found) => <DeskRefusal desk={found()} refusal={props} />}
     </Show>
   );
 }
@@ -229,40 +246,102 @@ function PlayerRegion(props: { children: JSX.Element }) {
   );
 }
 
+type Press = Accessor<number | null>;
+
+function playingSurface(region: HTMLElement): HTMLElement | undefined {
+  const surfaces = region.querySelectorAll<HTMLElement>('[data-game-surface]');
+  return Array.from(surfaces).find((surface) => surface.offsetHeight > 0);
+}
+
+function placeOverSurface(line: HTMLElement, pressed: number | null): void {
+  const region = line.parentElement;
+  const surface = region === null ? undefined : playingSurface(region);
+  if (region === null || surface === undefined) return;
+  const frame = region.getBoundingClientRect();
+  const board = surface.getBoundingClientRect();
+  const low =
+    pressed !== null &&
+    pressed > board.top + board.height / 2 &&
+    pressed <= board.bottom;
+  const inset = low ? board.top - frame.top : frame.bottom - board.bottom;
+  line.dataset['edge'] = low ? 'top' : 'bottom';
+  line.style.setProperty(
+    '--feedback-inset',
+    `${Math.max(0, Math.round(inset))}px`
+  );
+}
+
+function FeedbackLine(props: {
+  pressed: Press;
+  refusal?: Refusal | undefined;
+  children: JSX.Element;
+}): JSX.Element {
+  const [line, setLine] = createSignal<HTMLDivElement>();
+  createEffect(
+    () => [line(), props.refusal, props.pressed()] as const,
+    ([element, , pressed]) => {
+      if (element !== undefined) placeOverSurface(element, pressed);
+    }
+  );
+  return (
+    <div
+      ref={setLine}
+      class={`${componentStyles['feedback']} text textCaption`}
+      role={props.refusal === undefined ? undefined : 'status'}
+      data-game-board-feedback=""
+      data-board-refusal={props.refusal === undefined ? undefined : ''}
+      {...dataAttrs(props.refusal?.dataSet)}
+    >
+      {props.children}
+    </div>
+  );
+}
+
 function BoardFeedback(props: {
   feedback: ReturnType<typeof createScreenSlot>;
-  refusal: () => string | null;
+  refusal: Accessor<Refusal | null>;
+  pressed: Press;
 }): JSX.Element {
   return (
     <Show
       when={props.feedback.present()}
       fallback={
         <Show when={props.refusal()}>
-          {(reason) => (
-            <div
-              class={`${componentStyles['feedback']} text textCaption`}
-              role="status"
-              data-game-board-feedback=""
-              data-board-refusal=""
-            >
-              {reason()}
-            </div>
+          {(refusal) => (
+            <FeedbackLine pressed={props.pressed} refusal={refusal()}>
+              <SwapText>{refusal().reason}</SwapText>
+            </FeedbackLine>
           )}
         </Show>
       }
     >
-      <div class={componentStyles['feedback']} data-game-board-feedback="">
+      <FeedbackLine pressed={props.pressed}>
         {props.feedback.content()}
-      </div>
+      </FeedbackLine>
       <Show when={props.refusal()}>
-        {(reason) => (
+        {(refusal) => (
           <p class="sr-only" role="status" data-board-refusal="">
-            {reason()}
+            {refusal().reason}
           </p>
         )}
       </Show>
     </Show>
   );
+}
+
+function createPress(): {
+  readonly at: Press;
+  readonly watch: (region: HTMLElement) => void;
+} {
+  const [at, setAt] = createSignal<number | null>(null);
+  return {
+    at,
+    watch: (region) =>
+      region.addEventListener('pointerdown', (event) => setAt(event.clientY), {
+        capture: true,
+        passive: true,
+      }),
+  };
 }
 
 function BoardRegion(props: {
@@ -274,11 +353,15 @@ function BoardRegion(props: {
   children: JSX.Element;
 }): JSX.Element {
   const refusals = createBoardRefusals();
+  const press = createPress();
   const refused = (): boolean =>
-    props.feedback.present() || refusals.reason() !== null;
+    props.feedback.present() || refusals.shown() !== null;
   return (
     <div
-      ref={props.surface}
+      ref={(element) => {
+        press.watch(element);
+        props.surface(element);
+      }}
       class={`${styles['board']} ${componentStyles['region']}`}
       data-game-board
       data-has-feedback={refused() ? 'true' : undefined}
@@ -302,7 +385,11 @@ function BoardRegion(props: {
           </GameStageOverlayFrame>
         </Show>
       </div>
-      <BoardFeedback feedback={props.feedback} refusal={refusals.reason} />
+      <BoardFeedback
+        feedback={props.feedback}
+        refusal={refusals.shown}
+        pressed={press.at}
+      />
     </div>
   );
 }

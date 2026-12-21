@@ -152,24 +152,6 @@
   }
 }
 
-.feedback {
-  position: absolute;
-  z-index: 1;
-  inset-block-end: var(--ui-space-2);
-  inset-inline: var(--ui-space-2);
-  width: fit-content;
-  margin-inline: auto;
-  padding: var(--ui-space-1) var(--ui-space-3);
-  border-radius: var(--ui-radius-control);
-  background: var(--ui-finish-surface) var(--ui-color-surface);
-  box-shadow: var(--ui-shadow-float);
-  text-align: center;
-  pointer-events: none;
-}
-.feedback:empty {
-  display: none;
-}
-
 :global([data-reduced-motion="true"]) .piece {
   transition: none;
 }

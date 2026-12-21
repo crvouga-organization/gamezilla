@@ -7,6 +7,7 @@ import {
   BattleshipConfirmationSlot,
   BattleshipWholeBoard,
 } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
 import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
@@ -238,6 +239,7 @@ export type SalvoState = {
   readonly needed: number;
   readonly staged: readonly string[];
   readonly firing: boolean;
+  readonly full: boolean;
   readonly fire: () => void;
   readonly clear: () => void;
 };
@@ -264,6 +266,12 @@ function SalvoControls(props: {
   const hasTargets = () => props.salvo.staged.length > 0 && !props.salvo.firing;
   return (
     <Section purpose="round" testId={`${props.testId}-salvo-controls`}>
+      <Show when={props.salvo.full}>
+        <BoardRefusal
+          reason={t`All ${props.salvo.needed} targets are armed. Tap one to free it first.`}
+          dataSet={{ testid: `${props.testId}-salvo-refusal` }}
+        />
+      </Show>
       <Narrative
         purpose="guidance"
         update="event"

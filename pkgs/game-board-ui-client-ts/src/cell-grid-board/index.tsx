@@ -1,3 +1,7 @@
+import {
+  BoardRefusal,
+  type BoardRefusalProps,
+} from '@pkgs/game-ui-client-ts/game-board-stage';
 import '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import {
   emitCue,
@@ -90,6 +94,8 @@ export type CellGridBoardProps = {
   /** A key the grid does not use itself; `true` when it was handled. */
   readonly onCellKey?: ((key: string, id: string) => boolean) | undefined;
   readonly describedBy?: string | undefined;
+  /** Why the last press changed nothing, while that still stands. */
+  readonly refusal?: BoardRefusalProps | undefined;
 };
 type CellPreviews = Pick<CellGridBoardProps, 'cells' | 'onPreview'>;
 const previewState = (options: CellPreviews) => ({
@@ -533,6 +539,9 @@ export function CellGridBoard(props: CellGridBoardProps): JSX.Element {
         onHoverCell={setHoveredCell}
         onKey={onKey}
       />
+      <Show when={props.refusal}>
+        {(refusal) => <BoardRefusal {...refusal()} />}
+      </Show>
     </PreviewGrid>
   );
 }

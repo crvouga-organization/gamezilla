@@ -1,10 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   BoardRefusal,
   GameBoardStage,
 } from '@pkgs/game-ui-client-ts/game-board-stage';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
@@ -67,4 +69,94 @@ test('a phone hides board guidance by sight only, and never while it holds a ref
   expect(rail).toContain(
     '[data-board-guidance]:not(:focus-within, :has([data-board-refusal]))'
   );
+});
+
+test('a refusal keeps the identity its board gives it, wherever it is drawn', () => {
+  const dataSet = { testid: 'board-refusal', code: 'blocked' };
+  const mounted = render(() => (
+    <GameBoardStage>
+      <BoardRefusal reason="Blocked." dataSet={dataSet} />
+    </GameBoardStage>
+  ));
+  const staged = screen.getByTestId('board-refusal');
+  expect(staged.getAttribute('data-code')).toBe('blocked');
+  expect(staged.hasAttribute('data-game-board-feedback')).toBe(true);
+  mounted.unmount();
+  render(() => <BoardRefusal reason="Blocked." dataSet={dataSet} />);
+  expect(screen.getByTestId('board-refusal').getAttribute('role')).toBe(
+    'status'
+  );
+});
+
+test('the line leaves the half of the board the person pressed', () => {
+  const [reason, setReason] = createSignal<string | null>(null);
+  const mounted = render(() => (
+    <GameBoardStage>
+      <div data-game-surface="grid">
+        <Show when={reason()}>
+          {(said) => <BoardRefusal reason={said()} />}
+        </Show>
+      </div>
+    </GameBoardStage>
+  ));
+  const surface = mounted.container.querySelector<HTMLElement>(
+    '[data-game-surface]'
+  );
+  if (surface === null) throw new Error('Expected a playing surface');
+  Object.defineProperty(surface, 'offsetHeight', { value: 400 });
+  surface.getBoundingClientRect = () => new DOMRect(0, 100, 400, 400);
+  const edgeAfterPress = (clientY: number, said: string) => {
+    fireEvent.pointerDown(surface, { clientY });
+    setReason(said);
+    flush();
+    return mounted.container
+      .querySelector('[data-game-board-feedback]')
+      ?.getAttribute('data-edge');
+  };
+  expect(edgeAfterPress(150, 'High.')).toBe('bottom');
+  expect(edgeAfterPress(450, 'Low.')).toBe('top');
+});
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const SHARED_LINE = 'pkgs/game-ui-client-ts/src/game-board-stage/';
+
+const OWN_REFUSALS: readonly (readonly [string, RegExp])[] = [
+  ['marks its own element as the refusal line', /data-board-refusal=/],
+  ['words the refusal as a story phrase', /purpose="refusedMove"/],
+  [
+    'draws a refusal outside BoardRefusal',
+    /testId=\{?[`'"][^`'"]*-refusal[`'"]/,
+  ],
+  [
+    'declares a refusal component of its own',
+    /function \w*Refusal\([^)]*\): JSX/,
+  ],
+  ['paints a refusal of its own', /(^|\n)[^\n{]*\.refusal\b[^\n{]*\{/],
+];
+
+function boardSources(): readonly string[] {
+  return ['tsx', 'css'].flatMap((kind) =>
+    [
+      `pkgs/*board*client-ts/src/**/*.${kind}`,
+      `pkgs/game-ui-client-ts/src/**/*.${kind}`,
+      `libs/{battleship,chess-root,connect-four,hearts,light-cycles,numberlink,pong,quoridor,sokoban,word-tiles}-client-ts/src/**/*.${kind}`,
+    ]
+      .flatMap((pattern) => [...new Bun.Glob(pattern).scanSync({ cwd: ROOT })])
+      .filter(
+        (file) =>
+          !file.startsWith(SHARED_LINE) && !/\.(stories|example)\./.test(file)
+      )
+  );
+}
+
+test('no board draws a refusal of its own: every refused move goes through BoardRefusal', () => {
+  const sources = boardSources();
+  expect(sources.length).toBeGreaterThan(100);
+  const own = sources.flatMap((file) => {
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    return OWN_REFUSALS.filter(([, pattern]) => pattern.test(text)).map(
+      ([what]) => `${file} ${what}`
+    );
+  });
+  expect(own).toEqual([]);
 });

@@ -3,23 +3,6 @@
   position: relative;
   overflow: clip;
 }
-[data-quoridor-surface] > [data-quoridor-notice] {
-  position: absolute;
-  inset-block-end: var(--ui-space-2);
-  inset-inline: var(--ui-space-2);
-  z-index: 3;
-  inline-size: fit-content;
-  margin-inline: auto;
-  padding: var(--ui-space-1) var(--ui-space-3);
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-surface);
-  box-shadow: var(--ui-elev-overlay);
-  text-align: center;
-  pointer-events: none;
-}
-[data-quoridor-surface] > [data-quoridor-notice][data-quoridor-edge="top"] {
-  inset-block: var(--ui-space-2) auto;
-}
 [data-quoridor-surface] [data-board-theme="quoridor"] {
   touch-action: pinch-zoom;
   user-select: none;

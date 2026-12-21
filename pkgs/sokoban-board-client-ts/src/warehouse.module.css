@@ -357,9 +357,7 @@
   [data-tone="object"]
   > span:has([data-deadlocked="true"]),
 :global([data-reduced-motion="true"])
-  [data-board-theme="warehouse"]:has(
-    > [data-board-feedback] > [data-refused-move]
-  )
+  [data-board-theme="warehouse"][data-refused="true"]
   [data-tone="actor"]
   > [data-piece-token] {
   animation: none;

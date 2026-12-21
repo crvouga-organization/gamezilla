@@ -72,7 +72,8 @@ test('an overlapping placement is refused with its reason and leaves the fleet u
   expect(board.setup()).toBe('fleet:carrier@b1h');
   expect(board.changes).toEqual([]);
   const refusal = byTestId('setup-refusal');
-  expect(refusal.getAttribute('role')).toBe('alert');
+  expect(refusal.getAttribute('role')).toBe('status');
+  expect(refusal.hasAttribute('data-board-refusal')).toBe(true);
   expect(refusal.textContent).toContain(
     'The Battleship cannot go there: it would overlap the Carrier.'
   );

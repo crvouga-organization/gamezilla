@@ -29,7 +29,6 @@ import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { QuoridorTool } from './quoridor-board-cells';
 import {
   type BoardControls,
-  BoardRefusal,
   playable,
   QuoridorBoardTools,
   QuoridorTargetPicker,
@@ -111,7 +110,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       onRotate={props.selection.rotate}
       onUndo={props.selection.undo}
       onCancel={props.selection.cancel}
-      overlay={<BoardRefusal game={props} />}
+      refusal={props.selection.refusal()}
     />
   );
 }

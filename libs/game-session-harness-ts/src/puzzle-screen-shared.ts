@@ -14,14 +14,17 @@ export function stripProbe(text: string | null | undefined): string {
   return (text ?? '').replace(/​/g, '').trim();
 }
 
-const PUZZLE_MORE = 'game-session-commands';
+const MORE_COMMANDS = ['game-session-commands', 'game-command-more'];
 
 export async function reachPuzzleCommand(
   ui: Driver,
   handle: string
 ): Promise<DriverNode> {
   const target = ui.get(handle);
-  if (!(await target.isVisible()) && (await ui.get(PUZZLE_MORE).isVisible()))
-    await ui.get(PUZZLE_MORE).tap({ timeoutMs: WAIT_MS });
+  for (const id of MORE_COMMANDS) {
+    if (await target.isVisible()) break;
+    const more = ui.get(id);
+    if (await more.isVisible()) await more.tap({ timeoutMs: WAIT_MS });
+  }
   return target;
 }

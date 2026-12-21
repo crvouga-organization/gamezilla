@@ -4,6 +4,7 @@ import {
   BattleshipShipDock,
 } from '@pkgs/game-board-ui-client-ts/battleship-ship-dock';
 import { BattleshipWholeBoard } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -91,23 +92,10 @@ function SetupFeedback(props: {
         }
       >
         {(reason) => (
-          <Narrative
-            purpose="setup"
-            meaning="failure"
-            update="urgent"
-            testId={`${props.testId}-refusal`}
-          >
-            <Show when={reason()} keyed>
-              {(text) => (
-                <span>
-                  {`${text} `}
-                  <Supplement purpose="instruction">
-                    {t`Choose another cell or rotate the ship, then try again.`}
-                  </Supplement>
-                </span>
-              )}
-            </Show>
-          </Narrative>
+          <BoardRefusal
+            reason={`${reason()} ${t`Choose another cell or rotate the ship, then try again.`}`}
+            dataSet={{ testid: `${props.testId}-refusal` }}
+          />
         )}
       </Show>
     </Show>

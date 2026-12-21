@@ -150,7 +150,7 @@
   visibility: visible;
 }
 .board[data-aiming="true"] .keyboardHelp,
-.prompt[data-notice="true"] ~ .keyboardHelp {
+.prompt:not([data-notice="false"]) ~ .keyboardHelp {
   visibility: hidden;
 }
 .cell {

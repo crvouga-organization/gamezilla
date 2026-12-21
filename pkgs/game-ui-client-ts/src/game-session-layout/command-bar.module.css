@@ -60,6 +60,40 @@
   gap: var(--ui-space-1);
 }
 
+.row[data-measuring="true"] :global(.btn) {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  & p {
+    white-space: nowrap !important;
+  }
+}
+.row[data-measuring="true"] > [data-more-commands] {
+  display: none;
+}
+.row:not([data-expanded="true"]) [data-bar-overflow="true"] {
+  display: none;
+}
+.row[data-expanded="true"] {
+  position: relative;
+  z-index: 3;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  height: var(--row-height);
+  &::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+  & [data-bar-overflow="true"] {
+    order: 2;
+    border-color: var(--ui-color-border) !important;
+    background: var(--ui-finish-surface) var(--ui-color-surface) !important;
+  }
+  & :is(:global([data-component="ArrowKeyGroup"]), fieldset) {
+    display: contents;
+  }
+}
+
 :is(
     :global([data-component="AppFrame"][data-mode="compact"]),
     [data-space-session] [data-bottom-actions],
@@ -145,9 +179,6 @@
     [data-game-slot="controls"]
     .commandBar[data-layout="bar"]
     .row {
-    flex-wrap: nowrap;
-    overflow: auto hidden;
-    scrollbar-width: none;
     & :global(.btn[data-kind="board-tool"]) {
       flex: 0 0 4rem;
     }
@@ -176,6 +207,17 @@
         line-height: 1.1;
       }
     }
+  }
+}
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed]
+    [data-game-slot="controls"]
+    .commandBar[data-layout="bar"]
+    .row:not([data-expanded="true"]) {
+    flex-wrap: nowrap;
   }
 }
 
@@ -253,8 +295,12 @@
   [data-game-fixed] [data-game-slot="controls"] .commandBar {
     & [data-command-part="row"] [data-move-steps]:has([data-playback-speed]) {
       grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      display: flex;
+      & :global(.btn) {
+        flex: 1 1 auto;
+        width: auto;
+        padding-inline: var(--ui-space-0);
+      }
       & :global(.btn) > span > div {
         flex-direction: column;
         gap: 0;

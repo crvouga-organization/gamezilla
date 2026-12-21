@@ -55,7 +55,9 @@ test('the table names every seat and card in words, never by colour alone', () =
 // regression: card-table-refusal-silent
 test('a card the rules allow toggles; one they do not says why and does nothing', () => {
   example();
-  expect(at('example-card-table-refusal').textContent).toBe('');
+  expect(
+    document.querySelector('[data-testid="example-card-table-refusal"]')
+  ).toBeNull();
   fireEvent.click(at('example-card-2C'));
   expect(at('example-card-2C').getAttribute('aria-pressed')).toBe('false');
   expect(at('example-card-2C').getAttribute('aria-disabled')).toBe('true');

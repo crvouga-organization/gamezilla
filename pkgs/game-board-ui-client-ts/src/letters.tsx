@@ -96,12 +96,18 @@ type Play = Base & { points: boolean; bonuses: boolean; finished: boolean } & (
         turn: Turn | null;
         scoring: JSX.Element;
         offer?: Offer | null | undefined;
+        /** The board shows a recorded game, so there is no rack to keep private. */
+        replay?: boolean | undefined;
       }
   );
 
 function active(play: Play) {
   const rules = play.turn?.rules;
   return rules?.mode === 'place' ? rules : undefined;
+}
+
+function recorded(play: Play): boolean {
+  return play.task === 'match' && play.replay === true;
 }
 
 function Squares(props: { play: Play; id: string }) {
@@ -151,7 +157,7 @@ function Rack(props: { play: Play; id: string }) {
     <Show
       when={props.play.turn}
       fallback={
-        <Show when={!props.play.finished}>
+        <Show when={!props.play.finished && !recorded(props.play)}>
           <Narrative purpose="overview">{t`Racks stay private to their players.`}</Narrative>
         </Show>
       }

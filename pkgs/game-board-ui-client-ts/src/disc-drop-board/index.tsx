@@ -1,3 +1,4 @@
+import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
 import { rackPaint } from '@pkgs/game-ui-client-ts/game-tile/board-art';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
@@ -120,11 +121,9 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-game-surface="connect-four"
       role="group"
       aria-label={props.label}
-      aria-describedby={boardDescribedBy(
-        promptLine() && isPrompting(props.prompt),
-        !thumbnail() && Boolean(props.keyboardHelp),
-        promptId,
-        keyboardHelpId
+      aria-describedby={describedBy(
+        idWhen(promptLine() && isPrompting(props.prompt), promptId),
+        idWhen(!thumbnail() && Boolean(props.keyboardHelp), keyboardHelpId)
       )}
       data-board-drawing
       data-board-sizing="width"
@@ -141,6 +140,12 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
     >
       <Show when={promptLine()}>
         <BoardPrompt board={props} input={input} id={promptId} />
+      </Show>
+      <Show when={input.refusing()}>
+        <BoardRefusal
+          reason={input.promptText()}
+          dataSet={{ testid: `${props.testId}-refusal` }}
+        />
       </Show>
       <KeyboardHelp
         id={keyboardHelpId}
@@ -208,16 +213,8 @@ function isPrompting(prompt: string | undefined): boolean {
   return (prompt ?? '').length > 0;
 }
 
-function boardDescribedBy(
-  promptShown: boolean,
-  helpShown: boolean,
-  promptId: string,
-  keyboardHelpId: string
-): string | undefined {
-  return describedBy(
-    promptShown ? promptId : undefined,
-    helpShown ? keyboardHelpId : undefined
-  );
+function idWhen(shown: boolean, id: string): string | undefined {
+  return shown ? id : undefined;
 }
 
 function BoardPrompt(props: {
@@ -231,9 +228,11 @@ function BoardPrompt(props: {
     <p
       id={props.id}
       data-turn={turn() ? props.board.active : undefined}
-      data-notice={String(
-        props.input.refusing() || props.board.confirming === true
-      )}
+      data-notice={
+        props.input.refusing()
+          ? 'refused'
+          : String(props.board.confirming === true)
+      }
       class={`${styles['prompt']} text textCaption`}
       data-testid={`${props.board.testId}-prompt`}
     >

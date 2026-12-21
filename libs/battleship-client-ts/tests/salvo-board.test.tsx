@@ -63,6 +63,24 @@ test('stages numbered salvo targets, supports unstaging and clear, and fires ato
   expect(actions).toEqual(['salvo/f2+g2+h2+i2+j2']);
 });
 
+test('a press past the last salvo target says why nothing was added, until the targets change', () => {
+  salvoBoard();
+  const target = (cell: string) => byTestId(`board-target-${cell}`);
+  const refusal = () =>
+    document.querySelector('[data-testid="board-salvo-refusal"]');
+  for (const cell of ['f2', 'g2', 'h2', 'i2', 'j2'])
+    fireEvent.click(target(cell));
+  expect(refusal()).toBeNull();
+  fireEvent.click(target('a1'));
+  expect(target('a1').textContent).toBe('');
+  expect(refusal()?.textContent).toBe(
+    'All 5 targets are armed. Tap one to free it first.'
+  );
+  expect(refusal()?.getAttribute('role')).toBe('status');
+  fireEvent.click(target('f2'));
+  expect(refusal()).toBeNull();
+});
+
 // regression: battleship-salvo-fire-under-own-fleet
 test('salvo controls sit with the targeting board, not under the own fleet', () => {
   salvoBoard();

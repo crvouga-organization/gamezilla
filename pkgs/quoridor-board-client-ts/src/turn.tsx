@@ -28,7 +28,6 @@ export function QuoridorTurn(props: {
 type Interaction = { readonly children: JSX.Element } & (
   | { readonly task: 'access' }
   | { readonly task: 'turn' }
-  | { readonly task: 'notice'; readonly edge: 'top' | 'bottom' }
   | { readonly task: 'target' }
   | { readonly task: 'choices'; readonly testId: string }
   | { readonly task: 'wall'; readonly input: 'coordinate' | 'board' }
@@ -43,11 +42,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
         <StackHorizontal
           dataSet={availability(props)}
           align={props.task === 'access' ? undefined : 'center'}
-          justify={
-            props.task === 'turn' || props.task === 'notice'
-              ? 'center'
-              : undefined
-          }
+          justify={props.task === 'turn' ? 'center' : undefined}
           gap={props.task === 'access' ? undefined : 'xs'}
           wrap={props.task === 'choices'}
           testId={props.task === 'choices' ? props.testId : undefined}
@@ -64,8 +59,6 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
 function availability(props: Interaction): Record<string, string> | undefined {
   if (props.task === 'access') return { 'quoridor-access': '' };
   if (props.task === 'turn') return { 'quoridor-turn': '' };
-  if (props.task === 'notice')
-    return { 'quoridor-notice': '', 'quoridor-edge': props.edge };
   if (props.task === 'target')
     return { 'quoridor-coordinates': 'true', 'board-input': '' };
   if (props.task === 'choices') return { 'quoridor-tools': 'true' };

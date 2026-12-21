@@ -165,7 +165,7 @@
 [data-hearts-table]
   [role="toolbar"]
   ~ div
-  p:not([aria-live], button p):not([data-emphasis="true"], [data-reason]),
+  p:not([aria-live], button p, [data-reason]),
 [data-hearts-table]
   section[data-player="true"]
   > [data-seat-facts]
@@ -177,20 +177,10 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-[data-hearts-table] [role="toolbar"] ~ div p[data-emphasis="true"] {
-  font-weight: var(--ui-font-weight-semibold);
-  text-decoration: none;
-}
 [data-hearts-table] [role="toolbar"] ~ div p[data-reason] {
   padding-inline: var(--ui-space-3);
   color: var(--ui-color-text-secondary);
   text-wrap: balance;
-}
-[data-hearts-table]
-  [role="toolbar"]
-  ~ div
-  p[data-reason][data-emphasis="true"] {
-  color: var(--ui-color-text);
 }
 [data-hearts-table] div:has(> p[aria-live] + button) {
   flex-direction: column;

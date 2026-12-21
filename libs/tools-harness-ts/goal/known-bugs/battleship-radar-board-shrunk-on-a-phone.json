@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the Battleship Radar board drew at 266px with about 90px of room unused: the stage zoomed out for the board's first, taller layout and never zoomed back once the board had fitted itself.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/self-fitting-stage.test.ts"
+}

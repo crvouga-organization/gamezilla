@@ -1,3 +1,4 @@
+import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import {
   deck,
   suits as deckSuits,
@@ -482,7 +483,7 @@ function ActionRow(props: { action: CardTableAction }): JSX.Element {
 function HandGuidance(
   props: CardTableProps & {
     readonly reasons: readonly string[];
-    readonly refusal: string;
+    readonly refused: string;
   }
 ): JSX.Element {
   return (
@@ -501,7 +502,7 @@ function HandGuidance(
           <p
             id={`${props.testId}-waiting`}
             class={styles['guidance']}
-            data-emphasis={String(waiting() === props.refusal)}
+            data-said={String(waiting() === props.refused)}
           >
             {waiting()}
           </p>
@@ -512,7 +513,7 @@ function HandGuidance(
           <p
             class={styles['guidance']}
             data-reason=""
-            data-emphasis={String(reason === props.refusal)}
+            data-said={String(reason === props.refused)}
           >
             <span id={`${props.testId}-reason-${index()}`}>{reason}</span>
           </p>
@@ -554,22 +555,20 @@ function HandTray(props: CardTableProps): JSX.Element {
       <Show when={props.hand.length > 0}>
         <Hand {...props} onRefused={setRefusal} reasonId={reasonId} />
       </Show>
-      <p
-        class={styles['refusal']}
-        role="status"
-        data-spoken-only={String(
-          reasons().includes(refusal()) || refusal() === props.handWaiting
+      <Show when={refusal()}>
+        {(reason) => (
+          <BoardRefusal
+            reason={reason()}
+            dataSet={{ testid: `${props.testId}-refusal` }}
+          />
         )}
-        data-testid={`${props.testId}-refusal`}
-      >
-        {refusal()}
-      </p>
+      </Show>
       <Show when={props.action}>
         {(action) => <ActionRow action={action()} />}
       </Show>
 
       <div class={componentStyles['guide']}>
-        <HandGuidance {...props} reasons={reasons()} refusal={refusal()} />
+        <HandGuidance {...props} reasons={reasons()} refused={refusal()} />
       </div>
     </div>
   );

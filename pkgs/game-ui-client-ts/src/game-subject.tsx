@@ -4,11 +4,11 @@ import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
-  Replay,
   type ReplayPace,
   type ReplaySpeed,
   ReviewMoves,
 } from './game-move-steps/index';
+export { Replay } from './game-review-screen/index';
 
 import type { JSX } from '@solidjs/web';
 /** Identify the game whose rules and identity apply to this activity. */

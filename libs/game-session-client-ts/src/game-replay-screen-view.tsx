@@ -37,6 +37,7 @@ import {
   type CompanionReview,
   CompanionReviewPanel,
   notableGrade,
+  reviewMoments,
 } from './companion-review-view';
 import { FramePersonAvatar } from './game-frame-people';
 import { OwnSeatMark } from './game-frame-seat-tags';
@@ -418,6 +419,7 @@ export function GameReplayScreenView(
       pace={props.pace}
       board={props.board}
       moves={moves()}
+      moments={reviewMoments(props.review)}
       moveHeading={props.moveHeading}
       ply={props.ply}
       onSeek={props.onSeek}

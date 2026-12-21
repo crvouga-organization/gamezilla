@@ -37,9 +37,7 @@ import { ReplayControls } from './relay-replay';
 import type { Replay } from './sokoban-board-view';
 import {
   SokobanDeadlockAlert,
-  type SokobanFeedback,
   SokobanLive,
-  SokobanRefusal,
   WalkReview,
 } from './sokoban-feedback';
 import { holdToRepeat, largeBoardView, tapToStep } from './sokoban-preferences';
@@ -47,14 +45,23 @@ import { useSokobanWords } from './use-sokoban-words';
 
 type SteeringState = ReturnType<typeof createSokobanSteering>;
 
-function steeringFeedback(
-  steering: SteeringState,
-  disabled: boolean
-): SokobanFeedback {
-  const refused = steering.refusal();
-  if (disabled && steering.queueOverflow()) return { kind: 'overflow' };
-  if (refused) return { kind: 'refusal', ...refused };
-  return null;
+function useSteeringRefusal(steering: SteeringState, disabled: () => boolean) {
+  const { t } = useLingui();
+  const words = useSokobanWords();
+  return () => {
+    if (disabled() && steering.queueOverflow())
+      return {
+        reason: t`Not added: four moves waiting.`,
+        dataSet: { testid: 'sokoban-saving', state: 'full' },
+      };
+    const refused = steering.refusal();
+    return refused === null
+      ? undefined
+      : {
+          reason: words.refusal(refused.code, refused.message),
+          dataSet: { testid: 'sokoban-refusal', code: refused.code },
+        };
+  };
 }
 
 function useDeadlock(props: {
@@ -102,6 +109,7 @@ function Steering(props: {
     if (!repeated || hold()) steering.steer(direction, repeated);
   };
   const words = useSokobanWords();
+  const refusal = useSteeringRefusal(steering, () => props.disabled);
   const stepOnTap = tapToStep.use();
   const boardView = largeBoardView.use();
   return (
@@ -118,11 +126,7 @@ function Steering(props: {
         onDirection={steerKey}
         preference={boardView()}
         active={active()}
-        feedback={
-          <SokobanRefusal
-            feedback={steeringFeedback(steering, props.disabled)}
-          />
-        }
+        refusal={refusal()}
         tapEnabled={stepOnTap() && !device?.readOnly}
         onDrag={steering.drag}
         onTile={(index) => stepOnTap() && steering.tap(index)}

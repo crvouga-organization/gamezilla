@@ -231,6 +231,7 @@ function ShownBoard(props: {
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
         finished={props.position.ended !== null || completedReplay(props.draft)}
+        replay={props.draft.props.replay}
         turn={offer() ? heldRack(turn()) : turn()}
         offer={offer()}
       />

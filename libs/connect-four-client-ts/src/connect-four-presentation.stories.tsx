@@ -293,11 +293,11 @@ export const FullColumn: Story = {
       .getByTestId('game-session-board')
       .getAttribute('data-cells');
     await userEvent.click(column);
-    const prompt = canvas.getByTestId('game-session-board-prompt');
-    await expect(prompt).toHaveTextContent(
+    const refusal = canvas.getByTestId('game-session-board-refusal');
+    await expect(refusal).toHaveTextContent(
       'Column 1 is full. Choose another column.'
     );
-    await expect(prompt).toHaveAttribute('data-notice', 'true');
+    await expect(refusal).toBeVisible();
     await expect(canvas.getByTestId('game-session-board')).toHaveAttribute(
       'data-cells',
       before
