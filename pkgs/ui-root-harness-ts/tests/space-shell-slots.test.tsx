@@ -290,7 +290,7 @@ describe('SpacePeople', () => {
         onPersonAction={onPersonAction}
       />
     ));
-    const cell = screen.getByRole('button', { name: /^bob/ });
+    const cell = screen.getByRole('button', { name: 'B bob, Guest' });
     expect(cell.getAttribute('aria-haspopup')).toBe('menu');
     expect(screen.queryByRole('menu')).toBeNull();
     fireEvent.click(cell);

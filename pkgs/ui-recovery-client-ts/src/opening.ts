@@ -151,6 +151,7 @@ export function createReportHost(document: Document): HTMLElement {
 }
 
 export function preloadOpening(document: Document, name = 'opening-stages') {
+  if (!/^[a-zA-Z0-9:-]+$/.test(name)) throw new Error('Invalid stage name');
   const urls =
     document
       .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
@@ -158,6 +159,20 @@ export function preloadOpening(document: Document, name = 'opening-stages') {
       .filter(Boolean)
       .map((stage) => stage.split(',')) ?? [];
   if (urls.length === 0) return [];
+  if (
+    document.querySelector('base[href]') &&
+    new URL(document.baseURI).origin !== new URL(document.URL).origin
+  )
+    throw new Error('Invalid opening asset origin');
+  if (
+    urls
+      .flat()
+      .some(
+        (path) => !/^\/(?:assets\/)?[a-zA-Z0-9_.-]+\.(?:js|css)$/.test(path)
+      )
+  ) {
+    throw new Error('Invalid opening asset path');
+  }
   const existing = new Set(
     [
       ...document.head.querySelectorAll<HTMLLinkElement>(

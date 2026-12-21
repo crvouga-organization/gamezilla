@@ -42,7 +42,6 @@ import {
   createSignal,
   dynamicComponent,
   Show,
-  untrack,
 } from 'solid-js';
 import {
   type Consequence,
@@ -91,9 +90,7 @@ export function Surface(props: SurfaceProps): JSX.Element {
                 return props.step?.initial ? 'modal-open' : undefined;
               },
               get close() {
-                return untrack(() => props.step?.active)
-                  ? undefined
-                  : 'modal-close';
+                return props.step?.active ? undefined : 'modal-close';
               },
             }
       }

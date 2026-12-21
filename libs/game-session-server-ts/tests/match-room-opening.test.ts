@@ -26,9 +26,14 @@ import {
   matchmakingWaiting,
 } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import {
+  drainOutbox,
+  kickRememberedPassOns,
+} from '@pkgs/outbox-shared-ts/drain';
 import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import { withRememberedOutboxEvents } from '@pkgs/outbox-shared-ts/remembered-events';
+import { rememberedPassOn } from '@pkgs/outbox-shared-ts/remembered-pass-on';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -241,6 +246,88 @@ test("an offered rematch's room is opened outside the timed delivery", async () 
       'timed',
       `opened ${matchRoomTopic(rematchIdForGame('first-game'))}`,
     ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+async function publishOpening(
+  db: SqlClient,
+  id: string,
+  ready: string,
+  offer: string | null
+) {
+  await db.transaction((tx) =>
+    insertOutboxEvent(tx, {
+      id,
+      nowIso: new Date(NOW_MS).toISOString(),
+      message: MultiplayerGameChanged({
+        id: 'match',
+        white_id: 'alice',
+        black_id: 'bob',
+        fen: 'stub:0',
+        pgn: '',
+        revision: 0,
+        turn: 'alice',
+        outcome: 'ongoing',
+        reason: null,
+        paused_at_ms: null,
+        setup_ready: ready,
+        draw_offer_by: offer,
+      }),
+    })
+  );
+}
+
+test('room delivery distinguishes equal-revision updates and replays each publication once after a lost acknowledgement', async () => {
+  const db = await openRoomDb();
+  try {
+    const commands = new Map<string, string[]>();
+    const registry = registryFor({
+      ...recordingRooms([]),
+      send: async (_topic, commandId, message) => {
+        if (!MultiplayerGameChanged.is(message))
+          throw new Error('Not a match projection');
+        const game = message.payload;
+        const state = JSON.stringify([game.setup_ready, game.draw_offer_by]);
+        const seen = commands.get(state) ?? [];
+        commands.set(state, [...seen, commandId]);
+        return { ok: true, state: {} };
+      },
+    });
+    let next = 0;
+    const deps = {
+      db,
+      registry,
+      createId: () => `generated-${++next}`,
+      clock: { now: () => NOW_MS },
+    };
+    await withRememberedOutboxEvents(async () => {
+      for (const [id, ready, offer] of [
+        ['initial', '', null],
+        ['first', 'black', null],
+        ['both', 'white,black', null],
+        ['offered', 'white,black', 'alice'],
+        ['declined', 'white,black', null],
+        ['repeated', 'white,black', 'alice'],
+      ] as const) {
+        await publishOpening(db, id, ready, offer);
+        kickRememberedPassOns({ ...deps, eventIds: [id] });
+        expect((await rememberedPassOn(id, 'chess.match-room-state'))?.ok).toBe(
+          true
+        );
+      }
+    });
+    const published = [...commands.values()].flat();
+    expect(published).toHaveLength(6);
+    expect(new Set(published).size).toBe(6);
+    const before = new Map(commands);
+    commands.clear();
+    await drainOutbox(deps);
+    expect(commands.size).toBe(before.size);
+    for (const [state, ids] of before) {
+      expect(commands.get(state)?.sort()).toEqual([...ids].sort());
+    }
   } finally {
     await db.disconnect();
   }

@@ -44,3 +44,10 @@ test('several approved refunds settle each item without another charge', () => {
   };
   expect(planPaddleRefund([PARTIAL, rest], ITEMS)).toBeNull();
 });
+
+test('unrecognized adjustments cannot be treated as an unrefunded payment', () => {
+  for (const action of ['', 'refund ', 'unrecognized'])
+    expect(() => planPaddleRefund([{ ...PARTIAL, action }], ITEMS)).toThrow(
+      'paddle:'
+    );
+});

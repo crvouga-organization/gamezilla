@@ -15,7 +15,19 @@ export function unitsSince(
 ): number {
   let used = 0;
   for (const row of rows) {
-    if (ledgerTimeMs(row.consumed_at) >= startMs) used += Number(row.amount);
+    const at = ledgerTimeMs(row.consumed_at);
+    if (!Number.isFinite(at)) return Number.NaN;
+    if (at < startMs) continue;
+    const raw = row.amount;
+    const amount =
+      typeof raw === 'string' && /^[1-9]\d*$/.test(raw) ? Number(raw) : raw;
+    if (
+      typeof amount !== 'number' ||
+      !Number.isSafeInteger(amount) ||
+      amount < 1
+    )
+      return Number.NaN;
+    used += amount;
   }
   return used;
 }

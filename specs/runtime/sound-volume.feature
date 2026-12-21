@@ -24,6 +24,13 @@ Feature: Choose how loud the app's sounds are
       When Alice closes and reopens the app
       Then Alice's volume is 40 percent
 
+    Scenario: A five-point adjustment survives reopening
+      Given Alice has turned sounds on
+      And Alice has set the volume to 40 percent in Settings
+      And Alice has set the volume to 45 percent in Settings
+      When Alice closes and reopens the app
+      Then Alice's volume is 45 percent
+
   Rule: A volume above zero is heard and a volume of zero is silent
 
     Scenario: A press is heard at a chosen volume

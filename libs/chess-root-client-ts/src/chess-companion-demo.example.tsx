@@ -15,7 +15,13 @@ import type { JSX } from '@solidjs/web';
 import { chessCompanion } from './chess-companion';
 import { ChessGameBoard, chessPresentation } from './chess-game-presentation';
 
-const REVIEWED = [
+export function chessStoryMoves(actions: readonly string[]) {
+  const { rules } = chessTurnGame;
+  const finalPosition = rules.replay(actions, actions.length);
+  return rules.moves(finalPosition, '', actions);
+}
+
+export const REVIEWED_MOVES = chessStoryMoves([
   'e2e4',
   'e7e5',
   'g1f3',
@@ -29,12 +35,12 @@ const REVIEWED = [
   'c4f7',
   'e8e7',
   'c3d5',
-];
+]);
 
 const GAME = {
   title: 'Chess',
   companion: chessCompanion,
-  moves: chessTurnGame.rules.moves(chessTurnGame.rules.initial(), '', REVIEWED),
+  moves: REVIEWED_MOVES,
   board: (shown: {
     readonly position: string;
     readonly lastAction: string | null;
@@ -54,21 +60,7 @@ const GAME = {
   ),
 };
 
-const ACCOMPANIED = [
-  'e2e4',
-  'e7e5',
-  'g1f3',
-  'd7d6',
-  'f1c4',
-  'c8g4',
-  'b1c3',
-  'g7g6',
-];
-const ACCOMPANIED_MOVES = chessTurnGame.rules.moves(
-  chessTurnGame.rules.initial(),
-  '',
-  ACCOMPANIED
-);
+export const ACCOMPANIED_MOVES = REVIEWED_MOVES.slice(0, 8);
 
 export type AccompaniedArgs = AccompaniedGameStoryArgs & {
   readonly suggested: string | null;
@@ -79,7 +71,7 @@ export function ChessReviewStory(props: CompanionReviewStoryArgs): JSX.Element {
 }
 
 export function ChessResultStory(): JSX.Element {
-  return renderAccompaniedResult(GAME, REVIEWED.length);
+  return renderAccompaniedResult(GAME, REVIEWED_MOVES.length);
 }
 
 export function ChessAccompaniedGameStory(props: AccompaniedArgs): JSX.Element {
@@ -90,7 +82,7 @@ export function ChessAccompaniedGameStory(props: AccompaniedArgs): JSX.Element {
       board: (
         <ChessGameBoard
           position={ACCOMPANIED_MOVES.at(-1)?.after ?? ''}
-          lastAction={ACCOMPANIED.at(-1) ?? null}
+          lastAction={ACCOMPANIED_MOVES.at(-1)?.action ?? null}
           suggested={props.suggested}
           orientation="white"
           interactive
@@ -105,7 +97,7 @@ export function ChessAccompaniedGameStory(props: AccompaniedArgs): JSX.Element {
   );
 }
 
-const FOLLOWED = [
+export const FOLLOWED_MOVES = chessStoryMoves([
   'e2e4',
   'e7e5',
   'g1f3',
@@ -123,7 +115,7 @@ const FOLLOWED = [
   'c4f7',
   'e8e7',
   'c3d5',
-];
+]);
 
 export function ChessLiveCompanionStory(
   props: LiveCompanionStoryArgs
@@ -132,11 +124,7 @@ export function ChessLiveCompanionStory(
     {
       title: GAME.title,
       board: GAME.board,
-      moves: chessTurnGame.rules.moves(
-        chessTurnGame.rules.initial(),
-        '',
-        FOLLOWED
-      ),
+      moves: FOLLOWED_MOVES,
       games: CHESS_TURN_GAMES,
       presentation: { ...chessPresentation, id: chessTurnGame.rules.id },
     },
@@ -180,9 +168,8 @@ export function ChessPhaseStory(): JSX.Element {
     'd7b8',
     'd1d8',
   ];
-  const rules = chessTurnGame.rules;
   return renderCompanionReview(
-    { ...GAME, moves: rules.moves(rules.initial(), '', actions) },
+    { ...GAME, moves: chessStoryMoves(actions) },
     { ply: actions.length, report: true }
   );
 }

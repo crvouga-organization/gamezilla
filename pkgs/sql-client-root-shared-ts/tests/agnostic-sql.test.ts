@@ -2,10 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import {
   assertAgnosticSql,
   findAgnosticSqlBan,
+  findNondeterministicSql,
   NonAgnosticSqlError,
 } from '@pkgs/sql-client-root-shared-ts/agnostic-sql';
 import { SqlClientImplAgnostic } from '@pkgs/sql-client-root-shared-ts/impl-agnostic';
 import { createInMemorySqlClient } from '@pkgs/sql-client-root-shared-ts/impl-in-memory';
+import { assertQuery } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 describe('assertAgnosticSql', () => {
@@ -72,6 +74,28 @@ describe('assertAgnosticSql', () => {
 });
 
 describe('SqlClientImplAgnostic', () => {
+  test('prepared statements validate SQL separately from parameter contents', async () => {
+    const client = new SqlClientImplAgnostic(createInMemorySqlClient());
+    const query = sql<{ id: string }>`SELECT id FROM t WHERE name=?`;
+    expect(() => assertQuery(query, client)).not.toThrow();
+    expect(await client.prepare(query).query(['now()'])).toEqual([]);
+    expect(
+      await client
+        .prepare(sql<Record<string, never>>`INSERT INTO t (id) VALUES (?)`)
+        .run(['FOR UPDATE'])
+    ).toEqual({
+      changes: 0,
+      lastInsertRowid: 0,
+    });
+    expect(() =>
+      assertQuery(sql<{ id: string }>`SELECT id FROM t FOR UPDATE`, client)
+    ).toThrow('Invalid SQL query');
+    expect(findNondeterministicSql('SELECT id FROM t FOR UPDATE')).toBeNull();
+    expect(findNondeterministicSql('INSERT INTO t (at) VALUES (now())')).toBe(
+      'now()'
+    );
+  });
+
   test('delegates portable query/run', async () => {
     const client = new SqlClientImplAgnostic(createInMemorySqlClient());
     const rows = await client.query(sql<{ x: number }>`SELECT 1 AS x`);

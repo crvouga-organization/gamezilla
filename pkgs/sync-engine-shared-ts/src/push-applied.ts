@@ -1,7 +1,10 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import {
+  retrySqlBounded,
+  runSqlChunks,
+} from '@pkgs/sql-root-shared-ts/sql-batches';
 
 import { managedUpdatedAtIso } from './managed-columns';
 import { topicRowId } from './tables';
@@ -52,23 +55,29 @@ export async function readLastPushSeq(
   topic: string,
   clock: PushAppliedClock
 ): Promise<string | null> {
-  const rows = await db.query(sql<{ last_push_seq: string }>`
-    SELECT last_push_seq FROM sync_engine_push_applied
-    WHERE topic = ${topic}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
-  const raw = rows[0]?.last_push_seq ?? null;
-  if (raw === null) return null;
-  if (!isLegacyWallClockCheckpoint(raw)) return raw;
-  const ts = managedUpdatedAtIso(clock.now);
-  await db.run(sql`
-    UPDATE sync_engine_push_applied
-    SET deleted_at = ${ts}, updated_at = ${ts}
-    WHERE topic = ${topic}
-      AND deleted_at IS NULL
-  `);
-  return null;
+  const resolved = await retrySqlBounded<string | null>(4, async () => {
+    const rows = await db.query(sql<{ last_push_seq: string }>`
+      SELECT last_push_seq FROM sync_engine_push_applied
+      WHERE topic = ${topic}
+        AND deleted_at IS NULL
+      LIMIT 1
+    `);
+    const raw = rows[0]?.last_push_seq ?? null;
+    if (raw === null || !isLegacyWallClockCheckpoint(raw))
+      return { done: true, value: raw };
+    const ts = managedUpdatedAtIso(clock.now);
+    const result = await db.run(sql`
+      UPDATE sync_engine_push_applied
+      SET deleted_at = ${ts}, updated_at = ${ts}
+      WHERE topic = ${topic}
+        AND last_push_seq = ${raw}
+        AND deleted_at IS NULL
+    `);
+    return result.changes > 0 ? { done: true, value: null } : { done: false };
+  });
+  if (resolved === undefined)
+    throw new Error('Concurrent legacy push sequence updates');
+  return resolved;
 }
 
 export async function isPushSeqStale(
@@ -88,30 +97,47 @@ export async function raiseScopeCheckpoints(
   checkpoint: string,
   clock: PushAppliedClock
 ): Promise<void> {
-  if (scopeHashes.length === 0) return;
+  await runSqlChunks(scopeHashes, 200, async (chunk) => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (await raiseScopeChunk(db, chunk, checkpoint, clock)) return;
+    }
+    throw new Error('Concurrent scope checkpoint updates');
+  });
+}
+
+async function raiseScopeChunk(
+  db: SqlClient,
+  scopeHashes: readonly string[],
+  checkpoint: string,
+  clock: PushAppliedClock
+): Promise<boolean> {
   const rows = await db.query(sql<{
     scope_hash: string;
     last_checkpoint: string | null;
   }>`
     SELECT scope_hash, last_checkpoint FROM sync_engine_scope_meta
-    WHERE scope_hash IN (${join(scopeHashes.map((h) => sql`${h}`))})
+    WHERE scope_hash IN (${join(scopeHashes)})
       AND deleted_at IS NULL
   `);
-  const behind = rows
-    .filter(
-      (row) =>
-        row.last_checkpoint === null ||
-        compareCheckpoint(checkpoint, row.last_checkpoint) > 0
-    )
-    .map((row) => row.scope_hash);
-  if (behind.length === 0) return;
+  const behind = rows.filter(
+    (row) =>
+      row.last_checkpoint === null ||
+      compareCheckpoint(checkpoint, row.last_checkpoint) > 0
+  );
+  if (behind.length === 0) return true;
+  const unchanged = behind.map((row) =>
+    row.last_checkpoint === null
+      ? sql`(scope_hash = ${row.scope_hash} AND last_checkpoint IS NULL)`
+      : sql`(scope_hash = ${row.scope_hash} AND last_checkpoint = ${row.last_checkpoint})`
+  );
   const ts = managedUpdatedAtIso(clock.now);
-  await db.run(sql`
+  const result = await db.run(sql`
     UPDATE sync_engine_scope_meta
     SET last_checkpoint = ${checkpoint}, updated_at = ${ts}
-    WHERE scope_hash IN (${join(behind.map((h) => sql`${h}`))})
+    WHERE (${join(unchanged, ' OR ')})
       AND deleted_at IS NULL
   `);
+  return result.changes === behind.length;
 }
 
 export async function recordPushApplied(

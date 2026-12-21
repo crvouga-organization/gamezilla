@@ -26,7 +26,7 @@ export const PROFILE_SECTIONS = [
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 
 function heldBy(actorId: string, id: string | undefined): boolean {
-  return actorId.length > 0 && id === actorId;
+  return actorId.trim().length > 0 && id === actorId;
 }
 
 export function resolveResourceRoles(
@@ -42,7 +42,7 @@ export function resolveResourceRoles(
     ...(heldBy(actorId, request?.toUserId)
       ? [ROLE.friendRequestRecipient]
       : []),
-    ...(actorId.length > 0 && scope?.gameSessionCreatorId === actorId
+    ...(heldBy(actorId, scope?.gameSessionCreatorId)
       ? [ROLE.gameSessionCreator]
       : []),
   ];

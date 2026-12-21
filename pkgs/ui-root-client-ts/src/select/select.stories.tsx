@@ -87,7 +87,7 @@ export const Choose: StoryObj<typeof meta> = {
   play: async ({ canvasElement, args, step }) => {
     mocked(args.onValueChange).mockClear();
     const trigger = within(canvasElement).getByRole('button', {
-      name: 'Favorite fruit',
+      name: 'Favorite fruit Banana',
     });
     await step('Choose an option from the production surface', async () => {
       await userEvent.click(trigger);
@@ -101,6 +101,7 @@ export const Choose: StoryObj<typeof meta> = {
         within(dialog).getByRole('option', { name: 'Cherry' })
       );
       await waitFor(() => expect(trigger).toHaveTextContent('Cherry'));
+      await expect(trigger).toHaveAccessibleName('Favorite fruit Cherry');
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await expect(args.onValueChange).toHaveBeenCalledTimes(1);
       await expect(args.onValueChange).toHaveBeenCalledWith('cherry');

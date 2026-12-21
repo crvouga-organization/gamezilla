@@ -62,6 +62,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     concurrency:
       group: repository-policy
@@ -69,6 +70,7 @@ jobs:
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -81,18 +83,41 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: &infra-pause-guard |
           set -euo pipefail
-          check_paused() { timeout 15 gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=factory-paused&per_page=100" --jq '[.[] | select(.pull_request | not)] | length'; }
+          check_paused() { timeout 15 gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&labels=factory-paused&per_page=100" | jq -se 'if length > 0 and all(.[]; type == "array") then [.[][] | select(.pull_request | not)] | length else error("invalid issues response") end'; }
           paused=$(check_paused) || {
             status=$?
             (( status == 124 )) || exit "$status"
             paused=$(check_paused)
           }
-          if (( paused > 0 )); then
+          if [[ "$paused" != 0 ]]; then
             message="Automated infrastructure apply halted: the factory-paused label is active on an open issue. Remove factory-paused to resume applies (restore-drill and explicit lock unlock stay permitted)."
             echo "::error::$message"
             echo "$message" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+      - &factory-admission
+        name: Require independent production verification for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
+            echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
+            exit 1
+          fi
+          timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fproduction&filter=latest" |
+            jq -se --arg sha "$GITHUB_SHA" --argjson app "$ATTESTOR" '
+              length == 1 and (.[0] |
+              .total_count == 1 and (.check_runs | type == "array" and length == 1) and
+              (.check_runs[0] |
+                .name == "factory/production" and .app.id == $app and .head_sha == $sha and
+                .status == "completed" and .conclusion == "success" and
+                (now - (.completed_at | fromdateiso8601) | . >= 0 and . < 1800)))
+            ' >/dev/null || {
+              echo "::error::Missing, invalid or expired independent factory/production verdict for $GITHUB_SHA."
+              exit 1
+            }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -102,6 +127,15 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
+      - name: Require distinct reviewer identities before enforcing the ruleset
+        env:
+          REVIEWER: ${{ vars.FACTORY_REVIEWER_ID }}
+          POLICY_REVIEWER: ${{ vars.FACTORY_POLICY_REVIEWER_ID }}
+        run: |
+          [[ "$REVIEWER" =~ ^[1-9][0-9]*$ && "$POLICY_REVIEWER" =~ ^[1-9][0-9]*$ && "$REVIEWER" != "$POLICY_REVIEWER" ]] || {
+            echo "::error::Set distinct FACTORY_REVIEWER_ID and FACTORY_POLICY_REVIEWER_ID before applying repository policy."
+            exit 1
+          }
       - name: Assert administration credential was injected from GitHub Secrets
         run: |
           if [ -z "${GITHUB_ADMIN_TOKEN:-}" ]; then
@@ -118,8 +152,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
+      - &current-main
+        name: Refuse stale infrastructure changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          main=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          [[ -n "$main" && "$main" == "$GITHUB_SHA" ]] || { echo "::error::Cannot establish current main before apply"; exit 1; }
       - name: Apply reviewed repository configuration
         run: bunx turbo run @libs/infra-server-ts#apply:repository-policy
+      - *current-main
       - name: Apply reviewed alert delivery and independent probes
         run: bunx turbo run @libs/infra-server-ts#apply:alerting
 
@@ -131,6 +174,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
@@ -146,6 +190,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
+      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -155,6 +200,7 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
+      - *current-main
       - name: Apply the fleet stack
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:fleet
 
@@ -167,6 +213,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      checks: read # read the independent production verdict
       issues: read # check factory-paused kill switch
     env:
       SECRETS_ENV: prd
@@ -186,6 +233,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
+      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -205,8 +253,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
+      - *current-main
       - name: Apply the foundation stack
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:foundation
+      - *current-main
       - name: Apply the edge stack
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:edge
 
@@ -218,6 +268,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      checks: read # read the independent production verdict
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -231,6 +282,7 @@ jobs:
       OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
       OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
+      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -240,6 +292,7 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
+      - *current-main
       - name: Restore the newest production backup into its own branch
         id: restore
         env:
@@ -251,12 +304,12 @@ jobs:
           OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#verify:restore-drill
       - name: Remove the copy
-        if: always()
+        if: always() && steps.restore.outcome != 'skipped' && steps.restore.outcome != ''
         env:
           TF_VAR_copy: 'false'
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:restore-drill
       - name: Record the drill in Grafana
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.restore.outcome != 'skipped' && steps.restore.outcome != '' }}
         env:
           PASSED: ${{ steps.check.outcome == 'success' }}
         run: bun run apps/product-ts/scripts/restore-drill-result.ts --env prd --passed "$PASSED"
@@ -267,11 +320,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: production
+    permissions:
+      contents: read
+      checks: read # read the independent production verdict
+      issues: read # check factory-paused kill switch
     env:
       PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
+      - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Refuse bucket retirement while the factory is paused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: *infra-pause-guard
+      - *current-main
       - run: bash libs/infra-server-ts/scripts/retire-ci-bucket.sh

@@ -17,8 +17,13 @@ import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
-async function device(clientId: string, seeded = true) {
+async function device(
+  clientId: string,
+  seeded = true,
+  currentDevice = () => clientId
+) {
   const time = createHarnessClock();
   const kv = new KvImplInMemory();
   const keys = keyValueRoomClientKeywords('space', clientId);
@@ -69,7 +74,7 @@ async function device(clientId: string, seeded = true) {
     myId: 'alice',
     hostsSpace: true,
     transport,
-    clientId: () => clientId,
+    clientId: currentDevice,
   });
   return { room, storage, module };
 }
@@ -167,6 +172,40 @@ test('a game changed before its first connection is adopted only by its first co
       server.decide(changed, { ...queued, clientId: 'phone' }, 'alice').ok
     ).toBe(false);
   } finally {
+    room.close();
+  }
+});
+
+test('an open room checks the current device on each command without replaying work on change', async () => {
+  const [currentDevice, setDevice] = createSignal('away:phone');
+  const { room, storage } = await device('phone', true, currentDevice);
+  const [request, setRequest] = createSignal(0);
+  const accepted: boolean[] = [];
+  const dispose = createRoot((dispose) => {
+    createEffect(request, () => {
+      accepted.push(room.command(Increment({})).id !== null);
+    });
+    return dispose;
+  });
+  try {
+    flush();
+    expect(accepted).toEqual([false]);
+    setDevice('phone');
+    flush();
+    expect(accepted).toEqual([false]);
+    setRequest(1);
+    flush();
+    expect(accepted).toEqual([false, true]);
+    setDevice('away:phone');
+    flush();
+    setRequest(2);
+    flush();
+    expect(accepted).toEqual([false, true, false]);
+    expect(CounterRoomAttr.count.from(room.state.read())).toBe(1);
+    await room.persistence.flush();
+    expect(await storage.loadQueued()).toHaveLength(1);
+  } finally {
+    dispose();
     room.close();
   }
 });

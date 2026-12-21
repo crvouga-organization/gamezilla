@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { usePuzzleClock } from '@libs/game-puzzle-client-ts/use-puzzle-clock';
 import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
 import { SpaceOpenRoomsStoreProvider } from '@libs/spaces-client-ts/space-open-rooms-store';
+import { SpaceRoomProvider } from '@libs/spaces-client-ts/space-room-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -45,6 +46,7 @@ function ClockProbe(props: {
 }
 
 function renderClock(harness: Harness) {
+  const [space, setSpace] = createSignal('first');
   const [looking, setLooking] = createSignal(true);
   const [status, setStatus] = createSignal<PuzzlePlayStatus>('solving');
   const [endedAtMs, setEndedAtMs] = createSignal<number | null>(null);
@@ -52,14 +54,16 @@ function renderClock(harness: Harness) {
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <SpaceOpenRoomsStoreProvider>
-        <Show when={looking()}>
-          <ClockProbe status={status} endedAtMs={endedAtMs} seen={seen} />
-        </Show>
+        <SpaceRoomProvider spaceId={space}>
+          <Show when={looking()}>
+            <ClockProbe status={status} endedAtMs={endedAtMs} seen={seen} />
+          </Show>
+        </SpaceRoomProvider>
       </SpaceOpenRoomsStoreProvider>
     </ClockProvider>
   ));
   flush();
-  return { seen, setLooking, setStatus, setEndedAtMs };
+  return { seen, setSpace, setLooking, setStatus, setEndedAtMs };
 }
 
 test('publishes the elapsed time once per visible second, not once per tick', () => {
@@ -98,4 +102,23 @@ test('a finished puzzle keeps the time its clock showed, not the time away', () 
   flush();
   advance(harness, 5_000);
   expect(seen.at(-1)).toBe(4_000);
+});
+
+test('equal puzzle IDs and start times in different spaces keep independent clocks', () => {
+  const harness = createHarnessClock({ startMs: STARTED_AT_MS });
+  const { seen, setSpace } = renderClock(harness);
+  advance(harness, 3_000);
+  setSpace('second');
+  flush();
+  expect(seen.at(-1)).toBe(0);
+  advance(harness, 1_000);
+  expect(seen.at(-1)).toBe(1_000);
+  setSpace('first');
+  flush();
+  expect(seen.at(-1)).toBe(3_000);
+  advance(harness, 2_000);
+  expect(seen.at(-1)).toBe(5_000);
+  setSpace('second');
+  flush();
+  expect(seen.at(-1)).toBe(1_000);
 });

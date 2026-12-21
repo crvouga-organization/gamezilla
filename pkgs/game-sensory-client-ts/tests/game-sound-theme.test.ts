@@ -1,6 +1,9 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { createRecordingHaptics } from '@pkgs/device-shared-ts/haptics';
+import {
+  createGatedHaptics,
+  createRecordingHaptics,
+} from '@pkgs/device-shared-ts/haptics';
 import {
   createArbitratedGameCuePort,
   createGameCuePort,
@@ -14,6 +17,7 @@ import {
   GAME_AMBIENCE_THEMES,
   GAME_CUES,
 } from '@pkgs/turn-game-shared-ts/game-cue';
+import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 test('every game cue has a valid generated sound family or intentional null silence', () => {
   expect(Object.keys(GAME_CUE_SOUNDS).sort()).toEqual([...GAME_CUES].sort());
@@ -188,6 +192,26 @@ test('checkmate leads smoothly into victory after the board move and check', asy
   ]);
 });
 
+test('a rating loss reported with defeat sounds once after the result', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: string[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: () => undefined,
+    playCue: (cue) => heard.push(cue),
+  });
+  port.play('rating-loss');
+  port.play('checkmate');
+  port.play('lose');
+  port.play('rating-loss');
+  await Promise.resolve();
+  clock.advance(940);
+  expect(heard).toEqual(['checkmate', 'lose']);
+  clock.advance(2_000);
+  expect(heard).toEqual(['checkmate', 'lose', 'rating-loss']);
+});
+
 test('a new move arc cancels stale pending move beats without interleaving or cancelling protected endings', async () => {
   const { clock, timers } = createHarnessClock();
   const heard: { readonly at: number; readonly cue: string }[] = [];
@@ -249,4 +273,121 @@ test('the winning disc drops and lands before the victory sound', async () => {
   expect(heard).toEqual(['drop', 'land']);
   clock.advance(330);
   expect(heard).toEqual(['drop', 'land', 'win']);
+});
+
+function expectTrackedEvents(run: () => void) {
+  const warn = spyOn(console, 'warn');
+  const error = spyOn(console, 'error');
+  try {
+    run();
+    const logs = [...warn.mock.calls, ...error.mock.calls].flat().map(String);
+    expect(
+      logs.filter((line) => line.includes('STRICT_READ_UNTRACKED'))
+    ).toEqual([]);
+  } finally {
+    warn.mockRestore();
+    error.mockRestore();
+  }
+}
+
+test('game feedback samples the current preferences once for each event', () => {
+  const { clock } = createHarnessClock();
+  const [event, emit] = createSignal(0);
+  const [reduced, setReduced] = createSignal(true);
+  const [muted, setMuted] = createSignal(false);
+  const [theme, setTheme] = createSignal<'light' | 'dark'>('light');
+  const haptics = createRecordingHaptics();
+  const heard: string[] = [];
+  const port = createGameCuePort({
+    clock,
+    theme,
+    haptics: createGatedHaptics(
+      () => haptics,
+      () => !reduced()
+    ),
+    play: (sound) => {
+      if (!muted()) heard.push(sound);
+    },
+  });
+  const playFeedback = () => {
+    port.play('move');
+    port.feel?.('check');
+  };
+  expectTrackedEvents(() => {
+    const dispose = createRoot((dispose) => {
+      createEffect(event, playFeedback);
+      return dispose;
+    });
+    try {
+      flush();
+      expect(heard).toEqual(['tabletop.resin.tile']);
+      expect(haptics.calls).toEqual([]);
+      clock.advance(GAME_CUE_COOLDOWN_MS);
+      setTheme('dark');
+      setReduced(false);
+      setMuted(true);
+      flush();
+      expect(haptics.calls).toEqual([]);
+      emit(1);
+      flush();
+      expect(heard).toHaveLength(1);
+      expect(haptics.calls).toEqual(['light', 'heavy']);
+      clock.advance(GAME_CUE_COOLDOWN_MS);
+      setMuted(false);
+      flush();
+      expect(heard).toHaveLength(1);
+      emit(2);
+      flush();
+      expect(heard).toEqual(['tabletop.resin.tile', 'tabletop.oak.move']);
+    } finally {
+      dispose();
+    }
+  });
+});
+
+test('ambience follows the active board and releases each track on exit or disposal', () => {
+  const { clock } = createHarnessClock();
+  const [active, setActive] = createSignal(false);
+  const [theme, setTheme] = createSignal<'light' | 'dark'>('light');
+  const [volume, setVolume] = createSignal(1);
+  const events: string[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    theme,
+    play: () => undefined,
+    startMusic: (sound) => {
+      events.push('start ' + sound + ' ' + String(volume()));
+      return () => events.push('stop ' + sound + ' ' + String(volume()));
+    },
+  });
+  const boardAmbience = (enabled: boolean) =>
+    enabled ? port.ambience?.('battleship-ocean') : undefined;
+  expectTrackedEvents(() => {
+    const dispose = createRoot((dispose) => {
+      createEffect(active, boardAmbience);
+      return dispose;
+    });
+    try {
+      flush();
+      expect(events).toEqual([]);
+      setActive(true);
+      flush();
+      setVolume(0);
+      setTheme('dark');
+      flush();
+      expect(events).toEqual(['start ambience.ocean 1']);
+      setActive(false);
+      flush();
+      setActive(true);
+      flush();
+    } finally {
+      dispose();
+    }
+    expect(events).toEqual([
+      'start ambience.ocean 1',
+      'stop ambience.ocean 0',
+      'start ambience.ocean 0',
+      'stop ambience.ocean 0',
+    ]);
+  });
 });

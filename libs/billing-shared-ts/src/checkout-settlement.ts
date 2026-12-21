@@ -18,6 +18,21 @@ export type PendingCheckout = {
   readonly startedAtMs: number;
 };
 
+function identifier(value: unknown): value is string {
+  return (
+    typeof value === 'string' && value.length > 0 && value.trim() === value
+  );
+}
+
+function validStart(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    Number.isFinite(new Date(value + CHECKOUT_OPEN_MS).getTime())
+  );
+}
+
 export const checkoutSettlementDue = createMessageNamespace(
   'billing',
   'membership'
@@ -25,10 +40,10 @@ export const checkoutSettlementDue = createMessageNamespace(
   'checkout-settlement-due',
   (value): value is PendingCheckout =>
     isPlainRecord(value) &&
-    typeof value['provider'] === 'string' &&
-    typeof value['accountId'] === 'string' &&
-    typeof value['customerId'] === 'string' &&
-    typeof value['startedAtMs'] === 'number'
+    identifier(value['provider']) &&
+    identifier(value['accountId']) &&
+    identifier(value['customerId']) &&
+    validStart(value['startedAtMs'])
 );
 
 export function pendingCheckoutId(

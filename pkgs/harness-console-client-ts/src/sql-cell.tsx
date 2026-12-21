@@ -4,7 +4,7 @@ import { executeSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements
 import type { QueryInsert as CellInsertApi } from '@pkgs/ui-devtools-client-ts/notebook';
 import { QueryCell } from '@pkgs/ui-devtools-client-ts/notebook';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, Show } from 'solid-js';
+import { type Accessor, createMemo, onCleanup, Show } from 'solid-js';
 import type { SqlNotebookCell } from './notebook-doc';
 import type { SqlCellRun } from './run-sql-cell';
 import { runSqlCell } from './run-sql-cell';
@@ -79,6 +79,10 @@ function createCellRunner(
   props: SqlCellRenderProps,
   now: () => number
 ): (andNext: boolean) => Promise<void> {
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
   return async (andNext) => {
     const out = await runSqlCell({
       execute: (statements) =>
@@ -86,6 +90,7 @@ function createCellRunner(
       sql: props.cell().sql,
       now,
     });
+    if (disposed) return;
     if (andNext) props.onRunAndNext(out);
     else props.onRun(out);
   };

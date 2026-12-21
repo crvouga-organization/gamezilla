@@ -174,6 +174,35 @@ describe('merge semantics', () => {
 
 const NOON = Date.UTC(2026, 8, 19, 12);
 
+test('invalid usage and withdrawals are refused while zero still reads the balance', () => {
+  const subject = resolveSubject(POLICY, VERIFIED);
+  const decideUsage = (used: number, amount: number) =>
+    decideQuota(POLICY, subject, 'puzzle.solve', {
+      used,
+      nowMs: NOON,
+      amount,
+    });
+  expect(decideUsage(15, 0)).toMatchObject({ allowed: true, remaining: 0 });
+  for (const invalid of [
+    -1,
+    -Infinity,
+    NaN,
+    0.5,
+    Number.MAX_SAFE_INTEGER + 1,
+  ]) {
+    for (const decision of [
+      decideUsage(invalid, 1),
+      decideUsage(14, invalid),
+    ]) {
+      expect(decision).toMatchObject({
+        allowed: false,
+        reason: 'quota_exhausted',
+        remaining: 0,
+      });
+    }
+  }
+});
+
 describe('decisions: reasons, remaining, resetsAt, unlockRef', () => {
   test('an ungranted action carries its configured reason + unlockRef', () => {
     const decision = decide(
@@ -254,6 +283,11 @@ describe('decisions: limits', () => {
       },
     };
     const free = resolveSubject(limited, { auth: 'verified' });
+    for (const used of [-1, -Infinity, NaN, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(decideLimit(limited, free, 'rooms.hosted', used).allowed).toBe(
+        false
+      );
+    }
     expect(decideLimit(limited, free, 'rooms.hosted', 0)).toEqual({
       allowed: true,
       remaining: 0,

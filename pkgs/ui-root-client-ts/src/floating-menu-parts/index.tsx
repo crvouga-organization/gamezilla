@@ -74,12 +74,13 @@ function HeaderLine(props: {
  */
 export function FloatingMenuHeader(props: {
   header: FloatingMenuHeaderSpec;
+  id: string;
 }): JSX.Element {
   return (
     <div
       class="box px-4 pt-1 pb-3 mb-1 border-b border-border"
+      id={props.id}
       data-component="FloatingMenuHeader"
-      role="presentation"
     >
       <div class="box flex-row items-center gap-3">
         {props.header.avatar}

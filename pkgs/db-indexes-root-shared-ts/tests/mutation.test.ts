@@ -1,0 +1,21 @@
+import { expect, test } from 'bun:test';
+import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { campaign } from './scripted-mutants';
+
+test('index retirement protects live data under every scripted mutation', () => {
+  expect(verifyMutations(campaign)).toEqual(
+    new Set([
+      'unique-imposter',
+      'ignore-usage-during-retirement',
+      'ignore-stats-reset',
+      'orphan-plan-lease',
+      'retire-replacement',
+      'ignore-lease-takeover',
+      'stale-usage-write',
+      'reuse-lost-lease',
+      'erase-new-owner-meta',
+      'deprecate-after-repair',
+      'create-without-repair',
+    ])
+  );
+}, 30_000);

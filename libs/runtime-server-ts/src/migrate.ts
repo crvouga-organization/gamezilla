@@ -18,15 +18,26 @@ import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
 import { PRODUCTION_ENV_NAMES, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
 import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
+import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { createRepoTreeObjectStore } from '@pkgs/object-store-node-fs-server-ts/repo-tree-store';
 import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
 import { resolveSecretsScope } from '@pkgs/secrets-config-server-ts/secrets-scope';
-import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import {
+  createPgPool,
+  openPgClient,
+} from '@pkgs/sql-client-postgres-server-ts/connect';
 import { pingPostgres } from '@pkgs/sql-client-postgres-server-ts/ping';
+import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { migrationDeadline, remainingMigrationMs } from './index-deadline';
+import {
+  type DeclaredSchemaDeps,
+  withReconcileLock,
+} from './reconcile-declared-schemas';
 import {
   reconcilePostgres,
   reconcileWorkloadIndexesWhenDue,
@@ -136,6 +147,7 @@ async function assertMigrateDatabasePolicy(databaseUrl: string): Promise<void> {
 
 type PostgresReachWait = {
   readonly started: number;
+  readonly deadline: number;
   lastError: unknown;
 };
 
@@ -147,6 +159,7 @@ async function attemptPostgresReach(
   wait: PostgresReachWait,
   attempt: number
 ): Promise<PostgresReachOutcome | undefined> {
+  remainingMigrationMs(wallClock, wait.deadline);
   if (now() - wait.started >= WAIT_FOR_POSTGRES_MS) return 'timed-out';
   try {
     await pingPostgres(databaseUrl, timers);
@@ -173,9 +186,10 @@ async function attemptPostgresReach(
 
 async function waitForPostgresReachable(
   databaseUrl: string,
-  log: Logger
+  log: Logger,
+  deadline: number
 ): Promise<void> {
-  const wait: PostgresReachWait = { started: now(), lastError: null };
+  const wait: PostgresReachWait = { started: now(), lastError: null, deadline };
   for (let index = 0; index < WAIT_FOR_POSTGRES_MAX_ATTEMPTS; index++) {
     const outcome = await attemptPostgresReach(
       databaseUrl,
@@ -198,14 +212,21 @@ async function waitForPostgresReachable(
 
 async function runMigrateOnce(
   databaseUrl: string,
-  phase: MigratePhase
+  phase: MigratePhase,
+  indexDeadline: number
 ): Promise<void> {
   await assertMigrateDatabasePolicy(databaseUrl);
   const dbScope = appPostgresDbScope();
-  const { pool, sqlClient } = createPgPool({
+  const { sqlClient } = await openPgClient({
     connectionString: databaseUrl,
     dbScope,
-    max: 1,
+    ensureSchema: phase === 'all' || phase === 'schema',
+    clientOptions: {
+      connectionTimeoutMillis: Math.min(
+        10_000,
+        remainingMigrationMs(wallClock, indexDeadline)
+      ),
+    },
   });
   const log = createLogger({ name: 'api:db:migrate', now });
   const deps = {
@@ -213,6 +234,7 @@ async function runMigrateOnce(
     logger: log,
     dbScope,
     clock: wallClock,
+    indexDeadline,
     createId: () =>
       `${hostname()}:${String(process.pid)}:${String(wallClock.now())}`,
   };
@@ -245,7 +267,7 @@ async function runMigrateOnce(
       `[api:db:migrate] reconciled (${done}; matchmaking reconciles on first request)\n`
     );
   } finally {
-    await pool.end();
+    await sqlClient.disconnect();
   }
 }
 
@@ -253,15 +275,21 @@ export async function migratePostgresApp(
   options: MigratePostgresAppOptions = {}
 ): Promise<void> {
   const log = createLogger({ name: 'api:db:migrate', now });
+  const deadline = migrationDeadline(
+    wallClock,
+    process.env['RELEASE_DEADLINE']
+  );
   const databaseUrl = await resolveDatabaseUrlForMigrate(options.databaseUrl);
+  if (options.phase !== 'packs') assertConcurrentIndexConnection(databaseUrl);
   if (options.wait) {
     await assertMigrateDatabasePolicy(databaseUrl);
-    await waitForPostgresReachable(databaseUrl, log);
+    await waitForPostgresReachable(databaseUrl, log, deadline);
   }
 
   let lastError: unknown;
   for (let attempt = 0; attempt < MIGRATE_RETRY_DELAYS_MS.length; attempt++) {
     const delayMs = MIGRATE_RETRY_DELAYS_MS[attempt] ?? 0;
+    remainingMigrationMs(wallClock, deadline - delayMs);
     if (delayMs > 0) {
       log.warn(
         `Postgres ${transientMigrateRetryReason(lastError)} — retrying migrate`,
@@ -270,11 +298,15 @@ export async function migratePostgresApp(
       await sleep(delayMs);
     }
     try {
-      await runMigrateOnce(databaseUrl, options.phase ?? 'all');
+      remainingMigrationMs(wallClock, deadline);
+      await runMigrateOnce(databaseUrl, options.phase ?? 'all', deadline);
       return;
     } catch (error: unknown) {
       lastError = error;
-      if (!isPostgresTransientMigrateError(error)) {
+      if (
+        error instanceof IndexTimeoutResetError ||
+        !isPostgresTransientMigrateError(error)
+      ) {
         throw error;
       }
     }
@@ -285,11 +317,35 @@ export async function migratePostgresApp(
   });
 }
 
+function assertConcurrentIndexConnection(databaseUrl: string): void {
+  if (postgresRejectsStartupSearchPathOption(databaseUrl)) {
+    throw new Error(
+      'Postgres migrations require a direct connection. The configured pooler wraps each query in a transaction, which prevents concurrent index operations.'
+    );
+  }
+}
+
+export function claimPostgresDataRelease(
+  deps: Pick<DeclaredSchemaDeps, 'sqlClient' | 'dbScope' | 'logger'>,
+  sequence: number
+): Promise<ClaimOutcome> {
+  return withReconcileLock(deps, async (tx) => {
+    await reconcileKvPostgres(tx, deps.logger, {
+      dbScope: deps.dbScope,
+      alreadyInTransaction: true,
+      skipAdvisoryLock: true,
+      skipStorageOptimizations: true,
+    });
+    return claimDataRelease(new KvImplPostgres(tx, now), sequence);
+  });
+}
+
 export async function claimReleaseData(
   sequence: number,
   databaseUrl?: string
 ): Promise<ClaimOutcome> {
   const url = await resolveDatabaseUrlForMigrate(databaseUrl);
+  assertConcurrentIndexConnection(url);
   await assertMigrateDatabasePolicy(url);
   const dbScope = appPostgresDbScope();
   const { pool, sqlClient } = createPgPool({
@@ -298,14 +354,11 @@ export async function claimReleaseData(
     max: 1,
   });
   try {
-    const log = createLogger({ name: 'api:release:claim', now });
-    const kv = await KvImplPostgres.open({
-      sqlClient,
-      logger: log,
-      now,
-      skipReconcileIfPresent: true,
-    });
-    return await claimDataRelease(kv, sequence);
+    const logger = createLogger({ name: 'api:release:claim', now });
+    return await claimPostgresDataRelease(
+      { sqlClient, dbScope, logger },
+      sequence
+    );
   } finally {
     await pool.end();
   }

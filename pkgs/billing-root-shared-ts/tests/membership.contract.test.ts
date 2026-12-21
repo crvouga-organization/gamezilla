@@ -320,3 +320,29 @@ function openOtherHarness(): Promise<MembershipBillingContractHarness> {
 }
 
 describeMembershipBillingContract('a made-up provider', openOtherHarness);
+
+describeMembershipBillingContract(
+  'a provider that issues subscriptions only after initial payment or trial activation',
+  async () => {
+    const harness = await openOtherHarness();
+    return {
+      ...harness,
+      setSubscription(subscription) {
+        if (
+          subscription.situation === 'first_payment_incomplete' ||
+          subscription.situation === 'first_payment_expired'
+        )
+          throw new Error('Unpaid first attempts cannot create subscriptions');
+        harness.setSubscription(subscription);
+      },
+    };
+  },
+  {
+    unreachable: {
+      first_payment_incomplete:
+        'first attempts remain checkout sessions until the customer pays',
+      first_payment_expired:
+        'expired checkout sessions have no subscription to list',
+    },
+  }
+);

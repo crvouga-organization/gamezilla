@@ -1,6 +1,11 @@
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
-import type { PreparedStatement, RunResult, SqlClient } from './interface';
+import type {
+  PreparedStatement,
+  RunResult,
+  SqlClient,
+  SqlTransactionMode,
+} from './interface';
 
 export type SqlClientEvent =
   | {
@@ -101,7 +106,7 @@ export class SqlClientWithPubSub implements SqlClient {
         await this.pubSub.publish(this.topic, {
           type: 'query',
           sql: text,
-          params: params ?? [],
+          params: params?.slice() ?? [],
           rowCount: rows.length,
           durationMs,
         } satisfies SqlClientEvent);
@@ -114,7 +119,7 @@ export class SqlClientWithPubSub implements SqlClient {
         await this.pubSub.publish(this.topic, {
           type: 'run',
           sql: text,
-          params: params ?? [],
+          params: params?.slice() ?? [],
           result,
           durationMs,
         } satisfies SqlClientEvent);
@@ -123,13 +128,17 @@ export class SqlClientWithPubSub implements SqlClient {
     };
   }
 
-  async transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+  async transaction<T>(
+    fn: (tx: SqlClient) => Promise<T>,
+    mode?: SqlTransactionMode
+  ): Promise<T> {
     await this.pubSub.publish(this.topic, {
       type: 'transaction:begin',
     } satisfies SqlClientEvent);
     const start = this.now();
+    let result: T;
     try {
-      const result = await this.client.transaction(async (tx) => {
+      result = await this.client.transaction(async (tx) => {
         const wrappedTx = new SqlClientWithPubSub(
           tx,
           this.pubSub,
@@ -137,21 +146,33 @@ export class SqlClientWithPubSub implements SqlClient {
           this.topic
         );
         return fn(wrappedTx);
-      });
-      const durationMs = this.now() - start;
-      await this.pubSub.publish(this.topic, {
-        type: 'transaction:commit',
-        durationMs,
-      } satisfies SqlClientEvent);
-      return result;
+      }, mode);
     } catch (error) {
       const durationMs = this.now() - start;
-      await this.pubSub.publish(this.topic, {
-        type: 'transaction:rollback',
-        durationMs,
-        error,
-      } satisfies SqlClientEvent);
+      try {
+        await this.pubSub.publish(this.topic, {
+          type: 'transaction:rollback',
+          durationMs,
+          error,
+        } satisfies SqlClientEvent);
+      } catch {
+        throw error;
+      }
       throw error;
     }
+    try {
+      await this.pubSub.publish(this.topic, {
+        type: 'transaction:commit',
+        durationMs: this.now() - start,
+      } satisfies SqlClientEvent);
+    } catch (cause) {
+      throw Object.assign(
+        new Error(
+          'Transaction committed but publishing the commit event failed'
+        ),
+        { committed: true, notificationError: cause }
+      );
+    }
+    return result;
   }
 }

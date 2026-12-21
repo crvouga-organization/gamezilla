@@ -268,7 +268,7 @@ export function ReturnToGameInSpace(): JSX.Element {
     () => spaceId() ?? '',
     PERMISSION.spacesShowScreen
   );
-  const open = useOpenSpaceGameScreen();
+  const open = useOpenSpaceGameScreen('restore');
   const onItsBoard = (waiting: UnfinishedGame): boolean =>
     waiting.kind === 'custom'
       ? waiting.spaceId === spaceId()

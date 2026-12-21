@@ -73,10 +73,17 @@
   }
 
   :is(.btn, .fab)[data-face="primary"] {
+    isolation: isolate;
     --ui-key-face: var(--ui-finish-action-primary);
     --ui-key-ink: var(--ui-color-on-primary);
     --ui-lip: var(--ui-color-primary-lip);
     background-color: var(--ui-color-tint-active);
+  }
+
+  :is(.btn, .fab)[data-face="primary"]::after {
+    z-index: -1;
+    --ui-color-interactive-hover: var(--ui-color-shadow-inner);
+    --ui-color-interactive-press: var(--ui-color-shadow-soft);
   }
 
   :is(.btn, .fab)[data-face="reward"] {

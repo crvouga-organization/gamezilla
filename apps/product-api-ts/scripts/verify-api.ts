@@ -1,11 +1,9 @@
 #!/usr/bin/env bun
 // @io-wall-ok clock timers network filesystem process environment platform
 
-import { spawn, spawnSync } from 'node:child_process';
+import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 
 const DEFAULT_LOCAL_PREVIEW_API_ORIGIN = 'http://localhost:8788';
 
@@ -21,20 +19,30 @@ async function probeApiHealth(): Promise<boolean> {
       redirect: 'manual',
       signal: AbortSignal.timeout(2000),
     });
-    await response.body?.cancel();
-    return response.status < 400;
+    if (response.status !== 200) {
+      await response.body?.cancel();
+      return false;
+    }
+    const body: unknown = await response.json();
+    return (
+      typeof body === 'object' &&
+      body !== null &&
+      'status' in body &&
+      body.status === 'ok'
+    );
   } catch {
     return false;
   }
 }
 
-function runIntegrationTests(): number {
-  const result = spawnSync(
-    'bun',
-    ['run', '--filter', '@apps/product-api-ts', 'test:integration'],
-    { cwd: REPO_ROOT, stdio: 'inherit', env: process.env }
+function runIntegrationTests() {
+  return ownGroup(
+    spawn(
+      'bun',
+      ['run', '--filter', '@apps/product-api-ts', 'test:integration'],
+      { cwd: REPO_ROOT, stdio: 'inherit', env: process.env, detached: true }
+    )
   );
-  return result.status ?? 1;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -88,47 +96,52 @@ function killProcessGroup(pid: number, signal: NodeJS.Signals): void {
   }
   try {
     process.kill(-pid, signal);
-  } catch {
-    try {
-      process.kill(pid, signal);
-    } catch (error) {
-      process.stderr.write(
-        `[verify-api] could not signal process ${String(pid)}: ${String(error)}\n`
-      );
-    }
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ESRCH'))
+      throw error;
   }
 }
 
-function startApi(): {
-  readonly stop: () => void;
+type OwnedGroup = {
   readonly exited: Promise<number>;
-} {
-  const logFd = openSync(API_LOG_PATH, 'w');
-  const child = spawn(
-    'bun',
-    ['run', '--filter', '@apps/product-api-ts', 'serve:api'],
-    {
-      cwd: REPO_ROOT,
-      detached: true,
-      stdio: ['ignore', logFd, logFd],
-      env: process.env,
-    }
-  );
-  closeSync(logFd);
+  readonly stop: () => Promise<void>;
+};
+
+function ownGroup(child: ChildProcess): OwnedGroup {
   const exited = new Promise<number>((resolve) => {
+    child.once('error', () => resolve(1));
     child.once('exit', (code) => resolve(code ?? 1));
   });
   return {
-    stop: () => {
-      const pid = child.pid;
-      if (pid !== undefined) {
-        killProcessGroup(pid, 'SIGTERM');
-        killProcessGroup(pid, 'SIGKILL');
-      }
-      killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
-    },
     exited,
+    stop: async () => {
+      const pid = child.pid;
+      if (pid === undefined) return;
+      killProcessGroup(pid, 'SIGTERM');
+      await Promise.race([exited, sleep(3000)]);
+      if (process.platform !== 'win32') killProcessGroup(pid, 'SIGKILL');
+    },
   };
+}
+
+function startApi() {
+  const logFd = openSync(API_LOG_PATH, 'w');
+  try {
+    return ownGroup(
+      spawn(
+        process.execPath,
+        [join(import.meta.dirname, 'serve-api.ts'), '--verification-group'],
+        {
+          cwd: join(import.meta.dirname, '..'),
+          detached: true,
+          stdio: ['ignore', logFd, logFd],
+          env: process.env,
+        }
+      )
+    );
+  } finally {
+    closeSync(logFd);
+  }
 }
 
 async function waitForApiOrExit(api: {
@@ -144,25 +157,50 @@ async function waitForApiOrExit(api: {
   ]);
 }
 
-async function main(): Promise<void> {
-  if (await probeApiHealth()) {
-    process.exit(runIntegrationTests());
-  }
-
-  process.stdout.write('[verify-api] API not running — starting…\n');
-  const api = startApi();
-  let code = 1;
+export async function verifyApi(
+  start: (() => OwnedGroup) | undefined,
+  ready: (api: OwnedGroup) => Promise<void>,
+  test: () => OwnedGroup,
+  signal: AbortSignal
+): Promise<number> {
+  const cancelled = new Promise<number>((resolve) => {
+    signal.addEventListener('abort', () => resolve(1), { once: true });
+  });
+  if (signal.aborted) return 1;
+  const api = start?.();
+  let tests: OwnedGroup | undefined;
   try {
-    await waitForApiOrExit(api);
-    code = runIntegrationTests();
+    if (api) await Promise.race([ready(api), cancelled]);
+    if (signal.aborted) return 1;
+    tests = test();
+    const outcomes = [tests.exited, cancelled];
+    if (api) outcomes.push(api.exited.then(() => 1));
+    return await Promise.race(outcomes);
   } finally {
-    api.stop();
+    await Promise.all([tests?.stop(), api?.stop()]);
   }
-  process.exit(code);
 }
 
-await main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`${message}\n`);
-  process.exit(1);
-});
+async function main(): Promise<number> {
+  const controller = new AbortController();
+  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const)
+    process.once(signal, () => controller.abort());
+  const reuse = await probeApiHealth();
+  if (!reuse)
+    process.stdout.write('[verify-api] API not running — starting…\n');
+  return verifyApi(
+    reuse ? undefined : startApi,
+    waitForApiOrExit,
+    runIntegrationTests,
+    controller.signal
+  );
+}
+
+if (import.meta.main) {
+  try {
+    process.exit(await main());
+  } catch (error) {
+    process.stderr.write(String(error) + '\n');
+    process.exit(1);
+  }
+}

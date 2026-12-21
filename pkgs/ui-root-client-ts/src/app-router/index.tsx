@@ -108,14 +108,18 @@ function createAddressNavigationState(
   return {
     read: (key) => new URLSearchParams(address.search).get(key) ?? undefined,
     write: (key, value) => {
-      const current = pendingSearch ?? address.search.replace(/^\?/, '');
+      const current =
+        pendingSearch ?? untrack(() => address.search).replace(/^\?/, '');
       const query = new URLSearchParams(current);
       if (value === undefined) query.delete(key);
       else query.set(key, value);
       const search = query.toString();
       if (search === current) return;
       pendingSearch = search;
-      const to = `${address.pathname}${search === '' ? '' : `?${search}`}${address.hash}`;
+      const to = untrack(
+        () =>
+          `${address.pathname}${search === '' ? '' : `?${search}`}${address.hash}`
+      );
       scrollMemory.forget(screenKeyOf(to));
       go(to, { replace: true, scroll: false });
     },
@@ -132,6 +136,7 @@ type DeviceBackRegister = (handler: () => void, fallback: string) => () => void;
 type GoOptions = { replace: boolean; scroll?: boolean };
 
 type Go = (to: string | number, options?: GoOptions) => void;
+type ScheduleNavigation = (to: string | number, options?: GoOptions) => boolean;
 
 function screenPath(to: string): string {
   const path = to.split(/[?#]/, 1)[0] ?? to;
@@ -146,7 +151,7 @@ function createPaintedGo(
   frame: FramePort | undefined,
   timers: Timers | undefined,
   commit: Go
-): Go {
+): ScheduleNavigation {
   const pending: { to: string | number; options?: GoOptions }[] = [];
   let stop = (): void => undefined;
   let scheduled = false;
@@ -160,12 +165,20 @@ function createPaintedGo(
   return (to, options) => {
     if (!frame?.synchronizedWithPaint || timers === undefined) {
       commit(to, options);
-      return;
+      return true;
     }
+    if (
+      typeof to === 'string' &&
+      !options?.replace &&
+      pending.at(-1)?.to === to
+    )
+      return false;
     pending.push(options === undefined ? { to } : { to, options });
-    if (scheduled) return;
-    scheduled = true;
-    stop = afterPaint(frame, timers, flush);
+    if (!scheduled) {
+      scheduled = true;
+      stop = afterPaint(frame, timers, flush);
+    }
+    return true;
   };
 }
 
@@ -219,7 +232,7 @@ function leaveGuard(
 
 type AppRouterParts = {
   readonly location: ReturnType<typeof useLocation>;
-  readonly go: (to: string | number, options?: GoOptions) => void;
+  readonly go: ScheduleNavigation;
   readonly confirmNavigation: ReturnType<typeof useConfirmNavigation>;
   readonly cursor: HistoryCursor;
   readonly moveDepth: (delta: number) => void;
@@ -229,15 +242,15 @@ type AppRouterParts = {
 
 function createAppRouter(parts: AppRouterParts): AppRouter {
   const { location, go, confirmNavigation, cursor, scrollMemory } = parts;
+  const currentHref = () =>
+    `${normalizePath(location.pathname)}${location.search}${location.hash}`;
   return {
     push(href) {
       const path = normalizePath(hrefToPath(href));
-      if (path === `${location.pathname}${location.search}${location.hash}`)
-        return;
+      if (path === untrack(currentHref)) return;
       confirmNavigation(() => {
         scrollMemory.forget(screenKeyOf(path));
-        go(path);
-        parts.moveDepth(1);
+        if (go(path)) parts.moveDepth(1);
       });
     },
     replace(href) {
@@ -257,8 +270,7 @@ function createAppRouter(parts: AppRouterParts): AppRouter {
       });
     },
     canGoBack: parts.canGoBack,
-    currentHref: () =>
-      `${normalizePath(location.pathname)}${location.search}${location.hash}`,
+    currentHref,
   };
 }
 
@@ -290,7 +302,7 @@ function createScreenGo(
   navigate: Go,
   cursor: HistoryCursor,
   location: { readonly pathname: string }
-): Go {
+): ScheduleNavigation {
   const commit = (to: string | number, options?: GoOptions): void => {
     cursor.confirmed = true;
     try {
@@ -303,8 +315,10 @@ function createScreenGo(
   const timers = useOptionalTimers();
   const paintScreen = createPaintedGo(frame, timers, commit);
   return (to, options) => {
-    if (changesScreen(to, location.pathname)) paintScreen(to, options);
-    else commit(to, options);
+    const pathname = untrack(() => location.pathname);
+    if (changesScreen(to, pathname)) return paintScreen(to, options);
+    commit(to, options);
+    return true;
   };
 }
 

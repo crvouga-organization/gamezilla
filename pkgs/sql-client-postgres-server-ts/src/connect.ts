@@ -7,7 +7,12 @@ import type {
   Pool,
   PoolClient,
 } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+import {
+  adaptPgQuery,
+  leasePgQuery,
+} from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
 import { sanitizePostgresUrlForNodePg } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-node-pg';
+import { pgSessionGate } from '@pkgs/sql-client-postgres-shared-ts/session-gate';
 import {
   pinAndVerifyPgSessionSchema,
   postgresRejectsStartupSearchPathOption,
@@ -20,12 +25,7 @@ import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope'
 import { Client as PgClient, Pool as PgPool } from 'pg';
 import { type ObservePgOpen, openSession } from './open-session';
 import { createPgClientSession } from './pg-client-session';
-import {
-  completeQuery,
-  connectPoolSync,
-  type PinnedQuery,
-  type QueryCallback,
-} from './pool-adapter';
+import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 import { withReadLanes } from './read-lanes';
 
 export type PgClientOptions = {
@@ -68,21 +68,20 @@ export type OpenPgClientResult = {
   readonly sqlClient: PostgresSqlClient;
 };
 
-export async function openPgClient(
-  args: OpenPgClientArgs
-): Promise<OpenPgClientResult> {
+export async function openPgClient(args: OpenPgClientArgs) {
   const skipPin =
     args.skipDefaultPublicPin === true && args.dbScope.schema === 'public';
   const pinSearchPathEachQuery =
     !skipPin && postgresRejectsStartupSearchPathOption(args.connectionString);
   const pipeline =
     !pinSearchPathEachQuery && args.clientOptions?.pipeline === true;
-  const client = createPgClientSession(
-    new PgClient({
-      connectionString: sanitizePostgresUrlForNodePg(args.connectionString),
-      ...args.clientOptions,
-      pipeline,
-    })
+  const driver = new PgClient({
+    connectionString: sanitizePostgresUrlForNodePg(args.connectionString),
+    ...args.clientOptions,
+    pipeline,
+  });
+  const client = createPgClientSession(driver, (config) =>
+    driver.query(config)
   );
   await openSession({
     connect: () => client.connect(),
@@ -187,13 +186,27 @@ export function adaptPgClientAsPool(
       text,
       ...(values !== undefined && values.length > 0 ? { values } : {}),
     });
-  const checkoutClient = (): PoolClient =>
-    pinClientQueries(client, runPinnedQuery);
+  const gate = pgSessionGate(client);
   let ended = false;
+  function checkOpen() {
+    if (ended) throw new Error('Postgres pool closed');
+    gate.assertOpen();
+  }
+  const execute: PinnedQuery = (text, values) => {
+    checkOpen();
+    const run = () => runPinnedQuery(text, values);
+    return pinSearchPathEachQuery ? gate.exclusive(run) : gate.query(run);
+  };
+  const checkoutClient = async (): Promise<PoolClient> => {
+    checkOpen();
+    if (pinSearchPathEachQuery)
+      return leasePgQuery(execute, (reason) => gate.discard(reason));
+    const release = await gate.acquire();
+    return leasePgQuery(execQuery, release);
+  };
   const adapter = {
-    connect: connectPoolSync(checkoutClient),
-    query: (text: string, values?: unknown[], callback?: QueryCallback) =>
-      completeQuery(runPinnedQuery(text, values), callback),
+    connect: connectPoolAsync(checkoutClient),
+    query: adaptPgQuery(execute),
     end: async () => {
       if (ended) return;
       ended = true;
@@ -207,19 +220,9 @@ export function adaptPgClientAsPool(
   return adapter;
 }
 
-function pinClientQueries(
-  client: Client,
-  runPinnedQuery: PinnedQuery
-): PoolClient {
-  return Object.assign(client, {
-    query: (text: string, values?: unknown[]) => runPinnedQuery(text, values),
-    release: () => undefined,
-  });
-}
-
 async function endPgClient(client: Client): Promise<void> {
   try {
-    await client.end();
+    await pgSessionGate(client).close();
   } catch (error: unknown) {
     throw new Error('Postgres pool failed to close its client', {
       cause: error,

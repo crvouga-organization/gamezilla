@@ -23,6 +23,7 @@ at line</failure>
       file: 'tests/a.test.ts',
       name: 'adds & "quotes"',
       line: 4,
+      suite: 'group',
       status: 'passed',
       failure: null,
     },

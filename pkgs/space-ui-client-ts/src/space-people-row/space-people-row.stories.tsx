@@ -25,12 +25,12 @@ export const States: StoryObj<Args> = {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole('button', {
-        name: 'bob, Host, Choosing a game, playing White',
+        name: 'B bob 10:00, Host, Choosing a game, playing White',
       })
     );
     await expect(args.onPerson).toHaveBeenCalledWith('bob');
     await expect(
-      canvas.getByRole('button', { name: 'lee, Guest, Not ready, Muted' })
+      canvas.getByRole('button', { name: 'L lee, Guest, Not ready, Muted' })
     ).toHaveAttribute('aria-expanded', 'true');
     await expect(
       canvas.getAllByRole('button', { name: 'Invite' })

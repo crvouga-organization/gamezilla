@@ -82,3 +82,34 @@ test('wall reflection preserves speed and keeps every nonscoring trajectory in t
     )
   );
 });
+
+test.each([30, 60, 120, 240])(
+  'wall impacts and final positions agree with unfolded trajectories at %i Hz',
+  (rate) => {
+    const settings = pongConfig({ tickRate: rate });
+    const top = settings.ballRadius;
+    const bottom = settings.height - top;
+    for (const sign of [-1, 1]) {
+      for (let gap = 0; gap <= 40; gap++) {
+        const vy = sign * 960;
+        const y = sign < 0 ? top + gap : bottom - gap;
+        const unfolded = y + vy / rate;
+        const hit = unfolded <= top || unfolded >= bottom;
+        const expectedY = hit
+          ? 2 * (sign < 0 ? top : bottom) - unfolded
+          : unfolded;
+        const moved = movePongBall(
+          { x: 600, y, vx: 120, vy },
+          settings,
+          motion,
+          1 / rate
+        );
+        expect(moved.walls).toBe(Number(hit));
+        expect(moved.ball.y).toBeCloseTo(expectedY, 8);
+        expect(moved.ball.vy).toBe(hit ? -vy : vy);
+        expect(moved.ball.x).toBeCloseTo(600 + 120 / rate, 8);
+        expect(moved.scorer).toBeNull();
+      }
+    }
+  }
+);

@@ -96,6 +96,8 @@ export const connectFourRules: GameRules = {
     };
   },
   replay(actions, ply) {
+    if (!Number.isInteger(ply) || ply < 0 || ply > actions.length)
+      throw new Error('Invalid Connect Four replay position');
     const config = configFromAction(actions[0] ?? '');
     const steps = actions.slice(0, ply).map((action) => {
       const step = parseRulesAction(action, config);

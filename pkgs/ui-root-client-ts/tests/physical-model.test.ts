@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
+import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
+import {
+  compositeOver,
+  contrastRatio,
+  parseColor,
+} from '@pkgs/ui-root-shared-ts/contrast';
+import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
 
 const PACKAGE = join(import.meta.dir, '..');
 
@@ -41,4 +48,39 @@ describe('the physical model', () => {
       expect(css, name).not.toMatch(/box-shadow:[^;]*\b0 0 0 \d+px/);
     }
   });
+});
+
+function primaryContrast(
+  inkColor: string,
+  tintColor: string,
+  faceColor: string
+) {
+  const ink = parseColor(inkColor);
+  const tint = parseCssColor(tintColor);
+  const face = parseCssColor(faceColor);
+  if (!ink || !tint || !face) throw new Error('Invalid primary key colors');
+  return contrastRatio(ink, rgbaToRgb8(compositeOver(tint, face)));
+}
+
+test('primary button and floating action tints preserve white labels across both gradient stops', async () => {
+  const css = (await read('skin-keys.css')).replace(/\s+/g, ' ');
+  const selector = ':is(.btn, .fab)[data-face="primary"]';
+  const fill = css.split(selector + ' {')[1]?.split('}')[0];
+  const overlay = css.split(selector + '::after {')[1]?.split('}')[0] ?? '';
+  expect(fill).toContain('isolation: isolate;');
+  expect(overlay).toContain('z-index: -1;');
+  expect(overlay).toContain(
+    '--ui-color-interactive-hover: var(--ui-color-shadow-inner);'
+  );
+  expect(overlay).toContain(
+    '--ui-color-interactive-press: var(--ui-color-shadow-soft);'
+  );
+  for (const colors of Object.values(COLOR_PALETTES)) {
+    for (const stop of [colors.primaryFace, colors.primaryDeep]) {
+      const hover = primaryContrast(colors.onPrimary, colors.shadowInner, stop);
+      const press = primaryContrast(colors.onPrimary, colors.shadowSoft, stop);
+      expect(hover).toBeGreaterThanOrEqual(4.5);
+      expect(press).toBeGreaterThan(hover);
+    }
+  }
 });

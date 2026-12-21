@@ -11,8 +11,6 @@ type Rgb = readonly [number, number, number];
 
 const WCAG_NORMAL_MIN = 4.5;
 const WCAG_LARGE_MIN = 3.0;
-const APCA_NORMAL_MIN = 60;
-const APCA_LARGE_MIN = 45;
 const MODAL_EDGE_CONTRAST_MIN = 1.12;
 const MODAL_EDGE_RGB_DIST_MIN = 10;
 const MAX_CONTRAST_VIOLATIONS = 12;
@@ -100,7 +98,9 @@ function medianRgb(pixels: readonly Rgb[]): Rgb {
 }
 
 function isLargeText(fontSizePx: number, fontWeight: number): boolean {
-  return fontSizePx >= 24 || (fontSizePx >= 18.66 && fontWeight >= 700);
+  return (
+    fontSizePx >= 24 || (fontSizePx >= (14 * 96) / 72 && fontWeight >= 700)
+  );
 }
 
 function clampCoord(val: number, min: number, max: number): number {
@@ -168,55 +168,6 @@ function sampleBackgroundPixels(
   return { bg, highVariance: farCount > pool.length * 0.45 };
 }
 
-function peakInteriorFg(
-  frame: RawRgbaFrame,
-  rect: PixelBox,
-  bg: Rgb
-): Rgb | null {
-  const x0 = Math.max(0, Math.floor(rect.x));
-  const y0 = Math.max(0, Math.floor(rect.y));
-  const x1 = Math.min(frame.width - 1, Math.ceil(rect.x + rect.width));
-  const y1 = Math.min(frame.height - 1, Math.ceil(rect.y + rect.height));
-  if (x1 <= x0 || y1 <= y0) return null;
-  const spanX = x1 - x0;
-  const spanY = y1 - y0;
-  const stepX = Math.max(1, Math.floor(spanX / 14));
-  const stepY = Math.max(1, Math.floor(spanY / 8));
-  const countX = Math.floor(spanX / stepX) + 1;
-  const countY = Math.floor(spanY / stepY) + 1;
-  let best: Rgb | null = null;
-  let bestDist = -1;
-  for (let iy = 0; iy < countY; iy++) {
-    const y = y0 + iy * stepY;
-    for (let ix = 0; ix < countX; ix++) {
-      const p = readPixel(frame, x0 + ix * stepX, y);
-      if (!p) continue;
-      const dist = rgbDistance(p, bg);
-      if (dist > bestDist) {
-        bestDist = dist;
-        best = p;
-      }
-    }
-  }
-  return best;
-}
-
-function effectiveContrastMetrics(
-  frame: RawRgbaFrame,
-  sample: TextContrastSample,
-  bg: Rgb
-): { readonly ratio: number; readonly apca: number } {
-  const cssFg = compositeOver(sample.color, bg);
-  const peakFg = peakInteriorFg(frame, sample.rect, bg);
-  const cssRatio = wcagContrastRatio(cssFg, bg);
-  const peakRatio = peakFg ? wcagContrastRatio(peakFg, bg) : 0;
-  const effectiveFg = peakFg && peakRatio > cssRatio ? peakFg : cssFg;
-  return {
-    ratio: Math.max(cssRatio, peakRatio),
-    apca: Math.abs(apcaContrast(effectiveFg, bg)),
-  };
-}
-
 function isEvaluableTextSample(sample: TextContrastSample): boolean {
   return (
     !sample.isDisabled &&
@@ -238,16 +189,17 @@ function checkTextSample(
     sample.bgRect
   );
   if (!bgSample || bgSample.highVariance) return null;
-  const { ratio, apca } = effectiveContrastMetrics(frame, sample, bgSample.bg);
+  const foreground = compositeOver(sample.color, bgSample.bg);
+  const ratio = wcagContrastRatio(foreground, bgSample.bg);
+  const apca = Math.abs(apcaContrast(foreground, bgSample.bg));
   const large = isLargeText(sample.fontSizePx, sample.fontWeight);
   const minRatio = large ? WCAG_LARGE_MIN : WCAG_NORMAL_MIN;
-  const minApca = large ? APCA_LARGE_MIN : APCA_NORMAL_MIN;
-  if (ratio >= minRatio || apca >= minApca) return null;
+  if (ratio >= minRatio) return null;
   return {
     category: 'contrast',
     rule: 'low-text-contrast',
     target: sample.target,
-    detail: `rendered contrast ${ratio.toFixed(2)}:1 (APCA Lc ${apca.toFixed(0)}) below ${minRatio.toFixed(1)}:1 / Lc ${String(minApca)} for "${sample.text.slice(0, 32)}"`,
+    detail: `rendered contrast ${ratio.toFixed(2)}:1 (APCA Lc ${apca.toFixed(0)}) below WCAG AA ${minRatio.toFixed(1)}:1 for "${sample.text.slice(0, 32)}"`,
     rect: sample.rect,
   };
 }

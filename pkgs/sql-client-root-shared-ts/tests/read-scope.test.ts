@@ -1,0 +1,129 @@
+import { expect, test } from 'bun:test';
+import {
+  attachPipelinedCommit,
+  schedulePipelinedCommit,
+} from '@pkgs/sql-client-root-shared-ts/interface';
+import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import {
+  attachRequestReadScope,
+  bumpRequestReadVersion,
+  createStatementCache,
+  getRequestReadScope,
+  propagateRequestMeta,
+  requestReadSharing,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { accounts } from './sqlite-fixture';
+
+test('statement reuse never crosses connections and evicts the least recently used SQL', () => {
+  using a = accounts('a');
+  using b = accounts('b');
+  const lookup = createStatementCache((db: typeof a.db, text) =>
+    db.prepare(text)
+  );
+  const text = 'SELECT id FROM accounts';
+  const held = lookup(a.db, text);
+  expect(held.all()).toEqual([{ id: 'a' }]);
+  expect(lookup(b.db, text).all()).toEqual([{ id: 'b' }]);
+  const cold = lookup(a.db, 'SELECT 0');
+  for (let i = 1; i < 255; i++) lookup(a.db, 'SELECT ' + String(i));
+  expect(lookup(a.db, text)).toBe(held);
+  lookup(a.db, 'SELECT 255');
+  expect(lookup(a.db, 'SELECT 0')).not.toBe(cold);
+  expect(lookup(a.db, text)).toBe(held);
+});
+
+test('distinct version keys cannot reuse the same row slot even when counters match', async () => {
+  const scope = attachRequestReadScope({});
+  await requestReadSharing.shareRows(
+    scope,
+    'account-A',
+    'profile',
+    async () => [{ id: 'A' }]
+  );
+  expect(
+    requestReadSharing.getRows(scope, 'account-B', 'profile')
+  ).toBeUndefined();
+  expect(
+    await requestReadSharing.shareRows(
+      scope,
+      'account-B',
+      'profile',
+      async () => [{ id: 'B' }]
+    )
+  ).toEqual([{ id: 'B' }]);
+});
+
+test('stale request rejection cannot delete a newer in-flight read after invalidation', async () => {
+  const scope = attachRequestReadScope({});
+  const read = Promise.withResolvers<{ id: string }[]>();
+  const old = requestReadSharing.shareRows(
+    scope,
+    'accounts',
+    'profile',
+    () => read.promise
+  );
+  const unexpected = async () => {
+    throw new Error('duplicate query');
+  };
+  expect(
+    requestReadSharing.shareRows(scope, 'accounts', 'profile', unexpected)
+  ).toBe(old);
+  bumpRequestReadVersion(scope, 'accounts');
+  expect(
+    requestReadSharing.getRows(scope, 'accounts', 'profile')
+  ).toBeUndefined();
+  const next = requestReadSharing.shareRows(
+    scope,
+    'accounts',
+    'profile',
+    async () => [{ id: 'new' }]
+  );
+  read.reject(new Error('expired'));
+  await expect(old).rejects.toThrow('expired');
+  expect(requestReadSharing.getRows(scope, 'accounts', 'profile')).toBe(next);
+  expect(await next).toEqual([{ id: 'new' }]);
+  await expect(
+    requestReadSharing.shareRows(scope, 'accounts', 'other', unexpected)
+  ).rejects.toThrow('duplicate query');
+  expect(
+    requestReadSharing.getRows(scope, 'accounts', 'other')
+  ).toBeUndefined();
+});
+
+test('request wrappers preserve metadata while isolating real reads across independent transactions', async () => {
+  using store = accounts('A');
+  let commits = 0;
+  const base = attachPipelinedCommit(
+    { ...store.client, dbScope: createPostgresDbScope('team') },
+    () => {
+      commits++;
+    }
+  );
+  const a = withScopedRequestCache(base);
+  const b = withScopedRequestCache(base);
+  expect(getRequestReadScope(a)).not.toBe(getRequestReadScope(b));
+  requestReadSharing.setBatchQueryNames(a, new Set(['profile']));
+  const read = sql<{ balance: number }>`SELECT balance FROM accounts`;
+  await a.connect();
+  await a.transaction(async (tx) => {
+    expect(requestReadSharing.getBatchQueryNames(tx)).toEqual(
+      new Set(['profile'])
+    );
+    await requestReadSharing.shareRows(tx, 'accounts', 'profile', () =>
+      tx.query(read)
+    );
+  }, 'read-only-snapshot');
+  expect(await requestReadSharing.getRows(a, 'accounts', 'profile')).toEqual([
+    { balance: 500 },
+  ]);
+  expect(requestReadSharing.getRows(b, 'accounts', 'profile')).toBeUndefined();
+  await b.run(sql`UPDATE accounts SET balance=501`);
+  expect(await b.prepare(read).query()).toEqual([{ balance: 501 }]);
+  expect(await a.query(read)).toEqual([{ balance: 501 }]);
+  expect(store.modes).toEqual(['read-only-snapshot']);
+  expect(schedulePipelinedCommit(propagateRequestMeta(a, {}))).toBe(true);
+  expect(commits).toBe(1);
+  await b.disconnect();
+});

@@ -175,6 +175,7 @@ function StableFloatingMenuRow(props: {
 function FloatingMenuList(props: {
   content: FloatingMenuContent;
   label: string | undefined;
+  headerId: string | undefined;
   active: boolean;
   onClose: () => void;
   setHost: (el: HTMLElement | undefined) => void;
@@ -184,17 +185,16 @@ function FloatingMenuList(props: {
     <FloatingMenuHost
       active={props.active}
       onDismiss={() => props.onClose()}
-      class="box surfaceEnter rounded-card border border-border py-2 bg-surface-overlay shadow-float"
+      class="box"
       ref={(el) => {
         props.setHost(el);
       }}
       aria-label={props.label}
+      aria-labelledby={props.label === undefined ? props.headerId : undefined}
+      aria-describedby={props.label === undefined ? undefined : props.headerId}
       tabindex={-1}
       onKeyDown={(ev) => onMenuKeyDown(ev.currentTarget, ev)}
     >
-      <Show when={props.content.header}>
-        {(header) => <FloatingMenuHeader header={header()} />}
-      </Show>
       <For each={props.content.rows.map((row) => row.id)}>
         {(id) => (
           <StableFloatingMenuRow
@@ -224,6 +224,7 @@ function FloatingMenuPanel(props: {
   active: boolean;
   onClose: () => void;
 }): JSX.Element {
+  const headerId = createUniqueId();
   let hostEl: HTMLElement | undefined;
   useMenuFocus(
     () => hostEl,
@@ -243,15 +244,24 @@ function FloatingMenuPanel(props: {
       {...dataAttrs({ component: 'FloatingMenuPanel' })}
     >
       <OnColorReset>
-        <FloatingMenuList
-          content={props.content}
-          label={props.label}
-          active={props.active}
-          onClose={props.onClose}
-          setHost={(el) => {
-            hostEl = el;
-          }}
-        />
+        <div
+          class="box surfaceEnter rounded-card border border-border py-2 bg-surface-overlay shadow-float"
+          data-component="FloatingMenuCard"
+        >
+          <Show when={props.content.header}>
+            {(header) => <FloatingMenuHeader id={headerId} header={header()} />}
+          </Show>
+          <FloatingMenuList
+            content={props.content}
+            label={props.label}
+            headerId={props.content.header === undefined ? undefined : headerId}
+            active={props.active}
+            onClose={props.onClose}
+            setHost={(el) => {
+              hostEl = el;
+            }}
+          />
+        </div>
         <Show when={props.notice}>
           {(notice) => (
             <p

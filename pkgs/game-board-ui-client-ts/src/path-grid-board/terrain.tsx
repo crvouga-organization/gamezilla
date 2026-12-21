@@ -225,6 +225,6 @@ export function LockMark(props: { board: Board; cell: number }): JSX.Element {
   );
 }
 
-function portalName(index: number): string {
+export function portalName(index: number): string {
   return index < 26 ? String.fromCharCode(65 + index) : `P${index + 1}`;
 }

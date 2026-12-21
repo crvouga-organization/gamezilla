@@ -12,7 +12,7 @@ import {
   type WordTilesPosition,
 } from '../src/word-tiles-position';
 import type { WordTilesSeatCount } from '../src/word-tiles-ruleset';
-import { BLANK, TILES } from '../src/word-tiles-tiles';
+import { BLANK, TILES, tileSymbol } from '../src/word-tiles-tiles';
 
 export function lexicon(): Promise<Lexicon> {
   return loadLexicon(DEFAULT_LEXICON_KEY);
@@ -66,6 +66,21 @@ function seatCountOf(count: number): WordTilesSeatCount {
   throw new Error(`no Word Tiles game has ${count} seats`);
 }
 
+function lateBoard(hidden: HiddenState, layout: string) {
+  const shown = layout.replaceAll('.', '').length;
+  const placed = hidden.board
+    .slice(shown)
+    .map(tileSymbol)
+    .join('')
+    .replaceAll(BLANK, 'a');
+  const split = Math.floor(placed.length / 2);
+  return (
+    placed.slice(0, split) +
+    layout.slice(split, layout.length - (placed.length - split)) +
+    placed.slice(split)
+  );
+}
+
 export function positionFor(
   hidden: HiddenState,
   extra: Partial<WordTilesPosition> = {}
@@ -76,6 +91,7 @@ export function positionFor(
     racks: hidden.racks.map((rack) => rack.length),
     bag: hidden.bag.length,
     ...extra,
+    board: lateBoard(hidden, extra.board ?? EMPTY_BOARD),
   };
 }
 

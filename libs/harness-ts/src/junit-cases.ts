@@ -1,6 +1,7 @@
 export type JunitCase = {
   readonly file: string;
   readonly name: string;
+  readonly suite?: string;
   readonly line: number | null;
   readonly status: 'passed' | 'failed' | 'skipped';
   readonly failure: string | null;
@@ -56,11 +57,13 @@ function caseOf(
   suiteFile: string
 ): JunitCase {
   const failure = failureOf(body);
-  const line = Number.parseInt(attribute(attributes, 'line') ?? '', 10);
+  const line = Number(attribute(attributes, 'line'));
+  const suite = attribute(attributes, 'classname');
   return {
     file: attribute(attributes, 'file') ?? suiteFile,
     name: attribute(attributes, 'name') ?? '',
-    line: Number.isInteger(line) ? line : null,
+    ...(suite ? { suite } : {}),
+    line: Number.isSafeInteger(line) && line > 0 ? line : null,
     status:
       failure !== null
         ? 'failed'

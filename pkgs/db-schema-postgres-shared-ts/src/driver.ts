@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import { printBackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
 import type {
   SealedPlan,
@@ -32,8 +31,8 @@ import {
   emitAddColumnWithConstant,
   emitServerOperation,
   FORBIDDEN_SERVER_DDL,
-  isConcurrentlyUnsupportedError,
 } from './emit';
+import { BACKFILL_BATCH_ROWS, forEachBackfillRange } from './lock-budget';
 import {
   assertLockBudget,
   isLockTimeoutError,
@@ -43,7 +42,7 @@ import {
   tableSteps,
 } from './locked-table-phase';
 
-export const BACKFILL_BATCH_ROWS = 1000;
+export { BACKFILL_BATCH_ROWS };
 
 export type PostgresDriverOptions = {
   readonly skipAdvisoryLock?: boolean;
@@ -94,8 +93,6 @@ function planFor(
   return plan.plan;
 }
 
-const MAX_BACKFILL_BATCHES = 1_000_000;
-
 async function fetchBackfillBatch(
   client: SqlClient,
   op: Extract<ServerOperation, { kind: 'backfill' }>,
@@ -116,24 +113,15 @@ async function runBatchedBackfill(
   op: Extract<ServerOperation, { kind: 'backfill' }>
 ): Promise<void> {
   const expression = raw(printBackfillExpression(op.expression, 'postgres'));
-  let cursor: string | null = null;
-  const completed = await retrySqlBounded(MAX_BACKFILL_BATCHES, async () => {
-    const batch = await fetchBackfillBatch(client, op, cursor);
-    if (batch.length === 0) return { done: true, value: true };
-    const first = present(batch[0], 'batch[0]').id;
-    const last = present(batch[batch.length - 1], 'batch[batch.length - 1]').id;
-    await runServerSql(
-      client,
-      sql`UPDATE ${ident(op.table)} SET ${ident(op.column)} = ${expression} WHERE id >= ${first} AND id <= ${last} AND ${ident(op.column)} IS NULL`
-    );
-    cursor = last;
-    return { done: false };
+  await forEachBackfillRange({
+    column: `${op.table}.${op.column}`,
+    fetch: (cursor) => fetchBackfillBatch(client, op, cursor),
+    update: (first, last) =>
+      runServerSql(
+        client,
+        sql`UPDATE ${ident(op.table)} SET ${ident(op.column)} = ${expression} WHERE id >= ${first} AND id <= ${last} AND ${ident(op.column)} IS NULL`
+      ),
   });
-  if (completed === undefined) {
-    throw new Error(
-      `db-schema backfill of ${op.table}.${op.column} exceeded ${MAX_BACKFILL_BATCHES} batches`
-    );
-  }
 }
 
 async function runIndexOp(
@@ -141,22 +129,7 @@ async function runIndexOp(
   op: IndexOp,
   concurrently: boolean
 ): Promise<void> {
-  if (!concurrently) {
-    await runServerSql(
-      client,
-      emitServerOperation(op, { concurrently: false })
-    );
-    return;
-  }
-  try {
-    await runServerSql(client, emitServerOperation(op));
-  } catch (err) {
-    if (!isConcurrentlyUnsupportedError(err)) throw err;
-    await runServerSql(
-      client,
-      emitServerOperation(op, { concurrently: false })
-    );
-  }
+  await runServerSql(client, emitServerOperation(op, { concurrently }));
 }
 
 export async function executeTablePlan(
@@ -233,8 +206,8 @@ export function postgres(
   let reusableCatalog: IntrospectedCatalog | undefined;
 
   const tablePhase = async (tx: SqlClient): Promise<void> => {
-    if (!skipAdvisoryLock) await runServerSql(tx, reconcileLockSql());
     await runServerSql(tx, lockTimeoutSql());
+    if (!skipAdvisoryLock) await runServerSql(tx, reconcileLockSql());
     await runServerSql(tx, createSchemaSql(client.dbScope.schema));
     const catalog =
       options?.preloadedCatalog !== undefined

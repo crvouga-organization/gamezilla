@@ -1,4 +1,4 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
 import { GamesMainMenu } from '@libs/spaces-client-ts/games-main-menu';
@@ -20,15 +20,7 @@ import {
 import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
 import { SpaceSessionUiProvider } from '@libs/spaces-client-ts/space-session-ui-context';
 import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
-import {
-  GameScreenProvider,
-  useVisitedGameScreen,
-} from '@libs/spaces-client-ts/use-game-screen';
 import type { StoredBrowse } from '@libs/spaces-client-ts/use-offline-game-browse';
-import type {
-  GameClientAction,
-  GameClientDefinition,
-} from '@libs/spaces-shared-ts/game';
 import {
   GAME_HOME_SCREEN,
   GamesRoomAttr,
@@ -55,7 +47,6 @@ import { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-s
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
-import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import {
   NavigationSession,
   TaskContext,
@@ -66,6 +57,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
+import { SAMPLE_GAMES } from './space-home-games';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -114,88 +106,6 @@ function chrome(role: Viewpoint): SpaceScreenChromeValue {
     },
   };
 }
-
-function DummyGameScreen(props: {
-  readonly id: string;
-  readonly onBackToGames: () => void;
-}): JSX.Element {
-  const nav = useVisitedGameScreen();
-  return (
-    <Observation testId={`opened-${props.id}-${nav.screen()}`}>
-      <SampleAction
-        testId="dummy-open-puzzles"
-        run={() => nav.show('puzzle-library')}
-      >
-        Solve puzzles
-      </SampleAction>
-      <SampleAction testId="dummy-back-to-games" run={props.onBackToGames}>
-        Back to games
-      </SampleAction>
-    </Observation>
-  );
-}
-
-function makeGame(input: {
-  readonly id: string;
-  readonly title: string;
-  readonly players?: number;
-  readonly bots: boolean;
-  readonly family?: string;
-  readonly mode?: { readonly game: string; readonly name: string };
-  readonly actions: readonly GameClientAction[];
-}): GameClientDefinition {
-  return {
-    id: input.id,
-    title: input.title,
-    bots: input.bots,
-    actions: input.actions,
-    ...(input.players === undefined ? {} : { players: input.players }),
-    ...(input.family === undefined ? {} : { family: input.family }),
-    ...(input.mode === undefined ? {} : { mode: input.mode }),
-    MainMenu: (props) => (
-      <GameScreenProvider game={input.id}>
-        <DummyGameScreen id={input.id} onBackToGames={props.onBackToGames} />
-      </GameScreenProvider>
-    ),
-  };
-}
-
-const SAMPLE_GAMES: readonly GameClientDefinition[] = [
-  makeGame({
-    id: 'example-board',
-    title: 'Board Tactics',
-    players: 2,
-    bots: true,
-    actions: [
-      { kind: 'puzzles', screen: 'puzzle', featured: true },
-      { kind: 'matchmaking', screen: 'matchmaking', featured: true },
-      { kind: 'vs-bot', screen: 'vs-bot' },
-      { kind: 'vs-human', screen: 'vs-human' },
-    ],
-  }),
-  makeGame({
-    id: 'example-race',
-    title: 'Neon Trails Duel',
-    players: 2,
-    bots: true,
-    family: 'example-race',
-    mode: { game: 'Neon Trails', name: 'Duel' },
-    actions: [
-      { kind: 'matchmaking', screen: 'matchmaking', featured: true },
-      { kind: 'vs-bot', screen: 'vs-bot' },
-      { kind: 'vs-human', screen: 'vs-human' },
-    ],
-  }),
-  makeGame({
-    id: 'example-puzzle',
-    title: 'Path Finder',
-    players: 1,
-    bots: false,
-    actions: [
-      { kind: 'puzzle-packs', screen: 'puzzle-library', featured: true },
-    ],
-  }),
-];
 
 async function openHostSpaceRoom(options: { readonly synced?: boolean } = {}) {
   let synced = options.synced ?? true;
@@ -579,4 +489,40 @@ test('opening and closing an already synced game skips offline storage writes', 
   fireEvent.click(await screen.findByTestId('dummy-back-to-games'));
   await waitFor(() => expect(screen.getByText('Pick a game')).toBeTruthy());
   expect(choose).not.toHaveBeenCalled();
+});
+
+test('automatic restoration cannot switch a host to another game but explicit return can', async () => {
+  const { room } = await mountMenu({ kv: new KvImplInMemory() });
+  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-board')));
+  fireEvent.click(await screen.findByTestId('dummy-restore-race'));
+  flush();
+  expect(GamesRoomAttr.selected.from(room.state.read())).toBe('example-board');
+  expect(GamesRoomAttr.screen.from(room.state.read())).toBe(GAME_HOME_SCREEN);
+  fireEvent.click(screen.getByTestId('dummy-open-race'));
+  flush();
+  expect(GamesRoomAttr.selected.from(room.state.read())).toBe('example-race');
+  expect(GamesRoomAttr.screen.from(room.state.read())).toBe('matchmaking');
+});
+
+test('an automatic restore opens the selected game once and leaves later screen changes intact', async () => {
+  const { room } = await mountMenu({ kv: new KvImplInMemory() });
+  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-board')));
+  const restore = await screen.findByTestId('dummy-restore-board');
+  const warn = spyOn(console, 'warn');
+  const error = spyOn(console, 'error');
+  try {
+    fireEvent.click(restore);
+    flush();
+    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('matchmaking');
+    fireEvent.click(screen.getByTestId('dummy-open-puzzles'));
+    flush();
+    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('puzzle-library');
+    const logs = [...warn.mock.calls, ...error.mock.calls].flat().map(String);
+    expect(
+      logs.filter((line) => line.includes('STRICT_READ_UNTRACKED'))
+    ).toEqual([]);
+  } finally {
+    warn.mockRestore();
+    error.mockRestore();
+  }
 });

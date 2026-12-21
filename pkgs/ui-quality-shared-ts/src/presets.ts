@@ -173,6 +173,13 @@ function normalizePath(path: string): string {
   return path.replace(/\\/g, '/').replace(/^\.\//, '');
 }
 
+function repositoryPathFromStorybookHarness(path: string): string {
+  const normalized = normalizePath(path);
+  if (normalized.startsWith('../../')) return normalized.slice(6);
+  if (normalized.startsWith('../')) return 'pkgs/' + normalized.slice(3);
+  return normalized;
+}
+
 function packageRootOf(path: string): string | null {
   const match = /^((?:apps|libs|pkgs)\/[^/]+)\//.exec(path);
   return match?.[1] ?? null;
@@ -202,9 +209,7 @@ export function matchChangedStoryIds(
   );
   const matched = new Set<string>();
   for (const story of stories) {
-    const storyPath = normalizePath(story.importPath)
-      .replace(/^\.\.\/\.\.\//, '')
-      .replace(/^\.\.\//, 'pkgs/');
+    const storyPath = repositoryPathFromStorybookHarness(story.importPath);
     if (onlyStories && !directFiles.has(storyPath)) continue;
     const storyDir = dirOf(storyPath);
     const storyPkg = packageRootOf(storyPath);

@@ -27,7 +27,8 @@ import {
   quotePgIdent,
 } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
-import { indexBuildInProgress, readIndexUsage } from './index-usage';
+import { IndexTimeoutResetError, withIndexTimeout } from './index-timeout';
+import { readIndexUsage, repairBlockReason } from './index-usage';
 import { readOwnedMeta, writeOwnedMeta } from './owned-meta';
 import { createLeaseStore } from './reconcile-lease';
 import {
@@ -52,12 +53,15 @@ function readPlanTotalCost(root: unknown): number | undefined {
 }
 
 function extractTotalCost(rows: readonly Record<string, unknown>[]): number {
-  if (rows.length === 0) return 1;
+  if (rows.length !== 1) throw new Error('EXPLAIN needs exactly one result');
   const plan = present(rows[0], 'rows[0]')['QUERY PLAN'];
   const json: unknown = typeof plan === 'string' ? JSON.parse(plan) : plan;
-  if (!Array.isArray(json) || json.length === 0) return 1;
+  if (!Array.isArray(json) || json.length !== 1)
+    throw new Error('EXPLAIN needs exactly one plan');
   const cost = readPlanTotalCost(json[0]);
-  return cost !== undefined && cost > 0 ? cost : 1;
+  if (cost === undefined || !Number.isFinite(cost) || cost <= 0)
+    throw new Error('invalid EXPLAIN cost');
+  return cost;
 }
 
 function hypopgFn(
@@ -300,7 +304,8 @@ async function evaluateOne(
     createdHypo = false;
     const baselineCost = extractTotalCost(baselineRows);
     const withCost = extractTotalCost(withRows);
-    const improvement = withCost > 0 ? baselineCost / withCost : baselineCost;
+    const improvement = baselineCost / withCost;
+    if (!Number.isFinite(improvement)) return lowConfidenceEval(cand);
     return {
       candidateName: cand.name,
       improvement,
@@ -322,6 +327,7 @@ async function evaluateCandidates(
   stmts: readonly Stmt[],
   cands: readonly Candidate[]
 ): Promise<Eval[]> {
+  if (cands.length === 0) return [];
   const hypopgSchema = await ensureHypopg();
   const out: Eval[] = [];
   if (hypopgSchema === null) {
@@ -352,22 +358,12 @@ async function runCreateOrDrop(
       const def = present(action.definition, 'action.definition');
       const name = ownedIndexName(def);
       assert.ok(name === action.name, 'name matches definition');
-      try {
-        await client.run(unsafe(renderCreateIndexSql(def, name, true)));
-      } catch (err) {
-        if (!isConcurrentlyUnsupportedError(err)) throw err;
-        await client.run(unsafe(renderCreateIndexSql(def, name, false)));
-      }
+      await client.run(unsafe(renderCreateIndexSql(def, name, true)));
       return;
     }
     case 'drop':
     case 'repair_invalid': {
-      try {
-        await client.run(unsafe(renderDropIndexSql(action.name, true)));
-      } catch (err) {
-        if (!isConcurrentlyUnsupportedError(err)) throw err;
-        await client.run(unsafe(renderDropIndexSql(action.name, false)));
-      }
+      await client.run(unsafe(renderDropIndexSql(action.name, true)));
       return;
     }
     case 'deprecate':
@@ -387,62 +383,39 @@ async function executeAction(
     !(action.kind === 'create' && action.definition == null),
     'create needs definition'
   );
-  if (
-    action.kind === 'repair_invalid' &&
-    (await indexBuildInProgress(client, action.name))
-  ) {
-    return { status: 'deferred', reason: 'index build still in progress' };
-  }
-  const remaining = Math.max(1, deadline - clock.now());
-  const outcome = await runActionStatements(client, action, remaining);
-  const resetFailures = await resetActionSettings(client);
-  if (resetFailures.length === 0) return outcome;
-  return {
-    status: 'crashed',
-    reason: `session timeout reset failed: ${resetFailures.join('; ')}`,
-  };
-}
-
-async function runActionStatements(
-  client: SqlClient,
-  action: PlanAction,
-  remaining: number
-): Promise<ActionResult> {
   try {
-    await client.run(unsafe(`SET lock_timeout = '2s'`));
-    await client.run(unsafe(`SET statement_timeout = '${String(remaining)}'`));
-    await runCreateOrDrop(client, action);
+    if (action.kind === 'repair_invalid') {
+      if (!(deadline > clock.now()))
+        return {
+          status: 'deferred',
+          reason: 'index timeout: deadline expired',
+        };
+      const reason = await repairBlockReason(client, action.name, action.table);
+      if (reason !== null) return { status: 'deferred', reason };
+    }
+    await withIndexTimeout(client, clock, deadline, () =>
+      runCreateOrDrop(client, action)
+    );
     return { status: 'ok' };
   } catch (err) {
     const msg = errorMessage(err);
-    if (/lock_timeout|canceling statement|timeout/i.test(msg)) {
+    if (err instanceof IndexTimeoutResetError)
+      return { status: 'crashed', reason: msg };
+    if (isConcurrentlyUnsupportedError(err)) {
+      return {
+        status: 'failed',
+        reason: `concurrent index operation failed: ${msg}`,
+      };
+    }
+    if (
+      /^(?:index timeout:|lock_timeout$)|canceling statement|statement timeout|lock timeout/i.test(
+        msg
+      )
+    ) {
       return { status: 'deferred', reason: msg };
     }
     return { status: 'failed', reason: msg };
   }
-}
-
-async function resetSessionSetting(
-  client: SqlClient,
-  setting: 'lock_timeout' | 'statement_timeout'
-): Promise<string | null> {
-  try {
-    await client.run(unsafe(`SET ${setting} = DEFAULT`));
-    return null;
-  } catch (err) {
-    return errorMessage(err);
-  }
-}
-
-async function resetActionSettings(client: SqlClient): Promise<string[]> {
-  const lockFailure = await resetSessionSetting(client, 'lock_timeout');
-  const statementFailure = await resetSessionSetting(
-    client,
-    'statement_timeout'
-  );
-  return [lockFailure, statementFailure].filter(
-    (failure): failure is string => failure !== null
-  );
 }
 
 export function createPostgresPort(

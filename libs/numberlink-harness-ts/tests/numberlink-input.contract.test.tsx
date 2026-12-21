@@ -107,7 +107,7 @@ test('editor callbacks preserve endpoints on a refused resize and use injected p
   fireEvent.click(f.view.getByRole('button', { name: 'Decrease Columns' }));
   expect(f.definition()).toBe(initial);
   expect(f.view.getByRole('alert').textContent).toContain('Move endpoints');
-  fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+  fireEvent.click(f.view.getByRole('button', { name: 'Board tool Endpoints' }));
   fireEvent.click(f.view.getByText('New pair'));
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-1'));
   expect(f.definition()).toBe(initial);
@@ -142,7 +142,7 @@ test('tapping a number selects its pair and moves only that end on the next tap'
 test('endpoint removal keeps the confirmed identity when incoming content changes the selection', () => {
   // regression: numberlink-removal-follows-changed-selection
   const f = editorFixture();
-  fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+  fireEvent.click(f.view.getByRole('button', { name: 'Board tool Endpoints' }));
   fireEvent.click(f.view.getByText('Erase features'));
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-0'));
   f.setDefinition(
@@ -329,4 +329,62 @@ test('pair labels allow an empty draft and require distinct numbers for play', (
   } finally {
     f.view.unmount();
   }
+});
+
+test('switching shared attempts cancels a held stroke even when both boards look the same', () => {
+  const [second, setSecond] = createSignal(false);
+  const firstPaths: (string | null)[] = [];
+  const secondPaths: (string | null)[] = [];
+  const recorder =
+    (paths: (string | null)[]) => (read: (() => string) | null) => {
+      paths.push(read?.() ?? null);
+    };
+  const first = recorder(firstPaths);
+  const next = recorder(secondPaths);
+  const f = playerFixture(undefined, {
+    action: null,
+    get show() {
+      return second() ? next : first;
+    },
+  });
+  try {
+    f.pointer('pointerdown', 0);
+    f.pointer('pointermove', 1);
+    flush();
+    expect(firstPaths.at(-1)).toContain('pair-1');
+    setSecond(true);
+    flush();
+    expect(firstPaths.at(-1)).toBeNull();
+    expect(f.board.querySelector('[data-path="pair-1"]')).toBeNull();
+    f.pointer('pointerup', 2);
+    flush();
+    expect(f.actions).toEqual([]);
+    expect(secondPaths.filter(Boolean)).toEqual([]);
+    f.pointer('pointerdown', 3);
+    f.pointer('pointermove', 4);
+    flush();
+    expect(secondPaths.at(-1)).toContain('pair-2');
+    f.pointer('pointerup', 5);
+    flush();
+    expect(f.actions).toHaveLength(1);
+    expect(f.actions[0]).toContain('pair-2');
+    expect(secondPaths.at(-1)).toBeNull();
+  } finally {
+    f.view.unmount();
+  }
+});
+
+test('closing the player clears the held gesture without committing it', () => {
+  const paths: (string | null)[] = [];
+  const f = playerFixture(undefined, {
+    action: null,
+    show: (read) => paths.push(read?.() ?? null),
+  });
+  f.pointer('pointerdown', 0);
+  f.pointer('pointermove', 1);
+  flush();
+  expect(paths.at(-1)).toContain('pair-1');
+  f.view.unmount();
+  expect(paths.at(-1)).toBeNull();
+  expect(f.actions).toEqual([]);
 });

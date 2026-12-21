@@ -436,3 +436,35 @@ test('a one-point target is independent of points on the opening trick', () => {
   expect(rules.target).toBe(1);
   expect(rules.breaking).toBe('t1points');
 });
+
+test('a Player Choice moon that leaves lowest scores level names every tied seat', () => {
+  const choiceRules: HeartsRulesConfig = {
+    ...DEFAULT_HEARTS_RULES,
+    format: 'classic',
+    moon: 'choice',
+  };
+  const sweep = moonSweepPlays();
+  const beforeLast = encodeHearts({
+    format: 'classic',
+    rules: choiceRules,
+    deal: 1,
+    phase: 'play',
+    scores: [60, 34, 74, 74],
+    lead: 1,
+    plays: sweep.slice(0, 51),
+    last: null,
+  });
+  const lastCard = present(sweep[51], 'last card');
+  const step = present(
+    heartsRules.play(beforeLast, lastCard, '', []),
+    '52nd play enters moon choice'
+  );
+  const choseSub = present(
+    heartsRules.play(step.position, 'moon:add', step.history, [lastCard]),
+    'shooter adds 26 to opponents into a two-way tie'
+  );
+  expect(present(decodeHearts(choseSub.position), 'done').scores).toEqual([
+    60, 60, 100, 100,
+  ]);
+  expect(choseSub.winner).toEqual(['white', 'black']);
+});

@@ -35,6 +35,22 @@ function listingOf(
   };
 }
 
+function nextCursor(
+  rows: readonly PaddleSubscription[],
+  cursor: string | null,
+  more: boolean
+): string | null {
+  let previous = cursor;
+  for (const row of rows) {
+    if (!row.id || (previous !== null && row.id <= previous))
+      throw new Error('paddle: membership cursor did not advance');
+    previous = row.id;
+  }
+  if (more && rows.length === 0)
+    throw new Error('paddle: empty membership page with more results');
+  return more ? previous : null;
+}
+
 export async function listPaddleMemberships(
   api: PaddleApi,
   request: MembershipListRequest
@@ -54,15 +70,20 @@ export async function listPaddleMemberships(
     `/subscriptions?${query.toString()}`,
     arrayOf(isPaddleSubscription)
   );
-  const last = page.data.at(-1);
+  if (
+    request.customerId !== null &&
+    page.data.some((row) => row.customer_id !== request.customerId)
+  )
+    throw new Error('paddle: membership listing returned a different customer');
   return {
     memberships: page.data.flatMap((subscription) => {
       const listing = listingOf(subscription, request.endedSinceMs);
       return listing === null ? [] : [listing];
     }),
-    cursor:
-      page.meta?.pagination?.has_more === true && last !== undefined
-        ? last.id
-        : null,
+    cursor: nextCursor(
+      page.data,
+      request.cursor,
+      page.meta?.pagination?.has_more === true
+    ),
   };
 }

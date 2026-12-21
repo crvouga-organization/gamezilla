@@ -1,12 +1,17 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import {
+  batchableUnitTasks,
+  planSharded,
+} from '@libs/harness-ts/pr-shard-balance';
 import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
 import { memoryWorkerCeiling } from '@pkgs/os-server-ts/test-concurrency';
 import { captureAudit } from './audit-snapshot';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
+import { PR_DEADLINE_SECONDS } from './factory-limits';
 import {
   ciFilters,
   hostFilters,
@@ -19,7 +24,29 @@ import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { solverSlots } from './solver-slots';
 import { installTaskToolchains } from './task-toolchains';
 import { finalExitCode } from './turbo-ci-budget';
+import { MAIN_VERIFY_TASKS } from './turbo-ci-catalog';
+import { planOrNull } from './turbo-ci-plan';
+import { inGithubActions, runTurbo, startHeartbeat } from './turbo-ci-process';
 import {
+  applyPrThreadBudget,
+  formatDurations,
+  REPLAY_BUDGET_ENV,
+  type RunMode,
+  resolveCacheFlag,
+  resolveRunMode,
+  resolveUi,
+  runModeFlags,
+} from './turbo-ci-threads';
+import { writePlatformCacheKey } from './turbo-platform-key';
+import {
+  prefetchRemoteHits,
+  type RunPlan,
+  restoreEveryHit,
+} from './turbo-preflight';
+import { configureBatches, unitAssignments } from './unit-batch';
+import { readTaskCosts } from './verify-task-costs';
+
+export {
   MAIN_VERIFY_TASKS,
   RELEASE_JOURNEY_PARTS,
   RELEASE_JOURNEY_TASKS,
@@ -28,10 +55,7 @@ import {
   STORYBOOK_PARTS,
   STORYBOOK_TASKS,
 } from './turbo-ci-catalog';
-import { planOrNull } from './turbo-ci-plan';
-import { inGithubActions, runTurbo, startHeartbeat } from './turbo-ci-process';
-import {
-  applyPrThreadBudget,
+export {
   formatDurations,
   type PhaseDurations,
   REPLAY_BUDGET_ENV,
@@ -41,29 +65,7 @@ import {
   resolveUi,
   runModeFlags,
 } from './turbo-ci-threads';
-import { writePlatformCacheKey } from './turbo-platform-key';
-import { configureBatches, unitAssignments } from './unit-batch';
 
-export {
-  formatDurations,
-  MAIN_VERIFY_TASKS,
-  type PhaseDurations,
-  RELEASE_JOURNEY_PARTS,
-  RELEASE_JOURNEY_TASKS,
-  REPLAY_BUDGET_ENV,
-  type RunMode,
-  resolveCacheFlag,
-  resolveRunMode,
-  resolveUi,
-  runModeFlags,
-  STORYBOOK_GENERAL_PARTS,
-  STORYBOOK_JOURNEY_PARTS,
-  STORYBOOK_PARTS,
-  STORYBOOK_TASKS,
-};
-
-import type { RunPlan } from './turbo-preflight';
-import { prefetchRemoteHits, restoreEveryHit } from './turbo-preflight';
 import {
   RUN_DEADLINE_ENV,
   resolveRunDeadlineSeconds,
@@ -81,13 +83,10 @@ const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 const CACHE_WORKERS = 16;
 
-function inCi(): boolean {
-  return inGithubActions() || process.env['CI'] === 'true';
-}
+const inCi = (): boolean => inGithubActions() || process.env['CI'] === 'true';
 
 export function hasRemoteCreds(env: NodeJS.ProcessEnv): boolean {
-  const token = env['TURBO_TOKEN']?.trim();
-  return token !== undefined && token.length > 0;
+  return (env['TURBO_TOKEN']?.trim().length ?? 0) > 0;
 }
 
 export function defaultVerifyConcurrency(
@@ -126,6 +125,13 @@ export function turboChildEnv(
   if ((env[REPLAY_BUDGET_ENV]?.trim() ?? '') === '')
     delete env[REPLAY_BUDGET_ENV];
   applyProfileEnv(env);
+  if (
+    env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['VERIFY_CI_STAGE'] === 'pr'
+  ) {
+    delete env['TURBO_TOKEN'];
+    env['TURBO_CACHE'] = 'local:rw';
+  }
   if (!hasRemoteCreds(env)) return env;
   env['TURBO_TEAM'] = TURBO_TEAM;
   env['TURBO_API'] = TURBO_API;
@@ -203,29 +209,25 @@ export function flattenVerifyAggregators(
   return out;
 }
 
-function requireRemoteCredsInCi(hasRemote: boolean): void {
-  if (hasRemote || !inCi()) return;
-  console.error(
-    'turbo-ci-run: TURBO_TOKEN is required for the Vercel Remote Cache. ' +
-      'Provide TURBO_TOKEN via GitHub Secrets or local environment so local warms upload and CI reuses them.'
-  );
-  process.exit(1);
-}
-
-function warnLocalCacheOnly(hasRemote: boolean): void {
-  if (hasRemote) return;
-  console.warn(
-    'turbo-ci-run: TURBO_TOKEN missing; using local cache only. ' +
-      'Run `bun run tools` or export TURBO_TOKEN so local warms upload to the Vercel Remote Cache.'
-  );
+function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
+  if (
+    remote ||
+    env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['VERIFY_CI_STAGE'] === 'pr'
+  )
+    return;
+  if (inCi())
+    throw new Error(
+      'turbo-ci-run: TURBO_TOKEN is required outside pull request CI'
+    );
+  console.warn('turbo-ci-run: TURBO_TOKEN missing; using local cache only.');
 }
 
 const STARTED = process.hrtime.bigint();
 const phases: [phase: string, ms: number][] = [];
 
-function msSince(start: bigint): number {
-  return Number((process.hrtime.bigint() - start) / 1_000_000n);
-}
+const msSince = (start: bigint): number =>
+  Number((process.hrtime.bigint() - start) / 1_000_000n);
 
 async function timed<T>(phase: string, run: () => T | Promise<T>): Promise<T> {
   const start = process.hrtime.bigint();
@@ -236,7 +238,17 @@ async function timed<T>(phase: string, run: () => T | Promise<T>): Promise<T> {
   }
 }
 
-function exitWithDurations(code: number): never {
+export function remainingSeconds(
+  limit: number,
+  elapsed = msSince(STARTED)
+): number {
+  const remaining = limit - elapsed / 1000;
+  if (!(remaining > 0)) throw new Error('Verification deadline exhausted');
+  return remaining;
+}
+
+function exitWithDurations(code: number, limit: number): never {
+  if (code === 0) remainingSeconds(limit);
   process.stdout.write(`${formatDurations(msSince(STARTED), phases)}\n`);
   process.exit(code);
 }
@@ -322,33 +334,68 @@ async function warmInputs(
   );
 }
 
+export function assertPrRun(
+  env: NodeJS.ProcessEnv,
+  args: readonly string[]
+): void {
+  const event = env['GITHUB_EVENT_NAME'];
+  const hosted = event === 'pull_request' || event === 'pull_request_target';
+  if (
+    !hosted &&
+    !(env['VERIFY_CI_STAGE'] === 'pr' && args.includes(CI_AGGREGATOR))
+  )
+    return;
+  checkPrSelection(env, hosted);
+  if (args.length !== 1 || args[0] !== CI_AGGREGATOR)
+    throw new Error('PR verification must execute verify:ci without filters');
+  checkPrDeadline(env);
+}
+
+function checkPrDeadline(env: NodeJS.ProcessEnv): void {
+  const seconds = env[RUN_DEADLINE_ENV] ?? '';
+  if (
+    !/^[1-9]\d*$/.test(seconds) ||
+    Number(seconds) > PR_DEADLINE_SECONDS ||
+    (env['VERIFY_TIME_LIMITS'] ?? 'on') !== 'on' ||
+    (env['QUINT_VERIFY_TIME_SCALE'] ?? '1') !== '1'
+  )
+    throw new Error('PR verification requires a bounded deadline');
+}
+
+function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
+  const shard = env['VERIFY_PR_SHARD'] ?? '';
+  if (
+    env['VERIFY_CI_STAGE'] !== 'pr' ||
+    env['VERIFY_PROFILE'] !== 'release' ||
+    env['VERIFY_DEPLOYMENT'] === 'true' ||
+    (hosted ? !/^[1-9]\d*\/[1-9]\d*$/.test(shard) : shard !== '')
+  )
+    throw new Error('PR verification requires the assigned PR tasks');
+}
+
 async function main(): Promise<void> {
+  assertPrRun(process.env, process.argv.slice(2));
   const env = turboChildEnv();
   writePlatformCacheKey(
     REPO_ROOT,
     process.env['VERIFY_CI_STAGE'] === 'pr' ? 'pr' : 'runtime'
   );
   const remote = hasRemoteCreds(env);
-  requireRemoteCredsInCi(remote);
-  warnLocalCacheOnly(remote);
+  checkCacheAccess(env, remote);
   const cache = resolveCacheFlag(env, remote);
   const logOrder =
     process.env['TURBO_LOG_ORDER']?.trim() || (inCi() ? 'grouped' : 'auto');
   const ui = resolveUi(process.env);
-
   const restore = process.argv.includes(RESTORE_OUTPUTS_FLAG);
   const rawTaskArgs = cliTaskArgs();
-
   const mode = resolveRunMode(rawTaskArgs);
   const taskArgs = prepareTaskArgs(rawTaskArgs);
   env[SECRETS_RANGE_ENV] = secretsScanRange(env);
   const changes = pullRequestChanges(rawTaskArgs, env);
-
   const ci = inCi();
   const slowRunner = slowCiRunner(ci, availableParallelism());
   const deadlineSeconds = deadlineFor(rawTaskArgs, mode, slowRunner, ci);
   announceRun({ cache, logOrder, ui, deadlineSeconds, remote, env });
-
   const fullRunArgs = [
     'run',
     ...taskArgs,
@@ -356,19 +403,18 @@ async function main(): Promise<void> {
     ...runModeFlags(mode),
   ];
   const planned = await timed('plan', () =>
-    planOrNull({
-      runArgs: fullRunArgs,
-      cache,
-      env,
-      changes,
-      root: REPO_ROOT,
-    })
+    planSharded(
+      planOrNull,
+      { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
+      readTaskCosts()
+    )
   );
-  if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0);
+  if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
   const plan = restore && planned ? restoreEveryHit(planned) : planned;
   if (plan !== null && plan.toExecute.length === 0 && !restore) {
     exitWithDurations(
-      finalExitCode({ status: 0, slowRunner, ran: false, root: REPO_ROOT })
+      finalExitCode({ status: 0, slowRunner, ran: false, root: REPO_ROOT }),
+      deadlineSeconds
     );
   }
   await warmInputs(plan, env);
@@ -378,20 +424,17 @@ async function main(): Promise<void> {
   ).then((status) => {
     killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
     exitWithDurations(
-      finalExitCode({ status, slowRunner, ran: true, root: REPO_ROOT })
+      finalExitCode({ status, slowRunner, ran: true, root: REPO_ROOT }),
+      deadlineSeconds
     );
   });
 }
 
-function executeRun(options: {
+type Execution = Omit<RunAnnouncement, 'remote'> & {
   readonly runArgs: readonly string[];
-  readonly cache: string;
-  readonly logOrder: string;
-  readonly ui: string | undefined;
   readonly plan: RunPlan | null;
-  readonly deadlineSeconds: number;
-  readonly env: NodeJS.ProcessEnv;
-}): Promise<number> {
+};
+function executeRun(options: Execution): Promise<number> {
   const execConcurrency = applyPrThreadBudget({
     stage: process.env['VERIFY_CI_STAGE'],
     plan: options.plan,
@@ -407,21 +450,9 @@ function executeRun(options: {
   );
   const stopHeartbeat = startHeartbeat();
   return runTurbo([...options.runArgs, ...flags], options.env, {
-    deadlineSeconds: options.deadlineSeconds,
+    deadlineSeconds: remainingSeconds(options.deadlineSeconds),
     root: REPO_ROOT,
   }).finally(stopHeartbeat);
-}
-
-function runDeadlineSeconds(
-  mode: RunMode,
-  slowRunner: boolean,
-  ci: boolean
-): number {
-  return resolveRunDeadlineSeconds(process.env, {
-    isHealth: mode === 'health',
-    slowRunner,
-    warmRunner: ci && !slowRunner,
-  });
 }
 
 function deadlineFor(
@@ -430,12 +461,13 @@ function deadlineFor(
   slowRunner: boolean,
   ci: boolean
 ): number {
-  const runDeadline = runDeadlineSeconds(mode, slowRunner, ci);
+  const runDeadline = resolveRunDeadlineSeconds(process.env, {
+    isHealth: mode === 'health',
+    slowRunner,
+    warmRunner: ci && !slowRunner,
+  });
   if (!Number.isFinite(runDeadline)) return runDeadline;
-  const override = Number.parseInt(
-    process.env[RUN_DEADLINE_ENV]?.trim() ?? '',
-    10
-  );
+  const override = Number.parseInt(process.env[RUN_DEADLINE_ENV] ?? '', 10);
   const suite =
     Number.isInteger(override) && override > 0
       ? null
@@ -457,7 +489,9 @@ function turboRunArgs(
 ): string[] {
   if (restoreOutputs) return [...fullRunArgs, '--continue'];
   if (plan === null) return [...fullRunArgs];
-  const { ids, slots } = unitAssignments(plan.tasks);
+  const { ids, slots } = unitAssignments(
+    batchableUnitTasks(plan.tasks, REPO_ROOT)
+  );
   if (slots.length)
     process.stdout.write(
       `turbo-ci-run: shared Bun batches for ${ids.size} suites across ${slots.length} Turbo tasks\n`
@@ -497,6 +531,4 @@ export function rootExcludeFiltersFor(taskArgs: readonly string[]): string[] {
   return filters;
 }
 
-if (import.meta.main) {
-  await main();
-}
+if (import.meta.main) await main();

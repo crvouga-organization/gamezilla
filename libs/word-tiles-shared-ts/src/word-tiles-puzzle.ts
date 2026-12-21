@@ -219,7 +219,8 @@ export function decodePuzzle(text: string): Decoded<WordTilesPuzzle> {
       'inventory',
       'The board and racks use more of a letter than the tile set has.'
     );
-  if (!boardIsEmpty(puzzle.board) && !connectedThroughCentre(puzzle.board))
+  if (boardIsEmpty(puzzle.board)) return shape;
+  if (!connectedThroughCentre(puzzle.board))
     return issue(
       'board-connected',
       'Board tiles must join up through the centre square.'

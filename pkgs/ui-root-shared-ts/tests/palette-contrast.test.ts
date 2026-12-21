@@ -12,6 +12,7 @@ import {
   relativeLuminance,
 } from '@pkgs/ui-root-shared-ts/contrast';
 import { parseCssColor, rgbaToRgb8 } from '@pkgs/ui-root-shared-ts/css-color';
+import { renderThemeCss } from '@pkgs/ui-root-shared-ts/css-vars';
 import {
   COLOR_TOKEN_NAMES,
   colorVar,
@@ -385,5 +386,32 @@ describe('path colors', () => {
         ratio(colors, 'pathYellow', 'gameNumberlinkCanvas')
       ).toBeGreaterThanOrEqual(GLYPH);
     });
+  }
+});
+
+test('a theme switch inside a differently themed page keeps utility colors on the local palette', () => {
+  const normalize = (css: string) =>
+    css.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+  const block =
+    normalize(renderThemeCss()).split('@theme inline {')[1]?.split('}')[0] ??
+    '';
+  for (const token of COLOR_TOKEN_NAMES) {
+    const role = colorVar(token);
+    const alias = role.slice(4, -1).replace('--ui-color-', '--color-');
+    expect(block, token).toContain(`${alias}: ${role};`);
+  }
+  for (const scheme of SCHEMES) {
+    const local = COLOR_PALETTES[scheme];
+    const outer = COLOR_PALETTES[scheme === 'light' ? 'dark' : 'light'];
+    for (const [ink, face] of [
+      ['text', 'background'],
+      ['text', 'surface'],
+      ['textSecondary', 'surface'],
+    ] as const) {
+      expect(ratio(local, ink, face)).toBeGreaterThanOrEqual(TEXT);
+      expect(ratio({ ...local, [ink]: outer[ink] }, ink, face)).toBeLessThan(
+        TEXT
+      );
+    }
   }
 });

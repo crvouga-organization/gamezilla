@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { selectMigrateDatabaseUrl } from '@libs/runtime-server-ts/migrate';
+import {
+  claimReleaseData,
+  migratePostgresApp,
+  selectMigrateDatabaseUrl,
+} from '@libs/runtime-server-ts/migrate';
 
 // regression: deploy-migrate-stale-database-url
 test('migration prefers the live post-foundation database URL', () => {
@@ -20,4 +24,17 @@ test('migration prefers the live post-foundation database URL', () => {
       live: liveFoundation.toString(),
     })
   ).toBe(liveFoundation.toString());
+});
+
+test('a transaction pooler is rejected before claiming or modifying release data', async () => {
+  for (const host of ['example-pooler.test', 'example.pooler.test']) {
+    const databaseUrl = `postgresql://${host}/migration`;
+    const reason = 'Postgres migrations require a direct connection';
+    await expect(claimReleaseData(1, databaseUrl)).rejects.toThrow(reason);
+    for (const phase of ['schema', 'indexes', 'all'] as const) {
+      await expect(
+        migratePostgresApp({ databaseUrl, phase, wait: true })
+      ).rejects.toThrow(reason);
+    }
+  }
 });

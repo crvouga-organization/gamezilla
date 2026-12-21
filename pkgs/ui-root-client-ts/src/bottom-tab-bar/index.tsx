@@ -13,6 +13,7 @@ import { useUiCue } from '../theme-context/index';
 export type BottomTabBarItem = {
   readonly id: string;
   readonly label: string;
+  readonly accessibleLabel?: string | undefined;
   readonly icon: IconComponent;
   readonly current: boolean;
   readonly href?: string | undefined;
@@ -144,7 +145,12 @@ function BottomTabBarLink(props: {
       class={ITEM_CLASS}
       {...dataAttrs({ component: 'BottomTabBarItem', ...props.item.dataSet })}
       href={props.href}
-      aria-label={props.item.label}
+      aria-label={[
+        props.item.badge,
+        props.item.accessibleLabel ?? props.item.label,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-current={props.item.current ? 'page' : undefined}
       onClick={onClick}
     >
@@ -160,7 +166,12 @@ function BottomTabBarButton(props: { item: BottomTabBarItem }): JSX.Element {
       class={ITEM_CLASS}
       {...dataAttrs({ component: 'BottomTabBarItem', ...props.item.dataSet })}
       type="button"
-      aria-label={props.item.label}
+      aria-label={[
+        props.item.badge,
+        props.item.accessibleLabel ?? props.item.label,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-current={props.item.current ? 'page' : undefined}
       onClick={() => {
         if (props.item.current) scrollActiveTabPaneToTop();
@@ -190,7 +201,7 @@ function BottomTabBarButton(props: { item: BottomTabBarItem }): JSX.Element {
  *   open a new tab); `onPress` alongside it takes over a plain click. An item
  *   with only `onPress` is a button.
  * - **Badge.** A short count or mark over the icon's top end. The accessible
- *   name stays the label.
+ *   name includes the visible badge before the label.
  *
  * @example
  * ```tsx

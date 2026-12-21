@@ -1,40 +1,90 @@
 // @io-wall-ok filesystem dynamic
 import type { ParameterTypeSpec } from '@pkgs/gherkin-shared-ts/registry';
+import {
+  bundledRegistrations,
+  ownedRegistrations,
+} from './owned-registrations';
 
-type Entry = { readonly PARAMETER_TYPES: readonly ParameterTypeSpec[] };
-
-const PATTERN = 'parameter-types*.ts';
-
-function isEntry(value: unknown): value is Entry {
+function validPattern(value: unknown): boolean {
+  if (value instanceof RegExp) return true;
   return (
-    typeof value === 'object' &&
-    value !== null &&
-    'PARAMETER_TYPES' in value &&
-    Array.isArray(value.PARAMETER_TYPES)
+    Array.isArray(value) &&
+    value.length > 0 &&
+    Array.from(value).every((pattern) => pattern instanceof RegExp)
   );
 }
 
-async function loadEntry(file: string): Promise<Entry> {
-  const loaded: unknown = await import(`./${file}`);
-  if (!isEntry(loaded)) {
-    throw new Error(`${file} does not export PARAMETER_TYPES`);
-  }
-  return loaded;
+function validName(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z][a-zA-Z0-9]*$/.test(value);
 }
 
-async function discover(): Promise<readonly Entry[]> {
+function isParameter(value: unknown): value is ParameterTypeSpec {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'name' in value &&
+    validName(value.name) &&
+    'regexp' in value &&
+    validPattern(value.regexp) &&
+    'transformer' in value &&
+    typeof value.transformer === 'function' &&
+    (!('preferForRegexpMatch' in value) ||
+      typeof value.preferForRegexpMatch === 'boolean')
+  );
+}
+
+function parameterList(file: string, module: unknown): readonly unknown[] {
+  if (
+    typeof module !== 'object' ||
+    module === null ||
+    !('PARAMETER_TYPES' in module) ||
+    !Object.hasOwn(module, 'PARAMETER_TYPES') ||
+    !Array.isArray(module.PARAMETER_TYPES) ||
+    !module.PARAMETER_TYPES.length
+  )
+    throw new Error(file + ' does not export nonempty PARAMETER_TYPES');
+  return module.PARAMETER_TYPES;
+}
+
+export function parameterSpecs(
+  entries: readonly { file: string; module: unknown }[]
+): readonly ParameterTypeSpec[] {
+  const result: ParameterTypeSpec[] = [];
+  const names = new Set<string>();
+  for (const { file, module } of entries) {
+    for (const value of parameterList(file, module)) {
+      if (!isParameter(value))
+        throw new Error(file + ' contains a malformed parameter type');
+      if (names.has(value.name))
+        throw new Error(file + ' duplicates parameter type ' + value.name);
+      names.add(value.name);
+      result.push(value);
+    }
+  }
+  if (!result.length) throw new Error('No parameter types found');
+  return result;
+}
+
+async function discover() {
   if (typeof Bun === 'undefined') {
-    const found = import.meta.glob<Entry>('./parameter-types*.ts', {
-      eager: true,
-    });
-    return Object.keys(found)
-      .sort()
-      .flatMap((file) => found[file] ?? []);
+    return bundledRegistrations(
+      'parameter',
+      import.meta.glob('./parameter-types*.ts')
+    );
   }
-  const files = [...new Bun.Glob(PATTERN).scanSync(import.meta.dir)].sort();
-  return Promise.all(files.map(loadEntry));
+  const files = await ownedRegistrations(
+    'parameter',
+    import.meta.dir,
+    new Bun.Glob('parameter-types*.ts').scanSync(import.meta.dir)
+  );
+  return files.map((file) => ({ file, load: () => import(`./${file}`) }));
 }
 
-export const SPEC_PARAMETER_TYPES: readonly ParameterTypeSpec[] = (
-  await discover()
-).flatMap((entry) => entry.PARAMETER_TYPES);
+async function loadParameterTypes() {
+  const entries: { file: string; module: unknown }[] = [];
+  for (const { file, load } of await discover())
+    entries.push({ file, module: await load() });
+  return parameterSpecs(entries);
+}
+
+export const SPEC_PARAMETER_TYPES = await loadParameterTypes();

@@ -1,12 +1,17 @@
 // @io-wall-ok filesystem process
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { posix, resolve } from 'node:path';
+import { posix, relative as relativePath, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
 import { visualScenarios } from '../storybook/scenarios';
-import { storyContract } from './storybook-contracts';
+import {
+  type IndexedStory,
+  indexedStoryEntries,
+  storyContract,
+  storyExportErrors,
+} from './storybook-contracts';
 import {
   affectedStories,
   componentTargets,
@@ -63,45 +68,12 @@ const references = all
 const stories = all.filter((f) =>
   /(?:pkgs|libs)\/[^/]+-client-ts\/src\/.+\.stories\.tsx$/.test(f)
 );
-type IndexedStory = {
-  exportName?: string;
-  id: string;
-  type: string;
-  title: string;
-  importPath: string;
-  name: string;
-};
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isIndexedStory(value: unknown): value is IndexedStory {
-  return (
-    isRecord(value) &&
-    (value['exportName'] === undefined ||
-      typeof value['exportName'] === 'string') &&
-    typeof value['id'] === 'string' &&
-    typeof value['type'] === 'string' &&
-    typeof value['title'] === 'string' &&
-    typeof value['importPath'] === 'string' &&
-    typeof value['name'] === 'string'
-  );
-}
-
-function readIndexedEntries(indexPath: string): IndexedStory[] {
-  const parsed: unknown = JSON.parse(readFileSync(indexPath, 'utf8'));
-  if (!isRecord(parsed) || !isRecord(parsed['entries']))
-    throw new TypeError(`${indexPath} has no entries object`);
-  const values = Object.values(parsed['entries']);
-  const entries = values.filter(isIndexedStory);
-  if (entries.length !== values.length)
-    throw new TypeError(`${indexPath} has malformed story entries`);
-  return entries;
-}
-
-const indexedStories = readIndexedEntries(
-  resolve(root, harness, '.cache/storybook/index.json')
-).filter((entry) => entry.type === 'story');
+const indexedStories = indexedStoryEntries(
+  JSON.parse(
+    readFileSync(resolve(root, harness, '.cache/storybook/index.json'), 'utf8')
+  ),
+  harness
+);
 const errors = manifestErrors(resolve(root, harness, '.cache/storybook'));
 const edges = new Map<string, Set<string>>();
 for (const ref of references) {
@@ -123,20 +95,9 @@ function storyCoverage(module: string, refs: Reference[]) {
 }
 function indexedCoverage(coverage: string[]) {
   const paths = new Set(
-    coverage.map((path) =>
-      slashPath(path)
-        .replace(`${root}/${harness}`, '')
-        .replace(`${root}/pkgs/`, '../')
-        .replace(`${root}/libs/`, '../../libs/')
-    )
+    coverage.map((path) => slashPath(relativePath(root, path)))
   );
-  return indexedStories.filter((entry) =>
-    paths.has(
-      entry.importPath.startsWith('./')
-        ? entry.importPath.slice(2)
-        : entry.importPath
-    )
-  );
+  return indexedStories.filter((entry) => paths.has(entry.importPath));
 }
 function componentTests(refs: Reference[]): string[] {
   return refs
@@ -270,7 +231,7 @@ function documentation(
 const entries = parsed.flatMap(({ path, ast }) =>
   components(ast).map((name) => componentEntry(path, ast, name))
 );
-for (const story of stories) {
+const contracts = stories.map((story) => {
   const contract = storyContract(story);
   const relative = story.slice(root.length + 1);
   const implementation =
@@ -288,20 +249,9 @@ for (const story of stories) {
     errors.push(
       `${relative}: colocate this story with ${production.implementation}, and its component styles.`
     );
-  const indexed = new Set(
-    indexedCoverage([story]).map((entry) => entry.exportName)
-  );
-  for (const name of contract.exports) {
-    if (!indexed.has(name))
-      errors.push(
-        `${relative}: ${name} is missing from the Storybook index. Check the export and rebuild Storybook.`
-      );
-  }
-  if (!contract.exports.length || !indexed.size)
-    errors.push(
-      `${relative}: missing usable CSF story exports. Fix the exports and rebuild Storybook.`
-    );
-}
+  return { path: relative, exports: contract.exports };
+});
+errors.push(...storyExportErrors(contracts, indexedStories));
 for (const ref of references) {
   if (isStorybookSource(ref.path)) continue;
   const internalPackage =

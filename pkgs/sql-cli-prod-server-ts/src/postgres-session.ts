@@ -25,7 +25,7 @@ export async function openReadOnlySession(
   return {
     session: {
       async query(text, options) {
-        const result: PgResult = await opened.client.query({
+        const result: PgResult = await opened.client.queryArray({
           text,
           rowMode: 'array',
           ...(options?.singleStatement === true
