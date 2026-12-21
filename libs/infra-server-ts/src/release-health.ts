@@ -26,6 +26,7 @@ export const RECOVERY_SMOKE_POLICY: SmokePolicy = {
   probeTimeoutMs: 4000,
 };
 
+export const ROLLBACK_CONFIRMATION_DELAY_MS = 250;
 export const ROLLBACK_READ_TIMEOUT_MS = 3000;
 export const ROLLBACK_SWITCH_TIMEOUT_MS = 10_000;
 export const ROLLBACK_BUDGET_SECONDS = 30;
@@ -52,7 +53,10 @@ export function rollbackWorstCaseSeconds(options: {
 }): number {
   const calls =
     options.reads * ROLLBACK_READ_TIMEOUT_MS + ROLLBACK_SWITCH_TIMEOUT_MS;
-  return calls / 1000 + smokeWorstCaseSeconds(RECOVERY_SMOKE_POLICY);
+  return (
+    (calls + ROLLBACK_CONFIRMATION_DELAY_MS) / 1000 +
+    smokeWorstCaseSeconds(RECOVERY_SMOKE_POLICY)
+  );
 }
 
 export async function smokeCheck(
