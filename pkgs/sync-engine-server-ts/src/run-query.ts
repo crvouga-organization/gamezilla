@@ -114,6 +114,14 @@ export class QueryLimitExceeded extends Error {
   readonly limit: number;
 
   constructor(queryName: string, limit: number) {
+    assert.nonEmptyString(
+      queryName,
+      'QueryLimitExceeded: queryName must be non-empty'
+    );
+    assert.nonNegativeInteger(
+      limit,
+      'QueryLimitExceeded: limit must be a non-negative integer'
+    );
     super(
       `QueryLimitExceeded: query "${queryName}" exceeded hard limit ${String(limit)}`
     );

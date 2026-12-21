@@ -37,8 +37,16 @@ function chunkIds(
   ids: readonly string[],
   maxPerQuery: number
 ): readonly (readonly string[])[] {
+  assert.positiveInteger(
+    maxPerQuery,
+    'chunkIds maxPerQuery must be a positive integer'
+  );
   if (ids.length <= maxPerQuery) return [ids];
   const count = Math.ceil(ids.length / maxPerQuery);
+  assert.positiveInteger(
+    count,
+    'chunkIds chunk count must be a positive integer'
+  );
   return Array.from({ length: count }, (_, index) =>
     ids.slice(index * maxPerQuery, (index + 1) * maxPerQuery)
   );

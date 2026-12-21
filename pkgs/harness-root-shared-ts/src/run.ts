@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { isMergeableArgs, spreadableArgs } from './args-merge';
 import type { MonitorState } from './checkpoint';
 import {
@@ -104,6 +105,7 @@ async function runUntil<S, T>(
   const stepMs = opts?.stepMs ?? DEFAULT_POLL_MS;
   const pred = opts?.pred ?? ((t: unknown) => Boolean(t));
   const pollLimit = 2 * boundedPollCount(maxMs, stepMs) + 2;
+  assert.positive(stepMs, 'until stepMs must be positive');
   let waited = 0;
   let granted = 0;
   let lastValue: unknown;

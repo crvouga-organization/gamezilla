@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type Mode = 'daily' | 'timed' | 'survival';
 export type Run = {
   readonly mode: Mode;
@@ -20,7 +22,12 @@ export function startRun(mode: Mode, now: number): Run {
   };
 }
 export function runIndex(run: Run, size: number) {
-  return run.mode === 'daily' ? run.day % size : run.count;
+  if (run.mode !== 'daily') return run.count;
+  assert.positiveInteger(
+    size,
+    'daily study deck size must be a positive integer'
+  );
+  return run.day % size;
 }
 export function ended(run: Run, size: number, now: number) {
   return (

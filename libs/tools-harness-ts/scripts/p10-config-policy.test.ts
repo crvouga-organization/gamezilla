@@ -238,11 +238,11 @@ test('the blocking workflows contain no way for a failing step to pass', () => {
   expect(workflowViolations(new Map()).length).toBe(BLOCKING_WORKFLOWS.length);
 });
 
-test('every package lint and the root lint run the Power of 10 and source comment checks', () => {
+test('every package lint and the root lint run the Power of 10, Design by Contract, and source comment checks', () => {
   expect(
     wiringViolations(read('libs/tools-harness-ts/scripts/lint-package.ts'))
   ).toEqual([]);
-  expect(wiringViolations('export {};').length).toBe(2);
+  expect(wiringViolations('export {};').length).toBe(4);
 });
 
 test('enforcement files exist', () => {

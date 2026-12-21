@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { SimulationSnapshot } from '@pkgs/turn-game-shared-ts/simulation';
 import type { FixedStepSimulation } from './simulation-engine';
@@ -132,6 +133,11 @@ export function driveSimulation<S, I>(
   ports: SimulationDriverPorts<S>
 ): DriverControls {
   assertSnapshotRate(simulation.options.tickRate, ports.snapshotRate);
+  assert.positive(
+    simulation.options.tickRate,
+    'simulation tick rate must be positive'
+  );
+  assert.positive(ports.snapshotRate, 'snapshot rate must be positive');
   const interval = 1000 / simulation.options.tickRate;
   const publishInterval = 1000 / ports.snapshotRate;
   const start = ports.clock.now();

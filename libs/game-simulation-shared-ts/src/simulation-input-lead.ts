@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 
 const INITIAL_LEAD_TICKS = 3;
@@ -11,8 +12,14 @@ export class SimulationInputLead {
     private readonly initialTicks: number,
     private readonly maxTicks: number
   ) {
-    if (!(initialTicks >= 0 && maxTicks >= initialTicks))
-      throw new Error('input lead bounds must be ordered and nonnegative');
+    assert.nonNegative(
+      initialTicks,
+      'input lead initialTicks must be nonnegative'
+    );
+    assert.ok(
+      Number.isFinite(maxTicks) && maxTicks >= initialTicks,
+      'input lead bounds must be ordered and nonnegative'
+    );
     this.ticks = initialTicks;
   }
 
@@ -21,6 +28,8 @@ export class SimulationInputLead {
   }
 
   observe(stampedTick: number, serverTick: number): void {
+    assert.number(stampedTick, 'stamped tick must be finite');
+    assert.number(serverTick, 'server tick must be finite');
     const margin = stampedTick - serverTick;
     const correction = SAFETY_TICKS - margin;
     const next = this.ticks + SMOOTHING * correction;
@@ -28,6 +37,10 @@ export class SimulationInputLead {
   }
 
   reset(): void {
+    assert.nonNegative(
+      this.initialTicks,
+      'input lead initialTicks must remain nonnegative'
+    );
     this.ticks = this.initialTicks;
   }
 }

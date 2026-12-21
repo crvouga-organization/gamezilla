@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { openEdge } from './numberlink-terrain';
 import {
   type Cell,
@@ -19,6 +20,10 @@ function indexOf(definition: NumberlinkDefinition, cell: Cell): number {
 }
 
 export function cellOf(definition: NumberlinkDefinition, index: number): Cell {
+  assert.positiveInteger(
+    definition.width,
+    'solver grid width must be a positive integer'
+  );
   return {
     x: index % definition.width,
     y: Math.floor(index / definition.width),
@@ -66,6 +71,7 @@ function targets(
 
 export function createGrid(definition: NumberlinkDefinition): Grid {
   const size = definition.width * definition.height;
+  assert.inRange(size, 0, 10_000, 'solver grid size out of bounds');
   const blocked = new Set(
     (definition.holes ?? []).map((cell) => indexOf(definition, cell))
   );

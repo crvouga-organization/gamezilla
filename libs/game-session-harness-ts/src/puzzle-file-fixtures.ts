@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
 
 export type PuzzleFileFixtures = {
@@ -23,9 +24,13 @@ export function twoPartPuzzleFile(
   sequence: number
 ): string {
   const puzzles = fixtures.puzzles(sequence);
-  const copies = Array.from(
-    { length: FIRST_PART_RECORDS - LEADING_RECORDS + 1 },
-    (_, index) => fixtures.copy(puzzles[0], index)
+  const copyCount = FIRST_PART_RECORDS - LEADING_RECORDS + 1;
+  assert.positiveInteger(
+    copyCount,
+    'two-part puzzle file copy count must be positive'
+  );
+  const copies = Array.from({ length: copyCount }, (_, index) =>
+    fixtures.copy(puzzles[0], index)
   );
   return file(fixtures, [
     ...puzzles,
@@ -50,6 +55,10 @@ export function mixedPuzzleFile(
   const puzzles = fixtures.puzzles(0).slice(0, good);
   if (puzzles.length !== good)
     throw new Error(`a puzzle file names at most three good puzzles`);
+  assert.nonNegativeInteger(
+    broken,
+    'mixed puzzle file broken count must be a non-negative integer'
+  );
   return {
     text: file(fixtures, [
       ...puzzles,

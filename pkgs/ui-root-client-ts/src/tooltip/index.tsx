@@ -254,14 +254,17 @@ function TooltipBubble(props: {
   let bubble: HTMLDivElement | undefined;
   const [shift, setShift] = createSignal(0);
   createEffect(
-    () => props.controller.visible(),
-    (opened) => {
-      if (!opened || !bubble) return undefined;
-      if (!props.floating) realignBubble(bubble, untrack(shift), setShift);
+    () =>
+      props.controller.visible()
+        ? { floating: props.floating === true, controller: props.controller }
+        : null,
+    (active) => {
+      if (!active || !bubble) return undefined;
+      if (!active.floating) realignBubble(bubble, untrack(shift), setShift);
       const owner = bubble.ownerDocument;
       const dismiss = (event: KeyboardEvent) =>
-        dismissOnEscape(event, props.controller, props.anchor());
-      const hide = props.controller.hide;
+        dismissOnEscape(event, active.controller, props.anchor());
+      const hide = active.controller.hide;
       owner.addEventListener('keydown', dismiss, true);
       owner.addEventListener('pointerdown', hide, true);
       return () => {

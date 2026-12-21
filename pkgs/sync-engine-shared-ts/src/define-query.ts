@@ -173,6 +173,11 @@ export class RetryableQueryError extends Error {
     readonly retryAfterMs: number,
     message: string
   ) {
+    assert.nonEmptyString(code, 'retryable query error code must be non-empty');
+    assert.nonNegative(
+      retryAfterMs,
+      'retryable query error retryAfterMs must be nonnegative'
+    );
     super(message);
     this.name = 'RetryableQueryError';
   }

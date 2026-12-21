@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const MIN_WORD_LENGTH = 2;
 export const MAX_WORD_LENGTH = 15;
 
@@ -102,7 +104,8 @@ export async function sha256Hex(text: string): Promise<string> {
     'SHA-256',
     new TextEncoder().encode(text)
   );
-  return [...new Uint8Array(digest)]
+  assert.equals(digest.byteLength, 32, 'SHA-256 digest must be 32 bytes');
+  return [...new Uint8Array(digest, 0, digest.byteLength)]
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
 }

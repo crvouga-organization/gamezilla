@@ -4,6 +4,7 @@ import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import type { createRoomAuthorityStore } from '@libs/room-app-server-ts/room-authority-hub';
 import { isRoomAuthorityPath } from '@libs/room-app-server-ts/room-authority-paths';
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -37,11 +38,15 @@ export class PubSubHub {
   private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
+    crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
+    crash(env !== null && env !== undefined, 'pubsub hub env');
     this.ctx = ctx;
     this.env = env;
   }
 
   private getHubHost(): Promise<HubHost> {
+    crash(this.ctx !== null && this.ctx !== undefined, 'pubsub hub context');
+    const ctx = this.ctx;
     this.hubHostPromise ??= import(
       '@pkgs/pubsub-websocket-server-ts/durable-object-hub'
     )
@@ -50,7 +55,7 @@ export class PubSubHub {
           createId: () => crypto.randomUUID(),
           logger: hubLog,
         });
-        return new BasePubSubHub(this.ctx);
+        return new BasePubSubHub(ctx);
       })
       .catch((error: unknown) => {
         this.hubHostPromise = undefined;
@@ -60,10 +65,15 @@ export class PubSubHub {
   }
 
   private getRoomAuthority(): Promise<RoomAuthorityStore> {
+    crash(
+      this.ctx.storage !== null && this.ctx.storage !== undefined,
+      'pubsub hub storage for room authority'
+    );
+    const storage = this.ctx.storage;
     this.roomAuthorityPromise ??= import(
       '@libs/room-app-server-ts/room-authority-hub'
     )
-      .then(({ createRoomAuthorityStore: build }) => build(this.ctx.storage))
+      .then(({ createRoomAuthorityStore: build }) => build(storage))
       .catch((error: unknown) => {
         this.roomAuthorityPromise = undefined;
         throw error;
@@ -72,12 +82,17 @@ export class PubSubHub {
   }
 
   private getAggregator(): Promise<MetricsAggregator> {
+    crash(
+      this.ctx.storage !== null && this.ctx.storage !== undefined,
+      'pubsub hub storage for metrics aggregator'
+    );
+    const storage = this.ctx.storage;
     this.metricsAggregatorPromise ??= import(
       '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
     )
       .then(({ createMetricsAggregator: build }) =>
         build({
-          storage: this.ctx.storage,
+          storage,
           defaultServiceName: SERVER_SERVICE_NAME,
           environment: deploymentTelemetryEnvironment(
             this.env.DEPLOYMENT_ENVIRONMENT

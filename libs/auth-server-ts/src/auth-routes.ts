@@ -13,6 +13,7 @@ import {
 } from '@libs/auth-shared-ts/synthetic-device';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -165,6 +166,8 @@ export class AuthApiRoutes {
     ) => void | Promise<void>,
     options?: AuthRevocationPublisher | null | AuthApiRoutesOptions
   ) {
+    assert.defined(clock, 'AuthApiRoutes requires clock');
+    assert.defined(createId, 'AuthApiRoutes requires createId');
     if (isRevocationPublisher(options)) {
       this.revocationPublisher = options;
     } else {

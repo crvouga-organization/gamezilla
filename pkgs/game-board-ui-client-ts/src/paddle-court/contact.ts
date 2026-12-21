@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CourtSide } from '../paddle-court-input';
 
 export type Grip = {
@@ -38,6 +39,8 @@ export function gripAt(
     dragged: false,
   };
   if (!paddle || rect.height <= 0) return grip;
+  assert.positive(geometry.width, 'court geometry width must be positive');
+  assert.positive(geometry.height, 'court geometry height must be positive');
   const dx =
     event.clientX - rect.left - (rect.width * paddle.x) / geometry.width;
   const anchor = paddle.y / geometry.height;

@@ -3,7 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/billing-stripe-server-ts#src"]
+      "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/billing-stripe-server-ts#src"
+      ]
     }
   }
 }

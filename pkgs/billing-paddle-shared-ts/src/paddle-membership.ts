@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   CallbackResult,
   MembershipBilling,
@@ -143,6 +144,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
   private readonly api: PaddleApi;
 
   constructor(private readonly options: PaddleMembershipBillingOptions) {
+    assert.nonEmptyString(options.apiKey, 'Paddle API key must be non-empty');
     this.api = new PaddleApi({
       apiKey: options.apiKey,
       origin: options.origin ?? paddleOriginForApiKey(options.apiKey),

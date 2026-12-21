@@ -3,6 +3,7 @@ import type {
   LogRecordExporter,
   ReadableLogRecord,
 } from '@opentelemetry/sdk-logs';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { EventContract } from '@pkgs/observability-root-shared-ts/event-contract';
 import { validateEvent } from '@pkgs/observability-root-shared-ts/event-contract';
 import { SCHEMA_VIOLATIONS_METRIC } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
@@ -25,6 +26,8 @@ export class GuardedLogExporter implements LogRecordExporter {
     contracts: readonly EventContract[],
     meter?: Meter
   ) {
+    assert.defined(exporter, 'guarded log exporter requires an exporter');
+    assert.array(contracts, 'event contracts must be an array');
     this.#exporter = exporter;
     this.#violations = meter?.createCounter(SCHEMA_VIOLATIONS_METRIC.name, {
       description: SCHEMA_VIOLATIONS_METRIC.description,

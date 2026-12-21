@@ -10,13 +10,13 @@ import {
 const LABEL_READS = 100;
 
 async function labelBecomes(
-  device: ContentJourneyDevice,
+  root: Pick<ContentJourneyDevice['ui'], 'get'>,
   id: string,
   expected: string
 ): Promise<{ readonly ok: boolean; readonly label: string | null }> {
   let label: string | null = null;
   for (let read = 0; read < LABEL_READS; read += 1) {
-    label = await device.ui.get(id).attribute('aria-label');
+    label = await root.get(id).attribute('aria-label');
     if (label?.includes(expected)) return { ok: true, label };
   }
   return { ok: false, label };
@@ -48,7 +48,7 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
   await draftSaved(device);
   await tapCell(device, 'numberlink-board-cell-1');
   const moved = await labelBecomes(
-    device,
+    device.ui,
     'numberlink-board-cell-1',
     'endpoint 1'
   );
@@ -64,7 +64,7 @@ async function edit(device: ContentJourneyDevice): Promise<void> {
   await tapCell(device, 'numberlink-board-cell-1');
   await tapCell(device, 'numberlink-board-cell-0');
   const restored = await labelBecomes(
-    device,
+    device.ui,
     'numberlink-board-cell-0',
     'endpoint 1'
   );
@@ -103,7 +103,7 @@ export async function drawNumberlinkJourneyRow(
   await board.get(`numberlink-board-cell-${first + 1}`).key('arrowRight');
   await board.get(`numberlink-board-cell-${first + 2}`).key('enter');
   const connection = await labelBecomes(
-    device,
+    board,
     `numberlink-board-cell-${first + 1}`,
     'connected'
   );
@@ -133,7 +133,7 @@ export async function observeNumberlinkJourneyRow(
 ): Promise<void> {
   const expected = connected ? 'connected' : 'empty';
   const { ok, label } = await labelBecomes(
-    device,
+    device.ui,
     `numberlink-board-cell-${row * 3 + 1}`,
     expected
   );

@@ -30,7 +30,7 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import {
   cardName,
   passActionTo,
@@ -354,7 +354,7 @@ function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
     return legal.length === 1 ? legal[0] : null;
   });
   createEffect(forced, (card) => {
-    if (card) props.onAction(card);
+    if (card) untrack(() => props.onAction(card));
   });
 }
 function claimControl(board: GameBoardProps): DealAction | undefined {

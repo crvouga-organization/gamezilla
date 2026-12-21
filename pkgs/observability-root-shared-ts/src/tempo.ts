@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ATTR } from './attributes';
 import type { QueryFetch } from './local-explorer';
 import type { NarrateSpan } from './narrate';
@@ -51,6 +52,15 @@ export class TempoTraceStore implements TraceStore {
   readonly source: string;
   private readonly traces = new Map<string, Promise<Trace | null>>();
   constructor(private readonly options: TempoOptions) {
+    assert.nonEmptyString(
+      options.baseUrl,
+      'TempoTraceStore requires a non-empty baseUrl'
+    );
+    assert.defined(
+      options.fetch,
+      'TempoTraceStore requires a fetch implementation'
+    );
+    assert.defined(options.now, 'TempoTraceStore requires a clock function');
     this.source = `tempo:${options.baseUrl}${options.environment === undefined ? '' : ` (${options.environment})`}`;
   }
 

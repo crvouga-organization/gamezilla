@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { courseLayout, inStorm, stepDestination } from './light-cycles-course';
 import {
   LIGHT_CYCLES_HEADINGS,
@@ -46,6 +47,10 @@ export function openCellIndex(arena: Arena, cell: LightCyclesCell) {
 }
 
 function neighbours(arena: Arena) {
+  assert.positiveInteger(
+    arena.width,
+    'light cycles arena width must be a positive integer'
+  );
   const size = arena.width * arena.height;
   const clear = { ...arena, trails: EMPTY_CELL.repeat(size) };
   const edges = new Uint16Array(size * LIGHT_CYCLES_HEADINGS.length);
@@ -110,8 +115,17 @@ function ownedSpace(
   return Math.min(owned, limit);
 }
 
+const MAX_SEARCH_ARENA_CELLS = 65_535;
+
 function createSearch(arena: Arena) {
-  const owners = new Uint8Array(arena.width * arena.height);
+  const size = arena.width * arena.height;
+  assert.inRange(
+    size,
+    1,
+    MAX_SEARCH_ARENA_CELLS,
+    'light cycles search arena size must fit uint16 frontier'
+  );
+  const owners = new Uint8Array(size);
   const frontier = new Uint16Array(owners.length);
   const buffers = { edges: neighbours(arena), owners, frontier };
   return (

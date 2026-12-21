@@ -1,6 +1,7 @@
 import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
 import { simulationExecutionSchema } from '@libs/game-matchmaking-shared-ts/simulation-execution';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import {
   assertGameSides,
@@ -372,6 +373,10 @@ export function rotatedGameSessionSide(
   game: GameSession,
   side: GameSessionSide
 ): GameSessionSide {
+  assert.positiveInteger(
+    game.sides.length,
+    'game session must have at least one side'
+  );
   return present(
     game.sides[
       (game.sides.indexOf(side) + game.sides.length - 1) % game.sides.length

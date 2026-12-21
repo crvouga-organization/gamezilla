@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -48,6 +49,10 @@ function hashSeed(seed: string): number {
 }
 
 export function monogramPaint(seed: string): MonogramPaint {
+  assert.positiveInteger(
+    MONOGRAM_PAINTS.length,
+    'monogram paints palette must be non-empty'
+  );
   return (
     MONOGRAM_PAINTS[hashSeed(seed) % MONOGRAM_PAINTS.length] ?? 'monogram1'
   );

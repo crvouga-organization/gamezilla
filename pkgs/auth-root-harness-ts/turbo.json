@@ -10,6 +10,7 @@
     },
     "src": {
       "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-inhouse-client-ts#src",
         "@pkgs/auth-inhouse-server-ts#src",
         "@pkgs/auth-inhouse-shared-ts#src",
