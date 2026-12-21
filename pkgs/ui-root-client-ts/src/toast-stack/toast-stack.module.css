@@ -73,6 +73,9 @@
   }
 }
 @media (min-width: 768px) {
+  .reserve {
+    display: none;
+  }
   .host {
     --toast-lift: var(--ui-space-6);
     right: var(--ui-space-6);

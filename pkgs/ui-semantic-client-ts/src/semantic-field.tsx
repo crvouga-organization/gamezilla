@@ -406,6 +406,7 @@ type CredentialProps = {
 };
 
 function ConnectCredential(props: {
+  name: string;
   change: Extract<CredentialAction, { state: 'available' }>;
 }) {
   const { t } = useLingui();
@@ -415,7 +416,7 @@ function ConnectCredential(props: {
       return {
         idle: t`Connect`,
         loading: t`Connecting…`,
-        error: t`Couldn't connect`,
+        error: t`Couldn't reach ${props.name}`,
       };
     },
   });
@@ -436,7 +437,7 @@ function CredentialControl(props: { change: CredentialAction; name: string }) {
       <Match
         when={props.change.state === 'available' ? props.change : undefined}
       >
-        {(action) => <ConnectCredential change={action()} />}
+        {(action) => <ConnectCredential change={action()} name={props.name} />}
       </Match>
       <Match
         when={props.change.state === 'required' ? props.change : undefined}

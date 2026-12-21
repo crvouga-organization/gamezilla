@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const COST_MODEL_VERSION = '2026-12-v3';
 
 export type PlanetScaleTierId =
@@ -135,6 +137,10 @@ export function estimateVariableUnitCost(
   usage: WorkloadResourceUsage
 ): VariableCostBreakdownUsd {
   const cf = PROVIDER_PRICING.cloudflare;
+  assert.positive(
+    cf.doWebSocketMessagesPerBillableRequest,
+    'doWebSocketMessagesPerBillableRequest must be positive'
+  );
   const workerInvocationsUsd =
     (usage.workerInvocations / 1_000_000) *
     cf.workersOveragePerMillionRequestsUsd;
@@ -210,6 +216,10 @@ function overage(actual: number, included: number): number {
 
 function cloudflareOverageUsd(input: MonthlyCostInput) {
   const cf = PROVIDER_PRICING.cloudflare;
+  assert.positive(
+    cf.doWebSocketMessagesPerBillableRequest,
+    'doWebSocketMessagesPerBillableRequest must be positive'
+  );
   const workersOverageUsd =
     (overage(input.usage.workerInvocations, cf.workersIncludedRequests) /
       1_000_000) *

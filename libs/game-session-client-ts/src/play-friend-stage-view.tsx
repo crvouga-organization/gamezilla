@@ -139,6 +139,11 @@ function FriendTurnActions(props: {
       }}
     >
       <FrameUndoActions session={props.session} />
+      <FramePlayMenu
+        session={props.session}
+        offered={commandsOffered(props.session)}
+        bar={props.bar}
+      />
       <LivePrimaryAction session={props.session} />
       <Show when={props.session.play.canAnswerDraw}>
         <GameCommand
@@ -152,11 +157,6 @@ function FriendTurnActions(props: {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <FramePlayMenu
-        session={props.session}
-        offered={commandsOffered(props.session)}
-        bar={props.bar}
-      />
       <HeldActions session={props.session} />
       <GameResponse
         facts={props.bar.facts()}
