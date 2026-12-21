@@ -9,154 +9,43 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
-import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
 import type {
   QueryContract,
   QueryRegistry,
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { parseParamsSync } from '@pkgs/sync-engine-shared-ts/standard-schema';
-
 import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
 import { MAX_QUERY_BODY_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
-import type { Hono } from 'hono';
+import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
 import { toRowQuery } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
+import {
+  allItemsWarmInSharedCache,
+  type BatchResponse,
+  type BatchRunQueryDeps,
+  type BatchTopicSeqState,
+  deferredSharedCache,
+  type PartitionedBatch,
+  partitionQueryBatch,
+  runPostAuthPartition,
+  runQueryBatch,
+  runReadOnlyPartition,
+  sameQueryAuth,
+} from './query-batch-runner';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import {
   prefetchSharedTopicSeqs,
   type QueryTruncation,
-  type RunQueryInput,
-  runGroupedQuery,
-  runQuery,
   type SharedQueryCache,
 } from './run-query';
 import type { ComposedQueryEnv } from './run-result-query';
 import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
-
-type RunQueryDeps = {
-  readonly db: SqlClient;
-  readonly registry: QueryRegistry;
-  readonly runners?: ResultRunnerRegistry;
-  readonly composed?: ComposedQueryEnv;
-  readonly auth: SyncAppAuth & { readonly now: () => Date };
-  readonly nextCheckpoint: () => string;
-  readonly strictQueryLimits?: boolean;
-  readonly onTruncated?: (clip: QueryTruncation) => void;
-  readonly sharedQueryCache?: SharedQueryCache;
-  readonly batchTopicSeqs?: Map<Topic, string | null>;
-  readonly batchTopicSeqPromises?: Map<Topic, Promise<string | null>>;
-};
-
-function queryInput(body: QueryBatchItem): RunQueryInput {
-  return {
-    name: body.name,
-    params: body.params,
-    ...(body.lastHash !== undefined ? { lastHash: body.lastHash } : {}),
-    ...(body.checkpoint !== undefined ? { checkpoint: body.checkpoint } : {}),
-    ...(body.version !== undefined ? { version: body.version } : {}),
-    ...(body.period !== undefined ? { period: body.period } : {}),
-  };
-}
-
-async function runOne(deps: RunQueryDeps, body: QueryBatchItem) {
-  try {
-    return await runQuery(deps, queryInput(body));
-  } catch (error) {
-    if (
-      !(error instanceof RetryableQueryError) ||
-      body.supportsRetryableErrors !== true
-    )
-      throw error;
-    return {
-      status: 'retry_later' as const,
-      code: error.code,
-      retryAfterMs: error.retryAfterMs,
-    };
-  }
-}
-
-type IndexedItem = readonly [number, QueryBatchItem];
-type BatchResponse = Awaited<ReturnType<typeof runOne>>;
-
-function groupedDef(deps: RunQueryDeps, item: QueryBatchItem) {
-  const def = deps.registry[item.name];
-  if (def === undefined || isResultQuery(def)) return undefined;
-  return def.runMany === undefined ? undefined : def;
-}
-
-async function runGroup(
-  deps: RunQueryDeps,
-  group: readonly IndexedItem[],
-  responses: BatchResponse[]
-): Promise<void> {
-  const [first] = group;
-  const def = first === undefined ? undefined : groupedDef(deps, first[1]);
-  assert.defined(def, 'query group needs a query that reads together');
-  const answers = await runGroupedQuery(
-    deps,
-    def,
-    group.map(([, item]) => queryInput(item))
-  );
-  for (const [position, [index]] of group.entries()) {
-    const answer = answers[position];
-    assert.defined(answer, 'query group response missing');
-    responses[index] = answer;
-  }
-}
-
-function isComposed(deps: RunQueryDeps, item: QueryBatchItem): boolean {
-  return deps.runners?.[item.name]?.compose !== undefined;
-}
-
-function needsSnapshotTransaction(
-  deps: RunQueryDeps,
-  item: QueryBatchItem
-): boolean {
-  const def = deps.registry[item.name];
-  if (def === undefined || !isResultQuery(def)) return false;
-  const runner = deps.runners?.[item.name];
-  return runner?.compose === undefined && runner?.singleStatement !== true;
-}
-
-async function runBatch(
-  deps: RunQueryDeps,
-  items: readonly QueryBatchItem[]
-): Promise<BatchResponse[]> {
-  const responses = new Array<BatchResponse>(items.length);
-  const parallel: IndexedItem[] = [];
-  const transactional: IndexedItem[] = [];
-  const composed: IndexedItem[] = [];
-  const groups = new Map<string, IndexedItem[]>();
-  for (const [index, item] of items.entries()) {
-    if (isComposed(deps, item)) composed.push([index, item]);
-    else if (needsSnapshotTransaction(deps, item))
-      transactional.push([index, item]);
-    else if (groupedDef(deps, item) !== undefined) {
-      const group = groups.get(item.name);
-      if (group === undefined) groups.set(item.name, [[index, item]]);
-      else group.push([index, item]);
-    } else parallel.push([index, item]);
-  }
-  await Promise.all([
-    ...[...groups.values()].map((group) => runGroup(deps, group, responses)),
-    ...parallel.map(async ([index, item]) => {
-      responses[index] = await runOne(deps, item);
-    }),
-    ...composed.map(async ([index, item]) => {
-      responses[index] = await runOne(deps, item);
-    }),
-  ]);
-  for (const [index, item] of transactional) {
-    responses[index] = await runOne(deps, item);
-  }
-  return responses;
-}
 
 export type QueryBatchDbWrapOptions = {
   readonly lanes?: number;
@@ -167,6 +56,7 @@ export type MountQueryRoutesDeps = {
     request: Request,
     sql?: SqlClient
   ) => Promise<SyncAppAuth | AuthErrorBody>;
+  readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
   readonly queries: QueryRegistry;
   readonly runners?: ResultRunnerRegistry;
@@ -182,30 +72,25 @@ export type MountQueryRoutesDeps = {
   ) => SqlClient;
 };
 
-type BatchTopicSeqState = {
-  readonly batchTopicSeqs: Map<Topic, string | null>;
-  readonly batchTopicSeqPromises: Map<Topic, Promise<string | null>>;
-};
-
 type BuildRunQueryDepsArgs = {
   readonly deps: MountQueryRoutesDeps;
-  readonly scopedDb: SqlClient;
+  readonly db: SqlClient;
   readonly auth: SyncAppAuth;
   readonly now: () => Date;
   readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly sharedQueryCache?: SharedQueryCache | undefined;
+  readonly onTruncated?: ((clip: QueryTruncation) => void) | undefined;
 };
 
 function buildRunQueryDeps({
   deps,
-  scopedDb,
+  db,
   auth,
   now,
   topicSeqState,
-}: BuildRunQueryDepsArgs): RunQueryDeps {
-  const db =
-    deps.wrapQueryBatchDb === undefined
-      ? scopedDb
-      : deps.wrapQueryBatchDb(scopedDb);
+  sharedQueryCache = deps.sharedQueryCache,
+  onTruncated = deps.onQueryTruncated,
+}: BuildRunQueryDepsArgs): BatchRunQueryDeps {
   return {
     db,
     registry: deps.queries,
@@ -214,13 +99,11 @@ function buildRunQueryDeps({
     auth: { ...auth, now },
     nextCheckpoint: deps.nextCheckpoint,
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
-    ...(deps.onQueryTruncated === undefined
-      ? {}
-      : { onTruncated: deps.onQueryTruncated }),
-    ...(deps.sharedQueryCache === undefined
+    ...(onTruncated === undefined ? {} : { onTruncated }),
+    ...(sharedQueryCache === undefined
       ? {}
       : {
-          sharedQueryCache: deps.sharedQueryCache,
+          sharedQueryCache,
           batchTopicSeqs:
             topicSeqState?.batchTopicSeqs ?? new Map<Topic, string | null>(),
           batchTopicSeqPromises:
@@ -230,10 +113,95 @@ function buildRunQueryDeps({
   };
 }
 
+type SpeculativeOutcome =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly error: unknown };
+
+type SpeculativeBatch = {
+  readonly part: PartitionedBatch;
+  readonly responses: BatchResponse[];
+  readonly done: Promise<SpeculativeOutcome>;
+  readonly commit: () => void;
+};
+
+function startSpeculativeBatch(args: {
+  readonly deps: MountQueryRoutesDeps;
+  readonly batchDb: SqlClient;
+  readonly authHint: SyncAppAuth;
+  readonly now: () => Date;
+  readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly items: readonly QueryBatchItem[];
+}): SpeculativeBatch {
+  const { deps, batchDb, authHint, now, topicSeqState, items } = args;
+  const responses = new Array<BatchResponse>(items.length);
+  const bufferedClips: QueryTruncation[] = [];
+  const deferredCache =
+    deps.sharedQueryCache === undefined
+      ? undefined
+      : deferredSharedCache(deps.sharedQueryCache);
+  const runDeps = buildRunQueryDeps({
+    deps,
+    db: batchDb,
+    auth: authHint,
+    now,
+    topicSeqState,
+    sharedQueryCache: deferredCache?.cache,
+    onTruncated:
+      deps.onQueryTruncated === undefined
+        ? undefined
+        : (clip) => {
+            bufferedClips.push(clip);
+          },
+  });
+  const part = partitionQueryBatch(runDeps, items);
+  const done: Promise<SpeculativeOutcome> = runReadOnlyPartition(
+    runDeps,
+    part,
+    responses
+  ).then(
+    () => ({ ok: true }),
+    (error: unknown) => ({ ok: false, error })
+  );
+  return {
+    part,
+    responses,
+    done,
+    commit: () => {
+      deferredCache?.commit();
+      for (const clip of bufferedClips) deps.onQueryTruncated?.(clip);
+    },
+  };
+}
+
+function wrapBatchDb(
+  deps: MountQueryRoutesDeps,
+  scopedDb: SqlClient,
+  items: readonly QueryBatchItem[]
+): SqlClient {
+  if (deps.wrapQueryBatchDb === undefined) return scopedDb;
+  return items.length === 1 || allItemsWarmInSharedCache(deps, scopedDb, items)
+    ? deps.wrapQueryBatchDb(scopedDb, { lanes: 1 })
+    : deps.wrapQueryBatchDb(scopedDb);
+}
+
+async function settlePendingWave1(
+  wave1Prefetches: readonly Promise<unknown>[],
+  topicSeqState: BatchTopicSeqState | undefined,
+  speculative?: SpeculativeBatch
+): Promise<void> {
+  const settling: Promise<unknown>[] = [...wave1Prefetches];
+  if (topicSeqState !== undefined) {
+    settling.push(...topicSeqState.batchTopicSeqPromises.values());
+  }
+  if (speculative !== undefined) settling.push(speculative.done);
+  if (settling.length > 0) await Promise.allSettled(settling);
+}
+
 function startWave1TopicSeqPrefetch(
   deps: MountQueryRoutesDeps,
   authDb: SqlClient,
-  batchQueryNames: ReadonlySet<string> | undefined
+  batchQueryNames: ReadonlySet<string> | undefined,
+  parsed: ReturnType<typeof parseQueryBatchBody>
 ): BatchTopicSeqState | undefined {
   if (deps.sharedQueryCache === undefined || batchQueryNames === undefined) {
     return undefined;
@@ -244,7 +212,8 @@ function startWave1TopicSeqPrefetch(
   };
   prefetchSharedTopicSeqs(
     { db: authDb, registry: deps.queries, ...state },
-    batchQueryNames
+    batchQueryNames,
+    parsed?.queries
   );
   return state;
 }
@@ -323,58 +292,206 @@ function batchQueryNamesOf(
   return new Set(parsed.queries.map((item) => item.name));
 }
 
+async function finishSpeculativeBatch(args: {
+  readonly deps: MountQueryRoutesDeps;
+  readonly wave1Db: SqlClient;
+  readonly auth: SyncAppAuth;
+  readonly now: () => Date;
+  readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly speculative: SpeculativeBatch;
+}): Promise<BatchResponse[]> {
+  const { deps, wave1Db, auth, now, topicSeqState, speculative } = args;
+  const outcome = await speculative.done;
+  if (!outcome.ok) throw outcome.error;
+  speculative.commit();
+  if (
+    speculative.part.composed.length > 0 ||
+    speculative.part.transactional.length > 0
+  ) {
+    const postAuthDeps = buildRunQueryDeps({
+      deps,
+      db: wave1Db,
+      auth,
+      now,
+      topicSeqState,
+    });
+    await runPostAuthPartition(
+      postAuthDeps,
+      speculative.part,
+      speculative.responses
+    );
+  }
+  return speculative.responses;
+}
+
+function startWave1Reads(args: {
+  readonly request: Request;
+  readonly deps: MountQueryRoutesDeps;
+  readonly scopedDb: SqlClient;
+  readonly parsed: ReturnType<typeof parseQueryBatchBody>;
+  readonly batchQueryNames: ReadonlySet<string> | undefined;
+  readonly now: () => Date;
+}) {
+  const { request, deps, scopedDb, parsed, batchQueryNames, now } = args;
+  const items = parsed?.queries;
+  const authHint =
+    items !== undefined && items.length > 0
+      ? deps.resolveAuthHint?.(request)
+      : undefined;
+  const wave1Db =
+    authHint !== undefined && items !== undefined
+      ? wrapBatchDb(deps, scopedDb, items)
+      : (deps.wrapQueryBatchDb?.(scopedDb, { lanes: 1 }) ?? scopedDb);
+  const topicSeqState = startWave1TopicSeqPrefetch(
+    deps,
+    wave1Db,
+    batchQueryNames,
+    parsed
+  );
+  const wave1Prefetches = startWave1QueryPrefetches(deps, wave1Db, parsed);
+  const authPromise = deps.resolveAuth(request, wave1Db);
+  const speculative =
+    authHint !== undefined && items !== undefined && items.length > 0
+      ? startSpeculativeBatch({
+          deps,
+          batchDb: wave1Db,
+          authHint,
+          now,
+          topicSeqState,
+          items,
+        })
+      : undefined;
+  return {
+    authHint,
+    wave1Db,
+    topicSeqState,
+    wave1Prefetches,
+    authPromise,
+    speculative,
+  };
+}
+
+async function resolveQueryResponses(args: {
+  readonly deps: MountQueryRoutesDeps;
+  readonly scopedDb: SqlClient;
+  readonly wave1Db: SqlClient;
+  readonly auth: SyncAppAuth;
+  readonly authHint: SyncAppAuth | undefined;
+  readonly now: () => Date;
+  readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly speculative: SpeculativeBatch | undefined;
+  readonly items: readonly QueryBatchItem[];
+}): Promise<BatchResponse[]> {
+  const {
+    deps,
+    scopedDb,
+    wave1Db,
+    auth,
+    authHint,
+    now,
+    topicSeqState,
+    speculative,
+    items,
+  } = args;
+  if (
+    speculative !== undefined &&
+    authHint !== undefined &&
+    sameQueryAuth(auth, authHint)
+  ) {
+    return finishSpeculativeBatch({
+      deps,
+      wave1Db,
+      auth,
+      now,
+      topicSeqState,
+      speculative,
+    });
+  }
+  if (speculative !== undefined) await speculative.done;
+  const runDeps = buildRunQueryDeps({
+    deps,
+    db: wrapBatchDb(deps, scopedDb, items),
+    auth,
+    now,
+    topicSeqState,
+  });
+  return runQueryBatch(runDeps, items);
+}
+
+type QueryExecutionOutcome =
+  | { readonly kind: 'ok'; readonly responses: BatchResponse[] }
+  | {
+      readonly kind: 'error';
+      readonly body: unknown;
+      readonly status: 400 | 401;
+    };
+
+async function executeQueryPost(
+  c: Context<{ Variables: SyncSqlVariables }>,
+  deps: MountQueryRoutesDeps,
+  now: () => Date,
+  parsed: ReturnType<typeof parseQueryBatchBody>
+): Promise<QueryExecutionOutcome> {
+  const requestSql = resolveRequestSql(c, deps.getSql);
+  const scopedDb = withScopedRequestCache(
+    requestSql,
+    getRequestReadScope(requestSql)
+  );
+  const batchQueryNames = batchQueryNamesOf(parsed);
+  if (batchQueryNames !== undefined) {
+    requestReadSharing.setBatchQueryNames(scopedDb, batchQueryNames);
+  }
+  const wave1 = startWave1Reads({
+    request: c.req.raw,
+    deps,
+    scopedDb,
+    parsed,
+    batchQueryNames,
+    now,
+  });
+  const auth = await wave1.authPromise;
+  if (isAuthErrorBody(auth)) {
+    await settlePendingWave1(
+      wave1.wave1Prefetches,
+      wave1.topicSeqState,
+      wave1.speculative
+    );
+    return { kind: 'error', body: auth, status: 401 };
+  }
+  if (parsed === null) {
+    return { kind: 'error', body: { status: 'denied' as const }, status: 400 };
+  }
+  const responses = await resolveQueryResponses({
+    deps,
+    scopedDb,
+    wave1Db: wave1.wave1Db,
+    auth,
+    authHint: wave1.authHint,
+    now,
+    topicSeqState: wave1.topicSeqState,
+    speculative: wave1.speculative,
+    items: parsed.queries,
+  });
+  return { kind: 'ok', responses };
+}
+
 export function mountQueryRoutes(
   app: Hono<{ Variables: SyncSqlVariables }>,
   deps: MountQueryRoutesDeps
 ): void {
   const now = (): Date => new Date(deps.now());
   app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
-    const requestSql = resolveRequestSql(c, deps.getSql);
-    const scopedDb = withScopedRequestCache(
-      requestSql,
-      getRequestReadScope(requestSql)
-    );
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
     const cached = takeParsedQueryBatch(c.req.raw);
     const parsed =
       cached ?? parseQueryBatchBody(await c.req.json().catch(() => null));
-    const batchQueryNames = batchQueryNamesOf(parsed);
-    if (batchQueryNames !== undefined) {
-      requestReadSharing.setBatchQueryNames(scopedDb, batchQueryNames);
-    }
-    const authDb = deps.wrapQueryBatchDb?.(scopedDb, { lanes: 1 }) ?? scopedDb;
-    const topicSeqState = startWave1TopicSeqPrefetch(
-      deps,
-      authDb,
-      batchQueryNames
-    );
-    const wave1Prefetches = startWave1QueryPrefetches(deps, authDb, parsed);
-    const auth = await deps.resolveAuth(c.req.raw, authDb);
-    if (isAuthErrorBody(auth)) {
-      const settling: Promise<unknown>[] = [...wave1Prefetches];
-      if (topicSeqState !== undefined) {
-        settling.push(...topicSeqState.batchTopicSeqPromises.values());
-      }
-      if (settling.length > 0) {
-        await Promise.allSettled(settling);
-      }
-      return c.json(auth, 401);
-    }
-    if (parsed === null) {
-      return c.json({ status: 'denied' as const }, 400);
-    }
-    const runDeps = buildRunQueryDeps({
-      deps,
-      scopedDb,
-      auth,
-      now,
-      topicSeqState,
-    });
-    const responses = await runBatch(runDeps, parsed.queries);
+    const outcome = await executeQueryPost(c, deps, now, parsed);
+    if (outcome.kind === 'error') return c.json(outcome.body, outcome.status);
+    const { responses } = outcome;
     assert.equals(
       responses.length,
-      parsed.queries.length,
+      parsed?.queries.length ?? 0,
       'query batch response count'
     );
     return c.json({ responses }, 200);

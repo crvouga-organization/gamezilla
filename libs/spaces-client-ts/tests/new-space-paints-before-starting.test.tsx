@@ -223,3 +223,21 @@ test('New space starts at once where no frame port is synchronized with paint', 
 
   expect(rig.mutations).toEqual(['startSpace']);
 });
+
+test('SpacesScreen paints the directory header and action before mounting the lobby list', async () => {
+  const rig = mountSpacesScreen();
+  await flushAsync();
+  expect(screen.getByTestId(Handles.spaceStart)).toBeTruthy();
+  expect(screen.queryByTestId(Handles.spacesListReady)).toBeNull();
+  expect(screen.queryByText('Loading your spaces…')).toBeNull();
+
+  await rig.paintThenRun();
+  await flushAsync();
+  expect(screen.getByTestId(Handles.spacesListReady)).toBeTruthy();
+
+  rig.unmount();
+  const unsynced = mountSpacesScreen({ synchronized: false });
+  await flushAsync();
+  expect(screen.getByTestId(Handles.spacesListReady)).toBeTruthy();
+  unsynced.unmount();
+});

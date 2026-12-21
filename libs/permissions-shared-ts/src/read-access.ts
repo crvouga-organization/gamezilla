@@ -155,6 +155,31 @@ function hasCachedAccessConfig(db: AccessReader): boolean {
   );
 }
 
+function hasCachedAccountSubscriptions(
+  scope: RequestReadScope,
+  accountId: string
+): boolean {
+  const cached = subscriptionReadCaches.get(scope);
+  return (
+    cached !== undefined &&
+    cached.version === requestReadVersion(scope, ACCESS_CACHE_KEY) &&
+    cached.byAccount.has(accountId)
+  );
+}
+
+export function hasCachedAccess(
+  db: AccessReader,
+  identity: AccessIdentity
+): boolean {
+  if (!hasCachedAccessConfig(db)) return false;
+  if (identity.isAnon || identity.accountId === null) return true;
+  const scope = getRequestReadScope(db);
+  return (
+    scope !== undefined &&
+    hasCachedAccountSubscriptions(scope, identity.accountId)
+  );
+}
+
 export async function readAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {

@@ -211,3 +211,57 @@ test('cold-isolate POST /api/query with ExecutionContext defers client_config ma
   expect(background.length).toBeGreaterThan(0);
   await Promise.all(background);
 });
+
+test('warm signed-in POST /api/query prefetches billing_subscriptions directly by account_id', async () => {
+  const metrics: QueryMetrics = { statements: [], waves: 0 };
+  const server = await bootServer(metrics);
+  const background: Promise<unknown>[] = [];
+  const executionCtx = {
+    waitUntil(work: Promise<unknown>) {
+      background.push(work);
+    },
+    passThroughOnException() {
+      return undefined;
+    },
+    props: {},
+  };
+  const makeRequest = () =>
+    new Request('https://api.example.test/api/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-anon-id': DEVICE_ID,
+        authorization: `Bearer ${SESSION_TOKEN}`,
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({ queries: [{ name: 'ownUser', params: {} }] }),
+    });
+
+  expect((await server.fetch(makeRequest(), {}, executionCtx)).status).toBe(
+    200
+  );
+  await Promise.all(background.splice(0));
+
+  metrics.statements.length = 0;
+  metrics.waves = 0;
+  const followUp = await server.fetch(makeRequest(), {}, executionCtx);
+  expect(followUp.status).toBe(200);
+  expect(metrics.waves).toBeLessThanOrEqual(2);
+  const subQueries = metrics.statements.filter((stmt) =>
+    stmt.includes('billing_subscriptions')
+  );
+  expect(subQueries.length).toBeGreaterThan(0);
+  expect(
+    subQueries.some(
+      (stmt) =>
+        stmt.includes('FROM billing_subscriptions') &&
+        stmt.includes('WHERE account_id =')
+    )
+  ).toBe(true);
+  expect(
+    subQueries.some((stmt) =>
+      stmt.includes('FROM billing_subscriptions b\n    WHERE b.account_id = (')
+    )
+  ).toBe(false);
+  await Promise.all(background);
+});

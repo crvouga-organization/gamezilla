@@ -1,4 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  bridgeNumberlinkCells,
+  isHardBlockedCell,
+} from './numberlink-drawing-bridge';
 import { waypointAllows } from './numberlink-special-tiles';
 import {
   allowsStep,
@@ -102,6 +106,7 @@ function validTarget(
 ): last is Cell {
   return last !== undefined && inBounds(board, to) && !sameCell(last, to);
 }
+
 function extendOneCell(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction,
@@ -158,14 +163,27 @@ function canStepStraight(
   );
 }
 
-export function extendNumberlinkDrawing(
+function replaySteps(
   definition: NumberlinkDefinition,
   drawing: NumberlinkAction,
+  steps: readonly Cell[]
+): DrawingMove {
+  let move: DrawingMove = { drawing, outcome: 'unchanged' };
+  for (const step of steps) {
+    const next = extendOneCell(definition, move.drawing, step);
+    if (next.outcome === 'blocked') return next;
+    if (next.outcome === 'unchanged') break;
+    move = next;
+  }
+  return move;
+}
+
+function stepStraight(
+  definition: NumberlinkDefinition,
+  drawing: NumberlinkAction,
+  last: Cell,
   to: Cell
 ): DrawingMove {
-  const last = drawing.cells.at(-1);
-  if (!canStepStraight(definition, last, to))
-    return extendOneCell(definition, drawing, to);
   const dx = to.x - last.x;
   const dy = to.y - last.y;
   let move: DrawingMove = { drawing, outcome: 'unchanged' };
@@ -179,6 +197,59 @@ export function extendNumberlinkDrawing(
     move = next;
   }
   return move;
+}
+
+function extendNonAdjacent(
+  definition: NumberlinkDefinition,
+  drawing: NumberlinkAction,
+  to: Cell,
+  state?: NumberlinkState
+): DrawingMove {
+  const last = drawing.cells.at(-1);
+  if (canStepStraight(definition, last, to)) {
+    const straight = stepStraight(definition, drawing, last, to);
+    if (straight.outcome !== 'blocked') return straight;
+    const detour = bridgeNumberlinkCells(definition, drawing, to, state);
+    if (detour !== null) {
+      const replayed = replaySteps(definition, drawing, detour);
+      if (replayed.outcome === 'extended') return replayed;
+    }
+    return straight;
+  }
+  if (isHardBlockedCell(definition, drawing.pairId, to))
+    return { drawing, outcome: 'blocked' };
+  const bridged = bridgeNumberlinkCells(definition, drawing, to, state);
+  if (bridged === null) return { drawing, outcome: 'unchanged' };
+  const replayed = replaySteps(definition, drawing, bridged);
+  return replayed.outcome === 'extended'
+    ? replayed
+    : { drawing, outcome: 'unchanged' };
+}
+
+export function extendNumberlinkDrawing(
+  definition: NumberlinkDefinition,
+  drawing: NumberlinkAction,
+  to: Cell,
+  state?: NumberlinkState
+): DrawingMove {
+  const last = drawing.cells.at(-1);
+  if (!validTarget(definition, last, to))
+    return { drawing, outcome: 'unchanged' };
+  const visited = drawing.cells.findIndex((cell) => sameCell(cell, to));
+  if (visited >= 0) {
+    return {
+      drawing: {
+        ...drawing,
+        cells: prefix(definition, drawing.cells, visited),
+      },
+      outcome: 'backtracked',
+    };
+  }
+  if (drawingReachedMatch(definition, drawing))
+    return { drawing, outcome: 'unchanged' };
+  if (touching(definition, last, to))
+    return extendOneCell(definition, drawing, to);
+  return extendNonAdjacent(definition, drawing, to, state);
 }
 
 function sharedPrefix(a: readonly Cell[], b: readonly Cell[]): number {
