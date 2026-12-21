@@ -21,33 +21,19 @@ type RoundConnectionArgs = {
 
 type Round<T> = (
   db: SqlClient,
-  pause: (ms: number) => Promise<void>
+  pause: (ms: number) => Promise<void>,
+  afterBatch: (processed: number) => Promise<void>
 ) => Promise<T>;
 
-export async function withRoundConnection<T>(
-  args: RoundConnectionArgs,
-  round: Round<T>
-): Promise<T> {
-  let current: Promise<OpenConnection> | undefined;
-  const connected = async (): Promise<SqlClient> => {
-    current ??= args.open();
-    return (await current).sqlClient;
-  };
-  const close = async (): Promise<void> => {
-    const closing = current;
-    if (closing === undefined) return;
-    current = undefined;
-    try {
-      await (await closing).close();
-    } catch (error: unknown) {
-      createLogger({ name: 'outbox-round-connection', now: args.now }).warn(
-        'scheduled round connection did not close',
-        { error }
-      );
-    }
-  };
-  const db: SqlClient & { readonly dbScope: PostgresDbScope } = {
-    dbScope: args.dbScope,
+export const ROUND_DELIVERY_BATCH_SIZE = 4;
+
+function roundClient(
+  dbScope: PostgresDbScope,
+  connected: () => Promise<SqlClient>,
+  close: () => Promise<void>
+): SqlClient & { readonly dbScope: PostgresDbScope } {
+  return {
+    dbScope,
     connect: async () => (await connected()).connect(),
     disconnect: close,
     query: async <T extends Record<string, unknown>>(query: Sql<T>) =>
@@ -64,6 +50,33 @@ export async function withRoundConnection<T>(
         (await connected()).prepare(query).run(params),
     }),
   };
+}
+
+export async function withRoundConnection<T>(
+  args: RoundConnectionArgs,
+  round: Round<T>
+): Promise<T> {
+  let deliveries = 0;
+  let current: Promise<OpenConnection> | undefined;
+  const connected = async (): Promise<SqlClient> => {
+    current ??= args.open();
+    return (await current).sqlClient;
+  };
+  const close = async (): Promise<void> => {
+    const closing = current;
+    if (closing === undefined) return;
+    current = undefined;
+    deliveries = 0;
+    try {
+      await (await closing).close();
+    } catch (error: unknown) {
+      createLogger({ name: 'outbox-round-connection', now: args.now }).warn(
+        'scheduled round connection did not close',
+        { error }
+      );
+    }
+  };
+  const db = roundClient(args.dbScope, connected, close);
   const closeIfDead = async (): Promise<void> => {
     const held = current;
     if (held === undefined) return;
@@ -78,7 +91,10 @@ export async function withRoundConnection<T>(
     await closeIfDead();
   };
   try {
-    return await round(db, pause);
+    return await round(db, pause, async (processed) => {
+      deliveries += processed;
+      if (deliveries >= ROUND_DELIVERY_BATCH_SIZE) await close();
+    });
   } finally {
     await close();
   }

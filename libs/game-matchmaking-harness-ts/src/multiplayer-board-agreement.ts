@@ -18,11 +18,16 @@ export type BoardPair = readonly [
   MultiplayerGame | null,
 ];
 
-type Result = Pick<MultiplayerGame, 'id' | 'revision' | 'outcome' | 'reason'>;
+type Result = Pick<
+  MultiplayerGame,
+  'id' | 'revision' | 'outcome' | 'reason'
+> & { readonly rematch_offer_by?: string | null | undefined };
 
 function result(game: Result | null) {
   if (game === null) return 'missing';
-  return `${game.id}@${game.revision}:${game.outcome}${game.reason ? `/${game.reason}` : ''}`;
+  const offer = game.rematch_offer_by;
+  const rematch = offer ? 'offered' : offer === '' ? 'cleared' : 'none';
+  return `${game.id}@${game.revision}:${game.outcome}${game.reason ? `/${game.reason}` : ''}/${rematch}`;
 }
 
 async function probe(read: () => Promise<string>) {

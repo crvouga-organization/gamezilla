@@ -32,10 +32,9 @@ import { For } from 'solid-js';
 import {
   SECRET_PICK_BOTS,
   SECRET_PICK_RULES,
+  SECRET_PICK_SETUPS,
   secretPickRecord,
 } from './secret-pick-rules';
-
-const SECRETS = ['n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'];
 
 function Board(props: GameBoardProps): JSX.Element {
   return (
@@ -63,7 +62,7 @@ function Board(props: GameBoardProps): JSX.Element {
 function SetupBoard(props: GameSetupBoardProps): JSX.Element {
   return (
     <div data-testid={props.testId} data-setup={props.setup}>
-      <For each={SECRETS}>
+      <For each={SECRET_PICK_SETUPS}>
         {(secret) => (
           <Pressable
             type="button"
@@ -205,7 +204,7 @@ function readSecretPickRecord(record: string): ReadGameRecord {
 }
 
 export const SECRET_PICK_FIXTURES: GameFixtures<typeof CAPABILITIES> = {
-  setups: { white: 'n9', black: 'n7' },
+  setups: { white: 'private-pick-9', black: 'private-pick-7' },
   firstSideVictory: ['g1', 'g1', 'g2', 'g2', 'g3', 'g4', 'g7'],
   firstSideVictoryLabels: [
     '1 higher',
@@ -216,7 +215,7 @@ export const SECRET_PICK_FIXTURES: GameFixtures<typeof CAPABILITIES> = {
     '4 higher',
     '7 found',
   ],
-  refusedOpenings: ['g0', 'g1:found', 'n7'],
+  refusedOpenings: ['g0', 'g1:found', 'private-pick-7'],
 };
 
 export const SECRET_PICK_GAME: TurnHarnessGame = assertHarnessGame({

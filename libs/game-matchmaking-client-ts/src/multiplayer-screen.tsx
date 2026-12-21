@@ -22,7 +22,6 @@ import {
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';
@@ -183,37 +182,26 @@ function MatchBoard(
   }
 ): JSX.Element {
   const sync = useSyncEngine();
-  const rules = useTurnGames();
-  const settled = (game: MultiplayerGame): boolean => {
-    const needsHand = rules.turnsForPosition(game.fen)?.hands !== undefined;
-    const needsSetup = rules.forPosition(game.fen).setup !== undefined;
-    return (
-      (!needsHand || !props.hand.isLoading()) &&
-      (!needsSetup || !props.setup.isLoading())
-    );
-  };
   return (
     <Show when={props.match.data.game()}>
       {(game) => (
-        <Show when={settled(game())} fallback={<Loading scope="page" />}>
-          <MultiplayerBoard
-            ownSetup={props.setup.own()}
-            ownHand={props.hand.hand()}
-            game={game()}
-            room={props.match.data.room()}
-            myId={props.match.data.myId()}
-            connected={sync.status().online}
-            moving={props.match.controls.moving()}
-            syncKey={props.match.controls.boardSync()}
-            arrival={props.arrival}
-            view={props.match.view}
-            preparation={props.preparation}
-            feedback={props.feedback}
-            onBoardLine={props.onBoardLine}
-            onSimulation={props.onSimulation}
-            onMove={props.match.controls.play}
-          />
-        </Show>
+        <MultiplayerBoard
+          ownSetup={props.setup.own()}
+          ownHand={props.hand.hand()}
+          game={game()}
+          room={props.match.data.room()}
+          myId={props.match.data.myId()}
+          connected={sync.status().online}
+          moving={props.match.controls.moving()}
+          syncKey={props.match.controls.boardSync()}
+          arrival={props.arrival}
+          view={props.match.view}
+          preparation={props.preparation}
+          feedback={props.feedback}
+          onBoardLine={props.onBoardLine}
+          onSimulation={props.onSimulation}
+          onMove={props.match.controls.play}
+        />
       )}
     </Show>
   );
@@ -411,6 +399,17 @@ function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
+  const rules = useTurnGames();
+  const boardPending = () => {
+    const game = data.game();
+    if (!game) return false;
+    return (
+      (rules.turnsForPosition(game.fen)?.hands !== undefined &&
+        screen.hand.isLoading()) ||
+      (rules.forPosition(game.fen).setup !== undefined &&
+        screen.setup.isLoading())
+    );
+  };
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
@@ -419,13 +418,14 @@ function useMatchContent(props: ScreenProps) {
   const navigation = useMatchNavigation(props, screen);
 
   const review = useMatchReview(data);
-  return { sync, screen, commands, navigation, review };
+  return { sync, screen, commands, navigation, review, boardPending };
 }
 
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const { data, controls } = props;
-  const { sync, screen, commands, navigation, review } = useMatchContent(props);
+  const { sync, screen, commands, navigation, review, boardPending } =
+    useMatchContent(props);
   const hasRoom = useHasSpaceRoomSession();
   const synced = useSpaceRoomStatusField('isSynced');
   const searchReady = () => !hasRoom || screen.stage() !== 'idle' || synced();
@@ -466,6 +466,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         manyPlayers={screen.confirm.manyPlayers()}
         onConfirm={screen.confirm.run}
         onCloseConfirm={screen.confirm.close}
+        boardPending={boardPending()}
         setup={setupSlots(data, screen.setup, controls)}
         board={(slots) => (
           <MatchBoardSlot match={props} screen={screen} slots={slots} />

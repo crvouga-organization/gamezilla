@@ -31,7 +31,7 @@ export function useSpaceIdentity(spaceId: string | Accessor<string>) {
     if (known !== null) return known;
     return read.space.isLoading() ? '' : t`Space`;
   });
-  return { title, space: read.space, host: read.host };
+  return { title, space: read.space, host: read.host, hostRow: read.hostRow };
 }
 
 export function useKnownSpaceTitle(
@@ -92,5 +92,5 @@ function useSpaceTitleRead(spaceId: string | Accessor<string>) {
     }
     return null;
   });
-  return { known, host, space };
+  return { known, host, space, hostRow };
 }

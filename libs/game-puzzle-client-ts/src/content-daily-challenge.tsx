@@ -11,7 +11,7 @@ import { Publication } from '@pkgs/ui-records-client-ts/library';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {
@@ -72,10 +72,10 @@ function useDailyRules(allowed: () => boolean) {
 }
 
 export function ContentPackChallenges(
-  props: Preview & { children?: JSX.Element }
+  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
 ): JSX.Element {
   const player = LibraryPlayer.useOptional();
-  if (!player) return props.children;
+  if (!player) return [props.children, props.packs];
   const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
@@ -114,13 +114,19 @@ export function ContentPackChallenges(
           />
         )}
       </Show>
-      {props.children}
-      <ContentPackPractice
-        player={player}
-        day={readyDay()}
-        dailyId={daily()?.puzzle.id}
-        renderPreview={props.renderPreview}
-      />
+      <Show
+        when={rules.status() !== 'loading'}
+        fallback={<Loading scope="section" />}
+      >
+        {props.children}
+        <ContentPackPractice
+          player={player}
+          day={readyDay()}
+          dailyId={daily()?.puzzle.id}
+          renderPreview={props.renderPreview}
+        />
+        {props.packs}
+      </Show>
     </>
   );
 }

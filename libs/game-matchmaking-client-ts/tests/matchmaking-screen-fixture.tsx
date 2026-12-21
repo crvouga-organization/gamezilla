@@ -127,6 +127,7 @@ function Screen(props: {
       you={props.screen.you}
       ratings={props.screen.ratings}
       game={props.screen.game}
+      boardPending={props.screen.boardPending}
       commands={props.screen.commands}
       result={props.screen.result}
       confirming={props.screen.confirming}

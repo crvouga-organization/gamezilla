@@ -8,6 +8,8 @@ import {
 } from './agent-files';
 import { type Options, type Report, run } from './agent-output';
 
+const variants = 'generate:feature-variants';
+
 function preflight(
   step: (args: string[]) => number,
   targets: string[],
@@ -54,10 +56,23 @@ async function focused(o: Options, files: string[]): Promise<Report> {
     .map((p) => '.' + p.slice(dir.length));
   if (!tests.length)
     return { code: 1, rows: ['No inferred tests. Run check --path ' + dir] };
+  return runFocused(o, files, dir, tests);
+}
+
+function runFocused(o: Options, files: string[], dir: string, tests: string[]) {
+  const [workspace] = workspaces(
+    files.filter((p) => p === dir + '/package.json')
+  );
+  const generated = workspace?.scripts[variants]
+    ? run(['bun', 'run', variants], o, dir)
+    : undefined;
+  if (generated?.code) return generated;
   const result = run(['bun', 'test', ...tests], o, dir);
   return {
     ...result,
+    rows: [...result.rows, ...(generated?.rows ?? [])],
     note:
+      (generated?.note ? variants + ' ' + generated.note + ' ' : '') +
       (result.note ?? '') +
       ' Focused Bun tests only, depth ' +
       o.depth +
@@ -91,7 +106,7 @@ function owners(o: Options, files: string[]) {
   const work = workspaces(files).filter((w) => affected.has(w.dir));
   let code = preflight(step, targets, files, affected);
   for (const { dir, scripts } of work) {
-    for (const task of ['tc', 'test', 'lint']) {
+    for (const task of ['tc', variants, 'test', 'lint']) {
       if (code || !scripts[task]) continue;
       code = step(['bun', 'run', task], dir);
     }

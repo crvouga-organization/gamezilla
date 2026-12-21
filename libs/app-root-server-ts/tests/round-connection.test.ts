@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { withRoundConnection } from '@libs/app-root-server-ts/round-connection';
+import {
+  ROUND_DELIVERY_BATCH_SIZE,
+  withRoundConnection,
+} from '@libs/app-root-server-ts/round-connection';
 import { runScheduledOutboxRound } from '@libs/app-root-server-ts/scheduled-outbox-round';
 import {
   createMessageNamespace,
@@ -130,7 +133,7 @@ test('a scheduled round finishes although the database drops connections that si
           await h.passTimeAndQueueWork(ms);
         },
       },
-      (connected, pause) =>
+      (connected, pause, afterBatch) =>
         runScheduledOutboxRound({
           db: connected,
           clock: h.clock,
@@ -139,6 +142,7 @@ test('a scheduled round finishes although the database drops connections that si
           objectStore: new ObjectStoreImplInMemory(),
           pubsub: null,
           pause,
+          afterBatch,
         })
     );
 
@@ -172,7 +176,7 @@ test('a scheduled round keeps its connection through waits it survives', async (
           await h.passTimeAndQueueWork(ms);
         },
       },
-      (connected, pause) =>
+      (connected, pause, afterBatch) =>
         runScheduledOutboxRound({
           db: connected,
           clock: h.clock,
@@ -181,12 +185,48 @@ test('a scheduled round keeps its connection through waits it survives', async (
           objectStore: new ObjectStoreImplInMemory(),
           pubsub: null,
           pause,
+          afterBatch,
         })
     );
 
     expect(waits).toBe(2);
     expect(h.seen).toEqual([1, 2]);
     expect(server.opened()).toBe(1);
+    expect(server.stillOpen()).toBe(0);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('busy rounds release the session between completed delivery batches and keep processing in order', async () => {
+  const h = await openOutbox();
+  try {
+    const server = serverThatDropsIdleConnections(h.db);
+    const jobs = ROUND_DELIVERY_BATCH_SIZE * 2 + 1;
+    for (let i = 0; i < jobs; i++) await h.passTimeAndQueueWork(1);
+    const processed = await withRoundConnection(
+      {
+        open: server.connect,
+        dbScope: h.db.dbScope,
+        now: h.clock.now,
+        wait: async () => {},
+      },
+      (db, pause, afterBatch) =>
+        runScheduledOutboxRound({
+          db,
+          clock: h.clock,
+          createId: h.createId,
+          consumerRegistry: h.registry,
+          objectStore: new ObjectStoreImplInMemory(),
+          pubsub: null,
+          pause,
+          afterBatch,
+          limit: ROUND_DELIVERY_BATCH_SIZE,
+        })
+    );
+    expect(processed).toBe(jobs);
+    expect(h.seen).toEqual(Array.from({ length: jobs }, (_, i) => i + 1));
+    expect(server.opened()).toBe(3);
     expect(server.stillOpen()).toBe(0);
   } finally {
     await h.db.disconnect();

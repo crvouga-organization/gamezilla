@@ -281,12 +281,17 @@ function fitInput(whole: HTMLElement, room: StageRoom, width: number) {
       room.region.clientHeight,
       room.region.getBoundingClientRect().height
     ),
-    smallest: smallestWholeBoard({
-      compact: room.content.querySelector('[data-battleship-rounds]') !== null,
-      boardWidth: width,
-      cellWidth:
-        whole.querySelector('[data-cell]')?.getBoundingClientRect().width ?? 0,
-    }),
+    smallest:
+      whole.dataset['finished'] === 'true'
+        ? SMALLEST_WHOLE_BOARD
+        : smallestWholeBoard({
+            compact:
+              room.content.querySelector('[data-battleship-rounds]') !== null,
+            boardWidth: width,
+            cellWidth:
+              whole.querySelector('[data-cell]')?.getBoundingClientRect()
+                .width ?? 0,
+          }),
   };
 }
 

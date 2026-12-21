@@ -1,4 +1,8 @@
-import { type LiveTarget, readLocation } from '@apps/product-ts/live-browser';
+import {
+  type Device,
+  type LiveTarget,
+  readLocation,
+} from '@apps/product-ts/live-browser';
 import {
   type LiveDevices,
   navigateLiveDevice,
@@ -10,6 +14,30 @@ import {
   type JourneyHost,
   spaceLinkFromLocation,
 } from '@libs/runtime-harness-ts/journey-types';
+export async function withClipboardPermission<T>(
+  target: LiveTarget,
+  { view }: Device,
+  name: 'clipboard-read' | 'clipboard-write',
+  action: () => Promise<T>
+): Promise<T> {
+  const permission = {
+    origin: new URL(target.webOrigin).origin,
+    permission: { name },
+  };
+  await view.cdp('Browser.setPermission', {
+    ...permission,
+    setting: 'granted',
+  });
+  try {
+    return await action();
+  } finally {
+    await view.cdp('Browser.setPermission', {
+      ...permission,
+      setting: 'prompt',
+    });
+  }
+}
+
 export function journeyNavigation(
   target: LiveTarget,
   devices: LiveDevices
@@ -32,28 +60,20 @@ export function journeyNavigation(
       return member;
     },
     copiedSpaceLink: async () => {
-      const { view } = requireDevice(devices.host, 'device');
-      const permission = {
-        origin: new URL(target.webOrigin).origin,
-        permission: { name: 'clipboard-read' },
-      };
-      await view.cdp('Browser.setPermission', {
-        ...permission,
-        setting: 'granted',
-      });
-      try {
-        const path = await view.evaluate(
-          '(async()=>{const url=new URL(await navigator.clipboard.readText(),location.origin);return url.origin===location.origin?url.pathname:null})()'
-        );
-        if (typeof path !== 'string')
-          throw new Error('Copied link did not point at this app');
-        return spaceLinkFromLocation(path);
-      } finally {
-        await view.cdp('Browser.setPermission', {
-          ...permission,
-          setting: 'prompt',
-        });
-      }
+      const host = requireDevice(devices.host, 'device');
+      return withClipboardPermission(
+        target,
+        host,
+        'clipboard-read',
+        async () => {
+          const path = await host.view.evaluate(
+            '(async()=>{const url=new URL(await navigator.clipboard.readText(),location.origin);return url.origin===location.origin?url.pathname:null})()'
+          );
+          if (typeof path !== 'string')
+            throw new Error('Copied link did not point at this app');
+          return spaceLinkFromLocation(path);
+        }
+      );
     },
     spaceLink: async () =>
       spaceLinkFromLocation(

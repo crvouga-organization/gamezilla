@@ -42,7 +42,7 @@ const RELATED = [
   [
     'word-tile-board/word-tile-board.stories.tsx',
     'product-wordtileboard',
-    ['states', 'enlarged-placement'],
+    ['states', 'rack-placement'],
   ],
 ] as const;
 

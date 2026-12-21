@@ -41,6 +41,8 @@ function makeSetupFixture(random: () => void): MultiplayerPrivateSetup {
     own: () => null,
     isLoading: () => false,
     draft: createMemo(() => 'draft'),
+    choose: (setup: string, send: (value: string) => Promise<void>) =>
+      send(setup),
     choosing: () => true,
     ready: () => false,
     arrange: () => undefined,
