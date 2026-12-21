@@ -1,3 +1,4 @@
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import {
@@ -72,6 +73,7 @@ export class PubSubHub {
   }
 
   private serially<T>(work: () => Promise<T>): Promise<T> {
+    crash(typeof work === 'function', 'hub serialized work must be a function');
     const run = this.tail.then(work, work);
     this.tail = run.catch(() => undefined);
     return run;

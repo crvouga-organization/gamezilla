@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   decodeQuoridor,
   encodeQuoridor,
@@ -132,6 +133,10 @@ export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
 }
 
 export function trialRounds(game: Quoridor, start: Quoridor): number {
+  assert.positiveInteger(
+    game.pawns.length,
+    'Quoridor game must have at least one pawn'
+  );
   return Math.ceil(
     (game.actions.length - start.actions.length) / game.pawns.length
   );

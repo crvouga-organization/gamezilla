@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   MOVE_FLAG,
   moveFlag,
@@ -73,6 +74,7 @@ export class EnginePosition {
   private readonly undone = new Int32Array(MAX_LINE * UNDO_WIDTH);
 
   constructor(fen: string) {
+    assert.nonEmptyString(fen, 'engine position requires a non-empty FEN');
     const [board = '', side = 'w', castling = '-', enPassant = '-'] =
       fen.split(' ');
     this.place(board);
@@ -105,6 +107,10 @@ export class EnginePosition {
   }
 
   make(move: number): boolean {
+    assert.ok(
+      this.depth < MAX_LINE,
+      'engine position depth must stay below MAX_LINE'
+    );
     const side = this.side;
     this.remember(move);
     this.carry(move);
@@ -117,6 +123,7 @@ export class EnginePosition {
   }
 
   unmake(): void {
+    assert.ok(this.depth > 0, 'engine position unmake requires positive depth');
     this.depth -= 1;
     const row = this.depth * UNDO_WIDTH;
     const move = at(this.undone, row);
@@ -228,6 +235,12 @@ export class EnginePosition {
   }
 
   private turnRights(castling: number): void {
+    assert.inRange(
+      castling,
+      0,
+      15,
+      'castling rights mask must be within 0..15'
+    );
     if (castling === this.castling) return;
     this.toggle(CASTLE_KEYS + this.castling);
     this.castling = castling;
@@ -235,6 +248,10 @@ export class EnginePosition {
   }
 
   private offer(square: number): void {
+    assert.ok(
+      square === NO_SQUARE || (square & 0x88) === 0,
+      'en passant square must be NO_SQUARE or a valid 0x88 square'
+    );
     if (this.enPassant !== NO_SQUARE)
       this.toggle(EN_PASSANT_KEYS + this.enPassant);
     this.enPassant = square;
@@ -242,6 +259,7 @@ export class EnginePosition {
   }
 
   private toggle(key: number): void {
+    assert.inRange(key, 0, SIDE_KEY, 'zobrist key index must be within bounds');
     this.high ^= at(HIGH_KEYS, key);
     this.low ^= at(LOW_KEYS, key);
   }

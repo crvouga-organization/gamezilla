@@ -157,7 +157,7 @@ function followPageRequests<T>(args: {
       const isCurrent = () =>
         untrack(args.request).key === staticRequest.key &&
         untrack(args.epoch) === staticEpoch;
-      args.loader.run(staticRequest).then(
+      untrack(() => args.loader.run(staticRequest)).then(
         (entry) => {
           if (isCurrent()) args.setView(entryToView(entry));
         },

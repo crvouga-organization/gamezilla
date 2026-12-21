@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore, StoredObject } from './interface';
 
 class LazyObjectStore implements ObjectStore {
@@ -6,6 +7,10 @@ class LazyObjectStore implements ObjectStore {
   constructor(private readonly load: () => Promise<ObjectStore>) {}
 
   private store(): Promise<ObjectStore> {
+    assert.ok(
+      typeof this.load === 'function',
+      'lazy object store requires loader function'
+    );
     this.pending ??= this.load().catch((error: unknown) => {
       this.pending = undefined;
       throw error;

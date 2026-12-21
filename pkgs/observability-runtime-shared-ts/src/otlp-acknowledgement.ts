@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 const MAX_ACKNOWLEDGEMENT_BYTES = 65_536;
 const MAX_ACKNOWLEDGEMENT_READS = MAX_ACKNOWLEDGEMENT_BYTES + 1;
 const TOO_LARGE = 'OTLP acknowledgement too large';
@@ -43,9 +45,17 @@ async function readChunks(
 }
 
 function concatenate(chunks: readonly Uint8Array[]): Uint8Array {
-  const result = new Uint8Array(
-    chunks.reduce((total, chunk) => total + chunk.byteLength, 0)
+  const totalBytes = chunks.reduce(
+    (total, chunk) => total + chunk.byteLength,
+    0
   );
+  assert.inRange(
+    totalBytes,
+    0,
+    MAX_ACKNOWLEDGEMENT_BYTES,
+    'OTLP acknowledgement total bytes must not exceed maximum bound'
+  );
+  const result = new Uint8Array(totalBytes);
   let offset = 0;
   for (const chunk of chunks) {
     result.set(chunk, offset);

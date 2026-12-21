@@ -2,6 +2,7 @@ import { PuzzleSeedFastPath } from '@libs/chess-puzzle-server-ts/fast-path';
 import { PuzzleIngestTally } from '@libs/chess-puzzle-server-ts/puzzle-ingest';
 import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 
 import { HARNESS_CHESS_PUZZLES_WEB_CSV } from './chess-puzzles-web-fixture';
@@ -45,7 +46,16 @@ function splitCsvLine(line: string): string[] {
 }
 
 function batchesOf<Row>(rows: readonly Row[], size: number): Row[][] {
-  return Array.from({ length: Math.ceil(rows.length / size) }, (_, index) =>
+  assert.positiveInteger(
+    size,
+    'chess puzzle seed batch size must be a positive integer'
+  );
+  const batchCount = Math.ceil(rows.length / size);
+  assert.nonNegativeInteger(
+    batchCount,
+    'chess puzzle seed batch count must be a non-negative integer'
+  );
+  return Array.from({ length: batchCount }, (_, index) =>
     rows.slice(index * size, (index + 1) * size)
   );
 }

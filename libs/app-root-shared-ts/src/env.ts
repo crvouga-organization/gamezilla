@@ -1,3 +1,5 @@
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
+
 export type RoomNamespace = {
   idFromName(name: string): object;
   get(id: object): { fetch: (request: Request) => Promise<Response> };
@@ -60,6 +62,10 @@ export class ConfigurationError extends Error {
   readonly __configuration_error = true as const;
 
   constructor(message: string) {
+    crash(
+      typeof message === 'string' && message.length > 0,
+      'ConfigurationError requires a non-empty message'
+    );
     super(message);
     this.name = 'ConfigurationError';
   }

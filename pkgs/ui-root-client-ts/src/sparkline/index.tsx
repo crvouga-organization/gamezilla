@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type {
   ColorTone,
@@ -36,14 +37,17 @@ export function sparklinePoints(values: readonly number[]): string {
   const low = Math.min(...values);
   const range = Math.max(...values) - low || 1;
   const last = values.length - 1;
+  assert.positiveInteger(last, 'sparkline requires at least two points');
+  assert.positive(range, 'sparkline value range must be positive');
   const drop = PLOT.down - PLOT.inset * 2;
-  return values
-    .map((value, index) => {
-      const x = (index / last) * PLOT.across;
-      const y = PLOT.down - PLOT.inset - ((value - low) / range) * drop;
-      return `${x},${y}`;
-    })
-    .join(' ');
+  const points: string[] = [];
+  for (let index = 0; index < values.length; index += 1) {
+    const value = values[index] ?? low;
+    const x = (index / last) * PLOT.across;
+    const y = PLOT.down - PLOT.inset - ((value - low) / range) * drop;
+    points.push(`${x},${y}`);
+  }
+  return points.join(' ');
 }
 
 /**

@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type WebCrypto = Pick<Crypto, 'subtle' | 'getRandomValues'>;
 
 export type EnvelopeKeyPair = {
@@ -110,15 +112,30 @@ export async function open(
 }
 
 function toBase64Url(bytes: ArrayBuffer | Uint8Array): string {
-  return Buffer.from(
-    bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
-  ).toString('base64url');
+  const view =
+    bytes instanceof Uint8Array
+      ? bytes
+      : (() => {
+          const byteLength = bytes.byteLength;
+          assert.nonNegativeInteger(
+            byteLength,
+            'envelope buffer byteLength must be a non-negative integer'
+          );
+          return new Uint8Array(bytes, 0, byteLength);
+        })();
+  return Buffer.from(view).toString('base64url');
 }
 
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
   if (!/^[A-Za-z0-9_-]*$/.test(text)) throw new Error('Not base64url');
   const decoded = Buffer.from(text, 'base64url');
-  const bytes = new Uint8Array(new ArrayBuffer(decoded.length));
+  const byteLength = decoded.length;
+  assert.nonNegativeInteger(
+    byteLength,
+    'decoded envelope segment length must be a non-negative integer'
+  );
+  const buffer = new ArrayBuffer(byteLength);
+  const bytes = new Uint8Array(buffer, 0, byteLength);
   bytes.set(decoded);
   return bytes;
 }

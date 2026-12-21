@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { SCHEMA_EPOCH } from '@pkgs/sync-engine-client-ts/local-schema';
 import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import {
@@ -54,10 +55,8 @@ export function exampleRestartOptsForVariant(
       };
     case 'epochBump':
       return { ...preserve, schemaEpoch: SCHEMA_EPOCH + 1 };
-    default: {
-      const _exhaustive: never = variant;
-      return _exhaustive;
-    }
+    default:
+      return assert.never(variant, 'unhandled example schema variant');
   }
 }
 
@@ -72,9 +71,7 @@ export function exampleSchemaForVariant(
       return exampleLocalSchemaExtraColumn;
     case 'extraTable':
       return exampleLocalSchemaExtraTable;
-    default: {
-      const _exhaustive: never = variant;
-      return _exhaustive;
-    }
+    default:
+      return assert.never(variant, 'unhandled example schema variant');
   }
 }

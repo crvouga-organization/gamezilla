@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   BOARD_SPECS,
   type ConnectFourConfig,
@@ -82,6 +83,12 @@ export function landingCell(game: ConnectFour, column: number): number | null {
 }
 
 export function legalColumns(game: ConnectFour): readonly number[] {
+  assert.inRange(
+    game.columns,
+    1,
+    64,
+    'connect-four column count must be within valid board bounds'
+  );
   return game.result === 0
     ? Array.from({ length: game.columns }, (_, c) => c).filter(
         (c) => landingCell(game, c) !== null
@@ -94,10 +101,22 @@ function lineFrom(
   dir: readonly [number, number],
   spec: GridSpec
 ): readonly number[] {
+  assert.inRange(
+    spec.connect,
+    1,
+    64,
+    'connect-four target run length must be within board bounds'
+  );
+  assert.positiveInteger(
+    spec.columns,
+    'connect-four grid columns must be a positive integer'
+  );
   const [dx, dy] = dir;
+  const startX = cell % spec.columns;
+  const startY = Math.floor(cell / spec.columns);
   return Array.from({ length: spec.connect }, (_, n) => {
-    const x = (cell % spec.columns) + dx * n;
-    const y = Math.floor(cell / spec.columns) + dy * n;
+    const x = startX + dx * n;
+    const y = startY + dy * n;
     return x >= 0 && x < spec.columns && y >= 0 && y < spec.rows
       ? y * spec.columns + x
       : -1;
@@ -129,6 +148,10 @@ function runLength(
   step: { readonly dx: number; readonly dy: number; readonly spec: GridSpec }
 ): number {
   const { dx, dy, spec } = step;
+  assert.positiveInteger(
+    spec.columns,
+    'connect-four grid columns must be a positive integer'
+  );
   let length = 0;
   for (let n = 1; n < spec.connect; n++) {
     const x = (cell % spec.columns) + n * dx;

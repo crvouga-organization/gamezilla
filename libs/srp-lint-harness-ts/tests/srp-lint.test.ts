@@ -57,6 +57,25 @@ test('rejects packages exceeding direct dependency fan-out', () => {
     makePackage({ manifest: { name: '@libs/billing-shared-ts', dependencies } })
   );
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-DEPS');
+
+  const withCanonicalAssert = Object.fromEntries([
+    ...Array.from({ length: 18 }, (_, idx) => [
+      `@pkgs/dep-${String(idx)}`,
+      'workspace:*',
+    ]),
+    ['@pkgs/assert-root-shared-ts', 'workspace:*'],
+  ]);
+  const cleanFindings = measurePackageSrpFindings(
+    makePackage({
+      manifest: {
+        name: '@libs/billing-shared-ts',
+        dependencies: withCanonicalAssert,
+      },
+    })
+  );
+  expect(cleanFindings.map((entry) => entry.rule)).not.toContain(
+    'SRP-PKG-DEPS'
+  );
 });
 
 test('rejects packages whose internal import graph fractures into 3+ disconnected islands', () => {

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   AttachmentFile,
   BugReportAnnotation,
@@ -301,6 +302,10 @@ export class BugReportStorage {
   }
 
   keepTrail(snapshot: () => readonly DebugEvent[]): Promise<void> {
+    assert.ok(
+      typeof snapshot === 'function',
+      'keepTrail requires a snapshot function'
+    );
     this.trailDirty = true;
     this.trailSaving ??= this.writeTrail(snapshot);
     return this.trailSaving;
@@ -309,6 +314,10 @@ export class BugReportStorage {
   private async writeTrail(
     snapshot: () => readonly DebugEvent[]
   ): Promise<void> {
+    assert.ok(
+      typeof snapshot === 'function',
+      'writeTrail requires a snapshot function'
+    );
     for (
       let writes = 0;
       this.trailDirty && writes < MAX_TRAIL_WRITES;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -35,6 +36,8 @@ export class MutationError extends Error {
   readonly meta: Record<string, unknown> | undefined;
 
   constructor(code: string, message: string, meta?: Record<string, unknown>) {
+    assert.nonEmptyString(code, 'mutation error code must be non-empty');
+    assert.string(message, 'mutation error message must be a string');
     super(message);
     this.name = 'MutationError';
     this.code = code;

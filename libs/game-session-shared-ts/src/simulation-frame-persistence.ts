@@ -1,4 +1,5 @@
 import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
 import type { SimulationSessionView } from './simulation-session-view';
@@ -31,6 +32,10 @@ export class LatestFramePersistence {
   ) {}
 
   offer(frame: SimulationFrame): void {
+    assert.defined(
+      frame,
+      'frame persistence offer requires a simulation frame'
+    );
     this.queued =
       this.queued === null
         ? frame
@@ -46,17 +51,31 @@ export class LatestFramePersistence {
   }
 
   accept(frame: SimulationFrame): boolean {
+    assert.nonNegativeInteger(
+      frame.message.payload.revision,
+      'accepted frame revision must be a non-negative integer'
+    );
     if (this.superseded(frame)) return false;
     this.published = frame.message.payload.revision;
     return true;
   }
 
   clear(): void {
+    assert.inRange(
+      this.capacity,
+      1,
+      2,
+      'frame persistence capacity must be 1 or 2'
+    );
     this.queued = null;
     this.published = -1;
   }
 
   private async pump(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.inFlight,
+      'frame persistence in-flight count must be non-negative'
+    );
     for (let count = 0; count < Number.MAX_SAFE_INTEGER; count++) {
       const frame = this.queued;
       if (frame === null || this.inFlight >= this.capacity || this.targeted)

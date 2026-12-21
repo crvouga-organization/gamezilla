@@ -3,8 +3,10 @@ import {
   playNextSolutionMove,
   playWrongPuzzleMove,
 } from '@libs/chess-puzzle-harness-ts/chess-actions';
-import { HARNESS_CHESS_PUZZLE_MATE_IN_2 } from '@libs/chess-puzzle-harness-ts/chess-puzzles';
-import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
+import {
+  PUZZLE_MODEL_POOL_IDS,
+  preparePuzzleModelPool,
+} from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
 import {
   readLocalPuzzleStartLedger,
   useUpPuzzleStartsToday,
@@ -184,7 +186,7 @@ export async function help(w: AppWorld): Promise<Path> {
       openMateInTwo(d),
       ready(d, (x) => {
         initial = x;
-        expect(initial).toBe(HARNESS_CHESS_PUZZLE_MATE_IN_2.id);
+        expect(PUZZLE_MODEL_POOL_IDS).toContain(initial);
       }),
       wrong(d),
       via('Tries the same puzzle again', 'Puzzles: Solving', async () => {

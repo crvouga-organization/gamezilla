@@ -1,5 +1,6 @@
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   cellName,
   LIGHT_CYCLES_RIDER_NAMES,
@@ -26,6 +27,10 @@ export function startingCellOf(
   rider: LightCyclesRiderName,
   round: number
 ): StartingCell {
+  assert.positiveInteger(
+    count,
+    'light cycles rider count must be a positive integer'
+  );
   const seat = LIGHT_CYCLES_RIDER_NAMES.indexOf(rider);
   return present(
     FIRST_ROUND[(seat + round - 1) % count],

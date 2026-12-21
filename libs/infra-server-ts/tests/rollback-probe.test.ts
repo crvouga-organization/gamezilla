@@ -123,3 +123,21 @@ test('serialized release jobs install frozen workspace dependencies and defer mi
     );
   }
 });
+
+test('release-build persists the bounded Lingui macro transform cache across releases', () => {
+  const jobs = workflowJobs('deploy.yml');
+  const steps = jobs['release-build']?.steps ?? [];
+  const cacheIdx = steps.findIndex(
+    (step) =>
+      step.uses?.startsWith('actions/cache@') &&
+      step.with?.['path'] === '.cache/release-lingui-macro'
+  );
+  const buildIdx = steps.findIndex((step) =>
+    step.run?.includes('bun run deploy:local build')
+  );
+  expect(cacheIdx).toBeGreaterThan(-1);
+  expect(buildIdx).toBeGreaterThan(cacheIdx);
+  expect(steps[buildIdx]?.env?.['LINGUI_MACRO_CACHE_DIR']).toBe(
+    '${{ github.workspace }}/.cache/release-lingui-macro'
+  );
+});

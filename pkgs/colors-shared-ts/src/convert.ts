@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Hsl, Hsla, Rgb, Rgba } from './types';
 import { clamp01, hsl, hsla, rgb, rgba, wrapHue } from './types';
 
@@ -20,7 +21,13 @@ export function rgbToHsl(c: Rgb): Hsl {
   const l = (max + min) / 2;
   if (max === min) return hsl(0, 0, l);
   const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  assert.positive(d, 'chromatic RGB channel delta must be positive');
+  const denom = l > 0.5 ? 2 - max - min : max + min;
+  assert.positive(
+    denom,
+    'chromatic HSL saturation denominator must be positive'
+  );
+  const s = d / denom;
   let h = 0;
   if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
   else if (max === g) h = ((b - r) / d + 2) / 6;

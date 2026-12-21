@@ -53,6 +53,7 @@ function withinWindow(
 ): WindowLayoutCommand | null {
   const at = group.tabs.indexOf(panel);
   const count = group.tabs.length;
+  if (count === 0) return null;
   const step = { ArrowLeft: -1, ArrowRight: 1 }[key.key];
   if (key.shiftKey === true) {
     if (step === undefined) return null;
@@ -114,7 +115,7 @@ export function windowFlatTabKeyCommand(
 ): WindowLayoutCommand | null {
   const at = panels.indexOf(panel);
   const count = panels.length;
-  if (at === -1) return null;
+  if (at === -1 || count === 0) return null;
   const target = {
     Home: 0,
     End: count - 1,

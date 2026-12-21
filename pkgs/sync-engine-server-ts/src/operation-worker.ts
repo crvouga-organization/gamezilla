@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
@@ -75,7 +76,11 @@ export type OperationWorker = {
 };
 
 class AttemptTimedOut extends Error {
-  constructor() {
+  constructor(timeoutMs: number) {
+    assert.nonNegative(
+      timeoutMs,
+      'AttemptTimedOut: timeoutMs must be non-negative'
+    );
     super('The operation attempt timed out.');
     this.name = 'AttemptTimedOut';
   }
@@ -87,7 +92,7 @@ function withTimeout<T>(
   run: () => Promise<T>
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const handle = timers.setTimeout(() => reject(new AttemptTimedOut()), ms);
+    const handle = timers.setTimeout(() => reject(new AttemptTimedOut(ms)), ms);
     run().then(
       (value) => {
         timers.clearTimeout(handle);

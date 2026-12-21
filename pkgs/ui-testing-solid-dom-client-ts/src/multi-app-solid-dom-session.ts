@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { MULTI_APP_ACTOR_FRAME } from '@pkgs/ui-evidence-shared-ts/testing/snapshot';
 import {
   mountSolidRoot,
@@ -82,6 +83,7 @@ class SessionCore {
 
   constructor(readonly options: MultiAppSolidDomSessionOptions) {
     this.document = options.document ?? document;
+    assert.defined(this.document, 'multi-app session requires a document');
   }
 
   setViewport(
@@ -134,6 +136,10 @@ class SessionCore {
   }
 
   detachActive(): void {
+    assert.defined(
+      this.document,
+      'multi-app session requires a document to detach'
+    );
     const previous = this.active;
     if (previous === undefined) return;
     const container = this.mounts.get(previous)?.container;
@@ -144,6 +150,7 @@ class SessionCore {
   }
 
   disposeActor(actorId: string): void {
+    assert.nonEmptyString(actorId, 'disposed actor id must be non-empty');
     const wasActive = this.active === actorId;
     if (wasActive) {
       this.options.onActorBlur?.(actorId);
@@ -160,6 +167,10 @@ class SessionCore {
   }
 
   removeHostIfEmpty(): void {
+    assert.defined(
+      this.document,
+      'multi-app session requires a document to remove host'
+    );
     if (this.actors.size > 0 || this.host === null) return;
     this.host.remove();
     this.host = null;
@@ -195,6 +206,10 @@ class SessionCore {
   }
 
   private ensureHost(): HTMLElement {
+    assert.defined(
+      this.document,
+      'multi-app session requires a document to create host'
+    );
     if (this.host !== null) return this.host;
     const host = multiActorHost(this.document);
     this.host = host;
@@ -202,6 +217,7 @@ class SessionCore {
   }
 
   private attach(actorId: string, record: ActorRecord): void {
+    assert.nonEmptyString(actorId, 'attached actor id must be non-empty');
     const host = this.ensureHost();
     const viewport = this.viewports.get(actorId) ?? MULTI_APP_ACTOR_FRAME;
     syncWindowViewport(this.document, viewport);

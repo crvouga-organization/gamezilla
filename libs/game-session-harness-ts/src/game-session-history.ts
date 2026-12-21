@@ -133,10 +133,12 @@ function seatProbes(
     const { installId, sessionToken } = await seatCredentials(s, seat);
     if (installId === null)
       throw new Error('history has no device for the seat');
-    const control = present(
-      await multiplayerDeviceControl(s, seat.actorName, spaceId),
-      'history device control'
+    const deviceControl = await multiplayerDeviceControl(
+      s,
+      seat.actorName,
+      spaceId
     );
+    const control = present(deviceControl, 'history device control');
     const probe = await openRoomCommandProbe(s.harness.roomNode, {
       spaceId,
       identity: person,

@@ -15,6 +15,7 @@ import {
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@libs/sub-shared-ts/room-schema';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
@@ -177,6 +178,10 @@ function singleRoomId(id: string): boolean {
 }
 
 function matchGameId(id: string): boolean {
+  assert.positiveInteger(
+    REMATCH_GAME_PREFIX.length,
+    'rematch game prefix must be non-empty'
+  );
   const limit = Math.floor(id.length / REMATCH_GAME_PREFIX.length);
   let rest = id;
   for (let step = 0; step < limit; step += 1) {

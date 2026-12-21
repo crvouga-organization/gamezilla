@@ -459,6 +459,7 @@
         "@libs/quoridor-harness-ts#src",
         "@libs/sokoban-shared-ts#src",
         "@libs/word-tiles-harness-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src"
       ]
     },

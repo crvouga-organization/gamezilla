@@ -4,6 +4,7 @@ import type {
   Span as SdkSpan,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 import type {
   IdentitySource,
@@ -20,6 +21,10 @@ export class IdentitySpanProcessor implements SpanProcessor {
   readonly #scopes = new WeakMap<object, OpenSpan>();
 
   constructor(identity?: IdentitySource) {
+    assert.ok(
+      identity === undefined || typeof identity === 'function',
+      'identity source must be a function when provided'
+    );
     this.#identity = identity;
   }
 

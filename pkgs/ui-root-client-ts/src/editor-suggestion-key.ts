@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MarkdownEditorCommand } from '@pkgs/ui-root-shared-ts/markdown-editor-types';
 import type { Accessor, Setter } from 'solid-js';
 import type { EditorSuggestion } from './editor-suggestions';
@@ -20,6 +21,10 @@ const SUGGESTION_KEYS: readonly string[] = [
 ];
 
 function cycleIndex(index: number, step: number, length: number): number {
+  assert.positiveInteger(
+    length,
+    'editor suggestion cycle length must be positive'
+  );
   return (index + step + length) % length;
 }
 

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -22,10 +23,14 @@ export function metricRows(count: number, across: number): MetricRows {
   const rows = Math.ceil(count / Math.max(1, Math.min(across, count)));
   const perRow = Math.ceil(count / rows);
   const last = count - perRow * (rows - 1);
+  assert.positiveInteger(perRow, 'metric strip perRow must be positive');
+  assert.positiveInteger(last, 'metric strip last row count must be positive');
   const units = lcm(perRow, last);
+  const fullSpan = units / perRow;
+  const lastSpan = units / last;
   return {
     units,
-    span: (index) => (index >= count - last ? units / last : units / perRow),
+    span: (index) => (index >= count - last ? lastSpan : fullSpan),
   };
 }
 
