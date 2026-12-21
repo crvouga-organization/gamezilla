@@ -204,3 +204,31 @@ describe('Combobox (multiple)', () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 });
+
+describe('Combobox side drawer layout', () => {
+  test('fills the side drawer without a 360px cap, suppresses autofill, rounds rows and syncs hover highlight', () => {
+    renderUi(() => <Single />, { width: 1440, height: 900 });
+    openSurface('Colour');
+    const listbox = mustQuery('[data-component="ComboboxList"]');
+    expect(listbox.className).toMatch(/\bflex-1\b/);
+    expect(listbox.className).not.toMatch(/\bmax-h-90\b/);
+
+    const search = screen.getByRole('searchbox', { name: 'Search…' });
+    expect(search).toHaveAttribute('autocomplete', 'off');
+    expect(search).toHaveAttribute('spellcheck', 'false');
+
+    const red = screen.getByRole('option', { name: 'Red' });
+    const blue = screen.getByRole('option', { name: 'Blue' });
+    expect(red.className).toMatch(/\brounded-control\b/);
+    expect(red.className).toMatch(/\bbg-tint-subtle\b/);
+    expect(blue.className).not.toMatch(/\bbg-tint-subtle\b/);
+
+    fireEvent.mouseEnter(blue);
+    expect(search).toHaveAttribute(
+      'aria-activedescendant',
+      comboboxOptionId(listbox.id, 2)
+    );
+    expect(blue.className).toMatch(/\bbg-tint-subtle\b/);
+    expect(red.className).not.toMatch(/\bbg-tint-subtle\b/);
+  });
+});
