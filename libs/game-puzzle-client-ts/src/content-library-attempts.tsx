@@ -1,7 +1,9 @@
 import {
   ContentChips,
   ContentDifficultyChip,
+  ContentStatusChip,
 } from '@libs/puzzle-publication-client-ts/content-chips';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Library } from '@pkgs/ui-records-client-ts/library';
 import type { JSX } from '@solidjs/web';
@@ -14,6 +16,7 @@ import {
 type ListedAttempt = {
   readonly id: string;
   readonly title: string;
+  readonly completed?: boolean | undefined;
   readonly preview?: string | undefined;
   readonly difficulty?: string | undefined;
   readonly pack?:
@@ -23,7 +26,10 @@ type ListedAttempt = {
 
 export type ContentAttemptList = 'unfinished' | 'finished' | 'playtest';
 
-function ListTitle(props: { list: ContentAttemptList }): JSX.Element {
+function ListTitle(props: {
+  list: ContentAttemptList;
+  count: number;
+}): JSX.Element {
   return (
     <Switch>
       <Match when={props.list === 'unfinished'}>
@@ -33,7 +39,10 @@ function ListTitle(props: { list: ContentAttemptList }): JSX.Element {
         <Trans>Solved</Trans>
       </Match>
       <Match when={props.list === 'playtest'}>
-        <Trans>Playtests of your drafts</Trans>
+        {plural(props.count, {
+          one: '# practice run',
+          other: '# practice runs',
+        })}
       </Match>
     </Switch>
   );
@@ -62,6 +71,16 @@ function difficultyOf(difficulty: string | undefined): JSX.Element | undefined {
   ) : undefined;
 }
 
+function standingOf(attempt: ListedAttempt): JSX.Element {
+  return (
+    <ContentChips>
+      <ContentStatusChip
+        status={attempt.completed === true ? 'completed' : 'in-progress'}
+      />
+    </ContentChips>
+  );
+}
+
 function packOf(
   pack: ListedAttempt['pack'],
   solved: boolean
@@ -81,14 +100,18 @@ export function ContentAttemptSection(props: {
   return (
     <Library
       purpose="attempts"
-      title={<ListTitle list={props.list} />}
+      title={<ListTitle list={props.list} count={props.attempts.length} />}
       note={
         props.list === 'finished' ? undefined : <ListFooter list={props.list} />
       }
       items={props.attempts}
       defaultTitle={t`Saved puzzle`}
       renderPreview={props.renderPreview}
-      describe={(attempt) => difficultyOf(attempt.difficulty)}
+      describe={(attempt) =>
+        props.list === 'playtest'
+          ? standingOf(attempt)
+          : difficultyOf(attempt.difficulty)
+      }
       progress={(attempt) => packOf(attempt.pack, props.list === 'finished')}
       onOpen={(id) => props.onOpenAttempt(id)}
       testId={(id) => 'content-attempt-' + id}

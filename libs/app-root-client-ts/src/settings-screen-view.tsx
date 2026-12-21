@@ -5,16 +5,12 @@ import type { CompanionDownload } from '@pkgs/tts-root-client-ts/companion-downl
 import {
   Collection,
   Entry,
-  EntryOperation,
   PreferenceToggle,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { Href } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import {
-  CurrentValue,
-  ValueExplanation,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { ValueExplanation } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
@@ -167,13 +163,7 @@ function ConnectionSection(props: {
       <Entry
         behavior="visit"
         title={t`Connection status`}
-        description={t`Sync and diagnostics`}
-        control={
-          <CurrentValue
-            value={status(props.settings.connectivity)}
-            trailing={<EntryOperation operation="visit" />}
-          />
-        }
+        value={status(props.settings.connectivity)}
         topic="connectivity"
         href="/more/troubleshooting"
         navigate={props.settings.onNavigate}
@@ -220,7 +210,7 @@ function HelpSection(props: {
         description={
           props.settings.bugReportsWaiting > 0
             ? waiting()
-            : t`A bug, an idea, anything. A screenshot and debug info go with it`
+            : t`A bug or an idea, sent with a screenshot and debug info`
         }
         topic="feedback"
         run={props.settings.onReportBug}
@@ -239,7 +229,7 @@ function HelpSection(props: {
   );
 }
 
-/** Presentational Settings screen organizing account, device appearance and sound preferences, connection, and help rows. */
+/** Presentational Settings screen: account, device preferences, sound, connection, then help and about. */
 export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {

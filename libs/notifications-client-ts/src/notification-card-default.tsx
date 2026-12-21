@@ -122,6 +122,26 @@ function CardOpenAnswer(props: {
   );
 }
 
+function CardResponse(props: {
+  readonly own: JSX.Element | undefined;
+  readonly published: JSX.Element;
+  readonly next: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.own}
+      fallback={
+        <>
+          {props.published}
+          {props.next}
+        </>
+      }
+    >
+      {props.own}
+    </Show>
+  );
+}
+
 function CardMenu(props: {
   readonly interaction: Notification;
   readonly actions: NotificationCardActions;
@@ -165,10 +185,11 @@ export type NotificationCardDefaultProps = {
   /** Addresses the card; also gives it the "…" menu with Archive. */
   readonly testID?: string | undefined;
   /**
-   * The explicit next step's label on a card that waits on the person but
-   * shows no answers ("Respond"). Defaults to "Open" for such a card.
+   * A sub's own answers in place of the published ones (a friend request's
+   * Accept and Decline), so the card is answered where it stands. Pressing
+   * the card's words still opens it.
    */
-  readonly openLabel?: string | undefined;
+  readonly answers?: JSX.Element | undefined;
 };
 
 export function NotificationCardDefault(
@@ -185,9 +206,10 @@ export function NotificationCardDefault(
   const open = () => props.onPress ?? props.onOpen;
   const nextStep = () =>
     choices().length === 0 && props.interaction.category === 'action_required'
-      ? (props.openLabel ?? t`Open`)
+      ? t`Open`
       : undefined;
   const response = () => {
+    if (props.answers !== undefined) return 'open';
     if (choices().length > 0) return 'choices';
     if (open() !== undefined && nextStep() !== undefined) return 'open';
     return 'none';
@@ -203,15 +225,18 @@ export function NotificationCardDefault(
       testId={props.testID}
       response={response()}
       answers={
-        <>
-          <CardAnswers
-            interaction={props.interaction}
-            actions={props.actions}
-            inline={choices()}
-            actionTestID={props.actionTestID}
-          />
-          <CardOpenAnswer label={nextStep()} onOpen={open()} />
-        </>
+        <CardResponse
+          own={props.answers}
+          published={
+            <CardAnswers
+              interaction={props.interaction}
+              actions={props.actions}
+              inline={choices()}
+              actionTestID={props.actionTestID}
+            />
+          }
+          next={<CardOpenAnswer label={nextStep()} onOpen={open()} />}
+        />
       }
       history={
         <CardMenu

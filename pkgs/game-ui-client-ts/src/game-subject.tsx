@@ -4,11 +4,11 @@ import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
-  Replay,
   type ReplayPace,
   type ReplaySpeed,
   ReviewMoves,
 } from './game-move-steps/index';
+export { Replay } from './game-review-screen/index';
 
 import type { JSX } from '@solidjs/web';
 /** Identify the game whose rules and identity apply to this activity. */
@@ -246,17 +246,35 @@ function timeTerms(terms: Conditions): JSX.Element {
     </>
   );
 }
-function contestName(play: Conditions['play']): JSX.Element {
-  switch (play) {
-    case 'ranked':
-      return <Trans>Ranked match</Trans>;
-    case 'friends':
-      return <Trans>Play with friends</Trans>;
-    case 'bots':
-      return <Trans>Play against bots</Trans>;
-  }
+function Stakes(props: { readonly terms: Conditions }): JSX.Element {
+  const key = () => modeKey(props.terms);
+  return (
+    <Show
+      when={props.terms.play !== 'ranked'}
+      fallback={
+        <Phrase purpose="citation" testId={`${key()}-rated`}>
+          <Trans>Rated match</Trans>
+        </Phrase>
+      }
+    >
+      <Show
+        when={props.terms.play === 'friends'}
+        fallback={<Trans>Play against bots</Trans>}
+      >
+        <Trans>Play with friends</Trans>
+      </Show>
+      {'\u00a0· '}
+      <Phrase purpose="citation" testId={`${key()}-unrated`}>
+        <Trans>Unrated</Trans>
+      </Phrase>
+    </Show>
+  );
 }
-/** Describe what is being played, the goal and the stakes for the participants. */
+/**
+ * Describe what is being played, the goal and the stakes for the
+ * participants. The stakes are said once: a ranked match is a `Rated match`,
+ * never `Ranked match · Rated`.
+ */
 export function PlayConditions(
   props: Conditions & { name: JSX.Element; goal?: JSX.Element }
 ): JSX.Element {
@@ -268,16 +286,7 @@ export function PlayConditions(
       summary={props.goal}
       eyebrow={
         <>
-          {contestName(props.play)}
-          {'\u00a0· '}
-          <Phrase
-            purpose="citation"
-            testId={key() + (rated() ? '-rated' : '-unrated')}
-          >
-            <Show when={rated()} fallback={<Trans>Unrated</Trans>}>
-              <Trans>Rated</Trans>
-            </Show>
-          </Phrase>
+          <Stakes terms={props} />
           {timeTerms(props)}
         </>
       }
@@ -377,8 +386,6 @@ export function MatchSettings(props: {
       title={<Trans>Game settings</Trans>}
       value={
         <>
-          <Show when={props.summary}>{(summary) => summary()}</Show>
-          <Show when={props.summary && props.clock}>{' · '}</Show>
           <Show when={props.clock}>
             {(clock) => (
               <ClockTerms
@@ -387,6 +394,8 @@ export function MatchSettings(props: {
               />
             )}
           </Show>
+          <Show when={props.summary && props.clock}>{' · '}</Show>
+          <Show when={props.summary}>{props.summary}</Show>
         </>
       }
     >

@@ -140,7 +140,7 @@ function densityGrid(
     return {
       ...cell,
       density: level,
-      label: t`${label}, relative ship density ${level} of 4`,
+      label: t`${label}, likely ship spot, level ${level} of 4`,
     };
   });
 }
@@ -175,7 +175,7 @@ export function useDensityGuide(
     <Show when={active()}>
       <Action
         purpose="alternative"
-        label={shown() ? t`Hide density` : t`Show density`}
+        label={shown() ? t`Hide likely spots` : t`Show likely spots`}
         run={() => {
           const next = !shown();
           setShown(next);

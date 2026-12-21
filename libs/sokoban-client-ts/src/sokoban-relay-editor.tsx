@@ -3,11 +3,13 @@ import {
   relayIssue,
   relaySymbols,
 } from '@libs/sokoban-shared-ts/relay-rules';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { DepotBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { createMemo, createSignal, Show } from 'solid-js';
 
@@ -58,14 +60,95 @@ function createDraft(initial: string[]) {
     paint,
     resize,
     canUndo: () => history().length > 1,
+    edited: () => rows().join('\n') !== initial.join('\n'),
     undo: () => setHistory((before) => before.slice(0, -1)),
     reset: () => apply(initial),
   };
 }
 
-export function RelayEditor(props: EditorProps) {
+function Feedback(props: { warning: boolean; children: string }) {
+  return (
+    <Show
+      when={props.warning}
+      fallback={
+        <Narrative purpose="annotation" update="event">
+          {props.children}
+        </Narrative>
+      }
+    >
+      <Alert severity="warning" dataSet={{ testid: 'relay-editor-issue' }}>
+        {props.children}
+      </Alert>
+    </Show>
+  );
+}
+
+function EditorActions(props: {
+  draft: ReturnType<typeof createDraft>;
+  blocked: boolean;
+  disabled: boolean;
+  check: () => void;
+  save: () => void;
+  cancel: () => void;
+}) {
   const { t } = useLingui();
+  return (
+    <Section purpose="responses">
+      <Action
+        label={t`Save and play`}
+        disabled={props.disabled || props.blocked}
+        run={props.save}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Check solution`}
+        disabled={props.blocked}
+        run={props.check}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Undo edit`}
+        run={props.draft.undo}
+        disabled={!props.draft.canUndo()}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Restore original`}
+        run={props.draft.reset}
+        disabled={!props.draft.edited()}
+      />
+      <Action purpose="alternative" label={t`Cancel`} run={props.cancel} />
+    </Section>
+  );
+}
+
+function DiscardConfirmation(props: {
+  visible: boolean;
+  keep: () => void;
+  discard: () => void;
+}) {
+  return (
+    <Confirmation
+      consequence="destructive"
+      visible={props.visible}
+      onCancel={props.keep}
+      title={<Trans>Discard your edits?</Trans>}
+      message={
+        <Trans>
+          The board you were drawing is not saved. The puzzle you are playing
+          stays as it is.
+        </Trans>
+      }
+      confirmLabel={<Trans>Discard edits</Trans>}
+      cancelLabel={<Trans>Keep editing</Trans>}
+      onConfirm={props.discard}
+    />
+  );
+}
+
+export function RelayEditor(props: EditorProps) {
   const [checking, setChecking] = createSignal(false);
+  const [leaving, setLeaving] = createSignal(false);
   const draft = createDraft(props.initial);
   const { issue, resize, feedback } = useValidation(draft);
   return (
@@ -82,35 +165,27 @@ export function RelayEditor(props: EditorProps) {
           tool={draft.tool()}
           choose={draft.setTool}
           paint={draft.paint}
+        >
+          <SokobanSizeControls
+            board={{ width: draft.width(), height: draft.height() }}
+            disabled={props.disabled}
+            onResize={resize}
+          />
+          <Feedback warning={!!issue()}>{feedback()}</Feedback>
+          <EditorActions
+            draft={draft}
+            blocked={!!issue()}
+            disabled={props.disabled}
+            check={() => setChecking(true)}
+            save={() => props.save(draft.rows())}
+            cancel={() => (draft.edited() ? setLeaving(true) : props.cancel())}
+          />
+        </DepotBuilder>
+        <DiscardConfirmation
+          visible={leaving()}
+          keep={() => setLeaving(false)}
+          discard={props.cancel}
         />
-        <SokobanSizeControls
-          board={{ width: draft.width(), height: draft.height() }}
-          disabled={props.disabled}
-          onResize={resize}
-        />
-        <Narrative purpose="body" update="event">
-          {feedback()}
-        </Narrative>
-        <Section purpose="responses">
-          <Action
-            purpose="alternative"
-            label={t`Undo edit`}
-            run={draft.undo}
-            disabled={!draft.canUndo()}
-          />
-          <Action
-            label={t`Check solution`}
-            disabled={!!issue()}
-            run={() => setChecking(true)}
-          />
-          <Action purpose="alternative" label={t`Restore`} run={draft.reset} />
-          <Action purpose="alternative" label={t`Cancel`} run={props.cancel} />
-          <Action
-            label={t`Save and play`}
-            disabled={props.disabled || !!issue()}
-            run={() => props.save(draft.rows())}
-          />
-        </Section>
       </Region>
     </Show>
   );

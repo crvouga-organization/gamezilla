@@ -56,8 +56,8 @@ type SurfaceProps = BoardInput & {
     replayMoves: () => boolean;
   };
   readonly syncKey: number;
-  /** Floats over the board, so showing it moves no square. */
-  readonly overlay?: JSX.Element;
+  /** Why the last press changed nothing; empty when it did. */
+  readonly refusal?: string | undefined;
 };
 
 function bindContacts(
@@ -177,6 +177,7 @@ function usePositionHost(props: SurfaceProps) {
       props.interactive,
       props.tool,
       props.direct,
+      props.reach,
     ],
     () => controls?.cancel()
   );
@@ -252,8 +253,8 @@ export function QuoridorPosition(input: SurfaceProps): JSX.Element {
         onActivate={input.onDrop}
         onPreview={input.onPreview}
         onCellKey={wallKey}
+        refusal={input.refusal ? { reason: input.refusal } : undefined}
       />
-      {input.overlay}
     </div>
   );
 }

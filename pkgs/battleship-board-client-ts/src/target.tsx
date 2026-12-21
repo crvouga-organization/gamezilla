@@ -74,8 +74,8 @@ type BattleshipTargetGridProps = {
   confirmation?: () => JSX.Element;
   /** Keep the confirmation row's height on whole boards for seated players. */
   reserveConfirmation?: boolean | undefined;
-  /** Paint the confirmation slot over the roster only for visible feedback. */
-  confirmationActive?: boolean | undefined;
+  /** The confirmation says nothing to the eye, so the roster under it shows. */
+  quietConfirmation?: boolean | undefined;
 };
 
 /**
@@ -104,7 +104,7 @@ export function TargetWaters(props: BattleshipTargetGridProps): JSX.Element {
             when={props.reserveConfirmation === true}
             fallback={props.confirmation?.()}
           >
-            <BattleshipConfirmationSlot active={props.confirmationActive}>
+            <BattleshipConfirmationSlot quiet={props.quietConfirmation}>
               {props.confirmation?.()}
             </BattleshipConfirmationSlot>
           </Show>

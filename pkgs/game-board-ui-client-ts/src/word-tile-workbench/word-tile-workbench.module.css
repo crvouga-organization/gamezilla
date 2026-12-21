@@ -1,4 +1,5 @@
 .workbench {
+  position: relative;
   display: grid;
   min-width: 0;
   gap: var(--ui-space-1);
@@ -11,6 +12,32 @@
 .workbench [role="status"] {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.workbench [data-panel-id="more"] {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 calc(100% + var(--ui-space-1));
+  max-height: min(70vh, 24rem);
+  overflow-y: auto;
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-overlay);
+  box-shadow: var(--ui-shadow-float);
+}
+.workbench [data-panel-id="more"] [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.workbench [data-panel-id="more"] [role="group"] > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.workbench [data-panel-id="more"] :global(.btn) {
+  width: 100%;
+  padding-inline: var(--ui-space-2);
+  white-space: nowrap;
 }
 
 .letters {
@@ -250,6 +277,9 @@
 }
 .layout[data-layout="stacked"] .board [data-square-details] {
   padding-inline: var(--ui-space-4);
+}
+.layout[data-fill="true"][data-layout="stacked"][data-finished="true"] .tray {
+  min-height: 0;
 }
 [data-game-replay] .layout[data-fill="true"][data-layout="stacked"] {
   & .tray {

@@ -30,7 +30,7 @@ export type AboutScreenViewProps = {
   readonly copy: (text: string) => Promise<void>;
 };
 
-function FullCommitField(props: {
+function CommitField(props: {
   readonly provenance: CommitProvenance | null;
   readonly copy: (text: string) => Promise<void>;
 }): JSX.Element {
@@ -41,10 +41,10 @@ function FullCommitField(props: {
         <CollectionContext>
           <Transfer
             purpose="revision"
-            label={<Trans>Full commit</Trans>}
+            label={<Trans>Commit</Trans>}
             value={p().fullHash}
             copy={props.copy}
-            explanation={t`Tap to copy`}
+            explanation={t`Copy this when you report a problem`}
             dataSet={{ testid: 'about-full-commit' }}
           />
         </CollectionContext>
@@ -54,6 +54,7 @@ function FullCommitField(props: {
 }
 
 function BuildSection(props: {
+  readonly buildMode: string;
   readonly provenance: CommitProvenance | null;
 }): JSX.Element {
   const { t } = useLingui();
@@ -63,6 +64,7 @@ function BuildSection(props: {
       title={<Trans>Build</Trans>}
       dataSet={{ testid: 'about-build' }}
     >
+      <Entry behavior="read" title={t`Build mode`} value={props.buildMode} />
       <Show
         when={props.provenance}
         fallback={
@@ -70,20 +72,12 @@ function BuildSection(props: {
         }
       >
         {(p) => (
-          <>
-            <Entry
-              behavior="read"
-              title={t`Commit`}
-              value={p().shortHash}
-              dataSet={{ testid: 'about-commit' }}
-            />
-            <Entry
-              behavior="read"
-              title={t`Committed`}
-              value={p().committedAt}
-              valueKind="timestamp"
-            />
-          </>
+          <Entry
+            behavior="read"
+            title={t`Committed`}
+            value={p().committedAt}
+            valueKind="timestamp"
+          />
         )}
       </Show>
     </Collection>
@@ -111,9 +105,9 @@ function LegalLinks(): JSX.Element {
 }
 
 /**
- * `/more/about`, presentational: app name, version, build mode, build
- * provenance and the security contact. `AboutScreen` reads the build-time
- * metadata and hands it in.
+ * `/more/about`, presentational: what most people come for first (version,
+ * legal documents, the security contact), then the build facts a bug report
+ * needs. `AboutScreen` reads the build-time metadata and hands it in.
  */
 export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
   const { t } = useLingui();
@@ -148,7 +142,6 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
           title={t`Platform`}
           value={props.platform ?? 'Web'}
         />
-        <Entry behavior="read" title={t`Build mode`} value={buildMode()} />
       </Collection>
 
       <LegalLinks />
@@ -163,9 +156,6 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
         />
       </Collection>
 
-      <BuildSection provenance={props.provenance} />
-      <FullCommitField provenance={props.provenance} copy={props.copy} />
-
       <Collection scope="topic" title={<Trans>Security</Trans>}>
         <Entry
           behavior="visit"
@@ -175,6 +165,9 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
           dataSet={{ testid: Handles.aboutSecurityContact }}
         />
       </Collection>
+
+      <BuildSection buildMode={buildMode()} provenance={props.provenance} />
+      <CommitField provenance={props.provenance} copy={props.copy} />
     </Page>
   );
 }

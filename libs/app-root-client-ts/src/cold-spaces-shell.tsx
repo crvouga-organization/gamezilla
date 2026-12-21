@@ -134,7 +134,10 @@ function ColdSpacesBody(props: {
       }}
       emptyTitle={<Trans>No spaces yet</Trans>}
       emptyBody={
-        <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
+        <Trans>
+          Start a space for puzzles, bots or a game with friends. Spaces that
+          friends share with you show up here too.
+        </Trans>
       }
       listReadyTestId={Handles.spacesListReady}
       routes={tabs()}

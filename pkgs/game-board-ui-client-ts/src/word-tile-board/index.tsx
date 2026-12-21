@@ -195,10 +195,9 @@ function createPrecisionCenter(
   viewport: () => HTMLDivElement | undefined,
   root: () => HTMLDivElement | undefined,
   enlarged: () => boolean,
-  focusIndex: () => number
-): void {
-  const center = (): void => {
-    const index = focusIndex();
+  aim: () => number
+): (index: number) => void {
+  const centerOn = (index: number): void => {
     const element = viewport();
     if (!element || !enlarged()) return;
     const cell = root()?.querySelector<HTMLElement>(`[data-index="${index}"]`);
@@ -212,27 +211,37 @@ function createPrecisionCenter(
   };
   createEffect(
     () => (enlarged() ? viewport() : undefined),
-    (element) => (element ? watchPrecisionViewport(element, center) : undefined)
+    (element) =>
+      element
+        ? watchPrecisionViewport(element, () => centerOn(aim()))
+        : undefined
   );
+  return centerOn;
+}
+
+function middleOf(indexes: readonly number[]): number | undefined {
+  return indexes[Math.floor(indexes.length / 2)];
+}
+
+function createLastPlay(cells: () => readonly WordTileBoardCell[]) {
+  const where = (state: WordTileCellState): readonly number[] =>
+    cells().flatMap((cell, index) => (cell.state === state ? [index] : []));
+  const played = createMemo(() => middleOf(where('recent')));
+  const drafting = createMemo(() => where('tentative').length > 0);
+  return { played, arrived: () => (drafting() ? undefined : played()) };
 }
 
 function createFocusState(props: WordTileBoardProps) {
   const [selectedIndex, setFocusIndex] = createSignal<number>();
   const focusIndex = () => selectedIndex() ?? centreIndex(props);
-  return { focusIndex, setFocusIndex };
+  return { selectedIndex, focusIndex, setFocusIndex };
 }
 
-function createBoardView(props: WordTileBoardProps) {
-  const { focusIndex, setFocusIndex } = createFocusState(props);
-  const compact = createMediaQuery('(max-width: 639px)');
-  const enlarged = createMemo(() => compact() && !props.readOnly);
-  const cells = createStableCells(() => props.cells);
-  let element: HTMLDivElement | undefined;
-  const root = (): HTMLDivElement | undefined => element;
-  const setRoot = (value: HTMLDivElement): void => {
-    element = value;
-  };
-  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+function createBoardMoves(
+  props: WordTileBoardProps,
+  root: () => HTMLDivElement | undefined,
+  viewport: () => HTMLDivElement | undefined
+): void {
   const cue = useUiCue();
   const movable = createMemo(() =>
     !props.readOnly && props.dropBoardId && props.onMoveTile
@@ -246,7 +255,30 @@ function createBoardView(props: WordTileBoardProps) {
       startTileMove(board, event, { board: props, cue })
     );
   });
-  createPrecisionCenter(viewport, root, enlarged, focusIndex);
+}
+
+function createBoardView(props: WordTileBoardProps) {
+  const { selectedIndex, focusIndex, setFocusIndex } = createFocusState(props);
+  const compact = createMediaQuery('(max-width: 639px)');
+  const enlarged = createMemo(() => compact() && !props.readOnly);
+  const cells = createStableCells(() => props.cells);
+  let element: HTMLDivElement | undefined;
+  const root = (): HTMLDivElement | undefined => element;
+  const setRoot = (value: HTMLDivElement): void => {
+    element = value;
+  };
+  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+  createBoardMoves(props, root, viewport);
+  const lastPlay = createLastPlay(cells);
+  const centerOn = createPrecisionCenter(
+    viewport,
+    root,
+    enlarged,
+    () => selectedIndex() ?? lastPlay.played() ?? centreIndex(props)
+  );
+  createEffect(lastPlay.arrived, (index) => {
+    if (index !== undefined) centerOn(index);
+  });
   createEffect(
     () => props.cursor?.cell,
     (cursorCell) => {

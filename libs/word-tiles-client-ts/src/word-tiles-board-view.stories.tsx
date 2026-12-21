@@ -375,7 +375,7 @@ export const CheckingWords: Story = {
   },
 };
 
-/** More actions open under the row: undo and redo, passing and exchanging. */
+/** More opens over the rack and leaves the board where it is: the rarer tools, then, apart from them, exchanging and passing. */
 export const MoreActions: Story = {
   args: { position: MID_GAME },
   parameters: MID_GAME_TABLE,

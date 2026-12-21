@@ -10,6 +10,12 @@ const descriptionPlan = {
 } as const satisfies SectionPlan;
 const headingPlan = {
   direction: 'horizontal',
+  wrap: true,
+  align: 'center',
+  gap: 'sm',
+} as const satisfies SectionPlan;
+const barPlan = {
+  direction: 'horizontal',
   align: 'center',
   gap: 'sm',
 } as const satisfies SectionPlan;
@@ -54,6 +60,7 @@ export const recipes = {
   workflow: formPlan,
   chapter: { direction: 'vertical', gap: 'lg' },
   heading: headingPlan,
+  bar: barPlan,
   document: { direction: 'vertical', gap: '2xl' },
   directory: { direction: 'vertical', gap: 'xl' },
   recovery: {
@@ -429,6 +436,7 @@ export const recipes = {
     justify: 'center',
     role: 'group',
   },
+  moreActions: { direction: 'vertical', gap: 'sm', role: 'group' },
   wordActions: {
     direction: 'vertical',
     gap: 'sm',

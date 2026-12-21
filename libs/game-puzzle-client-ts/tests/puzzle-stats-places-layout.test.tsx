@@ -110,7 +110,7 @@ test('summary: the rating, played, solved and accuracy together, and the rows on
     '2 rated'
   );
   const latest = screen.getByTestId('chess-stats-latest');
-  expect(latest.textContent).toBe('Failed 1474');
+  expect(latest.textContent).toBe('Failed · Puzzle\u00a0rating\u00a01474');
   expect(latest.getAttribute('data-puzzle')).toBe('chess:b');
   expect(shown('chess-stats-rating-history-0')).toBe(false);
   expect(shown('chess-game-log-row-chess:a')).toBe(false);
@@ -125,6 +125,28 @@ test('summary, with nothing played: the log row says so', () => {
     'None yet'
   );
   expect(shown('chess-stats-latest')).toBe(false);
+});
+
+test('summary, with nothing played: says what starts the record', () => {
+  mount(
+    { screen: 'summary' },
+    { gameLog: [], stats: { ...VIEW.stats, totalPlayed: 0, totalSolved: 0 } }
+  );
+  expect(screen.getByTestId('chess-stats-first-run').textContent).toContain(
+    'Solve your first rated puzzle'
+  );
+  expect(screen.getByTestId('chess-stats-played').textContent).toBe('0');
+});
+
+test('summary, once a puzzle is played: no first-run note, and the running streak reads before the record', () => {
+  mount({ screen: 'summary' });
+  expect(shown('chess-stats-first-run')).toBe(false);
+  const current = screen.getByText('Streak');
+  const best = screen.getByText('Best 1');
+  expect(
+    current.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).not.toBe(0);
+  expect(screen.getByText('Provisional puzzle rating')).toBeVisible();
 });
 
 test('summary, while the history is unknown: one activity indicator and no figure', () => {
@@ -162,7 +184,7 @@ test('log: every puzzle played, and a row asks for its review', () => {
   );
   expect(
     screen.getByTestId('chess-game-log-row-chess:a-title').textContent
-  ).toBe('Solved 1437');
+  ).toBe('Solved · Puzzle\u00a0rating\u00a01437');
   expect(
     screen.getByTestId('chess-game-log-row-chess:b-change').textContent
   ).toBe('-12');

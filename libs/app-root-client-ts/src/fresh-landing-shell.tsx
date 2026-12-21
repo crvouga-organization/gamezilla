@@ -104,7 +104,7 @@ function StaticApplicationChrome(props: {
   return (
     <ActiveJourney history="document">
       <Application
-        status={<Section purpose="heading">{null}</Section>}
+        status={<Section purpose="bar">{null}</Section>}
         account={
           <AppHeaderGlobalMenuView
             identity={BOOT_GLOBAL_MENU_IDENTITY}

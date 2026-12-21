@@ -38,7 +38,8 @@ export function StopSpaceConfirmModal(
       message={
         <Trans>
           Everyone in it leaves and the space stops. It stays under Stopped
-          spaces, but nobody can join it again.
+          spaces, but nobody can join it again. To step away and keep it going,
+          minimize it instead.
         </Trans>
       }
       submitLabel={<Trans>Stop space</Trans>}
@@ -48,6 +49,11 @@ export function StopSpaceConfirmModal(
       successTitle={<Trans>Space stopped</Trans>}
       successBody={<Trans>Everyone in it is back in Spaces.</Trans>}
       errorTitle={<Trans>Couldn't stop space</Trans>}
+      errorBody={
+        <Trans>
+          The space is still going. Check your connection and try again.
+        </Trans>
+      }
       taskId="stop-space-confirm"
       submitDataSet={{ testid: Handles.spaceStopConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}

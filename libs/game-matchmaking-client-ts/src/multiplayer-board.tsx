@@ -4,6 +4,8 @@ import type {
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
+  MULTIPLAYER_SIDES,
+  multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
@@ -25,6 +27,7 @@ import type { SimulationReport } from './use-matched-cues';
 import { useMatchedSimulation } from './use-matched-simulation';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 import type { OwnBoard } from './use-own-board';
+import { useShownName } from './use-shown-name';
 
 const otherSide = (side: MultiplayerSide): MultiplayerSide =>
   side === 'white' ? 'black' : 'white';
@@ -125,6 +128,12 @@ function useStageBoardProps(
   props: StageProps,
   nearSide: () => MultiplayerSide
 ): GameFrameBoardProps {
+  const names = new Map(
+    MULTIPLAYER_SIDES.map((side) => [
+      side,
+      useShownName(() => multiplayerOwner(props.game, side)),
+    ])
+  );
   return {
     get position() {
       return boardPosition(props);
@@ -163,7 +172,10 @@ function useStageBoardProps(
       return multiplayerSideOf(props.game, props.myId);
     },
     get seats() {
-      return multiplayerSides(props.game).map((side) => ({ side }));
+      return multiplayerSides(props.game).map((side) => ({
+        side,
+        name: names.get(side)?.() || undefined,
+      }));
     },
     onAction: (action) => {
       void props.onMove(action);

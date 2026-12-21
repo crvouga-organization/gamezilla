@@ -31,13 +31,19 @@ export function SignOutConfirmationModal(
       visible={props.visible}
       onClose={props.onClose}
       title={<Trans>Sign out?</Trans>}
-      message={<Trans>You'll be signed out on this device.</Trans>}
+      message={
+        <Trans>
+          This device goes back to playing as a guest. Your other devices stay
+          signed in, and you can sign in here again at any time.
+        </Trans>
+      }
       submitLabel={<Trans>Sign out</Trans>}
       operation={operation}
       loadingLabel={<Trans>Signing out…</Trans>}
       successTitle={<Trans>Signed out</Trans>}
       successBody={<Trans>You're signed out on this device.</Trans>}
       errorTitle={<Trans>Couldn't sign out</Trans>}
+      errorBody={<Trans>Check your connection and try again.</Trans>}
       onError={onError}
       submitDataSet={{ testid: Handles.authSignOutConfirm }}
       successDataSet={{ testid: Handles.authSignedOut }}

@@ -4,6 +4,7 @@ import type { PrivacyActionAccess } from '@libs/account-privacy-client-ts/privac
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -88,7 +89,7 @@ test('permission changing during a request retains its failure and retry outcome
   flush();
   expect(screen.getByTestId('privacy-export-request')).toBeDefined();
   rejectRequest?.(
-    new Error('The request was refused. Sign in, then try again.')
+    explained('The request was refused. Sign in, then try again.')
   );
   await waitFor(() => expect(screen.getByTestId('toast-retry')).toBeDefined());
   expect(screen.getByTestId('toast').textContent).toContain(

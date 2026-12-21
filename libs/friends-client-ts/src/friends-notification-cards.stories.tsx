@@ -111,10 +111,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A friend request (opens a decision) and an accepted request (opens the profile). */
+/**
+ * A friend request answered on its card with Accept and Decline, and an
+ * accepted request (opens the profile).
+ */
 export const FriendCards: Story = {};
 
-/** Pressing a friend request opens Accept / Decline with the sender's profile. */
+/** Accept on the card answers the request without leaving the inbox. */
+export const AcceptInPlace: Story = {
+  args: { actions: storyCardActions() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = Handles.notificationsFriendRequestCard('avery');
+    await userEvent.click(await canvas.findByTestId(`${card}-accept`));
+    await expect(args.actions.performAction).toHaveBeenCalledWith(
+      REQUEST.id,
+      'accept'
+    );
+  },
+};
+
+/**
+ * Pressing a friend request's words opens it with the sender's picture,
+ * the same two answers and a way to their profile.
+ */
 export const FriendRequestDecision: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -141,9 +161,13 @@ export const AnswerPending: Story = {
       await canvas.findByTestId(Handles.notificationsFriendRequestCard('avery'))
     );
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('button', { name: 'Accept' }));
+    await userEvent.click(
+      await body.findByTestId(Handles.notificationsFriendRequestAccept('avery'))
+    );
     await expect(
-      await body.findByRole('button', { name: 'Decline' })
+      await body.findByTestId(
+        Handles.notificationsFriendRequestDecline('avery')
+      )
     ).toBeDisabled();
     outlastLoadingDelay(canvasElement);
     await expect(
@@ -166,7 +190,11 @@ export const AnswerFailed: Story = {
       await canvas.findByTestId(Handles.notificationsFriendRequestCard('avery'))
     );
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('button', { name: 'Decline' }));
+    await userEvent.click(
+      await body.findByTestId(
+        Handles.notificationsFriendRequestDecline('avery')
+      )
+    );
     await expect(await body.findByText("Couldn't decline")).toBeVisible();
     await expect(await body.findByText('Friend request')).toBeVisible();
   },

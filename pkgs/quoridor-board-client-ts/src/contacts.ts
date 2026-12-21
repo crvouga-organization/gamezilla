@@ -1,4 +1,4 @@
-import { type Point, wallAtPoint } from './wall-at-point';
+import { type Point, type WallReach, wallAtPoint } from './wall-at-point';
 
 export type BoardInput = {
   readonly canRotate?: boolean;
@@ -7,6 +7,7 @@ export type BoardInput = {
   readonly tool: 'h' | 'v' | 'move';
   readonly pawn: string;
   readonly direct: boolean;
+  readonly reach?: WallReach | undefined;
   onWallPreview(wall: string | null): void;
   onWall(wall: string): void;
   onIllegalPawn(): void;
@@ -50,7 +51,7 @@ export class BoardContacts {
       !this.input.interactive
     )
       return;
-    const wall = wallAtPoint(this.board, point(e), this.input.dimension ?? 9);
+    const wall = this.wallAt(point(e));
     if (!wall) return this.leave();
     this.hovering = true;
     this.input.onWallPreview(wall);
@@ -61,6 +62,15 @@ export class BoardContacts {
     private readonly input: BoardInput
   ) {}
 
+  private wallAt(p: Point): string | null {
+    return wallAtPoint(
+      this.board,
+      p,
+      this.input.dimension ?? 9,
+      this.input.reach ?? 'groove'
+    );
+  }
+
   down(e: PointerEvent): void {
     if (e.button !== 0 || !(e.target instanceof Element)) return;
     const cell = e.target.closest<HTMLElement>('[data-cell]');
@@ -70,7 +80,7 @@ export class BoardContacts {
       this.suppressClick = false;
       const wall =
         this.input.interactive && this.input.direct
-          ? wallAtPoint(this.board, point(e), this.input.dimension ?? 9)
+          ? this.wallAt(point(e))
           : null;
       this.grip = {
         origin: point(e),
@@ -109,7 +119,7 @@ export class BoardContacts {
     grip.dragged = true;
     if (!this.input.interactive) return;
     if (grip.wall) {
-      const preview = wallAtPoint(this.board, p, this.input.dimension ?? 9);
+      const preview = this.wallAt(p);
       if (grip.wall.preview === preview) return;
       grip.wall.preview = preview;
       this.input.onWallPreview(preview);

@@ -4,7 +4,7 @@ import { definePrimitive } from '@ui-sdk/core';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { For, Show } from 'solid-js';
-import { ChevronDownIcon, ChevronUpIcon } from '../icons';
+import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../icons';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';
 import {
@@ -61,6 +61,7 @@ export type TableBodyProps<R> = {
   readonly label?: string | undefined;
   readonly onRowPress?: ((row: R) => void) | undefined;
   readonly rowLabel?: ((row: R) => string) | undefined;
+  readonly compactRow: (row: R) => JSX.Element;
   readonly testId?: string | undefined;
   readonly sort: TableSort | undefined;
   readonly onSort: (sort: TableSort) => void;
@@ -95,6 +96,13 @@ function WideRow<R>(props: { table: TableBodyProps<R>; row: R }): JSX.Element {
           </td>
         )}
       </For>
+      <Show when={pressable()}>
+        <td class="w-px pe-ui-sm align-middle" aria-hidden="true">
+          <span class="box items-center justify-center">
+            <ChevronRightIcon size="md" tone="secondary" />
+          </span>
+        </td>
+      </Show>
     </ActionRow>
   );
 }
@@ -124,7 +132,7 @@ function HeaderCell<R>(props: {
       <Show when={props.column.sortValue !== undefined} fallback={label}>
         <SdkButton
           type="button"
-          class="clickable inline-flex flex-row items-center gap-ui-xs min-h-8 rounded-sm focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2"
+          class="clickable hitTarget inline-flex flex-row items-center gap-ui-xs min-h-8 rounded-sm focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2"
           onClick={() => {
             cue('press-secondary');
             props.table.onSort(nextSort(props.table.sort, props.column.key));
@@ -166,6 +174,9 @@ export function WideTable<R>(props: { table: TableBodyProps<R> }): JSX.Element {
           <For each={props.table.columns}>
             {(column) => <HeaderCell table={props.table} column={column} />}
           </For>
+          <Show when={props.table.onRowPress !== undefined}>
+            <td class="w-px" aria-hidden="true" />
+          </Show>
         </tr>
       </thead>
       <tbody>

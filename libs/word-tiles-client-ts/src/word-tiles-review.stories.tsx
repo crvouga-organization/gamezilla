@@ -54,6 +54,7 @@ const REVIEW_GAME = {
   }) => (
     <WordTilesBoardView
       position={shown.position}
+      replay
       lastAction={shown.lastAction}
       suggested={shown.suggested}
       orientation="white"

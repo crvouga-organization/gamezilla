@@ -26,21 +26,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The editor menu: username and avatar, the social profile (about, location
- * and interests; social privacy), and account privacy, each with what it
- * changes.
+ * The editor menu: how the person appears (username and avatar with their
+ * current values, location and play style), then who may see them (social
+ * privacy) and what happens to their data (account privacy).
  */
 export const Menu: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('heading', { name: 'Player identity' })
+      await canvas.findByRole('heading', { name: 'How you appear' })
     ).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: /Username.*@avery/ })
     ).toBeVisible();
     await expect(
-      canvas.getByRole('heading', { name: 'Account data' })
+      canvas.getByRole('heading', { name: 'Privacy and data' })
     ).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: /Account privacy/ })
@@ -56,7 +56,9 @@ export const Failed: Story = {
   args: { status: 'failed', identity: null },
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await page.findByRole('button', { name: 'Retry' }));
+    await userEvent.click(
+      await page.findByRole('button', { name: 'Try again' })
+    );
     await expect(args.onRetry).toHaveBeenCalledOnce();
   },
 };

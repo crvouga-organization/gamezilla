@@ -40,6 +40,9 @@
   grid-template-columns: repeat(var(--path-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--path-rows), minmax(0, 1fr));
 }
+.board:not([data-hex]) .cell {
+  contain: layout style;
+}
 .cell {
   position: relative;
   display: grid;
@@ -129,11 +132,26 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  contain: strict;
   pointer-events: none;
+}
+.canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  contain: strict;
+  pointer-events: none;
+}
+.board[data-canvas-drag="active"] .lines[data-layer="cables"][data-live],
+.board[data-canvas-drag="all"] .lines[data-layer="cables"],
+.board[data-canvas-drag="all"] .lines[data-layer="ghosts"] {
+  visibility: hidden;
 }
 .board:not([data-native-stroke]) .lines[data-live],
 .lines[data-live]:not([data-layer="cables"]) {
-  contain: paint;
   will-change: transform;
 }
 .lines[data-buffered] {

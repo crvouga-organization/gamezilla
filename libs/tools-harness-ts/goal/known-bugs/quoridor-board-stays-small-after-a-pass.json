@@ -1,0 +1,4 @@
+{
+  "summary": "The stage zoomed a Quoridor board out to make room for the Pass button and kept that zoom after the pass, leaving the board 352px wide on a 390px phone with room to spare. The zoom now relaxes whenever the board gets shorter.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/self-fitting-stage.test.ts"
+}

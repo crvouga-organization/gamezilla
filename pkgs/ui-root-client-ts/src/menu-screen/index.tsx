@@ -24,7 +24,8 @@ export type MenuScreenProps = Pick<
 
 /**
  * Routed preferences and destination groups, with one scrolling column. On
- * desktop its sections put their labels beside their rows.
+ * desktop its sections put their labels beside their rows, and the rows
+ * keep to a 640px reading width, so a switch stays near its label.
  */
 export function MenuScreen(props: MenuScreenProps): JSX.Element {
   const mode = useLayoutMode();

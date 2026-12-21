@@ -1,83 +1,132 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { AccountDeviceMetaPair } from './account-device-meta-pair';
 import type { AccountDeviceView } from './account-device-view';
 import {
-  EM_DASH,
+  formatModelLine,
   formatOsLine,
   formatPlatform,
   formatTimestamp,
+  knownOrNull,
 } from './device-parsers';
 
 export type AccountDeviceMetaGridProps = {
   readonly device: AccountDeviceView;
 };
 
-function appLabel(device: AccountDeviceView): string {
-  const version = device.appVersion;
-  const build = device.appBuildNumber;
-  return version === null && build === null
-    ? EM_DASH
-    : [version, build !== null ? `(${build})` : null]
-        .filter((v) => v !== null)
-        .join(' ');
+function appVersion(device: AccountDeviceView): string | null {
+  const parts = [
+    device.appVersion,
+    device.appBuildNumber === null ? null : `(${device.appBuildNumber})`,
+  ].filter((part) => part !== null);
+  return parts.length === 0 ? null : parts.join(' ');
 }
 
-function MetaPair(props: {
+function KnownPair(props: {
   readonly label: JSX.Element;
-  readonly value: string;
+  readonly value: string | null;
 }): JSX.Element {
   return (
-    <AccountDeviceMetaPair
-      label={props.label}
-      valueAtom={<Phrase purpose="citation">{props.value}</Phrase>}
-    />
+    <Show when={props.value}>
+      {(value) => (
+        <AccountDeviceMetaPair
+          label={props.label}
+          valueAtom={<Phrase purpose="citation">{value()}</Phrase>}
+        />
+      )}
+    </Show>
   );
 }
 
-/** Detail rows for a device's meta attributes. */
+function useAppLine(): (device: AccountDeviceView) => string | null {
+  const { t } = useLingui();
+  return (device) => {
+    const version = appVersion(device);
+    const platform = device.platform?.toLowerCase() ?? null;
+    if (platform === null) return version;
+    const kind =
+      platform === 'web'
+        ? t`Web app`
+        : t`${formatPlatform(device.platform)} app`;
+    return version === null ? kind : `${kind} ${version}`;
+  };
+}
+
+function DeviceFacts(props: AccountDeviceMetaGridProps): JSX.Element {
+  const appLine = useAppLine();
+  const model = () =>
+    knownOrNull(
+      formatModelLine(props.device.deviceBrand, props.device.deviceModelName)
+    );
+  const system = () =>
+    knownOrNull(formatOsLine(props.device.osName, props.device.osVersion));
+  const app = () => appLine(props.device);
+  const unknown = () => model() === null && system() === null && app() === null;
+  return (
+    <Collection scope="topic" title={<Trans>Device</Trans>}>
+      <KnownPair label={<Trans>Model</Trans>} value={model()} />
+      <KnownPair label={<Trans>System</Trans>} value={system()} />
+      <KnownPair label={<Trans>App</Trans>} value={app()} />
+      <Show when={unknown()}>
+        <Entry
+          behavior="read"
+          title={<Trans>This device has not shared any details</Trans>}
+        />
+      </Show>
+    </Collection>
+  );
+}
+
+function DeviceActivity(props: AccountDeviceMetaGridProps): JSX.Element {
+  const known = (value: string | null) =>
+    value === null ? null : formatTimestamp(value);
+  return (
+    <Collection
+      scope="topic"
+      title={<Trans>Activity</Trans>}
+      note={
+        <Show when={!props.device.current}>
+          <Trans>
+            Not your device? Open Devices and choose Sign out of all devices.
+          </Trans>
+        </Show>
+      }
+    >
+      <KnownPair
+        label={<Trans>First used</Trans>}
+        value={known(props.device.firstSeenAt ?? props.device.createdAt)}
+      />
+      <KnownPair
+        label={<Trans>Last active</Trans>}
+        value={known(props.device.lastSeenAt)}
+      />
+      <Show when={props.device.current}>
+        <KnownPair
+          label={<Trans>Signed in until</Trans>}
+          value={known(props.device.latestSessionExpiresAt)}
+        />
+      </Show>
+    </Collection>
+  );
+}
+
+/**
+ * What the device is and when it was used, known facts only: an unknown
+ * value has no row instead of a dash.
+ */
 export function AccountDeviceMetaGrid(
   props: AccountDeviceMetaGridProps
 ): JSX.Element {
   return (
     <>
-      <Collection scope="topic" title={<Trans>Device</Trans>}>
-        <MetaPair
-          label={<Trans>Platform</Trans>}
-          value={formatPlatform(props.device.platform)}
-        />
-        <MetaPair
-          label={<Trans>OS</Trans>}
-          value={formatOsLine(props.device.osName, props.device.osVersion)}
-        />
-        <MetaPair
-          label={<Trans>Device name</Trans>}
-          value={props.device.deviceName ?? EM_DASH}
-        />
-        <MetaPair
-          label={<Trans>Model</Trans>}
-          value={props.device.deviceModelName ?? EM_DASH}
-        />
-        <MetaPair label={<Trans>App</Trans>} value={appLabel(props.device)} />
-      </Collection>
-      <Collection scope="topic" title={<Trans>Activity</Trans>}>
-        <MetaPair
-          label={<Trans>First seen</Trans>}
-          value={formatTimestamp(props.device.firstSeenAt)}
-        />
-        <MetaPair
-          label={<Trans>Last seen</Trans>}
-          value={formatTimestamp(props.device.lastSeenAt)}
-        />
-        <MetaPair
-          label={<Trans>Created</Trans>}
-          value={formatTimestamp(props.device.createdAt)}
-        />
-      </Collection>
+      <DeviceFacts device={props.device} />
+      <DeviceActivity device={props.device} />
     </>
   );
 }

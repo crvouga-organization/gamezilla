@@ -299,13 +299,13 @@ async function runSokobanAndQuickActionScenarios(
     category: 'space-game-open',
     act: () =>
       page.getByText('Play First push', { exact: true }).first().click(),
-    waitReady: () => waitVisible(page.getByText(/Moves 0 · Pushes 0/).first()),
+    waitReady: () => waitVisible(page.getByText(/0 moves, 0 pushes/).first()),
   });
   await measureInteraction(ctx, {
     id: 'game:sokoban-move-key',
     category: 'game-action',
     act: () => page.keyboard.press('ArrowRight'),
-    waitReady: () => waitVisible(page.getByText(/Moves 1 · Pushes 0/).first()),
+    waitReady: () => waitVisible(page.getByText(/1 move, 0 pushes/).first()),
   });
   await runSokobanBackWalkthrough(ctx);
 }

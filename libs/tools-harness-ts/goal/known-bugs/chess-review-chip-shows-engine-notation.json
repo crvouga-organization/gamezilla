@@ -1,0 +1,4 @@
+{
+  "summary": "The chess review put the engine's evaluation on every move as '+0.9', 'M2' or '1–0', which a player who is not an engine user cannot read. The chip now says who stands better in words ('White better', 'Mate in 2', 'White won').",
+  "regressionTest": "libs/chess-root-client-ts/tests/chess-standing.test.ts"
+}

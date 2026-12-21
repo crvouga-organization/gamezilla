@@ -27,7 +27,7 @@ test('all-time figures stay distinct from the five dated match results', () => {
   expect(feed.getAllByText('Draw')).toHaveLength(1);
 });
 
-test('an empty match record shows zero and explains where to find an opponent', () => {
+test('an empty match record says there are no matches yet, with no row of zeros, and explains where to find an opponent', () => {
   const { container } = renderWithI18n(() => (
     <ProfileMatchActivityView
       state={EMPTY_ACTIVITY}
@@ -35,10 +35,11 @@ test('an empty match record shows zero and explains where to find an opponent', 
     />
   ));
   const view = within(container);
-  expect(view.getByTestId('profile-matches-won').textContent).toContain('0');
-  expect(
-    view.getByTestId('profile-match-activity-empty').textContent
-  ).toContain('Find an opponent in a space');
+  expect(view.queryByTestId('profile-matches-finished')).toBeNull();
+  expect(view.queryByTestId('profile-matches-won')).toBeNull();
+  const empty = view.getByTestId('profile-match-activity-empty').textContent;
+  expect(empty).toContain('No matches yet');
+  expect(empty).toContain('Find an opponent in a space');
   expect(view.queryByTestId('profile-match-activity-feed')).toBeNull();
 });
 

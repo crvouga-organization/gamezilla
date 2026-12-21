@@ -8,6 +8,7 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Credential } from '@pkgs/ui-semantic-client-ts/semantic-field';
 
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -31,19 +32,17 @@ export type SignInMethodsSectionProps = {
   readonly methods: SignInMethodsView;
   /** The method whose removal is being confirmed. */
   readonly removing: SignInMethodId | null;
-  /** Connects a provider; rejects with the message its row shows. */
+  /** Connects a provider; rejects when it could not. */
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
   readonly onRemove: (method: SignInMethodId) => void;
   readonly onCancelRemove: () => void;
-  /** Removes `removing`; rejects with the message the dialog shows. */
+  /** Removes `removing`; rejects when it could not. */
   readonly onConfirmRemove: () => Promise<void>;
 };
 
 export function SignInMethodsSection(
   props: SignInMethodsSectionProps
 ): JSX.Element {
-  const identities = () => props.methods.identities;
-  const removable = () => identities().length > 1;
   return (
     <Section purpose="form" testId={Handles.accountSignInMethods}>
       <AccountSyncErrorNotice failed={props.methods.syncFailed}>
@@ -55,33 +54,11 @@ export function SignInMethodsSection(
         when={props.methods.status === 'ready'}
         fallback={<MethodsArriving providers={props.methods.providers} />}
       >
-        <Collection
-          scope="topic"
-          title={<Trans>Sign-in methods</Trans>}
-          summary={<Trans>How you sign in</Trans>}
-          requirement={<RemoveMethodFooter removable={removable()} />}
-        >
-          <EmailMethodRow
-            identity={
-              identities().find((row) => row.provider === 'email') ?? null
-            }
-            removable={removable()}
-            onRemove={() => props.onRemove('email')}
-          />
-          <For each={props.methods.providers}>
-            {(provider) => (
-              <SignInMethodRow
-                provider={provider}
-                identity={
-                  identities().find((row) => row.provider === provider) ?? null
-                }
-                removable={removable()}
-                onRemove={props.onRemove}
-                onConnect={props.onConnect}
-              />
-            )}
-          </For>
-        </Collection>
+        <MethodsReady
+          methods={props.methods}
+          onConnect={props.onConnect}
+          onRemove={props.onRemove}
+        />
       </Show>
       <UnlinkMethodModal
         provider={props.removing}
@@ -89,6 +66,65 @@ export function SignInMethodsSection(
         onConfirm={props.onConfirmRemove}
       />
     </Section>
+  );
+}
+
+function MethodsReady(
+  props: Pick<SignInMethodsSectionProps, 'methods' | 'onConnect' | 'onRemove'>
+): JSX.Element {
+  const identities = () => props.methods.identities;
+  const removable = () => identities().length > 1;
+  const linked = (method: SignInMethodId) =>
+    identities().find((row) => row.provider === method) ?? null;
+  const nothingKnown = () =>
+    identities().length === 0 && props.methods.providers.length === 0;
+  return (
+    <Show
+      when={!nothingKnown()}
+      fallback={
+        <Collection
+          scope="topic"
+          title={<Trans>Sign-in methods</Trans>}
+          summary={<Trans>How you sign in</Trans>}
+        >
+          <Entry
+            behavior="read"
+            title={<Trans>No sign-in methods to show yet</Trans>}
+            description={
+              <Trans>They appear once this device has synced.</Trans>
+            }
+          />
+        </Collection>
+      }
+    >
+      <Collection
+        scope="topic"
+        title={<Trans>Sign-in methods</Trans>}
+        summary={<Trans>How you sign in</Trans>}
+        requirement={<RemoveMethodFooter removable={removable()} />}
+      >
+        <Show when={linked('email')}>
+          {(email) => (
+            <EmailMethodRow
+              identity={email()}
+              removable={removable()}
+              onRemove={() => props.onRemove('email')}
+            />
+          )}
+        </Show>
+        <For each={props.methods.providers}>
+          {(provider) => (
+            <SignInMethodRow
+              provider={provider}
+              identity={linked(provider)}
+              removable={removable()}
+              onRemove={props.onRemove}
+              onConnect={props.onConnect}
+            />
+          )}
+        </For>
+      </Collection>
+    </Show>
   );
 }
 
@@ -103,15 +139,21 @@ function MethodsArriving(props: {
       summary={<Trans>How you sign in</Trans>}
       requirement={<RemoveMethodFooter removable={false} />}
     >
-      <For each={['email' as const, ...props.providers]}>
+      <For each={props.providers}>
         {(method) => (
           <Entry
             behavior="read"
             title={providerName(i18n(), method)}
-            description={<Trans>Loading sign-in methods…</Trans>}
+            description={<Trans>Checking…</Trans>}
           />
         )}
       </For>
+      <Show when={props.providers.length === 0}>
+        <Entry
+          behavior="read"
+          title={<Trans>Loading your sign-in methods…</Trans>}
+        />
+      </Show>
     </Collection>
   );
 }
@@ -138,24 +180,24 @@ function RemoveMethodFooter(props: {
 }
 
 function EmailMethodRow(props: {
-  readonly identity: LinkedIdentity | null;
+  readonly identity: LinkedIdentity;
   readonly removable: boolean;
   readonly onRemove: () => void;
 }): JSX.Element {
-  const { i18n, t } = useLingui();
+  const { i18n } = useLingui();
   const id = Handles.accountUnlinkProvider('email');
   return (
     <Credential
       method="email"
       name={providerName(i18n(), 'email')}
-      address={props.identity?.email ?? t`Not connected`}
+      address={
+        <Narrative purpose="recordName">{props.identity.email ?? ''}</Narrative>
+      }
       testId={Handles.accountSignInMethod('email')}
       change={
-        !props.identity
-          ? { state: 'unavailable' }
-          : props.removable
-            ? { state: 'removable', remove: () => props.onRemove(), testId: id }
-            : { state: 'required', testId: id }
+        props.removable
+          ? { state: 'removable', remove: () => props.onRemove(), testId: id }
+          : { state: 'required', testId: id }
       }
     />
   );

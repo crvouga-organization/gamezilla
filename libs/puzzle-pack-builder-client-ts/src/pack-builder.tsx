@@ -16,6 +16,7 @@ import {
 } from '@libs/puzzle-draft-client-ts/use-content-author-workspace';
 import type { useContentDraftSave } from '@libs/puzzle-draft-client-ts/use-content-draft-save';
 import { useContentAuthorPublication } from '@libs/puzzle-publication-client-ts/author-publication';
+import type { PackGap } from '@libs/puzzle-publication-client-ts/content-publication-steps';
 import { BuilderWorkspace } from '@libs/puzzle-workspace-client-ts/builder-workspace';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
@@ -59,6 +60,12 @@ function waitingDrafts(
   });
 }
 
+function packGapOf(definition: string): PackGap | null {
+  const pack = decodePackDefinition(definition);
+  if (pack === null) return 'unreadable';
+  return pack.items.length === 0 ? 'empty' : null;
+}
+
 function PackPreview(props: { definition: string }) {
   const nav = useContentPlace();
   const selected = () => {
@@ -72,20 +79,46 @@ function PackPreview(props: { definition: string }) {
       definition={props.definition}
       puzzleId={selected()}
       onSelect={preview}
+      onAddPuzzles={() => nav.open({ screen: 'board' })}
       onBack={() => preview(null)}
     />
   );
 }
 
-export function PackBuilder(props: BuilderInput) {
+function usePackStanding(
+  props: BuilderInput,
+  writer: ReturnType<typeof useContentDraftSave>
+) {
   const { t } = useLingui();
+  const data = useContentLibraryState();
+  const text = useContentText();
+  const nav = useContentPlace();
+  const definition = () => writer.body().definition;
+  const waiting = createMemo(() =>
+    waitingDrafts(definition(), data.content(), t`Untitled draft`, text)
+  );
+  const packGap = createMemo(() => packGapOf(definition()));
+  const otherCopies = createMemo(() =>
+    data
+      .content()
+      .drafts.some(
+        (draft) =>
+          draft.document_id === props.document.id &&
+          draft.id !== writer.draftId()
+      )
+  );
+  const openCopies = () =>
+    otherCopies() ? () => nav.open({ screen: 'copies' }) : undefined;
+  return { waiting, packGap, openCopies };
+}
+
+export function PackBuilder(props: BuilderInput) {
   const workspace = useContentAuthorWorkspace(
     () => props.document,
     () => props.initial
   );
   const { writer, history } = workspace;
   const data = useContentLibraryState();
-  const text = useContentText();
   const { adopting, setAdopting } = useAdoption(data, writer);
   const tools = useContentPackEdit({
     get documentId() {
@@ -103,12 +136,11 @@ export function PackBuilder(props: BuilderInput) {
     tools.change.loading() ||
     tools.create.phase() === 'loading';
   const definition = () => writer.body().definition;
-  const waiting = createMemo(() =>
-    waitingDrafts(definition(), data.content(), t`Untitled draft`, text)
-  );
+  const { waiting, packGap, openCopies } = usePackStanding(props, writer);
   const document = () => props.document;
   const publication = useContentAuthorPublication(document, writer, {
     waiting,
+    packGap,
   });
   return (
     <BuilderWorkspace
@@ -118,12 +150,15 @@ export function PackBuilder(props: BuilderInput) {
       workspace={workspace}
       publication={publication}
       editingLocked={locked()}
+      previewable={packGap() !== 'unreadable'}
       stage={
         <ContentPackEditor
           writer={writer}
           disabled={writer.saving() || locked() || workspace.conflicted()}
           tools={tools}
           onRemove={setRemoving}
+          onChooseCopy={openCopies()}
+          onReturnToLibrary={props.onReturnToLibrary}
         />
       }
       preview={<PackPreview definition={definition()} />}

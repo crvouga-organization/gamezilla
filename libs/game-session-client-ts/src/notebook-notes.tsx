@@ -46,8 +46,12 @@ function EditNote(props: {
       operation={save}
       loadingLabel={<Trans>Saving note…</Trans>}
       successTitle={<Trans>Note updated</Trans>}
-      errorTitle={
-        <Trans>Couldn’t save the note on this device. Try again.</Trans>
+      errorTitle={<Trans>Couldn't save the note on this device</Trans>}
+      errorBody={
+        <Trans>
+          Your earlier note is unchanged. Go back to keep what you wrote, then
+          try again.
+        </Trans>
       }
       dismissDataSet={{ testid: 'companion-note-done' }}
       onClose={props.close}

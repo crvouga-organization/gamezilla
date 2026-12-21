@@ -189,7 +189,7 @@ export const PackWithFigures: Story = {
     ).toHaveTextContent('4 of 12');
     await expect(
       await canvas.findByTestId('puzzle-attempt-status-figures')
-    ).toHaveTextContent('Moves 12 · Pushes 3');
+    ).toHaveTextContent('12 moves, 3 pushes');
   },
 };
 
@@ -236,6 +236,32 @@ export const ConfirmRestart: Story = {
         />
       ),
     }),
+};
+
+/** The restart did not happen: the kept position is named, and it can be tried again. */
+export const RestartFailed: Story = {
+  render: (args) =>
+    render({
+      ...args,
+      confirms: (
+        <ContentAttemptRestartConfirm
+          tools={{
+            asking: () => true,
+            close: fn(),
+            restart: fn(() => Promise.reject(new Error('offline'))),
+            open: fn(),
+          }}
+        />
+      ),
+    }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('content-restart-confirm'));
+    await expect(
+      await page.findByText("Couldn't restart this puzzle")
+    ).toBeVisible();
+    await expect(page.queryByText('offline')).toBeNull();
+  },
 };
 
 /** The one control onward opens where the attempt stands. */

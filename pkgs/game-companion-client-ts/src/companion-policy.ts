@@ -1,3 +1,5 @@
+import { fitCommands } from '@pkgs/game-ui-client-ts/game-action-bar';
+
 type PuzzlePlayStatus =
   | 'idle'
   | 'solving'
@@ -137,4 +139,55 @@ export function puzzlePlan(facts: {
     measure: facts.supportsMoveBrowsing ? 'width' : 'fit',
     reveal: facts.task === 'correction',
   } as const;
+}
+
+export type BarCommandId =
+  | 'hint'
+  | 'solution'
+  | 'retry'
+  | 'next'
+  | 'skip'
+  | 'latest'
+  | 'start'
+  | 'back'
+  | 'forward'
+  | 'end'
+  | 'share';
+
+const COMMAND_RANK: Readonly<Record<BarCommandId, number>> = {
+  hint: 0,
+  solution: 0,
+  retry: 0,
+  next: 0,
+  skip: 1,
+  latest: 2,
+  back: 3,
+  forward: 3,
+  start: 4,
+  end: 4,
+  share: 5,
+};
+
+const BUTTON_STEP = 64;
+const BAR_INSET = 8;
+const PRIMARY_GAP = 4;
+const ROW_SHARE_BESIDE_PRIMARY = 0.68;
+
+function slotsIn(row: number): number {
+  return Math.max(1, Math.floor((row + PRIMARY_GAP) / BUTTON_STEP));
+}
+
+export function rowSlotsAlone(stageWidth: number): number {
+  if (stageWidth <= 0) return Number.POSITIVE_INFINITY;
+  return slotsIn(stageWidth - BAR_INSET);
+}
+
+export function rowSlotsBesidePrimary(stageWidth: number): number {
+  if (stageWidth <= 0) return Number.POSITIVE_INFINITY;
+  const bar = stageWidth - BAR_INSET;
+  return slotsIn((bar - PRIMARY_GAP) * ROW_SHARE_BESIDE_PRIMARY);
+}
+
+export function fitBarCommands(ids: readonly BarCommandId[], slots: number) {
+  return fitCommands(ids, slots, (id) => COMMAND_RANK[id]);
 }

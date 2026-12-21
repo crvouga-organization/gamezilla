@@ -27,11 +27,8 @@ export type PopulationOperationFailure =
   | 'failed';
 
 export class PopulationOperationError extends Error {
-  constructor(
-    readonly failure: PopulationOperationFailure,
-    message: string
-  ) {
-    super(message);
+  constructor(readonly failure: PopulationOperationFailure) {
+    super(`population operation: ${failure}`);
     this.name = 'PopulationOperationError';
   }
 }
@@ -46,20 +43,8 @@ export type PopulationOperationDeps = {
   readonly waitMs?: number;
 };
 
-const MESSAGES: Readonly<Record<PopulationOperationFailure, string>> = {
-  offline: 'Connect to run this operation.',
-  not_found: 'That Synthetic User no longer exists. Refresh and try again.',
-  conflict: 'The settings changed elsewhere. Refresh and try again.',
-  refused: 'The change was not accepted. Refresh and try again.',
-  unresolved:
-    'The result could not be confirmed. Refresh to see the current state before trying again.',
-  pending:
-    'Still working on the server. Refresh later to see whether it finished.',
-  failed: 'The change could not be made. Refresh and try again.',
-};
-
 function failure(kind: PopulationOperationFailure): PopulationOperationError {
-  return new PopulationOperationError(kind, MESSAGES[kind]);
+  return new PopulationOperationError(kind);
 }
 
 function isSettled(outcome: OperationOutcome<unknown>): boolean {

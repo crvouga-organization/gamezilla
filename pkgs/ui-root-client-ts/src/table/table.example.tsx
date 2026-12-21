@@ -20,6 +20,17 @@ const GAMES: readonly Game[] = [
   { id: 'g3', opponent: 'Linus', result: 'Draw', moves: 72 },
 ];
 
+function GameBrief(props: { game: Game }): JSX.Element {
+  return (
+    <>
+      <P variant="rowTitle">{props.game.opponent}</P>
+      <P variant="caption">{`${props.game.result} · ${props.game.moves} moves`}</P>
+    </>
+  );
+}
+
+const brief = (game: Game): JSX.Element => <GameBrief game={game} />;
+
 const COLUMNS: readonly TableColumn<Game>[] = [
   {
     key: 'opponent',
@@ -50,6 +61,7 @@ function PressableTable(): JSX.Element {
         columns={COLUMNS}
         rows={GAMES}
         rowKey={(game) => game.id}
+        compactRow={brief}
         onRowPress={(game) => setOpened(game.opponent)}
         rowLabel={(game) => `Open game against ${game.opponent}`}
       />
@@ -84,12 +96,13 @@ const CENTERED_COLUMNS: readonly TableColumn<Game>[] = [
 
 function ReadOnlySection(): JSX.Element {
   return (
-    <ExampleSection title="Read-only, with caption (a list of fields on phones)">
+    <ExampleSection title="Read-only, with caption (one summary per row on phones)">
       <Table
         caption="Standings"
         columns={COLUMNS}
         rows={GAMES}
         rowKey={(game) => game.id}
+        compactRow={brief}
       />
     </ExampleSection>
   );
@@ -103,6 +116,7 @@ function SortableSection(): JSX.Element {
         columns={SORTABLE_COLUMNS}
         rows={GAMES}
         rowKey={(game) => game.id}
+        compactRow={brief}
         defaultSort={{ key: 'moves', direction: 'descending' }}
       />
     </ExampleSection>
@@ -117,6 +131,7 @@ function CenteredAndEmptySections(): JSX.Element {
           columns={CENTERED_COLUMNS}
           rows={GAMES}
           rowKey={(game) => game.id}
+          compactRow={brief}
         />
       </ExampleSection>
       <ExampleSection title="Empty">
@@ -125,6 +140,7 @@ function CenteredAndEmptySections(): JSX.Element {
           columns={COLUMNS}
           rows={[]}
           rowKey={(game) => game.id}
+          compactRow={brief}
           empty={
             <EmptyState
               variant="compact"

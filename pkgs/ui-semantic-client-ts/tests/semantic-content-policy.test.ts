@@ -193,4 +193,6 @@ test('report actions stay distinct from a plain block in keyed menus', () => {
   ];
   expect(rows[0]?.id).toBe('block');
   expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+  const [plain, ...reports] = rows;
+  for (const report of reports) expect(report.icon).not.toBe(plain?.icon);
 });

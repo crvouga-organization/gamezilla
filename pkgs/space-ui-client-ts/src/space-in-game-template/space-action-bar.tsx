@@ -1,9 +1,21 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
+import {
+  Maximize2Icon,
+  Minimize2Icon,
+  RefreshCwIcon,
+} from '@pkgs/ui-root-client-ts/icons';
 import { OverflowMenuButton } from '@pkgs/ui-root-client-ts/overflow-menu-button';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  For,
+  Show,
+  useContext,
+} from 'solid-js';
 import type { SpaceGameAction } from '../space-types';
 import { spaceDataSet } from '../space-types';
 import styles from './space-in-game-template.module.css';
@@ -103,4 +115,87 @@ export function SpaceActionBar(props: SpaceActionBarProps): JSX.Element {
       </Show>
     </div>
   );
+}
+
+export function createBoardView() {
+  const [flipped, setFlipped] = createSignal(false);
+  return {
+    flipped,
+    flip: () => setFlipped((value) => !value),
+  };
+}
+
+export const BoardView = createContext<ReturnType<
+  typeof createBoardView
+> | null>(null);
+
+export function useBoardView() {
+  return useContext(BoardView);
+}
+
+export function BoardViewActions(props: {
+  readonly canFlip?: boolean | undefined;
+  readonly focus?: boolean | undefined;
+  readonly size?: 'sm' | undefined;
+}): JSX.Element {
+  const view = useBoardView();
+  const [focused, setFocused] = createSignal(false);
+  const { t } = useLingui();
+  return (
+    <Show when={view} keyed>
+      {(current) => (
+        <>
+          <Show when={props.canFlip}>
+            <Button
+              title={t`Flip board`}
+              icon={RefreshCwIcon}
+              size={props.size}
+              intent="neutral"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
+              aria-pressed={current.flipped()}
+              onClick={current.flip}
+              dataSet={{ testid: 'space-flip-board', action: 'flip-board' }}
+            />
+          </Show>
+          <Show when={props.focus}>
+            <Button
+              title={focused() ? t`Show details` : t`Focus board`}
+              icon={focused() ? Minimize2Icon : Maximize2Icon}
+              size={props.size}
+              intent="neutral"
+              variant={props.size === 'sm' ? 'ghost' : 'outline'}
+              aria-pressed={focused()}
+              onClick={() => setFocused((value) => !value)}
+              dataSet={{ testid: 'space-focus-board', action: 'focus-board' }}
+            />
+          </Show>
+        </>
+      )}
+    </Show>
+  );
+}
+
+export const LiveBoards = createContext<ReturnType<
+  typeof createStageClaims
+> | null>(null);
+
+export function createStageClaims() {
+  const [count, setCount] = createSignal(0);
+  return {
+    active: () => count() > 0,
+    register() {
+      setCount((n) => n + 1);
+      return () => {
+        setCount((n) => n - 1);
+      };
+    },
+  };
+}
+
+export function useLiveBoardControls(active: () => boolean) {
+  const boards = useContext(LiveBoards);
+  if (boards)
+    createEffect(active, (enabled) =>
+      enabled ? boards.register() : undefined
+    );
 }

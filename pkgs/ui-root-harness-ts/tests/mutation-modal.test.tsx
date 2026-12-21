@@ -5,12 +5,16 @@ import {
   MutationModal,
   resolveMutationSurfaceClose,
 } from '@pkgs/ui-root-client-ts/mutation-modal';
+import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-slow-loading';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, Show } from 'solid-js';
 import { mustQuery, renderUi } from './render';
+
+const UNEXPLAINED =
+  "This didn't go through. Check your connection and try again.";
 
 function mount(args: {
   operation: () => Promise<void>;
@@ -121,6 +125,11 @@ function registerSuccessDialog(): void {
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Stop space?' })).toBeNull();
     expect(success).toHaveTextContent('Everyone is out.');
+    expect(success.querySelector('.textHeading')).toBeNull();
+    expect(success.querySelector('.textBody')).toHaveTextContent(
+      'Everyone is out.'
+    );
+    expect(success.parentElement?.style.height).toBe('');
     const outcomeDialog = mustQuery(
       '[data-component="MutationModal"][data-phase="success"]'
     );
@@ -215,13 +224,13 @@ function registerQuickAnswers(): void {
       },
     });
     fireEvent.click(screen.getByTestId('submit'));
-    expect(await screen.findByText('room is locked')).toBeInTheDocument();
+    expect(await screen.findByText(UNEXPLAINED)).toBeInTheDocument();
     expect(phaseDialog('error')).not.toBeNull();
 
     fireEvent.click(screen.getByTestId('submit'));
     expect(phaseDialog('error')).not.toBeNull();
     expect(phaseDialog('loading')).toBeNull();
-    expect(screen.getByText('room is locked')).toBeInTheDocument();
+    expect(screen.getByText(UNEXPLAINED)).toBeInTheDocument();
     expect(screen.queryByText('Everyone will leave.')).toBeNull();
     r.clock.advance(LOADING_FACE_DELAY_MS - 100);
     expect(await screen.findByTestId('success')).toBeInTheDocument();
@@ -291,7 +300,8 @@ function registerErrorRetry(): void {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Could not rename');
-    expect(alert).toHaveTextContent('room is locked');
+    expect(alert).toHaveTextContent(UNEXPLAINED);
+    expect(alert).not.toHaveTextContent('room is locked');
     expect(screen.getByTestId('refused-command')).toBe(alert);
     expect(onError).toHaveBeenCalledTimes(1);
 
@@ -378,6 +388,67 @@ function registerPhoneLayout(): void {
   });
 }
 
+function registerErrorBody(): void {
+  test('a failure says what the caller wrote instead of the error text', async () => {
+    renderUi(() => (
+      <SurfaceStackProvider>
+        <MutationModal
+          visible
+          onClose={() => {}}
+          title="Remove?"
+          submitLabel="Remove"
+          operation={() => Promise.reject(new Error('Forbidden'))}
+          successTitle="Removed"
+          errorTitle="Could not remove them"
+          errorBody="Only the host can remove people."
+        />
+      </SurfaceStackProvider>
+    ));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Only the host can remove people.');
+    expect(alert).not.toHaveTextContent('Forbidden');
+  });
+}
+
+function registerFailureReason(): void {
+  const cases = [
+    {
+      name: 'an explained reason wins over the caller copy',
+      error: explainedError('The space is full.'),
+      copy: { errorBody: 'Try again later.' },
+      told: 'The space is full.',
+    },
+    {
+      name: 'an unexplained failure without copy is a general sentence',
+      error: new Error('Forbidden'),
+      copy: {},
+      told: UNEXPLAINED,
+    },
+  ];
+  test.each(cases)('$name', async ({ error, copy, told }) => {
+    renderUi(() => (
+      <SurfaceStackProvider>
+        <MutationModal
+          visible
+          onClose={() => {}}
+          title="Remove?"
+          submitLabel="Remove"
+          operation={() => Promise.reject(error)}
+          successTitle="Removed"
+          {...copy}
+        />
+      </SurfaceStackProvider>
+    ));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    const body = (await screen.findByRole('alert')).textContent;
+    const said = [told, error.message, UNEXPLAINED, copy.errorBody].filter(
+      (line) => line !== undefined && body.includes(line)
+    );
+    expect(new Set(said)).toEqual(new Set([told]));
+  });
+}
+
 function registerSurfaceClose(): void {
   test('re-exports the shared lifecycle and resolves surface close per phase', () => {
     expect(typeof useMutationLifecycle).toBe('function');
@@ -399,6 +470,8 @@ describe('MutationModal', () => {
   registerQuickAnswers();
   registerOutcomeDialogs();
   registerErrorRetry();
+  registerErrorBody();
+  registerFailureReason();
   registerChildrenSlot();
   registerPhoneLayout();
   registerSurfaceClose();

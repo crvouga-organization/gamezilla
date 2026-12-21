@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, For, Show } from 'solid-js';
@@ -23,6 +22,10 @@ import {
   WordTileWorkspace,
 } from './word-tile-workbench';
 
+export {
+  type MoveChoice,
+  MoveChoices,
+} from './word-tile-workbench/word-tile-moves';
 export type { TileBagLetter, TileBagWord };
 
 export type LetterCell = WordTileBoardCell;
@@ -85,14 +88,26 @@ type Turn = {
   rules: LetterRules;
   controls: { commands: JSX.Element; response: JSX.Element } | null;
 };
+type Offer = { message: JSX.Element; answers: JSX.Element | null };
 type Play = Base & { points: boolean; bonuses: boolean; finished: boolean } & (
     | { task: 'puzzle'; turn: Turn; progress: JSX.Element; blank: JSX.Element }
-    | { task: 'match'; turn: Turn | null; scoring: JSX.Element }
+    | {
+        task: 'match';
+        turn: Turn | null;
+        scoring: JSX.Element;
+        offer?: Offer | null | undefined;
+        /** The board shows a recorded game, so there is no rack to keep private. */
+        replay?: boolean | undefined;
+      }
   );
 
 function active(play: Play) {
   const rules = play.turn?.rules;
   return rules?.mode === 'place' ? rules : undefined;
+}
+
+function recorded(play: Play): boolean {
+  return play.task === 'match' && play.replay === true;
 }
 
 function Squares(props: { play: Play; id: string }) {
@@ -142,21 +157,25 @@ function Rack(props: { play: Play; id: string }) {
     <Show
       when={props.play.turn}
       fallback={
-        <Narrative purpose="overview">{t`Racks stay private to their players.`}</Narrative>
+        <Show when={!props.play.finished && !recorded(props.play)}>
+          <Narrative purpose="overview">{t`Racks stay private to their players.`}</Narrative>
+        </Show>
       }
     >
       {(turn) => (
-        <TileRack
-          placement={placement()}
-          label={t`Your rack`}
-          testId={`${props.play.testId}-rack`}
-          tiles={turn().letters}
-          showPoints={props.play.points}
-          onActivate={(id) => {
-            const rules = turn().rules;
-            if (rules.mode !== 'observe') rules.select(id);
-          }}
-        />
+        <Show when={!props.play.finished || turn().letters.length > 0}>
+          <TileRack
+            placement={placement()}
+            label={t`Your rack`}
+            testId={`${props.play.testId}-rack`}
+            tiles={turn().letters}
+            showPoints={props.play.points}
+            onActivate={(id) => {
+              const rules = turn().rules;
+              if (rules.mode !== 'observe') rules.select(id);
+            }}
+          />
+        </Show>
       )}
     </Show>
   );
@@ -179,6 +198,20 @@ function Commands(props: { play: Play; part: 'response' | 'commands' }) {
   );
 }
 
+function offered(play: Play): Offer | null {
+  return play.task === 'match' ? (play.offer ?? null) : null;
+}
+
+function OfferPart(props: { children: JSX.Element }) {
+  return (
+    <Show when={props.children}>
+      <Section purpose="playDetails">
+        <WordTileWorkbench>{props.children}</WordTileWorkbench>
+      </Section>
+    </Show>
+  );
+}
+
 function TurnWorkspace(props: { play: Play }) {
   const id = createUniqueId();
   return (
@@ -192,8 +225,22 @@ function TurnWorkspace(props: { play: Play }) {
           <Rack play={props.play} id={id} />
         </Show>
       }
-      actions={<Commands play={props.play} part="commands" />}
-      feedback={<Commands play={props.play} part="response" />}
+      actions={
+        <Show
+          when={offered(props.play)}
+          fallback={<Commands play={props.play} part="commands" />}
+        >
+          {(offer) => <OfferPart>{offer().answers}</OfferPart>}
+        </Show>
+      }
+      feedback={
+        <Show
+          when={offered(props.play)}
+          fallback={<Commands play={props.play} part="response" />}
+        >
+          {(offer) => <OfferPart>{offer().message}</OfferPart>}
+        </Show>
+      }
     />
   );
 }
@@ -218,7 +265,16 @@ export function WordPlay(props: Play) {
   );
 }
 
-/** Communicate whether a proposed word can be played while validation proceeds. */
+const prospectPurpose = {
+  prompt: 'overview',
+  playable: 'conclusion',
+  pending: 'objective',
+} as const;
+
+/**
+ * One status line under the board: what to do first, what the proposed word
+ * scores, or why it cannot be played yet.
+ */
 export function WordProspect(
   props:
     | { state: 'waiting' }
@@ -240,14 +296,11 @@ export function WordProspect(
           dataSet={{ testid: `${value().testId}-preview` }}
         >
           <Narrative
-            purpose={value().state === 'playable' ? 'conclusion' : 'objective'}
+            purpose={prospectPurpose[value().state]}
             update="event"
             dataSet={{ testid: `${value().testId}-status` }}
           >
-            <Show when={value().state === 'prompt'} fallback={value().message}>
-              <Supplement purpose="description">{value().message}</Supplement>
-              {'\u00a0'}
-            </Show>
+            {value().message}
           </Narrative>
         </Section>
       )}

@@ -416,47 +416,25 @@ export const Salvo: Story = {
 };
 
 export const Arcade: Story = {
+  ...Salvo,
   args: { position: encodeBattleshipPosition([], 'combo') },
-  render(args) {
-    const [position, setPosition] = createSignal(untrack(() => args.position));
-    const state = () => decodeBattleshipPosition(position());
-    const board = merge(args, {
-      get position() {
-        return position();
-      },
-      get interactive() {
-        return state().turn === 'white' && !state().winner;
-      },
-      onAction: (proposal: string) => {
-        const action = resolveBattleshipShot(position(), proposal, FLEETS);
-        if (!action) return;
-        const next = battleshipRules.play(
-          position(),
-          action,
-          '',
-          state().actions
-        );
-        if (next) setPosition(next.position);
-      },
-    });
-    return renderGameTable(
-      { gameId: 'battleship', presentation: battleshipPresentation },
-      TWO_PLAYER_SIDES,
-      board,
-      {
-        parameters: {
-          table: {
-            get moves() {
-              return recorded(position());
-            },
-            get turn() {
-              return state().turn;
-            },
-            seatedMoves: false,
-          } satisfies GameTableStory,
-        },
-      }
-    );
+};
+
+/** Every salvo target chosen: the count is complete and Fire salvo is live. */
+export const SalvoArmed: Story = {
+  ...Salvo,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const cell of ['b2', 'd4', 'f6', 'h8', 'j10'])
+      await userEvent.click(
+        await canvas.findByTestId(`game-session-board-target-${cell}`)
+      );
+    await expect(
+      canvas.getByTestId('game-session-board-salvo-status')
+    ).toHaveTextContent('5 of 5 targets armed. Ready to fire.');
+    await expect(
+      canvas.getByTestId('game-session-board-salvo-fire')
+    ).toBeEnabled();
   },
 };
 
@@ -524,7 +502,7 @@ export const Radar: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-target-g2'));
     advanceStoryTime(canvasElement, 1050);
     await expect(
-      await canvas.findByText(/Radar at G2 · Occupied cells 3 of 9/)
+      await canvas.findByText(/Radar at G2 · Ships in 3 of 9/)
     ).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Radar 3×3' })

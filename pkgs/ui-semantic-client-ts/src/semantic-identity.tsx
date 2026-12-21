@@ -1,11 +1,33 @@
+import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import { H1, H2, H3 } from '@pkgs/ui-root-client-ts/heading';
+import {
+  CircleAlertIcon,
+  ClockIcon,
+  HouseIcon,
+  InfoIcon,
+  KeyRoundIcon,
+  LockIcon,
+  WifiOffIcon,
+} from '@pkgs/ui-root-client-ts/icons';
+import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
 import { NameText } from '@pkgs/ui-root-client-ts/name-text';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P, Text, type TextProps } from '@pkgs/ui-root-client-ts/text';
+import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  For,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   type Audience,
   headingPolicy,
@@ -247,3 +269,86 @@ export function Emblem(
     />
   );
 }
+
+type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
+type IllustrationComponent = Component<IllustrationProps>;
+
+function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
+  const edge = (): number =>
+    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
+  return (
+    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
+  );
+}
+
+function deferredArt(
+  load: () => Promise<IllustrationComponent>
+): IllustrationComponent {
+  let cached: IllustrationComponent | undefined;
+  let pending: Promise<IllustrationComponent> | undefined;
+  return function DeferredArt(props: IllustrationProps): JSX.Element {
+    const [loaded, setLoaded] = createSignal<{
+      readonly component: IllustrationComponent;
+    } | null>(cached === undefined ? null : { component: cached });
+    if (cached === undefined) {
+      pending ??= load().then((component) => {
+        cached = component;
+        return component;
+      });
+      void pending.then((component) => {
+        setLoaded({ component });
+      });
+    }
+    const Mark = dynamicComponent(
+      () => loaded()?.component ?? IllustrationPlaceholder
+    );
+    return <Mark {...props} />;
+  };
+}
+
+type IllustrationModule = typeof import('@pkgs/ui-root-client-ts/illustration');
+type IllustrationName = {
+  [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
+    ? K
+    : never;
+}[keyof IllustrationModule];
+
+const ILLUSTRATION_MODULE = deferredModule(
+  () => import('@pkgs/ui-root-client-ts/illustration')
+);
+
+const art = (name: IllustrationName): IllustrationComponent =>
+  deferredArt(() => ILLUSTRATION_MODULE.load().then((m) => m[name]));
+
+const SearchArt = art('SearchArt');
+
+export const topics = {
+  home: HouseIcon,
+  friends: art('FriendsArt'),
+  games: GamesArt,
+  device: art('DeviceArt'),
+  history: art('HistoryArt'),
+  profile: art('ProfileArt'),
+  search: SearchArt,
+  matchmaking: art('MatchmakingArt'),
+  stats: art('StatsArt'),
+  archive: art('ArchiveArt'),
+  notifications: art('NotificationsArt'),
+  books: art('BooksArt'),
+  puzzle: art('PuzzleArt'),
+  tournaments: art('TournamentsArt'),
+  automation: art('AutomationArt'),
+  rewards: art('RewardsArt'),
+  victory: art('VictoryArt'),
+  settings: art('SettingsArt'),
+  theme: art('ThemeArt'),
+  rules: art('RulesArt'),
+  'time-control': art('TimeControlArt'),
+  locked: LockIcon,
+  private: LockIcon,
+  offline: WifiOffIcon,
+  information: InfoIcon,
+  permission: KeyRoundIcon,
+  quota: ClockIcon,
+  failure: CircleAlertIcon,
+} as const;

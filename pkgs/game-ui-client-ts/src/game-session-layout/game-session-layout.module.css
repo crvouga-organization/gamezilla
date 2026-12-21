@@ -103,3 +103,75 @@
     display: contents;
   }
 }
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  :global([data-game-fixed="true"]:not([data-puzzle-attempt]))
+    .band[data-has-history="true"]:not(:has([data-record-outline])) {
+    & [data-turn-pill],
+    & [data-turn-pill-surface],
+    & [data-turn-pill-body] {
+      position: static;
+      flex: 1 1 auto;
+      align-self: stretch;
+      translate: none;
+      min-height: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    & [data-turn-pill][data-emphasis="yours"] [data-turn-pill-surface] {
+      flex: 0 1 auto;
+      align-self: center;
+      min-height: var(--ui-space-8);
+      padding: var(--ui-space-1) var(--ui-space-3);
+      background: var(--ui-color-tint-subtle);
+      box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
+    }
+    & [data-turn-pill-words] > [data-turn-pill-line] {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      font-size: var(--ui-text-caption-size);
+      line-height: 1.3;
+    }
+    & [data-turn-pill][data-emphasis="yours"] [data-turn-pill-line] {
+      line-height: 1.15;
+    }
+    & [data-turn-pill-words] > [data-turn-pill-line][data-tight] {
+      -webkit-line-clamp: 3;
+      font-size: var(--ui-font-size-xs);
+      line-height: 1.15;
+    }
+    &
+      [data-turn-pill]
+      :is(
+        [data-turn-pill-surface],
+        [data-turn-pill-body],
+        [data-turn-pill-words],
+        [data-turn-pill-line]:not(:only-child),
+        [data-turn-pill-trailing]
+      ) {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+}
+@container game-column (width < 880px) or (height < 540px) {
+  .stage [data-board-guidance]:not(:focus-within, :has([data-board-refusal])) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.yours[data-turn-pill-surface] {
+  box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
+}
+[data-turn-pill][data-look="plain"] > .yours[data-turn-pill-surface] {
+  min-height: var(--ui-space-8);
+  padding-inline: var(--ui-space-3);
+}

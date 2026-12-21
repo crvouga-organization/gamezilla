@@ -30,7 +30,7 @@ export const States: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const toggle = await canvas.findByRole('switch', { name: 'Sound effects' });
+    const toggle = await canvas.findByRole('switch', { name: 'Sound' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-checked', 'false');

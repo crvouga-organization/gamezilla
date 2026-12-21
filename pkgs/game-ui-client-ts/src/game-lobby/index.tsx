@@ -26,7 +26,7 @@ export type GameModeFact = {
 };
 
 export type GameModeCardProps = {
-  /** The mode, above the game's name (`Game session`, `Ranked match`). */
+  /** The mode, above the game's name (`Game session`, `Rated match`). */
   eyebrow: JSX.Element;
   /** The game's name: the screen's `h1`. */
   title: JSX.Element;
@@ -213,6 +213,16 @@ export type GameLobbyScreenProps = {
   children: JSX.Element;
   /** A `GameLobbyDock`: stays at the foot of the screen. */
   dock?: JSX.Element | undefined;
+  /**
+   * `two` gives a wide host a second column beside the lobby: `aside`, the
+   * dock under it, then `exit`. A phone keeps one column either way, with
+   * `aside` and `exit` closing the scrolling body. Defaults to `one`.
+   */
+  columns?: 'one' | 'two' | undefined;
+  /** What the command acts on (the game's settings, who to invite), beside the body when wide. */
+  aside?: JSX.Element | undefined;
+  /** The way out of the lobby (cancel), kept after and apart from the dock. */
+  exit?: JSX.Element | undefined;
   /** `full` for a lobby with a board to set up. Defaults to `menu`. */
   measure?: 'menu' | 'full' | undefined;
   /** Override pull-to-refresh, or pass `false` to disable. Disabled on `full` board lobbies. */
@@ -246,7 +256,12 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
     if (props.onRefresh === false || props.measure === 'full') return undefined;
     return props.onRefresh ?? screenRefresh();
   };
-  const dock = createScreenSlot(() => props.dock);
+  const slots: LobbySlots = {
+    dock: createScreenSlot(() => props.dock),
+    aside: createScreenSlot(() => props.aside),
+    exit: createScreenSlot(() => props.exit),
+  };
+  const split = (): boolean => props.columns === 'two' && mode() === 'wide';
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -260,6 +275,7 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
       class={styles['screen']}
       data-measure={props.measure ?? 'menu'}
       data-wide={String(mode() === 'wide')}
+      data-columns={split() ? 'two' : 'one'}
       {...dataAttrs({
         component: 'GameLobbyScreen',
         ...props.dataSet,
@@ -279,13 +295,49 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         onRefresh={refresh()}
       >
         {props.children}
+        <Show when={!split()}>
+          {slots.aside.content()}
+          {slots.exit.content()}
+        </Show>
       </ScrollView>
-      <Show when={dock.present()}>
-        <footer class={styles['dock']} data-inset={String(mode() !== 'wide')}>
-          {dock.content()}
-        </footer>
-      </Show>
+      <LobbyFoot slots={slots} split={split()} inset={mode() !== 'wide'} />
     </div>
+  );
+}
+
+type LobbySlots = Record<
+  'dock' | 'aside' | 'exit',
+  ReturnType<typeof createScreenSlot>
+>;
+
+function LobbyFoot(props: {
+  slots: LobbySlots;
+  split: boolean;
+  inset: boolean;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.split}
+      fallback={
+        <Show when={props.slots.dock.present()}>
+          <footer class={styles['dock']} data-inset={String(props.inset)}>
+            {props.slots.dock.content()}
+          </footer>
+        </Show>
+      }
+    >
+      <aside class={styles['side']}>
+        {props.slots.aside.content()}
+        <Show when={props.slots.dock.present()}>
+          <footer class={styles['dock']} data-inset="false">
+            {props.slots.dock.content()}
+          </footer>
+        </Show>
+        <Show when={props.slots.exit.present()}>
+          <div class={styles['sideExit']}>{props.slots.exit.content()}</div>
+        </Show>
+      </aside>
+    </Show>
   );
 }
 
@@ -319,4 +371,21 @@ export function GameSetupDetails(props: {
       </Show>
     </>
   );
+}
+
+/**
+ * `GameLobbySetupBoard` -- where the person arranges their own private setup
+ * (a fleet, a hand) before the game. A menu-width lobby that holds one widens
+ * on a wide window so the setup board has room, and the board can tell it is
+ * being arranged rather than played.
+ *
+ * @example
+ * ```tsx
+ * <GameLobbySetupBoard>{setupBoard}</GameLobbySetupBoard>
+ * ```
+ */
+export function GameLobbySetupBoard(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return <div data-place="private-setup">{props.children}</div>;
 }

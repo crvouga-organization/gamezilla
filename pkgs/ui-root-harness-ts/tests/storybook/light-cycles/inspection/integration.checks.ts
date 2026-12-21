@@ -131,7 +131,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       (el) => getComputedStyle(el).animationName
     );
     expect(animation === 'none').toBe(motion === 'reduce');
-    await expect(arena).toHaveAttribute('data-follow', '0');
+    await expect(arena).toHaveAttribute('data-follow', 'arena');
     await record(arena, info, 'after-drag');
     await arena.press('ArrowRight');
     await expect(preview).toBeVisible();

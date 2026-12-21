@@ -1,6 +1,7 @@
 import {
   capturedPiecesText,
   chessPositionDraw,
+  chessPositionInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@libs/chess-game-shared-ts/chess-game';
@@ -22,6 +23,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
+  type GameSide,
   requireTwoPlayerSide,
   TWO_PLAYER_SIDES,
 } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -120,6 +122,18 @@ export function ChessGameBoard(
     />
   );
 }
+function chessTurnStatus(
+  position: string,
+  viewer: GameSide | null,
+  nameOf: (side: GameSide) => string | null
+): string | null {
+  if (!chessPositionInCheck(position)) return null;
+  const mover = position.split(' ')[1] === 'b' ? 'black' : 'white';
+  if (viewer === mover) return t`You are in check.`;
+  const name = nameOf(mover) ?? (mover === 'white' ? t`White` : t`Black`);
+  return t`${name} is in check.`;
+}
+
 export const chessPresentation: GameClientPresentation = {
   historyNumberedMoves: true,
   historyPositionKey(position) {
@@ -165,7 +179,8 @@ export const chessPresentation: GameClientPresentation = {
       out: () => false,
     },
     createBoard: boardOnly(ChessGameBoard),
-    turnStatus: () => null,
+    turnStatus: (position, viewer, _committed, nameOf) =>
+      chessTurnStatus(position, viewer, nameOf),
     result: (_position, winner) => ({
       scoreLabel: null,
       standings: standingsFromWinner(winner, TWO_PLAYER_SIDES),

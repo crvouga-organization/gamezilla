@@ -18,13 +18,13 @@ import { createMemo, createSignal, For, Show } from 'solid-js';
 import { boardCells } from './word-tiles-cells';
 import type { WordTilesDraft } from './word-tiles-draft';
 import { practicePuzzle } from './word-tiles-drill';
-import { seatName } from './word-tiles-panels';
+import { playerName } from './word-tiles-panels';
 import { bonusLabels, tilePoints } from './word-tiles-preferences';
 import { PuzzleBoard } from './word-tiles-puzzle-player-view';
 import { wordDetail } from './word-tiles-score-detail';
 
-function playLabel(play: ScoringPlay) {
-  const player = seatName(play.before.turn);
+function playLabel(play: ScoringPlay, seats: GameBoardProps['seats']) {
+  const player = playerName(seats, play.before.turn);
   const points = plural(play.score.total, {
     one: '# point',
     other: '# points',
@@ -32,11 +32,14 @@ function playLabel(play: ScoringPlay) {
   return t`Turn ${play.ply} · ${player} · ${points}`;
 }
 
-function ScoreDetails(props: { play: ScoringPlay }) {
+function ScoreDetails(props: {
+  play: ScoringPlay;
+  seats: GameBoardProps['seats'];
+}) {
   return (
     <Section purpose="sequence">
       <Narrative purpose="instruction" update="event">
-        {playLabel(props.play)}
+        {playLabel(props.play, props.seats)}
       </Narrative>
       <For each={props.play.score.words}>
         {(word) => (
@@ -61,6 +64,7 @@ function ScoreDetails(props: { play: ScoringPlay }) {
 
 function PlayNavigation(props: {
   plays: readonly ScoringPlay[];
+  seats: GameBoardProps['seats'];
   index: number;
   select: (next: number) => void;
 }) {
@@ -73,7 +77,7 @@ function PlayNavigation(props: {
           value,
           label: [
             entry.score.words.map((word) => word.word).join(' + '),
-            playLabel(entry),
+            playLabel(entry, props.seats),
           ].join(' · '),
         }))}
         value={props.index}
@@ -131,6 +135,7 @@ function ReviewBoard(props: {
 
 type ExplorerProps = {
   plays: readonly ScoringPlay[];
+  seats: GameBoardProps['seats'];
   testId: string;
   lexicon: WordTilesDraft['lexicon'];
 };
@@ -167,10 +172,11 @@ function PlayExplorer(props: ExplorerProps) {
           <>
             <PlayNavigation
               plays={props.plays}
+              seats={props.seats}
               index={index()}
               select={select}
             />
-            <ScoreDetails play={play()} />
+            <ScoreDetails play={play()} seats={props.seats} />
             <Action
               label={before() ? t`Show the play` : t`Show board before play`}
               purpose="alternative"
@@ -207,7 +213,10 @@ function PlayExplorer(props: ExplorerProps) {
 }
 
 export function ScoringReview(
-  props: Pick<GameBoardProps, 'playedMoves' | 'testId' | 'completedReplay'> & {
+  props: Pick<
+    GameBoardProps,
+    'playedMoves' | 'testId' | 'completedReplay' | 'seats'
+  > & {
     final: WordTilesPosition;
     lexicon: WordTilesDraft['lexicon'];
   }
@@ -225,6 +234,7 @@ export function ScoringReview(
         <ReviewButton
           lexicon={props.lexicon}
           plays={entries}
+          seats={props.seats}
           testId={props.testId}
         />
       )}
@@ -254,6 +264,7 @@ function ReviewButton(props: ExplorerProps) {
         <Show when={open()}>
           <PlayExplorer
             plays={props.plays}
+            seats={props.seats}
             lexicon={props.lexicon}
             testId={props.testId}
           />

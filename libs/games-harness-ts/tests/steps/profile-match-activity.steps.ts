@@ -24,8 +24,13 @@ Then(
   ) => {
     await profileMatches(w, actor);
     const shown = await w.s.until((s) => profileMatchActivity(s, actor), {
-      pred: (result) => result.finished !== null,
+      pred: (result) => result.finished !== null || result.empty,
     });
+    if (finished + won + drawn === 0) {
+      expect(shown.empty).toBe(true);
+      expect(shown.finished).toBeNull();
+      return;
+    }
     expect(shown.finished?.trim()).toMatch(
       new RegExp(`Finished\\s*${finished}$`)
     );

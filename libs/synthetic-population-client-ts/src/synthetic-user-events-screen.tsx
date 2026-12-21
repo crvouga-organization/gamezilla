@@ -1,6 +1,7 @@
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { POPULATION_EVENTS_LIMIT } from '@libs/synthetic-population-shared-ts/population-views';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { SyntheticUserEventsScreenView } from './synthetic-user-events-screen-view';
@@ -15,6 +16,7 @@ function EventsContent(): JSX.Element {
     <SyntheticUserEventsScreenView
       user={user.shown()}
       events={events.shown()}
+      capped={events.shown()?.length === POPULATION_EVENTS_LIMIT}
       loading={events.loading()}
       failed={events.failed()}
       onRefresh={() => {

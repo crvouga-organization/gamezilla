@@ -77,7 +77,6 @@ function OwnFriendsTab(props: {
       friendsCount={<StoryFriendsCount count={props.friendCount} />}
       onSelectTab={setTab}
       onOpenFriends={fn()}
-      onOpenPrivacy={fn()}
       onShareProfile={fn()}
       tabsContent={
         <StorySocialTabs

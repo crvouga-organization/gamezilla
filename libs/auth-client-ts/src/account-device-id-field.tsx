@@ -23,7 +23,7 @@ export function AccountDeviceIdField(
         label={<Trans>Device ID</Trans>}
         value={props.deviceId}
         copy={(text) => props.copy(text)}
-        explanation={t`Stable per-device identifier; tap to copy`}
+        explanation={t`Support may ask for this. Tap to copy.`}
       />
     </CollectionContext>
   );

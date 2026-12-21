@@ -34,7 +34,7 @@ export const OnWithMetrics: Story = {
   args: { enabled: true, metrics: SAMPLED },
 };
 
-/** Just turned on: nothing sampled yet, so INP reads as a dash. */
+/** Just turned on: nothing sampled yet, so frame rate and response read "Measuring…". */
 export const OnBeforeFirstSample: Story = { args: { enabled: true } };
 
 /** A long script URL wraps inside its row instead of widening the screen. */

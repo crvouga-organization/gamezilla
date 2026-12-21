@@ -139,8 +139,10 @@ export type ChangeRequest = Pick<
   | 'successDataSet'
   | 'errorDataSet'
   | 'dismissDataSet'
-> &
-  (
+> & {
+  /** What is still true and what to do next. An `explained` reason replaces it. */
+  errorBody: JSX.Element;
+} & (
     | {
         consequence: Consequence;
         message: JSX.Element;
@@ -176,7 +178,11 @@ export function Confirmation(props: Decision): JSX.Element {
   );
 }
 
-/** A fallible operation owns its wait, cancel, retry and result states. */
+/**
+ * A fallible operation owns its wait, cancel, retry and result states.
+ * `errorBody` says what is still true and what to do next. Throw `explained`
+ * from the operation when it knows a more exact reason.
+ */
 export function Change(props: ChangeProps): JSX.Element {
   const policy = createMemo(() => confirmationPolicy(props.consequence));
   return (
@@ -197,6 +203,7 @@ export function Change(props: ChangeProps): JSX.Element {
       successTitle={props.successTitle}
       successBody={props.successBody}
       errorTitle={props.errorTitle}
+      errorBody={props.errorBody}
       onError={props.onError}
       onSuccess={props.onSuccess}
       dataSet={props.dataSet}

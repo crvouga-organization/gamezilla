@@ -264,6 +264,13 @@ function HubCommand(props: HubCommandProps): JSX.Element {
   return (
     <>
       <Section purpose="actions">
+        <SourceButtons
+          blocked={blocked()}
+          sourceName={props.sourceName}
+          checkFailed={props.checkFailed}
+          onOpenSource={props.onOpenSource}
+          onRecheck={props.onRecheck}
+        />
         <StartOrStopButton
           start={start}
           command={props.command}
@@ -275,13 +282,6 @@ function HubCommand(props: HubCommandProps): JSX.Element {
           command={props.command}
           lastFailed={props.lastFailed}
           onOpenSource={props.onOpenSource}
-        />
-        <SourceButtons
-          blocked={blocked()}
-          sourceName={props.sourceName}
-          checkFailed={props.checkFailed}
-          onOpenSource={props.onOpenSource}
-          onRecheck={props.onRecheck}
         />
       </Section>
       <Section purpose="resultNotice">

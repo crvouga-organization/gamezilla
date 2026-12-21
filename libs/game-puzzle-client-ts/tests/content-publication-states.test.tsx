@@ -37,7 +37,9 @@ test('pending becomes an edition then an edited draft without duplicate publicat
     'Awaiting confirmation'
   );
   expect(
-    screen.queryByText('Ready: publish to share it with everyone who plays.')
+    screen.queryByText(
+      'Ready: publish to share it with everyone who plays. You can publish a new edition or withdraw it later.'
+    )
   ).toBeNull();
   setState({ kind: 'edition', current: true });
   flush();

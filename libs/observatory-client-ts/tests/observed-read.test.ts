@@ -69,6 +69,7 @@ describe('a downloaded list stays on screen whatever the connection does', () =>
         value: 'list',
         loading,
         failed,
+        asOfMs: FRESH.validatedAtMs,
       });
     }
   );

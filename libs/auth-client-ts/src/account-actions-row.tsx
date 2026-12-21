@@ -14,10 +14,11 @@ export function AccountSignInAction(props: {
     <Empty
       scope="section"
       subject="profile"
-      title={<Trans>Sign in to your account</Trans>}
+      title={<Trans>You're playing as a guest</Trans>}
       body={
         <Trans>
-          Keep your games, friends and progress on every device you use.
+          Sign in to play on any device with your username, friends and
+          progress. Your guest progress is kept the first time you sign in.
         </Trans>
       }
       action={{

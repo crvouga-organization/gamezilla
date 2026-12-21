@@ -463,15 +463,17 @@ export async function profileResults(
         if (await p.loc('game-result-close').isVisible())
           await p.hit('game-result-close');
         await p.hit(H.spaceClose, H.tabProfile, 'profile-tabs-matches');
-        await p.see('profile-matches-finished', empty ? '0' : '1');
-        await p.see('profile-matches-won', !empty && p.id === 'A' ? '1' : '0');
-        await p.see('profile-matches-drawn', '0');
-        if (empty) await p.see('profile-match-activity-empty');
-        else
+        if (empty)
+          await p.see('profile-match-activity-empty', 'No matches yet');
+        else {
+          await p.see('profile-matches-finished', '1');
+          await p.see('profile-matches-won', p.id === 'A' ? '1' : '0');
+          await p.see('profile-matches-drawn', '0');
           await p.see(
             'profile-match-activity-feed',
             p.id === 'A' ? 'Won' : 'Lost'
           );
+        }
         const feed = empty ? 'empty' : 'feed';
         await p.reveal('profile-match-activity-' + feed);
       })

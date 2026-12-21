@@ -31,6 +31,8 @@ type TurnProps = {
         commit: (column: number) => void;
       };
   preferences: { lastDisc: boolean; followDrops: boolean };
+  /** Mark every column that can take a disc while the person's drop is awaited. */
+  dropMarkers?: boolean | undefined;
   suggested?: string | null | undefined;
   onAim?: ((column: number) => void) | undefined;
   onRefuseDrop?: ((column: number) => void) | undefined;
@@ -82,7 +84,7 @@ function keyboardHelpText(
 ): string {
   if (!playable) return t`Left/Right to inspect columns`;
   if (confirming)
-    return t`Left/Right to choose · Press Enter or Space twice to confirm`;
+    return t`Left/Right to choose · Enter or Space twice to confirm`;
   return popMode
     ? t`Left/Right to choose · Enter or Space pops`
     : t`Left/Right to choose · Enter or Space drops`;
@@ -247,6 +249,8 @@ export function FourInLine(props: TurnProps): JSX.Element {
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
       chosen={choice.chosen() ?? suggestion()}
+      confirming={choice.chosen() !== null}
+      dropMarkers={props.dropMarkers}
       reviewColumn={props.control.kind === 'observe' ? suggestion() : undefined}
       animated={props.preferences.followDrops}
       interactive={view.playable()}

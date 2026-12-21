@@ -8,7 +8,6 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Action,
-  type Operation,
   useConfirmNavigation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -21,6 +20,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
+import { useAnswerFromInbox } from './use-accept-friend-request';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
@@ -54,11 +54,12 @@ function AcceptButton(props: {
   const { t } = useLingui();
   const accept = createMemo(() => findAction(props.interaction, 'accept'));
   const username = createMemo(() => usernameFrom(props.interaction));
+  const answer = useAnswerFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await props.actions.performAction(props.interaction.id, 'accept');
+    await answer(props.actions, props.interaction.id, 'accept');
     props.onDone();
   };
-  const mutation: Operation = useOperation({
+  const mutation = useOperation({
     operation: () => props.decision.run(onAnswer),
     get disabled() {
       return props.decision.pending();
@@ -67,7 +68,7 @@ function AcceptButton(props: {
       return {
         idle: accept()?.label ?? t`Accept`,
         loading: t`Accepting…`,
-        error: mutation.error()?.message ?? t`Couldn't accept`,
+        error: t`Couldn't accept`,
       };
     },
     get outcome() {
@@ -97,8 +98,9 @@ function DeclineButton(props: {
   const { t } = useLingui();
   const decline = createMemo(() => findAction(props.interaction, 'decline'));
   const username = createMemo(() => usernameFrom(props.interaction));
+  const answer = useAnswerFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await props.actions.performAction(props.interaction.id, 'decline');
+    await answer(props.actions, props.interaction.id, 'decline');
     props.onDone();
   };
   const mutation = useOperation({

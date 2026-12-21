@@ -79,8 +79,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Nothing saved: a phone follows the rider, a wider screen shows the whole arena. */
 export const Defaults: Story = {
   render: (args, context) => preferenceTable([], args, context),
+};
+
+/** The view stays on the person's rider on every screen size. */
+export const FollowRider: Story = {
+  render: (args, context) =>
+    preferenceTable([[lightCyclesCameraPreference, 'follow']], args, context),
 };
 
 export const WholeArena: Story = {

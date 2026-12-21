@@ -26,6 +26,8 @@ import type {
   BillingNotice,
   BillingTier,
   BillingView,
+  MembershipState,
+  OfferedPrice,
 } from './billing-view-model';
 
 type PlanCardProps = {
@@ -35,6 +37,8 @@ type PlanCardProps = {
   readonly actions: BillingActions;
   /** Formatted Plus credit, or `null` when there is none to show. */
   readonly creditAmount: string | null;
+  /** The price subscribing starts at, or `null` when the offer has none. */
+  readonly price: OfferedPrice | null;
 };
 
 const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
@@ -59,13 +63,21 @@ function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
   );
 }
 
-function PlanTitle(props: { readonly tier: BillingTier }): JSX.Element {
+const PAUSED: ReadonlySet<MembershipState> = new Set<MembershipState>([
+  'trialing',
+  'active',
+]);
+
+function PlanTitle(props: { readonly view: BillingView }): JSX.Element {
   return (
     <Switch>
-      <Match when={props.tier === 'paid'}>
+      <Match when={props.view.tier === 'paid'}>
         <Trans>Plus</Trans>
       </Match>
-      <Match when={props.tier === 'free'}>
+      <Match when={PAUSED.has(props.view.state)}>
+        <Trans>Plus paused</Trans>
+      </Match>
+      <Match when={props.view.tier === 'free'}>
         <Trans>Free plan</Trans>
       </Match>
     </Switch>
@@ -182,7 +194,7 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
           <Subject subject="rewards" use="reward" />
           <Section purpose="summary">
             <Heading purpose="topic">
-              <PlanTitle tier={props.view.tier} />
+              <PlanTitle view={props.view} />
             </Heading>
             <BillingStatusLine
               view={props.view}
@@ -205,6 +217,7 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         view={props.view}
         trialDays={props.trialDays}
         actions={props.actions}
+        price={props.price}
       />
     </Task>
   );

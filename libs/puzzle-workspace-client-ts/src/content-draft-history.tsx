@@ -6,6 +6,7 @@ import {
   Action,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
@@ -22,7 +23,7 @@ function useDraftEditStep(props: HistoryProps, direction: DraftEditDirection) {
     operation: async () => {
       await props.writer.save();
       if (props.writer.dirty())
-        throw new Error(t`Keep the current changes first. Try saving again.`);
+        throw explained(t`Keep the current changes first. Try saving again.`);
       props.writer.adopt(
         await props.history.step(direction, props.writer.draftId())
       );

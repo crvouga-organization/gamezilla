@@ -22,6 +22,7 @@ import { purposeOf } from './chess-move-lines';
 import { readingChess, recapChess } from './chess-recap';
 import { ChessReviewer } from './chess-review-lines';
 import { ChessSecondLook } from './chess-second-look';
+import { chessStanding } from './chess-standing';
 
 function chessMoves(moves: readonly RecordedMove[]): ChessReviewMove[] {
   const known: ChessReviewMove[] = [];
@@ -71,7 +72,7 @@ function reviewChess(request: ReviewRequest): GameReviewer {
         label: move.san,
         grade: verdict.grade,
         firstSeatShare: verdict.whiteShare,
-        score: verdict.score,
+        score: chessStanding(verdict),
         accuracy: verdict.accuracy,
         phase: verdict.phase,
         centipawnLoss: verdict.centipawnLoss,

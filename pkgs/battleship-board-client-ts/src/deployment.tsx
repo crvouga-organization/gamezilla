@@ -4,8 +4,11 @@ import {
   BattleshipShipDock,
 } from '@pkgs/game-board-ui-client-ts/battleship-ship-dock';
 import { BattleshipWholeBoard } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
+import { BoardRefusal } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -13,6 +16,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show, untrack } from 'solid-js';
+import styles from './deployment.module.css';
 import type { ShipDrag } from './navigable-grid/contact';
 import {
   type PlacementCommand,
@@ -88,23 +92,10 @@ function SetupFeedback(props: {
         }
       >
         {(reason) => (
-          <Narrative
-            purpose="setup"
-            meaning="failure"
-            update="urgent"
-            testId={`${props.testId}-refusal`}
-          >
-            <Show when={reason()} keyed>
-              {(text) => (
-                <span>
-                  {`${text} `}
-                  <Supplement purpose="instruction">
-                    {t`Choose another bow cell or rotate, then try again.`}
-                  </Supplement>
-                </span>
-              )}
-            </Show>
-          </Narrative>
+          <BoardRefusal
+            reason={`${reason()} ${t`Choose another cell or rotate the ship, then try again.`}`}
+            dataSet={{ testid: `${props.testId}-refusal` }}
+          />
         )}
       </Show>
     </Show>
@@ -189,7 +180,33 @@ function SetupLockedNotice(props: {
   );
 }
 
-/** Connect the placement controller to fleet setup and stop accepting changes when the fleet is locked. */
+function SetupTools(props: {
+  setup: SetupController;
+  testId: string;
+  tools?: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameActions sizing="share">
+      <Action
+        purpose="alternative"
+        task="refresh"
+        label={t`Rotate ship`}
+        disabled={props.setup.selected() === null}
+        run={props.setup.rotate}
+        dataSet={{ testid: `${props.testId}-rotate` }}
+      />
+      {props.tools}
+    </GameActions>
+  );
+}
+
+/**
+ * Connect the placement controller to fleet setup and stop accepting changes
+ * when the fleet is locked. The board comes first; what to do with the chosen
+ * ship sits directly under it, then the ships still to place, then the tools.
+ * Where the setup has the width, those sit beside the board instead, so
+ * nothing the person needs is below the fold.
+ */
 export function Deployment(props: {
   locked: boolean;
   testId: string;
@@ -202,36 +219,49 @@ export function Deployment(props: {
   return (
     <Section purpose="setup" testId={props.testId}>
       <Show when={!props.locked}>
-        <Supplement purpose="instruction">{t`Enter rotates a ship. Space selects it for a move or returns it to port. Use arrows and Enter to move.`}</Supplement>
+        <Supplement purpose="instruction">{t`Enter rotates a ship. Space selects it for a move or takes it off the board. Use arrows and Enter to move.`}</Supplement>
       </Show>
       <SetupLockedNotice locked={props.locked} testId={props.testId} />
-      <BattleshipWholeBoard scrolls>
-        <SetupProgress
-          setup={setup}
-          locked={props.locked}
-          testId={props.testId}
-          statusId={statusId}
-        />
-        <SetupOverview
-          setup={setup}
-          locked={props.locked}
-          testId={props.testId}
-          statusId={statusId}
-        />
-        <Show when={!props.locked}>
-          <SetupChoices
-            setup={setup}
-            locked={props.locked}
-            testId={props.testId}
-          />
-          <GameActions sizing="content">{props.tools}</GameActions>
-          <SetupFeedback
-            setup={setup}
-            locked={props.locked}
-            testId={props.testId}
-          />
-        </Show>
-      </BattleshipWholeBoard>
+      <div
+        class={styles['deployment']}
+        {...dataAttrs({ component: 'BattleshipDeployment' })}
+      >
+        <div class={styles['columns']} data-locked={String(props.locked)}>
+          <BattleshipWholeBoard scrolls>
+            <SetupProgress
+              setup={setup}
+              locked={props.locked}
+              testId={props.testId}
+              statusId={statusId}
+            />
+            <SetupOverview
+              setup={setup}
+              locked={props.locked}
+              testId={props.testId}
+              statusId={statusId}
+            />
+          </BattleshipWholeBoard>
+          <Show when={!props.locked}>
+            <div class={styles['panel']}>
+              <SetupFeedback
+                setup={setup}
+                locked={props.locked}
+                testId={props.testId}
+              />
+              <SetupChoices
+                setup={setup}
+                locked={props.locked}
+                testId={props.testId}
+              />
+              <SetupTools
+                setup={setup}
+                testId={props.testId}
+                tools={props.tools}
+              />
+            </div>
+          </Show>
+        </div>
+      </div>
     </Section>
   );
 }

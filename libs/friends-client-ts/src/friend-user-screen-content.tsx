@@ -4,8 +4,8 @@ import type {
   FriendshipStatus,
 } from '@libs/friends-shared-ts/friends-types';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Destination } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import {
@@ -29,6 +29,8 @@ export function FriendUserPlaceholder(props: {
   readonly presence: Exclude<FriendUserPresence, 'shown'>;
   readonly onRetry: () => void;
 }): JSX.Element {
+  const { t } = useLingui();
+  const router = useRouter();
   return (
     <Switch>
       <Match when={props.presence === 'loading'}>
@@ -36,11 +38,10 @@ export function FriendUserPlaceholder(props: {
       </Match>
       <Match when={props.presence === 'unreachable'}>
         <Failure
+          read="absent"
           scope="page"
-          cause="offline"
           title={<Trans>This profile could not be loaded</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: props.onRetry }}
+          retry={props.onRetry}
           dataSet={{ testid: 'friend-profile-load-error' }}
         />
       </Match>
@@ -58,17 +59,18 @@ export function FriendUserPlaceholder(props: {
             )
           }
           body={
-            <>
-              {props.presence === 'deleted' ? (
-                <Trans>This account was deleted.</Trans>
-              ) : (
-                <Trans>This profile is no longer available.</Trans>
-              )}{' '}
-              <Destination purpose="reference" href="/profile/friends">
-                <Trans>Return to Friends</Trans>
-              </Destination>
-            </>
+            props.presence === 'deleted' ? (
+              <Trans>This account was deleted.</Trans>
+            ) : (
+              <Trans>
+                This profile doesn't exist or is no longer available.
+              </Trans>
+            )
           }
+          action={{
+            label: t`Back to friends`,
+            onClick: () => router.push({ pathname: '/profile/friends' }),
+          }}
           dataSet={{ testid: 'friend-profile-unavailable' }}
         />
       </Match>

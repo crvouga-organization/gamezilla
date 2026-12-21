@@ -48,7 +48,7 @@ function AnalysisRows(props: { sides: readonly ReviewReportSide[] }) {
       { label: t`Opening`, key: 'opening' },
       { label: t`Middlegame`, key: 'middlegame' },
       { label: t`Endgame`, key: 'endgame' },
-      { label: t`Avg. centipawn loss`, key: 'loss' },
+      { label: t`Avg. pawns lost per move`, key: 'loss' },
     ] as const;
   return (
     <For each={metrics()}>
@@ -58,7 +58,9 @@ function AnalysisRows(props: { sides: readonly ReviewReportSide[] }) {
         const display = (side: ReviewReportSide) => {
           const score = value(side);
           if (score === undefined) return '—';
-          return row.key === 'loss' ? String(score) : score.toFixed(1) + '%';
+          return row.key === 'loss'
+            ? (score / 100).toFixed(2)
+            : score.toFixed(1) + '%';
         };
         return (
           <Show when={props.sides.some((side) => value(side) !== undefined)}>
@@ -114,7 +116,7 @@ function ReportHead(props: {
                 variant="stat"
                 dataSet={{ testid: `review-accuracy-${side.side}` }}
               >
-                {side.accuracy?.toFixed(1) ?? '—'}
+                {side.accuracy === null ? '—' : side.accuracy.toFixed(1) + '%'}
               </P>
             </td>
           )}
@@ -133,10 +135,7 @@ function GradeCount(props: {
   const { t } = useLingui();
   const count = () => props.side.grades[props.grade];
   const number = () => (
-    <span
-      class={count() > 0 ? styles['count'] : styles['none']}
-      data-grade={count() > 0 ? props.grade : undefined}
-    >
+    <span class={count() > 0 ? styles['count'] : styles['none']}>
       {count()}
     </span>
   );

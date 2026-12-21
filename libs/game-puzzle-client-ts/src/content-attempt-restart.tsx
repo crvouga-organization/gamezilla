@@ -5,6 +5,7 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -78,7 +79,7 @@ export function useContentAttemptRestart(attempt: Accessor<ContentAttempt>) {
       args
     );
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`A new attempt could not be saved. Your earlier attempt is still here. Try again.`
       );
@@ -188,6 +189,13 @@ export function ContentAttemptRestartConfirm(props: {
       }
       submitLabel={<Trans>Restart</Trans>}
       successTitle={<Trans>New attempt saved</Trans>}
+      errorTitle={<Trans>Couldn't restart this puzzle</Trans>}
+      errorBody={
+        <Trans>
+          Your earlier attempt is still here. Check your connection and try
+          again.
+        </Trans>
+      }
       operation={props.tools.restart}
       onSuccess={() => props.tools.open()}
       submitDataSet={{ testid: 'content-restart-confirm' }}

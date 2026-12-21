@@ -15,6 +15,7 @@ import { createMemo, createUniqueId, For, Show } from 'solid-js';
 import { TrailArena } from '../trail-arena/index';
 import {
   type Rider,
+  raceCamera,
   racePlan,
   type TrailRaceProps,
   trailCrashes,
@@ -286,7 +287,7 @@ function RaceTrack(
         onDirection={(heading, slot) => props.onSteer(slot, heading)}
         label={t`Light Cycles arena`}
         heads={plan().heads}
-        camera={props.preferences.camera}
+        camera={raceCamera(mode(), props.preferences.camera)}
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />

@@ -71,11 +71,7 @@ function content(props: ContentProps, Host: typeof Text): JSX.Element {
       aria-hidden={props.repeated}
       id={props.id}
       testId={props.testId}
-      dataSet={
-        props.purpose === 'refusedMove'
-          ? { ...props.dataSet, 'refused-move': 'true' }
-          : props.dataSet
-      }
+      dataSet={props.dataSet}
     >
       {words()}
     </Host>
@@ -245,4 +241,32 @@ export function Destination(props: DestinationProps): JSX.Element {
   );
 }
 
-export { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
+
+export function explained(reason: string): Error {
+  return explainedError(reason);
+}
+
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+
+type Destination = string | { readonly inbox: () => () => number };
+
+function inboxBadge(count: number): string | undefined {
+  if (count <= 0) return undefined;
+  return count > 99 ? '99+' : String(count);
+}
+
+function useUnreadName(): (label: string, count: number) => string {
+  const { t } = useLingui();
+  return (label, count) => {
+    const shown = inboxBadge(count);
+    return shown === undefined ? label : t`${shown} ${label}, unread`;
+  };
+}
+
+export const inboxCount = {
+  at: (destination: Destination): number =>
+    typeof destination === 'object' ? destination.inbox()() : 0,
+  badge: inboxBadge,
+  useName: useUnreadName,
+};

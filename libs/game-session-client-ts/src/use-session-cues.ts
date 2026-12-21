@@ -204,7 +204,9 @@ export function useSessionCues(
     game: model.current,
     side: () => {
       const game = model.current();
-      return game ? gameSessionPlayingSide(game, model.myId()) : null;
+      return game && model.mySide() !== null
+        ? gameSessionPlayingSide(game, model.myId())
+        : null;
     },
   });
   const [sample, setSample] = createSignal<GameCueMoment>();

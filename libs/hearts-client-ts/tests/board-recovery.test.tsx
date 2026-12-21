@@ -105,7 +105,7 @@ test('a card the rules refuse says why when pressed', () => {
   });
   fireEvent.click(byTestId('hearts-card-4D'));
   expect(byTestId('hearts-refusal').textContent).toBe(
-    'You must follow suit with a card of the suit led.'
+    'You must follow suit: clubs were led.'
   );
   expect(byTestId('hearts-card-4D').hasAttribute('aria-pressed')).toBe(false);
 });

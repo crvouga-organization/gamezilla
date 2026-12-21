@@ -9,6 +9,17 @@ import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
+function askToReset(): void {
+  const lastResort = screen.getByRole('button', {
+    name: 'Reloading didn’t help?',
+  });
+  if (lastResort.getAttribute('aria-expanded') !== 'true')
+    fireEvent.click(lastResort);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Reset data on this device' })
+  );
+}
+
 function mount(
   onReload: () => void,
   onReset: () => Promise<void>,
@@ -48,12 +59,12 @@ test('another-tab recovery reloads without resetting and confirms a destructive 
   fireEvent.click(screen.getByRole('button', { name: 'Reload app' }));
   expect(reloads).toBe(1);
   expect(resets).toBe(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Reset local data' }));
+  askToReset();
   expect(screen.getByText(/Changes that have not synced/)).toBeTruthy();
   expect(resets).toBe(0);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(resets).toBe(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Reset local data' }));
+  askToReset();
   fireEvent.click(screen.getByRole('button', { name: 'Reset and reload' }));
   await waitFor(() => expect(resets).toBe(1));
 });
@@ -68,31 +79,50 @@ test('a refused local reset stays visible and can be retried', async () => {
       throw new Error('Local storage is still busy');
     }
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Reset local data' }));
+  askToReset();
   fireEvent.click(screen.getByRole('button', { name: 'Reset and reload' }));
-  await screen.findByText('Could not reset local data');
+  await screen.findByText('Couldn’t reset the data on this device');
   expect(calls).toBe(1);
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await waitFor(() => expect(calls).toBe(2));
 });
 
-test('a local database that failed to open says what happened in plain words and keeps the technical reason after them', () => {
+test('a local database that failed to open says what happened in plain words and keeps the technical reason behind a disclosure', () => {
   // regression: boot-failure-shows-only-technical-message
   mount(
     () => undefined,
     () => Promise.resolve(),
     { kind: 'failed', message: 'RPC timed out for op "connect"' }
   );
-  const text = document.body.textContent ?? '';
   expect(
-    screen.getByRole('heading', { name: 'Could not open saved data' })
+    screen.getByRole('heading', { name: 'Couldn’t open your saved data' })
   ).toBeTruthy();
-  expect(text).not.toContain('Could not start local database');
-  expect(text).toContain('could not open its saved data');
-  expect(text).toContain('reloading keeps your local data');
-  expect(text).toContain('RPC timed out for op "connect"');
+  const plain = document.body.textContent ?? '';
+  expect(plain).not.toContain('Could not start local database');
+  expect(plain).toContain('Everything saved on this device is kept');
+  expect(plain).not.toContain('RPC timed out');
   expect(screen.getByText('Reload app')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Reset local data' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Error details' }));
+  expect(
+    screen.getByRole('region', { name: 'Error message' }).textContent
+  ).toContain('RPC timed out for op "connect"');
+});
+
+test('the destructive reset is not offered beside Reload app', () => {
+  mount(
+    () => undefined,
+    () => Promise.resolve(),
+    { kind: 'failed', message: 'SQLITE_CORRUPT' }
+  );
+  expect(
+    screen.queryByRole('button', { name: 'Reset data on this device' })
+  ).toBeNull();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Reloading didn’t help?' })
+  );
+  expect(
+    screen.getByRole('button', { name: 'Reset data on this device' })
+  ).toBeTruthy();
 });
 
 test('a failed local database open allows resetting local data after confirmation', async () => {
@@ -104,22 +134,22 @@ test('a failed local database open allows resetting local data after confirmatio
     },
     { kind: 'failed', message: 'SQLITE_CORRUPT' }
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Reset local data' }));
+  askToReset();
   expect(screen.getByText(/Changes that have not synced/)).toBeTruthy();
   expect(resets).toBe(0);
   fireEvent.click(screen.getByRole('button', { name: 'Reset and reload' }));
   await waitFor(() => expect(resets).toBe(1));
 });
 
-test('a stuck startup offers reloading without a local data reset action', () => {
+test('a stuck startup offers reloading without a way to reset this device', () => {
   mount(
     () => undefined,
     () => Promise.resolve(),
     { kind: 'stuck', message: 'did not become ready in time' }
   );
-  expect(
-    screen.getByRole('heading', { name: 'App failed to start' })
-  ).toBeTruthy();
+  expect(screen.getByRole('heading', { name: /didn’t start$/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Reload app' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Reset local data' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Reloading didn’t help?' })
+  ).toBeNull();
 });

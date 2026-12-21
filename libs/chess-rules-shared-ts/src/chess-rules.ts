@@ -30,6 +30,9 @@ export function chessPositionDraw(position: string): string | null {
   if (board.isInsufficientMaterial()) return 'insufficient material';
   return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
 }
+export function chessPositionInCheck(position: string): boolean {
+  return readChessPosition(position)?.inCheck() ?? false;
+}
 function legalActions(position: string): readonly string[] {
   const board = playablePosition(position);
   if (!board) return [];

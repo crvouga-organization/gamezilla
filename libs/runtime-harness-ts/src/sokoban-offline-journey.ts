@@ -140,7 +140,7 @@ export async function observeReconnectedSokoban(
     await contentTap(device(ui), 'content-return-pack');
     await ui
       .get('content-pack-progress')
-      .expect.text('1 of 4 puzzles completed', device(ui));
+      .expect.text('1 of 4 solved', device(ui));
     await leaveContentStage(device(ui));
     await discoverJourneyContent(
       { ui, timeoutMs: JOURNEY_WAIT_MS },

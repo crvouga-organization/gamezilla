@@ -1,3 +1,4 @@
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -34,11 +35,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A running Synthetic User mid-game, seen by an operator: who it is first
- * (face, name, Bot tag, status), then pause, resume and restart, its
- * persona, the ways to its event timeline, decision replay and UI
- * inspector, and its statechart at its live state, with its status and
- * diagnostics beside them on a desktop.
+ * A running Synthetic User mid-game, seen by an operator: who it is and its
+ * status first (state, activity, recent failure, session), then Pause
+ * beside Restart, the ways to its event timeline, decision replay and UI
+ * inspector, its persona and its statechart at its live state. On a desktop
+ * the status and diagnostics are the second column.
  */
 export const Running: Story = {};
 
@@ -49,7 +50,10 @@ const PAUSED_USER = userDetail({
   lease_until: null,
 });
 
-/** A paused user: the state row says so and no live capture is current. */
+/**
+ * A paused user: the state row says so, Resume takes Pause's place as the
+ * main command and no live capture is current.
+ */
 export const Paused: Story = {
   args: { user: PAUSED_USER, snapshot: null },
 };
@@ -100,8 +104,26 @@ export const Failed: Story = {
   args: { failed: true, user: undefined, snapshot: null },
 };
 
-/** A later read failed: the control panel stays, with a retry above it. */
+/**
+ * A later read failed: the control panel stays and says it may be out of
+ * date, with a retry above the commands.
+ */
 export const FailedKeepsUser: Story = { args: { failed: true } };
+
+/**
+ * The read came back without this Synthetic User: the screen says it no
+ * longer exists and leads back to the list.
+ */
+export const NoLongerExists: Story = {
+  args: { failed: true, missing: true, user: undefined, snapshot: null },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Back to Synthetic Users' })
+    );
+    await expect(args.onOpen).toHaveBeenCalledWith('directory');
+  },
+};
 
 /** A viewer who may inspect but not control or replay. */
 export const InspectOnly: Story = {
@@ -130,7 +152,8 @@ export const Denied: Story = {
     canReplay: false,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: {
         testid: 'synthetic-population-inspect-denied',
         reason: 'not_granted',
@@ -214,7 +237,7 @@ export const PausePending: Story = {
 export const PauseFailed: Story = {
   args: {
     onCommand: fn(async () => {
-      throw new Error(
+      throw explained(
         'That Synthetic User no longer exists. Refresh and try again.'
       );
     }),

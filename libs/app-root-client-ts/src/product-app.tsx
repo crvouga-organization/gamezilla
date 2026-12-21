@@ -72,7 +72,7 @@ const CREATE_MUTATION_CLIENT = deferredModule(
 
 function AppStatus(): JSX.Element {
   return (
-    <Section purpose="heading">
+    <Section purpose="bar">
       <WorkOfflineStatus />
       <ConnectionNotice />
     </Section>

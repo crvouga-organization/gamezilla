@@ -1,11 +1,13 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ScreenMirror } from '@pkgs/ui-root-client-ts/screen-mirror';
 import { useThemeHost } from '@pkgs/ui-root-client-ts/theme-context';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   SessionStatus,
+  Status,
   useEventTime,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { sanitizeDomSnapshot } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
@@ -32,29 +34,50 @@ export function useScreenReport(
       return source === undefined ? null : captureScreen(source, secrets());
     });
 }
-function LiveIndicator(props: { frame: LiveFrame }): JSX.Element {
+function LiveIndicator(props: {
+  frame: LiveFrame;
+  stalled: boolean;
+}): JSX.Element {
   const { t } = useLingui();
   const updated = useEventTime(() =>
     new Date(props.frame.capturedAtMs).toISOString()
   );
   const caption = () => {
     const when = updated();
-    return t`Updated ${when}`;
+    return props.stalled ? t`Last picture ${when}` : t`Updated ${when}`;
   };
   return (
     <Section purpose="identity">
-      <SessionStatus state="live" />
+      <Show when={props.stalled} fallback={<SessionStatus state="live" />}>
+        <Status
+          subject="participant"
+          meaning="warning"
+          signal="offline"
+          label={t`Not updating`}
+          dataSet={{ testid: 'live-watch-stalled' }}
+        />
+      </Show>
       <Narrative purpose="annotation">{caption()}</Narrative>
     </Section>
   );
 }
 
-/** Report the most recent frame for the selected user or the absence of a frame. */
+const WIDE_MIRROR_ROOM = 'calc(100dvh - 17rem)';
+
+/**
+ * Report the most recent frame for the selected user or the absence of a
+ * frame: whether the picture is live or has stopped arriving, what it shows
+ * and what it leaves out, then the screen itself. On a wide screen the
+ * picture is sized so the whole of their screen stays in view.
+ */
 export function Observation(props: {
   username: string;
   frame: LiveFrame | null;
+  /** Pictures have stopped arriving: the last one stays, marked as old. */
+  stalled?: boolean | undefined;
 }): JSX.Element {
   const { t } = useLingui();
+  const mode = useLayoutMode();
   return (
     <Show
       when={props.frame}
@@ -67,10 +90,17 @@ export function Observation(props: {
     >
       {(frame) => (
         <Section purpose="monitor">
-          <LiveIndicator frame={frame()} />
+          <LiveIndicator frame={frame()} stalled={props.stalled === true} />
+          <Narrative purpose="metadata">
+            <Trans>
+              Their screen as they see it. What they type and email addresses
+              are hidden.
+            </Trans>
+          </Narrative>
           <ScreenMirror
             title={t`${props.username}'s screen`}
             html={frame().html}
+            maxHeight={mode() === 'wide' ? WIDE_MIRROR_ROOM : undefined}
             dataSet={{ testid: 'live-watch-screen' }}
           />
         </Section>

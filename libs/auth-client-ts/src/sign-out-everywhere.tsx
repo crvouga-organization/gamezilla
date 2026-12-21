@@ -32,7 +32,7 @@ export function SignOutEverywhereConfirm(props: {
   /** The confirmation is open. */
   readonly confirming: boolean;
   readonly onClose: () => void;
-  /** Ends every session; rejects with the message the dialog shows. */
+  /** Ends every session; rejects when it could not. */
   readonly onConfirm: () => Promise<void>;
 }): JSX.Element {
   return (
@@ -52,6 +52,12 @@ export function SignOutEverywhereConfirm(props: {
       loadingLabel={<Trans>Signing out…</Trans>}
       successTitle={<Trans>Signed out everywhere</Trans>}
       errorTitle={<Trans>Couldn't sign out everywhere</Trans>}
+      errorBody={
+        <Trans>
+          Other devices may still be signed in. Check your connection and try
+          again.
+        </Trans>
+      }
       submitDataSet={{ testid: Handles.accountSignOutEverywhereConfirm }}
       dismissDataSet={{ testid: Handles.accountSignOutEverywhereDone }}
     />

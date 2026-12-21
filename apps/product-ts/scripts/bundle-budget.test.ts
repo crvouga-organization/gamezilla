@@ -108,7 +108,7 @@ test('growth of the opening document, the application chunk or a deferred chunk 
 
   const heavyLazy = [...WITHIN, { path: 'assets/big-f.js', bytes: 700_000 }];
   expect(bundleBudgetViolations(heavyLazy, HTML)[0]).toContain(
-    'single deferred chunk'
+    'single deferred chunk (assets/big-f.js): 700000 bytes'
   );
 });
 

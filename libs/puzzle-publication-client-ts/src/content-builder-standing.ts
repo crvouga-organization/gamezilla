@@ -1,11 +1,13 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
 import type { ContentPublicationCopyState } from './content-publication-copy-state';
 import {
+  type PackGap,
   type PublicationStep,
   publicationNextStep,
 } from './content-publication-steps';
 
 export type ContentBuilderStanding =
+  | { readonly kind: PackGap }
   | { readonly kind: 'puzzles'; readonly waiting: readonly string[] }
   | { readonly kind: 'fix' }
   | { readonly kind: 'playtest' }
@@ -22,6 +24,7 @@ export type ContentBuilderStandingInput = {
   readonly waitingOn: readonly string[];
   readonly copyState: ContentPublicationCopyState;
   readonly playable?: boolean | undefined;
+  readonly packGap?: PackGap | null | undefined;
 };
 
 export function contentBuilderNextStep(
@@ -32,7 +35,9 @@ export function contentBuilderNextStep(
   return publicationNextStep({
     validation: input.validation,
     needsProof: input.kind === 'puzzle' && !input.proven,
-    waiting: input.kind === 'pack' && input.waitingOn.length > 0,
+    waiting:
+      input.kind === 'pack' &&
+      (input.waitingOn.length > 0 || input.packGap != null),
   });
 }
 
@@ -56,7 +61,10 @@ export function contentBuilderStanding(
   const next = contentBuilderNextStep(input);
   const sent = sentStanding(input, next);
   if (sent !== null) return sent;
-  if (next === 'puzzles') return { kind: 'puzzles', waiting: input.waitingOn };
+  if (next === 'puzzles')
+    return input.packGap
+      ? { kind: input.packGap }
+      : { kind: 'puzzles', waiting: input.waitingOn };
   if (next === 'playtest')
     return input.playable === false ? { kind: 'fix' } : { kind: 'playtest' };
   return next === 'validate'

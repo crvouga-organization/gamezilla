@@ -43,3 +43,9 @@
   justify-content: center;
   min-block-size: var(--ui-space-lg);
 }
+.ranking {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-inline-size: var(--ui-max-width-prose);
+}

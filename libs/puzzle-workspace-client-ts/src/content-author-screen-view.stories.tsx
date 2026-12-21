@@ -169,8 +169,32 @@ export const LongContent: Story = {
 export const SaveAgain: Story = {
   args: SAVE_FAILED,
   play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const said = await page.findByText('Your changes are still here');
+    const notice = said.closest('[data-component="ToastStack"]');
+    if (!(notice instanceof HTMLElement)) throw new Error('no notice');
     await userEvent.click(
-      await within(canvasElement.ownerDocument.body).findByText('Save again')
+      within(notice).getByRole('button', { name: 'Save again' })
+    );
+    await expect(args.onSaveAgain).toHaveBeenCalled();
+  },
+};
+
+/**
+ * The failed save's notice was closed: the save line still says the draft
+ * is not saved, and the bar under the board keeps the retry.
+ */
+export const SaveFailedNoticeClosed: Story = {
+  args: SAVE_FAILED,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const notices = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await notices.findByTestId('toast-dismiss'));
+    await expect(
+      await canvas.findByTestId('content-draft-save-status')
+    ).toHaveTextContent('Not saved');
+    await userEvent.click(
+      await canvas.findByTestId('content-author-save-again')
     );
     await expect(args.onSaveAgain).toHaveBeenCalled();
   },

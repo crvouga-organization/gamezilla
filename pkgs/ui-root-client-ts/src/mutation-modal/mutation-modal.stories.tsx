@@ -86,7 +86,9 @@ export const Error: StoryObj<MutationArgs> = {
     advanceOperation(context.canvasElement);
     await expect(
       await within(context.canvasElement).findByRole('alert')
-    ).toHaveTextContent('Connection interrupted. Try again.');
+    ).toHaveTextContent(
+      "This didn't go through. Check your connection and try again."
+    );
     await expect(
       within(context.canvasElement).getByRole('button', {
         name: 'Try again',

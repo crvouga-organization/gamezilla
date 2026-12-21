@@ -210,9 +210,9 @@ async function verifyVsBotInteractions(
 ): Promise<void> {
   const grid = page.getByTestId('game-session-board-target-grid');
   const ownGrid = page.getByTestId('game-session-board-own-grid');
-  await page.getByRole('button', { name: /density/i }).click();
+  await page.getByRole('button', { name: /likely spots/i }).click();
   await expect(
-    page.getByRole('button', { name: 'Hide density' })
+    page.getByRole('button', { name: 'Hide likely spots' })
   ).toBeVisible();
   await expectGridSteady(grid, initial, 'density-on');
   await page.getByTestId('game-session-board-target-e5').click();
@@ -248,7 +248,7 @@ test('storybook integration: battleship vs-bot phone board stays wide, unclutter
       .getByTestId('game-session-board-view')
       .boundingBox();
     const densityBox = await page
-      .getByRole('button', { name: /density/i })
+      .getByRole('button', { name: /likely spots/i })
       .boundingBox();
     if (!initial || !rosterBox || !switchBox || !densityBox)
       throw new Error('Missing vs-bot battleship elements');
@@ -265,10 +265,10 @@ test('storybook integration: battleship vs-bot phone board stays wide, unclutter
         .locator('[data-component="BattleshipConfirmationSlot"]')
         .last()
         .evaluate((node) => ({
-          active: node.getAttribute('data-active'),
+          quiet: node.getAttribute('data-quiet'),
           background: getComputedStyle(node).backgroundColor,
         }))
-    ).toEqual({ active: null, background: 'rgba(0, 0, 0, 0)' });
+    ).toEqual({ quiet: 'true', background: 'rgba(0, 0, 0, 0)' });
 
     await verifyVsBotInteractions(page, initial);
     await expect(page.locator('[data-game-board-content]')).not.toHaveAttribute(

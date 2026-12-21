@@ -7,15 +7,18 @@ import type { FrameInvitee, FramePeople } from './game-frame-view-types';
 
 /**
  * One person of the space to play, as Play a Friend lists them: their
- * picture and name, what a press does in words, and the invitation it
- * sends marked at the row's end. Someone already seated only reads.
+ * picture and name, and the invitation a press sends marked at the row's
+ * end. What the press does is said once over the list, or under the name
+ * (`caption`) where rows differ. Someone already seated only reads.
  */
 export function PlayFriendPersonRow(props: {
   readonly choices: FrameChoices;
   /** The row's handle; the person tells it from the other rows. */
   readonly id: string;
   readonly invitee: FrameInvitee;
-  readonly caption: JSX.Element;
+  readonly caption?: JSX.Element | undefined;
+  /** The press in full for assistive technology, where no caption says it. */
+  readonly name?: string | undefined;
   readonly people?: FramePeople | undefined;
   readonly operation: () => Promise<void>;
 }): JSX.Element {
@@ -40,6 +43,7 @@ export function PlayFriendPersonRow(props: {
         />
       }
       caption={props.caption}
+      name={props.name}
       mark={
         props.invitee.disabled ? undefined : (
           <EntryOperation operation="invite" />

@@ -13,6 +13,7 @@ function InspectorContent(): JSX.Element {
     <SyntheticUserInspectorScreenView
       user={user.shown()}
       snapshot={user.snapshot()}
+      requestedAt={user.shown()?.inspection_requested_at}
       loading={user.loading()}
       failed={user.failed()}
       onRefresh={() => {

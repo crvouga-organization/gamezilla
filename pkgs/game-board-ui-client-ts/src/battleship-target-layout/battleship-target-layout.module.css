@@ -199,7 +199,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.confirmationSlot[data-active="true"] {
+.confirmationSlot:not([data-empty="true"]):not([data-quiet="true"]) {
   background: var(--ui-color-background);
 }
 @media (max-width: 639px) {

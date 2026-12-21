@@ -30,6 +30,12 @@ export function ContentWithdrawConfirm(props: {
       }
       submitLabel={<Trans>Withdraw</Trans>}
       successTitle={<Trans>Withdrawal saved</Trans>}
+      errorTitle={<Trans>Couldn't withdraw it</Trans>}
+      errorBody={
+        <Trans>
+          People can still find it to play. Check your connection and try again.
+        </Trans>
+      }
       operation={() => props.onWithdraw()}
       submitDataSet={{ testid: 'content-withdraw-confirm' }}
       cancelDataSet={{ testid: 'content-withdraw-dismiss' }}

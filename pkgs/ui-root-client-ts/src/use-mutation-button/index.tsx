@@ -10,7 +10,10 @@ import type {
   UseMutationLifecycleResult,
 } from '../mutation-lifecycle';
 import { useMutationLifecycle } from '../mutation-lifecycle';
-import { MutationOutcomeUnknownError } from '../mutation-outcome-unknown-error';
+import {
+  explanationOf,
+  MutationOutcomeUnknownError,
+} from '../mutation-outcome-unknown-error';
 import type { UiCue } from '../theme-context/index';
 import { type ToastDismiss, type Toaster, useToast } from '../toaster/index';
 import { LOADING_FACE_DELAY_MS, useSlowLoading } from '../use-slow-loading';
@@ -115,19 +118,21 @@ function reportFailure(
   texts: FailureTexts
 ): ToastDismiss {
   const { lifecycle } = args;
-  const unknown = lifecycle.error() instanceof MutationOutcomeUnknownError;
-  const dismiss = toast.error(
-    unknown ? texts.unconfirmed : (args.labels().error ?? texts.generic),
-    {
-      cue: 'none',
-      retry: {
-        label: unknown ? texts.checkAgain : texts.tryAgain,
-        onClick: () => {
-          if (!args.disabled()) void lifecycle.run();
-        },
+  const error = lifecycle.error();
+  const unknown = error instanceof MutationOutcomeUnknownError;
+  const what = unknown
+    ? texts.unconfirmed
+    : (args.labels().error ?? texts.generic);
+  const dismiss = toast.error(what, {
+    cue: 'none',
+    reason: explanationOf(error),
+    retry: {
+      label: unknown ? texts.checkAgain : texts.tryAgain,
+      onClick: () => {
+        if (!args.disabled()) void lifecycle.run();
       },
-    }
-  );
+    },
+  });
   lifecycle.reset();
   return dismiss;
 }

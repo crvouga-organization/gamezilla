@@ -22,15 +22,58 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Before the first replay: the table says so and what replaying shows. */
+/** Before the first replay: the screen says what replaying shows, beside the button. */
 export const NotReplayed: Story = {};
 
-/** After a replay: reproduced, changed and unavailable choices. */
+/**
+ * After a replay: the answer in a sentence (one choice changed, one could
+ * not be checked), then each decision with what the policy now chooses.
+ */
 export const Replayed: Story = { args: { result: REPLAY } };
+
+const REPRODUCED = REPLAY.decisions.filter(
+  (decision) => decision.result?.matches === true
+);
+
+/** Every recorded choice is made again: the sentence says so. */
+export const AllReproduced: Story = {
+  args: {
+    result: {
+      ...REPLAY,
+      examined: REPRODUCED.length,
+      reproduced: REPRODUCED.length,
+      changed: 0,
+      unavailable: 0,
+      decisions: REPRODUCED,
+    },
+  },
+};
+
+/** More decisions were examined than are listed: the count says so. */
+export const LatestDecisionsOnly: Story = {
+  args: {
+    result: {
+      ...REPLAY,
+      examined: 64,
+      reproduced: 51,
+      changed: 9,
+      unavailable: 4,
+    },
+  },
+};
 
 /** A replay that found no recorded decisions. */
 export const NoDecisions: Story = {
-  args: { result: { ...REPLAY, decisions: [] } },
+  args: {
+    result: {
+      ...REPLAY,
+      examined: 0,
+      reproduced: 0,
+      changed: 0,
+      unavailable: 0,
+      decisions: [],
+    },
+  },
 };
 
 const REPLAY_BUTTON = { name: 'Replay decisions' };
@@ -76,7 +119,8 @@ export const Denied: Story = {
     user: undefined,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: {
         testid: 'synthetic-population-replay-denied',
         reason: 'not_granted',

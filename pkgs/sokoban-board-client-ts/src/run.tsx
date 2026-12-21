@@ -4,6 +4,7 @@ import {
   type TileBoardDirection,
   type TileBoardPiece,
 } from '@pkgs/game-board-ui-client-ts/tile-board';
+import type { BoardRefusalProps } from '@pkgs/game-ui-client-ts/game-board-stage';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -28,7 +29,7 @@ type Props = {
   readonly words: Words;
   readonly active: boolean;
   readonly preference?: 'closer' | 'whole' | undefined;
-  readonly feedback?: JSX.Element;
+  readonly refusal?: BoardRefusalProps | undefined;
   readonly tapEnabled?: boolean;
   readonly deadlockedCrates?: ReadonlySet<number> | undefined;
   readonly onDirection: (
@@ -234,7 +235,7 @@ export function WarehouseRun(props: Props): JSX.Element {
             tap={tap}
           />
         }
-        feedback={props.feedback}
+        refusal={props.refusal}
         inputDescription={
           canClose()
             ? t`Tap a square to walk or an adjacent crate to push. Drag a crate to plan a push. Swipe or use arrow keys to step. Tap the worker to switch between close and whole views.`

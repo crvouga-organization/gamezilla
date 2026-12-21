@@ -1,8 +1,9 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import { EmptyState } from '../empty-state/index';
-import { ErrorState } from '../error-state/index';
+import { OutdatedNotice } from '../action-notice/index';
+import { EmptyState, type EmptyStateAction } from '../empty-state/index';
+import { ReadError } from '../error-state/index';
 import { LoadingState } from '../loading-state/index';
 import { MetricStrip, type SummaryMetric } from '../metric-strip/index';
 import { Table, type TableColumn, type TableSort } from '../table/index';
@@ -32,13 +33,19 @@ export type DataTableFact = {
 
 export type DataTableFailure = {
   readonly title: string;
-  readonly body: string;
   readonly onRetry: () => void;
+  readonly asOf?: string | undefined;
+};
+
+export type DataTableEmptyAction = {
+  readonly label: string;
+  readonly onPress: () => void;
 };
 
 export type DataTableEmpty = {
   readonly title: string;
   readonly body: string;
+  readonly action?: DataTableEmptyAction | undefined;
 };
 
 export type DataTableProps<R, K extends string = string> = {
@@ -54,6 +61,8 @@ export type DataTableProps<R, K extends string = string> = {
   readonly onRowPress?: ((row: R) => void) | undefined;
   /** What a pressable row opens, for assistive tech. */
   readonly rowLabel?: ((row: R) => string) | undefined;
+  /** On a phone, a row's whole card as a short summary (see `Table`). */
+  readonly compactRow: (row: R) => JSX.Element;
   /** The first order of rows a sortable column gives. */
   readonly defaultSort?: TableSort | undefined;
   readonly search?: DataTableSearch | undefined;
@@ -80,17 +89,6 @@ export type DataTableProps<R, K extends string = string> = {
   readonly testId?: string | undefined;
 };
 
-function Failure(props: { failure: DataTableFailure }): JSX.Element {
-  return (
-    <ErrorState
-      variant="compact"
-      title={props.failure.title}
-      body={props.failure.body}
-      retry={{ onClick: () => props.failure.onRetry() }}
-    />
-  );
-}
-
 function Facts(props: { facts: readonly DataTableFact[] }): JSX.Element {
   const metrics = (): readonly SummaryMetric[] =>
     props.facts.map((fact) => ({
@@ -109,6 +107,14 @@ function Facts(props: { facts: readonly DataTableFact[] }): JSX.Element {
   );
 }
 
+function emptyAction(
+  action: DataTableEmptyAction | undefined
+): EmptyStateAction | undefined {
+  return action === undefined
+    ? undefined
+    : { label: action.label, onClick: () => action.onPress() };
+}
+
 function Rows<R, K extends string>(props: {
   table: DataTableProps<R, K>;
   rows: readonly R[];
@@ -121,6 +127,7 @@ function Rows<R, K extends string>(props: {
       rowKey={props.table.rowKey}
       onRowPress={props.table.onRowPress}
       rowLabel={props.table.rowLabel}
+      compactRow={props.table.compactRow}
       defaultSort={props.table.defaultSort}
       testId={props.table.testId}
       empty={
@@ -128,6 +135,7 @@ function Rows<R, K extends string>(props: {
           variant="compact"
           title={props.table.empty.title}
           body={props.table.empty.body}
+          action={emptyAction(props.table.empty.action)}
         />
       }
     />
@@ -146,11 +154,12 @@ function Rows<R, K extends string>(props: {
  *   side by side when wide;
  * - `facts` about the whole collection, as a quiet metric strip;
  * - the rows as a `Table`: full-width columns with sortable headers on a
- *   tablet or desktop, stacked cards headed by the `primary` column on a
- *   phone; rows open what `onRowPress` opens;
+ *   tablet or desktop, one `compactRow` summary per row on a phone; rows
+ *   open what `onRowPress` opens, and say so with a chevron;
  * - its states, each distinct: loading (no rows yet), failed with a retry
  *   (replacing the rows, or above the last rows read so they stay in
- *   view), refreshing (rows kept, spinner in the header), and empty;
+ *   view), refreshing (rows kept, spinner in the header), and empty (with
+ *   its next step as an action when there is one);
  * - `paging` for a collection the server pages.
  *
  * @example
@@ -162,9 +171,10 @@ function Rows<R, K extends string>(props: {
  *   rowKey={(worker) => worker.id}
  *   loading={read.loading}
  *   loadingLabel={t`Reading workers…`}
- *   failure={read.error ? { title: t`Workers could not be loaded.`, body: t`Check your connection and try again.`, onRetry: refetch } : undefined}
+ *   failure={read.error ? { title: t`Workers could not be loaded`, onRetry: refetch } : undefined}
  *   empty={{ title: t`No workers`, body: t`Workers appear once they report a heartbeat.` }}
  *   columns={[{ key: 'id', header: t`Worker`, primary: true, sortValue: (w) => w.id, render: (w) => w.id }]}
+ *   compactRow={(worker) => <WorkerBrief worker={worker} />}
  * />
  * ```
  */
@@ -191,14 +201,25 @@ export function DataTable<R, K extends string = string>(
           {(read) => (
             <>
               <Show when={props.failure}>
-                {(failure) => <Failure failure={failure()} />}
+                {(failure) => (
+                  <OutdatedNotice
+                    asOf={failure().asOf}
+                    retry={() => failure().onRetry()}
+                  />
+                )}
               </Show>
               <Rows table={props} rows={read()} />
             </>
           )}
         </Match>
         <Match when={props.failure}>
-          {(failure) => <Failure failure={failure()} />}
+          {(failure) => (
+            <ReadError
+              variant="compact"
+              title={failure().title}
+              retry={() => failure().onRetry()}
+            />
+          )}
         </Match>
         <Match when={props.loading}>
           <LoadingState variant="compact" caption={props.loadingLabel} />

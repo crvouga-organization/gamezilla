@@ -29,6 +29,11 @@ function renderInBuilder(args: NumberlinkEditorInputs) {
   );
 }
 
+async function activate(cell: HTMLElement): Promise<void> {
+  cell.focus();
+  await userEvent.keyboard('{Enter}');
+}
+
 const meta = {
   id: 'screens-games-numberlink-editor',
   title: 'Screens/Space/Boards/Numberlink/Editor',
@@ -95,7 +100,7 @@ export const SelectedSecondEndpoint: Story = {
   ...FiveByFive,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByTestId('numberlink-board-cell-13'));
+    await activate(canvas.getByTestId('numberlink-board-cell-13'));
     await expect(
       canvas.getByTestId('numberlink-board-cell-13')
     ).toHaveAttribute('aria-current', 'true');
@@ -105,10 +110,19 @@ export const SelectedSecondEndpoint: Story = {
   },
 };
 
-/** An empty draft accepts new pairs on the board. */
+/** An empty draft opens on the New pair tool and says how to place the first pair. */
 export const NoPairs: Story = {
   ...EditEndpoints,
   args: { definition: JSON.stringify({ ...FIVE_BY_FIVE, pairs: [] }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('radio', { name: 'New pair' })
+    ).toBeChecked();
+    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
+      'Choose two free tiles for the new pair.'
+    );
+  },
 };
 
 /** While the shared builder saves, nothing can be changed. */
@@ -130,7 +144,7 @@ export const Unreadable: Story = {
 export const SelectPair: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('numberlink-board-cell-3'));
+    await activate(await canvas.findByTestId('numberlink-board-cell-3'));
     await expect(canvas.getByTestId('numberlink-board-cell-3')).toHaveAttribute(
       'aria-current',
       'true'
@@ -143,15 +157,8 @@ export const SelectPair: Story = {
 export const ConfirmRemovePair: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Board tool Endpoints' })
-    );
-    await userEvent.click(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Erase features'
-      )
-    );
-    await userEvent.click(canvas.getByTestId('numberlink-board-cell-0'));
+    await userEvent.click(await canvas.findByRole('radio', { name: 'Erase' }));
+    await activate(canvas.getByTestId('numberlink-board-cell-0'));
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
         'Remove this pair?'
@@ -160,11 +167,20 @@ export const ConfirmRemovePair: Story = {
   },
 };
 
+async function openBoardOptions(canvasElement: HTMLElement): Promise<void> {
+  const toggle = await within(canvasElement).findByTestId(
+    'numberlink-options-toggle'
+  );
+  if (toggle.getAttribute('aria-expanded') !== 'true')
+    await userEvent.click(toggle);
+}
+
 /** Clearing every endpoint asks first, naming what it changes. */
 export const ConfirmClearEndpoints: Story = {
   args: { definition: JSON.stringify(FIVE_BY_FIVE) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await openBoardOptions(canvasElement);
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Clear endpoints' })
     );
@@ -173,5 +189,51 @@ export const ConfirmClearEndpoints: Story = {
         'Clear every endpoint?'
       )
     ).toBeVisible();
+  },
+};
+
+/**
+ * The rarely changed settings, opened: grid shape, wrapping edges, a
+ * generated starting puzzle and clearing the board.
+ */
+export const BoardOptions: Story = {
+  ...FiveByFive,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBoardOptions(canvasElement);
+    await expect(
+      await canvas.findByRole('radio', { name: 'Hexagons' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Clear endpoints' })
+    ).toBeEnabled();
+  },
+};
+
+/** A new pair half placed: the first tile is marked and the hint asks for its partner. */
+export const NewPairFirstTile: Story = {
+  ...EditEndpoints,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('radio', { name: 'New pair' })
+    );
+    await activate(canvas.getByTestId('numberlink-board-cell-1'));
+    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
+      'Choose its partner or tap again to cancel.'
+    );
+  },
+};
+
+/** A placement the board refuses says why, right under the board. */
+export const RefusedPlacement: Story = {
+  ...EditEndpoints,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('radio', { name: 'Cutout' }));
+    await activate(canvas.getByTestId('numberlink-board-cell-0'));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Choose an empty cell away from endpoints and other features.'
+    );
   },
 };

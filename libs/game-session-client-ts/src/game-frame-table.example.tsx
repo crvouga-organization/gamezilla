@@ -458,6 +458,8 @@ export function renderGameTable(
 
 export function GameSetupPlace(props: {
   readonly title: string;
+  readonly gameId: string;
+  readonly goal: string;
   readonly setupBoard: JSX.Element;
   readonly complete?: boolean | undefined;
   readonly onRandomSetup: () => Promise<void>;
@@ -465,10 +467,14 @@ export function GameSetupPlace(props: {
   return (
     <FrameStory
       mode="vs-bot"
+      gameId={props.gameId}
       session={frameArgs()}
       changes={{
         get title() {
           return props.title;
+        },
+        get goal() {
+          return props.goal;
         },
         quickStart: false,
         get previewComplete() {
@@ -485,21 +491,36 @@ export function GameSetupPlace(props: {
 
 const MAX_LABEL_TEXT_NODES = 10_000;
 
-function addTextLineTops(doc: Document, node: Node, tops: Set<number>): void {
+type TextLine = { top: number; bottom: number };
+
+function sameTextLine(line: TextLine, rect: DOMRect): boolean {
+  const middle = (rect.top + rect.bottom) / 2;
+  const lineMiddle = (line.top + line.bottom) / 2;
+  return (
+    (middle > line.top && middle < line.bottom) ||
+    (lineMiddle > rect.top && lineMiddle < rect.bottom)
+  );
+}
+
+function addTextLines(doc: Document, node: Node, lines: TextLine[]): void {
   const range = doc.createRange();
   range.selectNodeContents(node);
-  for (const rect of range.getClientRects())
-    if (rect.width > 0 && rect.height > 0) tops.add(Math.round(rect.top));
+  for (const rect of range.getClientRects()) {
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    if (lines.some((line) => sameTextLine(line, rect))) continue;
+    lines.push({ top: rect.top, bottom: rect.bottom });
+  }
 }
 
 export function textLineTops(label: Element): Set<number> {
   const doc = label.ownerDocument;
   const walker = doc.createTreeWalker(label, NodeFilter.SHOW_TEXT);
-  const tops = new Set<number>();
+  const lines: TextLine[] = [];
   for (let visited = 0; visited < MAX_LABEL_TEXT_NODES; visited++) {
     const node = walker.nextNode();
-    if (node === null) return tops;
-    addTextLineTops(doc, node, tops);
+    if (node === null)
+      return new Set(lines.map((line) => Math.round(line.top)));
+    addTextLines(doc, node, lines);
   }
   throw new RangeError(
     `label has more than ${MAX_LABEL_TEXT_NODES} text nodes`

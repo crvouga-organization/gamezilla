@@ -11,11 +11,13 @@ import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/ga
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { FrameScenario } from './frame-fixture';
+import { over } from './frame-place-fixture';
 
 afterEach(cleanup);
 
@@ -135,4 +137,57 @@ test('a guest spectating a host vs-bot game sees watching status, active mover, 
   expect(screen.getByTestId('game-session-watching').textContent).toBe(
     "You're watching. Bot to move."
   );
+});
+
+test('a following device spectating a vs-bot game sees watching status and hides the companion during play and at game end', () => {
+  const time = createHarnessClock();
+  const companion = {
+    line: { message: 'Try the left path.' },
+    canHint: true,
+    onHint: () => undefined,
+  };
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+        <VisitSession access="following">
+          <FrameScenario
+            session={() => ({
+              ...botSessionProps(true),
+              goal: 'Reach the hill first.',
+              ruleReminder: 'Leave everyone a path.',
+              companion,
+            })}
+            mode="vs-bot"
+          />
+        </VisitSession>
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  expect(screen.getByTestId('game-session-watching').textContent).toBe(
+    "You're watching. bjvouga to move."
+  );
+  expect(screen.queryByTestId('companion-line')).toBeNull();
+  expect(document.querySelector('[data-game-slot="companion"]')).toBeNull();
+
+  cleanup();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 1440, height: 900 }}>
+        <VisitSession access="following">
+          <FrameScenario
+            session={() => ({
+              ...over(),
+              viewerSide: null,
+              goal: 'Reach the hill first.',
+              companion,
+            })}
+            mode="vs-bot"
+          />
+        </VisitSession>
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  expect(screen.queryByTestId('companion-line')).toBeNull();
 });
