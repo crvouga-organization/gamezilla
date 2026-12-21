@@ -141,6 +141,7 @@ function SourceChoice(props: {
         select={(file) => props.catalogue.onSelectFile(file)}
       />
       <Action
+        purpose="primary"
         scope="step"
         operation={save}
         dataSet={{ testid: 'puzzle-source-save' }}

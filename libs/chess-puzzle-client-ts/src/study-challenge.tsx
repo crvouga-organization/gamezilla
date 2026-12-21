@@ -51,7 +51,12 @@ export function Challenges(props: { options: Options }) {
       <Section purpose="tools">
         <For each={['daily', 'timed', 'survival'] as const}>
           {(mode) => (
-            <Action scope="item" label={title(mode)} run={() => start(mode)} />
+            <Action
+              purpose="alternative"
+              scope="item"
+              label={title(mode)}
+              run={() => start(mode)}
+            />
           )}
         </For>
       </Section>
@@ -165,6 +170,7 @@ export function Challenge(props: {
           <>
             <Show when={round.locked()}>
               <Action
+                purpose="primary"
                 label={round.finished() ? t`Play again` : t`Next tactic`}
                 run={next}
               />

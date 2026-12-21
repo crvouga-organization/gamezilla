@@ -85,7 +85,11 @@ export function UnreadablePuzzle(props: { onReturnToLibrary: () => void }) {
       <Alert severity="error">
         <Narrative purpose="instruction">{t`This puzzle cannot be opened.`}</Narrative>
         <Narrative purpose="body">{t`Choose another puzzle from the library. This attempt is kept.`}</Narrative>
-        <Action label={t`Puzzle library`} run={props.onReturnToLibrary} />
+        <Action
+          purpose="primary"
+          label={t`Puzzle library`}
+          run={props.onReturnToLibrary}
+        />
       </Alert>
     </Section>
   );

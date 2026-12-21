@@ -99,6 +99,7 @@ function StoppedActions(props: { readonly session: Props }): JSX.Element {
   return (
     <TurnActions scope="session" name={t`Game actions`}>
       <Action
+        purpose="primary"
         label={<Trans>Reopen game</Trans>}
         task="play"
         run={() => props.session.onReopen?.()}

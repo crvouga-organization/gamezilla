@@ -84,12 +84,14 @@ export function PongJourney(props: {
         {state().feedback.points} points
       </Narrative>
       <Action
+        purpose="alternative"
         run={() => {
           for (let i = 0; i < 180; i++) advance();
         }}
         label="Advance three seconds"
       />
       <Action
+        purpose="alternative"
         run={() => setStale(!stale())}
         label={stale() ? 'Restore connection' : 'Disconnect'}
       />

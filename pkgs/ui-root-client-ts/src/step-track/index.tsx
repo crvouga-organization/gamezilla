@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import { CheckIcon, ChevronRightIcon } from '../icons';
+import { OutlineHeading } from '../outline-heading/index';
 import { useUiCue } from '../theme-context/index';
 import styles from './step-track.module.css';
 
@@ -245,7 +246,11 @@ export function ProgressionList(props: ProgressionListProps): JSX.Element {
       <Show when={props.title !== undefined || props.summary !== undefined}>
         <div class={styles['sectionHeader']}>
           <Show when={props.title}>
-            {(title) => <h3 class={styles['sectionTitle']}>{title()}</h3>}
+            {(title) => (
+              <OutlineHeading class={styles['sectionTitle'] ?? ''}>
+                {title()}
+              </OutlineHeading>
+            )}
           </Show>
           <Show when={props.summary}>
             {(summary) => (

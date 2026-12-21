@@ -103,6 +103,7 @@ function ContinueAttemptButton(props: {
     <Show when={props.attemptId}>
       {(id) => (
         <Action
+          purpose="primary"
           scope="step"
           label={t`Continue`}
           task="play"

@@ -1,10 +1,15 @@
+import type { JSX } from '@solidjs/web';
+import { createSignal, onCleanup, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
 import type {
+  CatalogueLoad,
   CatalogueLoadCopy,
   CatalogueLoadJob,
 } from './catalogue-load-client';
+import { CatalogueLoadScreen } from './catalogue-load-screen';
 import type { CatalogueLoadScreenViewProps } from './catalogue-load-screen-view';
 import type { CatalogueSourceView } from './catalogue-load-view';
+import { StoryDevice } from './content-story-game.example';
 
 export const STORY_LOAD_COPY: CatalogueLoadCopy = {
   title: () => 'Load chess puzzles',
@@ -84,3 +89,46 @@ export const STORY_LOAD_ARGS = {
   onStart: fn(async () => undefined),
   onStop: fn(async () => undefined),
 } satisfies CatalogueLoadScreenViewProps;
+
+function storyLoad(reading: boolean): CatalogueLoad {
+  const [ready, setReady] = createSignal(true);
+  // The connection drops once the loader is open.
+  const drop = setTimeout(() => setReady(false), 50);
+  onCleanup(() => clearTimeout(drop));
+  return {
+    decision: () => ({ allowed: true, policyVersion: 'story' }),
+    online: () => true,
+    ready,
+    loading: () => reading,
+    pool: () => STORY_LOAD_ARGS.pool,
+    job: () => null,
+    source: () => ({
+      known: true,
+      checking: false,
+      error: null,
+      filename: FILE,
+    }),
+    chosenFile: () => null,
+    upload: () => null,
+    selectFile: fn(),
+    save: async () => undefined,
+    recheck: fn(),
+    start: async () => undefined,
+    stop: async () => undefined,
+  };
+}
+
+/** The loader itself: still reading its load, or open while its status reconnects. */
+export function StoryCatalogueLoader(props: {
+  readonly load: 'reading' | 'reconnecting';
+}): JSX.Element {
+  const reading = untrack(() => props.load === 'reading');
+  return (
+    <StoryDevice tables={{}}>
+      <CatalogueLoadScreen
+        client={{ useLoad: () => storyLoad(reading), copy: STORY_LOAD_COPY }}
+        frame={{ kind: 'route', parent: STORY_LOAD_ARGS.frame.parent }}
+      />
+    </StoryDevice>
+  );
+}

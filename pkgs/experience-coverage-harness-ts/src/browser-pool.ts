@@ -16,6 +16,7 @@ import {
   parseActFailures,
 } from '@pkgs/ui-quality-shared-ts/browser-probes';
 import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
+import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
 import {
   type Browser,
   type BrowserContext,
@@ -60,12 +61,15 @@ export type WorkerPageHandle = {
 
 export async function buildAuditTreeInitScript(): Promise<string> {
   const auditEntry = resolve(import.meta.dirname, 'browser-audit.ts');
+  const probe = JSON.stringify(resolve(import.meta.dirname, 'ux-probe.ts'));
   const built = await Bun.build({
     entrypoints: [auditEntry],
     files: {
       [auditEntry]: `
         import { auditTree } from '@pkgs/a11y-shared-ts/audit';
+        import { collectUxStructure } from ${probe};
         Object.defineProperty(window, '__uiQualityAuditTree__', { value: auditTree });
+        Object.defineProperty(window, '__uiQualityStructure__', { value: collectUxStructure });
       `,
     },
     target: 'browser',
@@ -420,6 +424,7 @@ export type CapturedStoryFrame = {
   readonly probePoints: readonly ProbePoint[];
   readonly probeResults: readonly string[];
   readonly a11yFailures: readonly ActFailure[];
+  readonly structure: UxStructure;
   readonly runtimeSignals: RuntimeSignals;
   readonly navMs: number;
   readonly readyMs: number;
@@ -428,6 +433,15 @@ export type CapturedStoryFrame = {
   readonly geometryMs: number;
   readonly screenshotMs: number;
 };
+
+function runStructureInPage(page: Page): Promise<UxStructure> {
+  return page.evaluate(() => {
+    const collect: unknown = Reflect.get(window, '__uiQualityStructure__');
+    if (typeof collect !== 'function')
+      throw new Error('This page was opened without the audit script');
+    return collect();
+  });
+}
 
 /** A phone has a coarse pointer and scrollbars that take no room from the page. */
 async function emulateTouch(
@@ -487,6 +501,7 @@ export async function captureStoryFrame(
     buildStage1DomProbeScript(width, height)
   );
   const a11yFailures = await runAuditTreeInPage(handle.page);
+  const structure = await runStructureInPage(handle.page);
   const domMs = now() - tDom;
   const tGeom = now();
   const geometry = await collectGeometryInPage(handle.page);
@@ -501,6 +516,7 @@ export async function captureStoryFrame(
     probePoints: geometry.points,
     probeResults: geometry.results,
     a11yFailures,
+    structure,
     runtimeSignals: {
       pageErrors: [...handle.pageErrors],
       consoleErrors: [...handle.consoleErrors],

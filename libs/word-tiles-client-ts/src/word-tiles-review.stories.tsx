@@ -265,3 +265,114 @@ export const EasyOpening: StoryObj = {
     ).toHaveTextContent('CEASE');
   },
 };
+
+/** The missed bonus drilled: the same seven tiles to place again, with Reset drill and the way back. */
+export const ReplayBonusDrill: StoryObj<CompanionReviewStoryArgs> = {
+  ...MissedBingo,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('companion-review-best'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Replay seven-tile bonus' })
+    );
+    await expect(
+      await canvas.findByRole('button', { name: 'Reset drill' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Back to review' })
+    ).toBeVisible();
+  },
+};
+
+const SETTLED_GAME = [
+  'play:g8T.h8A.i8X',
+  'play:i9I.i10S',
+  'pass',
+  'pass',
+  'pass',
+  'pass',
+  'pass',
+  'pass;end:9,9',
+];
+
+function settledGame(): NonNullable<StoryObj['render']> {
+  return (_args, context) =>
+    renderWordTilesTable(
+      {
+        ...boardArgs(
+          WORD_TILES_RULES[2].replay(SETTLED_GAME, SETTLED_GAME.length)
+        ),
+        playedMoves: recorded(SETTLED_GAME),
+        completedReplay: true,
+        lexicon: {
+          status: 'ready',
+          lexicon: requireLexicon(DEFAULT_LEXICON_KEY),
+        },
+        onRetryLexicon: fn(),
+        random: () => 0.5,
+      },
+      context
+    );
+}
+
+const SETTLED_TABLE = {
+  table: {
+    ending: { winner: 'white', reason: 'six scoreless turns' },
+    moves: ['TAX g8 20', 'XIS i9 11'],
+  } satisfies GameTableStory,
+};
+
+async function openScoringPlays(canvasElement: HTMLElement) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(
+    await page.findByTestId('game-session-board-review-scoring')
+  );
+  return within(await page.findByRole('dialog'));
+}
+
+/** Scoring plays: the best play first, how its points add up, and the board without it. */
+export const ScoringPlays: StoryObj = {
+  parameters: SETTLED_TABLE,
+  render: (args, context) => settledGame()(args, context),
+  play: async ({ canvasElement }) => {
+    const dialog = await openScoringPlays(canvasElement);
+    await expect(dialog.getByText(/^Turn 1 · .* · 20 points/)).toBeVisible();
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Show board before play' })
+    );
+    await expect(
+      dialog.getByTestId('game-session-board-review-cell-g8')
+    ).toHaveAttribute('data-state', 'empty');
+    await expect(dialog.getByRole('button', { name: 'Next' })).toBeEnabled();
+  },
+};
+
+/** Try another play: the same tiles, moved one square, beat the score that was played. */
+export const BeatTheScoringPlay: StoryObj = {
+  parameters: SETTLED_TABLE,
+  render: (args, context) => settledGame()(args, context),
+  play: async ({ canvasElement }) => {
+    const dialog = await openScoringPlays(canvasElement);
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Try another play' })
+    );
+    for (const [tile, cell] of [
+      ['80', 'h8'],
+      ['0', 'i8'],
+      ['94', 'j8'],
+    ] as const) {
+      await userEvent.click(
+        await dialog.findByTestId(`game-session-board-practice-rack-${tile}`)
+      );
+      await userEvent.click(
+        dialog.getByTestId(`game-session-board-practice-cell-${cell}`)
+      );
+    }
+    await expect(
+      dialog.getByText(/You beat the original by 32 points/)
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Recall tiles' })
+    ).toBeEnabled();
+  },
+};

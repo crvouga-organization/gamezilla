@@ -3,6 +3,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
+import { OutlineHeading } from '@pkgs/ui-root-client-ts/outline-heading';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
@@ -368,9 +369,11 @@ function SpaceLauncherActionSection(props: {
         aria-label={props.title}
         data-testid={props.testId}
       >
-        <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
+        <OutlineHeading
+          class={`text textSectionLabel ${styles['actionsHeader']}`}
+        >
           {props.title}
-        </h3>
+        </OutlineHeading>
         <div class={styles['actionsGrid']}>
           <For each={actions()} keyed={(action) => action.key}>
             {(action) => (

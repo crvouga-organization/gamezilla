@@ -29,7 +29,7 @@ function LimitedSpaceAction(): JSX.Element {
   });
   return (
     <>
-      <Action operation={start} />
+      <Action purpose="primary" operation={start} />
       <Refusal
         denial={{
           title: 'Hosting limit reached',

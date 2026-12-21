@@ -206,6 +206,7 @@ function UnopenableNotice(props: {
       </Switch>
       <Show when={props.context?.shellOffersWayOn !== true}>
         <Action
+          purpose="primary"
           label={t`More puzzles`}
           task="coordinates"
           run={props.onReturnToLibrary}
@@ -290,12 +291,14 @@ function PushControls(props: { frame: Frame; seek: (step: number) => void }) {
   return (
     <Section purpose="responses">
       <Action
+        purpose="alternative"
         label={t`Previous push`}
         dataSet={{ testid: 'sokoban-previous-push' }}
         disabled={props.frame.previousPush === undefined}
         run={() => props.seek(props.frame.previousPush ?? props.frame.moves)}
       />
       <Action
+        purpose="alternative"
         label={t`Next push`}
         dataSet={{ testid: 'sokoban-next-push' }}
         disabled={props.frame.nextPush === undefined}

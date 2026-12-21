@@ -223,6 +223,7 @@ function TakeControlButton(props: {
       when={props.plan().takeover === 'symbol'}
       fallback={
         <Action
+          purpose="primary"
           scope="item"
           label={props.device.pending ? t`Switching…` : t`Take over`}
           name={

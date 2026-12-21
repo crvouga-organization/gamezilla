@@ -61,6 +61,7 @@ function NextButton(props: {
 }): JSX.Element {
   return (
     <Action
+      purpose="primary"
       scope="workflow"
       label={props.title}
       run={() => props.onPress()}

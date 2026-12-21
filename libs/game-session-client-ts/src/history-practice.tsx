@@ -139,7 +139,11 @@ function Unavailable(props: { exit: () => void }) {
           This exercise is no longer available. Refresh your practice list.
         </Trans>
       </Narrative>
-      <Action label={<Trans>Refresh practice list</Trans>} run={props.exit} />
+      <Action
+        purpose="primary"
+        label={<Trans>Refresh practice list</Trans>}
+        run={props.exit}
+      />
     </>
   );
 }
@@ -228,6 +232,7 @@ function NextPractice(props: { scope: Scope; start: StartPractice }) {
       <Show when={next()} keyed>
         {(record) => (
           <Action
+            purpose="primary"
             label={<Trans>Next due exercise</Trans>}
             run={() => props.start(record)}
             dataSet={{ testid: 'history-practice-next' }}
@@ -290,6 +295,7 @@ function QueueStart(props: {
             </Narrative>
           </Show>
           <Action
+            purpose="primary"
             label={<Trans>Start practice</Trans>}
             run={() => props.start(current)}
             dataSet={{ testid: 'history-practice-start' }}
@@ -325,7 +331,11 @@ function PracticeList(props: { scope: Scope; start: StartPractice }) {
             <Narrative purpose="metadata" update="event">
               <Trans>Some saved lines couldn’t be read.</Trans>
             </Narrative>
-            <Action label={<Trans>Try again</Trans>} run={retry} />
+            <Action
+              purpose="primary"
+              label={<Trans>Try again</Trans>}
+              run={retry}
+            />
           </Show>
           <Show when={!result().games.length && !result().failed}>
             <PracticeEmpty next={result().next} />
@@ -408,7 +418,7 @@ export function HistoryPractice(props: {
   );
 }
 
-function PracticeButton(props: { scope: () => Scope | undefined }) {
+export function PracticeButton(props: { scope: () => Scope | undefined }) {
   const [session, open] = createSignal<Scope>();
   return (
     <>

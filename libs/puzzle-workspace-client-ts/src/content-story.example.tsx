@@ -34,11 +34,13 @@ export function StoryCountingPlayer(props: {
         Current count: {count()} of 7
       </Narrative>
       <Action
+        purpose="alternative"
         run={() => setCount((value) => Math.min(7, value + 1))}
         label="Take one step"
         disabled={props.disabled || count() + 1 > 7}
       />
       <Action
+        purpose="alternative"
         run={() => setCount((value) => Math.min(7, value + 2))}
         label="Take two steps"
         disabled={props.disabled || count() + 2 > 7}

@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createUniqueId, Show } from 'solid-js';
 import { ChevronRightIcon } from '../icons';
+import { OutlineHeading } from '../outline-heading/index';
 import { useUiCue } from '../theme-context/index';
 import styles from './preview-card-grid.module.css';
 
@@ -48,13 +49,13 @@ export function PreviewCardGrid(props: PreviewCardGridProps): JSX.Element {
       })}
     >
       <Show when={props.title !== undefined}>
-        <h3 id={id} class="text textSectionLabel px-1">
+        <OutlineHeading id={id} class="text textSectionLabel">
           {props.title}
-        </h3>
+        </OutlineHeading>
       </Show>
       <ul class={styles['grid']}>{props.children}</ul>
       <Show when={props.footer !== undefined}>
-        <p class="text textCaption px-1">{props.footer}</p>
+        <p class="text textCaption">{props.footer}</p>
       </Show>
     </section>
   );

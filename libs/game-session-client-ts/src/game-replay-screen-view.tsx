@@ -480,6 +480,7 @@ function ReplayMenu(props: {
           </Show>
           <Show when={props.replay.onExplore}>
             <Action
+              purpose="alternative"
               label={t`Find this position`}
               run={() => props.replay.onExplore?.()}
               dataSet={{ testid: 'game-history-find-position' }}
@@ -549,6 +550,7 @@ function ReplayPracticeButton(props: {
   return (
     <Show when={props.replay.onStudy && props.replay.moves.length > 0}>
       <Action
+        purpose="primary"
         label={<Trans>Practice</Trans>}
         run={() => props.replay.onStudy?.()}
         dataSet={{ testid: 'game-history-practice' }}

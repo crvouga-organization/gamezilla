@@ -1,6 +1,7 @@
 import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
 import type { ProbePoint } from '@pkgs/a11y-shared-ts/geometry-audit';
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+import type { UxStructure } from './ux-structure';
 
 export type PixelBox = {
   readonly x: number;
@@ -111,6 +112,7 @@ export type ScreenCapture = {
   readonly probePoints: readonly ProbePoint[];
   readonly probeResults: readonly string[];
   readonly a11yFailures: readonly ActFailure[];
+  readonly structure: UxStructure;
   readonly textSamples: readonly TextContrastSample[];
   readonly surfaceSamples: readonly SurfaceSeparationSample[];
   readonly runtimeSignals: RuntimeSignals;
@@ -123,7 +125,8 @@ export type ViolationCategory =
   | 'a11y'
   | 'contrast'
   | 'runtime'
-  | 'typography';
+  | 'typography'
+  | 'structure';
 
 export type Violation = {
   readonly category: ViolationCategory;

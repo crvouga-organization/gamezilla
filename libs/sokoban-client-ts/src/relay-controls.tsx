@@ -32,22 +32,30 @@ export function RelayControls(props: Options) {
       fallback={
         <Section purpose="responses">
           <Action
+            purpose="alternative"
             label={turn() === undefined ? t`Take turns` : t`Play freely`}
             run={() => send({ type: 'turns' })}
           />
           <Show when={turn() === props.run.players.indexOf(props.identity)}>
-            <Action label={t`Pass turn`} run={() => send({ type: 'pass' })} />
+            <Action
+              purpose="alternative"
+              label={t`Pass turn`}
+              run={() => send({ type: 'pass' })}
+            />
           </Show>
           <Action
+            purpose="alternative"
             label={t`Set checkpoint`}
             run={() => send({ type: 'checkpoint' })}
           />
           <Action
+            purpose="alternative"
             label={t`Restore checkpoint`}
             disabled={!props.run.checkpoint}
             run={() => send({ type: 'restore' })}
           />
           <Action
+            purpose="alternative"
             label={t`Rewind`}
             disabled={!props.run.history.length}
             run={() => setPreview(props.run.revision)}
@@ -95,11 +103,16 @@ function History(props: {
       <ReplayControls relay index={index()} end={last()} seek={setIndex} />
       <Section purpose="responses">
         <Action
+          purpose="primary"
           label={t`Resume here`}
           disabled={index() === last()}
           run={() => props.restore(index())}
         />
-        <Action label={t`Cancel rewind`} run={props.cancel} />
+        <Action
+          purpose="alternative"
+          label={t`Cancel rewind`}
+          run={props.cancel}
+        />
       </Section>
     </Section>
   );

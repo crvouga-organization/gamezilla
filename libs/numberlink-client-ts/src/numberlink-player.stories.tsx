@@ -12,6 +12,7 @@ import {
   signals,
   silhouettes,
 } from '@libs/numberlink-shared-ts/numberlink-routes';
+import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -22,6 +23,7 @@ import {
   DENSE_NUMBERLINK,
   LONG_LABEL_NUMBERLINK,
 } from './numberlink-extremes.example';
+import { numberlinkGameClient } from './numberlink-game-client';
 import { numberlinkGeometry } from './numberlink-geometry.example';
 import { NumberlinkPlayer } from './numberlink-player';
 import {
@@ -232,6 +234,50 @@ export const Unreadable: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'More puzzles' })
     ).toBeNull();
+  },
+};
+
+const openLibrary = fn();
+
+/** A puzzle opened on its own that this app cannot read: More puzzles leads back to the library. */
+export const UnreadableOnItsOwn: Story = {
+  render: (args) => (
+    <ContentGameProvider
+      value={{
+        id: 'numberlink',
+        title: 'Numberlink',
+        content: numberlinkPuzzleContent,
+        client: numberlinkGameClient.puzzleContent,
+        catalog: {
+          byId: (id) =>
+            id === 'numberlink' ? numberlinkPuzzleContent : undefined,
+        },
+        section: 'play',
+        open: openLibrary,
+        back: () => undefined,
+      }}
+    >
+      <StoryPackAttempt
+        puzzle={{ ...PUZZLE, pack: null }}
+        disabled
+        player={
+          <NumberlinkPlayer
+            definition="{}"
+            state={args.state}
+            disabled={false}
+            onAction={args.onAction}
+            context={{ kind: 'single', shellOffersWayOn: false }}
+          />
+        }
+      />
+    </ContentGameProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    openLibrary.mockClear();
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: 'More puzzles' })
+    );
+    await expect(openLibrary).toHaveBeenCalledWith({ kind: 'library' });
   },
 };
 

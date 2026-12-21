@@ -56,6 +56,14 @@ export const ManyTraits: Story = {
   },
 };
 
+/** A style with its own backdrops (Shapes) offers them as swatches under the traits. */
+export const BackgroundColors: Story = {
+  args: {
+    draft: { style: 'shapes', seed: STORY_PROFILE_ID, options: {} },
+    canSave: true,
+  },
+};
+
 /** Shuffle, under the preview, requests a new look without saving the draft. */
 export const Randomize: Story = {
   play: async ({ args, canvasElement }) => {

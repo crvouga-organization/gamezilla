@@ -13,6 +13,11 @@ import {
   evaluateTypographyViolations,
   measureNonBgInkRatio,
 } from './typography-fixture';
+import {
+  evaluateUxStructure,
+  UX_GATED_RULES,
+  UX_RULE_BASIS,
+} from './ux-structure';
 
 function collectGeometryViolations(capture: ScreenCapture): Violation[] {
   if (!capture.geometrySnapshot) return [];
@@ -41,6 +46,19 @@ function collectA11yViolations(capture: ScreenCapture): Violation[] {
   }));
 }
 
+/** Rules every screen already meets. Only these fail a check; the rest rank screens for review. */
+function collectStructureViolations(capture: ScreenCapture): Violation[] {
+  if (!capture.title.startsWith('Screens/')) return [];
+  return evaluateUxStructure(capture.structure)
+    .filter((finding) => UX_GATED_RULES.has(finding.rule))
+    .map((finding) => ({
+      category: 'structure',
+      rule: finding.rule,
+      target: finding.target,
+      detail: `${finding.detail} (${UX_RULE_BASIS[finding.rule]})`,
+    }));
+}
+
 export function evaluateScreenStage1(
   capture: ScreenCapture
 ): ScreenStage1Result {
@@ -55,6 +73,7 @@ export function evaluateScreenStage1(
       capture.typographySamples,
       capture.keyValueRows
     ),
+    ...collectStructureViolations(capture),
   ];
   const warnings = evaluateFixtureWarnings({
     title: capture.title,

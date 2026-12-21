@@ -1,3 +1,4 @@
+import { OutlineHeading } from '@pkgs/ui-root-client-ts/outline-heading';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -70,9 +71,9 @@ export function GameSection(props: GameSectionProps): JSX.Element {
     >
       <div class="box gap-1" data-section-part="head">
         <div class="box flex-row items-center justify-between gap-2 min-w-0">
-          <h2 id={id} class="text textHeading min-w-0">
+          <OutlineHeading id={id} class="text textHeading min-w-0">
             {props.title}
-          </h2>
+          </OutlineHeading>
           <Show when={trailing.present()}>
             <div class="box flex-row items-center shrink-0">
               {trailing.content()}

@@ -178,7 +178,7 @@ const activations = {
     shape: 'control',
   },
   'inspect-statistic': { shape: 'card' },
-  'browse-friends': {},
+  'browse-friends': { roomyTarget: true },
   'edit-avatar': { shape: 'round' },
   'finish-coordinates': boardTool,
   'choose-coordinates': boardTool,

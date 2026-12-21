@@ -1,0 +1,405 @@
+import { expect, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { FrameStory, onBoard, onReview } from './game-frame-board.example';
+import { FRAME_NO_PLAY } from './game-frame-empty';
+import {
+  AVERY,
+  BOT,
+  FRAME_CONTROLS_EXCLUDE,
+  frameArgs,
+  JORDAN,
+  MID_GAME_MOVES,
+  MID_GAME_RECORD,
+  FRAME_PLAYING as PLAYING,
+  person,
+  playSeat,
+  record,
+  seat,
+  status,
+} from './game-frame-story.example';
+import type {
+  FramePlay,
+  FramePlaySetup,
+  FrameTable,
+} from './game-frame-view-types';
+import { StoryRoundTable } from './game-session-round-table.example';
+import type { GameSessionScreenViewProps } from './game-session-screen-view';
+import { StorySetupBoard } from './game-session-setup-board.example';
+import { PlayFriendScreenView } from './play-friend-screen-view';
+
+const meta = {
+  id: 'screens-game-sessions-turns',
+  title: 'Screens/Space/Game sessions/Turns and requests',
+  component: PlayFriendScreenView,
+  tags: ['autodocs', 'viewport-native-height'],
+  parameters: {
+    appRouter: true,
+    controls: { exclude: FRAME_CONTROLS_EXCLUDE },
+  },
+  args: { ...frameArgs(), ...PLAYING },
+  render: (args) => onBoard(MID_GAME_MOVES)(args),
+} satisfies Meta<typeof PlayFriendScreenView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const pageOf = (canvasElement: HTMLElement) =>
+  within(canvasElement.ownerDocument.body);
+
+/** Finds a command where this width puts it: in view, or inside the game menu. */
+async function command(canvasElement: HTMLElement, testId: string) {
+  const page = pageOf(canvasElement);
+  const menu = page.queryByTestId('game-session-commands');
+  if (menu !== null) await userEvent.click(menu);
+  return page.findByTestId(testId);
+}
+
+function undo(
+  action: NonNullable<FramePlay['undo']>['action'],
+  accepted = 1
+): NonNullable<FramePlay['undo']> {
+  return { action, ply: MID_GAME_MOVES.length, accepted, total: 2 };
+}
+
+/** Asking the table to undo the last move: what the request does, before it is sent. */
+export const RequestTakeback: Story = {
+  args: {
+    play: { ...FRAME_NO_PLAY, canResign: true, undo: undo('request', 0) },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await command(canvasElement, 'game-session-request-undo')
+    ).toBeVisible();
+  },
+};
+
+/** The opponent asks to undo the last move: approve or decline it. */
+export const AnswerTakeback: Story = {
+  args: { play: { ...FRAME_NO_PLAY, canResign: true, undo: undo('answer') } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-approve-undo')
+    ).toBeVisible();
+  },
+};
+
+/** The viewer's own request waits for the others and can be withdrawn. */
+export const TakebackPending: Story = {
+  args: {
+    play: { ...FRAME_NO_PLAY, canResign: true, undo: undo('withdraw') },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-withdraw-undo')
+    ).toBeVisible();
+  },
+};
+
+/** Two people share this device: undoing a move is asked about first. */
+export const UndoAsked: Story = {
+  args: { play: { ...FRAME_NO_PLAY, canTakeBack: true, canCancel: true } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await command(canvasElement, 'game-session-takeback')
+    );
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-takeback-confirm')
+    ).toBeVisible();
+  },
+};
+
+/** The move could not be undone; the dialog says so and lets the person try again. */
+export const UndoFailed: Story = {
+  args: {
+    ...UndoAsked.args,
+    onChoose: () => Promise.reject(new Error('The room refused')),
+  },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await userEvent.click(
+      await command(canvasElement, 'game-session-takeback')
+    );
+    await userEvent.click(
+      await page.findByTestId('game-session-takeback-confirm')
+    );
+    await expect(
+      await page.findByText('Could not undo the last move')
+    ).toBeVisible();
+  },
+};
+
+/** Before anyone may resign, the game itself can be called off from its commands. */
+export const CancelAvailable: Story = {
+  args: {
+    play: { ...FRAME_NO_PLAY, canCancel: true },
+    record: record([]),
+  },
+  render: (args) => onBoard([])(args),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await command(canvasElement, 'game-session-cancel')
+    ).toBeVisible();
+  },
+};
+
+/** A friend's seat at a bot table stayed empty too long: the win can be claimed. */
+export const BotTableClaimWin: Story = {
+  args: {
+    status: status({ actor: 'none' }),
+    table: {
+      shape: 'strip',
+      near: playSeat(AVERY),
+      others: [
+        playSeat(JORDAN, {
+          deciding: true,
+          state: { kind: 'away', label: 'Away' },
+        }),
+      ],
+    },
+    play: {
+      ...FRAME_NO_PLAY,
+      canClaimWin: true,
+      canResign: true,
+      away: {
+        person: '0b6a1c52-0000-4000-8000-000000000002',
+        plainName: 'jordan_plays',
+        twoSided: true,
+      },
+    },
+  },
+  render: (args) => onBoard(MID_GAME_MOVES, 'vs-bot')(args),
+};
+
+/** Everyone chooses in secret: seats say who has chosen, with the game's own facts. */
+export const SecretChoices: Story = {
+  args: {
+    status: status({ minutes: 5 }),
+    table: {
+      shape: 'strip',
+      near: playSeat(
+        seat('white', person('avery'), 'avery', {
+          value: '4:12',
+          active: false,
+        }),
+        { choosing: true, facts: ['3 cards'] }
+      ),
+      others: [
+        playSeat(
+          seat('black', person('jordan'), 'jordan_plays', {
+            value: '3:40',
+            active: false,
+          }),
+          { committed: true, facts: ['2 cards'] }
+        ),
+        playSeat(seat('red', person('morgan'), 'morgan'), {
+          standIn: true,
+          state: { kind: 'away', label: 'Away' },
+        }),
+      ],
+    },
+  },
+};
+
+const BOARD_TABLE: FrameTable = {
+  shape: 'board',
+  near: playSeat(
+    seat('white', person('avery'), 'avery', { value: '4:12', active: false }),
+    { committed: true, facts: ['North'] }
+  ),
+  others: [
+    playSeat(JORDAN, { facts: ['East'], deciding: true }),
+    playSeat(seat('red', person('morgan'), 'morgan'), {
+      facts: ['South'],
+      state: { kind: 'away', label: 'Away' },
+    }),
+    playSeat(seat('blue', person('robin'), 'robin'), {
+      facts: ['West'],
+      standIn: true,
+    }),
+  ],
+};
+
+/** The steps of a phased game before its first move, with the one under way marked. */
+export const PhaseOutline: Story = {
+  args: {
+    record: {
+      ...record([]),
+      outline: [
+        { label: 'Round 1', detail: 'Choose a color', current: true },
+        { label: 'Round 2', detail: 'Drop three discs', current: false },
+        { label: 'Round 3', detail: 'Count the lines', current: false },
+      ],
+    },
+  },
+  render: (args) => onBoard([])(args),
+};
+
+const ARRANGING: FramePlaySetup = {
+  showBoard: true,
+  choosing: true,
+  complete: false,
+  ready: false,
+  allReady: false,
+  locked: false,
+  manyPlayers: false,
+};
+
+function inSetup(playSetup: FramePlaySetup, placed: number): Story {
+  return {
+    args: { playSetup, record: record([]) },
+    render: (args) => (
+      <FrameStory
+        session={args}
+        changes={{
+          get setupBoard() {
+            return <StorySetupBoard placed={placed} locked={playSetup.ready} />;
+          },
+        }}
+      />
+    ),
+  };
+}
+
+/** Arranging a private setup before the first move; it is not complete yet. */
+export const PrivateSetup: Story = inSetup(ARRANGING, 4);
+
+/** The private setup is complete and ready to confirm. */
+export const PrivateSetupComplete: Story = inSetup(
+  { ...ARRANGING, complete: true },
+  7
+);
+
+/** The viewer confirmed their setup, which is locked while the other player arranges. */
+export const PrivateSetupWaiting: Story = inSetup(
+  {
+    ...ARRANGING,
+    choosing: false,
+    complete: true,
+    ready: true,
+    locked: true,
+  },
+  7
+);
+
+/** A person watching while both players arrange their setups in private. */
+export const PrivateSetupWatched: Story = {
+  args: {
+    viewerSide: null,
+    play: FRAME_NO_PLAY,
+    playSetup: { ...ARRANGING, showBoard: false, choosing: false },
+    record: record([]),
+  },
+  render: (args) => onBoard([])(args),
+};
+
+/** A private setup in a game with a bot, confirmed with the same two commands. */
+export const PrivateSetupAgainstBot: Story = {
+  args: {
+    playSetup: { ...ARRANGING, complete: true },
+    record: record([]),
+    table: {
+      shape: 'strip',
+      near: playSeat(AVERY),
+      others: [playSeat(BOT)],
+    },
+  },
+  render: (args) => (
+    <FrameStory
+      session={args}
+      mode="vs-bot"
+      changes={{
+        get setupBoard() {
+          return <StorySetupBoard placed={7} locked={false} />;
+        },
+      }}
+    />
+  ),
+};
+
+/** A device following the host sees the board and whose turn it is, without commands. */
+export const FollowingDevice: Story = {
+  globals: { spaceViewpoint: 'hostMirror' },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await pageOf(canvasElement).findByText('avery to move.')
+    ).toBeVisible();
+  },
+};
+
+const reviewArgs = {
+  record: {
+    ...record(MID_GAME_RECORD),
+    earlier: ['game-2', 'game-1'],
+    displayedPly: 3,
+  },
+} satisfies Partial<GameSessionScreenViewProps>;
+
+async function openMoves(canvasElement: HTMLElement) {
+  await userEvent.click(
+    await command(canvasElement, 'game-session-review-moves')
+  );
+  await expect(
+    await pageOf(canvasElement).findByTestId('game-session-back-to-live')
+  ).toBeVisible();
+}
+
+/** Finding a move while reviewing: choose the game, then go to a move number. */
+export const FindMove: Story = {
+  args: reviewArgs,
+  render: (args) => onReview(MID_GAME_MOVES)(args),
+  play: async ({ canvasElement, args }) => {
+    const page = pageOf(canvasElement);
+    await openMoves(canvasElement);
+    const field = await page.findByTestId('game-session-review-ply');
+    await userEvent.clear(field);
+    await userEvent.type(field, '5');
+    await userEvent.click(page.getByTestId('game-session-review-seek'));
+    await expect(args.onSeek).toHaveBeenCalledWith(5);
+    await expect(page.getByTestId('game-session-history')).toBeVisible();
+  },
+};
+
+/** The move number does not exist; the review says so beside the field. */
+export const FindMoveInvalid: Story = {
+  args: {
+    record: {
+      ...reviewArgs.record,
+      error: 'Enter a whole number from 0 to 8.',
+    },
+  },
+  render: (args) => onReview(MID_GAME_MOVES)(args),
+  play: async ({ canvasElement }) => {
+    await openMoves(canvasElement);
+    await expect(
+      await pageOf(canvasElement).findByText(
+        'Enter a whole number from 0 to 8.'
+      )
+    ).toBeVisible();
+  },
+};
+
+/** On a board stepped by touch, the review explains the gesture in place of buttons. */
+export const StepOnBoard: Story = {
+  args: { ...reviewArgs, directBoard: true },
+  render: (args) => onReview(MID_GAME_MOVES)(args),
+  play: async ({ canvasElement }) => {
+    await openMoves(canvasElement);
+    await expect(
+      await pageOf(canvasElement).findByText(/Tap either half of the board/)
+    ).toBeVisible();
+  },
+};
+
+/** The board draws the table itself, with every player at their own place. */
+export const PlayersOnBoard: Story = {
+  args: { table: BOARD_TABLE },
+  render: (args) => (
+    <FrameStory
+      session={args}
+      changes={{
+        get board() {
+          return <StoryRoundTable />;
+        },
+      }}
+    />
+  ),
+};

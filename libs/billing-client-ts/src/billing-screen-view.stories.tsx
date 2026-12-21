@@ -492,3 +492,27 @@ export const EndedWithAccess: Story = {
     }),
   },
 };
+
+/** The app store did not answer with its prices: nothing can be bought until Try again reads them. */
+export const StorePricesFailed: Story = {
+  args: { storePricesError: true, onRetryStorePrices: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try again' })
+    );
+    await expect(args.onRetryStorePrices).toHaveBeenCalledOnce();
+  },
+};
+
+/** A payment on the membership is in dispute: the plan says so and who can settle it. */
+export const PaymentDisputed: Story = {
+  args: {
+    view: member('active', { disputed_at: '2026-10-31T09:00:00.000Z' }),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(/open payment dispute/)
+    ).toBeVisible();
+  },
+};

@@ -1,0 +1,204 @@
+import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { FrameStory } from './game-frame-board.example';
+import { FRAME_NO_PLAY } from './game-frame-empty';
+import {
+  FRAME_CONFIGURING as CONFIGURING,
+  HOST_CHOICES,
+  HOST_OPTIONS,
+  HOST_SEAT,
+  INVITED_SEAT,
+  OPEN_SEAT,
+} from './game-frame-setup-story.example';
+import {
+  AVERY,
+  FRAME_CONTROLS_EXCLUDE,
+  frameArgs,
+  JORDAN,
+  RULE_OPTIONS,
+  setup,
+  setupSeat,
+} from './game-frame-story.example';
+import { PlayFriendScreenView } from './play-friend-screen-view';
+
+const SCORING: GameOptionGroup = {
+  kind: 'choice',
+  id: 'scoring',
+  label: () => 'Scoring',
+  default: 'first',
+  options: [
+    { value: 'first', label: () => 'First line wins' },
+    { value: 'most', label: () => 'Most lines wins' },
+  ],
+  read: () => 'most',
+  encode: (value) => `scoring:${value}`,
+};
+const FALLING: GameOptionGroup = {
+  ...SCORING,
+  id: 'arena',
+  label: () => 'Board',
+  default: 'classic',
+  options: [
+    { value: 'classic', label: () => 'Classic' },
+    { value: 'wide', label: () => 'Wide' },
+  ],
+  read: () => 'classic',
+  encode: (value) => `arena:${value}`,
+};
+
+const OPTIONS = {
+  ...HOST_OPTIONS,
+  groups: [FALLING, ...RULE_OPTIONS, SCORING],
+};
+
+const PLAYERS = ['casey', 'drew', 'jordan_plays', 'morgan', 'robin', 'sam'];
+const MANY_CHOICES = {
+  ...HOST_CHOICES,
+  invitees: PLAYERS.map((plainName, index) => ({
+    person: `0b6a1c52-0000-4000-8000-00000000010${String(index)}`,
+    plainName,
+    disabled: false,
+  })),
+};
+
+const meta = {
+  id: 'screens-game-sessions-setup-details',
+  title: 'Screens/Space/Game sessions/Setup details',
+  component: PlayFriendScreenView,
+  tags: ['autodocs'],
+  parameters: {
+    appRouter: true,
+    controls: { exclude: FRAME_CONTROLS_EXCLUDE },
+  },
+  args: { ...frameArgs(), ...CONFIGURING },
+  render: (args) => <FrameStory session={args} />,
+} satisfies Meta<typeof PlayFriendScreenView>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const pageOf = (canvasElement: HTMLElement) =>
+  within(canvasElement.ownerDocument.body);
+
+async function press(canvasElement: HTMLElement, testId: string) {
+  await userEvent.click(await pageOf(canvasElement).findByTestId(testId));
+}
+
+/** The host's game settings opened: the clock, the sides and the game's own rules. */
+export const SettingsOpen: Story = {
+  args: { setup: setup([HOST_SEAT, setupSeat(JORDAN)], { options: OPTIONS }) },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-options');
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-setup-clock')
+    ).toBeVisible();
+  },
+};
+
+/** A clock that cannot be used: the timed choice waits until it is corrected. */
+export const ClockInvalid: Story = {
+  ...SettingsOpen,
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await press(canvasElement, 'game-session-options');
+    const [minutes] = await within(
+      await page.findByTestId('game-session-setup-clock')
+    ).findAllByRole('textbox');
+    if (minutes === undefined) throw new Error('No field for the minutes');
+    await userEvent.clear(minutes);
+    await expect(
+      await page.findByText('Check the clock settings below.')
+    ).toBeVisible();
+  },
+};
+
+/** A guest reads the same rules, which only the host may change. */
+export const SettingsForGuest: Story = {
+  args: {
+    viewerSide: 'black',
+    play: FRAME_NO_PLAY,
+    setup: setup(
+      [
+        setupSeat(AVERY, { host: true, ready: true }),
+        setupSeat(JORDAN, { visiting: true, own: true, canLeave: true }),
+      ],
+      { options: { ...OPTIONS, editable: false, clock: null } }
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-options');
+    await expect(
+      await pageOf(canvasElement).findByText('The host chooses these.')
+    ).toBeVisible();
+  },
+};
+
+/** Choosing who sits down: the space has enough people to search among them. */
+export const FindPlayer: Story = {
+  args: {
+    setup: setup([
+      HOST_SEAT,
+      setupSeat(OPEN_SEAT, { choices: MANY_CHOICES, canSit: true }),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-black-choices');
+    await userEvent.type(
+      await pageOf(canvasElement).findByTestId('game-session-black-search'),
+      'mor'
+    );
+    await expect(
+      pageOf(canvasElement).queryByText('casey')
+    ).not.toBeInTheDocument();
+  },
+};
+
+/** Nobody in the space has the name searched for. */
+export const FindPlayerEmpty: Story = {
+  ...FindPlayer,
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-black-choices');
+    await userEvent.type(
+      await pageOf(canvasElement).findByTestId('game-session-black-search'),
+      'zoe'
+    );
+    await expect(
+      await pageOf(canvasElement).findByText('No matching players')
+    ).toBeVisible();
+  },
+};
+
+/** The invited seat opened: the invitation can be taken back. */
+export const RevokeInvitation: Story = {
+  args: { setup: setup([HOST_SEAT, INVITED_SEAT]) },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-black-choices');
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-black-revoke')
+    ).toBeVisible();
+  },
+};
+
+/** Sides with different times, and an open seat a friend outside the space can be sent. */
+export const UnequalTimes: Story = {
+  args: {
+    onShare: fn(),
+    setup: setup([
+      { ...HOST_SEAT, clock: { value: '5:00', active: false } },
+      setupSeat(
+        { ...OPEN_SEAT, clock: { value: '10:00', active: false } },
+        { choices: HOST_CHOICES }
+      ),
+    ]),
+  },
+};
+
+/** The other seat is kept for a player who has not arrived. */
+export const ReservedSeat: Story = {
+  args: {
+    setup: setup([
+      { ...HOST_SEAT, reserved: true },
+      setupSeat(OPEN_SEAT, { reserved: true }),
+    ]),
+  },
+};

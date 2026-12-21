@@ -254,9 +254,15 @@ export function Experiment(props: {
     <StackVertical gap="md" padding="md" dataSet={{ component: 'Experiment' }}>
       <StackHorizontal wrap gap="sm">
         <For each={props.trials}>
-          {(trial) => <Action label={trial.label} run={trial.run} />}
+          {(trial) => (
+            <Action purpose="alternative" label={trial.label} run={trial.run} />
+          )}
         </For>
-        <Action label={props.reset.label} run={props.reset.run} />
+        <Action
+          purpose="alternative"
+          label={props.reset.label}
+          run={props.reset.run}
+        />
       </StackHorizontal>
       <Narrative purpose="metadata">{props.constraints}</Narrative>
       <StackHorizontal wrap gap="sm">

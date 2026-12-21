@@ -1,0 +1,293 @@
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { withScreenFrame } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
+import { expect } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';
+import {
+  challengedStudyKv,
+  STORY_REPERTOIRE,
+  STORY_REPLIES,
+  StoryStudy,
+  studyKv,
+  studyPage,
+} from './chess-study.example';
+
+const DRAWN = '8/8/4k3/8/8/4K3/8/8 w - - 0 1';
+
+const meta = {
+  id: 'screens-games-chess-study',
+  title: 'Screens/Space/Boards/Chess/Study',
+  component: StoryStudy,
+  decorators: [withScreenFrame, withChessPuzzleBoardContext],
+  render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} position={START} />,
+  parameters: { appRouter: true, controls: { disable: true } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+/** A saved opening: its moves to jump to, the replies it branches into, and what is due. */
+export const SavedOpening: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('1. e4');
+    await expect(
+      await page.findByText('Jump to a move in Italian Game')
+    ).toBeInTheDocument();
+    await expect(page.getByText('Saved continuations')).toBeInTheDocument();
+    await expect(
+      page.getByRole('button', { name: 'Review as White' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** A move with its comment, its symbol and the arrow and square marked on the board. */
+export const MoveNotes: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press(/^3\. Bc4/);
+    await press('Board markings');
+    await press('Arrow');
+    await expect(
+      await page.findByRole('textbox', { name: /^Comment on 3\. Bc4/ })
+    ).toHaveValue('Aims at f7 and clears the way to castle.');
+    await expect(
+      page.getByRole('button', { name: 'Clear symbols' })
+    ).toBeInTheDocument();
+    await expect(
+      page.getByText('Choose both ends of the arrow.')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByText('Green arrow from c4 to f7')
+    ).toBeInTheDocument();
+  },
+};
+
+/** The lines kept on this device, each with how practice went and when it is due. */
+export const SavedLines: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Saved lines (6)');
+    await expect(
+      await page.findByRole('button', { name: 'Resume Italian Game' })
+    ).toBeInTheDocument();
+    await expect(page.getByText('Mastered as White')).toBeInTheDocument();
+    await expect(
+      page.getByRole('button', { name: 'Show more' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** The lines due for review as White, with one practice run over all of them. */
+export const DueLines: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Saved lines (6)');
+    await press('Due for review');
+    await expect(
+      await page.findByText('1 of 6 saved lines')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByText('Practice matching variations (1)')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByRole('button', { name: 'Resume Ruy Lopez' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** A search that matches no saved line says so and offers to reset it. */
+export const NoMatchingLines: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, paste, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Saved lines (6)');
+    await paste('Search saved lines', 'Benoni');
+    await expect(
+      await page.findByText('No saved lines match these filters.')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByRole('button', { name: 'Reset filters' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** Naming a saved line, in the row it belongs to. */
+export const RenameLine: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Saved lines (6)');
+    await press('Rename Italian Game');
+    await expect(
+      await page.findByRole('textbox', { name: 'Line name' })
+    ).toHaveValue('Italian Game');
+    await expect(page.getByRole('button', { name: 'Save name' })).toBeEnabled();
+  },
+};
+
+/** Removing a saved line asks first and says what stays. */
+export const ConfirmRemoval: Story = {
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Saved lines (6)');
+    await press('Remove line Italian Game');
+    await expect(
+      await page.findByRole('button', { name: 'Confirm removal' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** A removed line can be brought back until the study changes. */
+export const RemovalUndo: Story = {
+  play: async (context) => {
+    await ConfirmRemoval.play?.(context);
+    const { page, press } = studyPage(context.canvasElement);
+    await press('Confirm removal');
+    await expect(
+      await page.findByText('Removed line Italian Game.')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByRole('button', { name: 'Undo removal' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** Practicing saved replies as Black: one variation mastered, another to go. */
+export const VariationMastered: Story = {
+  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} position={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, move, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Play as Black');
+    await move('e7', 'e5');
+    await expect(
+      await page.findByRole('button', { name: 'Next variation' })
+    ).toBeVisible();
+    await expect(page.getByText('1 of 2 variations mastered')).toBeVisible();
+  },
+};
+
+/** A variation finished with a hint does not count: retry it unaided. */
+export const VariationWithHint: Story = {
+  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} position={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, move, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Play as Black');
+    await press('Hint');
+    await move('e7', 'e5');
+    await expect(
+      await page.findByRole('button', { name: 'Retry line' })
+    ).toBeVisible();
+    await expect(page.getByText('Retry to count this line.')).toBeVisible();
+  },
+};
+
+/** A saved line from a drawn position has nothing to practice. */
+export const NothingToPractice: Story = {
+  render: () => (
+    <StoryStudy
+      kv={studyKv([{ position: DRAWN, actions: ['e3e4'], result: 'branch' }])}
+      position={DRAWN}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Play as White');
+    await expect(
+      await page.findByText('No playable variations for this side.')
+    ).toBeInTheDocument();
+  },
+};
+
+/** A built-in tactic solved unaided: the next one is the way on. */
+export const TacticSolved: Story = {
+  render: () => <StoryStudy kv={studyKv()} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, move, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Back rank');
+    await move('e1', 'e8');
+    await expect(
+      await page.findByRole('button', { name: 'Next tactic' })
+    ).toBeVisible();
+    await openLines();
+    await expect(
+      await page.findByRole('button', { name: '✓ Back rank' })
+    ).toBeInTheDocument();
+  },
+};
+
+/** The practice challenges once today's tactic is solved, with the best scores. */
+export const DailyTacticSolved: Story = {
+  render: () => <StoryStudy kv={challengedStudyKv()} />,
+  play: async ({ canvasElement }) => {
+    const { page, openLines } = studyPage(canvasElement);
+    await openLines();
+    await expect(
+      await page.findByText('Daily tactic solved')
+    ).toBeInTheDocument();
+    await expect(
+      page.getByText('Best scores · Rush 12 · Survival 9 · Streak 4')
+    ).toBeInTheDocument();
+  },
+};
+
+/** The rules of a survival run, beside its board. */
+export const SurvivalRules: Story = {
+  render: () => <StoryStudy kv={studyKv()} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Survival');
+    await openLines();
+    await expect(
+      await page.findByText(/^Each correct line scores one point/)
+    ).toBeInTheDocument();
+  },
+};
+
+/** The engine has nothing to suggest once the game is over. */
+export const EngineAtCheckmate: Story = {
+  render: () => (
+    <StoryStudy
+      kv={studyKv()}
+      position="rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { page, press, openLines } = studyPage(canvasElement);
+    await openLines();
+    await press('Show engine');
+    await expect(
+      await page.findByText('Engine lines · White’s perspective')
+    ).toBeInTheDocument();
+    await expect(page.getAllByText(/Checkmate/).length).toBeGreaterThan(1);
+  },
+};
+
+/** A practice game against the computer, with the moves played so far. */
+export const ComputerGameMoves: Story = {
+  render: () => <StoryStudy kv={studyKv()} position={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, move, openLines, wait } = studyPage(canvasElement);
+    await press('Play from here');
+    await press('Play as White');
+    await move('e2', 'e4');
+    wait(500);
+    await expect(
+      await page.findByRole('button', { name: 'Analyze game' })
+    ).toBeVisible();
+    await openLines();
+    await expect(
+      await page.findByText(/^This practice game is temporary/)
+    ).toBeInTheDocument();
+    await expect(page.getByText(/^1\. e4 {2}1\.\.\. /)).toBeInTheDocument();
+  },
+};

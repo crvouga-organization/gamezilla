@@ -75,6 +75,7 @@ export function ContentAttemptControls(props: {
       >
         <Match when={props.pack?.complete}>
           <Action
+            purpose="primary"
             label={t`Next pack`}
             task="advance"
             run={() =>

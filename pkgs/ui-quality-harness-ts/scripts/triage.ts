@@ -29,19 +29,19 @@ import {
   storyCatalog,
 } from '@pkgs/experience-coverage-harness-ts/story-catalog';
 import { storyDigests } from '@pkgs/experience-coverage-harness-ts/story-digest';
-import { collectUxStructure } from '@pkgs/experience-coverage-harness-ts/ux-probe';
 import {
   evaluateUxStructure,
   type UxFinding,
   uxPriority,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
+import { buildChecksStorybook, CHECKS_STORYBOOK } from './checks-storybook';
 
 const root = resolve(import.meta.dirname, '../../..');
 const { values } = parseArgs({
   options: {
     'storybook-dir': {
       type: 'string',
-      default: join(root, 'pkgs/ui-root-harness-ts/.cache/storybook'),
+      default: CHECKS_STORYBOOK,
     },
     out: { type: 'string', default: join(root, '.cache/ux-triage') },
     scope: { type: 'string', default: 'screens' },
@@ -49,8 +49,28 @@ const { values } = parseArgs({
     concurrency: { type: 'string' },
     images: { type: 'boolean', default: false },
     shard: { type: 'string' },
+    build: { type: 'boolean', default: false },
+    help: { type: 'boolean', default: false },
   },
 });
+if (values.help) {
+  process.stdout.write(`Which screens need a look first?
+
+Checks every screen against published UX guidelines and Stage 1, without the
+CLIP model, and ranks them. A screen whose code has not changed is not rendered
+again. Reads: triage.json, worst first.
+
+  --build               build the lean Storybook first
+  --scope screens|all   default screens
+  --pattern <regex>     only stories whose key matches
+  --images              keep a screenshot of each screen
+  --shard <i/n>         one part of n
+  --concurrency <n>     browsers
+  --storybook-dir <dir> read, or build into, this directory
+  --out <dir>
+`);
+  process.exit(0);
+}
 
 export type TriageRow = {
   readonly key: string;
@@ -67,6 +87,7 @@ export type TriageRow = {
 };
 
 const directory = resolve(values['storybook-dir']);
+if (values.build) await buildChecksStorybook(directory);
 const out = resolve(values.out);
 mkdirSync(join(out, 'images'), { recursive: true });
 const scenarios = collectScenarios({
@@ -149,8 +170,7 @@ async function inspect(
     now: () => performance.now(),
   });
   handle.handled++;
-  const structure = await handle.page.evaluate(collectUxStructure);
-  const findings = evaluateUxStructure(structure);
+  const findings = evaluateUxStructure(frame.structure);
   const pixels = await decodePixels(frame.png);
   const { violations } = runStage1ForFrame(state, frame, { pixels });
   const path = cachePath(state);

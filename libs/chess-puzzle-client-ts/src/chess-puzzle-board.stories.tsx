@@ -366,3 +366,17 @@ export const OpeningDrills: Story = {
     await userEvent.clear(field);
   },
 };
+
+/** A theme search that matches nothing says so under the field. */
+export const NoMatchingThemes: Story = {
+  render: () => <StoryFeedThemes themes={chessFeedThemes} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Any theme'));
+    await userEvent.type(
+      await canvas.findByPlaceholderText('Search themes…'),
+      'stalemate trick'
+    );
+    await expect(await canvas.findByText('No matching themes')).toBeVisible();
+  },
+};

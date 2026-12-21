@@ -567,7 +567,9 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
         when={props.onSettings}
         keyed
         fallback={
-          <span class={`${styles['placeName']} text textLabel truncate`}>
+          <span
+            class={`${styles['placeName']} text textSectionLabel line-clamp-2`}
+          >
             {props.spaceName}
           </span>
         }
@@ -588,7 +590,9 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
               ...spaceDataSet({ action: 'settings' }, props.testIds?.settings),
             })}
           >
-            <span class={`${styles['placeName']} text textLabel truncate`}>
+            <span
+              class={`${styles['placeName']} text textSectionLabel line-clamp-2`}
+            >
               {props.spaceName}
             </span>
             <SettingsIcon size="sm" color="icon" />

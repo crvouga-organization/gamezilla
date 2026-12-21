@@ -1,0 +1,207 @@
+import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import type { ContentPlace } from '@libs/puzzle-draft-client-ts/content-places';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { ContentAttemptScreen } from './content-attempt-screen';
+import {
+  attemptIdOf,
+  countingLibrary,
+  draftCopy,
+  draftDocument,
+  playedPuzzles,
+  savedPosition,
+  shippedEdition,
+} from './content-story-counting.example';
+import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
+
+type PlayStoryProps = {
+  readonly attemptId: string;
+  readonly play: AttemptLibrary;
+  readonly place?: ContentPlace;
+  readonly content?: ReturnType<typeof countingLibrary>;
+  readonly write?: StoryWrite;
+  readonly onOpen: (subject: unknown) => void;
+};
+
+function PlayStory(props: PlayStoryProps) {
+  return (
+    <StoryPuzzleGame
+      play={props.play}
+      place={props.place}
+      content={props.content}
+      write={props.write}
+      open={props.onOpen}
+      subject={{ kind: 'attempt', attemptId: props.attemptId }}
+    >
+      {() => <ContentAttemptScreen attemptId={props.attemptId} />}
+    </StoryPuzzleGame>
+  );
+}
+
+const FIVE = shippedEdition('Count to 5');
+const SEVEN = shippedEdition('Count to 7');
+const NINE = shippedEdition('Count to 9');
+const PACK = shippedEdition('First counts').id;
+
+const meta = {
+  id: 'screens-puzzle-packs-play',
+  title: 'Screens/Space/Puzzle packs/Play',
+  component: PlayStory,
+  parameters: { appViewport: true, controls: { disable: true } },
+  args: {
+    attemptId: attemptIdOf(FIVE),
+    play: playedPuzzles([{ source: FIVE, pack: PACK, counts: [0, 2] }]),
+    onOpen: fn(),
+  },
+} satisfies Meta<typeof PlayStory>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Partway through a pack puzzle: Undo, a hint and Restart under the board. */
+export const Playing: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('content-undo')).toBeEnabled();
+    await expect(canvas.getByTestId('content-redo')).toBeDisabled();
+    await expect(canvas.getByTestId('content-hint')).toBeVisible();
+  },
+};
+
+/** The puzzle is solved: the pack's next puzzle is one press away. */
+export const SolvedInPack: Story = {
+  args: {
+    play: playedPuzzles([
+      { source: FIVE, pack: PACK, counts: [0, 2, 4, 5], stars: 3 },
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('content-board-next-puzzle')
+    ).toBeEnabled();
+  },
+};
+
+const FINISHED_PACK = playedPuzzles([
+  { source: FIVE, pack: PACK, counts: [0, 2, 4, 5], stars: 3 },
+  { source: SEVEN, pack: PACK, counts: [0, 2, 4, 6, 7], stars: 3 },
+  { source: NINE, pack: PACK, counts: [0, 2, 4, 6, 8, 9], stars: 2 },
+]);
+
+/** The pack's last puzzle is solved: the way on is the next pack. */
+export const PackFinished: Story = {
+  args: { play: FINISHED_PACK },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('content-next-pack')
+    ).toBeEnabled();
+  },
+};
+
+/** The confirm was closed while the new attempt was saving: it waits under the board. */
+export const RestartedWhileAway: Story = {
+  args: { write: () => new Promise((saved) => setTimeout(saved, 1500)) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('content-restart'));
+    await userEvent.click(await screen.findByTestId('content-restart-confirm'));
+    await userEvent.keyboard('{Escape}');
+    const open = await canvas.findByTestId(
+      'content-open-restart',
+      {},
+      { timeout: 5000 }
+    );
+    await expect(open).toBeVisible();
+    await expect(args.onOpen).not.toHaveBeenCalled();
+  },
+};
+
+const progress = { screen: 'progress' } as const;
+
+/** Progress on a solved pack puzzle: the next puzzle, play again, and the pack. */
+export const ProgressSolvedInPack: Story = {
+  args: { ...SolvedInPack.args, place: progress },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-next-puzzle')
+    ).toBeVisible();
+    await expect(canvas.getByTestId('content-play-again')).toBeVisible();
+    await expect(canvas.getByTestId('content-return-pack')).toBeVisible();
+  },
+};
+
+/** Progress with the whole pack solved: choose the next pack. */
+export const ProgressPackFinished: Story = {
+  args: { play: FINISHED_PACK, place: progress },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('content-next-pack')
+    ).toBeVisible();
+  },
+};
+
+const FIVE_ATTEMPT = attemptIdOf(FIVE);
+const ONE_POSITION = playedPuzzles([
+  { source: FIVE, pack: PACK, counts: [0, 2] },
+]);
+
+/** The puzzle went on in two places: both positions are kept to choose from. */
+export const ProgressKeptPositions: Story = {
+  args: {
+    place: progress,
+    play: {
+      ...ONE_POSITION,
+      positions: [
+        ...ONE_POSITION.positions,
+        savedPosition(FIVE_ATTEMPT, `${FIVE_ATTEMPT}-other`, [0, 1, 3]),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId(
+        `content-position-${FIVE_ATTEMPT}-other`
+      )
+    ).toBeEnabled();
+  },
+};
+
+/** The puzzle went on in very many places: more kept positions load on scroll. */
+export const ProgressManyKeptPositions: Story = {
+  args: {
+    place: progress,
+    play: {
+      ...ONE_POSITION,
+      positions: [
+        ...ONE_POSITION.positions,
+        ...Array.from({ length: 60 }, (_, index) =>
+          savedPosition(FIVE_ATTEMPT, `${FIVE_ATTEMPT}-${index + 10}`, [0, 1])
+        ),
+      ],
+    },
+  },
+};
+
+const DRAFT = draftCopy('my-count', 'my-count-draft', 'My count', 'target:6');
+
+/** Progress in a playtest of the person's own draft: back to its builder. */
+export const ProgressPlaytest: Story = {
+  args: {
+    attemptId: attemptIdOf(DRAFT),
+    place: progress,
+    content: countingLibrary([], {
+      documents: [draftDocument('my-count', 'puzzle', DRAFT.id)],
+      drafts: [DRAFT],
+    }),
+    play: playedPuzzles([{ source: DRAFT, counts: [0, 2], mode: 'playtest' }]),
+  },
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId('content-return-builder')
+    );
+    await expect(args.onOpen).toHaveBeenCalledWith({
+      kind: 'builder',
+      documentId: 'my-count',
+    });
+  },
+};

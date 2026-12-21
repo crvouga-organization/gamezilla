@@ -369,7 +369,11 @@ function HistoryRecords(props: {
           scope="section"
           subject="history"
           title={<Trans>No games with this result</Trans>}
-          body={<Trans>Choose All to see every finished game.</Trans>}
+          body={<Trans>Your other finished games are still here.</Trans>}
+          action={{
+            label: <Trans>Show all games</Trans>,
+            onClick: () => props.history.controls.onFilter('all'),
+          }}
           dataSet={{ testid: 'game-history-filter-empty' }}
         />
       </Match>

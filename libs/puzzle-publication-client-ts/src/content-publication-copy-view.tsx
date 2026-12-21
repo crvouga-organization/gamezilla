@@ -60,6 +60,7 @@ export function PublicationCopyLead(props: {
           }
         >
           <Action
+            purpose="primary"
             scope="workflow"
             label={t`View published edition`}
             run={() => props.onView()}

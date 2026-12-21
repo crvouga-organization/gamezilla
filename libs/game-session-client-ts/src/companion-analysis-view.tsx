@@ -86,6 +86,7 @@ function LineAdvice(props: LineProps): JSX.Element {
                 {move().steps.at(-1)}
               </Narrative>
               <Action
+                purpose="primary"
                 label={<Trans>Play {move().label}</Trans>}
                 run={() => props.line.play(move().action)}
                 dataSet={{ testid: 'companion-analysis-play' }}

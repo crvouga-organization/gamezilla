@@ -108,6 +108,7 @@ function EditorActions(props: {
   return (
     <Section purpose="responses">
       <Action
+        purpose="primary"
         label={t`Save and play`}
         disabled={props.disabled || props.blocked}
         run={props.save}

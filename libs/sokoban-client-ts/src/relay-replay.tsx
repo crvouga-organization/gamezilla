@@ -58,7 +58,11 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
           </>
         )}
       </Show>
-      <Action label={t`Back to editing`} run={props.close} />
+      <Action
+        purpose="alternative"
+        label={t`Back to editing`}
+        run={props.close}
+      />
     </Section>
   );
 }
@@ -90,6 +94,7 @@ export function ReplayControls(props: {
           const disabled = () => targets()[movement] === props.index;
           return props.relay ? (
             <Action
+              purpose="alternative"
               label={labels()[movement]}
               disabled={disabled()}
               run={run}

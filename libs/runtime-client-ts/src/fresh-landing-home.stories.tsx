@@ -1,0 +1,20 @@
+import { expect, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { FreshLandingHome } from './fresh-landing-home';
+
+const meta = {
+  id: 'screens-app-fresh-landing',
+  title: 'Screens/App/Fresh landing',
+  component: FreshLandingHome,
+} satisfies Meta<typeof FreshLandingHome>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The home page as it is served, before any code has run. */
+export const Served: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText('No spaces yet')
+    ).toBeVisible();
+  },
+};

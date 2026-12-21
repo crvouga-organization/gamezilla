@@ -454,6 +454,7 @@ function ReturnFromReview(props: {
 }) {
   return (
     <Action
+      purpose="primary"
       scope="choice"
       label={
         <Show

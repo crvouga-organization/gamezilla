@@ -276,7 +276,13 @@ function SprintStart(props: {
         <Narrative purpose="guidance">
           <Trans>Puzzles ready: {props.puzzles.length}</Trans>
         </Narrative>
-        <Action scope="step" task="play" label={label()} run={props.play} />
+        <Action
+          purpose="primary"
+          scope="step"
+          task="play"
+          label={label()}
+          run={props.play}
+        />
       </Show>
       <Action
         scope="item"

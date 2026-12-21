@@ -213,6 +213,8 @@
 }
 .placeName {
   min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 .place > .placeName {
   padding-inline: var(--ui-space-sm);

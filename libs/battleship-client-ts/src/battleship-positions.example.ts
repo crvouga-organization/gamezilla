@@ -1,0 +1,41 @@
+import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
+import {
+  battleshipRules,
+  resolveBattleshipShot,
+} from '@libs/battleship-shared-ts/battleship-rules';
+import type { GameSetups } from '@pkgs/turn-game-shared-ts/game-rules';
+
+export const BLUE_FLEET =
+  'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
+export const RED_FLEET =
+  'fleet:carrier@f2h;battleship@f4h;cruiser@f6h;submarine@f8h;destroyer@f10h';
+export const FLEETS: GameSetups = { white: BLUE_FLEET, black: RED_FLEET };
+
+export function after(cells: readonly string[]): string {
+  const actions: string[] = [];
+  for (const cell of cells) {
+    const action = resolveBattleshipShot(
+      encodeBattleshipPosition(actions),
+      cell,
+      FLEETS,
+      'reveal-on-victory'
+    );
+    if (action === null) throw new Error(`Refused shot at ${cell}`);
+    actions.push(action);
+  }
+  return encodeBattleshipPosition(actions);
+}
+
+export function recorded(position: string): readonly string[] {
+  return battleshipRules.moves(position, '', []).map((move) => move.label);
+}
+
+export const VOLLEYS = ['f10', 'a2', 'g10', 'b9', 'f2', 'a1', 'g2', 'c4'];
+const RED_CELLS = 'f2 g2 h2 i2 j2 f4 g4 h4 i4 f6 g6 h6 f8 g8 h8 f10 g10'.split(
+  ' '
+);
+const RED_MISSES = 'a2 b2 c2 d2 e2 f2 g2 h2 i2 j2 a4 b4 c4 d4 e4 f4'.split(' ');
+export const BLUE_VICTORY = RED_CELLS.flatMap((cell, i) => {
+  const reply = RED_MISSES[i];
+  return reply === undefined ? [cell] : [cell, reply];
+});

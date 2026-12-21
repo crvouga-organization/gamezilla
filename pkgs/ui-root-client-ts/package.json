@@ -160,6 +160,7 @@
     "./opening-directory": "./src/opening-directory/index.tsx",
     "./overflow-menu-button": "./src/overflow-menu-button/index.tsx",
     "./overflow-menu-trigger": "./src/opening-directory/index.tsx",
+    "./outline-heading": "./src/outline-heading/index.tsx",
     "./overlay-portal": "./src/overlay-portal/index.tsx",
     "./pagination-controls": "./src/pagination-controls/index.tsx",
     "./paired-panels": "./src/paired-panels/index.tsx",

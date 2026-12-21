@@ -186,6 +186,7 @@ function SourceButtons(props: {
     <>
       <Show when={props.blocked === 'no-source' && !props.checkFailed}>
         <Action
+          purpose="primary"
           scope="step"
           label={t`Choose ${props.sourceName}`}
           run={() => props.onOpenSource()}
@@ -194,6 +195,7 @@ function SourceButtons(props: {
       </Show>
       <Show when={props.checkFailed}>
         <Action
+          purpose="primary"
           scope="step"
           label={t`Check again`}
           run={() => props.onRecheck()}
@@ -219,7 +221,10 @@ function StartOrStopButton(props: {
         <Action
           scope="step"
           purpose={
-            props.loadedBefore && !props.lastFailed ? 'alternative' : 'primary'
+            props.command.blocked !== null ||
+            (props.loadedBefore && !props.lastFailed)
+              ? 'alternative'
+              : 'primary'
           }
           operation={props.start}
           dataSet={{ testid: 'puzzle-load-start' }}

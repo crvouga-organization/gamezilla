@@ -1,71 +1,84 @@
-import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
+import type {
+  UxControl,
+  UxState,
+  UxStructure,
+  UxText,
+} from '@pkgs/ui-quality-shared-ts/ux-structure';
 
-/** Runs in the page. Reads the structure a person perceives, so it must not refer to this module. */
-export function collectUxStructure(): UxStructure {
-  const BOARD =
-    '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
-  const REPEATED =
-    'li, tr, [role="listitem"], [role="row"], [role="option"], [role="menuitem"], [role="tab"], [role="radio"], [data-component="MenuRow"], [data-component="VirtualListContent"], [data-component$="Row"], nav';
-  const CARD = '[data-component="Card"]';
-  const HIDDEN =
-    '[aria-hidden="true"], [inert], [data-component="VisuallyHidden"], [role="tooltip"]';
-  const squash = (text: string | null) =>
-    (text ?? '').replace(/\s+/g, ' ').trim();
-  const shown = (el: Element) => {
-    if (el.closest(HIDDEN)) return false;
-    if (
-      !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-    )
-      return false;
-    const box = el.getBoundingClientRect();
-    return box.width > 2 && box.height > 2;
-  };
-  const rectOf = (el: Element) => {
-    const box = el.getBoundingClientRect();
-    return { x: box.x, y: box.y, width: box.width, height: box.height };
-  };
-  const nameOf = (el: Element) =>
-    (el.getAttribute('aria-label') ?? squash(el.textContent)).slice(0, 60);
-  const describe = (el: Element) =>
-    `${el.getAttribute('data-component') ?? el.localName}${nameOf(el) ? ` "${nameOf(el).slice(0, 28)}"` : ''}`;
-  const cut = (el: Element) =>
-    [el, ...el.querySelectorAll('*')].some((node) => {
-      if (!squash(node.textContent) || node.closest(HIDDEN)) return false;
-      const style = getComputedStyle(node);
-      const ellipsis =
-        style.textOverflow === 'ellipsis' &&
-        node.scrollWidth > node.clientWidth + 1;
-      const clamp =
-        style.webkitLineClamp !== 'none' &&
-        node.scrollHeight > node.clientHeight + 2;
-      return node.clientWidth > 0 && (ellipsis || clamp);
-    });
-  const modals = [
-    ...document.querySelectorAll('[aria-modal="true"], dialog[open]'),
-  ].filter(shown);
-  const modal = modals.at(-1);
-  const root =
-    modal ?? document.getElementById('storybook-root') ?? document.body;
-  const all = <T extends Element>(selector: string) =>
-    [...root.querySelectorAll<T & HTMLElement>(selector)].filter(shown);
-  const hitArea = (el: Element) => {
-    const box = rectOf(el);
-    const label = el.closest('label');
-    if (label) return rectOf(label);
-    const before = getComputedStyle(el, '::before');
-    const after = getComputedStyle(el, '::after');
-    for (const pseudo of [before, after]) {
-      if (pseudo.content === 'none' || pseudo.position !== 'absolute') continue;
-      const width = parseFloat(pseudo.width);
-      const height = parseFloat(pseudo.height);
-      if (width > box.width) box.width = width;
-      if (height > box.height) box.height = height;
-    }
-    return box;
-  };
-  const controls = all(
-    'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="switch"], [role="checkbox"]'
-  ).map((el) => ({
+// Bundled into every audited page by buildAuditTreeInitScript, so it may only
+// import types.
+
+const BOARD =
+  '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
+const REPEATED =
+  'li, tr, [role="listitem"], [role="row"], [role="option"], [role="menuitem"], [role="tab"], [role="radio"], [data-component="MenuRow"], [data-component="VirtualListContent"], [data-component$="Row"], nav';
+const CARD = '[data-component="Card"]';
+const HIDDEN =
+  '[aria-hidden="true"], [inert], [data-component="VisuallyHidden"], [role="tooltip"]';
+const CONTROLS =
+  'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="switch"], [role="checkbox"]';
+const COLUMN_EDGES =
+  '[data-component="ScreenColumn"] > * > *, [data-component="ScreenColumn"] section, [data-component="ScreenColumn"] h2, [data-component="ScreenColumn"] h3';
+const MAX_TEXTS = 400;
+
+function squash(text: string | null): string {
+  return (text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function shown(el: Element): boolean {
+  if (el.closest(HIDDEN)) return false;
+  if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    return false;
+  const box = el.getBoundingClientRect();
+  return box.width > 2 && box.height > 2;
+}
+
+function rectOf(el: Element) {
+  const box = el.getBoundingClientRect();
+  return { x: box.x, y: box.y, width: box.width, height: box.height };
+}
+
+function nameOf(el: Element): string {
+  return (el.getAttribute('aria-label') ?? squash(el.textContent)).slice(0, 60);
+}
+
+function describe(el: Element): string {
+  const name = nameOf(el);
+  const kind = el.getAttribute('data-component') ?? el.localName;
+  return name ? `${kind} "${name.slice(0, 28)}"` : kind;
+}
+
+function cut(el: Element): boolean {
+  return [el, ...el.querySelectorAll('*')].some((node) => {
+    if (!squash(node.textContent) || node.closest(HIDDEN)) return false;
+    const style = getComputedStyle(node);
+    const ellipsis =
+      style.textOverflow === 'ellipsis' &&
+      node.scrollWidth > node.clientWidth + 1;
+    const clamp =
+      style.webkitLineClamp !== 'none' &&
+      node.scrollHeight > node.clientHeight + 2;
+    return node.clientWidth > 0 && (ellipsis || clamp);
+  });
+}
+
+/** Where a finger can land: a label, or a pseudo-element drawn past the edge. */
+function hitArea(el: Element) {
+  const label = el.closest('label');
+  if (label) return rectOf(label);
+  const box = rectOf(el);
+  for (const side of ['::before', '::after']) {
+    const pseudo = getComputedStyle(el, side);
+    if (pseudo.content === 'none' || pseudo.position !== 'absolute') continue;
+    box.width = Math.max(box.width, parseFloat(pseudo.width) || 0);
+    box.height = Math.max(box.height, parseFloat(pseudo.height) || 0);
+  }
+  return box;
+}
+
+function controlOf(el: Element): UxControl {
+  const repeated = el.closest(REPEATED) !== null;
+  return {
     target: describe(el),
     name: nameOf(el),
     rect: hitArea(el),
@@ -75,82 +88,94 @@ export function collectUxStructure(): UxStructure {
     destructive: el.getAttribute('data-intent') === 'danger',
     disabled: el.matches(':disabled, [aria-disabled="true"]'),
     explained:
-      el.hasAttribute('aria-describedby') ||
       el.closest('[aria-describedby]') !== null ||
       el.getAttribute('aria-busy') === 'true',
-    repeated: el.closest(REPEATED) !== null,
+    repeated,
     board: el.closest(BOARD) !== null,
-    truncated: el.matches('button, a[href], [role="button"]')
-      ? el.closest(REPEATED) === null && cut(el)
-      : false,
+    chrome: el.closest('header, [role="banner"]') !== null,
+    truncated:
+      !repeated && el.matches('button, a[href], [role="button"]') && cut(el),
     iconOnly: squash(el.textContent) === '',
     inline: getComputedStyle(el).display === 'inline',
-  }));
-  const headings = all('h1, h2, h3, h4, h5, h6').map((el) => ({
-    level: Number(el.localName.slice(1)),
-    text: squash(el.textContent).slice(0, 60),
-    truncated: cut(el),
-  }));
-  const texts: {
-    target: string;
-    text: string;
-    rect: ReturnType<typeof rectOf>;
-    fontSize: number;
-    weight: number;
-    charactersPerLine: number;
-    lines: number;
-  }[] = [];
+  };
+}
+
+function textOf(node: Node): UxText | null {
+  const parent = node.parentElement;
+  const text = squash(node.nodeValue);
+  if (!parent || text.length < 2 || !shown(parent)) return null;
+  if (parent.closest(`${BOARD}, svg, style, script, pre, code`)) return null;
+  const style = getComputedStyle(parent);
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const lines = new Set(
+    [...range.getClientRects()].map((box) => Math.round(box.top))
+  ).size;
+  return {
+    target: describe(parent),
+    text: text.slice(0, 80),
+    rect: rectOf(parent),
+    fontSize: Math.round(parseFloat(style.fontSize) * 10) / 10,
+    weight: Number(style.fontWeight),
+    charactersPerLine: lines > 0 ? text.length / lines : 0,
+    lines,
+  };
+}
+
+function textsIn(root: Element): UxText[] {
+  const out: UxText[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode() && texts.length < 400) {
-    const node = walker.currentNode;
-    const parent = node.parentElement;
-    const text = squash(node.nodeValue);
-    if (!parent || text.length < 2 || !shown(parent)) continue;
-    if (parent.closest(`${BOARD}, svg, style, script, pre, code`)) continue;
-    const style = getComputedStyle(parent);
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const lines = new Set(
-      [...range.getClientRects()].map((box) => Math.round(box.top))
-    ).size;
-    texts.push({
-      target: describe(parent),
-      text: text.slice(0, 80),
-      rect: rectOf(parent),
-      fontSize: Math.round(parseFloat(style.fontSize) * 10) / 10,
-      weight: Number(style.fontWeight),
-      charactersPerLine: lines > 0 ? text.length / lines : 0,
-      lines,
-    });
+  while (walker.nextNode() && out.length < MAX_TEXTS) {
+    const text = textOf(walker.currentNode);
+    if (text) out.push(text);
   }
-  const states = all(
-    '[data-component="EmptyState"], [data-component="ErrorState"]'
-  ).map((el) => {
-    const error = el.getAttribute('data-component') === 'ErrorState';
-    return {
-      target: describe(el),
-      kind: error ? ('error' as const) : ('empty' as const),
-      actions: el.querySelectorAll('button, a[href]').length,
-    };
-  });
+  return out;
+}
+
+function edgesOf(columns: readonly Element[]): UxStructure['edges'] {
   const edges = new Map<number, string>();
-  const columns = all(
-    '[data-component="ScreenColumn"] > * > *, [data-component="ScreenColumn"] section, [data-component="ScreenColumn"] h2, [data-component="ScreenColumn"] h3'
-  );
   for (const el of columns) {
     if (el.closest(BOARD)) continue;
     const left = Math.round(el.getBoundingClientRect().left * 2) / 2;
     if (!edges.has(left)) edges.set(left, describe(el));
   }
+  return [...edges].map(([left, target]) => ({ left, target }));
+}
+
+/** The structure a person perceives: of the dialog on top, or else the screen. */
+export function collectUxStructure(): UxStructure {
+  const modal = [
+    ...document.querySelectorAll('[aria-modal="true"], dialog[open]'),
+  ]
+    .filter(shown)
+    .at(-1);
+  const root =
+    modal ?? document.getElementById('storybook-root') ?? document.body;
+  const all = (selector: string) =>
+    [...root.querySelectorAll(selector)].filter(shown);
+  const stateOf = (el: Element): UxState => ({
+    target: describe(el),
+    kind:
+      el.getAttribute('data-component') === 'ErrorState' ? 'error' : 'empty',
+    // A dialog keeps its actions in a footer beside the state.
+    actions: (modal ?? el).querySelectorAll('button, a[href]').length,
+  });
   return {
     viewport: { width: innerWidth, height: innerHeight },
     dialog: modal !== undefined,
     screen: root.querySelector('[data-screen]') !== null,
-    headings,
-    controls,
-    texts,
-    states,
-    edges: [...edges].map(([left, target]) => ({ left, target })),
+    named: modal?.hasAttribute('aria-label') === true,
+    headings: all('h1, h2, h3, h4, h5, h6').map((el) => ({
+      level: Number(el.localName.slice(1)),
+      text: squash(el.textContent).slice(0, 60),
+      truncated: cut(el),
+    })),
+    controls: all(CONTROLS).map(controlOf),
+    texts: textsIn(root),
+    states: all(
+      '[data-component="EmptyState"], [data-component="ErrorState"]'
+    ).map(stateOf),
+    edges: edgesOf(all(COLUMN_EDGES)),
     nestedCards: all(CARD)
       .filter((el) => el.parentElement?.closest(CARD))
       .map(describe),

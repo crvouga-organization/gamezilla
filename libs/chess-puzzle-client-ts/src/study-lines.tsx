@@ -243,6 +243,7 @@ export function RehearsalStart(props: StartProps): JSX.Element {
           <For each={playable()}>
             {(side) => (
               <Action
+                purpose="alternative"
                 scope="item"
                 label={side === 'black' ? t`Play as Black` : t`Play as White`}
                 run={() => start(side)}
@@ -315,10 +316,12 @@ export function RehearsalResult(props: {
   return (
     <Show
       when={!state.assisted()}
-      fallback={<Action label={t`Retry line`} run={state.reset} />}
+      fallback={
+        <Action purpose="alternative" label={t`Retry line`} run={state.reset} />
+      }
     >
       <Show when={run.remaining.length > 1}>
-        <Action label={t`Next variation`} run={next} />
+        <Action purpose="primary" label={t`Next variation`} run={next} />
       </Show>
     </Show>
   );

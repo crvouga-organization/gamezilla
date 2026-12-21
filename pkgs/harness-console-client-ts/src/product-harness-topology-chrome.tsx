@@ -65,12 +65,14 @@ function TopologyAddButtons(props: {
   return (
     <Section purpose="heading">
       <Action
+        purpose="alternative"
         scope="item"
         label="Add client"
         disabled={props.busy}
         run={props.onAddClient}
       />
       <Action
+        purpose="alternative"
         scope="item"
         label="Add server"
         disabled={props.busy}

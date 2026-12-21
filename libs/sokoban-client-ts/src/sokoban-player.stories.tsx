@@ -1,11 +1,12 @@
 import { GamePreferencesDevice } from '@libs/game-menu-client-ts/game-preferences-device';
+import { StoryPackAttempt } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { encodeSokobanAction } from '@libs/sokoban-shared-ts/sokoban-position';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanHistory } from './sokoban-history.example';
-import { SokobanPlayer } from './sokoban-player';
+import { SokobanPlayer, SokobanPlayerView } from './sokoban-player';
 import {
   DENSE_MAXIMUM_BOARD,
   MAXIMUM_BOARD,
@@ -205,6 +206,38 @@ export const Unreadable: Story = {
     await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
     openLibrary.mockClear();
     await userEvent.click(button);
+    await expect(openLibrary).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** A puzzle opened on its own that this app cannot read: More puzzles leads back to the library. */
+export const UnreadableOnItsOwn: Story = {
+  render: (args) => (
+    <StoryPackAttempt
+      puzzle={{
+        title: 'Two crates',
+        difficulty: 'Easy',
+        description: 'Push every crate onto a goal.',
+        pack: null,
+      }}
+      disabled
+      player={
+        <SokobanPlayerView
+          definition="{}"
+          state={args.state}
+          disabled={false}
+          context={{ kind: 'single', shellOffersWayOn: false }}
+          onReturnToLibrary={openLibrary}
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const more = await within(canvasElement).findByRole('button', {
+      name: 'More puzzles',
+    });
+    openLibrary.mockClear();
+    await userEvent.click(more);
     await expect(openLibrary).toHaveBeenCalledTimes(1);
   },
 };

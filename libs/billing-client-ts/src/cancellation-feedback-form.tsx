@@ -81,7 +81,11 @@ export function CancellationFeedbackForm(
           setComment(value);
         }}
       />
-      <Action operation={save} dataSet={{ testid: 'billing-feedback-save' }} />
+      <Action
+        purpose="primary"
+        operation={save}
+        dataSet={{ testid: 'billing-feedback-save' }}
+      />
       <CancellationFeedbackMessages
         saved={props.saved}
         dirty={dirty()}

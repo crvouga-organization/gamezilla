@@ -1,0 +1,189 @@
+import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import { expect, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import {
+  GameHowToPlay,
+  type StoryGame,
+  savedProgress,
+} from './game-home-how-to-play.example';
+import { storyGame } from './game-menu-catalog.example';
+
+const meta = {
+  id: 'screens-game-home-lessons',
+  title: 'Screens/Space/Game home/Lessons',
+  component: GameHowToPlay,
+  parameters: {
+    appRouter: true,
+    catalogLesson: true,
+    controls: { disable: true },
+  },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+type Loaded = { readonly loaded: Record<string, unknown> };
+
+function syllabus(progress: (game: StoryGame) => ClassroomProgress) {
+  return (context: Loaded) => {
+    const game = storyGame(context.loaded, { id: games.quoridor });
+    return (
+      <GameHowToPlay
+        game={game}
+        place={{ screen: 'how-to-play' }}
+        progress={progress(game)}
+      />
+    );
+  };
+}
+
+function openLesson(
+  gameId: string,
+  lessonId: string
+): NonNullable<Story['render']> {
+  return (_args, context) => (
+    <GameHowToPlay
+      game={storyGame(context.loaded, { id: gameId })}
+      place={{ screen: 'lesson', id: lessonId }}
+    />
+  );
+}
+
+const resetFails = (game: StoryGame) => {
+  let refused = false;
+  const saved = savedProgress(game, 3);
+  return savedProgress(game, 3, {
+    completed: (id) => saved.completed(id),
+    reset: () => {
+      if (!refused) {
+        refused = true;
+        return Promise.reject(new Error('Connection lost'));
+      }
+      return Promise.resolve(saved.reset?.());
+    },
+  });
+};
+
+async function openCourseSettings(canvasElement: HTMLElement) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('practice-settings'));
+  await expect(
+    await page.findByTestId('practice-settings-progress')
+  ).toHaveTextContent('3 /');
+  return page;
+}
+
+/** Course settings: how many lessons are done, and the way to clear them. */
+export const CourseSettings: Story = {
+  render: (_args, context) =>
+    syllabus((game) => savedProgress(game, 3))(context),
+  play: async ({ canvasElement }) => {
+    const page = await openCourseSettings(canvasElement);
+    await expect(page.getByTestId('practice-reset-progress')).toBeEnabled();
+  },
+};
+
+/** Clearing a course asks first, and says what will be lost. */
+export const ResetProgressAsks: Story = {
+  render: (_args, context) =>
+    syllabus((game) => savedProgress(game, 3))(context),
+  play: async ({ canvasElement }) => {
+    const page = await openCourseSettings(canvasElement);
+    await userEvent.click(page.getByTestId('practice-reset-progress'));
+    await expect(
+      await page.findByRole('heading', { name: 'Reset Quoridor progress?' })
+    ).toBeVisible();
+  },
+};
+
+/** The reset did not go through: the lessons are still saved, and it can be tried again. */
+export const ResetProgressFails: Story = {
+  render: (_args, context) => syllabus(resetFails)(context),
+  play: async ({ canvasElement }) => {
+    const page = await openCourseSettings(canvasElement);
+    await userEvent.click(page.getByTestId('practice-reset-progress'));
+    await userEvent.click(await page.findByTestId('practice-reset-confirm'));
+    await expect(
+      await page.findByText('Couldn’t reset progress')
+    ).toBeVisible();
+  },
+};
+
+async function openHowItWorks(canvasElement: HTMLElement) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('practice-details'));
+  return page.findByTestId('practice-explanation');
+}
+
+/** How it works, opened mid-lesson: the lesson's aim and the rule behind it. */
+export const HowItWorks: Story = {
+  render: openLesson(games.quoridor, 'advance-your-pawn'),
+  play: async ({ canvasElement }) => {
+    await expect(await openHowItWorks(canvasElement)).toHaveTextContent(
+      'How it works'
+    );
+  },
+};
+
+/** A Quoridor route trial after one round: routes compared, the hint out, and Undo round on offer. */
+export const RouteTrial: Story = {
+  render: openLesson(games.quoridor, 'route-race'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('practice-board-action-e2')
+    );
+    await userEvent.click(await canvas.findByTestId('compare-routes'));
+    await userEvent.click(canvas.getByTestId('practice-hint'));
+    await expect(await canvas.findByTestId('trial-example')).toBeVisible();
+    await expect(canvas.getByTestId('route-0')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(canvas.getByTestId('undo-round')).toBeVisible();
+  },
+};
+
+/** The worked example of a route trial, one move at a time, with the way back to the trial. */
+export const RouteTrialExample: Story = {
+  render: openLesson(games.quoridor, 'route-race'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('practice-hint'));
+    await userEvent.click(await canvas.findByTestId('trial-example'));
+    await userEvent.click(canvas.getByTestId('trial-next'));
+    await expect(canvas.getByTestId('trial-example-step')).toHaveTextContent(
+      /^Example 1 of \d+/
+    );
+    await expect(canvas.getByTestId('trial-return')).toBeVisible();
+  },
+};
+
+/** Pop Out defense: the lesson asks whether to drop a disc or pop one, with more defenses to practise. */
+export const PopOutDefense: Story = {
+  render: openLesson(games.connectFour, 'pop-out-defense'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('practice-board-pop'));
+    await expect(canvas.getByTestId('practice-board')).toHaveAttribute(
+      'data-pop-mode',
+      'true'
+    );
+    await expect(canvas.getByTestId('practice-series')).toBeVisible();
+  },
+};
+
+/** Extra practice: one defense of the series, its hint out, with the previous and next beside it. */
+export const DefenseSeries: Story = {
+  render: openLesson(games.connectFour, 'connect-five-gap'),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('practice-series'));
+    await userEvent.click(await page.findByTestId('series-help'));
+    await expect(page.getByTestId('series-prompt')).toHaveTextContent(
+      'Choose Pop bottom, then column 6.'
+    );
+    await expect(page.getByTestId('series-previous')).toBeDisabled();
+    await expect(page.getByTestId('series-next')).toBeEnabled();
+  },
+};

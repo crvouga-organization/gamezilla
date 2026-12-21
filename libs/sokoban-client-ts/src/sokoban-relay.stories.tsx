@@ -330,3 +330,66 @@ export const DiscardEdits: StoryObj<typeof meta> = {
     await expect(await page.findByText('Discard your edits?')).toBeVisible();
   },
 };
+
+/** Check solution on a crate stuck in a corner: no solution exists, and Back to editing is the way on. */
+export const NoSolution: StoryObj<typeof meta> = {
+  render: () =>
+    scrollableEditorExample(['#######', '#1   $#', '#2  . #', '#######']),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Check solution' })
+    );
+    await expect(
+      await canvas.findByText('No solution exists for this layout.')
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Back to editing' })
+    ).toBeVisible();
+  },
+};
+
+const TWO_MOVES: Opening = [
+  ...alone,
+  ['alex', { type: 'turns' }],
+  ['alex', right],
+  ['alex', { type: 'join', seat: 1 }],
+  ['alex', right],
+  ['alex', { type: 'join', seat: 0 }],
+];
+
+/** Puzzles open mid-game: how the room plays, passing the turn, the checkpoint and Rewind above the list. */
+export const RoomControls: StoryObj<typeof meta> = {
+  render: (args) => (
+    <RelayExample controls={args} pair={false} opening={TWO_MOVES} />
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('room-puzzles'));
+    for (const name of ['Play freely', 'Pass turn', 'Set checkpoint', 'Rewind'])
+      await expect(await page.findByRole('button', { name })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Restore checkpoint' })
+    ).toBeDisabled();
+  },
+};
+
+/** Rewind: earlier moves step past on a small floor, and Resume here restarts the room from the one shown. */
+export const Rewind: StoryObj<typeof meta> = {
+  render: (args) => (
+    <RelayExample controls={args} pair={false} opening={TWO_MOVES} />
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('room-puzzles'));
+    await userEvent.click(await page.findByRole('button', { name: 'Rewind' }));
+    await expect(
+      await page.findByRole('button', { name: 'Resume here' })
+    ).toBeDisabled();
+    await userEvent.click(page.getByRole('button', { name: 'First move' }));
+    await expect(page.getByText('Move 0 · Pushes 0')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Resume here' })
+    ).toBeEnabled();
+  },
+};

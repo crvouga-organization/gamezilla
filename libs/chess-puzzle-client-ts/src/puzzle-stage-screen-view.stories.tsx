@@ -136,3 +136,9 @@ export const AskForHint: Story = {
     await expect(args.onHint).toHaveBeenCalled();
   },
 };
+
+/** The first wrong move of a rated puzzle: what it cost shows beside the clock. */
+export const WrongMoveRated: Story = {
+  args: { ...WrongMove.args, ratingChange: -9 },
+  parameters: WrongMove.parameters ?? {},
+};

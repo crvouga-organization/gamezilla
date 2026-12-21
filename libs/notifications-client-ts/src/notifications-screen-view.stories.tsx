@@ -412,3 +412,37 @@ export const WithMinimizedSpace: Story = {
     }
   },
 };
+
+/** A game invite nobody can answer any more says so in place of its buttons; news about no one person has a plain face. */
+export const AnswersClosed: Story = {
+  args: {
+    sections: storySections([
+      [
+        'Today',
+        [
+          storyNotification({
+            id: `${ID}31`,
+            title: 'You were invited to a game of Hearts',
+            body: 'Friday game night',
+            actions: [
+              {
+                id: 'join',
+                label: 'Join',
+                variant: 'solid',
+                disabled: true,
+                disabledReason: 'This invite has ended',
+              },
+            ],
+          }),
+        ],
+      ],
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('This invite has ended')
+    ).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Join' })).toBeNull();
+  },
+};

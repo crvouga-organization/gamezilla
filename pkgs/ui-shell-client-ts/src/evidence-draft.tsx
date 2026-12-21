@@ -428,6 +428,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
               <Files report={props.draft} labels={props.files} open={open} />
               {props.notices}
               <Action
+                purpose="primary"
                 scope="step"
                 label={props.submit}
                 pendingLabel={props.submitting}

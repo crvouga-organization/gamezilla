@@ -1,3 +1,4 @@
+import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { CatalogueLoadScreenView } from './catalogue-load-screen-view';
 import {
@@ -5,6 +6,7 @@ import {
   STORY_LOAD_JOB,
   STORY_SOURCE_MISSING,
   STORY_SOURCE_UPLOADING,
+  StoryCatalogueLoader,
 } from './catalogue-load-story.example';
 
 const meta = {
@@ -37,5 +39,20 @@ export const Saving: Story = {
     stage: 'saving',
     place: { screen: 'source' },
     source: STORY_SOURCE_UPLOADING,
+  },
+};
+
+/** What this environment holds is still being read. */
+export const Reading: Story = {
+  render: () => <StoryCatalogueLoader load="reading" />,
+};
+
+/** The status dropped after the loader opened: starting waits until it is back. */
+export const Reconnecting: Story = {
+  render: () => <StoryCatalogueLoader load="reconnecting" />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('puzzle-load-blocked')
+    ).toHaveTextContent('Connecting to puzzle status…');
   },
 };

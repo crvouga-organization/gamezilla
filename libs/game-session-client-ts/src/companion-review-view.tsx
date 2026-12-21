@@ -244,6 +244,7 @@ function CompanionReviewReport(
         />
         <Show when={reviewRead(props.review)}>
           <Action
+            purpose="primary"
             label={<Trans>Start review</Trans>}
             task="play"
             run={() => {

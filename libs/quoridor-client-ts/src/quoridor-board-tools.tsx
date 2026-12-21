@@ -221,6 +221,7 @@ export function WallDecision(props: {
         }}
       />
       <Action
+        purpose="primary"
         scope="item"
         label={t`Place wall`}
         disabled={props.game.selection.selectedRefusal() !== null}

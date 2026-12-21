@@ -1,6 +1,7 @@
 import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
+import type { useAttemptBookmarks } from './attempt-bookmarks';
 import { ContentConnectionStatusView } from './content-connection-status-view';
 import type {
   ContentLibraryEdition,
@@ -218,3 +219,22 @@ export const withLibraryConnection = (status: {
       <Story />
     </ContentConnectionStatusView>
   ));
+
+/** Bookmarks as this device keeps them: read, unreadable, or refusing a change. */
+export function storyBookmarks(state: {
+  readonly saved?: readonly string[];
+  readonly loadFailed?: boolean;
+  readonly refused?: string;
+}): ReturnType<typeof useAttemptBookmarks> {
+  const saved = state.saved ?? [];
+  return {
+    available: true,
+    has: (id) => saved.includes(id),
+    ids: () => saved,
+    ready: () => true,
+    loadFailed: () => state.loadFailed === true,
+    retry: fn(),
+    failed: (id) => state.refused !== undefined && state.refused === id,
+    toggle: fn(),
+  };
+}

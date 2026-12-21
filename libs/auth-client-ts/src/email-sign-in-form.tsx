@@ -65,6 +65,7 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         dataSet={{ testid: Handles.authEmailAddress, sensitive: 'true' }}
       />
       <Action
+        purpose="primary"
         operation={props.form.request}
         dataSet={{ testid: Handles.authEmailRequestLink }}
       />
@@ -103,6 +104,7 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
         dataSet={{ testid: Handles.authEmailLink, sensitive: 'true' }}
       />
       <Action
+        purpose="primary"
         label={t`Sign in`}
         disabled={!props.form.linkPresent()}
         run={props.form.signIn}

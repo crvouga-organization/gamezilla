@@ -5,6 +5,7 @@ import { createUniqueId, Show } from 'solid-js';
 import { FocusTrap } from '../focus-trap/index';
 import { ModalTitleIdProvider } from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
+import { OutlineDialog } from '../outline-heading/index';
 import type { PresenceCues } from '../presence';
 import { createPresence, endingStyleAttr } from '../presence';
 import { SurfaceStackSlot, useIsTopSurface } from '../surface-stack/index';
@@ -79,7 +80,7 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
                 labelledBy={titleId}
                 label={props.label}
               >
-                {props.children}
+                <OutlineDialog>{props.children}</OutlineDialog>
               </FocusTrap>
             </ModalTitleIdProvider>
           </OnColorReset>

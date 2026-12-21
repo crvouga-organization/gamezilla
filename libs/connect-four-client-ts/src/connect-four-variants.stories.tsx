@@ -18,6 +18,7 @@ import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { ConnectFourAnalysisReplay } from './connect-four-analysis.example';
 import { PARITY_SETUP } from './connect-four-challenges';
 import { ConnectFourGameBoard } from './connect-four-frame';
 import { connectFourPresentation } from './connect-four-presentation';
@@ -171,4 +172,25 @@ export const ParityPractice: Story = {
       onExit={() => undefined}
     />
   ),
+};
+
+/** Analyze line on a Pop Out game: the practice board asks whether to drop a disc or pop one first. */
+export const AnalyzePopOut: Story = {
+  render: () => (
+    <ConnectFourAnalysisReplay
+      position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
+      ply={12}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('companion-analysis-open'));
+    const pop = await page.findByTestId('companion-pop');
+    await userEvent.click(pop);
+    await expect(pop).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('companion-analysis-board')).toHaveAttribute(
+      'data-pop-mode',
+      'true'
+    );
+  },
 };

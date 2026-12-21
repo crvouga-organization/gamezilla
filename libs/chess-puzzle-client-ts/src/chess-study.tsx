@@ -64,6 +64,7 @@ function DrillControls(props: ActiveProps): JSX.Element {
         when={s.done()}
         fallback={
           <Action
+            purpose="alternative"
             label={t`Hint`}
             disabled={s.waiting() || !!s.arrow()}
             run={s.reveal}
@@ -73,7 +74,9 @@ function DrillControls(props: ActiveProps): JSX.Element {
         <Show
           when={s.rehearsal}
           keyed
-          fallback={<Action label={t`Next tactic`} run={next} />}
+          fallback={
+            <Action purpose="primary" label={t`Next tactic`} run={next} />
+          }
         >
           {(run) => <RehearsalResult run={run} state={s} open={props.open} />}
         </Show>
@@ -101,6 +104,7 @@ function BranchControls(
       <>
         <CastleControls state={s} />
         <Action
+          purpose="alternative"
           label={t`Undo move`}
           disabled={!s.moves().length}
           run={() => s.browse('back')}
@@ -117,6 +121,7 @@ function BranchControls(
   return (
     <>
       <Action
+        purpose="alternative"
         scope="item"
         label={t`Practice line`}
         disabled={!s.playable()}
