@@ -96,12 +96,46 @@ async function write(path: string, data: string | Buffer) {
   await writeFile(file, data);
 }
 
-export async function generateMobileArtwork(identity: ProductIdentity) {
+export function createBrandImageRenderer(): (
+  artifact: BrandImageArtifact,
+  identity: ProductIdentity
+) => Promise<Buffer> {
+  const rendered = new Map<string, Promise<Buffer>>();
+  return (artifact, identity) => {
+    const key = JSON.stringify([
+      artifact.width,
+      artifact.height,
+      artifact.splash,
+      Boolean(artifact.foregroundOnly),
+      Boolean(artifact.backgroundOnly),
+      Boolean(artifact.transparent),
+      Boolean(artifact.androidSplash),
+      artifact.scheme ?? 'dark',
+      artifact.path.endsWith('.ico'),
+      identity.brand.backgroundColor,
+      identity.brand.markSvg,
+    ]);
+    let pending = rendered.get(key);
+    if (pending === undefined) {
+      pending = renderBrandImage(artifact, identity);
+      rendered.set(key, pending);
+    }
+    return pending;
+  };
+}
+
+export async function generateMobileArtwork(
+  identity: ProductIdentity,
+  render: (
+    artifact: BrandImageArtifact,
+    product: ProductIdentity
+  ) => Promise<Buffer> = renderBrandImage
+) {
   const metadata = '/Splash.imageset/Contents.json';
   const colorset = launchCanvasColorset();
   await Promise.all([
     ...mobileImages().map(async (image) => {
-      await write(image.path, await renderBrandImage(image, identity));
+      await write(image.path, await render(image, identity));
     }),
     readFile(join(root, ios + metadata)).then((data) =>
       write(swift + metadata, data)

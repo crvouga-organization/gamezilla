@@ -21,7 +21,11 @@ import {
 import fc from 'fast-check';
 import sharp from 'sharp';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
-import { launchCanvasColorset, mobileImages } from './mobile-artwork';
+import {
+  createBrandImageRenderer,
+  launchCanvasColorset,
+  mobileImages,
+} from './mobile-artwork';
 import { readTurboTasks } from './turbo-config';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -98,6 +102,30 @@ test('the tests regenerate the artwork they compare under the current identity',
   expect(
     readTurboTasks(ROOT)['@libs/tools-harness-ts#test']?.dependsOn
   ).toContain('generate:brand-artifacts');
+});
+
+test('createBrandImageRenderer deduplicates identical image specs with byte-identical output', async () => {
+  const render = createBrandImageRenderer();
+  const a = {
+    path: 'apps/product-ts/public/pwa/apple-icon-180.png',
+    width: 180,
+    height: 180,
+    splash: false,
+  };
+  const b = {
+    path: 'apps/product-client-ts/public/pwa/apple-icon-180.png',
+    width: 180,
+    height: 180,
+    splash: false,
+  };
+  const first = render(a, PRODUCT);
+  const second = render(b, PRODUCT);
+  expect(second).toBe(first);
+  const [cached, direct] = await Promise.all([
+    first,
+    renderBrandImage(a, PRODUCT),
+  ]);
+  expect(cached.equals(direct)).toBe(true);
 });
 
 describe('configured brand artwork', () => {

@@ -122,13 +122,15 @@ export async function packageMobileUpdate(
 export async function buildMobileBundle(
   productDir: string,
   commit: string,
-  api: string
+  api: string,
+  extraEnv: Readonly<Record<string, string | undefined>> = {}
 ): Promise<string> {
   const cwd = join(productDir, '..', 'product-client-ts');
   await runAsync('bun', ['run', 'vite', 'build', '--mode', 'mobile'], {
     cwd,
     env: {
       ...process.env,
+      ...extraEnv,
       VITE_API_URL: api,
       VITE_COMMIT_HASH: commit,
       VITE_COMMIT_DATE: runCapture(
