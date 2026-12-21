@@ -27,6 +27,7 @@ export type WebSocketRoomTransportOptions = {
   reconnectJitterMs?: number;
   heartbeatMs?: number;
   heartbeatTimeoutMs?: number;
+  connectTimeoutMs?: number;
   urlResolveTimeoutMs?: number;
   timers: Timers;
   clock: Clock;
@@ -54,6 +55,7 @@ export class WebSocketRoomTransport implements ClientTransport {
   private readonly urlOption: string | (() => string | Promise<string>);
   private readonly heartbeatMs: number;
   private readonly heartbeatTimeoutMs: number;
+  private readonly connectTimeoutMs: number | undefined;
   private readonly urlResolveTimeoutMs: number;
   private readonly timers: Timers;
   private readonly clock: Clock;
@@ -61,6 +63,7 @@ export class WebSocketRoomTransport implements ClientTransport {
   private readonly reconnectSchedule: ReconnectSchedule;
 
   private socket: WebSocket | null = null;
+  private connectTimeout: unknown | null = null;
   private destroyed = false;
   private openGeneration = 0;
   private lastResolvedUrl = '';
@@ -81,6 +84,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     this.urlOption = options.url;
     this.heartbeatMs = options.heartbeatMs ?? 20_000;
     this.heartbeatTimeoutMs = options.heartbeatTimeoutMs ?? 8_000;
+    this.connectTimeoutMs = options.connectTimeoutMs;
     this.urlResolveTimeoutMs = options.urlResolveTimeoutMs ?? 10_000;
     this.timers = options.timers;
     this.clock = options.clock;
@@ -152,6 +156,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     this.reconnectSchedule.cancel();
     this.reconnectSchedule.reset();
     this.openGeneration += 1;
+    this.clearConnectTimeout();
     clearHeartbeat(this.heartbeat, this.timers);
     this.releaseSocket('reconnect now');
     this.openSocket();
@@ -186,6 +191,7 @@ export class WebSocketRoomTransport implements ClientTransport {
     if (this.destroyed) return;
     this.destroyed = true;
     this.openGeneration += 1;
+    this.clearConnectTimeout();
     clearHeartbeat(this.heartbeat, this.timers);
     this.reconnectSchedule.cancel();
     if (this.socket !== null) {
@@ -233,6 +239,22 @@ export class WebSocketRoomTransport implements ClientTransport {
     })();
   }
 
+  private clearConnectTimeout(): void {
+    if (this.connectTimeout === null) return;
+    this.timers.clearTimeout(this.connectTimeout);
+    this.connectTimeout = null;
+  }
+
+  private onConnectTimeout(generation: number): void {
+    if (this.destroyed || generation !== this.openGeneration) return;
+    this.connectTimeout = null;
+    this.releaseSocket('connect timeout');
+    for (const h of this.handlerSets) {
+      h.onClose?.();
+    }
+    this.scheduleReconnect();
+  }
+
   private onHeartbeatMissed(generation: number): void {
     if (this.destroyed || generation !== this.openGeneration) return;
     clearHeartbeat(this.heartbeat, this.timers);
@@ -244,13 +266,46 @@ export class WebSocketRoomTransport implements ClientTransport {
     this.scheduleReconnect();
   }
 
+  private armConnectTimeout(generation: number): void {
+    this.clearConnectTimeout();
+    if (this.connectTimeoutMs === undefined) return;
+    this.connectTimeout = this.timers.setTimeout(
+      () => this.onConnectTimeout(generation),
+      this.connectTimeoutMs
+    );
+  }
+
+  private handleMessage(data: string | ArrayBuffer): void {
+    const raw = typeof data === 'string' ? data : this.decoder.decode(data);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw) as unknown;
+    } catch {
+      return;
+    }
+    if (isPongWire(parsed)) {
+      const elapsed = acknowledgeHeartbeat(
+        this.heartbeat,
+        this.clock,
+        this.timers
+      );
+      if (elapsed !== null) this.onRoundTrip(elapsed);
+      return;
+    }
+    for (const h of this.messageHandlers) {
+      h(parsed);
+    }
+  }
+
   private attachSocket(resolved: string, generation: number): void {
     if (this.destroyed || generation !== this.openGeneration) return;
     const ws = new WebSocket(resolved);
     this.socket = ws;
+    this.armConnectTimeout(generation);
 
     ws.onopen = () => {
       if (this.destroyed || generation !== this.openGeneration) return;
+      this.clearConnectTimeout();
       this.reconnectSchedule.reset();
       startHeartbeat({
         handles: this.heartbeat,
@@ -268,26 +323,7 @@ export class WebSocketRoomTransport implements ClientTransport {
 
     ws.onmessage = (ev: MessageEvent<string | ArrayBuffer>) => {
       if (this.destroyed || generation !== this.openGeneration) return;
-      const raw =
-        typeof ev.data === 'string' ? ev.data : this.decoder.decode(ev.data);
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(raw) as unknown;
-      } catch {
-        return;
-      }
-      if (isPongWire(parsed)) {
-        const elapsed = acknowledgeHeartbeat(
-          this.heartbeat,
-          this.clock,
-          this.timers
-        );
-        if (elapsed !== null) this.onRoundTrip(elapsed);
-        return;
-      }
-      for (const h of this.messageHandlers) {
-        h(parsed);
-      }
+      this.handleMessage(ev.data);
     };
 
     ws.onerror = () => {
@@ -299,6 +335,7 @@ export class WebSocketRoomTransport implements ClientTransport {
 
     ws.onclose = () => {
       if (this.destroyed || generation !== this.openGeneration) return;
+      this.clearConnectTimeout();
       this.socket = null;
       clearHeartbeat(this.heartbeat, this.timers);
       for (const h of this.handlerSets) {

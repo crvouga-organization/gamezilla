@@ -42,7 +42,7 @@ export function LobbyAccountActionView(props: {
           description={
             props.canUseFriends
               ? t`Choose a username your friends will recognize.`
-              : t`Play as a guest now, or sign in to add friends and play across devices.`
+              : t`Add friends and play across devices.`
           }
           run={() =>
             props.canUseFriends ? props.chooseName() : props.signIn()

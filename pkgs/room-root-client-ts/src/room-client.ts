@@ -2,10 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
 import { MAX_PENDING_OUTBOUND_COMMANDS } from '@pkgs/room-root-shared-ts/bounds';
-import type {
-  ClientRoomStorage,
-  QueuedCommand,
-} from '@pkgs/room-root-shared-ts/core-storage';
+import type { ClientRoomStorage } from '@pkgs/room-root-shared-ts/core-storage';
 import { newCommandId } from '@pkgs/room-root-shared-ts/ids';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type {
@@ -17,13 +14,10 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import type {
-  ClientToServerWire,
-  ServerToClientWire,
-} from '@pkgs/room-root-shared-ts/wire';
 import {
   parseServerToClientWire,
   ROOM_WIRE_KIND,
+  type ServerToClientWire,
   WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -69,41 +63,17 @@ import {
   applyCommitted,
   applyRejected,
   applyWelcome,
+  commandFrame,
+  connectTransport,
 } from './room-client-wire';
 import { OptimisticEffectSession } from './room-optimistic-effects';
 import { createReadmission } from './room-readmission';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
+import { createSyncRetry, type SyncRetry } from './room-sync-retry';
 
 export type { RoomClientConfig } from './room-client-config';
 
 const EMPTY_ROSTER: readonly RoomActor[] = Object.freeze([]);
-
-type ServerWire<Kind extends ServerToClientWire['kind']> = Extract<
-  ServerToClientWire,
-  { kind: Kind }
->;
-
-function connectTransport(
-  transport: ClientTransport,
-  onError: ((err: RoomError | Error) => void) | undefined
-): void {
-  const connecting = new Promise<void>((resolve) => {
-    resolve(transport.connect());
-  });
-  void connecting.catch((err: unknown) => {
-    onError?.(err instanceof Error ? err : new Error(String(err)));
-  });
-}
-
-function commandFrame(cmd: QueuedCommand): ClientToServerWire {
-  return {
-    v: WIRE_VERSION,
-    kind: ROOM_WIRE_KIND.command,
-    id: cmd.id,
-    ts: cmd.ts,
-    payload: cmd.payload,
-  };
-}
 
 export class RoomClient<
   S extends RoomState,
@@ -145,6 +115,7 @@ export class RoomClient<
   private readonly storage: ClientRoomStorage;
   private transport: ClientTransport;
   private readmission: ReturnType<typeof createReadmission>;
+  private syncRetry: SyncRetry;
   private readonly onError: ((err: RoomError | Error) => void) | undefined;
   private readonly clock: Clock;
   private readonly timers: Timers;
@@ -203,16 +174,17 @@ export class RoomClient<
     this.onClose = config.onClose;
     this.storage = config.storage;
     this.transport = config.transport;
-    this.readmission = createReadmission({
-      clock: config.clock,
-      reconnect: config.transport.reconnect?.bind(config.transport),
-    });
     this.onError = config.onError;
     this.clock = config.clock;
     this.timers = config.timers;
     this.createId = config.createId;
     this.prepareCommand = config.prepareCommand;
     this.prepareSignal = config.prepareSignal;
+    this.readmission = createReadmission({
+      clock: config.clock,
+      reconnect: config.transport.reconnect?.bind(config.transport),
+    });
+    this.syncRetry = this.buildSyncRetry(config.transport);
     const handlers = config.effectHandlers ?? [];
     const effects =
       handlers.length === 0
@@ -331,9 +303,26 @@ export class RoomClient<
     this.captureStatus();
   }
 
+  private buildSyncRetry(transport: ClientTransport): SyncRetry {
+    return createSyncRetry({
+      timers: this.timers,
+      isPending: () =>
+        !this.destroyed && !this.core.synced && this.transport.isConnected,
+      sendSync: () => this.sendSync(),
+      reconnect: transport.reconnect?.bind(transport),
+    });
+  }
+
+  reconnect(): void {
+    if (this.destroyed) return;
+    this.syncRetry.cancel();
+    this.transport.reconnect?.();
+  }
+
   replaceTransport(transport: ClientTransport): void {
     if (this.destroyed) throw new Error('RoomClient is destroyed');
     if (transport === this.transport) return;
+    this.syncRetry.cancel();
     this.unsubTransport?.();
     this.unsubHandlers?.();
     this.transport.destroy();
@@ -347,6 +336,7 @@ export class RoomClient<
       clock: this.clock,
       reconnect: transport.reconnect?.bind(transport),
     });
+    this.syncRetry = this.buildSyncRetry(transport);
     this.attachTransport();
     this.notify();
     connectTransport(transport, this.onError);
@@ -359,10 +349,12 @@ export class RoomClient<
     this.unsubHandlers = this.transport.onHandlers({
       onOpen: () => {
         this.hasRoster = false;
+        this.syncRetry.cancel();
         this.sendSync();
         this.notify();
       },
       onClose: () => {
+        this.syncRetry.cancel();
         this.hasRoster = false;
         this.core.synced = false;
         this.notify();
@@ -380,6 +372,7 @@ export class RoomClient<
       kind: ROOM_WIRE_KIND.sync,
       fromSeq: this.core.lastSeq,
     });
+    this.syncRetry.arm();
   }
 
   private flushOutbound(): void {
@@ -396,13 +389,18 @@ export class RoomClient<
     if (msg === null) return;
     switch (msg.kind) {
       case ROOM_WIRE_KIND.signal:
-        return this.onSignalWire(msg.payload);
+        if (this.core.synced) this.signals.publish(msg.payload);
+        return;
       case ROOM_WIRE_KIND.roster:
-        return this.onRosterWire(msg.clients);
+        this.actors = msg.clients;
+        this.hasRoster = true;
+        this.notify();
+        return;
       case ROOM_WIRE_KIND.welcome:
         return this.onWelcomeWire(msg);
       case ROOM_WIRE_KIND.committed:
-        return this.onCommittedWire(msg);
+        applyCommitted(this.env, msg);
+        return;
       case ROOM_WIRE_KIND.rejected:
         return this.onRejectedWire(msg);
       default:
@@ -410,34 +408,26 @@ export class RoomClient<
     }
   }
 
-  private onSignalWire(
-    payload: ServerWire<typeof ROOM_WIRE_KIND.signal>['payload']
+  private onWelcomeWire(
+    msg: Extract<ServerToClientWire, { kind: typeof ROOM_WIRE_KIND.welcome }>
   ): void {
-    if (this.core.synced) this.signals.publish(payload);
-  }
-
-  private onRosterWire(clients: readonly RoomActor[]): void {
-    this.actors = clients;
-    this.hasRoster = true;
-    this.notify();
-  }
-
-  private onWelcomeWire(msg: ServerWire<typeof ROOM_WIRE_KIND.welcome>): void {
+    const beforeSeq = this.core.lastSeq;
     applyWelcome(this.env, msg);
-    if (this.core.synced) this.readmission.admitted();
-  }
-
-  private onCommittedWire(
-    msg: ServerWire<typeof ROOM_WIRE_KIND.committed>
-  ): void {
-    applyCommitted(this.env, msg);
+    if (this.core.synced) {
+      this.syncRetry.cancel();
+      this.readmission.admitted();
+    } else if (this.core.lastSeq > beforeSeq) {
+      this.syncRetry.noteProgress();
+    }
   }
 
   private onRejectedWire(
-    msg: ServerWire<typeof ROOM_WIRE_KIND.rejected>
+    msg: Extract<ServerToClientWire, { kind: typeof ROOM_WIRE_KIND.rejected }>
   ): void {
     if (!applyRejected(this.env, msg)) return;
-    if (msg.commandId.startsWith('signal:')) {
+    if (msg.commandId === '__welcome__' && !this.core.synced) {
+      this.syncRetry.arm();
+    } else if (msg.commandId.startsWith('signal:')) {
       this.signals.reject(msg.commandId, msg.error);
     }
   }
@@ -510,6 +500,7 @@ export class RoomClient<
   close(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.syncRetry.cancel();
     this.receipts.end('closed');
     this.notify();
     this.onClose?.();

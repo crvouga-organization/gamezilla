@@ -75,47 +75,136 @@ test('the inline clocks mark the chosen control pressed and no other', () => {
   ]);
 });
 
-test('a search is a state on the board place, over the person and their clock, with Stop in the dock', () => {
-  for (const width of WIDTHS) {
-    const { container } = mountScreen({
-      stage: 'searching',
-      width,
-      props: {
-        you: YOU,
-        search: {
-          players: 2,
-          gameName: 'Chess',
-          gameId: games.chess,
-          timeControl: '5+3',
-          seconds: 9,
-        },
+function mountSearchingSample(width: number) {
+  return mountScreen({
+    stage: 'searching',
+    width,
+    props: {
+      you: YOU,
+      searchBoard: {
+        field: 'square-grid',
+        board: <Observation testId="search-preview-board">board</Observation>,
       },
-    });
-    const stage = container.querySelector('[data-component="GameSearchStage"]');
-    expect(stage?.querySelector('h2')?.textContent).toBe('Searching…');
-    expect(screen.getByTestId('multiplayer-waiting').textContent).toContain(
-      'Looking for a 5+3 Chess opponent.'
-    );
-    expect(screen.getByTestId('multiplayer-waiting-seconds').textContent).toBe(
-      '9'
-    );
-    const seat = screen.getByTestId('multiplayer-search-seat');
-    expect(stage?.contains(seat)).toBe(true);
-    expect(seat.contains(screen.getByTestId('you-name'))).toBe(true);
-    expect(screen.getByTestId('multiplayer-waiting-clock').textContent).toBe(
-      '5 min + 3 sec'
-    );
+      searchStats: {
+        onlinePlayers: 24,
+        searchingInGame: 3,
+        activeGames: 7,
+        typicalWaitSeconds: 15,
+      },
+      search: {
+        players: 2,
+        gameName: 'Chess',
+        gameId: games.chess,
+        timeControl: '5+3',
+        seconds: 9,
+      },
+    },
+  });
+}
+
+test('a search uses the play screen layout with loading board and Stop in GameControls', () => {
+  for (const width of WIDTHS) {
+    const { container } = mountSearchingSample(width);
     expect(
-      container.querySelector('[data-component="GameModeCard"]')?.textContent
-    ).not.toContain('5 min');
-    const dock = container.querySelector('[data-component="GameLobbyDock"]');
-    expect(dock?.contains(screen.getByTestId('multiplayer-stop'))).toBe(true);
+      container.querySelector('[data-component="GameLobbyScreen"]')
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-component="GameLobbyDock"]')
+    ).toBeNull();
+    const layout = container.querySelector(
+      '[data-component="GameSessionLayout"]'
+    );
+    expect(layout?.getAttribute('data-game-fixed')).toBe('true');
+    expect(layout?.getAttribute('data-match-search')).toBe('true');
+    expect(
+      container.querySelector('[data-component="GameBoardStage"]')
+    ).not.toBeNull();
+    expect(screen.getByTestId('search-preview-board')).toBeTruthy();
+    expect(
+      container.querySelector('[data-game-slot="search-board-overlay"]')
+    ).not.toBeNull();
+    const controls = container.querySelector('[data-component="GameControls"]');
+    expect(controls?.contains(screen.getByTestId('multiplayer-stop'))).toBe(
+      true
+    );
     cleanup();
   }
 });
 
-test('an untimed search says untimed once and shows no clock on the seat', () => {
+test('a search sidebar shows seats, status timer, header facts, and live matchmaking stats', () => {
+  const { container } = mountSearchingSample(1440);
+  expect(
+    container.querySelector('[data-component="GameSearchStatus"] h2')
+      ?.textContent
+  ).toBe('Searching…');
+  expect(screen.getByTestId('multiplayer-waiting').textContent).toContain(
+    'Looking for a 5+3 Chess opponent.'
+  );
+  expect(screen.getByTestId('multiplayer-waiting-seconds').textContent).toBe(
+    '9'
+  );
+  const players = container.querySelector('[data-game-players]');
+  const seat = screen.getByTestId('multiplayer-search-seat');
+  expect(players?.contains(seat)).toBe(true);
+  expect(seat.contains(screen.getByTestId('you-name'))).toBe(true);
+  expect(
+    players?.contains(screen.getByTestId('multiplayer-search-opponent-seat'))
+  ).toBe(true);
+  expect(screen.getByTestId('multiplayer-waiting-clock').textContent).toBe(
+    '5 min + 3 sec'
+  );
+  expect(screen.getByTestId('multiplayer-time-control').textContent).toBe(
+    '5+3'
+  );
+  expect(screen.getByTestId('multiplayer-stats-online').textContent).toContain(
+    '24'
+  );
+  expect(
+    screen.getByTestId('multiplayer-stats-typical-wait').textContent
+  ).toContain('~15s');
+  expect(
+    screen.getByTestId('multiplayer-stats-searching').textContent
+  ).toContain('3');
+  expect(
+    screen.getByTestId('multiplayer-stats-active-games').textContent
+  ).toContain('7');
+});
+
+test('a search without a preview board still renders a loading board stage and handles empty wait stats', () => {
   const { container } = mountScreen({
+    stage: 'searching',
+    width: 1440,
+    props: {
+      you: YOU,
+      searchStats: {
+        onlinePlayers: 4,
+        searchingInGame: 1,
+        activeGames: 0,
+        typicalWaitSeconds: null,
+      },
+      search: {
+        players: 4,
+        gameName: 'Hearts',
+        gameId: games.hearts,
+        timeControl: null,
+        seconds: 12,
+      },
+    },
+  });
+  expect(
+    container.querySelector('[data-game-slot="search-board"]')
+  ).not.toBeNull();
+  expect(
+    screen.getByTestId('multiplayer-search-opponent-seat').textContent
+  ).toContain('Finding 3 players…');
+  expect(
+    screen.getByTestId('multiplayer-stats-typical-wait').textContent
+  ).toContain('—');
+  expect(screen.getByTestId('multiplayer-target').textContent).toBe('Untimed');
+});
+
+test('an untimed search says untimed once in the header facts and shows no clock on the seat', () => {
+  mountScreen({
     stage: 'searching',
     props: {
       you: YOU,
@@ -129,9 +218,7 @@ test('an untimed search says untimed once and shows no clock on the seat', () =>
     },
   });
   expect(screen.queryByTestId('multiplayer-waiting-clock')).toBeNull();
-  expect(
-    container.querySelector('[data-component="GameModeCard"]')?.textContent
-  ).toContain('Untimed');
+  expect(screen.getByTestId('multiplayer-target').textContent).toBe('Untimed');
 });
 
 test('Find and Stop wait for device control even when the network is online', () => {
@@ -147,16 +234,26 @@ test('Find and Stop wait for device control even when the network is online', ()
   }
 });
 
-test('offline, the search holds still: a still mark, its words, and Stop held back', () => {
+test('offline, the search holds still: a still mark, its words, no live stats, and Stop held back', () => {
   const { container } = mountScreen({
     stage: 'searching',
-    props: { you: YOU, online: false },
+    props: {
+      you: YOU,
+      online: false,
+      searchStats: {
+        onlinePlayers: 12,
+        searchingInGame: 2,
+        activeGames: 3,
+        typicalWaitSeconds: 20,
+      },
+    },
   });
   expect(
-    container.querySelector('[data-component="GameSearchStage"] h2')
+    container.querySelector('[data-component="GameSearchStatus"] h2')
       ?.textContent
   ).toBe('Offline');
   expect(screen.getByTestId('multiplayer-waiting-offline')).toBeTruthy();
+  expect(screen.queryByTestId('multiplayer-search-stats')).toBeNull();
   expect(screen.getByTestId('multiplayer-stop').hasAttribute('disabled')).toBe(
     true
   );

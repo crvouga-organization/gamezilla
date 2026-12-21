@@ -237,41 +237,45 @@ function ContinuePack(props: { view: View }): JSX.Element {
     >
       {(pack) => (
         <Task dataSet={{ testid: 'content-pack-continue-card' }}>
-          <Section purpose="item">
-            <Publication
-              kind={pack().resume ? 'puzzle' : 'pack'}
-              purpose="edition"
-              preview={pack().resume?.preview ?? pack().preview}
-              renderPreview={props.view.renderPreview}
-            />
-            <Section purpose="overview">
-              <Section purpose="unit">
-                <Heading purpose="topic">{pack().title}</Heading>
-                <ContinueDescription pack={pack()} />
+          <Section purpose="setting">
+            <Section purpose="record">
+              <Publication
+                kind={pack().resume ? 'puzzle' : 'pack'}
+                purpose="edition"
+                preview={pack().resume?.preview ?? pack().preview}
+                renderPreview={props.view.renderPreview}
+              />
+              <Section purpose="overview">
+                <Section purpose="unit">
+                  <Heading purpose="topic">{pack().title}</Heading>
+                  <ContinueDescription pack={pack()} />
+                </Section>
+                <Show when={pack().progress}>
+                  {(progress) => (
+                    <PackSolved progress={progress()} scope="sequence" />
+                  )}
+                </Show>
               </Section>
-              <Show when={pack().progress}>
-                {(progress) => (
-                  <PackSolved progress={progress()} scope="sequence" />
-                )}
-              </Show>
             </Section>
+            <Action
+              scope="task"
+              label={
+                pack().resume || (pack().progress?.completed ?? 0) > 0 ? (
+                  <Trans>Continue</Trans>
+                ) : (
+                  <Trans>Start</Trans>
+                )
+              }
+              task="play"
+              disabled={props.view.starting !== undefined}
+              run={() =>
+                (props.view.onContinuePack ?? props.view.onOpenEdition)(
+                  pack().id
+                )
+              }
+              dataSet={{ testid: 'content-pack-continue' }}
+            />
           </Section>
-          <Action
-            scope="step"
-            label={
-              pack().resume || (pack().progress?.completed ?? 0) > 0 ? (
-                <Trans>Continue</Trans>
-              ) : (
-                <Trans>Start</Trans>
-              )
-            }
-            task="play"
-            disabled={props.view.starting !== undefined}
-            run={() =>
-              (props.view.onContinuePack ?? props.view.onOpenEdition)(pack().id)
-            }
-            dataSet={{ testid: 'content-pack-continue' }}
-          />
         </Task>
       )}
     </Show>

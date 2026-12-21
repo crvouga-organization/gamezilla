@@ -88,6 +88,33 @@ export type MatchSpeedFilter = z.infer<typeof speedFilter>;
 export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
 
+const MATCHMAKING_STATS_REFRESH_MS = 10_000;
+
+const matchmakingStatsParamsSchema = z.object({
+  gameId: z.string().min(1).max(128),
+  timeControl: z.string().min(1).max(64).nullable(),
+});
+
+const matchmakingStatsResultSchema = z.object({
+  onlinePlayers: count,
+  searchingInGame: count,
+  activeGames: count,
+  typicalWaitSeconds: count.nullable(),
+});
+
+export type MatchmakingStatsResult = z.infer<
+  typeof matchmakingStatsResultSchema
+>;
+
+export const matchmakingStats = defineQuery({
+  name: 'matchmakingStats',
+  params: matchmakingStatsParamsSchema,
+  sampleParams: { gameId: 'game-sample', timeControl: '5+0' },
+  entryChannel: false,
+  staleAfterMs: MATCHMAKING_STATS_REFRESH_MS,
+  result: matchmakingStatsResultSchema,
+});
+
 export const PROFILE_MATCH_QUERIES = [
   matchRecord,
   matchActivity,

@@ -83,10 +83,10 @@ export function candidateHealthUrls(candidate: {
   readonly healthUrls: readonly string[];
   readonly manifest: string;
 }): readonly string[] {
-  const [apex] = candidate.healthUrls;
-  if (!apex || !/^[a-f0-9]{64}$/.test(candidate.manifest))
+  const [web] = candidate.healthUrls;
+  if (!web || !/^[a-f0-9]{64}$/.test(candidate.manifest))
     throw new Error('Missing release health targets or asset digest');
-  const manifest = new URL('/artifact-provenance.json', apex);
+  const manifest = new URL('/artifact-provenance.json', web);
   manifest.searchParams.set('sha256', candidate.manifest);
   return [...candidate.healthUrls, manifest.href];
 }
