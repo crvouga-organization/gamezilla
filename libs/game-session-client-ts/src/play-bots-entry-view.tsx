@@ -7,7 +7,11 @@ import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, merge, Show } from 'solid-js';
-import { FrameAgreedSections } from './game-frame-agreed-view';
+import {
+  FrameAgreedSections,
+  FramePrimaryOption,
+  primaryRuleOption,
+} from './game-frame-agreed-view';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { BotTable } from './play-bots-setup-view';
 
@@ -48,6 +52,36 @@ export function entryConnection(session: FramePlaceProps) {
     : session.connection;
 }
 
+function BotEntryOptions(props: {
+  readonly session: FramePlaceProps;
+  readonly setup: NonNullable<FramePlaceProps['setup']>;
+}): JSX.Element {
+  const promoted = () =>
+    props.session.quickStart ? primaryRuleOption(props.setup.options) : null;
+  return (
+    <>
+      <Show when={props.session.quickStart}>
+        <FramePrimaryOption
+          options={props.setup.options}
+          onChoose={props.session.onChoose}
+        />
+      </Show>
+      <BotTable
+        session={merge(props.session, {
+          get setup() {
+            return props.setup;
+          },
+        })}
+      />
+      <FrameAgreedSections
+        options={props.setup.options}
+        excludeOptionId={promoted()?.id}
+        onChoose={props.session.onChoose}
+      />
+    </>
+  );
+}
+
 export function useBotSettings(props: { readonly session: FramePlaceProps }) {
   const [level, setLevel] = createSignal<BotDifficulty>('medium');
   const levels = () => props.session.entry?.levels ?? [];
@@ -71,21 +105,7 @@ export function useBotSettings(props: { readonly session: FramePlaceProps }) {
   );
   const difficulty = () => (
     <Show when={props.session.setup} fallback={fallback()}>
-      {(setup) => (
-        <>
-          <BotTable
-            session={merge(props.session, {
-              get setup() {
-                return setup();
-              },
-            })}
-          />
-          <FrameAgreedSections
-            options={setup().options}
-            onChoose={props.session.onChoose}
-          />
-        </>
-      )}
+      {(setup) => <BotEntryOptions session={props.session} setup={setup()} />}
     </Show>
   );
   const commands = () => (

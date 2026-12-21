@@ -2,11 +2,13 @@ import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session
 import { configuredGameSession } from '@libs/game-session-shared-ts/game-session-options';
 import {
   gameSessionPersonSide,
+  gameSessionTerminal,
   newGameSession,
   type PlayMode,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
+import type { FriendSettings } from './use-game-session-choices';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
 function updateDraft(
@@ -36,36 +38,62 @@ function updateDraft(
   return [...previous, input];
 }
 
+function previewDraftSession(
+  model: GameSessionScreenModel,
+  mode: PlayMode,
+  changes: readonly GameSessionInput[],
+  rules: ReturnType<typeof useTurnGames>
+) {
+  const creator = model.myId();
+  const initial = newGameSession({
+    id: 'preview',
+    creator,
+    mode,
+    position: model.initialPosition(),
+    sides: model.sides(),
+  });
+  return changes.reduce(
+    (game, input) =>
+      configuredGameSession(
+        game,
+        {
+          ...input,
+          gameId: game.id,
+          revision: game.revision,
+        },
+        creator,
+        rules
+      ).game,
+    initial
+  );
+}
+
+function dismissFinishedBotGame(
+  model: GameSessionScreenModel,
+  mode: PlayMode,
+  input: GameSessionInput
+): boolean {
+  if (
+    mode !== 'vs-bot' ||
+    input.operation !== 'create' ||
+    input.mode !== 'vs-bot'
+  )
+    return false;
+  const shown = model.current();
+  if (shown === null || !gameSessionTerminal(shown)) return false;
+  model.dismiss(shown.id);
+  return true;
+}
+
 export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
   const rules = useTurnGames();
   const [changes, setChanges] = createSignal<readonly GameSessionInput[]>([]);
-  const editing = () =>
-    mode === 'vs-bot' && model.canCreate() && !model.current();
-  const current = createMemo(() => {
-    if (!editing()) return model.current();
-    const creator = model.myId();
-    const initial = newGameSession({
-      id: 'preview',
-      creator,
-      mode,
-      position: model.initialPosition(),
-      sides: model.sides(),
-    });
-    return changes().reduce(
-      (game, input) =>
-        configuredGameSession(
-          game,
-          {
-            ...input,
-            gameId: game.id,
-            revision: game.revision,
-          },
-          creator,
-          rules
-        ).game,
-      initial
-    );
-  });
+  const editing = () => model.canCreate() && !model.current();
+  const current = createMemo(() =>
+    editing()
+      ? previewDraftSession(model, mode, changes(), rules)
+      : model.current()
+  );
   return {
     model: {
       ...model,
@@ -75,14 +103,26 @@ export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
         return game ? gameSessionPersonSide(game, model.myId()) : null;
       }),
       canConfigure: () => editing() || model.canConfigure(),
-      canBot: () => editing() || model.canBot(),
+      canBot: () => (mode === 'vs-bot' && editing()) || model.canBot(),
     },
     choose: async (input: GameSessionInput) => {
+      if (dismissFinishedBotGame(model, mode, input)) {
+        setChanges([]);
+        return;
+      }
       if (!editing()) return model.choose(input);
       setChanges((previous) => updateDraft(previous, input));
     },
     start: async (level?: Parameters<typeof model.startBots>[0]) => {
       await model.startBots(level, editing() ? changes() : undefined);
+      if (model.current()) setChanges([]);
+    },
+    challenge: async (person?: string, settings?: FriendSettings) => {
+      await model.challenge(
+        person,
+        settings,
+        editing() ? changes() : undefined
+      );
       if (model.current()) setChanges([]);
     },
   };
