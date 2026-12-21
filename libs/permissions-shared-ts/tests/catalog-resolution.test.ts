@@ -66,8 +66,9 @@ describe('catalog resolution under the shipped policy', () => {
         );
         const limited =
           facts['auth'] === 'anonymous' ||
+          action === ACTION.bugReportSubmit ||
           (facts['membership'] === 'none' &&
-            action === ACTION.matchedGameStart);
+            action !== ACTION.puzzleRatedSolve);
         expect(decision.remaining !== undefined).toBe(limited);
       }
     }

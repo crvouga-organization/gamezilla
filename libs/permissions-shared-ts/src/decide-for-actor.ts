@@ -4,12 +4,21 @@ import type { FactPredicate, Facts } from '@pkgs/permissions-shared-ts/facts';
 import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
 import {
+  quotasOf,
   resolveRoleClosure,
   resolveSubject,
 } from '@pkgs/permissions-shared-ts/resolve';
+import { createSubject } from '@pkgs/permissions-shared-ts/subject';
 
 import type { AccessScope } from './access-scope';
-import type { AppGrantKey, AppLimit, AppPolicyKey } from './permission-catalog';
+import type {
+  AppGrantKey,
+  AppLimit,
+  AppPolicyKey,
+  AppQuota,
+  AppRole,
+} from './permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from './permission-policy';
 import type {
   AccessIdentity,
   AccessReader,
@@ -151,6 +160,37 @@ export async function decideLimitForActor(
 ): Promise<Decision> {
   const access = await readAccess(db, args.identity, args.nowMs);
   return decideLimitFromAccess(access, args);
+}
+
+export function quotaLimitForRole(
+  role: AppRole,
+  quota: AppQuota
+): number | null {
+  const grant = quotasOf(DEFAULT_PERMISSION_POLICY, createSubject([role])).get(
+    quota
+  );
+  return grant === undefined ? null : grant.limit;
+}
+
+export async function quotaLimitForActor(
+  db: AccessReader,
+  args: {
+    readonly identity: AccessIdentity;
+    readonly quota: AppQuota;
+    readonly nowMs: number;
+    readonly clientAtMs: number;
+  }
+): Promise<number | null> {
+  const access = await readAccess(db, args.identity, args.nowMs);
+  const policy = policyAt(access.policy, args.clientAtMs);
+  const subject = resolveSubject(policy, access.facts);
+  const grant = quotasOf(policy, subject).get(args.quota);
+  if (grant !== undefined) return grant.limit;
+  const fallback = quotasOf(
+    DEFAULT_PERMISSION_POLICY,
+    resolveSubject(DEFAULT_PERMISSION_POLICY, access.facts)
+  ).get(args.quota);
+  return fallback === undefined ? null : fallback.limit;
 }
 
 export type ScopedDecider = (

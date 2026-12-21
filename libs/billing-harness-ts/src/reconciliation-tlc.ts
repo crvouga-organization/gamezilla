@@ -107,20 +107,23 @@ function workDir(name: string): string {
   return dir;
 }
 
-async function runJava(
-  config: string,
-  extra: readonly string[],
-  limits: TlcLimits,
-  dir: string
-): Promise<TlcResult> {
+type RunJavaOptions = {
+  readonly config: string;
+  readonly extra: readonly string[];
+  readonly limits: TlcLimits;
+  readonly dir: string;
+  readonly moduleFile?: string;
+};
+
+async function runJava(options: RunJavaOptions): Promise<TlcResult> {
   const toolchain = resolveToolchain();
   if ('error' in toolchain) return toolchain;
   const result = await spawnCapture(
     toolchain.java,
     [
-      `-Xmx${String(limits.heapMb)}m`,
-      ...limits.jvm,
-      `-Djava.io.tmpdir=${join(dir, 'tmp')}`,
+      `-Xmx${String(options.limits.heapMb)}m`,
+      ...options.limits.jvm,
+      `-Djava.io.tmpdir=${join(options.dir, 'tmp')}`,
       '-cp',
       toolchain.jar,
       'tlc2.TLC',
@@ -128,16 +131,16 @@ async function runJava(
       '-workers',
       '1',
       '-metadir',
-      join(dir, 'meta'),
+      join(options.dir, 'meta'),
       '-config',
-      config,
-      ...extra,
-      RECONCILIATION_MODULE,
+      options.config,
+      ...options.extra,
+      options.moduleFile ?? RECONCILIATION_MODULE,
     ],
-    limits.timeoutMs
+    options.limits.timeoutMs
   );
   return {
-    config,
+    config: options.config,
     exitCode: result.code,
     output: result.output,
     distinctStates: distinctStatesOf(result.output),
@@ -147,17 +150,20 @@ async function runJava(
 function runTlc(
   config: string,
   limits: TlcLimits = PULL_REQUEST_LIMITS,
-  workspace = 'check'
+  workspace = 'check',
+  moduleFile = RECONCILIATION_MODULE
 ): Promise<TlcResult> {
-  return runJava(
+  return runJava({
     config,
-    [],
+    extra: [],
     limits,
-    workDir(`${workspace}-${config.replace(/\.cfg$/, '')}`)
-  );
+    dir: workDir(`${workspace}-${config.replace(/\.cfg$/, '')}`),
+    moduleFile,
+  });
 }
 
-export async function runTlcPool(
+export async function runModuleTlcPool(
+  moduleFile: string,
   configs: readonly string[],
   limits: TlcLimits = PULL_REQUEST_LIMITS,
   workspace = 'check'
@@ -170,11 +176,24 @@ export async function runTlcPool(
       for (let claimed = 0; claimed < configs.length; claimed++) {
         const job = queue.shift();
         if (job === undefined) return;
-        results[job.index] = await runTlc(job.config, limits, workspace);
+        results[job.index] = await runTlc(
+          job.config,
+          limits,
+          workspace,
+          moduleFile
+        );
       }
     })
   );
   return results;
+}
+
+export function runTlcPool(
+  configs: readonly string[],
+  limits: TlcLimits = PULL_REQUEST_LIMITS,
+  workspace = 'check'
+): Promise<readonly TlcResult[]> {
+  return runModuleTlcPool(RECONCILIATION_MODULE, configs, limits, workspace);
 }
 
 export type Simulation = {
@@ -193,9 +212,9 @@ export async function simulateTraces(
     `traces-${String(simulation.seed)}-${String(simulation.traces)}-${String(simulation.depth)}`
   );
   mkdirSync(traces, { recursive: true });
-  const run = await runJava(
-    simulation.config,
-    [
+  const run = await runJava({
+    config: simulation.config,
+    extra: [
       '-simulate',
       `file=${join(traces, 'trace')},num=${String(simulation.traces)}`,
       '-depth',
@@ -203,9 +222,9 @@ export async function simulateTraces(
       '-seed',
       String(simulation.seed),
     ],
-    PULL_REQUEST_LIMITS,
-    dir
-  );
+    limits: PULL_REQUEST_LIMITS,
+    dir,
+  });
   if ('error' in run) return run;
   if (run.exitCode !== 0) return { error: run.output.slice(-2000) };
   return readdirSync(traces)

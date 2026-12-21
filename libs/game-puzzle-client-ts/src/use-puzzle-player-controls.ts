@@ -2,6 +2,7 @@ import type { HintStage } from '@libs/game-puzzle-shared-ts/hint-stage';
 import { hintStageFromRoom } from '@libs/game-puzzle-shared-ts/hint-stage';
 import type { PuzzlePlayStatus } from '@libs/game-puzzle-shared-ts/play-attr';
 import { puzzleNavFromState } from '@libs/game-puzzle-shared-ts/puzzle-nav';
+import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
@@ -32,6 +33,8 @@ export function usePuzzlePlayerControls(args: ControlsArgs): {
   onRetry: () => void;
   onSkip: () => void;
   onNext: () => void;
+  hintDenial: Accessor<Decision | null>;
+  dismissHintDenial: () => void;
 } {
   const { start: firstSolveIdx } = puzzleLineLayout(
     usePuzzleGame().game.puzzles
@@ -76,5 +79,7 @@ export function usePuzzlePlayerControls(args: ControlsArgs): {
     onRetry: handlers.onRetry,
     onSkip: handlers.onSkip,
     onNext: handlers.onNext,
+    hintDenial: handlers.hintDenial,
+    dismissHintDenial: handlers.dismissHintDenial,
   };
 }

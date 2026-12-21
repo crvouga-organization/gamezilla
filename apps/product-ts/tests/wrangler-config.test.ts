@@ -428,6 +428,7 @@ describe('wrangler.toml AdSense bindings', () => {
     const vars = stringVars(renderWranglerConfig(base, configured));
     expect(vars['ADSENSE_CLIENT_ID']).toBe(publisher);
     expect(vars['ADS_ENABLED']).toBe('false');
+    expect(vars['ADSENSE_H5_ENABLED']).toBe('false');
   });
 
   test('the release can use an injected publisher with a declarative serving switch', () => {
@@ -454,6 +455,7 @@ describe('wrangler.toml AdSense bindings', () => {
     const vars = stringVars(renderWranglerConfig(base, configured));
     expect(vars['ADSENSE_CLIENT_ID']).toBeUndefined();
     expect(vars['ADS_ENABLED']).toBe('true');
+    expect(vars['ADSENSE_H5_ENABLED']).toBe('true');
   });
 
   test("binds the environment's Hyperdrive config as HYPERDRIVE", () => {

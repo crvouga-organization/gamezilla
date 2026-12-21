@@ -18,6 +18,11 @@ export type MembershipChange = {
   readonly offerPriceKey: string | null;
   readonly membership: Membership;
   readonly creditCents?: number;
+  readonly currency?: string | null;
+  readonly unitAmountMinor?: number | null;
+  readonly priceVersion?: string | null;
+  readonly providerPriceId?: string | null;
+  readonly disputedAtMs?: number | null;
   readonly changedAtMs?: number;
 };
 
@@ -26,6 +31,10 @@ export type StartCheckoutInput = {
   readonly customerId: string | null;
   readonly email: string | null;
   readonly returnUrl: string;
+  readonly priceKey?: string;
+  readonly currency?: string;
+  readonly trialEligible?: boolean;
+  readonly promotionCode?: string;
 };
 
 export type PaidCheckout = {

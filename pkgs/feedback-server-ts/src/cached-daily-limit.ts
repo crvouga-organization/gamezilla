@@ -54,6 +54,7 @@ type CachedDailyLimitOptions = {
   readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   readonly timeoutMs: number;
   readonly ttlMs?: number;
+  readonly guestLimit?: DailyBugReportLimit;
   readonly waitUntil?: (work: Promise<unknown>) => void;
   readonly lookup: (
     authorization: string,
@@ -63,11 +64,11 @@ type CachedDailyLimitOptions = {
 
 export function createCachedDailyLimit(options: CachedDailyLimitOptions) {
   const ttlMs = options.ttlMs ?? TRUST_CACHE_TTL_MS;
+  const guestLimit = options.guestLimit ?? DAILY_BUG_REPORT_LIMIT;
   return async (request: Request): Promise<DailyBugReportLimit> => {
     const authorization = request.headers.get('Authorization');
     const deviceId = request.headers.get(ANON_ID_HEADER);
-    if (!authorization?.startsWith('Bearer ') || !deviceId)
-      return DAILY_BUG_REPORT_LIMIT;
+    if (!authorization?.startsWith('Bearer ') || !deviceId) return guestLimit;
     const cache = cacheFor(options.scope);
     const key = await credentialKey(authorization, deviceId);
     const cached = cache.get(key);

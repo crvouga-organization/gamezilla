@@ -13,6 +13,7 @@ import {
 import {
   Related,
   Section,
+  Supplementary,
   Task,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -70,6 +71,48 @@ function EditorLoading(props: {
   );
 }
 
+function TraitPickers(props: {
+  readonly fields: readonly ReturnType<
+    typeof avatarEditorFields
+  >['featureEnums'][number][];
+  readonly styleKey: ReturnType<typeof avatarStyleKey>;
+  readonly seed: string;
+  readonly options: Record<string, unknown>;
+  readonly onOptionsChange: (options: Record<string, unknown>) => void;
+}): JSX.Element {
+  return (
+    <Show when={props.fields.length > 0}>
+      <Supplementary subject="traits">
+        <Related relationship="attributes">
+          <For each={props.fields}>
+            {(field, index) => (
+              <PortraitFeature
+                field={field}
+                styleKey={props.styleKey}
+                seed={props.seed}
+                options={props.options}
+                selectedVariant={selectedVariantForField(
+                  field,
+                  props.options[field.key]
+                )}
+                triggerTestId={
+                  index() === 0 ? Handles.profileAvatarTrait : null
+                }
+                onSelect={(variant) => {
+                  const next = { ...props.options };
+                  if (variant === null) delete next[field.key];
+                  else next[field.key] = [variant];
+                  props.onOptionsChange(next);
+                }}
+              />
+            )}
+          </For>
+        </Related>
+      </Supplementary>
+    </Show>
+  );
+}
+
 function StyleAndTraits(props: {
   readonly editor: Pick<
     AvatarEditorScreenViewProps,
@@ -95,27 +138,13 @@ function StyleAndTraits(props: {
           })
         }
       />
-      <For each={fields().featureEnums}>
-        {(field, index) => (
-          <PortraitFeature
-            field={field}
-            styleKey={styleKey()}
-            seed={seed()}
-            options={props.editor.draft.options}
-            selectedVariant={selectedVariantForField(
-              field,
-              props.editor.draft.options[field.key]
-            )}
-            triggerTestId={index() === 0 ? Handles.profileAvatarTrait : null}
-            onSelect={(variant) => {
-              const next = { ...props.editor.draft.options };
-              if (variant === null) delete next[field.key];
-              else next[field.key] = [variant];
-              setOptions(next);
-            }}
-          />
-        )}
-      </For>
+      <TraitPickers
+        fields={fields().featureEnums}
+        styleKey={styleKey()}
+        seed={seed()}
+        options={props.editor.draft.options}
+        onOptionsChange={setOptions}
+      />
       <For each={fields().colorFields}>
         {(field) => (
           <BackgroundChoice
@@ -161,14 +190,16 @@ function EditorContent(props: {
       </Task>
       <Section purpose="form">
         <StyleAndTraits editor={props.editor} />
-        <PortraitSeed
-          testId={Handles.profileAvatarSeed}
-          seed={props.editor.draft.seed}
-          onSeedChange={(seed) =>
-            props.editor.onDraftChange({ ...props.editor.draft, seed })
-          }
-          onCopy={() => props.editor.onCopySeed()}
-        />
+        <Supplementary subject="seed">
+          <PortraitSeed
+            testId={Handles.profileAvatarSeed}
+            seed={props.editor.draft.seed}
+            onSeedChange={(seed) =>
+              props.editor.onDraftChange({ ...props.editor.draft, seed })
+            }
+            onCopy={() => props.editor.onCopySeed()}
+          />
+        </Supplementary>
       </Section>
     </Related>
   );

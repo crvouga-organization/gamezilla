@@ -1,10 +1,11 @@
 import { boardFor, isCell, PRESETS, parseBoard } from './battleship-board';
 
 export type TurnRule = 'alternate' | 'streak' | 'salvo';
+export type PowerRule = 'off' | 'arcade' | 'drops';
 
 export type ModeFeatures = {
   readonly turns: TurnRule;
-  readonly powers: boolean;
+  readonly powers: PowerRule;
   readonly noTouch: boolean;
 };
 
@@ -15,12 +16,18 @@ const MODES = [
   'combo',
   'salvo',
   'salvo-arcade',
+  'drops',
+  'streak-drops',
+  'salvo-drops',
   'notouch',
   'streak-notouch',
   'arcade-notouch',
   'combo-notouch',
   'salvo-notouch',
   'salvo-arcade-notouch',
+  'drops-notouch',
+  'streak-drops-notouch',
+  'salvo-drops-notouch',
 ] as const;
 type BaseMode = (typeof MODES)[number];
 export type BattleMode = BaseMode | `${string}!${BaseMode}`;
@@ -46,28 +53,39 @@ export function modeBase(mode = 'classic'): string {
 
 export function isSalvo(mode = 'classic'): boolean {
   const base = modeBase(mode);
-  return base === 'salvo' || base === 'salvo-arcade';
+  return base === 'salvo' || base === 'salvo-arcade' || base === 'salvo-drops';
 }
 
 export function turnRuleOf(mode = 'classic'): TurnRule {
   const base = modeBase(mode);
-  if (base === 'salvo' || base === 'salvo-arcade') return 'salvo';
-  return base === 'streak' || base === 'combo' ? 'streak' : 'alternate';
+  if (base === 'salvo' || base === 'salvo-arcade' || base === 'salvo-drops')
+    return 'salvo';
+  return base === 'streak' || base === 'combo' || base === 'streak-drops'
+    ? 'streak'
+    : 'alternate';
 }
 
+export function powerRuleOf(mode = 'classic'): PowerRule {
+  const base = modeBase(mode);
+  if (base === 'drops' || base === 'streak-drops' || base === 'salvo-drops')
+    return 'drops';
+  return base === 'arcade' || base === 'combo' || base === 'salvo-arcade'
+    ? 'arcade'
+    : 'off';
+}
+
+export function hasDrops(mode = 'classic'): boolean {
+  return powerRuleOf(mode) === 'drops';
+}
+
+const MODE_BY_FEATURES = {
+  alternate: { off: 'classic', arcade: 'arcade', drops: 'drops' },
+  streak: { off: 'streak', arcade: 'combo', drops: 'streak-drops' },
+  salvo: { off: 'salvo', arcade: 'salvo-arcade', drops: 'salvo-drops' },
+} as const satisfies Record<TurnRule, Readonly<Record<PowerRule, BaseMode>>>;
+
 export function formatBattleMode(features: ModeFeatures): BattleMode {
-  const base =
-    features.turns === 'salvo'
-      ? features.powers
-        ? 'salvo-arcade'
-        : 'salvo'
-      : features.turns === 'streak'
-        ? features.powers
-          ? 'combo'
-          : 'streak'
-        : features.powers
-          ? 'arcade'
-          : 'classic';
+  const base = MODE_BY_FEATURES[features.turns][features.powers];
   if (!features.noTouch) return base;
   return base === 'classic' ? 'notouch' : `${base}-notouch`;
 }

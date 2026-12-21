@@ -6,6 +6,7 @@ import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { workerEnvToSecretRecord } from '@libs/app-root-shared-ts/env';
 import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
+import { bugReportDailyLimitForTrust } from '@libs/permissions-server-ts/bug-reporter-trust';
 import {
   monotonicClock,
   wallClock,
@@ -23,7 +24,6 @@ import {
 import { createIndexedBugReportRecords } from '@pkgs/feedback-server-ts/indexed-bug-report-records';
 import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
 import {
-  DAILY_BUG_REPORT_LIMITS,
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@pkgs/feedback-shared-ts/bug-report';
@@ -197,7 +197,7 @@ async function lookupDailyLimit(args: {
     return 'unknown';
   }
   const trust = readBugReporterTrust(await response.json());
-  return trust === null ? 'unknown' : DAILY_BUG_REPORT_LIMITS[trust];
+  return trust === null ? 'unknown' : bugReportDailyLimitForTrust(trust);
 }
 
 function dailyLimitFor(
@@ -210,6 +210,7 @@ function dailyLimitFor(
     now: wallClock.now,
     timers: wallTimers,
     timeoutMs: DAILY_LIMIT_TIMEOUT_MS,
+    guestLimit: bugReportDailyLimitForTrust('guest'),
     waitUntil: ctx.waitUntil.bind(ctx),
     lookup: (authorization, deviceId) =>
       lookupDailyLimit({ requestUrl, authorization, deviceId, env, ctx }),

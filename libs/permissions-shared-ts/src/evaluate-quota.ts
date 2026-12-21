@@ -7,7 +7,7 @@ import { policyAt } from '@pkgs/permissions-shared-ts/policy';
 import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { unitsSince } from './ledger-time';
+import { sqlWindowStartIso, unitsSince } from './ledger-time';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';
 
@@ -21,24 +21,43 @@ function isQuotaLedgerRows(value: unknown): value is readonly QuotaLedgerRow[] {
   return Array.isArray(value);
 }
 
+function quotaLedgerQuery(args: {
+  readonly ownerId: string;
+  readonly quota: string;
+  readonly windowStartIso?: string;
+}) {
+  if (args.windowStartIso !== undefined) {
+    return sql<Record<string, unknown>>`
+      SELECT idempotency_key, amount, consumed_at
+      FROM permissions_quota_ledger
+      WHERE owner_id = ${args.ownerId}
+        AND quota = ${args.quota}
+        AND deleted_at IS NULL
+        AND consumed_at >= ${args.windowStartIso}
+    `;
+  }
+  return sql<Record<string, unknown>>`
+    SELECT idempotency_key, amount, consumed_at
+    FROM permissions_quota_ledger
+    WHERE owner_id = ${args.ownerId}
+      AND quota = ${args.quota}
+      AND deleted_at IS NULL
+  `;
+}
+
 export function readQuotaLedgerRows(
   db: AccessReader,
   args: {
     readonly ownerId: string;
     readonly quota: string;
+    readonly windowStartIso?: string;
   }
 ): Promise<readonly QuotaLedgerRow[]> {
   return rememberRead(
     db,
     `permissions-quota-ledger:${args.ownerId}:${args.quota}`,
     async () => {
-      const rows = await db.query(sql<Record<string, unknown>>`
-        SELECT idempotency_key, amount, consumed_at
-        FROM permissions_quota_ledger
-        WHERE owner_id = ${args.ownerId}
-          AND quota = ${args.quota}
-          AND deleted_at IS NULL
-      `);
+      const rows = await db.query(quotaLedgerQuery(args));
       return rows.map((row) => ({
         idempotency_key: row['idempotency_key'],
         amount: row['amount'],
@@ -49,6 +68,8 @@ export function readQuotaLedgerRows(
   );
 }
 
+const DAY_MS = 86_400_000;
+
 export async function evaluateQuotaWithLedger(
   db: AccessReader,
   args: {
@@ -57,16 +78,19 @@ export async function evaluateQuotaWithLedger(
     readonly nowMs: number;
     readonly clientAtMs: number;
     readonly amount: number;
+    readonly confirmedAtMs?: number | null;
   }
 ): Promise<{
   readonly decision: Decision;
   readonly ledger: readonly QuotaLedgerRow[];
 }> {
-  const [access, ledger] = await Promise.all([
-    readAccess(db, args.identity, args.nowMs),
+  const dayStartMs = Math.floor(args.nowMs / DAY_MS) * DAY_MS;
+  const [access, dayLedger] = await Promise.all([
+    readAccess(db, args.identity, args.nowMs, args.confirmedAtMs),
     readQuotaLedgerRows(db, {
       ownerId: args.identity.actorId,
       quota: args.quota,
+      windowStartIso: sqlWindowStartIso(dayStartMs),
     }),
   ]);
   const policy = policyAt(access.policy, args.clientAtMs);
@@ -74,6 +98,16 @@ export async function evaluateQuotaWithLedger(
   const window = quotaWindowOf(policy, subject, args.quota, {
     nowMs: args.nowMs,
   });
+  const ledger =
+    window !== undefined && window.startMs < dayStartMs
+      ? await readQuotaLedgerRows(db, {
+          ownerId: args.identity.actorId,
+          quota: args.quota,
+          ...(window.startMs > 0
+            ? { windowStartIso: sqlWindowStartIso(window.startMs) }
+            : {}),
+        })
+      : dayLedger;
   const used = window === undefined ? 0 : unitsSince(ledger, window.startMs);
   return {
     decision: decideQuota(policy, subject, args.quota, {
@@ -93,6 +127,7 @@ export async function evaluateQuota(
     readonly nowMs: number;
     readonly clientAtMs: number;
     readonly amount: number;
+    readonly confirmedAtMs?: number | null;
   }
 ): Promise<Decision> {
   return (await evaluateQuotaWithLedger(db, args)).decision;

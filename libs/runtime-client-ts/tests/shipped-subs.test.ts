@@ -30,6 +30,7 @@ const CLIENT_NAMES = [
   'notifications',
   'search',
   'billing',
+  'permissions',
   'observatory',
   'synthetic-population',
   'puzzle-catalogue',
