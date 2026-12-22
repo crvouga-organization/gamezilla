@@ -72,18 +72,25 @@ function isUnreachable(
 }
 
 async function openPagesOf(
-  { nodes }: MembershipWorld,
+  { nodes, pages }: MembershipWorld,
   account: string
 ): Promise<number> {
   const open: string[] = [];
-  for (const { stripe } of nodes.all()) {
-    const { data } = await stripe.checkout.sessions.list({
-      status: 'open',
-      limit: 100,
-    });
+  for (const { id: provider, stripe } of nodes.all()) {
+    const { data } = await stripe.checkout.sessions.list({ limit: 100 });
+    const given = new Set(
+      pages.flatMap((page) =>
+        page.provider === provider && page.account === account
+          ? [page.session]
+          : []
+      )
+    );
+    const customers = new Set(
+      data.filter(({ id }) => given.has(id)).map(({ customer }) => customer)
+    );
     open.push(
       ...data
-        .filter((one) => one.client_reference_id === account)
+        .filter((one) => one.status === 'open' && customers.has(one.customer))
         .map(({ id }) => id)
     );
   }

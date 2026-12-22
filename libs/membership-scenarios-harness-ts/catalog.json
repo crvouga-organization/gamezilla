@@ -163,7 +163,7 @@
       "contract": "Subscribing again continues the open checkout, and nobody gets a checkout while a membership is live.",
       "domain": "persistence",
       "guarantee": "safety",
-      "scope": "every checkout that starts without trouble",
+      "scope": "every checkout that starts without trouble, at every customer the person was sent to",
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and their open checkouts",

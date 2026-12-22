@@ -99,7 +99,8 @@ const MONEY: readonly SystemInvariant<MembershipWorld>[] = [
     id: 'membership.one-checkout-at-a-time',
     contract:
       'Subscribing again continues the open checkout, and nobody gets a checkout while a membership is live.',
-    scope: 'every checkout that starts without trouble',
+    scope:
+      'every checkout that starts without trouble, at every customer the person was sent to',
     severity: 'critical',
     evidence: 'the person and their open checkouts',
     basis: `${SPECS}/subscribe.feature`,
