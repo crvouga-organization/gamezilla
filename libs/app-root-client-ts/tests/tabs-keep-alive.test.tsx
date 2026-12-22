@@ -58,10 +58,6 @@ function createTestTabs(preloadSearch?: () => Promise<unknown>) {
         path: '/stack',
         component: () => <Observation testId="stack">Stack</Observation>,
       },
-      {
-        path: '/more/account',
-        component: () => <Observation testId="account">Account</Observation>,
-      },
     ],
   });
   return {
@@ -87,28 +83,35 @@ function createTabRouter(
   return { history, Router };
 }
 
-type KeepAliveOptions = {
+function SettingsStub(): JSX.Element {
+  return <Observation testId="settings">Settings</Observation>;
+}
+
+function renderDeck(
+  options:
+    | { readonly persistent?: boolean; readonly prewarmReady?: () => boolean }
+    | undefined,
+  children: () => JSX.Element
+): JSX.Element {
+  if (!options?.persistent) return children();
+  return (
+    <PersistentTabDeck
+      prewarmReady={options.prewarmReady ?? (() => false)}
+      settings={SettingsStub}
+    >
+      {children()}
+    </PersistentTabDeck>
+  );
+}
+
+function mountKeepAliveTabs(options?: {
   readonly persistent?: boolean;
   readonly compact?: boolean;
   readonly wrap?: (renderDeck: () => JSX.Element) => JSX.Element;
   readonly prewarmReady?: () => boolean;
   readonly preloadSearch?: () => Promise<unknown>;
   readonly frame?: FramePort;
-};
-
-function withDeck(
-  children: () => JSX.Element,
-  options: KeepAliveOptions | undefined
-): JSX.Element {
-  if (!options?.persistent) return children();
-  return (
-    <PersistentTabDeck prewarmReady={options.prewarmReady ?? (() => false)}>
-      {children()}
-    </PersistentTabDeck>
-  );
-}
-
-function mountKeepAliveTabs(options?: KeepAliveOptions) {
+}) {
   const { clients, mounts } = createTestTabs(options?.preloadSearch);
   const harness = createHarnessClock();
   const { history, Router } = createTabRouter(clients);
@@ -141,7 +144,7 @@ function mountKeepAliveTabs(options?: KeepAliveOptions) {
               <Router>
                 {(route) => (
                   <Journey history="local">
-                    {withDeck(() => route.children, options)}
+                    {renderDeck(options, () => route.children)}
                   </Journey>
                 )}
               </Router>
@@ -286,6 +289,42 @@ test('PersistentTabDeck does not eagerly mount /more before the user visits Sett
   expect(paneActive('/more')).toBeNull();
 });
 
+test('entering Settings from a sibling screen paints it before the hidden Settings pane mounts', async () => {
+  const frames: (() => void)[] = [];
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    frame: {
+      synchronizedWithPaint: true,
+      request: (paint) => frames.push(() => paint(0)),
+      cancel: () => undefined,
+    },
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.open('/more/account');
+  flush();
+  expect(paneActive('/more')).toBeNull();
+  for (const paint of frames.splice(0)) paint();
+  app.advance(0);
+  flush();
+  await waitFor(() => expect(paneActive('/more')).toBe('false'));
+  app.open('/more');
+  await waitFor(() => expect(paneActive('/more')).toBe('true'));
+});
+
+test('landing on Settings mounts its pane without waiting for a paint', async () => {
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    frame: {
+      synchronizedWithPaint: true,
+      request: () => 0,
+      cancel: () => undefined,
+    },
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.open('/more');
+  await waitFor(() => expect(paneActive('/more')).toBe('true'));
+});
+
 test.each([true, false])(
   'cold opening reserves navigation before dock activities mount (compact=%s)',
   async (compact) => {
@@ -406,19 +445,4 @@ test('a prewarmed tab that loads after the tabs were left never mounts', async (
   app.advance(1000);
   flush();
   expect(app.mounts().search).toBe(0);
-});
-
-test('the Settings hub is not built behind an account screen it was never opened from', async () => {
-  const app = mountKeepAliveTabs({
-    persistent: true,
-    prewarmReady: () => true,
-  });
-  await waitFor(() => expect(paneActive('/')).toBe('true'));
-  app.open('/more/account');
-  await waitFor(() =>
-    expect(document.querySelector('[data-testid="account"]')).toBeTruthy()
-  );
-  app.advance(1000);
-  flush();
-  expect(paneActive('/more')).toBeNull();
 });

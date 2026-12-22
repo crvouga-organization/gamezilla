@@ -1,6 +1,10 @@
 import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import type { SubRoute } from '@libs/sub-client-ts/client';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import {
   normalizePath,
   usePathname,
@@ -22,6 +26,7 @@ import {
   createSignal,
   For,
   Loading,
+  onCleanup,
   Show,
   useContext,
 } from 'solid-js';
@@ -157,15 +162,40 @@ function useIdleWarm(
   return warm;
 }
 
-function RetainedMoreHub(): JSX.Element {
+function PaintedRetainedMorePane(props: {
+  readonly atMore: Accessor<boolean>;
+  readonly screen: () => JSX.Element;
+}): JSX.Element {
+  const frame = useOptionalFramePort();
+  const timers = useTimers();
+  const waitsForPaint = frame?.synchronizedWithPaint === true;
+  const [painted, setPainted] = createSignal(!waitsForPaint);
+  if (waitsForPaint)
+    onCleanup(afterPaint(frame, timers, () => setPainted(true)));
+  return (
+    <Show when={props.atMore() || painted()}>
+      <PrimaryJourney
+        purpose="retained-pane"
+        paneId="/more"
+        active={props.atMore}
+      >
+        <OpeningRoute path="/more" screen={props.screen} />
+      </PrimaryJourney>
+    </Show>
+  );
+}
+
+function RetainedMoreHub(props: {
+  readonly screen: () => JSX.Element;
+}): JSX.Element {
   const pathname = usePathname();
+  const inMore = () =>
+    pathname() === '/more' || pathname().startsWith('/more/');
   const atMore = () => pathname() === '/more';
-  const retained = createMemo<boolean>((was) => was === true || atMore());
+  const retained = createMemo<boolean>((was) => was === true || inMore());
   return (
     <Show when={retained()}>
-      <PrimaryJourney purpose="retained-pane" paneId="/more" active={atMore}>
-        <OpeningRoute path="/more" screen={SettingsScreen} />
-      </PrimaryJourney>
+      <PaintedRetainedMorePane atMore={atMore} screen={props.screen} />
     </Show>
   );
 }
@@ -206,6 +236,7 @@ function RetainedProfileEditHub(props: {
 
 export function PersistentTabDeck(props: {
   readonly prewarmReady: Accessor<boolean>;
+  readonly settings?: (() => JSX.Element) | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   const subs = useAppSubs();
@@ -223,7 +254,7 @@ export function PersistentTabDeck(props: {
         retained={retainedPaths()}
         primary={<TabDeckSurface prewarmReady={() => props.prewarmReady()} />}
       >
-        <RetainedMoreHub />
+        <RetainedMoreHub screen={props.settings ?? SettingsScreen} />
         <RetainedProfileEditHub canPrewarm={canPrewarmHubs} />
         {props.children}
       </PrimaryJourney>

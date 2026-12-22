@@ -60,11 +60,48 @@ export function useToast(): Toaster {
   return useContext(ToasterContext) ?? NOTHING_TO_SAY;
 }
 
-function ToastCard(props: {
+function ToastBody(props: {
   readonly toast: Toast;
   readonly onDismiss: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const retry = (): ToastRetry | undefined => props.toast.options.retry;
+  return (
+    <div class="box flex-row flex-wrap items-center gap-2">
+      <div class="box grow shrink min-w-0">
+        <p class="text textRowTitle text-text">{props.toast.message}</p>
+        <Show when={props.toast.options.reason}>
+          {(reason) => (
+            <p class="text textCaption" data-testid="toast-reason">
+              {reason()}
+            </p>
+          )}
+        </Show>
+      </div>
+      <Show when={retry()}>
+        {(action) => (
+          <Button
+            title={action().label ?? t`Try again`}
+            intent="neutral"
+            variant="outline"
+            size="sm"
+            cue="retry"
+            onClick={() => {
+              props.onDismiss();
+              action().onClick();
+            }}
+            dataSet={{ testid: 'toast-retry' }}
+          />
+        )}
+      </Show>
+    </div>
+  );
+}
+
+function ToastCard(props: {
+  readonly toast: Toast;
+  readonly onDismiss: () => void;
+}): JSX.Element {
   const retry = (): ToastRetry | undefined => props.toast.options.retry;
   const timers = useTimers();
   const [hovering, setHovering] = createSignal(false);
@@ -90,32 +127,7 @@ function ToastCard(props: {
         onDismiss={props.onDismiss}
         dataSet={{ testid: 'toast', ...props.toast.options.dataSet }}
       >
-        <div class="box gap-2 items-start">
-          <p class="text textRowTitle text-text">{props.toast.message}</p>
-          <Show when={props.toast.options.reason}>
-            {(reason) => (
-              <p class="text textCaption" data-testid="toast-reason">
-                {reason()}
-              </p>
-            )}
-          </Show>
-          <Show when={retry()}>
-            {(action) => (
-              <Button
-                title={action().label ?? t`Try again`}
-                intent="neutral"
-                variant="outline"
-                size="sm"
-                cue="retry"
-                onClick={() => {
-                  props.onDismiss();
-                  action().onClick();
-                }}
-                dataSet={{ testid: 'toast-retry' }}
-              />
-            )}
-          </Show>
-        </div>
+        <ToastBody toast={props.toast} onDismiss={props.onDismiss} />
       </Notice>
     </div>
   );
