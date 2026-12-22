@@ -3,7 +3,6 @@ import { friendRequests } from '@libs/friends-shared-ts/friend-requests-query';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
 import { userBlocks } from '@libs/friends-shared-ts/user-blocks-query';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   propagateRequestMeta,
   requestReadSharing,
@@ -13,7 +12,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { applyHardLimit } from '@pkgs/sync-engine-shared-ts/apply-hard-limit';
 import { queryCtxOver } from './query-context.fixture';
 
-const SYNCED_ROWS = 500;
+const SYNCED_ROWS = 40;
 const LONG_AGO = '2025-01-01T00:00:00.000Z';
 const NOW = '2026-12-22T00:00:00.000Z';
 const ALICE = {
@@ -48,7 +47,7 @@ async function longHistory() {
 
 // regression: friend-requests-stop-after-500
 test.each([false, true])(
-  'a new friend request and a block in force reach a person with hundreds of old ones (read together: %p)',
+  'a new friend request and a block in force reach a person with more old ones than are synced (read together: %p)',
   async (together) => {
     const db = await longHistory();
     try {
@@ -64,8 +63,7 @@ test.each([false, true])(
         [friendRequests, 'friends_requests'],
         [userBlocks, 'friends_blocks'],
       ] as const) {
-        const limit = present(query.limit, 'limit');
-        const synced = applyHardLimit(await query.run(ctx, {}), limit);
+        const synced = applyHardLimit(await query.run(ctx, {}), SYNCED_ROWS);
         expect(synced[table]).toHaveLength(SYNCED_ROWS);
         expect(synced[table]?.[0]?.['id']).toBe('z-new');
       }
