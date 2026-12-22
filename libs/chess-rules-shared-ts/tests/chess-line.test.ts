@@ -58,7 +58,7 @@ function reach(actions: readonly string[]) {
   return board;
 }
 
-test('resuming a standard match loads its PGN only once across later turns and replays', () => {
+test('resuming a standard match never needs the general PGN parser across later turns and replays', () => {
   const actions = ['d2d4', 'g8f6', 'c2c4', 'e7e6'];
   const board = reach(actions);
   const loads = spyOn(Chess.prototype, 'loadPgn');
@@ -74,7 +74,7 @@ test('resuming a standard match loads its PGN only once across later turns and r
         actions.length
       );
     }
-    expect(loads.mock.calls).toHaveLength(1);
+    expect(loads.mock.calls).toHaveLength(0);
   } finally {
     loads.mockRestore();
   }
