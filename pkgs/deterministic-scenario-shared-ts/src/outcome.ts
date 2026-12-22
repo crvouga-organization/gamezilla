@@ -31,6 +31,7 @@ export type ScenarioOutcome = {
   readonly trace: readonly TraceRecord[];
   readonly observed: unknown;
   readonly features: readonly string[];
+  readonly unsupported?: Readonly<Record<string, string>> | undefined;
   readonly checks: Readonly<Record<string, number>>;
   readonly commands: CommandCounts;
   readonly virtualMs: number;

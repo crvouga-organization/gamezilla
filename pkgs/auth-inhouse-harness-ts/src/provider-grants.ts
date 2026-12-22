@@ -2,9 +2,9 @@ import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import type { SeenIdentity } from './model';
+import { APPLE_CLIENT_ID, GOOGLE_CLIENT_ID } from './provider-settings';
 import type { AuthIdp, ProviderFaults } from './providers';
 import { accountAt } from './providers';
-import { APPLE_CLIENT_ID, GOOGLE_CLIENT_ID } from './relying-party';
 import type { AuthStore, ProviderAnswers } from './types';
 
 const TOLERANCE_S = 60;

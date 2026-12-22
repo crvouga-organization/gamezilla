@@ -1,7 +1,10 @@
 import type { HarnessBillingProviders } from '@libs/harness-ts/billing';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { ServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
+import { createServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
+import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
+import { createTurnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
 import type { Deed, Facts } from './membership-judge';
 import { judge } from './membership-judge';
 import type { KeptMembership, Look } from './membership-record';
@@ -11,7 +14,11 @@ import {
   readLinks,
   readPayments,
 } from './membership-record';
-import type { Answer, MembershipServer } from './membership-server';
+import type {
+  Answer,
+  MembershipDatabase,
+  MembershipServer,
+} from './membership-server';
 import {
   openMembershipDatabase,
   openMembershipServer,
@@ -25,10 +32,6 @@ import {
 } from './provider-record';
 import type { Notice, Notices, ProviderCalls } from './provider-trouble';
 import { createNotices, createProviderCalls } from './provider-trouble';
-import type { ServerTrouble } from './server-trouble';
-import { createServerTrouble } from './server-trouble';
-import type { Turnstile } from './turnstile';
-import { createTurnstile } from './turnstile';
 
 export const PEOPLE = ['ann', 'ben'] as const;
 
@@ -70,7 +73,7 @@ export type MembershipWorld = {
   readonly pause: () => Promise<void>;
   readonly nodes: HarnessBillingProviders;
   readonly tick: () => void;
-  readonly db: SqlClient;
+  readonly db: MembershipDatabase;
   readonly server: MembershipServer;
   readonly stops: ServerTrouble;
   readonly calls: ProviderCalls;

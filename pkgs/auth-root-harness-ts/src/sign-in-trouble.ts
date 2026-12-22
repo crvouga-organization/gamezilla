@@ -1,6 +1,6 @@
-import type { Serve } from '@libs/membership-scenarios-harness-ts/server-trouble';
-import type { Turnstile } from '@libs/membership-scenarios-harness-ts/turnstile';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Serve } from '@pkgs/sql-client-root-harness-ts/server-trouble';
+import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
 import type { Act } from './sign-in-record';
 import { NO_ACT } from './sign-in-record';
 

@@ -17,6 +17,7 @@ type Stage = {
   readonly street: readonly (Defect | null)[];
   readonly trust?: Trust;
   readonly gaps?: ScenarioTarget['gaps'];
+  readonly unsupported?: Readonly<Record<string, string>>;
 };
 
 const TAP: ScenarioStep = { action: 'add', args: ['ann', 3] };
@@ -29,7 +30,7 @@ const PROVENANCE = {
   synthetic: true,
 } as const;
 
-function onStage({ simulation, street, trust, gaps = {} }: Stage) {
+function onStage({ simulation, street, trust, gaps = {}, unsupported }: Stage) {
   const base = tallyTarget(simulation);
   const played = { street: 0 };
   const target: ScenarioTarget = {
@@ -46,7 +47,8 @@ function onStage({ simulation, street, trust, gaps = {} }: Stage) {
         return base.play(setup, drive, limits);
       const defect = street[Math.min(played.street, street.length - 1)] ?? null;
       played.street += 1;
-      return tallyTarget(defect).play(setup, drive, limits);
+      const result = await tallyTarget(defect).play(setup, drive, limits);
+      return { ...result, unsupported };
     },
   };
   return { target, played };
@@ -195,5 +197,19 @@ describe('what cannot be compared is said, not guessed', () => {
         { action: 'fly', args: [] },
       ])
     ).toMatchObject({ verdict: 'inconclusive', runs: 0 });
+  });
+});
+
+test('a runtime missing the observation cannot contradict a simulated failure', async () => {
+  expect(
+    await compared({
+      simulation: 'wrong-sum',
+      street: [null],
+      unsupported: { 'tally.adds-up': 'runtime lacks trace' },
+    })
+  ).toMatchObject({
+    verdict: 'unsupported',
+    reason: 'tally.adds-up: runtime lacks trace',
+    runs: 1,
   });
 });

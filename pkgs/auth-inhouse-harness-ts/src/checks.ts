@@ -8,10 +8,6 @@ export function violate(s: AuthSurface, message: string): void {
   s.violations.push(message);
 }
 
-export function tally(s: AuthSurface, key: string): void {
-  s.outcomes[key] = (s.outcomes[key] ?? 0) + 1;
-}
-
 function show(outcome: ActorOutcome): string {
   if (outcome.kind === 'error') return `error:${outcome.code}`;
   if (outcome.kind === 'failed') return `failed:${outcome.message}`;
@@ -28,11 +24,6 @@ export function expectOutcome(
     typeof expected === 'string'
       ? outcome.kind === expected
       : outcome.kind === 'error' && outcome.code === expected.error;
-  const flow = context.split(' ').slice(1, 2).join('');
-  tally(
-    s,
-    `${flow}:${typeof expected === 'string' ? expected : `error:${expected.error}`}`
-  );
   if (!matches) {
     const want =
       typeof expected === 'string' ? expected : `error:${expected.error}`;

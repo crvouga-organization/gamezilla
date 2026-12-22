@@ -61,18 +61,9 @@ export type AuthSurface = {
   readonly clients: ReadonlyMap<string, ActorState>;
   readonly model: AuthModel;
   readonly violations: string[];
-  readonly outcomes: Record<string, number>;
   readonly directory: Record<OauthProviderId, readonly string[]>;
-  fingerprint: string | null;
   lastStatus: number | null;
 };
-
-export function requireStore(store: AuthStore | undefined): AuthStore {
-  if (store === undefined) {
-    throw new Error('auth system: store is not booted');
-  }
-  return store;
-}
 
 export function requireActor(
   actors: ReadonlyMap<string, ActorState>,

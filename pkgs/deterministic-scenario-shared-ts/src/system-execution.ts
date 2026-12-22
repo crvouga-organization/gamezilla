@@ -76,9 +76,10 @@ function invariantChecks<S>(
 ): Readonly<Record<string, number>> {
   const checks: Record<string, number> = {};
   for (const { id, property } of session.catalog.definition.invariants)
-    checks[id] =
-      (session.checks.get(id) ?? 0) +
-      (property === undefined ? 0 : (evidence.checks[property] ?? 0));
+    checks[id] = session.unsupported.has(id)
+      ? 0
+      : (session.checks.get(id) ?? 0) +
+        (property === undefined ? 0 : (evidence.checks[property] ?? 0));
   return checks;
 }
 
@@ -116,6 +117,9 @@ function outcomeOf<S>(args: {
     observed: session.memory.observed,
     features: [...features],
     checks,
+    ...(session.unsupported.size === 0
+      ? {}
+      : { unsupported: Object.fromEntries(session.unsupported) }),
     commands: {
       applied: session.timeline.length,
       skipped: session.tally.skipped,
@@ -184,20 +188,6 @@ function siteOf<S>(
     : { phase, step: last + 1, action: null, virtualMs };
 }
 
-async function play<S>(
-  session: SystemSession<S>,
-  { drive, limits }: SystemPlay<S>
-): Promise<{ readonly phase: FailureSite['phase']; readonly end: Attempt }> {
-  const driven = await attempt(() =>
-    withinLimits(limits, 'the scenario', () => drive(session))
-  );
-  if (driven !== null) return { phase: 'steps', end: driven };
-  const settled = await attempt(() =>
-    withinLimits(limits, 'settling', () => settleSystem(session))
-  );
-  return { phase: 'settle', end: settled };
-}
-
 async function closeSystem<S>(
   session: SystemSession<S>,
   gaps: FidelityGaps | undefined
@@ -209,19 +199,22 @@ async function closeSystem<S>(
   await checkInvariants(session, 'closed');
 }
 
-export async function playSystem<S>(
-  requested: SystemPlay<S>
+type Execution<S> = {
+  readonly session: SystemSession<S>;
+  readonly finish: (driven: Attempt) => Promise<ScenarioOutcome>;
+};
+
+async function finishSystem<S>(
+  session: SystemSession<S>,
+  limits: ExecutionLimits | null,
+  driven: Attempt
 ): Promise<ScenarioOutcome> {
-  const { catalog, setup, limits } = requested;
-  const opened: { session?: SystemSession<S> } = {};
-  const opening = await attempt(async () => {
-    opened.session = await withinLimits(limits, 'opening the system', () =>
-      openSession(catalog, setup)
-    );
-  });
-  const { session } = opened;
-  if (session === undefined) return unopened(catalog, setup, opening?.error);
-  const played = await play(session, requested);
+  const { catalog, setup } = session;
+  const settled =
+    driven ??
+    (await attempt(() =>
+      withinLimits(limits, 'settling', () => settleSystem(session))
+    ));
   const evidence = session.probe.evidence();
   const virtualMs = session.elapsedMs();
   const closing = await attempt(() =>
@@ -229,8 +222,9 @@ export async function playSystem<S>(
       closeSystem(session, catalog.definition.gaps?.[setup.fidelity])
     )
   );
-  const broken = played.end ?? closing;
-  const phase = played.end === null ? 'close' : played.phase;
+  const broken = settled ?? closing;
+  const phase =
+    driven !== null ? 'steps' : settled !== null ? 'settle' : 'close';
   return outcomeOf({
     session,
     evidence,
@@ -244,4 +238,39 @@ export async function playSystem<S>(
             siteOf(session, phase, virtualMs)
           ),
   });
+}
+
+export async function beginSystem<S>({
+  catalog,
+  setup,
+  limits,
+  driver,
+}: Omit<SystemPlay<S>, 'drive'> & {
+  readonly driver: 'script' | 'scenario';
+}): Promise<Execution<S> | { readonly outcome: ScenarioOutcome }> {
+  try {
+    const session = await withinLimits(limits, 'opening the system', () =>
+      openSession(catalog, setup, driver)
+    );
+    let result: Promise<ScenarioOutcome> | undefined;
+    return {
+      session,
+      finish: (driven) => (result ??= finishSystem(session, limits, driven)),
+    };
+  } catch (error) {
+    return { outcome: unopened(catalog, setup, error) };
+  }
+}
+
+export async function playSystem<S>(
+  requested: SystemPlay<S>
+): Promise<ScenarioOutcome> {
+  const execution = await beginSystem({ ...requested, driver: 'scenario' });
+  if ('outcome' in execution) return execution.outcome;
+  const driven = await attempt(() =>
+    withinLimits(requested.limits, 'the scenario', () =>
+      requested.drive(execution.session)
+    )
+  );
+  return execution.finish(driven);
 }

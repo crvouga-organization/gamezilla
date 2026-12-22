@@ -1,33 +1,34 @@
-import type {
-  Serve,
-  ServerTrouble,
-} from '@libs/membership-scenarios-harness-ts/server-trouble';
-import { createServerTrouble } from '@libs/membership-scenarios-harness-ts/server-trouble';
-import type { Turnstile } from '@libs/membership-scenarios-harness-ts/turnstile';
-import { createTurnstile } from '@libs/membership-scenarios-harness-ts/turnstile';
-import { AUTH_PENDING_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { AuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { startActor } from '@pkgs/auth-root-harness-ts/actor';
-import { authInvariantViolations } from '@pkgs/auth-root-harness-ts/invariants';
-import { createAuthModel } from '@pkgs/auth-root-harness-ts/model';
-import { startStore } from '@pkgs/auth-root-harness-ts/nodes';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { startActor } from '@pkgs/auth-inhouse-harness-ts/actor';
+import { createAuthModel } from '@pkgs/auth-inhouse-harness-ts/model';
+import { startStore } from '@pkgs/auth-inhouse-harness-ts/nodes';
 import {
   DIRECTORIES,
   emailOfEntry,
-} from '@pkgs/auth-root-harness-ts/providers';
+} from '@pkgs/auth-inhouse-harness-ts/providers';
 import type {
   ActorState,
   AuthFabric,
   AuthStore,
   AuthSurface,
-} from '@pkgs/auth-root-harness-ts/types';
+} from '@pkgs/auth-inhouse-harness-ts/types';
+import { AUTH_PENDING_LINK_TTL_MS } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import type { AuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
+import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type {
+  Serve,
+  ServerTrouble,
+} from '@pkgs/sql-client-root-harness-ts/server-trouble';
+import { createServerTrouble } from '@pkgs/sql-client-root-harness-ts/server-trouble';
+import type { Turnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
+import { createTurnstile } from '@pkgs/sql-client-root-harness-ts/turnstile';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { adoptAll, adoptSignIns } from './sign-in-adoption';
 import type { Facts, Performed } from './sign-in-judge';
-import { judge, reportPrediction } from './sign-in-judge';
+import { judge } from './sign-in-judge';
+import { checkPrediction } from './sign-in-prediction';
 import type { Act, Snapshot } from './sign-in-record';
 import { takeSnapshot } from './sign-in-record';
 import type { LinkTrouble, NoticeBox } from './sign-in-trouble';
@@ -111,7 +112,7 @@ function noteMail({ store, facts, model }: SignInWorld, atMs: number): void {
       facts.askedAt.set(token, expiresAtMs - AUTH_PENDING_LINK_TTL_MS);
 }
 
-async function openRound(world: SignInWorld): Promise<Snapshot> {
+export async function lookAround(world: SignInWorld): Promise<Snapshot> {
   const { facts, trouble } = world;
   const { last } = trouble;
   if (last !== null && last.atMs === nowOf(world) && !trouble.unseen)
@@ -124,25 +125,18 @@ async function openRound(world: SignInWorld): Promise<Snapshot> {
   return now;
 }
 
-export async function lookAround(world: SignInWorld): Promise<Snapshot> {
-  return await openRound(world);
-}
-
 async function closeRound(world: SignInWorld, round: Round): Promise<void> {
   const before = await round.opened;
   const after = await look(world);
   const { facts, trouble, violations } = world;
   judge({ before, after, acts: round.acts, facts });
   if (round.disturbed || round.acts.length > 1) {
-    violations.length = 0;
     await adoptAll(world, after);
   } else {
-    const claims = await authInvariantViolations(world);
-    for (const claim of claims)
-      if (!claim.includes(' signed in as ')) reportPrediction(facts, claim);
-    violations.length = 0;
+    checkPrediction(world, after);
     adoptSignIns(world, after);
   }
+  violations.length = 0;
   noteMail(world, after.atMs);
   trouble.last = after;
   trouble.round = null;
@@ -164,7 +158,7 @@ export async function undertake(
   const round = (world.trouble.round ??= {
     acts: [],
     busy: new Set(),
-    opened: openRound(world),
+    opened: lookAround(world),
     running: 0,
     disturbed: false,
   });
@@ -271,6 +265,11 @@ export async function startSignIn(
   args: SignInArgs,
   parts: SignInParts
 ): Promise<SignInWorld> {
+  assert.nonNegativeInteger(
+    args.devices,
+    'device count must be a non-negative integer'
+  );
+  assert.inRange(args.devices, 0, 1024, 'device count exceeds bound');
   const trouble: SignInWorld['trouble'] = {
     round: null,
     last: null,
@@ -288,12 +287,10 @@ export async function startSignIn(
     session,
     model: createAuthModel(),
     violations: [],
-    outcomes: {},
     directory: {
       google: DIRECTORIES.google.map((entry) => emailOfEntry(entry, 'google')),
       apple: DIRECTORIES.apple.map((entry) => emailOfEntry(entry, 'apple')),
     },
-    fingerprint: null,
     lastStatus: null,
     turnstile,
     facts: {

@@ -1,17 +1,16 @@
 import { expect, test } from 'bun:test';
 import {
-  appleConsentRevoked,
+  accountsOnRecord,
+  lastOutcome,
+  signedInUser,
+} from '@pkgs/auth-inhouse-harness-ts/reads';
+import {
   confirmPendingLink,
   declinePendingLink,
   signIn,
-} from '@pkgs/auth-root-harness-ts/actions';
-import {
-  accountsOnRecord,
-  auth,
-  invariantViolations,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-root-harness-ts/system';
+} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+import { appleConsentRevoked } from '@pkgs/auth-root-harness-ts/sign-in-events';
+import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 
 const BOOT_TIMEOUT_MS = 30_000;
@@ -24,10 +23,9 @@ const HIDES = { ...SHARES, emailChoice: 'hide' } as const;
 test(
   'proving an account too late still shows the address its provider gives from then on',
   async () => {
-    await using s = await auth.run({
-      seed: 'matching-account:too-late',
-      args: { fabric: 'emulates-sqlite', clientCount: 2 },
-    });
+    await using s = await SIGN_IN_TARGET.open(
+      signInSetup('matching-account:too-late', 2)
+    );
     await s.apply(signIn, {
       clientId: LAPTOP,
       provider: 'apple',
@@ -53,7 +51,6 @@ test(
       provider: 'apple',
       email: expect.stringContaining('@privaterelay.appleid.com'),
     });
-    expect(await s.read(invariantViolations)).toEqual([]);
   },
   BOOT_TIMEOUT_MS
 );

@@ -515,8 +515,7 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/auth-root-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 4
+    "SRP-MOD-EXPORTS": 2
   },
   "pkgs/billing-paddle-shared-ts": {
     "SRP-FN-BOOL-FLAG": 1,

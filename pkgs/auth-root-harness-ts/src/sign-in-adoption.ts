@@ -1,9 +1,12 @@
+import type { SeenIdentity } from '@pkgs/auth-inhouse-harness-ts/model';
+import type {
+  ActorState,
+  AuthSurface,
+} from '@pkgs/auth-inhouse-harness-ts/types';
 import {
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
 } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import type { SeenIdentity } from '@pkgs/auth-root-harness-ts/model';
-import type { ActorState, AuthSurface } from '@pkgs/auth-root-harness-ts/types';
 import {
   isOauthProviderId,
   isSignInMethodId,

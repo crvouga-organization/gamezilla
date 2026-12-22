@@ -156,6 +156,9 @@
       "@pkgs/async-root-shared-ts/*": ["./pkgs/async-root-shared-ts/src/*"],
       "@pkgs/attribute-shared-ts/*": ["./pkgs/attribute-shared-ts/src/*"],
       "@pkgs/auth-root-client-ts/*": ["./pkgs/auth-root-client-ts/src/*"],
+      "@pkgs/auth-inhouse-harness-ts/*": [
+        "./pkgs/auth-inhouse-harness-ts/src/*"
+      ],
       "@pkgs/auth-root-harness-ts/*": ["./pkgs/auth-root-harness-ts/src/*"],
       "@pkgs/auth-inhouse-client-ts/*": ["./pkgs/auth-inhouse-client-ts/src/*"],
       "@pkgs/auth-inhouse-server-ts/*": ["./pkgs/auth-inhouse-server-ts/src/*"],

@@ -10,6 +10,15 @@ import type { Ports } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { Hono } from 'hono';
+import {
+  APPLE_CLIENT_ID,
+  APPLE_KEY_ID,
+  APPLE_ORIGIN,
+  APPLE_TEAM_ID,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_ORIGIN,
+} from './provider-settings';
 
 export const EXAMPLE_APP_NAME = 'Auth Example App';
 
@@ -30,14 +39,6 @@ export const UNSERVED_EMAIL_DOMAIN = 'unserved.test';
 export function exampleAppServes(email: string): boolean {
   return !email.endsWith(`@${UNSERVED_EMAIL_DOMAIN}`);
 }
-
-export const GOOGLE_ORIGIN = 'http://google.idp.test';
-export const APPLE_ORIGIN = 'http://apple.idp.test';
-export const GOOGLE_CLIENT_ID = 'auth-harness.apps.googleusercontent.com';
-export const GOOGLE_CLIENT_SECRET = 'auth-harness-client-secret';
-export const APPLE_CLIENT_ID = 'test.auth-harness.signin';
-export const APPLE_TEAM_ID = 'TEAMSIM001';
-export const APPLE_KEY_ID = 'KEYSIM0001';
 
 export type AppleClientKeys = {
   readonly privateJwk: JsonWebKey;
