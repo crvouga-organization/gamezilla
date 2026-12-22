@@ -22,11 +22,11 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
-function commandsOffered(props: Props): boolean {
+function commandsOffered(props: Props, history: boolean): boolean {
   return (
     props.play.canResign ||
     (props.play.canCancel && !props.play.heldResign) ||
-    props.record?.history === true
+    history
   );
 }
 
@@ -122,7 +122,7 @@ function BotTurnActions(props: {
         <ClaimWinAction session={props.session} />
         <FramePlayMenu
           session={props.session}
-          offered={commandsOffered(props.session)}
+          offered={commandsOffered(props.session, props.bar.history())}
           bar={props.bar}
         />
         <GameResponse
@@ -163,7 +163,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
           />
           <FramePlayMenu
             session={props.session}
-            offered={commandsOffered(props.session)}
+            offered={commandsOffered(props.session, bar.history())}
             bar={bar}
           />
         </>

@@ -196,6 +196,15 @@ function ActiveSpacesPanel(props: {
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly accountAction?: JSX.Element | undefined;
 }): JSX.Element {
+  const accountSlot = createMemo(
+    () =>
+      `${props.hostedCount > 0 ? 1 : 0}:${props.hosted.length}:${props.shared.length}`
+  );
+  const account = (): JSX.Element => (
+    <Show when={accountSlot()} keyed>
+      {(_slot) => props.accountAction}
+    </Show>
+  );
   return (
     <Show
       when={props.spaces.length > 0}
@@ -205,7 +214,7 @@ function ActiveSpacesPanel(props: {
             hostedCount={props.hostedCount}
             onOpenSpace={props.onOpenSpace}
           />
-          {props.accountAction}
+          {account()}
         </>
       }
     >
@@ -224,7 +233,7 @@ function ActiveSpacesPanel(props: {
             cardActions={props.cardActions}
           />
         </Show>
-        {props.accountAction}
+        {account()}
       </Section>
     </Show>
   );

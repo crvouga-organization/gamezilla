@@ -222,31 +222,37 @@ export function useBarFacts(props: { readonly session: Props }) {
     props.session.phase === 'completed' || props.session.phase === 'cancelled';
   const held = createMemo(
     (
-      before: { offer: boolean; resign: boolean; hint: boolean } | undefined
+      before:
+        | { offer: boolean; resign: boolean; hint: boolean; history: boolean }
+        | undefined
     ) => {
-      const { play, companion } = props.session;
+      const { play, companion, record } = props.session;
       if (before && over()) return before;
       return {
         offer: play.canOfferDraw,
         resign: play.canResign || play.heldResign,
         hint: props.session.viewerSide !== null && !!companion,
+        history: record?.history === true,
       };
     }
   );
   const spent = (): boolean => over() && (held().offer || held().resign);
   const hintSpent = (): boolean =>
     over() && held().hint && !props.session.companion;
+  const history = (): boolean =>
+    over() ? held().history : props.session.record?.history === true;
   const facts = () => {
     const now = sessionFacts(props.session);
     return {
       ...now,
+      history: history(),
       accompanied: now.accompanied || hintSpent(),
       play: spent()
         ? { ...now.play, canOfferDraw: held().offer, canResign: held().resign }
         : now.play,
     };
   };
-  return { facts, spent, hintSpent };
+  return { facts, spent, hintSpent, history };
 }
 
 export function FrameGameMenu(props: {
