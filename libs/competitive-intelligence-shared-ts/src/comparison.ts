@@ -33,6 +33,10 @@ export const VERDICT_MEANING: Readonly<Record<Verdict, string>> = {
   unknown: 'There is not enough evidence on one or both sides.',
 };
 
+export function isLosing(verdict: Verdict): boolean {
+  return SCORED_AS[verdict] === 'behind';
+}
+
 type Capability = Knowledge['ours']['capabilities'][number];
 
 export type Standing = {

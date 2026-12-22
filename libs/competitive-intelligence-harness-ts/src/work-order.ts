@@ -3,6 +3,7 @@ import {
   compareFeatures,
   compareGame,
   compareRival,
+  isLosing,
   rankOpportunities,
   type Score,
   type Standing,
@@ -10,6 +11,7 @@ import {
   scoreOf,
   type Verdict,
 } from '@libs/competitive-intelligence-shared-ts/comparison';
+import { decisionFor } from '@libs/competitive-intelligence-shared-ts/decisions';
 import type {
   Evidence,
   Knowledge,
@@ -22,7 +24,6 @@ export type ComparisonScope = {
 };
 
 const COMMAND = 'bun run --silent competitive';
-const LOSING: readonly Verdict[] = ['missing', 'incomplete', 'behind'];
 const RIVALS_SHOWN = 3;
 const IMAGES_SHOWN = 4;
 
@@ -140,7 +141,13 @@ function gapLine(
     row.best === null
       ? 'none'
       : `${row.best.competitor} ${rated(row.best.observation.quality)}`;
-  return `${String(row.score)} ${row.verdict} ${nameOf(row, asked)}: ours ${oursText(row)}, best ${best}${plan === undefined ? '' : `, plan ${plan.id}`}`;
+  const decision = decisionFor(knowledge, row);
+  return [
+    `${String(row.score)} ${row.verdict} ${nameOf(row, asked)}: ours ${oursText(row)}`,
+    `best ${best}`,
+    ...(plan === undefined ? [] : [`plan ${plan.id}`]),
+    ...(decision === null ? [] : [`decided ${decision.choice}`]),
+  ].join(', ');
 }
 
 function named(
@@ -161,7 +168,7 @@ export function standingLines(
 ): string[] {
   const rows = rowsFor(knowledge, scope);
   const gaps = rows
-    .filter((row) => LOSING.includes(row.verdict))
+    .filter((row) => isLosing(row.verdict))
     .sort((a, b) => b.score - a.score);
   const names = new Map(rows.map((row) => [row, nameOf(row, scope.game)]));
   const more = gaps.length - limit;
@@ -250,6 +257,16 @@ function rivalLines(knowledge: Knowledge, standing: Standing): string[] {
   ];
 }
 
+function decisionLines(knowledge: Knowledge, row: ComparisonRow): string[] {
+  const decision = decisionFor(knowledge, row);
+  if (decision === null) return [];
+  const { choice, decidedAt, pullRequests, reason, revisit } = decision;
+  const pulls = pullRequests.map((id) => ` #${String(id)}`).join('');
+  return [
+    `Decided ${choice} on ${decidedAt}${pulls}: ${reason}${revisit === null ? '' : ` Look again: ${revisit}`}`,
+  ];
+}
+
 function goal(row: ComparisonRow): string {
   const theirs = row.best?.observation.quality?.rating;
   switch (row.verdict) {
@@ -290,10 +307,11 @@ export function workOrderLines(
     ...planFor(knowledge, row).map(
       (plan) => `Plan ${plan.id}: ${plan.recommendation} Avoid: ${plan.avoid}`
     ),
+    ...decisionLines(knowledge, row),
     goal(row),
     ...(index === rows.length - 1
       ? [
-          `Done when: the capability in ours.json has its new status, rating and proof, \`${COMMAND} docs\` and \`${COMMAND} validate\` pass, and this command says ahead.`,
+          `Done when: the capability in ours.json has its new status, rating and proof, its entry in decisions.json is gone, \`${COMMAND} docs\` and \`${COMMAND} validate\` pass, and this command says ahead.`,
         ]
       : []),
   ]);
