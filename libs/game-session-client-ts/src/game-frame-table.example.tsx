@@ -263,7 +263,6 @@ function tableRecord(props: TableProps): FrameRecord {
     ...record(moves),
     turns: props.table.turns ?? true,
     moveHeading: props.game.moveHeading?.() ?? '',
-    outline: props.game.frame.outline?.(props.board.position) ?? [],
     perTurn: props.table.seatedMoves === false ? 1 : movers.length,
     movers: moves.flatMap((_, index) => {
       if (props.table.seatedMoves === false) return [];

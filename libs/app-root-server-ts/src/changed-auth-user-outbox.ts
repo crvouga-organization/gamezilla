@@ -9,6 +9,7 @@ import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consu
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { withFreshOutboxConnectionRetry } from './outbox-connection-retry';
 import {
   drainAndNotifyOutbox,
   prepareOutboxConsumers,
@@ -31,14 +32,21 @@ export function changedAuthUserOutbox(ports: {
     return async () => {
       await prepareOutboxConsumers([changedAuthUser.type]);
       const store = requireRequestStore();
-      await drainAndNotifyOutbox({
-        db: store.sqlClient,
-        clock: store.clock,
-        createId: store.createId,
-        objectStore: store.objectStore,
-        consumerRegistry: requestOutboxRegistry(ports.outboxConsumers),
-        eventIds: [eventId],
-        nextCheckpoint,
+      const consumerRegistry = requestOutboxRegistry(ports.outboxConsumers);
+      await withFreshOutboxConnectionRetry({
+        openFreshSqlClient: store.openFreshSqlClient,
+        run: async (freshDb, onLeaseReleaseFailed) => {
+          await drainAndNotifyOutbox({
+            db: freshDb ?? store.sqlClient,
+            clock: store.clock,
+            createId: store.createId,
+            objectStore: store.objectStore,
+            consumerRegistry,
+            eventIds: [eventId],
+            nextCheckpoint,
+            onLeaseReleaseFailed,
+          });
+        },
       });
     };
   };

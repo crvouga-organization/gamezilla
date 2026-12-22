@@ -139,7 +139,8 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
           getComputedStyle(element.ownerDocument.documentElement).fontSize
         ) || 16;
       const held = heldRoom(element);
-      setWide(element.getBoundingClientRect().width >= WIDE_REM * rem);
+      const width = element.getBoundingClientRect().width;
+      setWide(width >= WIDE_REM * rem);
       setRoom(held);
       return held;
     };
@@ -148,7 +149,7 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
       read();
       return undefined;
     }
-    const cancelSettle = settleBeforePaint(view, read);
+    const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
     const observer = createFrameResizeObserver(view, () => {
       read();
     });

@@ -39,6 +39,7 @@ test('cold-isolate saves skip blocking client_config materialization and seal en
   );
 });
 
+// regression: storage-never-lags-mutation-pipeline-and-cron-spans
 test('warm-isolate signed-in saves confirm profile, multiplayer commands, and space start/stop in 2 waves', async () => {
   const meter = createMeter();
   const server = await bootSaveFastPathServer(pg.url, meter);
@@ -71,6 +72,18 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
     expect(res.saveTxWaves).toBeLessThanOrEqual(2);
     if (name === 'playMultiplayerMove') {
       expect(Object.keys(res.topicPushSeqs)).toContain(`room:${SPACE_HOSTED}`);
+      const coalesced = res.saveTxStatements.filter((s) =>
+        s.startsWith('WITH _b0 AS MATERIALIZED')
+      );
+      expect(coalesced.length).toBeGreaterThanOrEqual(2);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(10);
+      expect(
+        coalesced.some(
+          (s) =>
+            s.includes('FROM chess_multiplayer_games') &&
+            s.includes('FROM chess_multiplayer_players')
+        )
+      ).toBe(true);
     }
   }
 });

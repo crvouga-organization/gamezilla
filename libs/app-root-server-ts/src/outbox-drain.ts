@@ -9,6 +9,7 @@ import {
 import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import type { ClaimRow } from '@pkgs/outbox-shared-ts/delivery-claim';
 import {
   type DrainOutboxDeps,
   drainOutbox,
@@ -108,6 +109,7 @@ type DrainAndNotifyArgs = {
   readonly afterBatch?: (processed: number) => Promise<void>;
   readonly service?: ServiceRecorder;
   readonly reportReadyAge?: (elapsedMs: number) => void;
+  readonly onLeaseReleaseFailed?: (claims: readonly ClaimRow[]) => void;
 };
 
 type WrappedCapture = ReturnType<typeof wrapMutationDb>;
@@ -147,6 +149,29 @@ type PassOutcome = {
   readonly more: boolean;
 };
 
+async function settleDrainWithPostCommits(
+  run: () => Promise<number>,
+  settle: () => readonly Promise<unknown>[]
+): Promise<number> {
+  let result = 0;
+  let drainError: { readonly value: unknown } | undefined;
+  let postCommitError: { readonly value: unknown } | undefined;
+  try {
+    result = await run();
+  } catch (error: unknown) {
+    drainError = { value: error };
+  } finally {
+    const settled = await Promise.allSettled(settle());
+    const rejected = settled.find((item) => item.status === 'rejected');
+    if (rejected?.status === 'rejected') {
+      postCommitError = { value: rejected.reason };
+    }
+  }
+  if (drainError !== undefined) throw drainError.value;
+  if (postCommitError !== undefined) throw postCommitError.value;
+  return result;
+}
+
 export async function drainAndNotifyOutbox(
   args: DrainAndNotifyArgs
 ): Promise<number> {
@@ -181,13 +206,13 @@ export async function drainAndNotifyOutbox(
       },
       args.maxPasses ?? 8
     );
-  try {
-    return rememberedOutboxJournal() === undefined
-      ? await withRememberedOutboxEvents(runPasses)
-      : await runPasses();
-  } finally {
-    await Promise.all([publishes.sent(), ...postCommits]);
-  }
+  return settleDrainWithPostCommits(
+    () =>
+      rememberedOutboxJournal() === undefined
+        ? withRememberedOutboxEvents(runPasses)
+        : runPasses(),
+    () => [publishes.sent(), ...postCommits]
+  );
 }
 
 type SinglePassResult = PassOutcome & {
@@ -476,6 +501,9 @@ function capturedPass(input: {
       reportReadyAge(ms === null ? 0 : args.clock.now() - ms),
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
+    ...(args.onLeaseReleaseFailed === undefined
+      ? {}
+      : { onLeaseReleaseFailed: args.onLeaseReleaseFailed }),
     afterDelivery: afterDeliveryFor(context, registry, tracker, drainChildren),
     scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),

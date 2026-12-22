@@ -228,16 +228,31 @@ function stageRoom(
   return fixed.trim() === '1' ? { region, content } : undefined;
 }
 
+type PairFit = {
+  readonly pair: HTMLElement;
+  readonly value: string;
+};
+
 export function createWholeBoardFit(
   board: Accessor<HTMLElement | undefined>
 ): Accessor<number | undefined> {
   const [fit, setFit] = createSignal<number>();
+  const [pairFit, setPairFit] = createSignal<PairFit | null>(null);
+  createEffect(pairFit, (next) => {
+    if (next === null) return;
+    if (next.value !== '') {
+      if (next.pair.style.getPropertyValue('--whole-board-fit') !== next.value)
+        next.pair.style.setProperty('--whole-board-fit', next.value);
+    } else if (next.pair.style.getPropertyValue('--whole-board-fit') !== '') {
+      next.pair.style.removeProperty('--whole-board-fit');
+    }
+  });
   createEffect(
     () => board(),
     (whole) => {
       const view = whole?.ownerDocument.defaultView;
       if (!whole || !view) return undefined;
-      return watchWholeBoard(whole, view, setFit);
+      return watchWholeBoard(whole, view, setFit, setPairFit);
     }
   );
   return fit;
@@ -364,14 +379,15 @@ function steadyFit(
 function watchWholeBoard(
   whole: HTMLElement,
   view: Window,
-  setFit: Setter<number | undefined>
+  setFit: Setter<number | undefined>,
+  setPairFit: Setter<PairFit | null>
 ): () => void {
   const watched = new Set<Element>();
   const pair = whole.closest<HTMLElement>('[data-side-by-side="wide"]');
   const read = () => {
     const room = stageRoom(whole, view);
     if (room === undefined) {
-      pair?.style.removeProperty('--whole-board-fit');
+      if (pair) setPairFit({ pair, value: '' });
       setFit(undefined);
       return undefined;
     }
@@ -384,10 +400,15 @@ function watchWholeBoard(
     const layout = panelLayout(whole);
     const next = wholeBoardFit(fitInput(whole, room, width, layout));
     const fit = setFit((last) => steadyFit(last, next));
-    if (pair && fit !== undefined && layout.arrangement !== 'side-by-side')
-      pair.style.setProperty('--whole-board-fit', `${fit}px`);
-    else pair?.style.removeProperty('--whole-board-fit');
-    return next;
+    if (pair)
+      setPairFit({
+        pair,
+        value:
+          fit !== undefined && layout.arrangement !== 'side-by-side'
+            ? `${fit}px`
+            : '',
+      });
+    return fit;
   };
   const observer = createFitObserver(view, read);
   observer?.observe(whole);
