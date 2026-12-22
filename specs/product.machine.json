@@ -6049,6 +6049,7 @@
                           "specs/hearts/hearts-breaking.feature",
                           "specs/hearts/hearts-game-sessions.feature",
                           "specs/hearts/hearts-hands.feature",
+                          "specs/hearts/hearts-matched-turn-limit.feature",
                           "specs/hearts/hearts-passing.feature",
                           "specs/hearts/hearts-scoring.feature",
                           "specs/hearts/hearts-tricks.feature",
@@ -8084,6 +8085,9 @@
                       "specs/games/finding-an-opponent-devices.feature",
                       "specs/games/finding-an-opponent-after-a-game-session.feature",
                       "specs/games/matched-game-abort.feature",
+                      "specs/games/matched-game-away-claim.feature",
+                      "specs/games/matched-game-casual.feature",
+                      "specs/games/finding-an-opponent-slow-search.feature",
                       "specs/chess/multiplayer-accessibility.feature",
                       "specs/games/matched-game-accessibility.feature",
                       "specs/games/matched-game-ownership.feature",
@@ -8755,7 +8759,7 @@
                         "confidence": "assumed",
                         "source": [
                           "specs/games/matched-game-ratings.feature#rule-each-speed-has-its-own-rating-starting-at-1500-with-a-until-it-settles",
-                          "specs/games/matched-game-ratings.feature#rule-every-finished-matched-game-moves-both-people-s-rating-for-its-speed-exactly-once",
+                          "specs/games/matched-game-ratings.feature#rule-every-finished-rated-matched-game-moves-both-people-s-rating-for-its-speed-exactly-once",
                           "specs/games/matched-game-ratings.feature#rule-a-result-never-moves-the-rating-of-another-speed",
                           "specs/games/matched-game-ratings.feature#rule-a-guest-who-makes-an-account-by-signing-in-keeps-their-ratings"
                         ],

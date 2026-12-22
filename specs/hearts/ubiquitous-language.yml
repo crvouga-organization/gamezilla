@@ -143,6 +143,13 @@ terms:
       queen of spades breaks hearts only when the table selects that rule.
     forms: [break, breaks, hearts are broken, hearts are not broken]
 
+  - term: leave
+    definition: >-
+      Stop playing a matched game of Hearts before it is over, by letting the
+      time to play a card run out or by resigning. A stand-in then plays for
+      that side. The player has not left if they take the side back in time.
+    forms: [leaves, left, leaving]
+
   - term: penalty point
     definition: >-
       What the cards a player takes in a deal cost them: one for each heart
