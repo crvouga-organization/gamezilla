@@ -58,7 +58,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
   {
     id: 'membership/a-failed-payment-ends-it',
     kind: 'wrong state transition',
-    file: 'pkgs/billing-paddle-shared-ts/src/membership-status.ts',
+    file: 'pkgs/billing-stripe-shared-ts/src/membership-status.ts',
     find: "return 'delinquent';",
     replace: "return 'ended';",
     breaks:
@@ -310,20 +310,20 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'specs/spaces/space-device-control.feature: reconnecting does not complete a refused handoff',
   },
   {
-    id: 'matchmaking/matches-somebody-who-just-stopped',
+    id: 'storage/two-servers-change-the-tables-at-once',
     kind: 'concurrency',
-    file: 'pkgs/matchmaking-sql-shared-ts/src/match-pass.ts',
-    find: 'if (claimed.length !== group.length)',
-    replace: 'if (claimed.length === 0)',
+    file: 'pkgs/db-schema-postgres-shared-ts/src/catalog.ts',
+    find: 'sql`SELECT pg_advisory_xact_lock(${RECONCILE_ADVISORY_LOCK_KEY}::bigint) AS locked`',
+    replace: 'sql`SELECT ${RECONCILE_ADVISORY_LOCK_KEY}::bigint AS locked`',
     breaks:
-      'specs/matchmaking/competing-waits.feature: stopping first prevents a match',
+      'pkgs/db-schema-postgres-server-ts/tests/postgres-reconcile.integration.test.ts: concurrent reconcile serializes via advisory lock',
   },
   {
     id: 'membership/a-payment-in-the-meantime-goes-unnoticed',
     kind: 'concurrency',
-    file: 'pkgs/billing-paddle-shared-ts/src/paddle-membership.ts',
-    find: 'const paidMeanwhile = await this.readLiveMembership(customer);',
-    replace: 'const paidMeanwhile = change;',
+    file: 'pkgs/billing-stripe-server-ts/src/stripe-start-checkout.ts',
+    find: 'const paidMeanwhile = await liveMembership(args, customer);',
+    replace: 'const paidMeanwhile = existing;',
     breaks:
       'specs/billing/subscribe.feature: subscribing again takes no second payment',
   },

@@ -21,7 +21,7 @@ const OF_ANOTHER_GROUP = 20;
 const SLOW_TARGETS: Readonly<Record<string, number>> = {
   'games/chess/rules': 25,
 };
-const PATIENCE = 6;
+const PATIENCE = 15;
 
 function scenariosPerSecond({ group, targets }: Place): number {
   const usual = SCENARIOS_PER_SECOND[group] ?? OF_ANOTHER_GROUP;
