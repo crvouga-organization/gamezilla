@@ -28,8 +28,7 @@ export type MinimizeRequest = {
   readonly target: ScenarioTarget;
   readonly outcome: ScenarioOutcome;
   readonly maxReplays: number;
-  readonly now: () => number;
-  readonly deadlineMs: number;
+  readonly expired: () => boolean;
   readonly limits: ExecutionLimits | null;
 };
 
@@ -66,8 +65,8 @@ async function stillFails(
 }
 
 function spent(search: Search): boolean {
-  const { maxReplays, now, deadlineMs } = search.request;
-  if (search.replays < maxReplays && now() < deadlineMs) return false;
+  const { maxReplays, expired } = search.request;
+  if (search.replays < maxReplays && !expired()) return false;
   search.exhausted = true;
   return true;
 }

@@ -1,0 +1,216 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { LaneReport, ShardReport } from './exploration-report';
+import { SHARD_SCHEMA, SHARD_VERSION } from './exploration-report';
+
+export type LaneStart = {
+  readonly lane: string;
+  readonly group: string;
+  readonly minutes: number;
+  readonly rechecks: boolean;
+};
+
+export type RunningLane = {
+  readonly exited: Promise<number>;
+  readonly stop: () => void;
+  readonly kill: () => void;
+  readonly silentMs: () => number;
+  readonly report: () => LaneReport | null;
+  readonly doing: () => string;
+};
+
+export type ShardPlan = {
+  readonly sha: string;
+  readonly shard: number;
+  readonly groups: readonly string[];
+  readonly minutes: number;
+};
+
+export type ShardSurroundings = {
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly start: (lane: LaneStart) => RunningLane;
+  readonly stopRequested: () => boolean;
+  readonly shouldYield: () => Promise<boolean>;
+};
+
+const MINUTE_MS = 60_000;
+const WATCH_EVERY_MS = 5_000;
+const YIELD_CHECK_MS = 4 * MINUTE_MS;
+const SILENT_LIMIT_MS = 3 * MINUTE_MS;
+const STOP_GRACE_MS = 2 * MINUTE_MS;
+const LAST_ROUND_MS = 2 * MINUTE_MS;
+const MAX_ROUNDS = 6;
+const MAX_LANES = 16;
+
+type Watch = {
+  readonly running: Map<string, RunningLane>;
+  readonly hung: Set<string>;
+  stoppedAt: number | null;
+  yielded: boolean;
+  checkedAt: number;
+  checking: boolean;
+};
+
+function stopAll(watch: Watch, now: number): void {
+  if (watch.stoppedAt !== null) return;
+  watch.stoppedAt = now;
+  for (const lane of watch.running.values()) lane.stop();
+}
+
+function endSilentLanes(watch: Watch, now: number): void {
+  const overdue =
+    watch.stoppedAt !== null && now - watch.stoppedAt > STOP_GRACE_MS;
+  for (const [name, lane] of watch.running) {
+    if (watch.hung.has(name)) continue;
+    if (!overdue && lane.silentMs() < SILENT_LIMIT_MS) continue;
+    watch.hung.add(name);
+    lane.kill();
+  }
+}
+
+async function considerYielding(
+  watch: Watch,
+  { clock, shouldYield }: ShardSurroundings
+): Promise<void> {
+  if (watch.checking || clock.now() - watch.checkedAt < YIELD_CHECK_MS) return;
+  watch.checking = true;
+  watch.checkedAt = clock.now();
+  try {
+    if (await shouldYield()) {
+      watch.yielded = true;
+      stopAll(watch, clock.now());
+    }
+  } finally {
+    watch.checking = false;
+  }
+}
+
+function endedReport(args: {
+  readonly start: LaneStart;
+  readonly lane: RunningLane;
+  readonly code: number;
+  readonly hung: boolean;
+  readonly startedAt: number;
+  readonly now: number;
+}): LaneReport {
+  const { start, lane, code, hung } = args;
+  const last = lane.report();
+  const complete = last !== null && last.end !== 'running' && code === 0;
+  if (complete && !hung) return last;
+  const what = hung ? 'stopped responding' : `exited with code ${String(code)}`;
+  return {
+    lane: start.lane,
+    group: start.group,
+    seed: '',
+    startedAt: new Date(args.startedAt).toISOString(),
+    batches: 0,
+    targets: {},
+    corpus: [],
+    findings: [],
+    recurrences: {},
+    ...last,
+    endedAt: new Date(args.now).toISOString(),
+    end: hung ? 'hung' : 'crashed',
+    problem: `the lane ${what} while running ${lane.doing()}`,
+  };
+}
+
+async function runSlot(
+  plan: ShardPlan,
+  slot: { readonly index: number; readonly group: string },
+  watch: Watch,
+  surroundings: ShardSurroundings
+): Promise<readonly LaneReport[]> {
+  const { clock } = surroundings;
+  const deadline = clock.now() + plan.minutes * MINUTE_MS;
+  const reports: LaneReport[] = [];
+  for (let round = 1; round <= MAX_ROUNDS; round++) {
+    const left = deadline - clock.now();
+    if (watch.stoppedAt !== null || (round > 1 && left < LAST_ROUND_MS)) break;
+    const start: LaneStart = {
+      lane: `s${String(plan.shard)}l${String(slot.index + 1)}r${String(round)}`,
+      group: slot.group,
+      minutes: left / MINUTE_MS,
+      rechecks:
+        plan.shard === 1 &&
+        round === 1 &&
+        plan.groups.indexOf(slot.group) === slot.index,
+    };
+    const startedAt = clock.now();
+    const lane = surroundings.start(start);
+    watch.running.set(start.lane, lane);
+    const code = await lane.exited;
+    watch.running.delete(start.lane);
+    reports.push(
+      endedReport({
+        start,
+        lane,
+        code,
+        hung: watch.hung.has(start.lane),
+        startedAt,
+        now: clock.now(),
+      })
+    );
+  }
+  return reports;
+}
+
+export async function runShard(
+  plan: ShardPlan,
+  surroundings: ShardSurroundings
+): Promise<ShardReport> {
+  const { clock, timers } = surroundings;
+  const startedAt = clock.now();
+  const watch: Watch = {
+    running: new Map(),
+    hung: new Set(),
+    stoppedAt: null,
+    yielded: false,
+    checkedAt: startedAt,
+    checking: false,
+  };
+  const failed: { reason: unknown } = { reason: null };
+  const guard = timers.setInterval(() => {
+    const now = clock.now();
+    if (surroundings.stopRequested()) stopAll(watch, now);
+    endSilentLanes(watch, now);
+    considerYielding(watch, surroundings).catch((error: unknown) => {
+      failed.reason = error;
+    });
+  }, WATCH_EVERY_MS);
+  try {
+    const slots = await Promise.all(
+      plan.groups.map((group, index) =>
+        runSlot(plan, { index, group }, watch, surroundings)
+      )
+    );
+    return {
+      schema: SHARD_SCHEMA,
+      version: SHARD_VERSION,
+      sha: plan.sha,
+      shard: String(plan.shard),
+      startedAt: new Date(startedAt).toISOString(),
+      endedAt: new Date(clock.now()).toISOString(),
+      yielded: watch.yielded,
+      lanes: slots.flat(),
+    };
+  } finally {
+    timers.clearInterval(guard);
+  }
+}
+
+export function laneGroups(
+  groups: readonly string[],
+  shard: number,
+  lanesPerShard: number
+): readonly string[] {
+  assert.inRange(lanesPerShard, 1, MAX_LANES, 'a runner has a few lanes');
+  const known = groups.length;
+  if (known === 0) return [];
+  return Array.from({ length: lanesPerShard }, (_, index) => {
+    const lane = (shard - 1) * lanesPerShard + index;
+    assert.positive(known, 'there is a group for every lane');
+    return groups[lane % known] ?? '';
+  });
+}

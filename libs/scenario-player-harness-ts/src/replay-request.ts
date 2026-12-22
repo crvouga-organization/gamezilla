@@ -1,0 +1,90 @@
+import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import * as z from 'zod';
+
+export const REPLAY_VERDICTS = [
+  'fails-as-recorded',
+  'fails-differently',
+  'passes',
+  'incompatible',
+  'unsupported',
+] as const;
+export type ReplayVerdict = (typeof REPLAY_VERDICTS)[number];
+
+export type ReplayedOutcome = Pick<
+  ScenarioOutcome,
+  'scenario' | 'failure' | 'commands'
+>;
+
+const REQUESTED = z.object({
+  key: z.string(),
+  replay: z.unknown(),
+  fidelity: z.enum(FIDELITIES).nullable(),
+});
+
+const FAILURE = z.object({
+  phase: z.enum(['open', 'steps', 'settle', 'close']),
+  step: z.int(),
+  action: z.string().nullable(),
+  virtualMs: z.number(),
+  kind: z.enum([
+    'invariant',
+    'crash',
+    'nondeterminism',
+    'stalled',
+    'generator',
+  ]),
+  invariant: z.string().nullable(),
+  errorName: z.string(),
+  message: z.string(),
+  frames: z.array(z.string()),
+  fingerprint: z.string(),
+});
+
+const REPLAYED = z.object({
+  key: z.string(),
+  verdict: z.enum(REPLAY_VERDICTS),
+  detail: z.string(),
+  text: z.string(),
+  outcome: z
+    .object({
+      scenario: z.unknown(),
+      failure: FAILURE.nullable(),
+      commands: z.object({
+        applied: z.int(),
+        skipped: z.int(),
+        idle: z.int(),
+      }),
+    })
+    .nullable(),
+});
+
+const REPLAY_REQUEST = z.object({
+  group: z.string(),
+  out: z.string(),
+  replays: z.array(REQUESTED),
+});
+
+export type RequestedReplay = z.infer<typeof REQUESTED>;
+export type ReplayRequest = z.infer<typeof REPLAY_REQUEST>;
+export type Replayed = Omit<z.infer<typeof REPLAYED>, 'outcome'> & {
+  readonly outcome: ReplayedOutcome | null;
+};
+
+export function readReplayRequest(value: unknown): ReplayRequest {
+  return REPLAY_REQUEST.parse(value);
+}
+
+export function readReplayed(value: unknown): readonly Replayed[] {
+  return z
+    .array(REPLAYED)
+    .parse(value)
+    .map(({ outcome, ...replayed }) => ({
+      ...replayed,
+      outcome:
+        outcome === null
+          ? null
+          : { ...outcome, scenario: parseScenario(outcome.scenario) },
+    }));
+}

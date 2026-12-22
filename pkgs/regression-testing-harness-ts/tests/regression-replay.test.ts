@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  replayScenario,
-  scenarioReplay,
-} from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import { regressionCaseFrom } from '@pkgs/regression-testing-harness-ts/regression-case';
 import type { RegressionVerdict } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import {
   activeRegressions,
@@ -14,24 +12,29 @@ import type { TillBehaviour } from './till-fixture';
 import { OVERDRAWN, tillTarget } from './till-fixture';
 
 async function overdraft(): Promise<RegressionCase> {
+  return regressionCaseFrom(
+    {
+      id: 'till-owes-money',
+      summary: 'Taking more than the till holds put it in debt.',
+      issue: 12,
+      failedAt: 'a'.repeat(40),
+    },
+    await replayScenario(tillTarget('overdraws'), OVERDRAWN, null)
+  );
+}
+
+test('a case is recorded from the failure it protects against', async () => {
+  const { replay, invariant, stepsBeforeFailure } = await overdraft();
+  expect(invariant).toBe('till.never-negative');
+  expect(stepsBeforeFailure).toBe(1);
+  expect(replay.scenario.steps).toEqual(OVERDRAWN.steps);
   const { failure } = await replayScenario(
     tillTarget('overdraws'),
-    OVERDRAWN,
+    replay.scenario,
     null
   );
-  return {
-    schema: 'gamezilla.regression-case',
-    version: 1,
-    id: 'till-owes-money',
-    summary: 'Taking more than the till holds put it in debt.',
-    invariant: 'till.never-negative',
-    issue: 12,
-    failedAt: 'a'.repeat(40),
-    performedSteps: 2,
-    supersededBy: null,
-    replay: scenarioReplay(OVERDRAWN, failure?.fingerprint ?? 'missing'),
-  };
-}
+  expect(replay.fingerprint).toBe(failure?.fingerprint ?? 'missing');
+});
 
 describe('a regression case tells a fix from a broken replay', () => {
   test.each<[TillBehaviour, RegressionVerdict['status']]>([

@@ -69,6 +69,25 @@ describe('an exploratory campaign', () => {
     expect(batches).toBeGreaterThan(0);
     expect(clock.reads).toBeLessThan(2 * deadlineMs);
   });
+
+  test('stops where it is when it is asked to', async () => {
+    const clock = { reads: 0, started: 0 };
+    const state = await campaign([tallyTarget(null)], {
+      maxBatches: 1_000,
+      budget: {
+        ...BUDGET,
+        now: () => clock.reads++,
+        stopRequested: () => clock.started > 2,
+      },
+      observe: ({ type }) => {
+        if (type === 'started') clock.started += 1;
+      },
+    });
+    expect(state.batches).toBe(3);
+    const [tally] = [...state.tallies.values()];
+    expect(tally?.scenarios).toBe(2 * 20);
+    expect(tally?.elapsedMs).toBeLessThanOrEqual(clock.reads);
+  });
 });
 
 describe('what an exploratory campaign remembers', () => {

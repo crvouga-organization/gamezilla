@@ -104,6 +104,7 @@ export function propertyTarget<T extends JsonValue>(
     title: definition.title,
     domain: definition.domain,
     sources: definition.sources,
+    system: null,
     mechanisms: definition.mechanisms,
     fidelities: ['in-process'],
     simulated: false,

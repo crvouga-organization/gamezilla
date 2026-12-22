@@ -23,7 +23,7 @@ import {
 } from './exploratory-campaign-state';
 import type { ExploratoryFinding } from './exploratory-finding';
 import type { InvestigationBudget } from './investigate';
-import { auditDeterminism, investigate } from './investigate';
+import { auditDeterminism, investigate, timeIsUp } from './investigate';
 import { exploreSchedules } from './schedule-exploration';
 import type { ExplorationPlan, ExplorationStrategy } from './strategies';
 import { planExploration } from './strategies';
@@ -175,7 +175,7 @@ async function auditSome(
   const { report, rng } = batch;
   for (const outcome of worthRepeating(report)) {
     if (rng.next() >= request.auditShare) continue;
-    if (request.budget.now() >= request.deadlineMs) return;
+    if (timeIsUp(request.budget, request.deadlineMs)) return;
     tallyOf(state, target).determinismAudits += 1;
     const finding = await auditDeterminism({
       target,
@@ -206,13 +206,16 @@ async function searchAround(
   const bases = worthRepeating(report).slice(0, SCHEDULE_BASES);
   for (const base of bases) {
     const startedAt = request.budget.now();
+    const deadlineMs = Math.min(
+      request.deadlineMs,
+      startedAt + request.batchMs
+    );
     const search = await exploreSchedules({
       target,
       scenario: base.scenario,
       deviations: 2,
       maxSchedules: request.schedulesPerBase,
-      now: request.budget.now,
-      deadlineMs: Math.min(request.deadlineMs, startedAt + request.batchMs),
+      expired: () => timeIsUp(request.budget, deadlineMs),
       limits: request.budget.limits,
     });
     tally.schedules += search.explored;
@@ -255,7 +258,7 @@ async function runBatch(
     runs,
     maxShrinks: request.maxShrinks,
     now: request.budget.now,
-    deadlineMs: request.deadlineMs,
+    expired: () => timeIsUp(request.budget, request.deadlineMs),
     limits: request.budget.limits,
     suppressed: state.known,
     seen: tally.everSeen,
@@ -282,7 +285,7 @@ export async function runExploratoryCampaign(
   const state = createExploratoryCampaignState(request);
   const root = createRng(request.seed);
   for (let batch = 0; batch < request.maxBatches; batch++) {
-    if (request.budget.now() >= request.deadlineMs) break;
+    if (timeIsUp(request.budget, request.deadlineMs)) break;
     const rng = root.fork(`batch:${String(batch)}`);
     const target = chooseTarget(
       state,

@@ -72,6 +72,7 @@ export type ScenarioTarget = {
   readonly title: string;
   readonly domain: Domain;
   readonly sources: readonly string[];
+  readonly system: string | null;
   readonly mechanisms: readonly Mechanism[];
   readonly fidelities: readonly Fidelity[];
   readonly simulated: boolean;
@@ -94,21 +95,34 @@ export function familyOf(targetId: string): string {
   return targetId.split('@')[0] ?? targetId;
 }
 
-export function catalogProblems(target: ScenarioTarget): readonly string[] {
+function invariantProblems({
+  id: targetId,
+  invariants,
+}: ScenarioTarget): readonly string[] {
   const problems: string[] = [];
   const ids = new Set<string>();
-  for (const invariant of target.invariants) {
+  for (const invariant of invariants) {
     if (ids.has(invariant.id))
-      problems.push(`${target.id}: invariant ${invariant.id} is listed twice`);
+      problems.push(`${targetId}: invariant ${invariant.id} is listed twice`);
     ids.add(invariant.id);
     for (const field of ['contract', 'scope', 'evidence', 'basis'] as const)
       if (invariant[field].trim().length === 0)
-        problems.push(`${target.id}: ${invariant.id} states no ${field}`);
+        problems.push(`${targetId}: ${invariant.id} states no ${field}`);
   }
-  if (target.invariants.length === 0)
-    problems.push(`${target.id}: a target needs at least one invariant`);
+  if (invariants.length === 0)
+    problems.push(`${targetId}: a target needs at least one invariant`);
+  return problems;
+}
+
+export function catalogProblems(target: ScenarioTarget): readonly string[] {
+  const problems = [...invariantProblems(target)];
   if (target.sources.length === 0)
     problems.push(`${target.id}: name the packages this target exercises`);
+  if (
+    target.actions.length > 0 &&
+    target.actions.every(({ fault }) => fault !== null)
+  )
+    problems.push(`${target.id}: a target needs an action that is no fault`);
   if (target.simulated && target.simulation.trim().length === 0)
     problems.push(`${target.id}: describe what the simulation leaves out`);
   return problems;

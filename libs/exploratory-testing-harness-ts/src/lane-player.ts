@@ -1,0 +1,83 @@
+// @io-wall-ok process platform
+import { test } from 'bun:test';
+import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
+import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
+import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { PlannedBatch } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+import { selected } from './catalog-targets';
+import type { LaneRequest } from './exploration-input';
+import { readExplorationInput, readLaneRequest } from './exploration-input';
+import { exploreLane } from './exploration-lane';
+import { readJsonFile, writeJsonFile } from './json-files';
+
+const NO_TIMEOUT = 0x7fffffff;
+const BEAT_EVERY_MS = 1_000;
+
+function heart(path: string) {
+  const beat: { at: number; batch: PlannedBatch | null } = {
+    at: 0,
+    batch: null,
+  };
+  const pulse = (): void => {
+    const now = wallClock.now();
+    if (now - beat.at < BEAT_EVERY_MS) return;
+    beat.at = now;
+    writeJsonFile(path, beat);
+  };
+  return {
+    started: (batch: PlannedBatch): void => {
+      beat.batch = batch;
+      beat.at = 0;
+      pulse();
+    },
+    felt: (target: ScenarioTarget): ScenarioTarget => ({
+      ...target,
+      play: (...args) => {
+        pulse();
+        return target.play(...args);
+      },
+    }),
+  };
+}
+
+async function explore(request: LaneRequest): Promise<void> {
+  const stop = { requested: false };
+  process.on('SIGTERM', () => {
+    stop.requested = true;
+  });
+  const input = readExplorationInput(readJsonFile(request.input));
+  const { started, felt } = heart(request.beat);
+  const targets = (await scenarioGroup(request.group).load())
+    .filter(({ id }) => selected(id, request.only))
+    .map(felt);
+  const report = await exploreLane(
+    {
+      lane: request.lane,
+      group: request.group,
+      targets,
+      candidates: request.rechecks ? input.candidates : [],
+      input: { ...input, minutes: request.minutes },
+      runtime: `bun ${Bun.version} ${process.platform}-${process.arch}`,
+      synthetic: false,
+    },
+    {
+      clock: wallClock,
+      timers: wallTimers,
+      stopRequested: () => stop.requested,
+      started,
+      save: (checkpoint) => writeJsonFile(request.report, checkpoint),
+    }
+  );
+  writeJsonFile(request.report, report);
+}
+
+test(
+  'explores one lane',
+  async () => {
+    refuseOutsideNetwork();
+    await explore(readLaneRequest(await playerRequest()));
+  },
+  NO_TIMEOUT
+);

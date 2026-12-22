@@ -13,8 +13,7 @@ function explore(defect: AuctionDefect | null, maxSchedules: number) {
     scenario: BID_WHILE_CLOSING,
     deviations: 2,
     maxSchedules,
-    now: () => 0,
-    deadlineMs: Number.POSITIVE_INFINITY,
+    expired: () => false,
     limits: null,
   });
 }

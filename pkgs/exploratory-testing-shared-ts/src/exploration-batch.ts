@@ -44,7 +44,7 @@ export type ExplorationBatchRequest = {
   readonly runs: number;
   readonly maxShrinks: number;
   readonly now: () => number;
-  readonly deadlineMs: number;
+  readonly expired: () => boolean;
   readonly limits: ExecutionLimits | null;
   readonly suppressed: ReadonlySet<string>;
   readonly seen: ReadonlyMap<string, number>;
@@ -175,7 +175,7 @@ export async function exploreBatch(
       request.maxShrinks
     ),
     async (generated: ExploratoryScenario) => {
-      if (now() >= request.deadlineMs) throw new fc.PreconditionFailure(true);
+      if (request.expired()) throw new fc.PreconditionFailure(true);
       const outcome = await generated.execute();
       record(ledger, outcome, request.seen);
       accept(ledger, outcome, suppressed);
@@ -185,7 +185,8 @@ export async function exploreBatch(
     seed: request.seed,
     numRuns: request.runs,
   });
-  if (details.failed && ledger.held === null) throw details.errorInstance;
+  if (details.failed && !details.interrupted && ledger.held === null)
+    throw details.errorInstance;
   return {
     target: target.id,
     plan,

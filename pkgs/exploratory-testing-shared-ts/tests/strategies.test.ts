@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import type { ExplorationStrategy } from '@pkgs/exploratory-testing-shared-ts/strategies';
 import {
   allowsFault,
@@ -12,11 +13,13 @@ const TARGET = tallyTarget(null);
 
 function planned(
   strategy: ExplorationStrategy,
-  seen: ReadonlyMap<string, number> = new Map()
+  seen: ReadonlyMap<string, number> = new Map(),
+  target: ScenarioTarget = TARGET,
+  seed = 3
 ) {
   return planExploration(strategy, {
-    target: TARGET,
-    rng: createRng(3),
+    target,
+    rng: createRng(seed),
     seen,
     corpus: [],
   });
@@ -48,6 +51,18 @@ describe('exploration strategies', () => {
       ])
     );
     expect(weights['leave'] ?? 0).toBeGreaterThan(weights['add'] ?? 0);
+  });
+
+  test('a target with very few actions always keeps one of them', () => {
+    const small: ScenarioTarget = {
+      ...TARGET,
+      actions: TARGET.actions.filter(({ fault }) => fault === null).slice(0, 2),
+    };
+    for (const strategy of EXPLORATION_STRATEGIES)
+      for (let seed = 0; seed < 50; seed++) {
+        const { weights } = planned(strategy, new Map(), small, seed);
+        expect(Math.max(...Object.values(weights))).toBeGreaterThan(0);
+      }
   });
 
   test('every strategy plans at least one step, and marathons are longest', () => {

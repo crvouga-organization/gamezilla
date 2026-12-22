@@ -1,0 +1,250 @@
+{
+  "schema": "gamezilla.scenario-catalog",
+  "version": 1,
+  "group": "services",
+  "targets": {
+    "services/room": {
+      "title": "Shared rooms: one ordered log, many unreliable clients",
+      "domain": "realtime",
+      "system": "room.example-app",
+      "sources": [
+        "pkgs/room-root-shared-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/room-root-client-ts",
+        "pkgs/room-adapter-memory-shared-ts",
+        "pkgs/room-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "simulation": "Sockets are in-memory endpoints that keep order and fall silent after a loss; storage is synchronous memory, so real back-pressure and disk latency are left out.",
+      "networks": ["ordinary"],
+      "actions": [
+        "addSpectator",
+        "armCrashAt",
+        "asymmetricLink",
+        "clearLocalData",
+        "connect",
+        "crash",
+        "disconnect",
+        "domain",
+        "down",
+        "hostileClient",
+        "partition",
+        "pauseNetwork",
+        "restart",
+        "restoreNetwork",
+        "resumeNetwork",
+        "serverCrash",
+        "serverRestart",
+        "setFaults",
+        "takeOver"
+      ],
+      "faults": [
+        "armCrashAt",
+        "asymmetricLink",
+        "clearLocalData",
+        "crash",
+        "disconnect",
+        "down",
+        "hostileClient",
+        "partition",
+        "pauseNetwork",
+        "serverCrash",
+        "setFaults"
+      ],
+      "invariants": [
+        "room.commands-commit-once",
+        "room.every-event-has-one-command",
+        "room.log-is-contiguous",
+        "room.owner-never-moves",
+        "room.quiet-clients-agree",
+        "room.recovers-to-agreement",
+        "room.state-is-its-log",
+        "room.unsent-commands-are-durable"
+      ]
+    }
+  },
+  "invariants": {
+    "room.commands-commit-once": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "A command that was acknowledged keeps the one outcome it was given, however often it is sent again.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "the deduplication table and the event log of one room",
+      "severity": "critical",
+      "evidence": "the command id and the log entry that differs",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"]
+    },
+    "room.every-event-has-one-command": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Every committed event was written by exactly one command, and no command wrote twice.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "the deduplication table and the event log of one room",
+      "severity": "critical",
+      "evidence": "the events in the log and the events its commands account for",
+      "basis": "specs/room/tally.feature",
+      "needs": ["virtualTime"]
+    },
+    "room.log-is-contiguous": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Committed events are numbered 1, 2, 3… with no gap or repeat.",
+      "domain": "realtime",
+      "guarantee": "transaction",
+      "scope": "the durable event log of one room",
+      "severity": "critical",
+      "evidence": "the sequence number that was expected and the one found",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"]
+    },
+    "room.owner-never-moves": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "The first owner of a room stays its owner.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the committed state of one room",
+      "severity": "high",
+      "evidence": "the owner before and after",
+      "basis": "pkgs/room-root-harness-ts/src/game-room.ts",
+      "needs": ["virtualTime"]
+    },
+    "room.quiet-clients-agree": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "On a healthy, quiet network every connected client shows the server state.",
+      "domain": "realtime",
+      "guarantee": "quiescent",
+      "scope": "every connected client, once nothing is in flight",
+      "severity": "high",
+      "evidence": "three quiet checkpoints in a row with a diverged client",
+      "basis": "specs/room/tally.feature",
+      "needs": ["virtualTime"]
+    },
+    "room.recovers-to-agreement": {
+      "timing": "settled",
+      "trust": "proven",
+      "contract": "Once every fault is lifted and every device is back, all clients reach the server state within 5 virtual seconds.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every client and the server after recovery",
+      "severity": "high",
+      "evidence": "the last value polled while waiting for agreement",
+      "basis": "pkgs/room-root-harness-ts/src/expect-in-sync.ts",
+      "needs": ["virtualTime", "partition"]
+    },
+    "room.state-is-its-log": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "The live room state equals the state its event log rebuilds.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the server state and the event log of one room",
+      "severity": "critical",
+      "evidence": "the hash of the live state and of the rebuilt state",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"]
+    },
+    "room.unsent-commands-are-durable": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Every command a client still has to deliver is also in its durable queue, in the same order.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the memory and storage of each running client",
+      "severity": "high",
+      "evidence": "the ids queued in storage and in memory",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"]
+    }
+  },
+  "faults": [
+    {
+      "action": "armCrashAt",
+      "fault": "process-restart",
+      "boundary": "client process, right after a protocol message",
+      "level": "extreme",
+      "contract": "A tab can close between receiving a message and acting on it."
+    },
+    {
+      "action": "asymmetricLink",
+      "fault": "delayed-acknowledgement",
+      "boundary": "client link, from the server",
+      "level": "ordinary",
+      "contract": "A socket can stall in one direction before the other notices."
+    },
+    {
+      "action": "clearLocalData",
+      "fault": "memory-loss",
+      "boundary": "client storage",
+      "level": "extreme",
+      "contract": "A browser can evict site storage."
+    },
+    {
+      "action": "crash",
+      "fault": "process-restart",
+      "boundary": "client process",
+      "level": "harsh",
+      "contract": "A tab can be closed without warning."
+    },
+    {
+      "action": "disconnect",
+      "fault": "disconnect",
+      "boundary": "client socket",
+      "level": "ordinary",
+      "contract": "A socket can close at any time."
+    },
+    {
+      "action": "down",
+      "fault": "disconnect",
+      "boundary": "client link",
+      "level": "ordinary",
+      "contract": "A device can lose its network; its socket falls silent until a heartbeat misses."
+    },
+    {
+      "action": "hostileClient",
+      "fault": "stale-response",
+      "boundary": "server inbox",
+      "level": "extreme",
+      "contract": "An outdated or hostile client can send anything over its own socket."
+    },
+    {
+      "action": "partition",
+      "fault": "partition",
+      "boundary": "client to server",
+      "level": "harsh",
+      "contract": "A client and its server can stop reaching each other while the socket looks open."
+    },
+    {
+      "action": "pauseNetwork",
+      "fault": "delayed-acknowledgement",
+      "boundary": "client socket",
+      "level": "ordinary",
+      "contract": "A socket can stay open while its packets stop arriving."
+    },
+    {
+      "action": "serverCrash",
+      "fault": "process-restart",
+      "boundary": "room server",
+      "level": "extreme",
+      "contract": "A room server can be evicted and restarted from storage."
+    },
+    {
+      "action": "setFaults",
+      "fault": "latency",
+      "boundary": "client link",
+      "level": "harsh",
+      "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
+    }
+  ],
+  "regressions": []
+}

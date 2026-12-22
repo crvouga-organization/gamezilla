@@ -17,8 +17,7 @@ export type ScheduleExploration = {
   readonly scenario: Scenario;
   readonly deviations: 1 | 2;
   readonly maxSchedules: number;
-  readonly now: () => number;
-  readonly deadlineMs: number;
+  readonly expired: () => boolean;
   readonly limits: ExecutionLimits | null;
 };
 
@@ -74,7 +73,7 @@ export async function exploreSchedules(
   let queued = 0;
   for (let turn = 0; turn < search.maxSchedules; turn++) {
     const picks = frontier[turn];
-    if (picks === undefined || search.now() >= search.deadlineMs) break;
+    if (picks === undefined || search.expired()) break;
     const outcome = await replayScenario(
       search.target,
       { ...search.scenario, decisions: planOf(picks) },

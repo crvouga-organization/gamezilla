@@ -54,8 +54,7 @@ function reduce(outcome: ScenarioOutcome, maxReplays: number) {
     target: TARGET,
     outcome,
     maxReplays,
-    now: () => 0,
-    deadlineMs: Number.POSITIVE_INFINITY,
+    expired: () => false,
     limits: null,
   });
 }

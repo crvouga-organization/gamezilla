@@ -157,15 +157,20 @@ function actionWeights(
   shape: Shape,
   { target, rng, seen }: ExplorationInputs
 ): Readonly<Record<string, number>> {
-  const weights: Record<string, number> = {};
-  for (const { name: action, fault } of target.actions) {
-    const refused = fault !== null && !allowsFault(shape.faults, fault.level);
-    const muted = rng.next() < shape.muted;
-    const rarity =
-      strategy === 'rare' ? 100 / (10 + (seen.get(`act:${action}`) ?? 0)) : 1;
-    weights[action] = refused || muted ? 0 : Math.max(1, Math.round(rarity));
-  }
-  return weights;
+  const allowed = target.actions.filter(
+    ({ fault }) => fault === null || allowsFault(shape.faults, fault.level)
+  );
+  const heard = allowed.filter(() => rng.next() >= shape.muted);
+  const usable = new Set(
+    (heard.length === 0 ? allowed : heard).map(({ name }) => name)
+  );
+  return Object.fromEntries(
+    target.actions.map(({ name }) => {
+      const rarity =
+        strategy === 'rare' ? 100 / (10 + (seen.get(`act:${name}`) ?? 0)) : 1;
+      return [name, usable.has(name) ? Math.max(1, Math.round(rarity)) : 0];
+    })
+  );
 }
 
 function corpusCase({ rng, corpus }: ExplorationInputs): Scenario | null {

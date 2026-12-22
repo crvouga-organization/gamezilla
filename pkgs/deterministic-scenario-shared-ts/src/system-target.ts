@@ -70,6 +70,7 @@ export function systemTarget<S>(
     title: definition.title,
     domain: definition.domain,
     sources: definition.sources,
+    system: definition.system.name,
     mechanisms: definition.mechanisms,
     fidelities: fidelitiesOf(definition),
     simulated: true,

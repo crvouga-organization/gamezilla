@@ -1,0 +1,38 @@
+// @io-wall-ok filesystem
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPOSITORY } from './catalog-files';
+import type { RepositoryFacts } from './participation';
+
+const SYSTEM = /\bdefineSystem\s*[<(]/;
+const KERNEL = 'pkgs/harness-root-shared-ts/';
+const SCENARIOS = /^libs\/[^/]+-scenarios-harness-ts\//;
+const BOUNDARY = /^.+-root-shared-ts$/;
+
+function systemFiles(): readonly string[] {
+  return [...new Bun.Glob('{libs,pkgs}/*/src/**/*.ts').scanSync(REPOSITORY)]
+    .filter((path) => !path.startsWith(KERNEL) && !SCENARIOS.test(path))
+    .filter((path) => SYSTEM.test(readFileSync(join(REPOSITORY, path), 'utf8')))
+    .sort();
+}
+
+export function repositoryFacts(): RepositoryFacts {
+  return {
+    systems: systemFiles(),
+    boundaries: readdirSync(join(REPOSITORY, 'pkgs'))
+      .filter((name) => BOUNDARY.test(name))
+      .map((name) => `pkgs/${name}`)
+      .sort(),
+    exists: (path) => existsSync(join(REPOSITORY, path)),
+  };
+}
+
+export function scenarioPackages(): readonly string[] {
+  return readdirSync(join(REPOSITORY, 'libs'))
+    .filter((name) => name.endsWith('-scenarios-harness-ts'))
+    .filter((name) =>
+      existsSync(join(REPOSITORY, 'libs', name, 'src/targets.ts'))
+    )
+    .map((name) => `libs/${name}`)
+    .sort();
+}

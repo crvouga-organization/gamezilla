@@ -25,7 +25,7 @@ export async function replayRegressionCase(
   targets: readonly ScenarioTarget[],
   limits: ExecutionLimits | null
 ): Promise<RegressionVerdict> {
-  const { id, replay, performedSteps } = regression;
+  const { id, replay, stepsBeforeFailure } = regression;
   const target = targets.find((known) => known.id === replay.scenario.target);
   if (target === undefined)
     return {
@@ -50,12 +50,12 @@ export async function replayRegressionCase(
             : 'broken-differently',
         detail: `${failure.invariant ?? failure.kind}: ${failure.message}`,
       };
-    return commands.applied === performedSteps
+    return commands.applied >= stepsBeforeFailure
       ? { id, status: 'holds', detail: regression.summary }
       : {
           id,
           status: 'drifted',
-          detail: `it performed ${String(commands.applied)} steps instead of ${String(performedSteps)}, so it no longer exercises what it did`,
+          detail: `only ${String(commands.applied)} of the ${String(stepsBeforeFailure)} steps that led to the failure still run, so it no longer exercises what it did`,
         };
   } catch (error) {
     if (!(error instanceof IncompatibleReplay)) throw error;

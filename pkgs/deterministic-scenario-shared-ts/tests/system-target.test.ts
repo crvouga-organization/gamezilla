@@ -153,12 +153,22 @@ describe('a target that hides something is refused', () => {
         ...target,
         sources: [],
         simulation: ' ',
+        actions: target.actions.map((action) => ({
+          ...action,
+          fault: {
+            fault: 'timeout',
+            boundary: 'post office',
+            level: 'ordinary',
+            contract: 'Post can be late.',
+          },
+        })),
         invariants: [first, { ...first, contract: '' }],
       })
     ).toEqual([
       'test/mailbox@sound: invariant mailbox.nothing-invented is listed twice',
       'test/mailbox@sound: mailbox.nothing-invented states no contract',
       'test/mailbox@sound: name the packages this target exercises',
+      'test/mailbox@sound: a target needs an action that is no fault',
       'test/mailbox@sound: describe what the simulation leaves out',
     ]);
   });

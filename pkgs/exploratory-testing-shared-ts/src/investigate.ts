@@ -15,11 +15,19 @@ import { minimize } from './minimize';
 
 export type InvestigationBudget = {
   readonly now: () => number;
+  readonly stopRequested?: () => boolean;
   readonly limits: ExecutionLimits | null;
   readonly minimizeMs: number;
   readonly maxReplays: number;
   readonly confirmations: number;
 };
+
+export function timeIsUp(
+  { now, stopRequested }: InvestigationBudget,
+  deadlineMs: number
+): boolean {
+  return stopRequested?.() === true || now() >= deadlineMs;
+}
 
 export async function investigate(args: {
   readonly target: ScenarioTarget;
@@ -39,13 +47,13 @@ export async function investigate(args: {
   };
   const first = await confirm({ ...replays, scenario: original.scenario });
   const reproducible = first.reproduced > 0;
+  const deadlineMs = budget.now() + budget.minimizeMs;
   const reduced = reproducible
     ? await minimize({
         target,
         outcome: args.smallest,
         maxReplays: budget.maxReplays,
-        now: budget.now,
-        deadlineMs: budget.now() + budget.minimizeMs,
+        expired: () => timeIsUp(budget, deadlineMs),
         limits: budget.limits,
       })
     : { outcome: original, replays: 0, exhausted: false };
