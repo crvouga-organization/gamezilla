@@ -22,7 +22,7 @@ export function DailyPractice(
       fallback={
         <>
           <Show when={!props.disabled}>
-            <Section purpose="navigation">
+            <Section purpose="boardControls">
               <Action
                 purpose="alternative"
                 label={t`Daily word puzzle`}
@@ -38,7 +38,9 @@ export function DailyPractice(
         const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
         return (
           <>
-            <Narrative purpose="body">{t`Daily word puzzle · ${puzzle().title} · ${puzzle().difficulty}`}</Narrative>
+            <Section purpose="hint">
+              <Narrative purpose="body">{t`Daily word puzzle · ${puzzle().title} · ${puzzle().difficulty}`}</Narrative>
+            </Section>
             <WordTilesDrill
               definition={puzzle().definition}
               lexicon={lexicon}

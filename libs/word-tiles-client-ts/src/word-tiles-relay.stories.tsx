@@ -8,13 +8,8 @@ import {
   encodePuzzle,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
-import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import {
-  createJSXDecorator,
-  type Meta,
-  type StoryObj,
-} from 'storybook-solidjs-vite';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { STORY_LEXICON } from './word-tiles-board-view.example';
 import { DailyPractice } from './word-tiles-daily';
 import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';
@@ -25,13 +20,6 @@ const meta = {
   id: 'screens-games-word-tiles-relay',
   title: 'Screens/Space/Boards/Word Tiles/Daily and relay',
   component: WordTilesPuzzlePlayerView,
-  decorators: [
-    createJSXDecorator((Story) => (
-      <Region purpose="boardEditor">
-        <Story />
-      </Region>
-    )),
-  ],
   loaders: [
     async () => {
       await loadLexicon(DEFAULT_LEXICON_KEY);

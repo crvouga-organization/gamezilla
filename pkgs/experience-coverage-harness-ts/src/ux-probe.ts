@@ -7,6 +7,9 @@ import type {
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
+/** What may reach the side of a phone: a playing surface or a scrolling strip. */
+const BLEEDS =
+  '[data-component$="Board"], [data-component="CardTable"], [data-board-theme], [data-paddle], canvas, [role="grid"], [role="tablist"], [data-component="GameMoveList"], [data-component="MoveStrip"]';
 const REPEATED =
   'li, tr, [role="listitem"], [role="row"], [role="option"], [role="menuitem"], [role="tab"], [role="radio"], [data-component="MenuRow"], [data-component="VirtualListContent"], [data-component$="Row"], nav';
 const CARD = '[data-component="Card"]';
@@ -25,8 +28,17 @@ function squash(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
+/** Kept for assistive technology in a one-pixel box until it takes focus. */
+function clipped(el: Element): boolean {
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    if (node.clientWidth > 2 || node.clientHeight > 2) continue;
+    if (getComputedStyle(node).overflow === 'hidden') return true;
+  }
+  return false;
+}
+
 function shown(el: Element): boolean {
-  if (el.closest(HIDDEN)) return false;
+  if (el.closest(HIDDEN) || clipped(el)) return false;
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
     return false;
   const box = el.getBoundingClientRect();
@@ -99,6 +111,7 @@ function controlOf(el: Element): UxControl {
       el.getAttribute('aria-busy') === 'true',
     repeated,
     board: el.closest(BOARD) !== null,
+    bleeds: el.closest(BLEEDS) !== null,
     chrome: el.closest('header, [role="banner"]') !== null,
     truncated:
       !repeated && el.matches('button, a[href], [role="button"]') && cut(el),

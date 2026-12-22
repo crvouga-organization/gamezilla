@@ -93,6 +93,27 @@
   min-height: var(--ui-control-size-md);
 }
 
+[data-quoridor-confirmation="true"] {
+  @container game-column (max-width: 879px) {
+    padding-inline-end: var(--ui-space-3);
+  }
+}
+[data-quoridor-mode] > [data-quoridor-coordinates] {
+  @container game-column (width < 550px) or (
+    (width < 880px) and (height >= 540px)
+  ) {
+    padding-inline-end: var(--ui-space-1);
+  }
+}
+[data-quoridor-mode]:has(> [data-quoridor-coordinates])
+  > [data-quoridor-tools] {
+  @container game-column (width < 550px) or (
+    (width < 880px) and (height >= 540px)
+  ) {
+    padding-inline-start: var(--ui-space-3);
+  }
+}
+
 [data-quoridor-access]:not(:focus-within) {
   position: absolute;
   inline-size: 1px;

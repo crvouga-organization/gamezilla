@@ -82,7 +82,7 @@ export function WordTilesDrill(props: {
   }
   return (
     <>
-      <Section purpose="navigation">
+      <Section purpose="boardControls">
         <Action
           purpose="alternative"
           label={props.library ? t`Back to puzzle` : t`Back to review`}

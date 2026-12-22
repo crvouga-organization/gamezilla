@@ -11,6 +11,7 @@ export type UxControl = {
   readonly explained: boolean;
   readonly repeated: boolean;
   readonly board: boolean;
+  readonly bleeds: boolean;
   readonly chrome: boolean;
   readonly truncated: boolean;
   readonly iconOnly: boolean;
@@ -65,7 +66,8 @@ export type UxRule =
   | 'too-many-type-styles'
   | 'near-miss-alignment'
   | 'nested-cards'
-  | 'small-touch-target';
+  | 'small-touch-target'
+  | 'control-at-screen-edge';
 
 export type UxFinding = {
   readonly rule: UxRule;
@@ -95,6 +97,8 @@ export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'near-miss-alignment': 'Gestalt continuity: edges align or clearly differ',
   'nested-cards': 'Material 3 Cards: a card does not contain another card',
   'small-touch-target': 'WCAG 2.5.5: touch targets are at least 44 by 44',
+  'control-at-screen-edge':
+    'Apple HIG Layout and Material 3 Layout: controls keep the side margin',
 };
 
 export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set<UxRule>([
@@ -107,6 +111,7 @@ export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set<UxRule>([
 const TOUCH_WIDTH = 480;
 const TOUCH_EDGE = 44;
 const TOUCH_TOLERANCE = 0.5;
+const EDGE_MARGIN = 4;
 const MAX_LINE_CHARACTERS = 90;
 const MAX_TYPE_STYLES = 8;
 const MAX_CHOICES = 12;
@@ -259,6 +264,30 @@ function touchFindings(page: UxStructure): UxFinding[] {
     }));
 }
 
+/**
+ * A control that starts against one side of a phone screen. Rows that span the
+ * screen on purpose reach both sides, and a control scrolled out of a strip
+ * starts beyond the edge, so neither counts.
+ */
+function edgeFindings(page: UxStructure): UxFinding[] {
+  const { width } = page.viewport;
+  if (width > TOUCH_WIDTH) return [];
+  return page.controls
+    .filter((control) => {
+      if (control.bleeds || control.chrome || control.inline) return false;
+      const before = control.rect.x;
+      const after = width - (control.rect.x + control.rect.width);
+      if (before < 0 || after < 0) return false;
+      return before < EDGE_MARGIN !== after < EDGE_MARGIN;
+    })
+    .map((control) => ({
+      rule: 'control-at-screen-edge',
+      target: control.target,
+      detail: `"${control.name}" touches the side of the screen`,
+      weight: 3,
+    }));
+}
+
 function readingFindings(page: UxStructure): UxFinding[] {
   const out: UxFinding[] = [];
   for (const text of page.texts) {
@@ -329,6 +358,7 @@ export function evaluateUxStructure(page: UxStructure): readonly UxFinding[] {
     ...readingFindings(page),
     ...layoutFindings(page),
     ...touchFindings(page),
+    ...edgeFindings(page),
   ].sort((a, b) => b.weight - a.weight);
 }
 

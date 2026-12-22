@@ -46,6 +46,14 @@
   min-width: 0;
   align-self: center;
 }
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 540px)
+) {
+  :where(.content, .tools)
+    :is([data-component="GameActionBar"], [data-component="GameActions"]) {
+    padding-inline: var(--ui-space-3);
+  }
+}
 
 .players,
 .tools {

@@ -36,8 +36,12 @@
   justify-content: center;
   gap: var(--ui-space-1) var(--ui-space-2);
   width: min(100%, 28rem);
-  padding-inline: var(--ui-space-2);
+  padding-inline: var(--ui-space-3);
   box-sizing: border-box;
+}
+/* The row holds the margin, so an action group inside it adds none. */
+.pair .actions > * {
+  padding-inline: 0;
 }
 .segments {
   width: 100%;

@@ -91,7 +91,7 @@ export function RouteControls(props: {
       <Show when={props.board.training?.example}>
         {(example) => <ExampleControls example={example()} />}
       </Show>
-      <Section purpose="pair">
+      <Section purpose="boardControls">
         <Show
           when={props.routes.player() !== null}
           fallback={

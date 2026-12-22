@@ -128,6 +128,17 @@ export const recipes = {
   },
   tools: { direction: 'horizontal', wrap: true, gap: 'xs' },
   exercise: { direction: 'vertical', kind: 'well', padding: 'sm', gap: 'xs' },
+  /**
+   * Controls beside a board. A phone board reaches both screen edges, so
+   * these keep the side margin the board gives up.
+   */
+  boardControls: {
+    direction: 'horizontal',
+    wrap: true,
+    align: 'center',
+    gap: 'xs',
+    paddingX: { base: 'md', lg: 'none' },
+  },
   pair: {
     direction: 'horizontal',
     gap: 'xs',
