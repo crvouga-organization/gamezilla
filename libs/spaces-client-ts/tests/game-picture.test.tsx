@@ -3,8 +3,11 @@ import {
   GamePicture,
   loadGamePictures,
 } from '@pkgs/collab-ui-client-ts/game-picture';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+
+const PHONE = { width: 390, height: 844 };
 
 afterEach(cleanup);
 
@@ -19,10 +22,10 @@ const picture = (page: Element) =>
 
 test('a picture on its way holds its square, or shows the printed one', async () => {
   const { container } = render(() => (
-    <>
+    <TaskContext scope="content" viewport={PHONE}>
       <GamePicture game="first" />
       <GamePicture game="second" meanwhile={meanwhile} />
-    </>
+    </TaskContext>
   ));
   expect(picture(container)).toBeNull();
   expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(1);
@@ -38,7 +41,11 @@ test('a picture on its way holds its square, or shows the printed one', async ()
 
 test('a picture already downloaded is whole on its first paint', async () => {
   await loadGamePictures();
-  const { container } = render(() => <GamePicture game="third" />);
+  const { container } = render(() => (
+    <TaskContext scope="content" viewport={PHONE}>
+      <GamePicture game="third" />
+    </TaskContext>
+  ));
   expect(picture(container)?.querySelector('svg')).not.toBeNull();
   expect(picture(container)?.getAttribute('data-size')).toBe('md');
 });
