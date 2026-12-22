@@ -12,6 +12,8 @@ const MIN_MODAL_WIDTH_PX = 200;
 
 const SMALL_MODAL_INSET_PX = 20;
 
+const INSET_MODAL_FLOOR_PX = 280;
+
 function availableWidth(layoutWidth: number, marginPx: number): number {
   const gutter = marginPx * 2;
   return Math.max(0, layoutWidth - gutter);
@@ -28,7 +30,12 @@ export function resolveModalLayoutWidth(
     return Math.max(MIN_MODAL_WIDTH_PX, available);
   }
   const bucket = MODAL_WIDTH_PX[size];
-  const room = inset ? available - SMALL_MODAL_INSET_PX * 2 : available;
+  const room = inset
+    ? Math.max(
+        available - SMALL_MODAL_INSET_PX * 2,
+        Math.min(available, INSET_MODAL_FLOOR_PX)
+      )
+    : available;
   const clamped = Math.min(bucket, room);
   return Math.max(MIN_MODAL_WIDTH_PX, clamped);
 }
