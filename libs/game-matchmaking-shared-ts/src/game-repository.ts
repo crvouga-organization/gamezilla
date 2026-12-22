@@ -16,7 +16,6 @@ import { multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { rateFinishedGame } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
-import { turnTimesSince } from './turn-times';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
 
@@ -61,6 +60,16 @@ export function readMultiplayerCommandReceipt(
 
 function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
+}
+
+function unsavedTurnTimes(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): string | undefined {
+  const unsaved = (after.turn_times ?? '')
+    .split(';')
+    .filter((entry) => Number.parseInt(entry, 10) > before.revision);
+  return unsaved.length === 0 ? undefined : `${unsaved.join(';')};`;
 }
 
 function updateGameRow(
@@ -213,8 +222,7 @@ export class MultiplayerGameRepository {
         : ended
           ? stopMultiplayerClock(before, after, nowMs)
           : after;
-    const turnTime =
-      write.turnTime ?? turnTimesSince(after.turn_times, before.revision);
+    const turnTime = write.turnTime ?? unsavedTurnTimes(before, after);
     const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {
       await written;

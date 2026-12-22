@@ -9,7 +9,6 @@ import {
 } from '@libs/game-matchmaking-shared-ts/match-room';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
-import { turnTimesSince } from '@libs/game-matchmaking-shared-ts/turn-times';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
   mutationEnvFor,
@@ -154,12 +153,4 @@ test('the saved game coming back to the room does not store a reading twice', as
   } finally {
     await match.db.disconnect();
   }
-});
-
-test('only readings after the saved move are new', () => {
-  const text = '3,white,4000,296000;4,black,6500,293500;';
-  expect(turnTimesSince(text, 2)).toBe(text);
-  expect(turnTimesSince(text, 3)).toBe('4,black,6500,293500;');
-  for (const none of [turnTimesSince(text, 4), turnTimesSince(null, 0)])
-    expect(none).toBeUndefined();
 });

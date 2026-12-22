@@ -7,8 +7,8 @@ import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import { encodeTurnTime } from './multiplayer-clock';
 import { simulationExecutionSchema } from './simulation-execution';
-import { turnTimesAfterMove } from './turn-times';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
@@ -151,6 +151,19 @@ function keepRoomFacts(
   };
 }
 
+function turnTimesAfterMove(
+  before: MatchRoomGame,
+  after: MatchRoomGame
+): Pick<MatchRoomGame, 'turn_times'> {
+  const reading = encodeTurnTime(
+    multiplayerGameFromRoom(before),
+    multiplayerGameFromRoom(after)
+  );
+  return reading === undefined
+    ? {}
+    : { turn_times: `${before.turn_times ?? ''}${reading}` };
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
@@ -177,11 +190,10 @@ function applyMatchMoveDelta(
       : { draw_offer_by: delta.draw_offer_by }),
     ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
   };
-  const times = turnTimesAfterMove(
-    multiplayerGameFromRoom(current),
-    multiplayerGameFromRoom(next)
-  );
-  return { ...state, [MATCH_GAME_KEY]: { ...next, ...times } };
+  return {
+    ...state,
+    [MATCH_GAME_KEY]: { ...next, ...turnTimesAfterMove(current, next) },
+  };
 }
 
 function decideClientMove(
