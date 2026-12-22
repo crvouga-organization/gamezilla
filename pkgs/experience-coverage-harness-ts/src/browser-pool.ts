@@ -19,6 +19,7 @@ import {
   collectGeometryInPage,
   runAuditTreeInPage,
   runStructureInPage,
+  waitForStillLayout,
 } from './page-audit';
 
 const READY_TIMEOUT_MS = 15_000;
@@ -405,6 +406,14 @@ export async function showStory(options: CaptureStoryOptions): Promise<void> {
   options.handle.visited.add(options.storyId);
 }
 
+async function waitForSettledPage(handle: WorkerPageHandle): Promise<void> {
+  if (!handle.fontsReady) {
+    await handle.page.evaluate(() => document.fonts.ready);
+    handle.fontsReady = true;
+  }
+  await waitForStillLayout(handle.page);
+}
+
 export async function captureStoryFrame(
   options: CaptureStoryOptions
 ): Promise<CapturedStoryFrame> {
@@ -418,10 +427,7 @@ export async function captureStoryFrame(
   handle.visited.add(storyId);
   const readyMs = now() - tReady;
   const tFonts = now();
-  if (!handle.fontsReady) {
-    await handle.page.evaluate(() => document.fonts.ready);
-    handle.fontsReady = true;
-  }
+  await waitForSettledPage(handle);
   const fontsMs = now() - tFonts;
   const tDom = now();
   const domBundle = await handle.page.evaluate<BrowserStage1DomBundle>(
