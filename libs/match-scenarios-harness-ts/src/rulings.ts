@@ -227,12 +227,6 @@ function judgeAborting({ account, choice, nowMs }: Case): Verdict {
   );
 }
 
-const LEAVING = {
-  abort: judgeAborting,
-  resign: judgeResigning,
-  withdraw: judgeWithdrawing,
-} as const;
-
 function judgeRematch(at: Case, kind: Deed['kind']): Verdict {
   const { account, person, hindrances } = at;
   const { ending, rematchBy, seats } = account;
@@ -264,25 +258,21 @@ function judgeOver(at: Case, deed: Deed, justNow: boolean): Verdict {
   return refused(OVER);
 }
 
+const WHILE_PLAYED: Readonly<
+  Partial<Record<Deed['kind'], (at: Case) => Verdict>>
+> = {
+  abort: judgeAborting,
+  resign: judgeResigning,
+  withdraw: judgeWithdrawing,
+  'offer-draw': agreeToDraw,
+  'accept-draw': (at) => offered(at) ?? agreeToDraw(at),
+  'decline-draw': (at) => offered(at) ?? counts({ ...at.account, drawBy: [] }),
+};
+
 function judgeUnfinished(at: Case, deed: Deed): Verdict {
-  switch (deed.kind) {
-    case 'move':
-      return judgeMove(at, deed);
-    case 'setup':
-      return judgeSetup(at, deed.setup);
-    case 'abort':
-    case 'resign':
-    case 'withdraw':
-      return LEAVING[deed.kind](at);
-    case 'offer-draw':
-      return agreeToDraw(at);
-    case 'accept-draw':
-      return offered(at) ?? agreeToDraw(at);
-    case 'decline-draw':
-      return offered(at) ?? counts({ ...at.account, drawBy: [] });
-    default:
-      return counts(at.account);
-  }
+  if (deed.kind === 'move') return judgeMove(at, deed);
+  if (deed.kind === 'setup') return judgeSetup(at, deed.setup);
+  return WHILE_PLAYED[deed.kind]?.(at) ?? counts(at.account);
 }
 
 export function isRematch({ kind }: Deed): boolean {
