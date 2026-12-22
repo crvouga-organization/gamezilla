@@ -362,3 +362,75 @@ test('enlarged WordTileBoard sets scrollbar gutters before first paint so square
     env.restore();
   }
 });
+
+function renderCompactWordTileStage() {
+  const view = render(() => (
+    <div data-game-fixed="true">
+      <div data-board-workspace="true">
+        <div data-game-board="" data-testid="board-region">
+          <div data-game-board-content="" data-testid="board-content">
+            <WordTileWorkspace
+              task="match"
+              board={
+                <WordTileBoard
+                  label="Word board"
+                  testId="game-session-board"
+                  columnLabels={['a', 'b']}
+                  rowLabels={['1', '2']}
+                  squareText={() => ''}
+                  cells={COMPACT_CELLS}
+                />
+              }
+              rack={<div data-testid="rack-slot" />}
+              actions={<div data-testid="actions-slot" />}
+              feedback={<div data-testid="feedback-slot" />}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  ));
+  const region = view.getByTestId('board-region');
+  const content = view.getByTestId('board-content');
+  const workspace = view.container.querySelector<HTMLElement>(
+    '[data-word-tile-workspace]'
+  );
+  const viewport = view.container.querySelector<HTMLDivElement>(
+    '[role="region"][data-enlarged="true"]'
+  );
+  if (!workspace || !viewport)
+    throw new Error('Missing WordTileWorkspace or viewport');
+  Object.defineProperty(region, 'clientHeight', { value: 640 });
+  Object.defineProperty(content, 'offsetHeight', { value: 640 });
+  Object.defineProperty(workspace, 'offsetHeight', { value: 400 });
+  Object.defineProperties(viewport, {
+    clientWidth: { configurable: true, value: 375 },
+    offsetWidth: { configurable: true, value: 390 },
+    clientHeight: { configurable: true, value: 249 },
+    offsetHeight: { configurable: true, value: 264 },
+  });
+  return { workspace, viewport };
+}
+
+test('enlarged WordTileBoard defers gutter writes until flush so WordTileWorkspace reads before styles mutate', async () => {
+  const env = stubCompactViewportObservers();
+  try {
+    const { workspace, viewport } = renderCompactWordTileStage();
+    let gutterDuringWorkspaceRead: string | undefined;
+    workspace.getBoundingClientRect = () => {
+      gutterDuringWorkspaceRead = viewport.style.getPropertyValue(
+        '--word-tile-gutter-y'
+      );
+      return new DOMRect(0, 0, 390, 400);
+    };
+
+    await Promise.resolve();
+    expect(gutterDuringWorkspaceRead).toBe('');
+    expect(viewport.style.getPropertyValue('--word-tile-gutter-y')).toBe(
+      '15px'
+    );
+    expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('640px');
+  } finally {
+    env.restore();
+  }
+});

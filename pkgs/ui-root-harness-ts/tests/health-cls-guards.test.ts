@@ -55,3 +55,22 @@ test('compact PuzzleScreen bounds PuzzleTimeline and PuzzleInfo to independent f
     /& > \[data-component="PuzzleInfo"\] \{[^}]*flex:\s*1 1 0;[^}]*min-width:\s*0;/s
   );
 });
+
+test('phone horizontal GameMoveList takes leading earlier-moves out of flex flow so the move strip never shifts at ply 41', () => {
+  const css = readPkgCss(
+    'game-ui-client-ts/src/game-move-list/game-move-list.module.css'
+  );
+  const narrow = css.slice(
+    css.indexOf('@container game-column (max-width: 879.98px)')
+  );
+  expect(narrow).toMatch(
+    /& > :not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
+  );
+});
+
+test('BattleshipConfirmationSlot clips its inner content so lock-on countdown never inflates scrollHeight', () => {
+  const css = readPkgCss(
+    'game-board-ui-client-ts/src/battleship-target-layout/battleship-target-layout.module.css'
+  );
+  expect(css).toMatch(/\.confirmationSlot\s*\{[^}]*overflow:\s*clip;/s);
+});
