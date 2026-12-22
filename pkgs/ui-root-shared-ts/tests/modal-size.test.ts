@@ -30,6 +30,14 @@ describe('resolveModalLayoutWidth', () => {
     );
   });
 
+  test('an inset modal keeps room for its buttons on the narrowest phones', () => {
+    expect(resolveModalLayoutWidth('small', 320, margin, true)).toBe(280);
+    expect(resolveModalLayoutWidth('small', 320, margin, true)).toBeLessThan(
+      resolveModalLayoutWidth('fullWidth', 320, margin)
+    );
+    expect(resolveModalLayoutWidth('small', 260, margin, true)).toBe(228);
+  });
+
   test('a small modal without inset takes the whole room on a phone', () => {
     expect(resolveModalLayoutWidth('small', 390, margin)).toBe(
       390 - margin * 2

@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import type { FloatingMenuContent } from '@pkgs/ui-root-client-ts/floating-menu-content';
 import { estimateFloatingMenuHeight } from '@pkgs/ui-root-client-ts/floating-menu-estimate-height';
-import { computeFloatingMenuPosition } from '@pkgs/ui-root-client-ts/floating-menu-position';
+import {
+  computeFloatingMenuPosition,
+  floatingMenuBounds,
+} from '@pkgs/ui-root-client-ts/floating-menu-position';
 import { SettingsIcon } from '@pkgs/ui-root-client-ts/icons';
 import { nextMenuItemIndex } from '@pkgs/ui-root-shared-ts/floating-menu-keyboard';
 
@@ -97,6 +100,37 @@ describe('computeFloatingMenuPosition', () => {
         placement: 'top-end',
       }).top
     ).toBe(52);
+  });
+});
+
+describe('a menu taller than either side of its anchor', () => {
+  const short = { width: 915, height: 560 };
+  const anchor = { x: 855, y: 59, width: 44, height: 44 };
+
+  test('opens on the roomier side and scrolls instead of covering the anchor', () => {
+    const bounds = floatingMenuBounds({
+      anchor,
+      menuHeight: 500,
+      menuWidth: 320,
+      insets,
+      viewport: short,
+      placement: 'bottom-end',
+    });
+    expect(bounds.top).toBe(anchor.y + anchor.height + 6);
+    expect(bounds.top).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+    expect(bounds.maxHeight).toBe(short.height - 8 - bounds.top);
+  });
+
+  test('above the anchor it is capped to the room above it', () => {
+    const bounds = floatingMenuBounds({
+      anchor: { x: 855, y: 500, width: 44, height: 44 },
+      menuHeight: 900,
+      menuWidth: 320,
+      insets: { top: 44, bottom: 0 },
+      viewport: short,
+      placement: 'top-end',
+    });
+    expect(bounds.top + bounds.maxHeight).toBe(500 - 6);
   });
 });
 

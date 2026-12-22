@@ -36,45 +36,42 @@ export function floatingMenuBounds(opts: ComputeFloatingMenuPositionOptions) {
     opts.menuWidth,
     Math.max(0, opts.viewport.width - 2 * EDGE_MARGIN)
   );
-  const position = computeFloatingMenuPosition({ ...opts, menuWidth: width });
-  const bottom = opts.viewport.height - opts.insets.bottom - EDGE_MARGIN;
-  return { ...position, width, maxHeight: Math.max(0, bottom - position.top) };
+  const { top, left, edge } = placeMenu({ ...opts, menuWidth: width });
+  return { top, left, width, maxHeight: Math.max(0, edge - top) };
 }
 
-function opensBelow(
-  opts: ComputeFloatingMenuPositionOptions,
-  preferBelow: boolean,
-  gap: number
-): boolean {
-  const { anchor, menuHeight, insets, viewport } = opts;
-  const fitsBelow =
-    anchor.y + anchor.height + gap + menuHeight <=
-    viewport.height - insets.bottom - EDGE_MARGIN;
-  const fitsAbove = anchor.y - gap - menuHeight >= insets.top + EDGE_MARGIN;
-  return preferBelow ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
+function placeMenu(opts: ComputeFloatingMenuPositionOptions) {
+  const { anchor, menuHeight, menuWidth, insets, viewport } = opts;
+  const gap = opts.gap ?? DEFAULT_GAP;
+  const placement = opts.placement ?? 'bottom-end';
+  const floor = viewport.height - insets.bottom - EDGE_MARGIN;
+  const ceiling = insets.top + EDGE_MARGIN;
+  const belowTop = anchor.y + anchor.height + gap;
+  const aboveEdge = anchor.y - gap;
+  const fitsBelow = floor - belowTop >= menuHeight;
+  const fitsAbove = aboveEdge - ceiling >= menuHeight;
+  const below =
+    fitsBelow === fitsAbove
+      ? fitsBelow
+        ? placement.startsWith('bottom')
+        : floor - belowTop >= aboveEdge - ceiling
+      : fitsBelow;
+
+  const anchored = placement.endsWith('end')
+    ? anchor.x + anchor.width - menuWidth
+    : anchor.x;
+  const left = Math.max(
+    EDGE_MARGIN,
+    Math.min(anchored, viewport.width - menuWidth - EDGE_MARGIN)
+  );
+  return below
+    ? { top: belowTop, left, edge: floor }
+    : { top: Math.max(ceiling, aboveEdge - menuHeight), left, edge: aboveEdge };
 }
 
 export function computeFloatingMenuPosition(
   opts: ComputeFloatingMenuPositionOptions
 ): FloatingMenuPosition {
-  const { anchor, menuHeight, menuWidth, insets, viewport } = opts;
-  const gap = opts.gap ?? DEFAULT_GAP;
-  const placement = opts.placement ?? 'bottom-end';
-  const below = opensBelow(opts, placement.startsWith('bottom'), gap);
-  const alignEnd = placement.endsWith('end');
-
-  let top = below
-    ? anchor.y + anchor.height + gap
-    : anchor.y - menuHeight - gap;
-  const minTop = insets.top + EDGE_MARGIN;
-  const maxTop = viewport.height - insets.bottom - EDGE_MARGIN - menuHeight;
-  top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
-
-  let left = alignEnd ? anchor.x + anchor.width - menuWidth : anchor.x;
-  left = Math.max(
-    EDGE_MARGIN,
-    Math.min(left, viewport.width - menuWidth - EDGE_MARGIN)
-  );
-
+  const { top, left } = placeMenu(opts);
   return { top, left };
 }
