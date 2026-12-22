@@ -3,6 +3,7 @@ import type { PuzzleFeedHistoryFilter } from '@libs/game-puzzle-shared-ts/feed-c
 import type { PuzzlePickSource } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
 import {
   buildPuzzleBandCountSql,
+  buildPuzzleMatchedCountSql,
   buildPuzzlePoolArrivalReadSql,
   computeNextPuzzleLoading,
   PUZZLE_NEXT_MAX_BAND,
@@ -87,16 +88,54 @@ function useReadingSincePoolArrived(
   return isLoading;
 }
 
-function usePickOffset(args: {
-  readonly seed: Accessor<string>;
-  readonly rating: Accessor<number>;
-}) {
+type FeedFilter = {
+  readonly myId: Accessor<string>;
+  readonly historyFilter: Accessor<PuzzleFeedHistoryFilter>;
+  readonly themes: Accessor<readonly string[]>;
+  readonly halfWindow: Accessor<number>;
+};
+
+function useMatchedPuzzleCount(
+  args: FeedFilter & { readonly rating: Accessor<number> }
+): {
+  readonly count: Accessor<number>;
+  readonly isLoading: Accessor<boolean>;
+} {
+  const { namespace } = usePuzzleGame();
+  const { rows, isLoading } = createQuery(() =>
+    buildPuzzleMatchedCountSql({
+      namespace,
+      rating: args.rating(),
+      halfWindow: args.halfWindow(),
+      ownerId: args.myId(),
+      historyFilter: args.historyFilter(),
+      themes: args.themes(),
+      currentPuzzleId: null,
+    })
+  );
+  return {
+    count: createMemo(() => Number(rows()[0]?.value ?? 0)),
+    isLoading,
+  };
+}
+
+function usePickOffset(
+  args: FeedFilter & {
+    readonly seed: Accessor<string>;
+    readonly rating: Accessor<number>;
+  }
+) {
   const { total: localPuzzleTotal, isLoading: totalLoading } =
     useLocalPuzzleTotal(args.rating);
+  const matched = useMatchedPuzzleCount(args);
   const pickOffset = createMemo(() =>
-    resolvePuzzlePickOffset(args.seed(), localPuzzleTotal())
+    resolvePuzzlePickOffset(args.seed(), matched.count())
   );
-  return { pickOffset, localPuzzleTotal, totalLoading };
+  return {
+    pickOffset,
+    localPuzzleTotal,
+    countsLoading: () => totalLoading() || matched.isLoading(),
+  };
 }
 
 type CandidateQueries = ReturnType<typeof usePuzzleCandidateQueries>;
@@ -104,6 +143,7 @@ type CandidateQueries = ReturnType<typeof usePuzzleCandidateQueries>;
 function useNextPick(args: {
   readonly seed: Accessor<string>;
   readonly rating: Accessor<number>;
+  readonly servesPlayed: Accessor<boolean>;
   readonly queries: CandidateQueries;
 }) {
   const { banded, fallback, exhausted } = args.queries;
@@ -114,6 +154,7 @@ function useNextPick(args: {
       exhausted: exhausted.rows(),
       rating: args.rating(),
       seed: args.seed(),
+      servesPlayed: args.servesPlayed(),
     })
   );
 }
@@ -170,27 +211,32 @@ export function useNextPuzzleId(args: {
   const { profileRd, isLoading: profileLoading } =
     usePuzzleProfileRatings(myId);
   const halfWindow = createMemo(() => puzzleSelectionHalfWindow(profileRd()));
-  const { pickOffset, localPuzzleTotal, totalLoading } = usePickOffset({
+  const filter: FeedFilter = {
+    myId,
+    historyFilter: () => config().historyFilter,
+    themes: () => config().themes,
+    halfWindow,
+  };
+  const { pickOffset, localPuzzleTotal, countsLoading } = usePickOffset({
+    ...filter,
     seed: args.seed,
     rating,
   });
   const { banded, fallback, exhausted } = usePuzzleCandidateQueries({
+    ...filter,
     rating,
-    myId,
     currentPuzzleId: args.currentPuzzleId,
     pickOffset,
-    historyFilter: () => config().historyFilter,
-    themes: () => config().themes,
-    halfWindow,
   });
   const pick = useNextPick({
     seed: args.seed,
     rating,
+    servesPlayed: () => config().historyFilter !== 'neverSeen',
     queries: { banded, fallback, exhausted },
   });
   const puzzleId = createMemo(() => pick().puzzleId);
   const loading = useNextPuzzleLoading({
-    waiting: () => ratingLoading() || profileLoading() || totalLoading(),
+    waiting: () => ratingLoading() || profileLoading() || countsLoading(),
     queries: { banded, fallback, exhausted },
     myId,
     puzzleId,
