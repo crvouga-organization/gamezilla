@@ -19,6 +19,7 @@ export type InteractionRecorderArgs = {
   interactionsReady: Accessor<boolean>;
   canRecord: Accessor<boolean>;
   attemptKey: Accessor<string | null>;
+  attemptDecided: Accessor<boolean>;
 };
 
 type Ref<T> = { current: T };
@@ -37,12 +38,13 @@ function useRecordStarted(args: {
       if (key === null || !r.canRecord() || args.myId().length === 0)
         return null;
       if (!r.interactionsReady() || r.status() === 'loading') return null;
-      return { key, solving: r.status() === PUZZLE_PLAY_STATUS.solving };
+      const solving = r.status() === PUZZLE_PLAY_STATUS.solving;
+      return { key, begins: solving && !r.attemptDecided() };
     },
     (attempt) => {
       if (attempt === null || handledRef.current === attempt.key) return;
       handledRef.current = attempt.key;
-      if (!attempt.solving) return;
+      if (!attempt.begins) return;
       untrack(() => {
         if (!hasPendingPlay(r.interactions(), r.puzzleId())) args.append();
       });
