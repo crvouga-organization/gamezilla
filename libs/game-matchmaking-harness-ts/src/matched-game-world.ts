@@ -19,6 +19,7 @@ import {
   awaitGameGroup,
   awaitGameMatch,
   givenOpponentSearch,
+  givenSearchForStakes,
 } from './multiplayer-fixtures';
 import { multiplayerGameCaughtUp, multiplayerView } from './multiplayer-reads';
 import { present } from './present-value';
@@ -81,21 +82,9 @@ export async function pairMatchedGame(w: HarnessWorld, pairing: Pairing) {
   const { first, second, timeControl } = pairing;
   await pairing.people(w, [first, second]);
   const [firstStakes, secondStakes] = pairing.stakes ?? [];
-  await w.s.apply(
-    givenOpponentSearch,
-    first,
-    timeControl,
-    undefined,
-    firstStakes
-  );
+  await w.s.apply(givenSearchForStakes, first, timeControl, firstStakes);
   await w.s.advanceTime(1);
-  await w.s.apply(
-    givenOpponentSearch,
-    second,
-    timeControl,
-    undefined,
-    secondStakes
-  );
+  await w.s.apply(givenSearchForStakes, second, timeControl, secondStakes);
   await w.s.apply(awaitGameMatch, first, second, true);
   await w.s.until((s) => multiplayerGameCaughtUp(s, first));
   await sameBoards(w, first, second);

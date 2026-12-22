@@ -18,32 +18,53 @@ import { chooseKnownSetups } from './multiplayer-setups';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 
+async function holdSearch(
+  s: ProductHarness,
+  actor: string,
+  search: {
+    readonly requestId: string;
+    readonly timeControl: string;
+    readonly stakes?: PlayStakes | undefined;
+  }
+) {
+  await holdOpponentPool(s);
+  const spaceId = await multiplayerSpaceId(s, actor);
+  return multiplayerFixture(s, actor, async (tx, env) => {
+    await findOpponentMutation.run(
+      { tx, env },
+      { ...search, spaceId: spaceId ?? 'no-space' }
+    );
+    return [env.actorId];
+  });
+}
+
 export const givenOpponentSearch = scenarioAction<
-  [actor: string, timeControl: string, requestId?: string, stakes?: PlayStakes]
+  [actor: string, timeControl: string, requestId?: string]
 >({
   name: 'givenOpponentSearch',
-  act: async (
+  act: (
     s,
     actor: string,
     timeControl: string,
-    requestId = s.session.ports.createId(),
-    stakes?: PlayStakes
-  ) => {
-    await holdOpponentPool(s);
-    const spaceId = await multiplayerSpaceId(s, actor);
-    return multiplayerFixture(s, actor, async (tx, env) => {
-      await findOpponentMutation.run(
-        { tx, env },
-        {
-          requestId,
-          timeControl,
-          stakes,
-          spaceId: spaceId ?? 'no-space',
-        }
-      );
-      return [env.actorId];
-    });
-  },
+    requestId = s.session.ports.createId()
+  ) => holdSearch(s, actor, { requestId, timeControl }),
+});
+
+export const givenSearchForStakes = scenarioAction<
+  [actor: string, timeControl: string, stakes: PlayStakes | undefined]
+>({
+  name: 'givenSearchForStakes',
+  act: (
+    s,
+    actor: string,
+    timeControl: string,
+    stakes: PlayStakes | undefined
+  ) =>
+    holdSearch(s, actor, {
+      requestId: s.session.ports.createId(),
+      timeControl,
+      stakes,
+    }),
 });
 
 export const pairGameOpponents = scenarioAction<

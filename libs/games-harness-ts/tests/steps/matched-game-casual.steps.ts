@@ -17,7 +17,7 @@ import { present } from '../present-value';
 import { gameOf } from './game-world';
 import {
   firstMoves,
-  pairedAt,
+  pairedFor,
   readyPeople,
   timeControlFor,
 } from './matched-game';
@@ -41,10 +41,12 @@ Given(
       string,
     ]
   ) => {
-    await pairedAt(w, first, second, clock, [
-      stakesNamed(asked),
-      stakesNamed(answered),
-    ]);
+    await pairedFor(w, {
+      first,
+      second,
+      clock,
+      stakes: [stakesNamed(asked), stakesNamed(answered)],
+    });
     await firstMoves(w);
   }
 );
