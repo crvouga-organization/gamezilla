@@ -6,6 +6,7 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   firstUsePackagePlugin,
   hybridNodePlugin,
+  nativeBigIntegerPlugin,
   packageResolvePlugin,
 } from './worker-module-plugins';
 
@@ -141,6 +142,7 @@ function buildOptions(
     logLevel: 'silent',
     plugins: [
       firstUsePackagePlugin(),
+      nativeBigIntegerPlugin(),
       hybridNodePlugin(),
       packageResolvePlugin(),
     ],

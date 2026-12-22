@@ -1,0 +1,909 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "games/battleship/matched": {
+      "title": "Battleship: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-battleship",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/battleship-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/battleship/rules": {
+      "title": "Battleship: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-battleship",
+      "sources": ["libs/battleship-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "prepare", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "battleship.accepts-exactly-the-preparations-the-rules-allow",
+        "battleship.ends-as-the-rules-say",
+        "battleship.moves-change-the-board-as-the-rules-say",
+        "battleship.offers-exactly-the-legal-moves",
+        "battleship.refuses-moves-the-rules-forbid",
+        "battleship.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/chess/matched": {
+      "title": "chess: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-chess",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/chess-game-shared-ts",
+        "libs/chess-rules-shared-ts",
+        "pkgs/chess-rules-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "sitOut", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/chess/rules": {
+      "title": "chess: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-chess",
+      "sources": [
+        "libs/chess-game-shared-ts",
+        "libs/chess-rules-shared-ts",
+        "pkgs/chess-rules-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
+      "faults": [],
+      "invariants": [
+        "chess.ends-as-the-rules-say",
+        "chess.mirrored-moves-mirror-the-result",
+        "chess.moves-change-the-board-as-the-rules-say",
+        "chess.offers-exactly-the-legal-moves",
+        "chess.refuses-moves-the-rules-forbid",
+        "chess.refuses-positions-the-game-cannot-have",
+        "chess.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/connect-four/matched": {
+      "title": "Connect Four: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-connect-four",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/connect-four-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/connect-four/rules": {
+      "title": "Connect Four: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-connect-four",
+      "sources": ["libs/connect-four-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "connect-four.ends-as-the-rules-say",
+        "connect-four.mirrored-moves-mirror-the-result",
+        "connect-four.moves-change-the-board-as-the-rules-say",
+        "connect-four.offers-exactly-the-legal-moves",
+        "connect-four.refuses-moves-the-rules-forbid",
+        "connect-four.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/hearts/matched": {
+      "title": "Hearts: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-hearts",
+      "sources": ["libs/game-matchmaking-shared-ts", "libs/hearts-shared-ts"],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/hearts/rules": {
+      "title": "Hearts: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-hearts",
+      "sources": ["libs/hearts-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "hearts.ends-as-the-rules-say",
+        "hearts.moves-change-the-board-as-the-rules-say",
+        "hearts.offers-exactly-the-legal-moves",
+        "hearts.refuses-moves-the-rules-forbid",
+        "hearts.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/quoridor-four/matched": {
+      "title": "Four-Player Quoridor: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-quoridor-four",
+      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/quoridor-four/rules": {
+      "title": "Four-Player Quoridor: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-quoridor-four",
+      "sources": ["libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "quoridor.ends-as-the-rules-say",
+        "quoridor.moves-change-the-board-as-the-rules-say",
+        "quoridor.offers-exactly-the-legal-moves",
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/quoridor-hill/matched": {
+      "title": "Four-Player King of the Hill: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-quoridor-hill",
+      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/quoridor-hill/rules": {
+      "title": "Four-Player King of the Hill: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-quoridor-hill",
+      "sources": ["libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "quoridor.ends-as-the-rules-say",
+        "quoridor.moves-change-the-board-as-the-rules-say",
+        "quoridor.offers-exactly-the-legal-moves",
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/quoridor/matched": {
+      "title": "Classic Quoridor: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-quoridor",
+      "sources": ["libs/game-matchmaking-shared-ts", "libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/quoridor/rules": {
+      "title": "Classic Quoridor: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-quoridor",
+      "sources": ["libs/quoridor-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
+      "faults": [],
+      "invariants": [
+        "quoridor.ends-as-the-rules-say",
+        "quoridor.mirrored-moves-mirror-the-result",
+        "quoridor.moves-change-the-board-as-the-rules-say",
+        "quoridor.offers-exactly-the-legal-moves",
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/word-tiles-3/matched": {
+      "title": "Word Tiles for three: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-word-tiles-3",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/word-tiles-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "sitOut", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/word-tiles-3/rules": {
+      "title": "Word Tiles for three: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-word-tiles-3",
+      "sources": ["libs/word-tiles-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
+      "faults": [],
+      "invariants": [
+        "word-tiles.ends-as-the-rules-say",
+        "word-tiles.moves-change-the-board-as-the-rules-say",
+        "word-tiles.offers-exactly-the-legal-moves",
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/word-tiles-4/matched": {
+      "title": "Word Tiles for four: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-word-tiles-4",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/word-tiles-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "sitOut", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/word-tiles-4/rules": {
+      "title": "Word Tiles for four: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-word-tiles-4",
+      "sources": ["libs/word-tiles-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
+      "faults": [],
+      "invariants": [
+        "word-tiles.ends-as-the-rules-say",
+        "word-tiles.moves-change-the-board-as-the-rules-say",
+        "word-tiles.offers-exactly-the-legal-moves",
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
+      ]
+    },
+    "games/word-tiles/matched": {
+      "title": "Word Tiles: a matched game from the first move to its result",
+      "domain": "matchmaking",
+      "system": "matched-word-tiles",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/word-tiles-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The rules and the decision of a matched move run. The database, clocks, ratings and the network are left out.",
+      "networks": [],
+      "actions": ["playOn", "race", "sitOut", "tryWrongMove"],
+      "faults": [],
+      "invariants": [
+        "matched-play.accepts-every-legal-move",
+        "matched-play.refuses-wrong-moves",
+        "matched-play.shows-what-the-rules-give"
+      ]
+    },
+    "games/word-tiles/rules": {
+      "title": "Word Tiles: the rules of play against an independent referee",
+      "domain": "gameplay",
+      "system": "rules-word-tiles",
+      "sources": ["libs/word-tiles-shared-ts"],
+      "mechanisms": ["model-based", "invariant", "metamorphic"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
+      "networks": [],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
+      "faults": [],
+      "invariants": [
+        "word-tiles.ends-as-the-rules-say",
+        "word-tiles.moves-change-the-board-as-the-rules-say",
+        "word-tiles.offers-exactly-the-legal-moves",
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
+      ]
+    }
+  },
+  "invariants": {
+    "battleship.accepts-exactly-the-preparations-the-rules-allow": {
+      "contract": "A secret preparation is accepted exactly when it is complete and keeps the placing rules, and it stays as it was placed.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the preparation and both answers",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.mirrored-moves-mirror-the-result": {
+      "contract": "Playing the mirrored move in the mirrored position gives the mirrored position and result.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the move, the position and both results",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "chess.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.refuses-positions-the-game-cannot-have": {
+      "contract": "A position the game cannot have is not recognized, and nothing can be played from it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the position and what the game does with it",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "connect-four.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/connect-four/play-connect-four.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "connect-four.mirrored-moves-mirror-the-result": {
+      "contract": "Playing the mirrored move in the mirrored position gives the mirrored position and result.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the move, the position and both results",
+      "basis": "specs/connect-four/play-connect-four.feature",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "connect-four.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/connect-four/play-connect-four.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "connect-four.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/connect-four/play-connect-four.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "connect-four.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/connect-four/play-connect-four.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "connect-four.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/connect-four/play-connect-four.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "matched-play.accepts-every-legal-move": {
+      "contract": "A legal move by the person to move is accepted, also when it ends the game.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "one matched game from the first move to its result",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the move, the position and the refusal or error",
+      "basis": "specs/games/matched-game-turns.feature, \"Only a move the game allows, by the person whose turn it is, changes the board\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "matched-play.refuses-wrong-moves": {
+      "contract": "A move by another person, for an older or newer position, against the rules or after the end is refused with a reason.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "one matched game from the first move to its result",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the move, who sent it and the reply",
+      "basis": "specs/games/matched-game-turns.feature, \"never moves the board twice\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "matched-play.shows-what-the-rules-give": {
+      "contract": "After every move a matched game shows the position, the turn and the winners the rules of the game give.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "one matched game from the first move to its result",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/games/matched-game-turns.feature and specs/games/shared-victories.feature, \"Every side sharing the best result is shown as a winner\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.mirrored-moves-mirror-the-result": {
+      "contract": "Playing the mirrored move in the mirrored position gives the mirrored position and result.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the move, the position and both results",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "quoridor.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.refuses-positions-the-game-cannot-have": {
+      "contract": "A position the game cannot have is not recognized, and nothing can be played from it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the position and what the game does with it",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.ends-as-the-rules-say": {
+      "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both answers",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.moves-change-the-board-as-the-rules-say": {
+      "contract": "After every move the board is the one the rules give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moves and both boards",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.offers-exactly-the-legal-moves": {
+      "contract": "The moves offered in a position are exactly the ones the rules allow, each once.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing and the extra moves",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.refuses-moves-the-rules-forbid": {
+      "contract": "A move the rules forbid is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the accepted move and the position",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    }
+  },
+  "faults": [],
+  "regressions": {
+    "matched-hearts-tie-could-not-end": {
+      "target": "games/hearts/matched",
+      "invariant": "matched-play.accepts-every-legal-move",
+      "replays": "eb53af9dc35dc033",
+      "minimumSteps": 1
+    },
+    "matched-word-tiles-shared-win-given-to-everybody": {
+      "target": "games/word-tiles-3/matched",
+      "invariant": "matched-play.shows-what-the-rules-give",
+      "replays": "6fad7575e9a4f8f7",
+      "minimumSteps": 1
+    },
+    "word-tiles-shared-win-shown-as-a-draw": {
+      "target": "games/word-tiles-3/rules",
+      "invariant": "word-tiles.ends-as-the-rules-say",
+      "replays": "4e4ecb59601f257d",
+      "minimumSteps": 1
+    }
+  }
+}

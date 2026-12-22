@@ -1,0 +1,42 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "word-tiles-shared-win-shown-as-a-draw",
+  "summary": "A Word Tiles game for three or four players that ended with some of them tied for the best score was answered as a draw, so the last player also counted as a winner.",
+  "invariant": "word-tiles.ends-as-the-rules-say",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c98a5d229c2b793e",
+    "scenario": {
+      "target": "games/word-tiles-3/rules",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "options": [],
+        "start": 29
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "sitOut",
+          "args": [6]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

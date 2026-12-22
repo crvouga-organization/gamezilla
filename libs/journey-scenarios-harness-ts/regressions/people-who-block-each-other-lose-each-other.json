@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "people-who-block-each-other-lose-each-other",
+  "summary": "Two people who had blocked each other could no longer find each other or open each other's profile. The button to undo a block is on that profile, so neither could ever undo it.",
+  "invariant": "friends.both-sides-agree",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "af306de6d2301063",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 1047213865,
+      "input": {
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "requestsFail",
+          "args": ["alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["alice", "bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@
         "@libs/permissions-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@libs/pubsub-server-ts#src",
+        "@libs/room-app-shared-ts#src",
         "@libs/sub-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-root-shared-ts#src",

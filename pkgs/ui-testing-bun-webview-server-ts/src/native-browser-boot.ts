@@ -11,6 +11,11 @@ import { crashAwareView } from './chrome-renderer-crash';
 import { chromeScreencast, createCdpQueue } from './chrome-screencast';
 import { chromeExposedControl } from './document-region';
 import { isRecord } from './remote-browser-driver';
+import {
+  ONLY_REPORTED,
+  PAGE_PROBLEMS_VARIABLE,
+  reportedWatch,
+} from './reported-watch';
 import type { BrowserDeviceOptions } from './wall-io';
 
 function requiredText(record: object, key: string): string {
@@ -131,6 +136,14 @@ function createChromeControls(
   };
 }
 
+async function judgedAsAsked<Watch extends Parameters<typeof reportedWatch>[0]>(
+  watch: Promise<Watch>
+): Promise<Watch> {
+  return process.env[PAGE_PROBLEMS_VARIABLE] === ONLY_REPORTED
+    ? reportedWatch(await watch, (problem) => console.error(problem))
+    : watch;
+}
+
 function openLayout(
   view: Bun.WebView,
   opener: ReturnType<typeof serializeOpenerCdp>,
@@ -142,17 +155,19 @@ function openLayout(
       mustMeasure: Boolean(process.env['CI']),
       report: (message) => console.error(message),
     });
-  return watchChromeLayout(
-    {
-      get url() {
-        return view.url;
+  return judgedAsAsked(
+    watchChromeLayout(
+      {
+        get url() {
+          return view.url;
+        },
+        addEventListener: view.addEventListener.bind(view),
+        evaluate: opener.evaluate,
+        cdp: opener.cdp,
       },
-      addEventListener: view.addEventListener.bind(view),
-      evaluate: opener.evaluate,
-      cdp: opener.cdp,
-    },
-    new URL(initialUrl).origin,
-    wallTimers
+      new URL(initialUrl).origin,
+      wallTimers
+    )
   );
 }
 
@@ -161,17 +176,19 @@ function openFrames(
   opener: ReturnType<typeof serializeOpenerCdp>,
   initialUrl: string
 ) {
-  return watchChromeFrames(
-    {
-      get url() {
-        return view.url;
+  return judgedAsAsked(
+    watchChromeFrames(
+      {
+        get url() {
+          return view.url;
+        },
+        addEventListener: view.addEventListener.bind(view),
+        evaluate: opener.evaluate,
+        cdp: opener.cdp,
       },
-      addEventListener: view.addEventListener.bind(view),
-      evaluate: opener.evaluate,
-      cdp: opener.cdp,
-    },
-    new URL(initialUrl).origin,
-    (message) => console.error(message)
+      new URL(initialUrl).origin,
+      (message) => console.error(message)
+    )
   );
 }
 

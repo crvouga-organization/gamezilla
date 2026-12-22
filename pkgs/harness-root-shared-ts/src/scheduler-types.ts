@@ -5,6 +5,7 @@ export type Task = {
   readonly id: number;
   readonly run: TaskBody;
   readonly label: string;
+  readonly scope: string;
 };
 
 export type InFlightTask = {

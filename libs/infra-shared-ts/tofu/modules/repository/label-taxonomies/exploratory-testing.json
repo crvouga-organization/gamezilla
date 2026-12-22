@@ -1,0 +1,212 @@
+[
+  {
+    "name": "source:exploratory-testing",
+    "color": "5319e7",
+    "description": "Discovered by exploratory testing. Never removed"
+  },
+  {
+    "name": "regression:returned",
+    "color": "b60205",
+    "description": "A verified fix stopped working and the defect is back"
+  },
+  {
+    "name": "exploratory:self-test",
+    "color": "ededed",
+    "description": "A self-test of the issue lifecycle, not a real finding"
+  },
+  {
+    "name": "exploratory:property-based",
+    "color": "bfd4f2",
+    "description": "Found by checking a law on generated inputs"
+  },
+  {
+    "name": "exploratory:model-based",
+    "color": "bfd4f2",
+    "description": "Found by generated histories of actions"
+  },
+  {
+    "name": "exploratory:invariant",
+    "color": "bfd4f2",
+    "description": "Found by an invariant watched during a scenario"
+  },
+  {
+    "name": "exploratory:fault-injection",
+    "color": "bfd4f2",
+    "description": "Found while infrastructure faults were injected"
+  },
+  {
+    "name": "exploratory:concurrency",
+    "color": "bfd4f2",
+    "description": "Found by trying another order of concurrent work"
+  },
+  {
+    "name": "exploratory:metamorphic",
+    "color": "bfd4f2",
+    "description": "Found by comparing related executions"
+  },
+  {
+    "name": "exploratory:differential",
+    "color": "bfd4f2",
+    "description": "Found by comparing with an independent model"
+  },
+  {
+    "name": "exploratory:cross-fidelity",
+    "color": "bfd4f2",
+    "description": "Found by comparing the simulation with a real stack"
+  },
+  {
+    "name": "fidelity:in-process",
+    "color": "c5def5",
+    "description": "Discovered in the in-process simulation"
+  },
+  {
+    "name": "fidelity:localhost",
+    "color": "c5def5",
+    "description": "Discovered on a real local stack"
+  },
+  {
+    "name": "domain:gameplay",
+    "color": "c2e0c6",
+    "description": "Correctness domain: rules and progress of a game"
+  },
+  {
+    "name": "domain:multiplayer",
+    "color": "c2e0c6",
+    "description": "Correctness domain: several players in one game"
+  },
+  {
+    "name": "domain:matchmaking",
+    "color": "c2e0c6",
+    "description": "Correctness domain: pairing players"
+  },
+  {
+    "name": "domain:spaces",
+    "color": "c2e0c6",
+    "description": "Correctness domain: shared spaces"
+  },
+  {
+    "name": "domain:realtime",
+    "color": "c2e0c6",
+    "description": "Correctness domain: live updates and ordering"
+  },
+  {
+    "name": "domain:auth",
+    "color": "c2e0c6",
+    "description": "Correctness domain: identity and permissions"
+  },
+  {
+    "name": "domain:persistence",
+    "color": "c2e0c6",
+    "description": "Correctness domain: stored data"
+  },
+  {
+    "name": "domain:ui",
+    "color": "c2e0c6",
+    "description": "Correctness domain: what the interface shows and does"
+  },
+  {
+    "name": "domain:recovery",
+    "color": "c2e0c6",
+    "description": "Correctness domain: getting back to a good state"
+  },
+  {
+    "name": "domain:resources",
+    "color": "c2e0c6",
+    "description": "Correctness domain: bounded and released resources"
+  },
+  {
+    "name": "domain:test-infrastructure",
+    "color": "c2e0c6",
+    "description": "Correctness domain: the testing system itself"
+  },
+  {
+    "name": "finding:unconfirmed",
+    "color": "fbca04",
+    "description": "Seen, but not yet shown whose defect it is"
+  },
+  {
+    "name": "finding:product-bug",
+    "color": "b60205",
+    "description": "Evidence shows the product breaks its contract"
+  },
+  {
+    "name": "finding:simulator-bug",
+    "color": "d4c5f9",
+    "description": "The simulation behaves unlike production"
+  },
+  {
+    "name": "finding:invalid-invariant",
+    "color": "d4c5f9",
+    "description": "The invariant or property itself is wrong"
+  },
+  {
+    "name": "finding:generator-bug",
+    "color": "d4c5f9",
+    "description": "The generator or reference model is wrong"
+  },
+  {
+    "name": "finding:infrastructure-bug",
+    "color": "d4c5f9",
+    "description": "The testing infrastructure is defective"
+  },
+  {
+    "name": "finding:fidelity-discrepancy",
+    "color": "d4c5f9",
+    "description": "Two fidelities disagree, cause unknown"
+  },
+  {
+    "name": "finding:unreproducible",
+    "color": "cccccc",
+    "description": "No replay showed the failure again"
+  },
+  {
+    "name": "finding:false-positive",
+    "color": "cccccc",
+    "description": "The behaviour is intended"
+  },
+  {
+    "name": "finding:duplicate",
+    "color": "cccccc",
+    "description": "The same defect as another finding"
+  },
+  {
+    "name": "reproduction:confirmed",
+    "color": "fef2c0",
+    "description": "The recorded scenario fails whenever it is replayed"
+  },
+  {
+    "name": "reproduction:pending",
+    "color": "fef2c0",
+    "description": "The scenario has not been replayed successfully yet"
+  },
+  {
+    "name": "reproduction:failed",
+    "color": "fef2c0",
+    "description": "Replays of the recorded scenario do not fail"
+  },
+  {
+    "name": "resolution:fixed",
+    "color": "0e8a16",
+    "description": "Fix merged; the original scenario now passes on main"
+  },
+  {
+    "name": "resolution:duplicate",
+    "color": "0e8a16",
+    "description": "Tracked by another finding"
+  },
+  {
+    "name": "resolution:false-positive",
+    "color": "0e8a16",
+    "description": "Not a defect; the check was corrected"
+  },
+  {
+    "name": "resolution:not-reproducible",
+    "color": "0e8a16",
+    "description": "Could not be reproduced and did not come back"
+  },
+  {
+    "name": "resolution:expected-behavior",
+    "color": "0e8a16",
+    "description": "The behaviour is intended and documented"
+  }
+]

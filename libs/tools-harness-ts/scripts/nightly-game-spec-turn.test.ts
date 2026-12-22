@@ -9,7 +9,7 @@ import {
 test('four consecutive UTC dates cover all cold game partitions once', () => {
   const dates = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
   const turns = dates.map((date) => nightlyGameSpecTurn(date + 'T23:59:59Z'));
-  for (let partition = 0; partition < 168; partition++) {
+  for (let partition = 0; partition < 172; partition++) {
     const task = `@libs/games-harness-ts#test:spec:${partition}`;
     expect(turns.filter((turn) => turn.includes(task))).toHaveLength(1);
   }

@@ -1,0 +1,68 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "skipped-broken-index",
+  "summary": "A server started without an error although the index it declares was left broken by another server.",
+  "invariant": "schema.a-completed-start-has-what-it-declares",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "78cee884609129ca",
+    "scenario": {
+      "target": "storage/schema",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "column": 0,
+            "kind": "addIndex",
+            "table": 0
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "indexBuildIsInterrupted",
+          "args": []
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "serverStarts",
+                "args": [0, 1]
+              },
+              {
+                "action": "serverStarts",
+                "args": [1, 1]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 14,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

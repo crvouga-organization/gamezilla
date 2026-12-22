@@ -69,6 +69,24 @@ test('each command is sent once, immediately, in order, for the tick after the r
   ]);
 });
 
+test('a command is never planned before the one sent ahead of it, even when the connection slows down', () => {
+  const { time, sent, replica, receive } = commandReplica();
+  const tickMs = 1000 / arenaSimulation.timing.tickRate;
+  const turnAtEachTick = (from: number, to: number) => {
+    for (let tick = from; tick < to; tick++) {
+      receive(tick, { acknowledged: { white: sent.length } });
+      replica.control('white', { round: 1, turn: 'left' });
+      time.clock.advance(tickMs);
+    }
+  };
+  turnAtEachTick(1, 40);
+  time.clock.advance(210);
+  turnAtEachTick(40, 80);
+  const planned = sent.map(({ tick }) => tick);
+  expect(planned).toHaveLength(79);
+  expect(planned).toEqual(planned.toSorted((a, b) => a - b));
+});
+
 test('outstanding commands are bounded until the authority answers them', () => {
   const { sent, replica, receive } = commandReplica();
   receive(1);
@@ -91,6 +109,17 @@ test('a new round abandons outstanding commands; a new epoch restarts sequences 
   receive(0, { epoch: 'arena:2', acknowledged: { white: 9 } });
   expect(replica.control('white', { round: 1, turn: 'left' })).toBe(true);
   expect(sent.at(-1)).toMatchObject({ epoch: 'arena:2', sequence: 10 });
+});
+
+test('a command sent right after coming back never takes the number of one that is still on its way', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(1);
+  replica.sample();
+  replica.control('white', { round: 1, turn: 'left' });
+  replica.resynchronize();
+  receive(2);
+  expect(replica.control('white', { round: 1, turn: 'right' })).toBe(true);
+  expect(sent.map(({ sequence }) => sequence)).toEqual([1, 2]);
 });
 
 test('a stale or reset replica sends nothing', () => {

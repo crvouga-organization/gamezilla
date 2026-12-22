@@ -1,0 +1,66 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-late-resignation-took-back-a-vote-for-a-rematch",
+  "summary": "Ann resigned a live matched game for three while Bob offered a rematch. Saving her resignation conflicted once, and the second attempt wrote the room's game over the record: Bob's confirmed vote was gone.",
+  "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c3991b7b49449392",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "begins": "under way",
+        "choices": ["light-cycles-3/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [3000]
+        },
+        {
+          "action": "nextSavesConflict",
+          "args": [1]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "resignMultiplayer",
+                "args": ["ann-laptop"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["bob-laptop"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

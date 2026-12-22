@@ -1,6 +1,6 @@
 import type { JsonValue } from './json';
 
-type TraceRecord =
+export type TraceRecord =
   | {
       readonly type: 'choice';
       readonly id: string;

@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-crashed-the-room-of-a-game-with-hands",
+  "summary": "Two people of a finished matched game with hands offered a rematch. The news of the first offer failed once and came after the news of the second. The room crashed on it at every further attempt.",
+  "invariant": "match-room.never-fails-by-itself",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "540f724654160092",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 25,
+      "input": {
+        "begins": "played",
+        "choices": ["word-tiles-4/7d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "offerMultiplayerRematch",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "offerMultiplayerRematch",
+          "args": ["bob-laptop"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

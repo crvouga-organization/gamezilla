@@ -8,10 +8,12 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isDoAuthoritativeTurnGame } from './match-intent';
+import { matchRoomGame, matchRoomTopic } from './match-room';
 import {
   multiplayerDeadlineMs,
   settleMultiplayerClock,
 } from './multiplayer-clock';
+import { scheduleEarlyLook } from './multiplayer-deadline';
 import { multiplayerPeople } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
@@ -60,6 +62,29 @@ function playedSoFar(
   return projectLiveMatch(tx, projection, rules, rooms);
 }
 
+async function roomIsAhead(
+  stored: MultiplayerGame,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<boolean> {
+  if (rooms === undefined || !isDoAuthoritativeTurnGame(stored, rules))
+    return false;
+  const shown = matchRoomGame(await rooms.read(matchRoomTopic(stored.id)));
+  return shown?.id === stored.id && shown.revision > stored.revision;
+}
+
+async function mayBeOver(
+  found: MultiplayerGame,
+  nowMs: number,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<boolean> {
+  if (rules.simulation(rules.forPosition(found.fen).id) !== undefined)
+    return true;
+  const due = multiplayerDeadlineMs(found);
+  return due !== null && (due <= nowMs || roomIsAhead(found, rules, rooms));
+}
+
 function deadlinePublish(
   createId: () => string,
   serverNow: (() => Date) | undefined
@@ -82,10 +107,10 @@ export async function settleDueGame(
   const repository = new MultiplayerGameRepository(tx);
   const found = await repository.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return [];
-  const simulated =
-    rules.simulation(rules.forPosition(found.fen).id) !== undefined;
-  const due = multiplayerDeadlineMs(found);
-  if (!simulated && (due === null || due > nowMs)) return [];
+  if (!(await mayBeOver(found, nowMs, rules, rooms))) {
+    await scheduleEarlyLook(tx, found, nowMs);
+    return [];
+  }
   const stored = await repository.owned(gameId, found.white_id, nowMs);
   if (stored.outcome !== 'ongoing') return [];
   const publish = deadlinePublish(createId, serverNow);

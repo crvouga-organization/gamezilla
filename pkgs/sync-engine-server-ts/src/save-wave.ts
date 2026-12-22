@@ -185,6 +185,7 @@ function commitSeal(db: SqlClient, wave: SaveWave): boolean {
   wave.seq = allocateTopicPushSeqs(db, topics, wave.now, () => {
     wave.onFinalQuerySent?.();
   });
+  void wave.seq.catch(() => undefined);
   return true;
 }
 

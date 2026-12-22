@@ -16,7 +16,16 @@ export type AppleNotification = {
   readonly type: AppleNotificationType;
   readonly sub: string;
   readonly email: string | null;
+  readonly happenedAtMs: number | null;
 };
+
+const SECONDS_BELOW = 100_000_000_000;
+
+function momentMs(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
+    return null;
+  return value < SECONDS_BELOW ? value * 1000 : value;
+}
 
 function parseEvents(raw: unknown): Record<string, unknown> | null {
   if (typeof raw === 'string') {
@@ -31,6 +40,7 @@ function parseEvents(raw: unknown): Record<string, unknown> | null {
 }
 
 function notificationType(raw: unknown): AppleNotificationType | null {
+  if (raw === 'account-deleted') return 'account-delete';
   return APPLE_NOTIFICATION_TYPES.find((type) => type === raw) ?? null;
 }
 
@@ -49,5 +59,11 @@ export async function verifyAppleNotification(
   if (events === null || type === null || sub === null || jti === null) {
     throw new Error('apple notification malformed');
   }
-  return { jti, type, sub, email: claimString(events['email']) };
+  return {
+    jti,
+    type,
+    sub,
+    email: claimString(events['email']),
+    happenedAtMs: momentMs(events['event_time']),
+  };
 }

@@ -79,6 +79,7 @@ function useBillingView(
         currentUser.billingCustomerId !== null ||
         (storeBilling !== undefined && membership.row() !== null),
       row: membership.row(),
+      trialEligible: membership.trialEligible(),
       nowMs,
       graceMs: config().billing_grace_period_ms,
       confirmedAtMs: engine.status().lastSyncedAtMs,

@@ -1,4 +1,4 @@
-// @io-wall-ok network
+// @io-wall-ok network random
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -58,8 +58,6 @@ export type WebSqlClient = SqlClient & {
   onChanged: (listener: (notify: DbChangedNotify) => void) => () => void;
 };
 
-const newTabId = createRpcIdFactory('tab');
-
 function buildOwnerRuntimeFactory(
   options: WebSqlClientOptions
 ): TransportOwnerRuntimeFactory {
@@ -83,7 +81,8 @@ function buildOwnerRuntimeFactory(
 
 function pickTransport(
   dbName: string,
-  options: WebSqlClientOptions
+  options: WebSqlClientOptions,
+  onLost: (error: unknown) => void
 ): WebSqlTransport {
   const forceLeader = options.forceLeaderElection === true;
   const createOwnerRuntimeFn = buildOwnerRuntimeFactory(options);
@@ -96,6 +95,7 @@ function pickTransport(
         timers: options.timers,
         workerUrl: options.sharedWorkerUrl ?? DEFAULT_DB_HOST_SHARED_WORKER_URL,
         createOwnerRuntimeFn,
+        onLost,
         ...(options.protocolVersion !== undefined
           ? { protocolVersion: options.protocolVersion }
           : {}),
@@ -107,21 +107,13 @@ function pickTransport(
       );
     }
   }
-  const leader = createLeaderTransport({
+  return createLeaderTransport({
     dbName,
     timers: options.timers,
-    tabId: options.tabId ?? newTabId(),
+    tabId: options.tabId ?? crypto.randomUUID(),
     createOwnerRuntime: createOwnerRuntimeFn,
+    onLost,
   });
-  return {
-    connect: () => leader.connect(),
-    disconnect: () => leader.disconnect(),
-    leaveOnUnload: () => leader.leaveOnUnload(),
-    request: (op, payload, opts) => leader.request(op, payload, opts),
-    onChanged: (listener) => leader.onChanged(listener),
-    isOwner: () => leader.isOwner(),
-    getOwnerRuntime: () => leader.getOwnerRuntime(),
-  };
 }
 
 type PrepareWipeMessage = {
@@ -204,7 +196,7 @@ function attachLifecycle(
   client: WebSqlClient,
   transport: WebSqlTransport,
   wipeChannel: string,
-  setHidden: (hidden: boolean) => void
+  gate: ConnectionGate
 ): void {
   if (typeof window !== 'undefined') {
     const reload = () => {
@@ -212,7 +204,7 @@ function attachLifecycle(
     };
     releaseOnPageHide(window, client, transport, reload);
     releaseOnFreeze(window.document, client, transport, reload);
-    yieldWhileHidden(window.document, setHidden);
+    yieldWhileHidden(window.document, (hidden) => gate.setHidden(hidden));
     attachWipeChannelLifecycle(client, wipeChannel);
   }
 }
@@ -463,7 +455,9 @@ export function createWebSqlClient(
   dbName: string,
   options: WebSqlClientOptions
 ): WebSqlClient {
-  const transport = pickTransport(dbName, options);
+  const transport = pickTransport(dbName, options, (error) =>
+    gate.loseConnection(error)
+  );
   const prepared: PreparedCache = new Map();
   const changes = createChangeFeed(dbName, transport);
   const gate = createConnectionGate({
@@ -513,8 +507,6 @@ export function createWebSqlClient(
         mode,
       }),
   };
-  attachLifecycle(client, transport, options.wipeChannel, (hidden) =>
-    gate.setHidden(hidden)
-  );
+  attachLifecycle(client, transport, options.wipeChannel, gate);
   return client;
 }

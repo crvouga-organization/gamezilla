@@ -1,0 +1,19 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/exploratory-testing-shared-ts#src"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/label-taxonomies/exploratory-testing.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,587 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "games/arcade/input-queue": {
+      "title": "What a real-time game server does with the inputs of its players",
+      "domain": "multiplayer",
+      "system": "input-queue",
+      "sources": [
+        "libs/game-simulation-shared-ts/src/simulation-engine.ts",
+        "libs/game-simulation-shared-ts/src/simulation-inputs.ts",
+        "pkgs/turn-game-shared-ts/src/simulation.ts"
+      ],
+      "mechanisms": ["invariant", "model-based"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production engine runs a game that only lists the inputs it gets. Room and lead are small, so that every limit is reached.",
+      "networks": [],
+      "actions": ["run", "send", "sendImpossible", "startAgain"],
+      "faults": [],
+      "invariants": [
+        "input-queue.inputs-are-taken-by-the-rules",
+        "input-queue.overtaken-inputs-free-their-room",
+        "input-queue.taken-inputs-count-once-in-order"
+      ]
+    },
+    "games/light-cycles-3/match": {
+      "title": "Light Cycles Trio: one match on a server and on every player’s device",
+      "domain": "gameplay",
+      "system": "match-light-cycles-3",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "pkgs/turn-game-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
+      "networks": [],
+      "actions": [
+        "badInput",
+        "botsPlay",
+        "catchUp",
+        "everyoneSteers",
+        "leave",
+        "resume",
+        "run",
+        "steer"
+      ],
+      "faults": [],
+      "invariants": [
+        "arcade.bots-steer-like-players",
+        "arcade.every-moment-can-be-stored",
+        "arcade.finished-matches-stay-finished",
+        "arcade.impossible-inputs-are-refused",
+        "arcade.rollback-equals-straight-play",
+        "arcade.same-inputs-give-the-same-game",
+        "light-cycles.crashed-riders-stay-crashed",
+        "light-cycles.riders-follow-the-rules",
+        "light-cycles.the-last-rider-wins-the-round"
+      ]
+    },
+    "games/light-cycles-3/online": {
+      "title": "Light Cycles Trio: one match between devices over changing networks",
+      "domain": "multiplayer",
+      "system": "online-light-cycles-3",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "differential", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production server loop and the production device logic talk over lines that keep the order and lose nothing. Screens refresh and time passes on a virtual clock.",
+      "networks": [],
+      "actions": [
+        "comeBack",
+        "freezeScreen",
+        "steer",
+        "steerQuickly",
+        "travel",
+        "wait"
+      ],
+      "faults": ["travel"],
+      "invariants": [
+        "online.everybody-ends-up-in-the-same-game",
+        "online.predictions-come-true",
+        "online.steering-counts-in-order",
+        "online.time-on-screen-never-runs-back"
+      ]
+    },
+    "games/light-cycles-4/match": {
+      "title": "Light Cycles Quad: one match on a server and on every player’s device",
+      "domain": "gameplay",
+      "system": "match-light-cycles-4",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "pkgs/turn-game-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
+      "networks": [],
+      "actions": [
+        "badInput",
+        "botsPlay",
+        "catchUp",
+        "everyoneSteers",
+        "leave",
+        "resume",
+        "run",
+        "steer"
+      ],
+      "faults": [],
+      "invariants": [
+        "arcade.bots-steer-like-players",
+        "arcade.every-moment-can-be-stored",
+        "arcade.finished-matches-stay-finished",
+        "arcade.impossible-inputs-are-refused",
+        "arcade.rollback-equals-straight-play",
+        "arcade.same-inputs-give-the-same-game",
+        "light-cycles.crashed-riders-stay-crashed",
+        "light-cycles.riders-follow-the-rules",
+        "light-cycles.the-last-rider-wins-the-round"
+      ]
+    },
+    "games/light-cycles-4/online": {
+      "title": "Light Cycles Quad: one match between devices over changing networks",
+      "domain": "multiplayer",
+      "system": "online-light-cycles-4",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "differential", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production server loop and the production device logic talk over lines that keep the order and lose nothing. Screens refresh and time passes on a virtual clock.",
+      "networks": [],
+      "actions": [
+        "comeBack",
+        "freezeScreen",
+        "steer",
+        "steerQuickly",
+        "travel",
+        "wait"
+      ],
+      "faults": ["travel"],
+      "invariants": [
+        "online.everybody-ends-up-in-the-same-game",
+        "online.predictions-come-true",
+        "online.steering-counts-in-order",
+        "online.time-on-screen-never-runs-back"
+      ]
+    },
+    "games/light-cycles/match": {
+      "title": "Light Cycles Duel: one match on a server and on every player’s device",
+      "domain": "gameplay",
+      "system": "match-light-cycles",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "pkgs/turn-game-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
+      "networks": [],
+      "actions": [
+        "badInput",
+        "botsPlay",
+        "catchUp",
+        "everyoneSteers",
+        "leave",
+        "resume",
+        "run",
+        "steer"
+      ],
+      "faults": [],
+      "invariants": [
+        "arcade.bots-steer-like-players",
+        "arcade.every-moment-can-be-stored",
+        "arcade.finished-matches-stay-finished",
+        "arcade.impossible-inputs-are-refused",
+        "arcade.rollback-equals-straight-play",
+        "arcade.same-inputs-give-the-same-game",
+        "light-cycles.crashed-riders-stay-crashed",
+        "light-cycles.riders-follow-the-rules",
+        "light-cycles.the-last-rider-wins-the-round"
+      ]
+    },
+    "games/light-cycles/online": {
+      "title": "Light Cycles Duel: one match between devices over changing networks",
+      "domain": "multiplayer",
+      "system": "online-light-cycles",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "differential", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production server loop and the production device logic talk over lines that keep the order and lose nothing. Screens refresh and time passes on a virtual clock.",
+      "networks": [],
+      "actions": [
+        "comeBack",
+        "freezeScreen",
+        "steer",
+        "steerQuickly",
+        "travel",
+        "wait"
+      ],
+      "faults": ["travel"],
+      "invariants": [
+        "online.everybody-ends-up-in-the-same-game",
+        "online.predictions-come-true",
+        "online.steering-counts-in-order",
+        "online.time-on-screen-never-runs-back"
+      ]
+    },
+    "games/pong/match": {
+      "title": "Pong: one match on a server and on every player’s device",
+      "domain": "gameplay",
+      "system": "match-pong",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "pkgs/turn-game-shared-ts",
+        "libs/pong-shared-ts"
+      ],
+      "mechanisms": ["invariant", "model-based", "metamorphic", "differential"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Inputs reach the devices after a number of ticks instead of through a network, and time only passes in whole ticks.",
+      "networks": [],
+      "actions": [
+        "badInput",
+        "botsPlay",
+        "catchUp",
+        "everyoneSteers",
+        "resume",
+        "run",
+        "steer"
+      ],
+      "faults": [],
+      "invariants": [
+        "arcade.bots-steer-like-players",
+        "arcade.every-moment-can-be-stored",
+        "arcade.finished-matches-stay-finished",
+        "arcade.impossible-inputs-are-refused",
+        "arcade.rollback-equals-straight-play",
+        "arcade.same-inputs-give-the-same-game",
+        "pong.a-countdown-ends-with-a-serve",
+        "pong.mirrored-play-mirrors-the-result",
+        "pong.paddles-follow-their-players",
+        "pong.points-follow-a-missed-ball",
+        "pong.the-ball-keeps-its-course",
+        "pong.the-target-ends-the-match"
+      ]
+    },
+    "games/pong/online": {
+      "title": "Pong: one match between devices over changing networks",
+      "domain": "multiplayer",
+      "system": "online-pong",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-shared-ts",
+        "libs/pong-shared-ts"
+      ],
+      "mechanisms": ["invariant", "differential", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production server loop and the production device logic talk over lines that keep the order and lose nothing. Screens refresh and time passes on a virtual clock.",
+      "networks": [],
+      "actions": [
+        "comeBack",
+        "freezeScreen",
+        "steer",
+        "steerQuickly",
+        "travel",
+        "wait"
+      ],
+      "faults": ["travel"],
+      "invariants": [
+        "online.everybody-ends-up-in-the-same-game",
+        "online.predictions-come-true",
+        "online.steering-counts-in-order",
+        "online.time-on-screen-never-runs-back"
+      ]
+    }
+  },
+  "invariants": {
+    "arcade.bots-steer-like-players": {
+      "contract": "Every input a bot gives is one a person could give.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the input the game does not know",
+      "basis": "pkgs/turn-game-shared-ts/src/game-simulation.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "arcade.every-moment-can-be-stored": {
+      "contract": "Every moment of a match is a valid position that can be stored and read back unchanged.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moment that is refused or changed",
+      "basis": "pkgs/turn-game-shared-ts/src/game-simulation.ts: a simulation stores its state through its codec",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "arcade.finished-matches-stay-finished": {
+      "contract": "Once a match has a result, neither time nor input changes the result.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the first result and the later one",
+      "basis": "specs/games/matched-game-over.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "arcade.impossible-inputs-are-refused": {
+      "contract": "An input for the past or the far future, with a used number or without a known meaning is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the input that was accepted",
+      "basis": "pkgs/turn-game-shared-ts/src/simulation.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "arcade.rollback-equals-straight-play": {
+      "contract": "A device that heard inputs late and re-simulated them shows exactly the moments the server had.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device, the tick and both states",
+      "basis": "libs/game-simulation-shared-ts/src/rollback-timeline.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "arcade.same-inputs-give-the-same-game": {
+      "contract": "A server that resumed from storage and received the same accepted inputs is in the same state at every tick, whatever was refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the first tick that differs and both states",
+      "basis": "pkgs/turn-game-shared-ts/src/simulation.ts: a step is a function of the state, the inputs and the tick",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "input-queue.inputs-are-taken-by-the-rules": {
+      "contract": "A game server takes an input exactly when its moment lies ahead within the allowed lead, its number is new and there is room. It names a reason that applies when it refuses one.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the inputs of every player that one game server holds",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the input and what was wrong with it",
+      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "input-queue.overtaken-inputs-free-their-room": {
+      "contract": "An input that can no longer count gives its place back at once, and nobody else loses one.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the inputs of every player that one game server holds",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the player and how many inputs wait",
+      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "input-queue.taken-inputs-count-once-in-order": {
+      "contract": "Every input a server took reaches the game once, unchanged and at its moment, in the order of players and numbers. Only a later input of the same player that counted before it takes its place.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the inputs of every player that one game server holds",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "what the game got and what it should have got",
+      "basis": "libs/game-simulation-shared-ts/tests/simulation-inputs.property.test.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "light-cycles.crashed-riders-stay-crashed": {
+      "contract": "In every arena a crashed rider stays where it crashed until the next round, and riders never share a cell or leave the arena.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the arena the rules give and the one shown",
+      "basis": "specs/light-cycles/light-cycles-crashes.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "light-cycles.riders-follow-the-rules": {
+      "contract": "On a plain arena every step moves, turns, crashes and scores the riders exactly as the rules say.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the arena the rules give and the one shown",
+      "basis": "specs/light-cycles/light-cycles-riding.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "light-cycles.the-last-rider-wins-the-round": {
+      "contract": "A round ends at the first step with at most one rider riding, and only that rider gets the round win.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the arena the rules give and the one shown",
+      "basis": "specs/light-cycles/light-cycles-rounds.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "online.everybody-ends-up-in-the-same-game": {
+      "contract": "Soon after the network has calmed down, every player and every watcher holds the match of the server.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device and the server",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the device and what it holds",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "online.predictions-come-true": {
+      "contract": "A device that is told what everybody steers computes the same game as the server. It corrects itself only for an input of its own that came too late or was refused, and after coming back.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one match: its server and the device of every player and a watcher",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device and the moment",
+      "basis": "libs/game-simulation-shared-ts/src/simulation-replica.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "online.steering-counts-in-order": {
+      "contract": "Everything a player steers and the server takes counts once, in the order the player did it.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one match: its server and the device of every player and a watcher",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the turn that did not count and the one that took its place",
+      "basis": "specs/light-cycles/light-cycles-riding.feature: two quick turns take effect one step after the other",
+      "needs": [],
+      "trust": "proven"
+    },
+    "online.time-on-screen-never-runs-back": {
+      "contract": "The match on a screen only moves forward, whatever the network does and after coming back.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one match: its server and the device of every player and a watcher",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the two moments the screen showed",
+      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "pong.a-countdown-ends-with-a-serve": {
+      "contract": "Every countdown runs down one tick at a time and ends with a serve from the middle.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "specs/pong/pong-scoring.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "pong.mirrored-play-mirrors-the-result": {
+      "contract": "Turning the classic court upside down or swapping its sides turns the course of the match in the same way.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "libs/pong-shared-ts/src/pong-config.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "pong.paddles-follow-their-players": {
+      "contract": "Each player guides their own paddle within the court, never faster than a paddle can go, and a paddle without guidance stops.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "pong.points-follow-a-missed-ball": {
+      "contract": "A ball passing a paddle gives the other player the point, and nothing else does.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "specs/pong/pong-scoring.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "pong.the-ball-keeps-its-course": {
+      "contract": "The ball flies straight between contacts, passes a paddle that does not reach it and comes back faster from one that does. A smash, a return at 85 % of the top speed or more, first holds it for two ticks.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "libs/pong-shared-ts/src/pong-config.ts and libs/pong-shared-ts/tests/pong-return-reference.test.ts",
+      "needs": [],
+      "trust": "provisional"
+    },
+    "pong.the-target-ends-the-match": {
+      "contract": "A match ends exactly when the target score is reached, for the player who reached it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the tick with the court before and after it",
+      "basis": "specs/pong/pong-scoring.feature",
+      "needs": [],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "travel",
+      "fault": "latency",
+      "boundary": "network",
+      "level": "ordinary",
+      "contract": "A player can be anywhere and change the network meanwhile."
+    }
+  ],
+  "regressions": {
+    "quick-turn-overtook-the-one-before-it": {
+      "target": "games/light-cycles/online",
+      "invariant": "online.steering-counts-in-order",
+      "replays": "bd0f3e5ddf352238",
+      "minimumSteps": 3
+    },
+    "turn-after-coming-back-was-taken-for-an-earlier-one": {
+      "target": "games/light-cycles/online",
+      "invariant": "online.steering-counts-in-order",
+      "replays": "865ac7fe302857c0",
+      "minimumSteps": 12
+    }
+  }
+}

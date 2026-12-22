@@ -334,6 +334,14 @@ export class PaddleMembershipBilling implements MembershipBilling {
         url: this.checkoutLink(open),
       };
     }
+    const paidMeanwhile = await this.readLiveMembership(customer);
+    if (paidMeanwhile !== null) {
+      return {
+        kind: 'live_membership',
+        customerId: customer,
+        change: paidMeanwhile,
+      };
+    }
     const price = await this.priceFor(spec.catalogPriceId);
     const transaction = await this.api.data(
       'POST',

@@ -1,0 +1,307 @@
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type {
+  ScenarioProbe,
+  SystemDefinition,
+} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
+import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
+import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import {
+  acceptsStep,
+  COMMAND_FAULTS,
+  COURSE_ACTIONS,
+  comeBack,
+  commandActions,
+  everyStanding,
+  FAULT_ACTIONS,
+  mostlyThoseWhoMay,
+  PROOF_ACTIONS,
+  PROOF_FAULTS,
+} from './actions';
+import { oneOf } from './arguments';
+import { COMMANDS, isUnfinished } from './commands';
+import type { Row, Trace } from './database';
+import { NO_TROUBLE } from './database';
+import { COMMAND_INVARIANTS, RIGHTS_INVARIANTS } from './invariants';
+import type { Moment } from './moments';
+import { sendAgain, workInBackground } from './moments';
+import { MEMBERS } from './people';
+import { dataThatChanged, sayFarewell } from './personal-data';
+import type { Parts } from './stage';
+import { nowOn, PRODUCTION_PARTS } from './stage';
+import { START_MS, startingPoint } from './starting-point';
+import type { Delivery, World } from './world';
+import { openWorld } from './world';
+
+type CommandArgs = { readonly leaver: string | null };
+
+const NOBODY_LEAVES: CommandArgs = { leaver: null };
+
+const RUNTIME = defineRuntime({
+  default: true,
+  name: 'virtual',
+  create: () => virtualTimeRuntime({ startTime: START_MS }),
+});
+
+const FEATURES = [
+  'libs/account-privacy-shared-ts',
+  'libs/auth-shared-ts',
+  'libs/billing-shared-ts',
+  'libs/friends-shared-ts',
+  'libs/game-matchmaking-shared-ts',
+  'libs/game-puzzle-catalogue-shared-ts',
+  'libs/game-puzzle-shared-ts',
+  'libs/game-session-sub-shared-ts',
+  'libs/notifications-shared-ts',
+  'libs/observatory-shared-ts',
+  'libs/permissions-shared-ts',
+  'libs/profile-shared-ts',
+  'libs/spaces-shared-ts',
+  'libs/synthetic-population-shared-ts',
+] as const;
+
+const SIMULATION =
+  'The whole production server handles real requests: sign-in, permission check, commands, receipts, transactions, outbox and background rounds, on an in-memory PostgreSQL and with the production room in the same process. The payment provider answers from memory, no push message leaves the server, and the database runs one statement at a time.';
+
+function rowsIn(
+  { memory }: World,
+  table: string,
+  isIt: (row: Row) => boolean
+): number {
+  return [...(memory.contents.get(table)?.values() ?? [])].filter(isIt).length;
+}
+
+const isKept = (row: Row): boolean => row['deleted_at'] === null;
+
+function observe(world: World): Observation {
+  const { memory, moments, offline, gone } = world;
+  const last = moments.at(-1);
+  const [verdict] = last?.reactions[0]?.verdicts.values() ?? [];
+  return {
+    last: last?.kind ?? 'none',
+    answer: verdict?.code ?? verdict?.status ?? 'none',
+    trouble: memory.next.kind,
+    offline: offline.size,
+    waiting: [...offline.values()].flat().length,
+    gone: gone.size,
+    spaces: rowsIn(world, 'spaces', isKept),
+    guests: rowsIn(world, 'spaces_users', isKept),
+    friends: rowsIn(world, 'friends_requests', isKept),
+    blocks: rowsIn(world, 'friends_blocks', isKept),
+    notes: rowsIn(world, 'notifications', isKept),
+    games: rowsIn(
+      world,
+      'chess_multiplayer_games',
+      (row) => row['outcome'] === 'ongoing'
+    ),
+    searches: rowsIn(
+      world,
+      'chess_opponent_searches',
+      (row) => row['standing'] === 'open'
+    ),
+    puzzles: rowsIn(world, 'puzzle_content_revisions', isKept),
+    attempts: rowsIn(world, 'puzzle_content_attempts', isKept),
+    undelivered: rowsIn(
+      world,
+      'outbox_deliveries',
+      (row) => row['processed_at'] === null
+    ),
+    operations: rowsIn(world, 'sync_engine_operations', isUnfinished),
+  };
+}
+
+const SECOND_MS = 1_000;
+const MINUTE_MS = 60_000;
+const LEASES_END_AFTER_MS = 6 * MINUTE_MS;
+const RESTS_MS = [SECOND_MS, LEASES_END_AFTER_MS, MINUTE_MS] as const;
+
+const isBefore = (time: unknown, now: number): boolean =>
+  typeof time === 'string' && Date.parse(time) < now;
+
+function unfinishedWork({ memory, stage }: World): readonly Trace[] {
+  const now = nowOn(stage);
+  const rowsOf = (table: string): readonly Row[] => [
+    ...(memory.contents.get(table)?.values() ?? []),
+  ];
+  const deliveries = rowsOf('outbox_deliveries').filter(
+    (row) => row['processed_at'] === null && isBefore(row['available_at'], now)
+  );
+  const operations = rowsOf('sync_engine_operations').filter(
+    ({ status, expires_at: end }) =>
+      status === 'accepted' ||
+      status === 'running' ||
+      (status === 'retrying' && isBefore(end, now))
+  );
+  return [
+    ...deliveries.map((row) => ({
+      place: String(row['consumer_id']),
+      text: `delivery to ${String(row['consumer_id'])}, tried ${String(row['attempts'])} times: ${String(row['last_error'])}`,
+    })),
+    ...operations.map((row) => ({
+      place: String(row['name']),
+      text: `${String(row['name'])} is ${String(row['status'])}: ${String(row['reason'])}`,
+    })),
+  ];
+}
+
+function queuesOf(moments: readonly Moment[]): readonly Delivery[] {
+  const sent = new Set(
+    moments.flatMap(({ kind, reactions }) =>
+      kind === 'saves' ? reactions.map(({ delivery }) => delivery) : []
+    )
+  );
+  const queues = new Map<string, Delivery>();
+  for (const delivery of sent) {
+    const { device, envelopes, isModified } = delivery;
+    const key = isModified ? `request ${String(queues.size)}` : device.name;
+    const earlier = queues.get(key)?.envelopes ?? [];
+    queues.set(key, { ...delivery, envelopes: [...earlier, ...envelopes] });
+  }
+  return [...queues.values()];
+}
+
+async function comeToRest({
+  run,
+  surface: world,
+}: ScenarioProbe<World>): Promise<void> {
+  const { memory, moments, offline, leaver, gone } = world;
+  memory.next = NO_TROUBLE;
+  for (const name of [...offline.keys()]) await comeBack(world, name);
+  for (const restMs of RESTS_MS) {
+    await run.advanceTime(restMs);
+    await workInBackground(world, NO_TROUBLE);
+  }
+  const queues = queuesOf(moments);
+  if (queues.length > 0) await sendAgain(world, queues);
+  const unfinished = unfinishedWork(world);
+  const altered = await dataThatChanged(world);
+  const [person = leaver] = gone;
+  memory.ending = {
+    unfinished,
+    altered,
+    farewell: person === null ? null : await sayFarewell(world, person),
+  };
+}
+
+const LEAVING_SHARE = 0.25;
+
+const anybodyMayLeave: Gen<CommandArgs> = (rng) => ({
+  leaver: rng.next() < LEAVING_SHARE ? oneOf(rng, MEMBERS) : null,
+});
+
+export type Scope = {
+  readonly parts?: Parts;
+  readonly actions?: readonly string[];
+  readonly invariants?: readonly string[];
+  readonly leaver?: string | null;
+  readonly maxSteps?: number;
+};
+
+const isWithin = (names: readonly string[] | undefined, name: string) =>
+  names === undefined || names.includes(name);
+
+function within(
+  { actions, invariants, maxSteps }: Scope,
+  definition: SystemDefinition<World>
+): ScenarioTarget {
+  const { overlapping = [], faults = {} } = definition;
+  return systemTarget<World>({
+    ...definition,
+    ...(actions === undefined ? {} : { actions }),
+    overlapping: overlapping.filter((name) => isWithin(actions, name)),
+    faults: Object.fromEntries(
+      Object.entries(faults).filter(([name]) => isWithin(actions, name))
+    ),
+    invariants: definition.invariants.filter(({ id }) =>
+      isWithin(invariants, id)
+    ),
+    maxSteps: maxSteps ?? definition.maxSteps,
+  });
+}
+
+export function everybodyTarget(scope: Scope = {}): ScenarioTarget {
+  const { parts = PRODUCTION_PARTS, leaver } = scope;
+  return within(scope, {
+    id: 'commands/everybody',
+    title: 'Every command, sent by everybody in any order',
+    domain: 'persistence',
+    sources: [
+      ...FEATURES,
+      'libs/app-root-server-ts',
+      'libs/moderation-shared-ts',
+      'libs/runtime-server-ts',
+      'libs/runtime-shared-ts',
+      'libs/spaces-server-ts',
+      'pkgs/outbox-shared-ts',
+      'pkgs/sync-engine-server-ts',
+      'pkgs/sync-engine-shared-ts',
+    ],
+    mechanisms: [
+      'property-based',
+      'model-based',
+      'metamorphic',
+      'fault-injection',
+      'concurrency',
+    ],
+    simulation: SIMULATION,
+    system: defineSystem<World, CommandArgs>({
+      name: 'commands.everybody',
+      args: NOBODY_LEAVES,
+      sample: () =>
+        leaver === undefined ? anybodyMayLeave : () => ({ leaver }),
+      runtimes: [RUNTIME],
+      create: async (session, chosen) =>
+        openWorld(
+          session,
+          { point: await startingPoint(), parts },
+          chosen.leaver
+        ),
+      actions: [
+        ...commandActions(mostlyThoseWhoMay),
+        ...COURSE_ACTIONS,
+        ...FAULT_ACTIONS,
+      ],
+    }),
+    overlapping: [...COMMANDS.keys()],
+    faults: COMMAND_FAULTS,
+    invariants: COMMAND_INVARIANTS,
+    accepts: acceptsStep,
+    observe,
+    settle: comeToRest,
+    elapse: { minMs: SECOND_MS, maxMs: 120 * MINUTE_MS },
+    maxSteps: 20,
+  });
+}
+
+export function rightsTarget(scope: Scope = {}): ScenarioTarget {
+  const { parts = PRODUCTION_PARTS } = scope;
+  return within(scope, {
+    id: 'commands/rights',
+    title: 'Who may send which command',
+    domain: 'auth',
+    sources: FEATURES,
+    mechanisms: ['property-based', 'model-based'],
+    simulation: SIMULATION,
+    system: defineSystem<World, CommandArgs>({
+      name: 'commands.rights',
+      args: NOBODY_LEAVES,
+      runtimes: [RUNTIME],
+      create: async (session, { leaver }) =>
+        openWorld(session, { point: await startingPoint(), parts }, leaver),
+      actions: [...commandActions(everyStanding), ...PROOF_ACTIONS],
+    }),
+    faults: PROOF_FAULTS,
+    invariants: RIGHTS_INVARIANTS,
+    accepts: acceptsStep,
+    observe,
+    maxSteps: 16,
+  });
+}
+
+export const COMMAND_TARGETS: readonly ScenarioTarget[] = [
+  rightsTarget(),
+  everybodyTarget(),
+];

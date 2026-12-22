@@ -37,6 +37,7 @@ export async function synchronizeLockedLiveMatch(
   if (!hasRoomProgress(stored, accepted)) return stored;
   return repository.save(stored, accepted, nowMs, {
     server: true,
+    decidedInRoom: true,
     publish: env,
   });
 }
