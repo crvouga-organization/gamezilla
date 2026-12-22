@@ -18,6 +18,7 @@ import {
   STORY_NOW,
   setupMatch,
 } from './multiplayer-match.example';
+import { HEARTS_FINISHED } from './multiplayer-match-games.example';
 
 const meta = {
   id: 'screens-matchmaking-live-match',
@@ -174,6 +175,16 @@ export const WatchedToTheEnd: Story = {
   args: { game: finishedMatch('white', 'resignation'), me: CASEY.id },
 };
 
+/** A watched match that ended level: nobody won. */
+export const WatchedToADraw: Story = {
+  args: { game: finishedMatch('draw', 'agreement'), me: CASEY.id },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-announcement')
+    ).toHaveTextContent('The multiplayer game was drawn.');
+  },
+};
+
 /** Four people at one table: every seat with its points and cards. */
 export const FourPlayers: Story = { args: { game: heartsMatch() } };
 
@@ -195,6 +206,23 @@ export const ComputerTookASeat: Story = {
     await expect(
       await within(canvasElement).findByTestId('multiplayer-seat-red-stand-in')
     ).toHaveTextContent('Stand-in bot');
+  },
+};
+
+/** A four-player game that someone else won: the winner by name. */
+export const FourPlayersFinished: Story = {
+  args: {
+    game: heartsMatch({
+      fen: HEARTS_FINISHED,
+      outcome: 'red',
+      reason: 'target score',
+      turn: '',
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-announcement')
+    ).toHaveTextContent('won the multiplayer game.');
   },
 };
 
