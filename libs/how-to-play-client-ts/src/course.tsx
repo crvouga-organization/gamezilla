@@ -33,7 +33,9 @@ export function defineCourse(
   });
   const Lessons = deferredComponent(async () => {
     const opened = await lesson.load();
-    return { Lessons: (props: LessonsProps) => props.children(opened) };
+    return {
+      Lessons: (props: LessonsProps) => <>{props.children(opened)}</>,
+    };
   }, 'Lessons');
   return {
     lessonIds,

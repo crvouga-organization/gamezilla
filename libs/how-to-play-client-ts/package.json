@@ -4,7 +4,7 @@
   "private": true,
   "exports": {
     "./classroom": "./src/classroom.ts",
-    "./course": "./src/course.ts",
+    "./course": "./src/course.tsx",
     "./lesson": "./src/lesson.tsx",
     "./tour": "./src/tour.tsx"
   },
