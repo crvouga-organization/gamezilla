@@ -3,6 +3,7 @@ import { EXPLORATORY_LABELS, LABELS } from '../src/finding-labels';
 import type { GhResult } from '../src/gh-command';
 import { GitHubRateLimited } from '../src/gh-command';
 import { ensureLabels, githubIssueTracker } from '../src/github-issue-tracker';
+import { readTrackedFile, trackedFile } from '../src/issue-tracker';
 
 const NOW = '2026-12-01T10:00:00Z';
 
@@ -61,6 +62,15 @@ test('listing reads every page of open and closed findings and skips pull reques
   expect(issues.map(({ number }) => number)).toEqual([4]);
   expect(calls[0]?.args.join(' ')).toContain('state=all');
   expect(calls[0]?.args).toContain('--paginate');
+});
+
+test('what was read from GitHub is handed on in a file without a loss', async () => {
+  const { tracker } = github([ok([[issueJson()]])]);
+  const file = trackedFile(await tracker.list());
+  const received: unknown = JSON.parse(JSON.stringify(file));
+  expect(readTrackedFile(received)).toEqual(file.issues);
+  expect(readTrackedFile(received)).toHaveLength(1);
+  expect(() => readTrackedFile({ ...file, version: 2 })).toThrow();
 });
 
 test('a change is one request that keeps labels it does not own', async () => {

@@ -1,3 +1,4 @@
+import * as z from 'zod';
 import type { FilingPlan } from './filing-plan';
 import type { IssueContext, NewIssue } from './finding-issue';
 import { newIssue } from './finding-issue';
@@ -17,6 +18,37 @@ export type AppliedChanges = {
   readonly changed: readonly number[];
   readonly skipped: readonly number[];
 };
+
+const TRACKED_FILE = z.object({
+  schema: z.literal('gamezilla.tracked-findings'),
+  version: z.literal(1),
+  issues: z.array(
+    z.object({
+      number: z.int().positive(),
+      title: z.string(),
+      body: z.string(),
+      labels: z.array(z.string()),
+      state: z.enum(['open', 'closed']),
+      createdAt: z.string(),
+      updatedAt: z.string(),
+      closedAt: z.string().nullable(),
+    })
+  ),
+});
+
+export type TrackedFile = z.infer<typeof TRACKED_FILE>;
+
+export function trackedFile(issues: readonly TrackedIssue[]): TrackedFile {
+  return TRACKED_FILE.parse({
+    schema: 'gamezilla.tracked-findings',
+    version: 1,
+    issues,
+  });
+}
+
+export function readTrackedFile(value: unknown): readonly TrackedIssue[] {
+  return TRACKED_FILE.parse(value).issues;
+}
 
 export async function applyChanges(
   tracker: IssueTracker,

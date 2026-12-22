@@ -39,11 +39,22 @@ jobs:
         with:
           tools: bun gh
           generate: runtime
-      - name: Replay known defects and tracked counterexamples
-        id: replay
+      - name: Read the counterexamples of tracked findings
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun run --silent regression verify --out .cache/regression-testing/evidence.json
+        run: bun run --silent regression tracked --out .cache/regression-testing/tracked.json
+      - name: Hand over the counterexamples
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tracked-findings
+          path: .cache/regression-testing/tracked.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Replay known defects and tracked counterexamples
+        id: replay
+        run: bun run --silent regression verify --tracked .cache/regression-testing/tracked.json --out .cache/regression-testing/evidence.json
       - name: Hand over the evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -62,20 +73,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     permissions:
-      contents: read
-      issues: read # read the recorded counterexamples of tracked findings
+      contents: read # the servers and the browser get no token for GitHub
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          tools: bun node gh
+          tools: bun node
       - uses: ./.github/actions/visual-renderer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tracked-findings
+          path: .cache/regression-testing/tracked
       - name: Replay what was recorded in a real browser
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bun run --silent on-stack bun run --silent regression verify --fidelity localhost --out .cache/regression-testing/evidence-localhost.json
+        run: bun run --silent on-stack bun run --silent regression verify --fidelity localhost --tracked .cache/regression-testing/tracked/tracked.json --out .cache/regression-testing/evidence-localhost.json
       - name: Hand over the evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

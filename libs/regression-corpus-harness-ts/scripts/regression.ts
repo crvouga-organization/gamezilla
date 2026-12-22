@@ -10,6 +10,10 @@ import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ghAccess } from '@libs/exploratory-findings-server-ts/gh-command';
 import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
+import {
+  readTrackedFile,
+  trackedFile,
+} from '@libs/exploratory-findings-server-ts/issue-tracker';
 import { parsePublishedFinding } from '@libs/exploratory-findings-server-ts/published-finding';
 import { evidenceFile } from '@libs/exploratory-findings-server-ts/resolve-findings';
 import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
@@ -36,14 +40,18 @@ import {
   exitCodeFor,
 } from '../src/regression-summary';
 import { recordedAt, replayBatches } from '../src/replay-batches';
+import { awaitsEvidence } from '../src/replay-evidence';
 
 const USAGE = `Regression testing: keeps defects that were found from returning.
 
   bun run --silent regression run                 replay the regression cases; exits with 1 when one does not hold
   bun run --silent regression promote --id <short-name> (--issue <n> | --finding <file>)
       [--summary "<what was wrong>"]              keep the counterexample of a finding as a regression case
-  bun run --silent regression verify --out <file> replay the counterexamples of every tracked finding on this commit
-                                                  (used by regression-testing.yml)
+  bun run --silent regression tracked --out <file>
+                                                  read the findings on GitHub that still wait for evidence
+  bun run --silent regression verify --tracked <file> --out <file>
+                                                  replay their counterexamples and every regression case on this
+                                                  commit, without access to GitHub (used by regression-testing.yml)
 
 run and verify play what was recorded in-process. What was recorded in a real browser needs a real local stack:
   bun run on-stack bun run --silent regression run --fidelity localhost
@@ -59,6 +67,7 @@ const OPTIONS = {
   finding: { type: 'string' },
   summary: { type: 'string' },
   fidelity: { type: 'string', default: FIDELITIES[0] },
+  tracked: { type: 'string' },
   out: { type: 'string' },
 } as const;
 
@@ -68,6 +77,11 @@ type Values = ReturnType<
 
 function print(text: string): void {
   process.stdout.write(`${text}\n`);
+}
+
+function keep(path: string, content: unknown): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(content));
 }
 
 function appendTo(variable: string, text: string): void {
@@ -151,8 +165,17 @@ async function promote(values: Values): Promise<number> {
   return 0;
 }
 
-async function verify({ out, fidelity: named }: Values): Promise<number> {
+async function tracked({ out }: Values): Promise<number> {
   if (out === undefined) throw new Error(USAGE);
+  const waiting = (await findings()).filter(awaitsEvidence);
+  keep(out, trackedFile(waiting.map(({ issue }) => issue)));
+  print(`${String(waiting.length)} tracked findings wait for evidence`);
+  return 0;
+}
+
+async function verify(values: Values): Promise<number> {
+  const { out, tracked: waiting, fidelity: named } = values;
+  if (out === undefined || waiting === undefined) throw new Error(USAGE);
   const fidelity = fidelityNamed(named);
   const obstacle = fidelity === 'localhost' ? whyNoStack() : null;
   if (obstacle !== null) {
@@ -161,7 +184,9 @@ async function verify({ out, fidelity: named }: Values): Promise<number> {
   }
   const now = wallClock.now();
   const work = {
-    findings: await findings(),
+    findings: trackedFindings(
+      readTrackedFile(JSON.parse(readFileSync(waiting, 'utf8')))
+    ).findings,
     corpus: regressionCorpus(),
     turn: Math.floor(now / HOUR_MS),
   };
@@ -176,8 +201,7 @@ async function verify({ out, fidelity: named }: Values): Promise<number> {
     url: `https://github.com/${env['GITHUB_REPOSITORY'] ?? 'local/run'}/actions/runs/${env['GITHUB_RUN_ID'] ?? '0'}`,
     evidence: [...evidence],
   });
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(content));
+  keep(out, content);
   appendTo(
     'GITHUB_OUTPUT',
     `localhost=${String(replayBatches('localhost', work).length > 0)}`
@@ -197,6 +221,8 @@ async function start(): Promise<number> {
       return run(values);
     case 'promote':
       return promote(values);
+    case 'tracked':
+      return tracked(values);
     case 'verify':
       return verify(values);
     default:
