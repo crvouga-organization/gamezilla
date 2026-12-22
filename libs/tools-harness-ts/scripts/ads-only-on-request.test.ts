@@ -13,7 +13,7 @@ const PLAYERS: ReadonlySet<string> = new Set([
 ]);
 const ASKS = 'libs/permissions-client-ts/src/reward-transport.ts';
 const DEFINES_PLAYER = 'pkgs/device-client-ts/src/solid.tsx';
-const OFFERS = 'libs/permissions-client-ts/src/sub-client.tsx';
+const OFFERS = 'libs/permissions-client-ts/src/usage-screen.tsx';
 
 const SHOWS_AD =
   /adsbygoogle|pagead2\.|googletag|\badBreak\b|@capacitor-community\/admob|\b(?:show|prepare)(?:Banner|Interstitial|Reward\w*)\b/;
@@ -85,8 +85,8 @@ test('the one offer to watch an ad starts it from a press and nowhere else', () 
     /\bonWatchAd\b/.test(text)
   );
   expect(users.map(({ path }) => path).sort()).toEqual([
-    OFFERS,
     'libs/permissions-client-ts/src/usage-screen-view.tsx',
+    OFFERS,
   ]);
 });
 
