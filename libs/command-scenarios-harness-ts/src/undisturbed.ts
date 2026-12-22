@@ -29,6 +29,7 @@ const OWN_BUSINESS_OF_THE_SERVER =
   /^(sync_engine_(?!operations$)|outbox_(deliveries|drain_rounds|subscriptions)$|client_config$|billing_reconciliation_progress$)/;
 const OWN_COLUMNS_OF_THE_SERVER: ReadonlySet<string> = new Set([
   'attempts',
+  'causation_id',
   'claimed_until',
   'last_error',
   'lease_owner',

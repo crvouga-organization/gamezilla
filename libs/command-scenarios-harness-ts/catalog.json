@@ -602,6 +602,12 @@
       "replays": "6ae196dfcbbf44bd",
       "minimumSteps": 1
     },
+    "a-stored-resignation-was-answered-with-game-over": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "e151f03c4a512bb4",
+      "minimumSteps": 1
+    },
     "the-copy-of-personal-data-lacked-the-browser-of-a-device": {
       "target": "commands/everybody",
       "invariant": "commands.export-holds-what-was-written",

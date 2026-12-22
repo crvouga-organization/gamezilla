@@ -285,6 +285,17 @@ async function persistGameCommand(args: {
     command.kind === 'move' && rules.turnsForPosition(stored.fen)
       ? encodeTurnTime(stored, decided)
       : undefined;
+  const remembered = () =>
+    repository.remember(
+      ctx.env.actorId,
+      command.requestId,
+      command.gameId,
+      command.kind
+    );
+  if (stored.outcome !== 'ongoing' && decided === stored) {
+    await remembered();
+    return;
+  }
   const writes = Promise.all([
     repository.save(stored, decided, nowMs, {
       server: true,
@@ -292,12 +303,7 @@ async function persistGameCommand(args: {
       publish: ctx.env,
       turnTime,
     }),
-    repository.remember(
-      ctx.env.actorId,
-      command.requestId,
-      command.gameId,
-      command.kind
-    ),
+    remembered(),
     ...(ended
       ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
       : []),
