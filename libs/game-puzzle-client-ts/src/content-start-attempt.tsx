@@ -2,6 +2,7 @@ import { chooseAttemptOpening } from '@libs/game-puzzle-shared-ts/attempt-librar
 import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
 import { DenialSurface } from '@libs/permissions-client-ts/denial-surface';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
+import { useRefusalWords } from '@libs/permissions-client-ts/use-refusal-words';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
@@ -51,6 +52,7 @@ function useStartAttempt(
   const game = useContentGame();
   const mutations = useMutationClient();
   const createId = useCreateId();
+  const refusalWords = useRefusalWords();
   return useOperation({
     operation: async () => {
       const attemptId = createId();
@@ -65,7 +67,7 @@ function useStartAttempt(
       );
       if (!result.ok)
         throw explained(
-          result.failures[0]?.message ??
+          refusalWords(result.failures[0]) ??
             t`The attempt could not be saved. Try starting again.`
         );
       onStarted(attemptId);

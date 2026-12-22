@@ -1,0 +1,4 @@
+{
+  "summary": "When someone started a space on a shared device and moved to their own, a second person who signed in on the shared device and joined became the host and the owner was demoted to guest, because a matching device id alone made someone the host. Fixed: a device match no longer counts when a different signed-in account hosts the space.",
+  "regressionTest": "libs/spaces-shared-ts/tests/space-participation-policy.test.ts"
+}

@@ -159,6 +159,7 @@ export type CreateLocalSyncEngineOptions = {
   ) => void | Promise<void>;
   readonly subscribeExternalDbChanged?: (listener: () => void) => () => void;
   readonly enableMutationUpload?: boolean;
+  readonly uploadsHandedOver?: Promise<void>;
   readonly scheduleNotify?: ScheduleNotify;
   readonly retention?: RetentionLimits;
 };

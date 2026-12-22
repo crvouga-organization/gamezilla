@@ -1,0 +1,4 @@
+{
+  "summary": "With the app open in two tabs, closing the first left the second unable to save anything or receive live updates until it was reloaded, because only the first tab ever asked to do the saving. Fixed: a second tab waits its turn and takes over when the first closes.",
+  "regressionTest": "libs/app-root-client-ts/tests/second-tab-takes-over.test.ts"
+}
