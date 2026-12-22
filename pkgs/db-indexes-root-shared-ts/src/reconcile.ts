@@ -3,17 +3,16 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Config } from './config';
 import { resolveConfig } from './config';
-import { assertIsOwnedName, isOwnedName } from './naming';
 import {
-  isOwnedCoveredByValidIndex,
-  planIndexes,
-  usageChange,
-  usageRow,
-} from './plan';
+  dropStillSafe,
+  type Lease,
+  refreshUsageHolds,
+  withoutStaleDrops,
+} from './drop-safety';
+import { assertIsOwnedName, isOwnedName } from './naming';
+import { planIndexes, usageRow } from './plan';
 import type {
   DbPort,
-  IndexInfo,
-  OwnedMeta,
   PlanAction,
   ReconcileReport,
   UsageInfo,
@@ -50,138 +49,6 @@ function appendTail(
   for (let j = from; j < actions.length; j++) {
     remaining.push(present(actions[j], 'actions[j]'));
   }
-}
-
-type Lease = {
-  readonly owner: string;
-  readonly renew: () => Promise<boolean>;
-  readonly canUpdateMeta: () => Promise<boolean>;
-};
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-type UsageHolds = {
-  readonly usage: UsageInfo[];
-  readonly refreshed: ReadonlySet<string>;
-};
-
-async function refreshUsageHolds(
-  writer: { readonly db: DbPort; readonly clock: Clock; readonly lease: Lease },
-  notes: string[],
-  desiredNames: ReadonlySet<string>
-): Promise<UsageHolds> {
-  const { db, clock, lease } = writer;
-  const refreshed = new Set<string>();
-  const metas = await db.readOwnedMeta();
-  const usage = await db.readIndexUsage();
-  const indexes = await db.introspectIndexes();
-  for (let i = 0; i < metas.length; i++) {
-    const m = present(metas[i], 'metas[i]');
-    if (m.deprecatedAt == null) continue;
-    const ix = indexes.find((x) => x.name === m.name);
-    if (!ix?.isValid || isOwnedCoveredByValidIndex(ix, indexes, desiredNames)) {
-      continue;
-    }
-    if (await refreshIfUsed({ db, clock, lease, notes, meta: m, usage })) {
-      refreshed.add(m.name);
-    }
-  }
-  return { usage, refreshed };
-}
-
-async function refreshIfUsed(args: {
-  readonly lease: Lease;
-  readonly db: DbPort;
-  readonly clock: Clock;
-  readonly notes: string[];
-  readonly meta: OwnedMeta;
-  readonly usage: readonly UsageInfo[];
-}): Promise<boolean> {
-  const { meta } = args;
-  const row = usageRow(args.usage, meta.name);
-  const change = usageChange(meta, row);
-  if (change === 'untracked') {
-    args.notes.push(
-      `USAGE_UNTRACKED: ${meta.name} kept; this database cannot tell whether usage counters were reset`
-    );
-    return false;
-  }
-  if (change === 'unchanged') return false;
-  if (!(await args.lease.canUpdateMeta())) return false;
-  const scans = row?.scans ?? 0;
-  args.notes.push(
-    `USAGE_SINCE_DEPRECATION: ${meta.name} scans ${String(meta.usageAtDeprecation)}→${String(scans)} (${change === 'used' ? 'used' : 'stats reset'}); window refreshed`
-  );
-  await args.db.writeOwnedMeta({
-    ...meta,
-    deprecatedAt: args.clock.now(),
-    usageAtDeprecation: scans,
-    usageEpoch: row?.epoch ?? null,
-  });
-  return true;
-}
-
-function sameDropTarget(
-  ix: IndexInfo,
-  expected: IndexInfo | undefined
-): boolean {
-  return (
-    !!expected &&
-    ix.isOwned &&
-    !ix.isPrimary &&
-    !ix.isUnique &&
-    ix.table === expected.table &&
-    ix.predicate === expected.predicate &&
-    ix.isValid === expected.isValid &&
-    JSON.stringify(ix.columns) === JSON.stringify(expected.columns) &&
-    JSON.stringify(ix.include) === JSON.stringify(expected.include)
-  );
-}
-
-async function dropStillSafe(args: {
-  readonly lease: Lease;
-  readonly db: DbPort;
-  readonly clock: Clock;
-  readonly config: Config;
-  readonly notes: string[];
-  readonly action: PlanAction;
-  readonly desiredNames: ReadonlySet<string>;
-}): Promise<boolean> {
-  const indexes = await args.db.introspectIndexes();
-  const name = args.action.name;
-  const ix = indexes.find((x) => x.name === name);
-  if (
-    !ix ||
-    args.desiredNames.has(name) ||
-    !sameDropTarget(ix, args.action.expectedIndex)
-  )
-    return false;
-  if (isOwnedCoveredByValidIndex(ix, indexes, args.desiredNames)) return true;
-  const meta = (await args.db.readOwnedMeta()).find((m) => m.name === name);
-  if (meta?.deprecatedAt == null) return false;
-  const usage = await args.db.readIndexUsage();
-  const refreshed = await refreshIfUsed({ ...args, meta, usage });
-  if (refreshed || usageChange(meta, usageRow(usage, name)) !== 'unchanged')
-    return false;
-  const windowMs = args.config.deprecationWindowDays * DAY_MS;
-  return args.clock.now() - meta.deprecatedAt >= windowMs;
-}
-
-function withoutStaleDrops(
-  actions: readonly PlanAction[],
-  refreshed: ReadonlySet<string>,
-  notes: string[]
-): PlanAction[] {
-  const live: PlanAction[] = [];
-  for (let i = 0; i < actions.length; i++) {
-    const action = present(actions[i], 'actions[i]');
-    if (action.kind === 'drop' && refreshed.has(action.name)) {
-      notes.push(`drop cancelled ${action.name}: used during retirement`);
-      continue;
-    }
-    live.push(action);
-  }
-  return live;
 }
 
 async function applyMetaAction(args: {
@@ -282,6 +149,11 @@ async function confirmDrop(
     notes: args.state.notes,
     action,
     desiredNames: args.desiredNames,
+    restarted: new Set(
+      args.state.completed
+        .filter((done) => done.kind === 'deprecate')
+        .map((done) => done.name)
+    ),
   });
   if (!safe) {
     args.state.notes.push(
@@ -480,7 +352,7 @@ async function executePlan(args: {
   const { usage, refreshed } = await refreshUsageHolds(
     args,
     state.notes,
-    desiredNames
+    plan.desired
   );
   await runPlanActions({
     db: args.db,

@@ -4,6 +4,8 @@ import {
 } from '@pkgs/property-shared-ts/mutation-runner';
 
 const plan = 'pkgs/db-indexes-root-shared-ts/src/plan.ts';
+const dropSafety = 'pkgs/db-indexes-root-shared-ts/src/drop-safety.ts';
+const redundancy = 'pkgs/db-indexes-root-shared-ts/src/redundancy.ts';
 const reconcile = 'pkgs/db-indexes-root-shared-ts/src/reconcile.ts';
 const mutants: readonly Mutant[] = [
   {
@@ -41,7 +43,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'retire-replacement',
-    file: reconcile,
+    file: dropSafety,
     find: '!ix.isUnique &&',
     replace: 'true &&',
     test: 'tests/reconcile-guards.test.ts',
@@ -59,7 +61,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'stale-usage-write',
-    file: reconcile,
+    file: dropSafety,
     find: 'if (!(await args.lease.canUpdateMeta())) return false;',
     replace: 'if (false) return false;',
     test: 'tests/reconcile-guards.test.ts',
@@ -86,8 +88,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'deprecate-after-repair',
     file: plan,
-    find: 'if (!ix.isValid || !isOwnedName(ix.name) || args.desiredByName.has(ix.name))',
-    replace: 'if (!isOwnedName(ix.name) || args.desiredByName.has(ix.name))',
+    find: 'ix.isValid && isOwnedName(ix.name) && !args.desiredByName.has(ix.name)',
+    replace: 'isOwnedName(ix.name) && !args.desiredByName.has(ix.name)',
     test: 'tests/clear-before-build.test.ts',
     evidence: /\(fail\).*obsolete invalid indexes are repaired/,
   },
@@ -98,6 +100,46 @@ const mutants: readonly Mutant[] = [
     replace: 'if (false) {',
     test: 'tests/clear-before-build.test.ts',
     evidence: /\(fail\).*a failed or deferred repair never counts/,
+  },
+  {
+    id: 'keep-primary-led-index',
+    file: redundancy,
+    find: 'if (servedByPrimaryKey(owned, indexes)) return true;',
+    replace: 'if (false) return true;',
+    test: 'tests/redundant-leftovers.test.ts',
+    evidence: /\(fail\).*an index led by the primary key is dropped at once/,
+  },
+  {
+    id: 'drop-both-twins',
+    file: redundancy,
+    find: '(!prefixCovers(owned, other) || other.name < owned.name)',
+    replace: 'true',
+    test: 'tests/redundant-leftovers.test.ts',
+    evidence: /\(fail\).*of two equal leftovers exactly one is dropped/,
+  },
+  {
+    id: 'forget-window-handover',
+    file: plan,
+    find: 'if (starting || inheriting.has(ix.name)) {',
+    replace: 'if (starting) {',
+    test: 'tests/redundant-leftovers.test.ts',
+    evidence: /\(fail\).*a used narrow leftover hands its window/,
+  },
+  {
+    id: 'scan-restarts-shadow',
+    file: plan,
+    find: '    shadowsKeptIndex(ix, indexes, desiredNames)\n      ? windowElapsed',
+    replace: '    false\n      ? windowElapsed',
+    test: 'tests/redundant-leftovers.test.ts',
+    evidence: /\(fail\).*a scan never restarts the window/,
+  },
+  {
+    id: 'trust-planned-handover',
+    file: dropSafety,
+    find: 'heirs.length === 0 ||',
+    replace: 'true ||',
+    test: 'tests/redundant-leftovers.test.ts',
+    evidence: /\(fail\).*a use between planning and the drop/,
   },
 ];
 
