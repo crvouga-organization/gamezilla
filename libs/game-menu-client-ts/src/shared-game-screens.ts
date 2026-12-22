@@ -7,7 +7,7 @@ import {
 import { CLASSROOM_SCREEN } from '@libs/spaces-shared-ts/games';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 
-export const MatchmakingScreen = deferredComponent(
+export const MultiplayerScreen = deferredComponent(
   () => import('@libs/game-matchmaking-client-ts/multiplayer-screen')
 );
 
