@@ -14,7 +14,6 @@ import {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
-import { attemptActiveMs } from './attempt-clock';
 import { recordAttemptCompletion } from './attempt-completion';
 import { advanceAttemptHistory, currentAttemptState } from './attempt-history';
 import {
@@ -31,6 +30,7 @@ import type { ContentMutationCtx } from './content-store';
 import { contentGame } from './content-store';
 import { contentId } from './content-types';
 import { requireAttemptRules } from './create-attempt';
+import { attemptActiveMs } from './puzzle-clock';
 import { saveAttemptPosition } from './save-attempt-position';
 
 function readPositionPair(

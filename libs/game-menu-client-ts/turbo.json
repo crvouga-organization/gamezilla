@@ -10,7 +10,7 @@
         "@libs/game-matchmaking-client-ts#src",
         "@libs/game-matchmaking-shared-ts#src",
         "@libs/game-puzzle-client-ts#src",
-        "@libs/game-puzzle-shared-ts#src",
+        "@libs/game-puzzle-daily-shared-ts#src",
         "@libs/game-session-client-ts#src",
         "@libs/game-session-shared-ts#src",
         "@libs/game-session-sub-shared-ts#src",
