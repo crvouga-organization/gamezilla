@@ -1,0 +1,4 @@
+{
+  "summary": "Only a full Health run can verify a repaired SLO incident, but Health ran once a day and GitHub skipped most watchdog schedules. Repaired incidents filled the SLO queue while worker slots sat idle. The factory manager now starts monitors GitHub skipped, and CI Watchdog dispatches Health when incidents are open and a newer release is live.",
+  "regressionTest": "libs/tools-harness-ts/scripts/health-catch-up.test.ts"
+}
