@@ -80,7 +80,6 @@ function finished(game: GameSession) {
 }
 
 type FinishedMatch = MultiplayerGame & {
-  readonly turn_times?: string | null;
   readonly created_at?: string | null;
   readonly updated_at?: string | null;
 };
