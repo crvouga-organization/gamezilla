@@ -1,4 +1,5 @@
 import {
+  afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
@@ -44,34 +45,59 @@ export function useStageReady(priority: 'immediate' | 'after-controls') {
   return ready;
 }
 
-const DRAWING_SPACING_MS = 40;
+const MAX_DRAWING_BATCH = 10_000;
 
 type Queue = (start: () => void) => () => void;
 
 const queues = new WeakMap<FramePort, Queue>();
 
-function createQueue(frame: FramePort, timers: Timers): Queue {
-  let waiting = 0;
-  return (start) => {
-    const delay = waiting * DRAWING_SPACING_MS;
-    let left = false;
-    const leave = (): void => {
-      if (left) return;
-      left = true;
-      waiting -= 1;
-    };
-    waiting += 1;
-    let stop = (): void => frame.cancel(request);
-    const request = frame.request(() => {
-      const handle = timers.setTimeout(() => {
-        leave();
-        start();
-      }, delay);
-      stop = () => timers.clearTimeout(handle);
+function waitForNextPaint(
+  frame: FramePort,
+  timers: Timers,
+  setStop: (stop: (() => void) | null) => void
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const cancel = afterPaint(frame, timers, () => {
+      setStop(null);
+      resolve(true);
     });
+    setStop(() => {
+      cancel();
+      setStop(null);
+      resolve(false);
+    });
+  });
+}
+
+function createQueue(frame: FramePort, timers: Timers): Queue {
+  const pending: (() => void)[] = [];
+  let running = false;
+  let stopWait: (() => void) | null = null;
+  const drain = async (): Promise<void> => {
+    running = true;
+    try {
+      for (
+        let count = 0;
+        count < MAX_DRAWING_BATCH && pending.length > 0;
+        count++
+      ) {
+        const proceeded = await waitForNextPaint(frame, timers, (stop) => {
+          stopWait = stop;
+        });
+        if (!proceeded) return;
+        pending.shift()?.();
+      }
+    } finally {
+      running = false;
+    }
+  };
+  return (start) => {
+    pending.push(start);
+    if (!running) void drain();
     return () => {
-      stop();
-      leave();
+      const index = pending.indexOf(start);
+      if (index !== -1) pending.splice(index, 1);
+      if (pending.length === 0) stopWait?.();
     };
   };
 }
