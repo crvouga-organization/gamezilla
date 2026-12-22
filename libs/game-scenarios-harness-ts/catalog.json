@@ -8,6 +8,7 @@
       "system": "table-battleship",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/battleship-shared-ts"
       ],
@@ -54,6 +55,7 @@
       "system": "table-chess",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/chess-game-shared-ts",
         "libs/chess-rules-shared-ts",
@@ -103,6 +105,7 @@
       "system": "table-connect-four",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/connect-four-shared-ts"
       ],
@@ -150,6 +153,7 @@
       "system": "table-hearts",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/hearts-shared-ts"
       ],
@@ -196,6 +200,7 @@
       "system": "table-quoridor-four",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/quoridor-shared-ts"
       ],
@@ -243,6 +248,7 @@
       "system": "table-quoridor-hill",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/quoridor-shared-ts"
       ],
@@ -290,6 +296,7 @@
       "system": "table-quoridor",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/quoridor-shared-ts"
       ],
@@ -337,6 +344,7 @@
       "system": "table-word-tiles-3",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/word-tiles-shared-ts"
       ],
@@ -383,6 +391,7 @@
       "system": "table-word-tiles-4",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/word-tiles-shared-ts"
       ],
@@ -429,6 +438,7 @@
       "system": "table-word-tiles",
       "sources": [
         "libs/game-session-shared-ts",
+        "libs/permissions-shared-ts",
         "pkgs/turn-game-shared-ts",
         "libs/word-tiles-shared-ts"
       ],

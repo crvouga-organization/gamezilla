@@ -58,6 +58,7 @@ export function tableTarget(
     domain: 'gameplay',
     sources: [
       'libs/game-session-shared-ts',
+      'libs/permissions-shared-ts',
       'pkgs/turn-game-shared-ts',
       ...rulesPackages(game.shared.turnGame.rules),
     ],
