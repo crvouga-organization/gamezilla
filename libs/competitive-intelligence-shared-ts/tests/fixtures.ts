@@ -1,6 +1,7 @@
 import type { Manifest, StagedCapture } from '../src/exploration-manifest';
 import type {
   Competitor,
+  Decision,
   Evidence,
   Feature,
   Knowledge,
@@ -182,6 +183,19 @@ const PROCEDURE: Knowledge['procedure'] = {
   },
 };
 
+export function decision(over: Partial<Decision> = {}): Decision {
+  return {
+    feature: 'hints',
+    game: 'gomoku',
+    choice: 'fix',
+    reason: SENTENCE,
+    revisit: null,
+    pullRequests: [],
+    decidedAt: '2026-01-10',
+    ...over,
+  };
+}
+
 export function knowledge(over: Partial<Knowledge> = {}): Knowledge {
   return {
     taxonomy: {
@@ -219,6 +233,7 @@ export function knowledge(over: Partial<Knowledge> = {}): Knowledge {
       flows: [],
     },
     opportunities: { opportunities: [] },
+    decisions: { decisions: [decision()] },
     candidates: { candidates: [] },
     changes: { changes: [] },
     runs: [],
