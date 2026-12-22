@@ -1512,6 +1512,37 @@
         "typescript": "catalog:",
       },
     },
+    "libs/competitive-intelligence-harness-ts": {
+      "name": "@libs/competitive-intelligence-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/competitive-intelligence-shared-ts": "workspace:*",
+        "@libs/games-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
+        "@playwright/test": "catalog:",
+        "sharp": "0.35.5",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/competitive-intelligence-shared-ts": {
+      "name": "@libs/competitive-intelligence-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/connect-four-client-ts": {
       "name": "@libs/connect-four-client-ts",
       "version": "0.0.0",
@@ -10010,6 +10041,10 @@
     "@libs/chess-rules-shared-ts": ["@libs/chess-rules-shared-ts@workspace:libs/chess-rules-shared-ts"],
 
     "@libs/chess-study-client-ts": ["@libs/chess-study-client-ts@workspace:libs/chess-study-client-ts"],
+
+    "@libs/competitive-intelligence-harness-ts": ["@libs/competitive-intelligence-harness-ts@workspace:libs/competitive-intelligence-harness-ts"],
+
+    "@libs/competitive-intelligence-shared-ts": ["@libs/competitive-intelligence-shared-ts@workspace:libs/competitive-intelligence-shared-ts"],
 
     "@libs/connect-four-client-ts": ["@libs/connect-four-client-ts@workspace:libs/connect-four-client-ts"],
 

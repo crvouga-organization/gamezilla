@@ -1,0 +1,37 @@
+{
+  "id": "buddy-board-games",
+  "name": "BuddyBoardGames",
+  "url": "https://buddyboardgames.com/",
+  "summary": "Browser board games with a room code and no account.",
+  "category": "game-platform",
+  "games": ["connect-four", "battleship", "chess"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 4,
+    "quality": 4,
+    "popularity": 3,
+    "innovation": 3,
+    "reason": "The simplest room model for playing with friends, with a wide catalogue and computer opponents."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "manual-only",
+    "note": "Its robots file names and excludes Anthropic agents. The site is not opened by this research, and nothing observed there is kept."
+  },
+  "strengths": [],
+  "weaknesses": [],
+  "evidence": [],
+  "observations": [],
+  "flows": [],
+  "gaps": [
+    {
+      "id": "buddy-board-games.gap.robots",
+      "subject": "Room codes, private play and recovery on BuddyBoardGames.",
+      "reason": "robots-disallowed",
+      "detail": "The robots file excludes agents operated by Anthropic. A person can study the product by hand and add owner captures.",
+      "features": ["invite-by-link", "invite-without-account", "shared-room"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

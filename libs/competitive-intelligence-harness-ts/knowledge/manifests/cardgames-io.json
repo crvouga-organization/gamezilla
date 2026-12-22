@@ -1,0 +1,1204 @@
+{
+  "competitor": "cardgames-io",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "hearts-desktop",
+      "title": "Deal, pass and play Hearts against the computer",
+      "game": "hearts",
+      "features": [
+        "guest-play",
+        "time-to-first-move",
+        "card-passing",
+        "legal-move-guidance",
+        "trick-visibility",
+        "computer-opponent"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/hearts/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Hearts opens on the table",
+          "screen": "board",
+          "describes": "The Hearts page opens straight onto a table with three named computer faces, one Deal button, a status box and a running score table. No sign-in, setup or cookie wall comes first."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Deal"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=2",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=6",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=10",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "capture",
+          "id": "pass-select",
+          "title": "Three cards picked to pass",
+          "screen": "board",
+          "describes": "Three picked cards rise above the hand, a large arrow in the middle points at the receiving side and the status box says to press it to pass to the named opponent."
+        },
+        {
+          "do": "click",
+          "selector": "#passCards"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "received",
+          "title": "After passing",
+          "screen": "board",
+          "describes": "After the pass the first trick opens with the two of clubs on the table, the hand stays fully face up with no dimming of unplayable cards, and the status box says it is your turn."
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.66,
+            "y": 0.78
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.62,
+            "y": 0.78
+          }
+        },
+        {
+          "do": "capture",
+          "id": "refusal",
+          "title": "An illegal tap explains itself",
+          "screen": "board",
+          "describes": "A tap made while other seats are still playing gets a plain sentence in the status box saying it is not your turn; nothing moves."
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.32,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.345,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.37,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.395,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.42,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.445,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.47,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.495,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.52,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.545,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.57,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.595,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.62,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.645,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.67,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "capture",
+          "id": "mid-hand",
+          "title": "A hand in progress",
+          "screen": "board",
+          "describes": "A tap on a card of the wrong suit is refused with a sentence naming the led suit and saying you hold it, while every card keeps the same appearance."
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.67,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.645,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.62,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.595,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.57,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.545,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.52,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.495,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.47,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.445,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.42,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.395,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.37,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.345,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.32,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.32,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.345,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.37,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.395,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.42,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.445,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.47,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.495,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.52,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.545,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.57,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.595,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.62,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.645,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.67,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.67,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.645,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.62,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.595,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.57,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.545,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.52,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.495,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.47,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.445,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.42,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.395,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.37,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.345,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.32,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.32,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.345,
+            "y": 0.78
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "late-hand",
+          "title": "Late in the hand or the hand summary",
+          "screen": "result",
+          "describes": "Late in a hand the points taken this hand are printed beside your seat, captured cards sit as small face-down stacks next to each player and the total table stays in the corner."
+        }
+      ]
+    },
+    {
+      "id": "hearts-panels",
+      "title": "Options, statistics and multiplayer entry",
+      "game": "hearts",
+      "features": [
+        "hearts-rule-options",
+        "personal-statistics",
+        "invite-by-link",
+        "board-appearance"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/hearts/"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "a[href=\"#options\"] >> visible=true"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "options",
+          "title": "Options panel",
+          "screen": "settings",
+          "describes": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation."
+        },
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/hearts/statistics/"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "stats",
+          "title": "Statistics page",
+          "screen": "stats",
+          "describes": "A statistics page counts hands started, finished and abandoned, time per hand, win and loss rates, average score, tricks taken, shot-the-moon count and winning and losing streaks, all without an account."
+        },
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/hearts/"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "#multiplayer-button"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "multiplayer-name",
+          "title": "Multiplayer asks for a display name",
+          "screen": "matchmaking",
+          "describes": "Pressing Multiplayer asks only for a display name to show other players, with Cancel and a disabled OK until something is typed."
+        }
+      ]
+    },
+    {
+      "id": "hearts-phone",
+      "title": "Hearts on a phone",
+      "game": "hearts",
+      "features": ["phone-layout", "card-passing"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/hearts/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone table before the deal",
+          "screen": "board",
+          "describes": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Deal"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "pass",
+          "title": "Phone passing step",
+          "screen": "board",
+          "describes": "The phone passing step shows the overlapping hand in one row, each card exposing only its rank and suit corner, with the pass arrow mid-table."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=1",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=5",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.bottom.up:not(.trick-card) >> nth=9",
+          "at": {
+            "x": 0.1,
+            "y": 0.2
+          }
+        },
+        {
+          "do": "capture",
+          "id": "pass-picked",
+          "title": "Phone with three cards picked",
+          "screen": "board",
+          "describes": "Three picked cards rise slightly in the phone hand and the status box above it asks to press the arrow."
+        },
+        {
+          "do": "click",
+          "selector": "#passCards"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "play",
+          "title": "Phone trick play",
+          "screen": "board",
+          "describes": "On a phone a trick starts with the two of clubs in the middle while the whole hand stays in one overlapping row and the status box says it is your turn."
+        }
+      ]
+    },
+    {
+      "id": "chess-desktop",
+      "title": "Play chess against the computer",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "legal-move-guidance",
+        "move-help-in-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e2]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "capture",
+          "id": "targets",
+          "title": "Chess board after the computer opening move",
+          "screen": "board",
+          "describes": "The computer has opened with a White pawn and the line under the board invites the visitor, playing Black, to pick a piece; no piece is selected."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e4]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=g1]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f3]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f1]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=c4]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e1]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "capture",
+          "id": "history",
+          "title": "Tap on a piece that is not yours",
+          "screen": "board",
+          "describes": "The line under the board says the tapped piece is not yours; the move list holds only the computer opening move."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Undo"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "undo",
+          "title": "Undo before any own move",
+          "screen": "board",
+          "describes": "Pressing Undo before the visitor has moved shows a line saying a move must be made first; the board and move list are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "seabattle-desktop",
+      "title": "Play Sea Battle against the computer",
+      "game": "battleship",
+      "features": [
+        "computer-opponent",
+        "fleet-placement",
+        "battleship-turn-rules"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://cardgames.io/seabattle/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "placement",
+          "title": "Fleet placement",
+          "screen": "game-setup",
+          "describes": "Ships arrive already placed on your grid; dragging moves them, a click rotates, a shuffle button re-deals them and the opponent announces being ready in a speech bubble."
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Ready to start\")"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "sound-prompt",
+          "title": "Sound choice on the first start",
+          "screen": "board",
+          "describes": "The first start asks whether to play with loud sounds or silently and says where to change it later."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play silently"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.6620111731843575,
+            "y": 0.3782467532467532
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.8575418994413407,
+            "y": 0.3782467532467532
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.7402234636871509,
+            "y": 0.46915584415584416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.6620111731843575,
+            "y": 0.6055194805194806
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.8575418994413407,
+            "y": 0.6055194805194806
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.7793296089385475,
+            "y": 0.5146103896103896
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.5837988826815642,
+            "y": 0.28733766233766234
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.9357541899441341,
+            "y": 0.6964285714285714
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.7011173184357542,
+            "y": 0.46915584415584416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.8184357541899442,
+            "y": 0.46915584415584416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.6229050279329609,
+            "y": 0.46915584415584416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": "#board",
+          "at": {
+            "x": 0.8966480446927374,
+            "y": 0.46915584415584416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "capture",
+          "id": "firing",
+          "title": "Shots on both grids",
+          "screen": "board",
+          "describes": "Both grids sit side by side: hits are red crosses, misses dots, a sunk ship is ringed red and the cells around it are marked as empty automatically, and a sentence reports each shot by coordinate."
+        }
+      ]
+    },
+    {
+      "id": "four-tac-toe",
+      "title": "The sister site nearest to a four game",
+      "game": null,
+      "features": ["computer-difficulty", "game-catalog"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://simplegames.io/four-tac-toe/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "opponents",
+          "title": "Opponent choice on the sister site",
+          "screen": "game-setup",
+          "describes": "The sister site linked from More games opens its nine-grid tic-tac-toe with a choice between a local human and named computer opponents labelled easy, normal and hard."
+        }
+      ]
+    }
+  ]
+}

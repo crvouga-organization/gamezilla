@@ -1,0 +1,91 @@
+{
+  "competitor": "geoguessr",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "guest-landing",
+      "title": "Arrive signed out",
+      "game": null,
+      "features": [
+        "guest-play",
+        "sign-in-methods",
+        "native-app",
+        "onboarding-guidance"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Signed-out landing",
+          "screen": "landing",
+          "describes": "The first screen is a sign-up card with Google, Apple, Facebook and email buttons headed as required to play; a five-box code field sits in the top bar."
+        },
+        {
+          "do": "scroll",
+          "pixels": 1400
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "modes",
+          "title": "Mode pitch below the fold",
+          "screen": "landing",
+          "describes": "Further down, large alternating sections pitch exploring, private parties with friends and ranked competition."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/quiz/seterra"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "seterra",
+          "title": "Separate map quiz hub",
+          "screen": "catalog",
+          "describes": "The map quiz side of the site is browsable signed out, with region tabs, pin or type game modes and a long quiz list."
+        }
+      ]
+    },
+    {
+      "id": "phone-landing",
+      "title": "Arrive on a phone",
+      "game": null,
+      "features": ["guest-play", "phone-layout", "sign-in-methods"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone landing",
+          "screen": "landing",
+          "describes": "The phone landing shows the pitch, platform badges and store rating with one large play now button pinned to the bottom and the code boxes in the top bar."
+        }
+      ]
+    }
+  ]
+}

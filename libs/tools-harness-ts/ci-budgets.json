@@ -153,6 +153,19 @@
         }
       ]
     },
+    "competitive_intelligence": {
+      "targetSeconds": {
+        "min": 300,
+        "max": 2400
+      },
+      "ceilingSeconds": 3600,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "competitive-intelligence.yml"
+        }
+      ]
+    },
     "slo_watch": {
       "targetSeconds": {
         "min": 15,

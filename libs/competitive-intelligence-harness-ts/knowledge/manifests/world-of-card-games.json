@@ -1,0 +1,388 @@
+{
+  "competitor": "world-of-card-games",
+  "mask": [".spot-name0", ".spot-messageBox:has-text(\"Guest\")"],
+  "journeys": [
+    {
+      "id": "bots-desktop",
+      "title": "Play a full Hearts hand against bots as a guest",
+      "game": "hearts",
+      "features": [
+        "guest-play",
+        "time-to-first-move",
+        "card-passing",
+        "legal-move-guidance",
+        "move-help-in-play",
+        "computer-opponent",
+        "trick-visibility"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://worldofcardgames.com/hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Hearts deals a bot game on arrival",
+          "screen": "board",
+          "describes": "Arriving on the Hearts page deals a game against three named robot opponents under a generated guest name, with no click, form or notice first; a small line asks for three cards to pass left and a box shows hand number and pass direction."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=0",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=3",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=6",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "do": "capture",
+          "id": "pass-picked",
+          "title": "Three cards picked and the pass button",
+          "screen": "board",
+          "describes": "Picked cards rise out of the fanned hand and, once three are chosen, one yellow button in the middle of the table names the pass direction."
+        },
+        {
+          "do": "click",
+          "selector": ".spot-pass"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "legal-marked",
+          "title": "Unplayable cards are greyed",
+          "screen": "board",
+          "describes": "On your turn the cards you may play stay white and every other card is greyed, so following suit needs no message."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "wait-for",
+          "selector": ".card.spot-hand0.clickable >> nth=0"
+        },
+        {
+          "do": "click",
+          "selector": ".spot-hintButton"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "hint",
+          "title": "Hint points at a card with a reason",
+          "screen": "board",
+          "describes": "A lightbulb button points a yellow arrow at one legal card and explains the choice in a short sentence that also says where hints are turned off."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "capture",
+          "id": "mid-hand",
+          "title": "A hand in progress",
+          "screen": "board",
+          "describes": "Between turns the played cards sit in front of their seats, hand and game scores stay on each name plate and the hand returns to full colour while others play."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0.clickable >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.15
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "hand-end",
+          "title": "Points awarded at the end of a hand",
+          "screen": "result",
+          "describes": "At the end of a hand a Hand over panel ranks the four seats by points with medals, over the table whose name plates already carry the new scores."
+        }
+      ]
+    },
+    {
+      "id": "menu-desktop",
+      "title": "Play menu and table tools",
+      "game": "hearts",
+      "features": ["public-open-games", "private-game", "invite-by-link"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://worldofcardgames.com/hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.0906,
+            "y": 0.0196
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "play-menu",
+          "title": "Play menu",
+          "screen": "game-setup",
+          "describes": "The play button opens a small menu with the number of open tables, Join table and New game buttons, and Browse, Host, Join private and Join ranked entries."
+        }
+      ]
+    },
+    {
+      "id": "bots-phone",
+      "title": "Hearts against bots on a phone",
+      "game": "hearts",
+      "features": ["phone-layout", "card-passing", "legal-move-guidance"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://worldofcardgames.com/hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "pass",
+          "title": "Phone pass step",
+          "screen": "board",
+          "describes": "On a phone the same bot table deals at once; the thirteen cards fan along the bottom edge showing only their rank corners."
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=0",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=3",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": ".card.spot-hand0 >> nth=6",
+          "at": {
+            "x": 0.15,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "do": "click",
+          "selector": ".spot-pass"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "play",
+          "title": "Phone play",
+          "screen": "board",
+          "describes": "On a phone after passing, unplayable cards are greyed in the fanned hand just as on a wide screen."
+        }
+      ]
+    }
+  ]
+}
