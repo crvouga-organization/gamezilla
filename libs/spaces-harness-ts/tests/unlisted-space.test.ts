@@ -98,7 +98,7 @@ test('a new space is not listed to strangers, and its link still opens it', asyn
   const byLink = await spaceByLink.run(readAs(db, STRANGER), {
     spaceId: SPACE,
   });
-  expect(byLink.spaces.map((space) => space['id'])).toEqual([SPACE]);
+  expect(byLink['spaces']?.map((space) => space['id'])).toEqual([SPACE]);
 });
 
 test('friends of the host still see a new space', async () => {
