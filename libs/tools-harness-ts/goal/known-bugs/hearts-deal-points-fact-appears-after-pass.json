@@ -1,0 +1,4 @@
+{
+  "summary": "In Hearts, tableSeats omitted 'This deal +0' during the pass phase and added it to all four seats as soon as trick play began, growing the side seats by 13 px and widening the top and bottom seat facts from 48 to 66 px (CLS 0.0028) in the Hearts first-trick Health journey. Seats now show 'This deal +0' from the start of the deal whenever dealPoints is enabled.",
+  "regressionTest": "libs/hearts-client-ts/tests/deal-points-label.test.tsx"
+}

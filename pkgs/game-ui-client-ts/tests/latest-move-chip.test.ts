@@ -4,10 +4,11 @@ import { join } from 'node:path';
 const read = (...path: string[]) =>
   Bun.file(join(import.meta.dir, '..', 'src', ...path)).text();
 
-const [stage, rail, moves] = await Promise.all([
+const [stage, rail, moves, bar] = await Promise.all([
   read('game-session-layout', 'fixed-stage.module.css'),
   read('game-session-layout', 'side-rail.module.css'),
   read('game-move-list', 'game-move-list.module.css'),
+  read('game-session-layout', 'command-bar.module.css'),
 ]);
 
 test('a phone reserves the same room for every turn pill beside the latest move', () => {
@@ -29,6 +30,9 @@ test('a status sentence outside a turn pill gets the room to end', () => {
     expect(css).toMatch(
       /& > \.status:not\(:has\(\[data-turn-pill\]\)\) \{\s*max-width: max\(64%, 14rem\);/
     );
+  expect(stage).toMatch(
+    /& > \.status:not\(:has\(\[data-turn-pill\]\)\) \{\s*max-width: max\(64%, 14rem\);\s*width: max\(64%, 14rem\);/
+  );
 });
 
 test('the latest move drops its number whole before its words are cut', () => {
@@ -47,4 +51,13 @@ test('a latest move too long for its chip ends in an ellipsis inside the button'
   const label = /\.moveLabel \{([^}]*)\}/.exec(moves)?.[1] ?? '';
   expect(label).toContain('overflow: hidden');
   expect(label).toContain('text-overflow: ellipsis');
+});
+
+test('the result command bar reserves the rematch slot before board tools with matching flex', () => {
+  expect(bar).toMatch(
+    /:global\(\[data-phase="rematch-available"\]\)::after \{[^}]*order: -1;[^}]*flex: 1 1 0;/
+  );
+  expect(bar).toMatch(
+    /:global\(\[data-phase\]\)\s*>\s*:global\(\s*\.btn:not\(\[data-kind="board-tool"\]\):not\(\[data-bar-overflow="true"\]\)\s*\) \{[^}]*order: -1;[^}]*flex: 1 1 0;/
+  );
 });

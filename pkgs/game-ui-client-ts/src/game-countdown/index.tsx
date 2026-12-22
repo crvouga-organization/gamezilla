@@ -2,8 +2,35 @@ import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, For, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
 import styles from '../game-ui.module.css';
+
+function CountdownLabel(props: {
+  text: JSX.Element;
+  room?: readonly string[] | undefined;
+}): JSX.Element {
+  const shown = createMemo(() => ({ text: props.text }));
+  return (
+    <span class={`${styles['countdownLabel']} min-w-0`}>
+      <Show when={shown()} keyed>
+        {(current) => (
+          <span class="text textCaption col-start-1 row-start-1">
+            {current.text}
+          </span>
+        )}
+      </Show>
+      <For each={props.room ?? []}>
+        {(words) => (
+          <span
+            class="controlReserve text textCaption col-start-1 row-start-1"
+            data-reserve={words}
+            aria-hidden="true"
+          />
+        )}
+      </For>
+    </span>
+  );
+}
 
 /** Shows an existing deadline; never schedules or delays a game command. */
 export function GameCountdown(props: {
@@ -34,28 +61,16 @@ export function GameCountdown(props: {
   createEffect(seconds, (left, before) => {
     if (before !== undefined) untrack(() => props.onSecond?.(left));
   });
+  const label = createMemo(() =>
+    seconds() === 0 ? (props.expiredLabel ?? props.label) : props.label
+  );
   return (
     <Show when={props.deadline !== null}>
       <div
         class={`${styles['countdown']} shrink-0 max-w-full`}
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
-        <span class={`${styles['countdownLabel']} min-w-0`}>
-          <span class="text textCaption col-start-1 row-start-1">
-            {seconds() === 0
-              ? (props.expiredLabel ?? props.label)
-              : props.label}
-          </span>
-          <For each={props.labelRoom ?? []}>
-            {(words) => (
-              <span
-                class="controlReserve text textCaption col-start-1 row-start-1"
-                data-reserve={words}
-                aria-hidden="true"
-              />
-            )}
-          </For>
-        </span>
+        <CountdownLabel text={label()} room={props.labelRoom} />
         <span class="text textLabel textNumeral" role="timer" aria-live="off">
           {seconds() === 0 && props.expiredLabel != null ? null : seconds()}
         </span>

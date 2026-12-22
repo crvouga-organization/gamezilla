@@ -8,10 +8,14 @@ import {
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Alert,
+  Alerts,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
 
 export type ContentEditionSummary = {
   readonly id: string;
@@ -62,8 +66,11 @@ function OwnerRows(props: {
   );
 }
 
-function WithdrawnNotice(props: { available: boolean }): JSX.Element {
-  return (
+function WithdrawnNotice(props: {
+  available: boolean;
+  inline: boolean;
+}): JSX.Element {
+  const notice = () => (
     <Show when={!props.available}>
       <Alert
         severity="neutral"
@@ -74,6 +81,18 @@ function WithdrawnNotice(props: { available: boolean }): JSX.Element {
           already started stays in your history.
         </Trans>
       </Alert>
+    </Show>
+  );
+  return (
+    <Show
+      when={props.inline}
+      fallback={
+        <Alerts scope="session" lifetime="condition">
+          {notice()}
+        </Alerts>
+      }
+    >
+      {notice()}
     </Show>
   );
 }
@@ -90,6 +109,10 @@ function WithdrawnNotice(props: { available: boolean }): JSX.Element {
 export function ContentEditionScreenView(
   props: ContentEditionScreenViewProps
 ): JSX.Element {
+  const withdrawnInitially = createMemo(() => {
+    const id = props.edition?.id;
+    return id !== undefined && untrack(() => !props.available);
+  });
   return (
     <Show
       when={props.edition}
@@ -117,7 +140,10 @@ export function ContentEditionScreenView(
               <Narrative purpose="body">{description()}</Narrative>
             )}
           </Show>
-          <WithdrawnNotice available={props.available} />
+          <WithdrawnNotice
+            available={props.available}
+            inline={withdrawnInitially()}
+          />
           <Show
             when={props.playDenial}
             fallback={

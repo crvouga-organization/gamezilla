@@ -242,3 +242,34 @@ test('the visible countdown wording fills its cell so its own box never resizes'
   );
   expect(css).toMatch(/\.countdownLabel \{[^}]*justify-items: stretch;/);
 });
+
+// regression: first-move-countdown-text-mutates-in-place
+test('changing countdown wording replaces its element instead of shifting centered text in place', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  const [label, setLabel] = createSignal('Make your first move');
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <GameCountdown
+        label={label()}
+        expiredLabel="Checking result…"
+        labelRoom={[
+          'Make your first move',
+          'Waiting for the first move',
+          'Checking result…',
+        ]}
+        deadline={3100}
+      />
+    </ClockProvider>
+  ));
+  const initial = view.getByText('Make your first move');
+  clock.advance(1000);
+  flush();
+  expect(view.getByText('Make your first move')).toBe(initial);
+  setLabel('Waiting for the first move');
+  flush();
+  const switched = view.getByText('Waiting for the first move');
+  expect(switched).not.toBe(initial);
+  expect(switched.classList.contains('col-start-1')).toBe(true);
+  expect(switched.classList.contains('row-start-1')).toBe(true);
+  view.unmount();
+});
