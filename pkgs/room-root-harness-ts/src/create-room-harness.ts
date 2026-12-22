@@ -16,12 +16,12 @@ import type {
   RoomHarnessRuntime,
   RoomHarnessRuntimeDeps,
 } from './api';
-import { actorOf } from './client-connections';
 import {
   attachClient,
   buildRoomHarnessClient,
   crashClientSync,
   destroyClient,
+  rejoinRestartedServer,
   restartClient,
   softDisconnectClient,
   softReconnectClient,
@@ -321,23 +321,7 @@ async function recreateKitServer<
   await server.ready;
   k.server = server;
   k.serverCrashed = false;
-  for (const slot of k.slots.values()) {
-    if (slot.crashed || slot.room === null || slot.transport === null) continue;
-    if (slot.connectionId.length === 0) {
-      await softReconnectClient(k, slot);
-      continue;
-    }
-    const transport = slot.transport;
-    k.server.attach({
-      id: slot.connectionId,
-      send: (msg) => {
-        transport.enqueueFromServer(msg);
-      },
-      actor: actorOf(slot),
-      grants: k.grantsFor(actorOf(slot)),
-      ...{ silent: true },
-    });
-  }
+  await rejoinRestartedServer(k);
 }
 
 async function prepareKitForSettle<

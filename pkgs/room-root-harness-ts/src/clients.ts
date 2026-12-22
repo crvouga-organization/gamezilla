@@ -10,6 +10,7 @@ import {
   closeFromServer,
   connectSlotTransport,
   dropConnection,
+  keepConnection,
   reopenConnection,
   watchSlotConnection,
 } from './client-connections';
@@ -158,6 +159,26 @@ export async function softReconnectClient<
   watchSlotConnection(k, slot, transport);
   transport.softReconnect();
   await drainKernel(k);
+}
+
+function isRunning<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(slot: RoomHarnessClientSlot<S, C, E>): boolean {
+  return !slot.crashed && slot.room !== null && slot.transport !== null;
+}
+
+export async function rejoinRestartedServer<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(k: RoomKernel<S, C, E>): Promise<void> {
+  const slots = [...k.slots.values()];
+  for (const slot of slots) if (isRunning(slot)) keepConnection(k, slot);
+  for (const slot of slots)
+    if (isRunning(slot) && slot.connectionId.length === 0)
+      await softReconnectClient(k, slot);
 }
 
 async function takeOverClient<

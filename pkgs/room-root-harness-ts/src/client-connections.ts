@@ -85,6 +85,24 @@ export function reopenConnection<
   openConnection(k, slot, transport, connectionId);
 }
 
+export function keepConnection<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(k: RoomKernel<S, C, E>, slot: RoomHarnessClientSlot<S, C, E>): void {
+  const { transport } = slot;
+  if (transport === null || slot.connectionId.length === 0) return;
+  k.server.attach({
+    id: slot.connectionId,
+    send: (msg) => {
+      transport.enqueueFromServer(msg);
+    },
+    actor: actorOf(slot),
+    grants: k.grantsFor(actorOf(slot)),
+    ...{ silent: true },
+  });
+}
+
 export function watchSlotConnection<
   S extends RoomState,
   C extends RoomCommandPayload,

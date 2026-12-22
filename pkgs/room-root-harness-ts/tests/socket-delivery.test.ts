@@ -36,6 +36,17 @@ const ONE_MESSAGE_TO_C1_LOST = {
   },
 } as const;
 
+const C0_COMES_BACK_SLOWLY = {
+  schedule: { rest: 'first', picks: [] },
+  network: {
+    rest: 'reliable',
+    picks: [
+      { link: 'room:client:c0>room:server', nth: 1, deliveries: [30] },
+      { link: 'room:server>room:client:c0', nth: 5, deliveries: [30] },
+    ],
+  },
+} as const;
+
 const WORST_PACKET_LINK: RoomFaultProfile = {
   latencyMeanMs: 40,
   latencyJitterMs: 40,
@@ -46,6 +57,7 @@ const WORST_PACKET_LINK: RoomFaultProfile = {
 
 const LANE = 'phone';
 const NOTICED_AND_REOPENED_MS = 60_000;
+const JUST_BEFORE_THE_NEXT_ATTEMPT_MS = 3_960;
 
 const setLink = defineAction<RoomHarness, [string, RoomNetSetArg]>({
   name: 'setLink',
@@ -120,6 +132,19 @@ test('a phone cannot connect to a stopped server, and misses nothing once it is 
   await s.apply(serverRestart);
   expect(await s.read(connected)).toEqual(['c0', 'c1']);
   expect(await s.read(inSync)).toBe(true);
+});
+
+test('a phone that comes back by itself while the server starts again is let in once', async () => {
+  await using s = await exampleSystem.run({
+    ...TWO_PHONES,
+    decisions: C0_COMES_BACK_SLOWLY,
+  });
+  await s.apply(serverCrash);
+  await s.apply(restart, 'c1');
+  await s.advanceTime(JUST_BEFORE_THE_NEXT_ATTEMPT_MS);
+  await s.apply(serverRestart);
+  expect(await s.read(connected)).toEqual(['c0', 'c1']);
+  expect(await s.read(openConnections, 'c1')).toBe(1);
 });
 
 test('a phone reopened while the server is stopped misses nothing once it is back', async () => {
