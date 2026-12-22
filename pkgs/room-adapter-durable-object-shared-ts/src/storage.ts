@@ -13,7 +13,6 @@ import type {
   RoomStorage,
 } from '@pkgs/room-root-shared-ts/server-core-storage';
 import type { LogEntry, RoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import type { MoveReceiptPayload, SignedMoveReceipt } from './move-receipt';
 import type { RoomDoKeyNs } from './storage-keys';
 import { dedupKey, eventKey, roomDoKeyNs } from './storage-keys';
 import type { RoomDoMeta } from './storage-migrate';
@@ -26,8 +25,6 @@ import type {
 type StoredLogEntry = LogEntry & { readonly _cid?: string };
 type StoredEventBatch = { readonly _batch: readonly StoredLogEntry[] };
 type StoredEventRow = StoredLogEntry | StoredEventBatch;
-
-export type { MoveReceiptPayload, SignedMoveReceipt };
 
 export type RoomStorageCoalesceOptions = {
   readonly maxBufferedEvents: number;

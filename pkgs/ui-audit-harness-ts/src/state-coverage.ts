@@ -9,7 +9,7 @@ export type ExecutedChunk = {
   readonly marks: Uint8Array;
 };
 
-export type UncatalogedSite = RenderSite & {
+type UncatalogedSite = RenderSite & {
   readonly loaded: boolean;
 };
 

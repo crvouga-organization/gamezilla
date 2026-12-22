@@ -318,11 +318,6 @@ async function bootAfterResponse(env: ApiWorkerEnv): Promise<void> {
   }
 }
 
-export function warmProductApp(env: ApiWorkerEnv): Promise<void> {
-  if (bootStore.getState().kind !== 'pending') return Promise.resolve();
-  return bootAfterResponse(env);
-}
-
 async function handleWorkerFetch(
   request: Request,
   env: ApiWorkerEnv,
