@@ -2,8 +2,8 @@ import type {
   HarnessRoomGateway,
   HarnessRoomNode,
 } from '@libs/harness-ts/composition';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
+  leftWhileConnecting,
   matchRoomAdmits,
   spaceRoomAdmits,
 } from '@libs/permissions-shared-ts/space-roles';
@@ -310,12 +310,6 @@ function buildLoopbackTransport(
   );
 }
 
-function takesPart(args: TransportArgs, grants: readonly string[]): boolean {
-  return (
-    args.module === 'space' && grants.includes(PERMISSION.spacesParticipate)
-  );
-}
-
 async function admitLoopbackTransport(
   state: RoomNodeState,
   args: TransportArgs,
@@ -341,13 +335,15 @@ async function admitLoopbackTransport(
   if (resolved.memberId !== args.identity) {
     throw new Error('session identity mismatch');
   }
-  if (!takesPart(args, grants)) return admitWith(grants);
+  if (args.module !== 'space') return admitWith(grants);
   return {
     grants,
     afterOpening: async () => {
-      const now = await readGrants().catch(() => null);
-      if (now === null || takesPart(args, now) || state.disposed) return;
-      await createRoomServices(state).disconnect(args.topic, args.identity);
+      const left = await leftWhileConnecting(grants, () =>
+        readGrants().catch(() => null)
+      );
+      if (left && !state.disposed)
+        await createRoomServices(state).disconnect(args.topic, args.identity);
     },
   };
 }
