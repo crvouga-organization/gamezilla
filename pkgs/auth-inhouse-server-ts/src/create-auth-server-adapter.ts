@@ -123,16 +123,10 @@ async function verifyLinkedSession(
 ): Promise<VerifiedSession | null> {
   const tokenHash = hashAuthSecret(deps.secret, token);
   const db = tx ?? deps.getSql();
-  if (tx !== undefined) {
-    if (!skipsLinkedSubscriptionPrefetch(tx)) {
-      startLinkedSubscriptionPrefetch(tx, tokenHash);
-    }
-    deps.onLinkedSessionPrefetch?.(tx, {
-      tokenHash,
-      provider: IDP_PROVIDER_LABEL,
-    });
+  if (tx !== undefined && !skipsLinkedSubscriptionPrefetch(tx)) {
+    startLinkedSubscriptionPrefetch(tx, tokenHash);
   }
-  const rows = await db.query(sql<LinkedSessionRow>`
+  const rowsP = db.query(sql<LinkedSessionRow>`
     SELECT s.created_at, s.user_id, s.expires_at, u.email,
            ea.user_id AS account_id,
            au.deleted_at AS account_deleted_at,
@@ -150,6 +144,13 @@ async function verifyLinkedSession(
     ORDER BY s.id, ea.id, au.id
     LIMIT 1
   `);
+  if (tx !== undefined) {
+    deps.onLinkedSessionPrefetch?.(tx, {
+      tokenHash,
+      provider: IDP_PROVIDER_LABEL,
+    });
+  }
+  const rows = await rowsP;
   const row = rows[0];
   if (row === undefined || !isLive(row.expires_at, deps.clock.now())) {
     return null;
