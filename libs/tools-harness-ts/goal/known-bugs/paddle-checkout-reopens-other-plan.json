@@ -1,0 +1,4 @@
+{
+  "summary": "Choosing the yearly plan while a Paddle checkout for the monthly plan was still open reopened the monthly checkout, so a person could pay for a plan they had not chosen.",
+  "regressionTest": "pkgs/billing-paddle-harness-ts/tests/paddle-membership.test.ts"
+}

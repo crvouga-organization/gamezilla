@@ -216,6 +216,7 @@ async function finishAppliedMutation(args: {
   if (args.deps.sealWrites === true && args.mutation.sealsAtWrite === true) {
     armSaveWave(args.txc, topicMapCtxFromEnv(args.env), () => {
       observability = args.hooks.rememberPersisted(args.txc, args.deps, args.m);
+      void observability.catch(() => undefined);
     });
   }
   const capture = await applyOrAccept(args);
@@ -247,6 +248,7 @@ async function applyReplayMutationInTxn(args: {
 }): Promise<ReplayOutcome> {
   const { txc, m, mutation, parsedValue, hooks, hintAuth } = args;
   const claimP = claimAppliedInTxn({ txc, deps: args.deps, m });
+  void claimP.catch(() => undefined);
   const auth = await hooks.settleAuth(args.deps.auth);
   let topicsPrefetched = args.topicsPrefetched;
   if (hintAuth !== undefined && !authMatchesHint(auth, hintAuth)) {
@@ -459,6 +461,7 @@ async function replayInTxn(
     });
   }
   const claimP = claimAppliedInTxn({ txc, deps, m });
+  void claimP.catch(() => undefined);
   const auth = await hooks.settleAuth(deps.auth);
   const resolved: SettledReplayDeps = { ...deps, auth };
   if (!(await claimP)) return duplicateVerdict(txc, resolved, m);

@@ -48,6 +48,7 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
+import { hearingServerTime } from './server-clock';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
@@ -246,10 +247,10 @@ function startRecovery(state: LocalEngineState): void {
 
 function createState(
   options: ResolvedLocalSyncEngineOptions,
-  bus: LocalEngineState['bus']
+  bus: LocalEngineState['bus'],
+  status: LocalSyncStatusStore
 ): LocalEngineState {
   const appDb = createTableChangeSqlClient(options.db, bus);
-  const status = createLocalSyncStatusStore();
   const stateRef: LocalEngineStateRef = { current: null };
   const reachability = openReachability(options, bus, stateRef, status);
   const runtime = createRuntime(options, stateRef, reachability);
@@ -506,5 +507,8 @@ export async function createLocalSyncEngine(
       mergeDeps({ options: merged, bus }),
       'marked'
     );
-  return toEngine(createState(merged, bus));
+  const status = createLocalSyncStatusStore();
+  return toEngine(
+    createState(hearingServerTime(merged, status.patch), bus, status)
+  );
 }

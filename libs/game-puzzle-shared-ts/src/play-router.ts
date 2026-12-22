@@ -215,7 +215,11 @@ function handleStart(
   };
 }
 
-function handleReset(state: RoomState, lookup: PuzzleGameLookup): HandleResult {
+function handleReset(
+  state: RoomState,
+  ctx: GameCommandContext,
+  lookup: PuzzleGameLookup
+): HandleResult {
   const status = PuzzlePlayAttr.status.from(state);
   if (status === PUZZLE_PLAY_STATUS.idle) {
     return conflict('no puzzle in play to reset');
@@ -224,7 +228,7 @@ function handleReset(state: RoomState, lookup: PuzzleGameLookup): HandleResult {
 
   if (status === PUZZLE_PLAY_STATUS.wrong)
     return resetWrongAttempt(state, layoutKey);
-  return resetToSetup(state, lookup, layoutKey);
+  return resetToSetup(state, ctx, lookup, layoutKey);
 }
 
 function newAttemptIdForDecidedRetry(
@@ -254,11 +258,18 @@ function resetWrongAttempt(state: RoomState, layoutKey: number): HandleResult {
 
 function resetToSetup(
   state: RoomState,
+  ctx: GameCommandContext,
   lookup: PuzzleGameLookup,
   layoutKey: number
 ): HandleResult {
   const game = gameInPlay(state, lookup);
   const attemptId = newAttemptIdForDecidedRetry(state, layoutKey) ?? undefined;
+  const retry = {
+    ...(attemptId === undefined ? {} : { attemptId }),
+    ...(PuzzlePlayAttr.endedAtMs.from(state) === null
+      ? {}
+      : { startedAtMs: ctx.ts }),
+  };
   const setup =
     game === null
       ? ({ kind: 'invalid' } as const)
@@ -277,7 +288,7 @@ function resetToSetup(
           furthestSolveIdx: 0,
           status: PUZZLE_PLAY_STATUS.invalid,
           layoutKey,
-          ...(attemptId === undefined ? {} : { attemptId }),
+          ...retry,
         }),
       ],
     };
@@ -291,7 +302,7 @@ function resetToSetup(
         furthestSolveIdx: setup.solveIdx,
         status: setup.status,
         layoutKey,
-        ...(attemptId === undefined ? {} : { attemptId }),
+        ...retry,
       }),
     ],
   };
@@ -349,7 +360,7 @@ export function createPuzzlePlayCommandRouter(
     .on(SubmitPuzzleMove, (state, ctx, c) =>
       handleSubmitMove(state, ctx, c.payload.uci, lookup)
     )
-    .on(ResetPuzzlePlay, (state) => handleReset(state, lookup))
+    .on(ResetPuzzlePlay, (state, ctx) => handleReset(state, ctx, lookup))
     .on(StepBackPuzzlePlay, (state) => handleStepSeek(state, 'back', lookup))
     .on(StepForwardPuzzlePlay, (state) =>
       handleStepSeek(state, 'forward', lookup)

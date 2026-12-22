@@ -60,9 +60,7 @@ function matchedOutcome(
 ): MultiplayerGame['outcome'] {
   if (winner === null) return 'ongoing';
   const plain = plainWinner(winner, sides);
-  if (typeof plain !== 'string')
-    throw new Error('matched games record one winner or a draw');
-  return plain;
+  return typeof plain === 'string' ? plain : 'draw';
 }
 
 export type MultiplayerMove = {

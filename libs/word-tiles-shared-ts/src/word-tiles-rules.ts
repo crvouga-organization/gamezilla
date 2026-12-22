@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
   DealtHandsRules,
   GameBots,
@@ -8,6 +7,7 @@ import type {
   PlayedPosition,
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { plainWinner } from '@pkgs/turn-game-shared-ts/game-rules';
 import { actionLayout, formatProposal } from './word-tiles-action';
 import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';
@@ -71,10 +71,11 @@ function result(
   position: WordTilesPosition
 ): Pick<PlayedPosition, 'winner' | 'reason'> {
   if (position.ended === null) return { winner: null, reason: null };
-  const leaders = winningSeats(position);
   return {
-    winner:
-      leaders.length === 1 ? sideOf(present(leaders[0], 'leaders[0]')) : 'draw',
+    winner: plainWinner(
+      winningSeats(position).map(sideOf),
+      seatSides(position.seats)
+    ),
     reason: WORD_TILES_REASONS[position.ended],
   };
 }
