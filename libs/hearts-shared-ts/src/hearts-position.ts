@@ -12,10 +12,9 @@ import {
   type HeartsRulesConfig,
   parseHeartsRules,
   rulesEqual,
-  targetScore,
 } from './hearts-variants';
 
-export { type HeartsFormat, type HeartsRulesConfig, targetScore };
+export { type HeartsFormat, type HeartsRulesConfig };
 
 export const HEARTS_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type HeartsSide = (typeof HEARTS_SIDES)[number];

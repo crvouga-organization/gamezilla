@@ -73,12 +73,13 @@ test('malformed plans cannot turn the fallback cost into a 300x measured improve
       improvement: 1,
     });
     expect(
-      consolidateCandidates(
-        [candidate],
-        evaluations,
-        [{ name: 'notes', estimatedRows: 51000 }],
-        DEFAULT_CONFIG
-      ).kept
+      consolidateCandidates({
+        candidates: [candidate],
+        evals: evaluations,
+        tables: [{ name: 'notes', estimatedRows: 51000 }],
+        config: DEFAULT_CONFIG,
+        existing: [],
+      }).kept
     ).toHaveLength(0);
     expect(ran.at(-1)).toContain('hypopg_reset');
   }

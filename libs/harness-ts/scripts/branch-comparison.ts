@@ -1,3 +1,16 @@
+export function comparisonArgs(
+  root: string,
+  base: string,
+  head: string
+): readonly string[] {
+  return [
+    'api',
+    `${root}/compare/${encodeURIComponent(base)}...${head}`,
+    '--jq',
+    '{status: .status}',
+  ];
+}
+
 export function branchComparison(result: {
   readonly status: number | null;
   readonly stdout: string;

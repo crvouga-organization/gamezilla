@@ -1,6 +1,6 @@
 {
   "toolchain": "4.36.0",
-  "model": "Columns, tables and partial predicates are naturals; column 0 is the primary key. An access path is (table, equality columns, range columns, order columns, optional partial predicate). A candidate shape is the deduplicated equality set followed by the remaining range and order columns. The primary key still counts for leading-key detection and range constraints. An order-only primary key is a sync tie-break and adds no index column. An index serves a shape when tables match, its predicate is absent or equal, its first |eqs| columns are a permutation subset of the equality set and the next columns equal the ordered rest. The plan is fresh candidates (not served by a declared index) passed through a greedy keep-unless-served pass in an arbitrary order, then a redundancy prune in an arbitrary visit order, mirroring consolidateCandidates in @pkgs/db-indexes-root-shared-ts.",
+  "model": "Columns, tables and partial predicates are naturals; column 0 is the primary key. An access path is (table, equality columns, range columns, order columns, optional partial predicate). A candidate shape is the deduplicated equality set followed by the remaining range and order columns. The primary key still counts for leading-key detection and range constraints. An order-only primary key is a sync tie-break and adds no index column. An index serves a shape when tables match, its predicate is absent or equal, its first |eqs| columns are a permutation subset of the equality set and the next columns equal the ordered rest. The plan is fresh candidates (not served by a declared index) passed through a greedy keep-unless-served pass in an arbitrary order, then a redundancy prune in an arbitrary visit order, mirroring consolidateCandidates in @pkgs/db-indexes-root-shared-ts. settle.lean extends this to a catalogue that already holds owned indexes: an existing index that covers a planned one joins the pool before a narrowest-first prune, and every other existing owned index is a leftover. A leftover is dropped at once when it leads with the primary key, when a declared or planned index covers its columns before the primary key, or when another leftover covers it (equal keys keep the smaller name), mirroring isOwnedRedundant.",
   "theorems": [
     {
       "id": "IDX-LEAN-01",
@@ -99,15 +99,67 @@
       "file": "indexproofs/candidates.lean",
       "class": "lemma",
       "claim": "Candidate generation never produces a shape whose first key column is the primary key."
+    },
+    {
+      "id": "IDX-LEAN-15",
+      "name": "indexproofs.no_owned_index_is_redundant",
+      "file": "indexproofs/settle.lean",
+      "class": "no-junk",
+      "claim": "After a completed run over any existing catalogue, no reconciler-owned index is redundant. No planned index and no retiring leftover is a left prefix of (covered by) a declared index, a planned index or another leftover, for any leftovers a previous workload or planner left behind and any per-table budget cut."
+    },
+    {
+      "id": "IDX-LEAN-16",
+      "name": "indexproofs.survivors_not_pk_led",
+      "file": "indexproofs/settle.lean",
+      "class": "no-junk",
+      "claim": "No leftover index led by the primary key column survives a completed run: the primary key already serves it, whether or not Postgres keeps scanning it."
+    },
+    {
+      "id": "IDX-LEAN-17",
+      "name": "indexproofs.settled_necessary",
+      "file": "indexproofs/settle.lean",
+      "class": "no-junk",
+      "claim": "When existing owned indexes may be reused in place of new ones, every index the plan keeps is still the only server of some access path, also after a per-table budget cut."
+    },
+    {
+      "id": "IDX-LEAN-18",
+      "name": "indexproofs.settled_sound",
+      "file": "indexproofs/settle.lean",
+      "class": "coverage",
+      "claim": "When existing owned indexes may be reused in place of new ones, every access path the workload produces is still served by a declared index or by an index the plan keeps."
+    },
+    {
+      "id": "IDX-LEAN-19",
+      "name": "indexproofs.drops_keep_every_lookup_served",
+      "file": "indexproofs/settle.lean",
+      "class": "coverage",
+      "claim": "An immediate redundancy drop loses no lookup: every shape without the primary key column that the dropped index served is served by an index that stays, which is a declared index, a planned index or a surviving leftover."
+    },
+    {
+      "id": "IDX-LEAN-20",
+      "name": "indexproofs.drop_stays_safe",
+      "file": "indexproofs/settle.lean",
+      "class": "lemma",
+      "claim": "Redundancy drops may run one at a time in any order: while every survivor is present, each planned redundancy drop still passes the same check against the catalogue as it is at that moment."
+    },
+    {
+      "id": "IDX-LEAN-21",
+      "name": "indexproofs.narrowest_first_visit_exists",
+      "file": "indexproofs/settle.lean",
+      "class": "lemma",
+      "claim": "The narrowest-first visit order that the redundancy theorem assumes exists for every pool of indexes, so the theorem is not vacuous."
     }
   ],
-  "conformance": "indexproofs/vectors.lean enumerates every access path over three columns with up to two equality columns, three range columns and two order columns, and every index of up to three columns over four, and the TypeScript test checks generateCandidates, keyServes and predicateServes agree with the Lean definitions on all of them.",
+  "conformance": "indexproofs/vectors.lean enumerates every access path over three columns with up to two equality columns, three range columns and two order columns, and every index of up to three columns over four, and the TypeScript test checks generateCandidates, keyServes and predicateServes agree with the Lean definitions on all of them. It also enumerates every pair of indexes of up to three columns over three with three predicates, and every catalogue of one keeper and two leftovers of up to two columns over three, and the test checks prefixCovers, compareNarrowestFirst, shadowsKeptIndex and isOwnedRedundant agree with the Lean definitions on all of them.",
   "notProved": [
     "That the serves relation matches what the Postgres planner actually uses: the model is the planner's own rule, not Postgres semantics (cost-based choice, statistics, skip scans).",
     "SQL parsing: that parse-node-sql extracts the right access paths from a statement is tested, not proved.",
     "Column sort direction and NULLS ordering: the model has ascending columns only.",
     "INCLUDE columns: covering payloads are abstracted away; the theorems are about key columns and predicates.",
     "The improvement and row-count gates (requireEvalImprovement, minTableRows) and hypothetical-index evaluation: they only remove candidates, which the trimmed_* theorems cover for necessity but not for coverage.",
-    "Reconcile execution (deprecation window, usage hold, crash repair, drop safety) is checked by the TLA+ model in formal/tla, not here."
+    "Reconcile execution (deprecation window, usage hold, crash repair, drop safety) is checked by the TLA+ model in formal/tla, not here.",
+    "An index that leads with id and carries an INCLUDE payload, or a leftover with a payload its cover lacks, may have allowed index-only scans; the redundancy rule compares keys and predicates only, so such a scan becomes an index scan.",
+    "A shape that ends with the primary key as a sync tie-break or range may lose its index order when an unwanted (a, id) leftover yields to a kept (a); drops_keep_every_lookup_served covers shapes without the primary key. Shapes the current workload contains are covered by settled_sound.",
+    "The redundancy theorem describes a completed run. A run cut short by its deadline, the build limit or a lock leaves work for the next run."
   ]
 }

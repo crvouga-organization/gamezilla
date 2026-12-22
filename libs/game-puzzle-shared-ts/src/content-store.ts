@@ -1,4 +1,3 @@
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
@@ -9,11 +8,6 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import { isBundledContent, starterEditions } from './bundled-content';
-import {
-  type ContentAuthorPermission,
-  requireAuthorOfDocument,
-  scopedMutationDecider,
-} from './content-author-access';
 import type {
   ContentDocument,
   ContentDraft,
@@ -61,18 +55,6 @@ export async function readContentDocument(
        )
   `);
   return rows[0] ?? null;
-}
-
-export async function requireContentAuthor(
-  ctx: MutationCtx,
-  id: string,
-  permission: ContentAuthorPermission = PERMISSION.puzzlesEditContent
-): Promise<ContentDocument & { readonly working_draft_id: string }> {
-  const [doc, decider] = await Promise.all([
-    readContentDocument(ctx.tx, id),
-    scopedMutationDecider(ctx),
-  ]);
-  return requireAuthorOfDocument(ctx, doc, permission, decider);
 }
 
 export async function readContentDraft(

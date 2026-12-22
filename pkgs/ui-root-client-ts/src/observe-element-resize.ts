@@ -120,22 +120,31 @@ function sameResults(
   return true;
 }
 
+function maxPasses(
+  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>,
+  reader: FitReader
+): number {
+  return 'get' in readers
+    ? (readers.get(reader) ?? SETTLE_PASSES)
+    : SETTLE_PASSES;
+}
+
 function settle(
-  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>
+  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>,
+  initial?: FitResults
 ): FitResults {
   const active = new Set(readers.keys());
-  const latest: FitResults = new Map();
-  let previous: FitResults | undefined;
-  const maxPasses = readers instanceof Map ? readers : undefined;
-  for (let pass = 0; pass < SETTLE_PASSES && active.size > 0; pass++) {
+  const latest: FitResults = new Map(initial);
+  let previous = initial;
+  for (
+    let pass = initial === undefined ? 0 : 1;
+    pass < SETTLE_PASSES && active.size > 0;
+    pass++
+  ) {
     const values = readAll(active);
     for (const [reader, value] of values) {
       latest.set(reader, value);
-      if (
-        maxPasses !== undefined &&
-        value !== undefined &&
-        pass + 1 >= (maxPasses.get(reader) ?? SETTLE_PASSES)
-      )
+      if (value !== undefined && pass + 1 >= maxPasses(readers, reader))
         active.delete(reader);
     }
     if (sameResults(previous, values)) return latest;
@@ -148,7 +157,7 @@ type Settling = {
   readonly readers: Map<FitReader, number>;
   frame: number | null;
   queued: boolean;
-  results: FitResults | undefined;
+  results?: FitResults | undefined;
 };
 
 const settling = new WeakMap<object, Settling>();
@@ -189,7 +198,6 @@ function startSettling(view: FrameScheduler): Settling {
     readers: new Map(),
     frame: null,
     queued: false,
-    results: undefined,
   };
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
@@ -228,11 +236,12 @@ export function settleBeforePaint(
 
 type Fitting = {
   readonly readers: Set<FitReader>;
-  readonly mutationObservers: Set<Pick<MutationObserver, 'takeRecords'>>;
-  readonly pauseResize: Set<(results: FitResults) => void>;
+  readonly mutations: Set<Pick<MutationObserver, 'takeRecords'>>;
+  readonly pauses: Set<(results: FitResults) => void>;
   frame: number | null;
-  fullSettle: boolean;
-  turnResults: FitResults | undefined;
+  full: boolean;
+  turn?: FitResults | undefined;
+  last?: FitResults | undefined;
 };
 
 const fitting = new WeakMap<object, Fitting>();
@@ -247,41 +256,56 @@ const CHANGES: MutationObserverInit = {
 function fittingFor(view: FrameScheduler): Fitting {
   const current = fitting.get(view) ?? {
     readers: new Set(),
-    mutationObservers: new Set(),
-    pauseResize: new Set(),
+    mutations: new Set(),
+    pauses: new Set(),
     frame: null,
-    fullSettle: false,
-    turnResults: undefined,
+    full: false,
   };
   fitting.set(view, current);
   return current;
 }
 
 function drainMutationObservers(shared: Fitting): void {
-  for (const observer of shared.mutationObservers) observer.takeRecords();
+  for (const observer of shared.mutations) observer.takeRecords();
 }
 
 function settleFitting(shared: Fitting): FitResults {
   const results = settle(shared.readers);
+  shared.last = results;
   drainMutationObservers(shared);
   return results;
 }
 
-function settleOncePerFrame(shared: Fitting): FitResults {
-  const values = readAll(shared.readers);
-  for (const value of values.values()) {
-    if (value === undefined) return settleFitting(shared);
+function needsUndefinedRetry(
+  values: FitResults,
+  previous: FitResults | undefined
+): boolean {
+  for (const [reader, value] of values) {
+    if (
+      value === undefined &&
+      (!previous?.has(reader) || previous.get(reader) !== undefined)
+    )
+      return true;
   }
+  return false;
+}
+
+function settleOncePerFrame(shared: Fitting): FitResults {
+  const first = readAll(shared.readers);
+  const results = needsUndefinedRetry(first, shared.last)
+    ? settle(shared.readers, first)
+    : first;
+  shared.last = results;
   drainMutationObservers(shared);
-  return values;
+  return results;
 }
 
 function settleOnceInTurn(shared: Fitting): FitResults {
-  if (shared.turnResults !== undefined) return shared.turnResults;
+  if (shared.turn !== undefined) return shared.turn;
   const results = settleFitting(shared);
-  shared.turnResults = results;
+  shared.turn = results;
   queueMicrotask(() => {
-    if (shared.turnResults === results) shared.turnResults = undefined;
+    if (shared.turn === results) shared.turn = undefined;
   });
   return results;
 }
@@ -291,17 +315,17 @@ function settleAtNextPaint(
   current: Fitting,
   full = true
 ): void {
-  if (full) current.fullSettle = true;
+  if (full) current.full = true;
   if (current.frame !== null) return;
   current.frame = view.requestAnimationFrame(() => {
-    const needsFull = current.fullSettle;
+    const needsFull = current.full;
     current.frame = null;
-    current.fullSettle = false;
-    current.turnResults = undefined;
+    current.full = false;
+    current.turn = undefined;
     const results = needsFull
       ? settleFitting(current)
       : settleOncePerFrame(current);
-    for (const pause of current.pauseResize) pause(results);
+    for (const pause of current.pauses) pause(results);
   });
 }
 
@@ -317,6 +341,7 @@ function leaveFitting(
   read: FitReader
 ): void {
   current.readers.delete(read);
+  current.last?.delete(read);
   if (current.readers.size > 0 || current.frame === null) return;
   view.cancelAnimationFrame(current.frame);
   current.frame = null;
@@ -440,9 +465,9 @@ export function createFitObserver(
   const shared = fittingFor(view);
   shared.readers.add(read);
   const resized = createPausedResizeObserver(view, shared, read, targets);
-  shared.pauseResize.add(resized.syncAfterPaint);
+  shared.pauses.add(resized.syncAfterPaint);
   const changes = watchChanges(view, shared, options?.mutationsFilter);
-  if (changes !== undefined) shared.mutationObservers.add(changes);
+  if (changes !== undefined) shared.mutations.add(changes);
   const ancestorWatched = (element: Element): boolean => {
     for (const existing of watchedMutations) {
       if (existing === element || existing.contains(element)) return true;
@@ -465,8 +490,8 @@ export function createFitObserver(
     disconnect: () => {
       targets.clear();
       watchedMutations.clear();
-      shared.pauseResize.delete(resized.syncAfterPaint);
-      if (changes !== undefined) shared.mutationObservers.delete(changes);
+      shared.pauses.delete(resized.syncAfterPaint);
+      if (changes !== undefined) shared.mutations.delete(changes);
       leaveFitting(view, shared, read);
       changes?.disconnect();
       resized.disconnect();

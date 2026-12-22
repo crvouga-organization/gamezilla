@@ -195,7 +195,7 @@ test('only pre-traffic deadline failures signal a promotion retry', () => {
   const dir = mkdtempSync(join(tmpdir(), 'promotion-admission-'));
   try {
     const output = join(dir, 'output');
-    for (const remaining of [29, 163, 164, 165]) {
+    for (const remaining of [29, 179, 180, 181]) {
       writeFileSync(output, '');
       const result = spawnSync(
         'bash',
@@ -215,7 +215,7 @@ ${command}`,
           },
         }
       );
-      const admitted = remaining >= 164;
+      const admitted = remaining >= 180;
       expect(result.status).toBe(admitted ? 17 : 1);
       expect(result.stdout.includes('invoked')).toBe(admitted);
       expect(readFileSync(output, 'utf8')).toBe(
@@ -341,6 +341,7 @@ test.each([0, 1])(
         id: run.id,
         path: run.path,
         event: 'push',
+        headBranch: 'main',
         displayTitle: 'Release · push',
         status: 'queued',
         createdAt,

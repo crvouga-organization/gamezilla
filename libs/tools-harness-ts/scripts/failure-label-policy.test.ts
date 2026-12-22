@@ -26,6 +26,10 @@ const CREATORS: readonly { file: string; label: string }[] = [
     file: 'libs/observability-server-ts/scripts/slo-failure-issues.ts',
     label: 'slo-failure',
   },
+  {
+    file: 'libs/observability-server-ts/src/planetscale-issue-sync.ts',
+    label: 'planetscale-insight',
+  },
 ];
 
 function declared(name: string): { color: string; description: string } {

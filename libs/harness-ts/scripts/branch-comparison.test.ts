@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { branchComparison } from './branch-comparison';
+import { branchComparison, comparisonArgs } from './branch-comparison';
 
 // regression: health-cleanup-terminated-comparison
 test('a terminated comparison fails maintenance without integration proof', () => {
@@ -61,4 +61,14 @@ test('successful comparisons retain their integration verdict', () => {
         stderr: '',
       })
     ).toBe(status);
+});
+
+// regression: health-cleanup-oversized-comparison
+test('a comparison asks GitHub for the status alone so a large diff cannot overflow the capture buffer', () => {
+  expect(comparisonArgs('repos/o/r', 'main', 'feature/x')).toEqual([
+    'api',
+    'repos/o/r/compare/main...feature/x',
+    '--jq',
+    '{status: .status}',
+  ]);
 });
