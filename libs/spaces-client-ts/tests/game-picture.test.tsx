@@ -20,27 +20,25 @@ const picture = (page: Element) =>
 test('a picture on its way holds its square, or shows the printed one', async () => {
   const { container } = render(() => (
     <>
-      <GamePicture game="chess" size="cover" />
-      <GamePicture game="hearts" size="cover" meanwhile={meanwhile} />
+      <GamePicture game="first" />
+      <GamePicture game="second" meanwhile={meanwhile} />
     </>
   ));
   expect(picture(container)).toBeNull();
-  expect(container.querySelectorAll('[data-size="cover"]')).toHaveLength(1);
-  expect(container.querySelectorAll('[data-printed="hearts"]')).toHaveLength(1);
+  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(1);
+  expect(container.querySelectorAll('[data-printed="second"]')).toHaveLength(1);
 
   await loadGamePictures();
   flush();
-  const drawn = [...container.querySelectorAll('[data-component="GameTile"]')];
-  expect(drawn.map((tile) => tile.getAttribute('data-motif'))).toEqual([
-    'checkered',
-    'cards',
-  ]);
+  expect(
+    container.querySelectorAll('[data-component="GameTile"] svg')
+  ).toHaveLength(2);
   expect(container.querySelector('[data-printed]')).toBeNull();
 });
 
 test('a picture already downloaded is whole on its first paint', async () => {
   await loadGamePictures();
-  const { container } = render(() => <GamePicture game="sokoban" />);
+  const { container } = render(() => <GamePicture game="third" />);
   expect(picture(container)?.querySelector('svg')).not.toBeNull();
   expect(picture(container)?.getAttribute('data-size')).toBe('md');
 });

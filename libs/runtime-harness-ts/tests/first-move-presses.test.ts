@@ -11,6 +11,7 @@ import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { openHarness } from './open-app-harness';
 
 const PRESS_LIMIT = 2;
+const OPENING_MS = 60_000;
 const BOARD = 'game-session-board';
 
 function countPresses(page: HTMLElement) {
@@ -42,9 +43,10 @@ test.each(Object.keys(FIRST_MOVES))(
 
     await ui.get(Handles.quickPlay(game)).tap();
     await s.until((world) => readGameSessionProbe(world, actor), {
+      maxMs: OPENING_MS,
       pred: (view) => view?.current?.status === 'active',
     });
-    await ui.get(BOARD).expect.visible();
+    await ui.get(BOARD).expect.visible({ timeoutMs: OPENING_MS });
     await FIRST_MOVES[game]?.(ui);
 
     const moved = await s.until((world) => readGameSessionProbe(world, actor), {

@@ -6,7 +6,7 @@ const OPERATIONS = new Set(
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
-    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState preloadOpening registerUiAgentTools',
+    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadOpening registerUiAgentTools',
   ].flatMap((group) => group.split(' '))
 );
 

@@ -1,9 +1,9 @@
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import {
-  type SpaceCardData,
-  type SpaceCardQuickActions,
-  useSpaceCardsComplete,
+import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-cards';
+import type {
+  SpaceCardData,
+  SpaceCardQuickActions,
 } from '@pkgs/collab-ui-client-ts/space-directory';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
