@@ -26,7 +26,7 @@ export const restartPuzzleAttemptMutation = (
     args: attemptStartSchema.extend({ earlierAttemptId: contentId }).strict(),
     readAhead(tx, args) {
       void readAttemptWithSourceFromTx(tx, args.earlierAttemptId);
-      void readContentAttempt(tx, args.attemptId);
+      void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };

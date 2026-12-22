@@ -91,7 +91,7 @@ export const startPuzzleAttemptMutation = (
       if (args.packRevisionId !== null) {
         void readEditionWithStatusRows(tx, args.packRevisionId);
       }
-      void readContentAttempt(tx, args.attemptId);
+      void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };

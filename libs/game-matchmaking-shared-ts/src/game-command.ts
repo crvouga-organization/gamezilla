@@ -63,7 +63,7 @@ export function readGameCommandAhead(
     memberId: auth.actorId,
     accountId: auth.accountId,
     deviceId: auth.deviceId,
-  });
+  }).catch(() => undefined);
   void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
 }
 
