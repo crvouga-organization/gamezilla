@@ -2,7 +2,7 @@ import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-hand
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { PlayShelf } from '@pkgs/collab-ui-client-ts/play-shelf';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { startsAs, useQuickPlayGames } from './quick-play-games';
 import type { QuickPlayKind } from './space-routes';
 
@@ -39,25 +39,27 @@ export function QuickPlayShelfView(
     }))
   );
   return (
-    <PlayShelf
-      games={games()}
-      way={chosen()}
-      onWay={(kind) => {
-        latest = kind;
-        setChosen(kind);
-        props.onChooseKind?.(kind);
-      }}
-      wayTestId={Handles.quickPlayWith}
-      opening={props.opening}
-      onPrepare={props.onPrepare}
-      onPlay={(id) => {
-        const game = present(
-          listed().find((candidate) => candidate.id === id),
-          'a game on the shelf'
-        );
-        const kind = startsAs(game, latest);
-        if (kind !== null) props.onPlay(id, kind, latest);
-      }}
-    />
+    <Show when={games().length > 0}>
+      <PlayShelf
+        games={games()}
+        way={chosen()}
+        onWay={(kind) => {
+          latest = kind;
+          setChosen(kind);
+          props.onChooseKind?.(kind);
+        }}
+        wayTestId={Handles.quickPlayWith}
+        opening={props.opening}
+        onPrepare={props.onPrepare}
+        onPlay={(id) => {
+          const game = present(
+            listed().find((candidate) => candidate.id === id),
+            'a game on the shelf'
+          );
+          const kind = startsAs(game, latest);
+          if (kind !== null) props.onPlay(id, kind, latest);
+        }}
+      />
+    </Show>
   );
 }
