@@ -115,6 +115,8 @@
         "$TURBO_ROOT$/specs/spaces/**",
         "$TURBO_ROOT$/specs/sync-engine/**",
         "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/**",
+        "$TURBO_ROOT$/pkgs/pubsub-websocket-server-ts/src/**",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ]
     },
@@ -152,6 +154,8 @@
         "$TURBO_ROOT$/specs/spaces/**",
         "$TURBO_ROOT$/specs/sync-engine/**",
         "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/**",
+        "$TURBO_ROOT$/pkgs/pubsub-websocket-server-ts/src/**",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ]
     },
@@ -172,6 +176,8 @@
         "$TURBO_ROOT$/specs/spaces/**",
         "$TURBO_ROOT$/specs/sync-engine/**",
         "$TURBO_ROOT$/specs/system/**",
+        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/**",
+        "$TURBO_ROOT$/pkgs/pubsub-websocket-server-ts/src/**",
         "$TURBO_ROOT$/turbo-platform-key.json"
       ]
     },
@@ -191,6 +197,7 @@
         "@libs/connect-four-harness-ts#src",
         "@libs/db-shared-ts#src",
         "@libs/harness-ts#src",
+        "@libs/infra-cost-shared-ts#src",
         "@libs/infra-server-ts#src",
         "@libs/infra-shared-ts#src",
         "@libs/observability-server-ts#src",

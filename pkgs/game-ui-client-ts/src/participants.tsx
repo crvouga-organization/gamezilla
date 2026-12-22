@@ -158,6 +158,8 @@ export function FirstTurn(props: {
       t`Waiting for private setup`,
       t`Finish your setup`,
     ] as const;
+  const expired = () =>
+    [t`Checking result…`, t`Reconnect to check the result`] as const;
   const current = () =>
     (props.phase === 'setup' ? 2 : 0) + Number(props.responsible);
   return (
@@ -166,12 +168,8 @@ export function FirstTurn(props: {
       pausedAt={props.pausedAt}
       onSecond={(left) => props.onSecond(left)}
       label={words()[current()]}
-      expiredLabel={
-        props.pausedAt === null
-          ? t`Checking result…`
-          : t`Reconnect to check the result`
-      }
-      labelRoom={words()}
+      expiredLabel={expired()[props.pausedAt === null ? 0 : 1]}
+      labelRoom={[...words(), ...expired()]}
       dataSet={{ testid: 'multiplayer-first-move-countdown' }}
     />
   );

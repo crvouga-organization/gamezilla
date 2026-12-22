@@ -1,0 +1,4 @@
+{
+  "summary": "After a move in a daily game nobody was told it was their turn, because moves had started going only to the live match room and only saving the game sends turn notices. Fixed by sending daily moves through the saved game again.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/room-move-fast-path.test.ts"
+}

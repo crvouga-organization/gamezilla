@@ -81,3 +81,14 @@ export function registerTables(
   );
   return sealSchema(declared);
 }
+
+export function registerTablesOnFirstUse(tables: readonly TableDef[]): Schema {
+  let registered: Schema | null = null;
+  const schema = (): Schema => (registered ??= registerTables(tables));
+  return Object.freeze({
+    snapshot: () => schema().snapshot(),
+    get _declared() {
+      return schema()._declared;
+    },
+  });
+}

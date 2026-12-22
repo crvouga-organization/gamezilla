@@ -1,0 +1,4 @@
+{
+  "summary": "The first-move countdown reserved room for its four setup and first-move wordings but not for the expired ones, and the reserves took no height. When the label changed to the longer expired wording it wrapped to a second line, so the countdown grew and shrank (43 to 24 px) and moved the turn pill, failing production Health layout-shift checks across Battleship, Connect Four, Quoridor, Pong, Numberlink and Sokoban journeys. Every wording, expired included, now shares the label cell, so the box keeps one width and height.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/game-ui-contract.test.tsx"
+}

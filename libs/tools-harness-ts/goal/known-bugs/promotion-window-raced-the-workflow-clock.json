@@ -1,0 +1,4 @@
+{
+  "summary": "Promotion needed 144 seconds of the 290 second workflow budget, but the median release reached it 155 seconds in. 42 of 100 releases failed their first attempt without touching traffic and waited for a rerun. Promotion now runs on its own clock, counted from its own start, and the watchdog leaves it alone while it holds traffic.",
+  "regressionTest": "libs/tools-harness-ts/scripts/promotion-retry.test.ts"
+}

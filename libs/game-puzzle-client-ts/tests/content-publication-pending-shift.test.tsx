@@ -39,8 +39,9 @@ test('the pending notice sits after the edition actions, so its removal moves no
   const withdraw = screen.getByTestId('content-withdraw');
   // regression: published-edition-link-resizes-while-pending
   expect(view.textContent).toBe('View published edition');
+  // regression: content-withdraw-moves-when-view-edition-leaves
   expect(
-    view.compareDocumentPosition(withdraw) & Node.DOCUMENT_POSITION_FOLLOWING
+    withdraw.compareDocumentPosition(view) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
   for (const action of [view, withdraw])
     expect(

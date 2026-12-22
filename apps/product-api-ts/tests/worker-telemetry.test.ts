@@ -5,11 +5,11 @@ import {
   isDeployed,
   localMetricsCollector,
   ROOM_SERVICE_NAME,
+  traceSampleRatioForEnv,
 } from '@apps/product-api-ts/telemetry-config';
 import {
   telemetryEndpointOptions,
   traceBugReportRequest,
-  traceSampleRatioForEnv,
 } from '@apps/product-api-ts/worker-telemetry';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 
@@ -75,10 +75,10 @@ test('traceBugReportRequest executes handler and returns response', async () => 
 });
 
 test('traceSampleRatioForEnv samples 0.1% in production and 100% elsewhere', () => {
-  expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'production' })).toBe(
+  expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'production' })).toBe(
     0.001
   );
-  expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'staging' })).toBe(1);
+  expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'standard' })).toBe(1);
   expect(traceSampleRatioForEnv({})).toBe(1);
 });
 

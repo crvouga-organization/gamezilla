@@ -24,7 +24,6 @@ import type {
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { RoomDurableObjectAdapterBase } from './adapter-base';
-import { createDefaultCoalesceOptions } from './storage-coalesce';
 
 const DEFAULT_IDENTITY_HEADER = 'x-actor-id' as const;
 const DEFAULT_CLIENT_ID_HEADER = 'x-actor-client-id' as const;
@@ -78,14 +77,9 @@ function defaultParseIdentity(raw: string): string | null {
 
 function createDefaultStorage(
   state: DurableObjectInstanceState,
-  moduleName: RoomModuleName,
-  clock: Clock
+  moduleName: RoomModuleName
 ): RoomStorage {
-  return new DurableObjectRoomStorage(
-    state.storage,
-    moduleName,
-    createDefaultCoalesceOptions(state, clock)
-  );
+  return new DurableObjectRoomStorage(state.storage, moduleName);
 }
 
 function indexModulesByName<S extends RoomState>(
@@ -120,8 +114,7 @@ function resolveOptions<S extends RoomState, Env>(
     parseIdentity: options.parseIdentity ?? defaultParseIdentity,
     createStorage:
       options.createStorage ??
-      ((state, _env, moduleName) =>
-        createDefaultStorage(state, moduleName, options.clock)),
+      ((state, _env, moduleName) => createDefaultStorage(state, moduleName)),
     clock: options.clock,
     timers: options.timers,
     createId: options.createId,

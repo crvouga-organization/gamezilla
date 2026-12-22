@@ -14,6 +14,33 @@ const NODE_BUILTIN_NAMESPACE = 'node-built-in-modules';
 const UNENV_ALIAS_NAMESPACE = 'required-unenv-alias';
 const UNENV_GLOBAL_NAMESPACE = 'unenv-global';
 const WORKER_PG_NAMESPACE = 'worker-pg-client';
+const FIRST_USE_NAMESPACE = 'package-loaded-on-first-use';
+
+const FIRST_USE_PACKAGES: Readonly<Record<string, string>> = {
+  'node-sql-parser/build/postgresql': `
+export const Parser = function () {
+  return new (require('node-sql-parser/build/postgresql').Parser)();
+};
+`,
+  obscenity: `
+const loaded = () => require('obscenity');
+export const englishDataset = { build: () => loaded().englishDataset.build() };
+export const englishRecommendedTransformers = {
+  get blacklistMatcherTransformers() {
+    return loaded().englishRecommendedTransformers.blacklistMatcherTransformers;
+  },
+  get whitelistMatcherTransformers() {
+    return loaded().englishRecommendedTransformers.whitelistMatcherTransformers;
+  },
+};
+export const RegExpMatcher = function (options) {
+  return new (loaded().RegExpMatcher)(options);
+};
+export const TextCensor = function () {
+  return new (loaded().TextCensor)();
+};
+`,
+};
 
 type UnenvModule = string | readonly [string, string];
 
@@ -381,6 +408,29 @@ function resolvePackage(args: OnResolveArgs): OnResolveResult | undefined {
     return { path: args.path, external: true };
   }
   return undefined;
+}
+
+export function firstUsePackagePlugin(): WorkerModulePlugin {
+  return {
+    name: 'worker-first-use-packages',
+    setup(build) {
+      const filter = aliasFilter(Object.keys(FIRST_USE_PACKAGES));
+      const importers = new Map<string, string>();
+      build.onResolve({ filter }, (args) => {
+        if (args.kind !== 'import-statement') return undefined;
+        importers.set(args.path, args.resolveDir);
+        return { path: args.path, namespace: FIRST_USE_NAMESPACE };
+      });
+      build.onLoad({ filter: /.*/, namespace: FIRST_USE_NAMESPACE }, (args) => {
+        const contents = FIRST_USE_PACKAGES[args.path];
+        const resolveDir = importers.get(args.path);
+        if (contents === undefined || resolveDir === undefined) {
+          throw new Error(`missing first-use wrapper for ${args.path}`);
+        }
+        return { contents, loader: 'js', resolveDir };
+      });
+    },
+  };
 }
 
 export function packageResolvePlugin(): WorkerModulePlugin {

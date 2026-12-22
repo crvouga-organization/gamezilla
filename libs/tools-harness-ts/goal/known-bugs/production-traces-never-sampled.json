@@ -1,0 +1,4 @@
+{
+  "summary": "Production was meant to sample 0.1% of traces, but the sampler compared the environment name, which is prd, with the word production. Every request exported its trace and logs in its own collector calls. Sampling now follows the deployment protection, and the test reads it from the rendered production configuration.",
+  "regressionTest": "apps/product-ts/tests/cost-policy.test.ts"
+}

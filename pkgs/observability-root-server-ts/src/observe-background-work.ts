@@ -20,3 +20,13 @@ export async function observeBackgroundWork<T>(
     await Promise.allSettled([Promise.resolve().then(forceFlush)]);
   }
 }
+
+type WaitUntil = (work: Promise<unknown>) => void;
+
+export function observedWaitUntil(
+  waitUntil: WaitUntil,
+  flushWith: (waitUntil: WaitUntil) => void
+): WaitUntil {
+  return (work) =>
+    waitUntil(observeBackgroundWork(work, async () => flushWith(waitUntil)));
+}

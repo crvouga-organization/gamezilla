@@ -10,6 +10,7 @@ export type CanaryPolicy = {
   readonly sampleIntervalMs: number;
   readonly probeTimeoutMs: number;
   readonly settleMs: number;
+  readonly propagationTimeoutMs: number;
   readonly maxErrorRate: number;
   readonly maxLatencyMultiplier: number;
   readonly minLatencyHeadroomMs: number;
@@ -41,6 +42,7 @@ export const DEFAULT_CANARY_POLICY: CanaryPolicy = {
   sampleIntervalMs: 500,
   probeTimeoutMs: 5000,
   settleMs: 6000,
+  propagationTimeoutMs: 20_000,
   maxErrorRate: 0,
   maxLatencyMultiplier: 3,
   minLatencyHeadroomMs: 1000,

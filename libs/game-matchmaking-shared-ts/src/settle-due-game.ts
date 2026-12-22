@@ -7,6 +7,7 @@ import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
+import { isDoAuthoritativeTurnGame } from './match-intent';
 import {
   multiplayerDeadlineMs,
   settleMultiplayerClock,
@@ -14,17 +15,19 @@ import {
 import { multiplayerPeople } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
+type Projection = {
+  stored: MultiplayerGame;
+  nowMs: number;
+  serverNow?: () => Date;
+  createId: () => string;
+};
+
 async function projectLiveMatch(
   tx: SqlTx,
-  deadline: {
-    stored: MultiplayerGame;
-    nowMs: number;
-    serverNow?: () => Date;
-    createId: () => string;
-  },
+  deadline: Projection,
   rules: TurnGames,
   rooms: RoomServicePort | undefined
-): Promise<void> {
+): Promise<MultiplayerGame> {
   if (rooms === undefined)
     throw new Error('live match projection requires the injected room service');
   const env: MutationEnv = {
@@ -35,12 +38,26 @@ async function projectLiveMatch(
     turnGames: rules,
     rooms,
   };
-  await synchronizeLockedLiveMatch(
+  return synchronizeLockedLiveMatch(
     new MultiplayerGameRepository(wrapMutationDb(tx, env).tx),
     deadline.stored,
     env,
     { nowMs: env.now().getTime(), requestId: `projection:${deadline.nowMs}` }
   );
+}
+
+function playedSoFar(
+  tx: SqlTx,
+  projection: Projection,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): MultiplayerGame | Promise<MultiplayerGame> {
+  if (
+    rooms === undefined ||
+    !isDoAuthoritativeTurnGame(projection.stored, rules)
+  )
+    return projection.stored;
+  return projectLiveMatch(tx, projection, rules, rooms);
 }
 
 function deadlinePublish(
@@ -76,8 +93,10 @@ export async function settleDueGame(
     await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms);
     return multiplayerPeople(stored);
   }
-  const settled = settleMultiplayerClock(stored, nowMs, rules);
-  if (settled === stored) return [];
-  await repository.save(stored, settled, nowMs, { server: true, publish });
-  return multiplayerPeople(stored);
+  const projection = { stored, nowMs, ...publish };
+  const current = await playedSoFar(tx, projection, rules, rooms);
+  const settled = settleMultiplayerClock(current, nowMs, rules);
+  if (settled !== current)
+    await repository.save(current, settled, nowMs, { server: true, publish });
+  return settled === stored ? [] : multiplayerPeople(stored);
 }

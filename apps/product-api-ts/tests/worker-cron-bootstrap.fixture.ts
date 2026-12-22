@@ -6,7 +6,13 @@ import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
 const counts = { composed: 0, queried: 0, closed: 0 };
-const handoff = { active: false, requests: 0, opened: 0, openedOutside: 0 };
+const handoff = {
+  active: false,
+  requests: 0,
+  opened: 0,
+  openedOutside: 0,
+  status: 0,
+};
 const db: SqlClient = {
   connect: async () => {},
   disconnect: async () => {},
@@ -96,7 +102,9 @@ const env = {
             handoff.requests++;
             handoff.active = true;
             try {
-              return await worker.fetch(request, env, ctx);
+              const response = await worker.fetch(request, env, ctx);
+              handoff.status = response.status;
+              return response;
             } finally {
               handoff.active = false;
             }
@@ -160,6 +168,7 @@ process.stdout.write(
     queried: counts.queried > 0,
     closed: counts.closed,
     handoffs: handoff.requests,
+    handoffStatus: handoff.status,
     openedOutsideHandoff: handoff.openedOutside,
     openedByPublicRequest: handoff.opened - openedByCron,
     fetchMetricExports: fetchMetricExports + metrics.length - cronMetricExports,
