@@ -97,7 +97,8 @@ export async function smokeCheck(
 export const MANIFEST_PATH = '/artifact-provenance.json';
 const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
-  400, 800, 1200, 800, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
+  400, 800, 1200, 800, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
+  2000, 2000, 2000,
 ] as const;
 const MAX_MANIFEST_PROBE_ATTEMPTS =
   MANIFEST_PROPAGATION_RETRY_DELAYS_MS.length + 1;
