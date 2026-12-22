@@ -61,7 +61,7 @@ import {
   moonShot,
   seatToPlay,
 } from './hearts-tricks';
-import { DEFAULT_HEARTS_RULES } from './hearts-variants';
+import { MATCHED_HEARTS_RULES } from './hearts-variants';
 
 const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';
@@ -416,14 +416,7 @@ export const heartsRules: GameRules = {
   },
   recognizes: (position) => decodeHearts(position) !== null,
   initial: () => encodeHearts(INITIAL_HEARTS),
-  matchedInitial: () =>
-    encodeHearts(
-      initialHearts({
-        ...DEFAULT_HEARTS_RULES,
-        passing: 'none',
-        rotateLead: true,
-      })
-    ),
+  matchedInitial: () => encodeHearts(initialHearts(MATCHED_HEARTS_RULES)),
   play(text, action, history) {
     const position = decodeHearts(text);
     if (position === null || position.phase === 'done') return null;
