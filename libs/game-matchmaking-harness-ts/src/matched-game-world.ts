@@ -1,10 +1,8 @@
 import { expect } from 'bun:test';
 import { isDeepStrictEqual } from 'node:util';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type {
-  MultiplayerGame,
-  PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { playerIdOf } from '@libs/harness-ts/identity';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';

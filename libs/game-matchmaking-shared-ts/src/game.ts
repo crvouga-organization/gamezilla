@@ -13,9 +13,13 @@ import {
   awaitingSetups,
   endMultiplayerGame,
   requireUnfinished,
-  standInSides,
 } from './game-state';
-import { matchTurnLimit, stayedSides, withTurnDue } from './match-turn-limit';
+import {
+  matchTurnLimit,
+  standInSides,
+  stayedSides,
+  withTurnDue,
+} from './match-turn-limit';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,

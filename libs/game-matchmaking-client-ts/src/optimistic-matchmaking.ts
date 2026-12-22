@@ -2,12 +2,12 @@ import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
 import type {
   MultiplayerGame,
   MultiplayerSide,
-  PlayStakes,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   awaitingSetups,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   multiplayerSides,
   multiplayerVotes,

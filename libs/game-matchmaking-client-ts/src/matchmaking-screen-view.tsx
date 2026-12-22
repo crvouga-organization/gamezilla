@@ -1,4 +1,4 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -191,6 +191,42 @@ function ConfirmFailure(props: { readonly abort: boolean }): JSX.Element {
   );
 }
 
+function ConfirmMessage(
+  props: ConfirmationRequest & { readonly unavailable: string | null }
+): JSX.Element {
+  return (
+    <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
+      <Match when={props.unavailable}>
+        {(reason) => (
+          <Phrase purpose="citation" update="event">
+            {reason()}
+          </Phrase>
+        )}
+      </Match>
+      <Match when={props.match.confirming === 'abort'}>
+        <Trans>The game ends with no result and no rating change.</Trans>
+      </Match>
+      <Match when={props.match.game?.seat === 'kept'}>{handOverText()}</Match>
+      <Match when={props.match.manyPlayers}>
+        <Trans>The round will end in a draw for all players.</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+function ConfirmSuccess(props: ConfirmationRequest): JSX.Element {
+  return (
+    <Switch fallback={<Trans>Game resigned</Trans>}>
+      <Match when={props.match.confirming === 'abort'}>
+        <Trans>Game aborted</Trans>
+      </Match>
+      <Match when={props.match.game?.seat === 'kept'}>
+        <Trans>You left the game</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
 /** The resign and abort confirmation, which outlives the screen under it. */
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
@@ -204,24 +240,7 @@ export function MatchmakingConfirmView(
       onClose={() => props.match.onCloseConfirm()}
       title={<ConfirmQuestion abort={props.match.confirming === 'abort'} />}
       message={
-        <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
-          <Match when={unavailable()}>
-            {(reason) => (
-              <Phrase purpose="citation" update="event">
-                {reason()}
-              </Phrase>
-            )}
-          </Match>
-          <Match when={props.match.confirming === 'abort'}>
-            <Trans>The game ends with no result and no rating change.</Trans>
-          </Match>
-          <Match when={props.match.game?.seat === 'kept'}>
-            {handOverText()}
-          </Match>
-          <Match when={props.match.manyPlayers}>
-            <Trans>The round will end in a draw for all players.</Trans>
-          </Match>
-        </Switch>
+        <ConfirmMessage match={props.match} unavailable={unavailable()} />
       }
       submitDisabled={unavailable() !== null}
       errorTitle={<ConfirmFailure abort={props.match.confirming === 'abort'} />}
@@ -239,21 +258,7 @@ export function MatchmakingConfirmView(
           <Trans>View result</Trans>
         </Show>
       }
-      successTitle={
-        <Show
-          when={props.match.confirming === 'abort'}
-          fallback={
-            <Show
-              when={props.match.game?.seat === 'kept'}
-              fallback={<Trans>Game resigned</Trans>}
-            >
-              <Trans>You left the game</Trans>
-            </Show>
-          }
-        >
-          <Trans>Game aborted</Trans>
-        </Show>
-      }
+      successTitle={<ConfirmSuccess match={props.match} />}
       submitDataSet={{ testid: 'multiplayer-confirm' }}
       dismissDataSet={{ testid: 'multiplayer-dismiss' }}
       cancelDataSet={{ testid: 'multiplayer-cancel' }}

@@ -94,6 +94,21 @@ function SearchingCommands(props: {
   );
 }
 
+function SearchingOutlook(props: {
+  readonly searching: SearchingProps;
+  readonly offline: boolean;
+}): JSX.Element {
+  return (
+    <Show when={!props.offline && !props.searching.search.watching}>
+      <MultiplayerSearchOutlook
+        search={props.searching.search}
+        crowd={props.searching.crowd ?? null}
+        practice={props.searching.help?.practice?.standing ?? null}
+      />
+    </Show>
+  );
+}
+
 /**
  * A search under way, using the same play-screen frame as live matches:
  * the game's board in its loading state on the left and the match sidebar
@@ -142,15 +157,7 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
         description={
           <WaitingDescriptionSlot search={props.search} offline={offline()} />
         }
-        outlook={
-          <Show when={!offline() && !props.search.watching}>
-            <MultiplayerSearchOutlook
-              search={props.search}
-              crowd={props.crowd ?? null}
-              practice={props.help?.practice?.standing ?? null}
-            />
-          </Show>
-        }
+        outlook={<SearchingOutlook searching={props} offline={offline()} />}
         commands={
           <SearchingCommands
             watching={props.search.watching}

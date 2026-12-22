@@ -1,4 +1,4 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 
 type MultiplayerMoveShown = {

@@ -1,6 +1,5 @@
 import {
   OPPONENT_SEARCH_RADIUS,
-  OPPONENT_STAKES_KEY,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPoolSignature,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
@@ -25,8 +24,13 @@ import {
   MultiplayerGameRepository,
   type MultiplayerOwnerFacts,
 } from './game-repository';
-import { agreedStakes, type PlayStakes, stakesOf } from './game-state';
-import { offeredMatchChoices } from './match-choice';
+import {
+  agreedStakes,
+  OPPONENT_STAKES_KEY,
+  offeredMatchChoices,
+  type PlayStakes,
+  stakesOf,
+} from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
 import { projectFormedOpponentSearches } from './search-projection';
 

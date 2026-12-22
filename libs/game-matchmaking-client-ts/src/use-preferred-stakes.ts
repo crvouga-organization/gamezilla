@@ -1,7 +1,7 @@
 import {
   PLAY_STAKES,
   type PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { deviceChoices } from '@pkgs/kv-root-client-ts/device-choices';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';

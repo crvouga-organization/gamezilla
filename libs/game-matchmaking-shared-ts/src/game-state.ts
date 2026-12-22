@@ -49,19 +49,6 @@ export type MultiplayerGame = {
   readonly stakes?: string | null;
 };
 
-export const PLAY_STAKES = ['casual', 'rated'] as const;
-export type PlayStakes = (typeof PLAY_STAKES)[number];
-
-export function stakesOf(
-  of: { readonly stakes?: string | null | undefined } | null | undefined
-): PlayStakes {
-  return of?.stakes === 'casual' ? 'casual' : 'rated';
-}
-
-export function agreedStakes(asked: readonly PlayStakes[]): PlayStakes {
-  return asked.every((stakes) => stakes === 'rated') ? 'rated' : 'casual';
-}
-
 export const MULTIPLAYER_GAME_COLUMNS = [
   'id',
   'white_id',
@@ -103,26 +90,14 @@ export const MULTIPLAYER_GAME_COLUMNS = [
 
 export type MultiplayerSide = GameSide;
 
-function storedSides(
-  stored: string | null | undefined
+export function setupReadySides(
+  game: Pick<MultiplayerGame, 'setup_ready'>
 ): readonly MultiplayerSide[] {
-  return (stored ?? '')
+  return (game.setup_ready ?? '')
     .split(',')
     .filter((side): side is MultiplayerSide =>
       ['white', 'black', 'red', 'blue'].includes(side)
     );
-}
-
-export function setupReadySides(
-  game: Pick<MultiplayerGame, 'setup_ready'>
-): readonly MultiplayerSide[] {
-  return storedSides(game.setup_ready);
-}
-
-export function standInSides(
-  game: Pick<MultiplayerGame, 'stand_ins'>
-): readonly MultiplayerSide[] {
-  return storedSides(game.stand_ins);
 }
 
 export function awaitingSetups(
@@ -148,9 +123,6 @@ export function bothHaveMoved(
 export function otherPerson(game: MultiplayerGame, ownerId: string): string {
   return game.white_id === ownerId ? game.black_id : game.white_id;
 }
-
-export const EVERYONE_LEFT = 'everyone else left';
-export const STAYED_AWAY = 'opponent stayed away';
 
 export type FinishedOutcome = Exclude<
   MultiplayerOutcome,

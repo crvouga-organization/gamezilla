@@ -195,21 +195,11 @@ export function useUnmatchedSearch(
   };
 }
 
-export function useMultiplayerData(
-  gameId: () => string,
-  optimistic?: OptimisticMatchmaking
+function useStoredMatch(
+  games: ReturnType<typeof useMultiplayerScopeQueries>['games'],
+  gameId: () => string
 ) {
-  const myId = useMyId();
-  const spaceId = useSpaceRoomSessionId();
-  const sync = useSyncEngineInstance();
   const rules = useTurnGames();
-  const scope = useMultiplayerScopeQueries(myId, spaceId);
-  const { searches, ratings, spaces, games } = scope;
-  const seeksForSpace = useSpaceCan(
-    () => spaceId() ?? '',
-    PERMISSION.matchmakingSeekForSpace
-  );
-  useSpaceSubscription(spaceId, sync);
   const ownGame = useOwnGame(games, gameId);
   const roomGame = useMatchRoom(() => ownGame()?.id);
   const awaitingRoom = () =>
@@ -220,6 +210,25 @@ export function useMultiplayerData(
       ? null
       : withRoom(row, roomGame.game());
   };
+  return { ownGame, roomGame, awaitingRoom, rawGame };
+}
+
+export function useMultiplayerData(
+  gameId: () => string,
+  optimistic?: OptimisticMatchmaking
+) {
+  const myId = useMyId();
+  const spaceId = useSpaceRoomSessionId();
+  const sync = useSyncEngineInstance();
+  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  const { searches, ratings, spaces, games } = scope;
+  const seeksForSpace = useSpaceCan(
+    () => spaceId() ?? '',
+    PERMISSION.matchmakingSeekForSpace
+  );
+  useSpaceSubscription(spaceId, sync);
+  const match = useStoredMatch(games, gameId);
+  const { ownGame, roomGame, awaitingRoom, rawGame } = match;
   const heldGame = () => {
     const current = rawGame();
     return current?.outcome === 'ongoing' && computerPlays(current, myId())

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { gameRecord } from '@libs/game-matchmaking-client-ts/game-record';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import type {
   GameRecordMetadata,
   GameRules,

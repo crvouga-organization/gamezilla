@@ -4,7 +4,6 @@ import {
   OPPONENT_RATING_KEY,
   OPPONENT_SEARCH_FORMULAS,
   OPPONENT_SEARCH_SCHEMA,
-  OPPONENT_STAKES_KEY,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
   opponentPoolSignature,
@@ -28,9 +27,13 @@ import {
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
-import type { MultiplayerGame, PlayStakes } from './game-state';
+import type { MultiplayerGame } from './game-state';
 import type { MatchChoice } from './match-choice';
-import { offeredMatchChoices } from './match-choice';
+import {
+  OPPONENT_STAKES_KEY,
+  offeredMatchChoices,
+  type PlayStakes,
+} from './match-choice';
 import {
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,

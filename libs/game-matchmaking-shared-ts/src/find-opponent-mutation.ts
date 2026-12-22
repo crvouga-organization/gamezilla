@@ -1,6 +1,6 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
-import { PLAY_STAKES } from './game-state';
+import { PLAY_STAKES } from './match-choice';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
 import { beginOpponentSearch } from './opponent-search';
 

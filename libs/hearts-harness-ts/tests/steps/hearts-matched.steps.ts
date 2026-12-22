@@ -1,5 +1,13 @@
 import { expect } from 'bun:test';
 import {
+  computerHolds,
+  everyoneHoldsTheirSeat,
+  onlySeatLeft,
+  ratingChanges,
+  seatOf,
+  seeksOpponent,
+} from '@libs/game-matchmaking-harness-ts/matched-game-seats';
+import {
   command,
   gameCommand,
   groupBoards,
@@ -8,16 +16,8 @@ import {
   move,
   ownerOf,
 } from '@libs/game-matchmaking-harness-ts/matched-game-world';
-import { multiplayerView } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import { passMultiplayerTime } from '@libs/game-matchmaking-harness-ts/multiplayer-time';
 import { givenGameSpace } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
-import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import {
-  multiplayerSideOf,
-  multiplayerSides,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
@@ -31,10 +31,11 @@ const SECOND_MS = 1_000;
 const CARDS_IN_A_DEAL = 52;
 
 type Person = (typeof PEOPLE)[number];
+type MatchedGame = Awaited<ReturnType<typeof matchedGameOf>>;
 
 async function personWithTurn(
   w: HarnessWorld,
-  game: MultiplayerGame
+  game: MatchedGame
 ): Promise<Person> {
   for (const person of PEOPLE)
     if ((await ownerOf(w, person)) === game.turn) return person;
@@ -52,12 +53,9 @@ function personWhoLeft(w: HarnessWorld): Person {
 const others = (w: HarnessWorld): readonly Person[] =>
   PEOPLE.filter((person) => person !== personWhoLeft(w));
 
-function cardFor(w: HarnessWorld, game: MultiplayerGame): Promise<string> {
+function cardFor(w: HarnessWorld, game: MatchedGame): Promise<string> {
   return w.s.read(async (s) => {
-    const side = present(
-      multiplayerSideOf(game, game.turn),
-      'the side to play'
-    );
+    const side = seatOf(game, game.turn);
     const [held] = await s.harness.serverSql.sqlClient.query(sql<{
       hand: string;
     }>`SELECT hand FROM chess_multiplayer_hands
@@ -74,7 +72,7 @@ function cardFor(w: HarnessWorld, game: MultiplayerGame): Promise<string> {
   });
 }
 
-async function playNextCard(w: HarnessWorld): Promise<MultiplayerGame> {
+async function playNextCard(w: HarnessWorld): Promise<MatchedGame> {
   const game = await matchedGameOf(w);
   const person = await personWithTurn(w, game);
   const reply = await move(w, person, await cardFor(w, game));
@@ -86,19 +84,17 @@ async function stopPlaying(w: HarnessWorld): Promise<void> {
   w.memo.set(LEFT, await personWithTurn(w, await matchedGameOf(w)));
 }
 
-async function letTurnRunOut(w: HarnessWorld): Promise<MultiplayerGame> {
+async function letTurnRunOut(w: HarnessWorld): Promise<MatchedGame> {
   await w.s.apply(passMultiplayerTime, 31 * SECOND_MS);
-  return groupBoards(w, PEOPLE, (game) => standInSides(game).length > 0);
+  return groupBoards(w, PEOPLE, (game) => !everyoneHoldsTheirSeat(game));
 }
 
-async function standInPlays(w: HarnessWorld): Promise<MultiplayerGame> {
+async function standInPlays(w: HarnessWorld): Promise<MatchedGame> {
   const owner = await ownerOf(w, personWhoLeft(w));
   const game = await groupBoards(w, PEOPLE, (next) =>
-    computerPlays(next, owner)
+    computerHolds(next, owner)
   );
-  expect(standInSides(game)).toEqual([
-    present(multiplayerSideOf(game, owner), 'the side left'),
-  ]);
+  expect(onlySeatLeft(game)).toBe(seatOf(game, owner));
   return game;
 }
 
@@ -126,11 +122,7 @@ Given('a stand-in is playing for a player who left', async (w) => {
 Given('the player who left is seeking other people', async (w) => {
   const reply = await gameCommand(w, personWhoLeft(w), 'findNewChessOpponent');
   expect(reply.result.ok).toBe(true);
-  await w.s.until(
-    async (s) =>
-      (await multiplayerView(s, personWhoLeft(w))).search?.standing ===
-      'waiting'
-  );
+  await w.s.until((s) => seeksOpponent(s, personWhoLeft(w)));
 });
 Given('every player has played a card', async (w) => {
   for (const _person of PEOPLE) await playNextCard(w);
@@ -187,14 +179,10 @@ Then('the other three players are still playing', async (w) => {
   const game = await groupBoards(w, PEOPLE);
   expect(game.outcome).toBe('ongoing');
   for (const person of others(w))
-    expect(computerPlays(game, await ownerOf(w, person))).toBe(false);
+    expect(computerHolds(game, await ownerOf(w, person))).toBe(false);
 });
 Then('every player still has their own side', async (w) => {
-  const game = await groupBoards(
-    w,
-    PEOPLE,
-    (next) => standInSides(next).length === 0
-  );
+  const game = await groupBoards(w, PEOPLE, everyoneHoldsTheirSeat);
   expect(game.outcome).toBe('ongoing');
 });
 Then(
@@ -205,16 +193,10 @@ Then(
       PEOPLE,
       (next) => next.outcome !== 'ongoing'
     );
-    const left = present(
-      multiplayerSideOf(game, await ownerOf(w, personWhoLeft(w))),
-      'the side left'
-    );
+    const left = seatOf(game, await ownerOf(w, personWhoLeft(w)));
     expect(game.outcome).not.toBe(left);
     expect(game.outcome).not.toBe('aborted');
-    const changes = multiplayerSides(game).map((side) => ({
-      side,
-      change: present(game[`${side}_rating_diff`], 'a rating change'),
-    }));
+    const changes = ratingChanges(game);
     const lost = present(
       changes.find((entry) => entry.side === left),
       'the change of the player who left'

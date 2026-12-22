@@ -8,8 +8,8 @@ import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
-import { MULTIPLAYER_GAME_COLUMNS, standInSides } from './game-state';
-import { computerPlays, stayedPeople } from './match-turn-limit';
+import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -68,11 +68,20 @@ function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
 }
 
+function turnLimitColumns(game: MultiplayerGame) {
+  return {
+    dueMs: game.turn_due_ms ?? null,
+    dueRevision: game.turn_due_revision ?? null,
+    standIns: game.stand_ins ?? null,
+  };
+}
+
 function updateGameRow(
   game: MultiplayerGame,
   nowMs: number,
   turnTime?: string
 ) {
+  const { dueMs, dueRevision, standIns } = turnLimitColumns(game);
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
       turn_times = CASE WHEN ${turnTime !== undefined}
         THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
@@ -83,7 +92,7 @@ function updateGameRow(
       red_ms = ${game.red_ms ?? null}, blue_ms = ${game.blue_ms ?? null},
       red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
-      turn_due_ms = ${game.turn_due_ms ?? null}, turn_due_revision = ${game.turn_due_revision ?? null}, stand_ins = ${game.stand_ins ?? null},
+      turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns},
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
 }
 

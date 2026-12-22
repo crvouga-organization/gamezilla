@@ -3,9 +3,11 @@ import {
   awaitingSetups,
   bothHaveMoved,
   setupReadySides,
-  standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
+  standInSides,
+  stayedPeople,
+} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,
@@ -665,6 +667,19 @@ function MatchTitle(props: { readonly match: StatusProps }): JSX.Element {
   );
 }
 
+function MatchDetail(props: { readonly match: StatusProps }): JSX.Element {
+  return (
+    <MultiplayerStatusDetail
+      game={props.match.game}
+      viewer={props.match.viewer}
+      winnerName={props.match.winnerName}
+      lowOnTime={props.match.lowOnTime}
+      boardLine={props.match.boardLine}
+      opponent={props.match.opponent}
+    />
+  );
+}
+
 /**
  * Where the game stands, in one line under the board: whose turn, or how it
  * ended and why. It is the screen's live announcement, so a listener hears
@@ -709,14 +724,7 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
       }
       detail={
         multiplayerStatusHasDetail(props) && !drawOfferedToMe(props) ? (
-          <MultiplayerStatusDetail
-            game={props.game}
-            viewer={props.viewer}
-            winnerName={props.winnerName}
-            lowOnTime={props.lowOnTime}
-            boardLine={props.boardLine}
-            opponent={props.opponent}
-          />
+          <MatchDetail match={props} />
         ) : undefined
       }
       deadline={

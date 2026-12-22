@@ -51,6 +51,7 @@
   "gameApi": [
     "matched-game-app.steps",
     "matched-game-fixtures",
+    "matched-game-seats",
     "matched-game-world",
     "multiplayer-board",
     "multiplayer-game-record",

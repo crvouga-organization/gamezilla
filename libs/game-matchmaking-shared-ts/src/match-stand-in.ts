@@ -7,14 +7,14 @@ import { playMultiplayerMove } from './game';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
 import {
   bothHaveMoved,
-  EVERYONE_LEFT,
   endMultiplayerGame,
   requireUnfinished,
-  standInSides,
 } from './game-state';
+import { EVERYONE_LEFT } from './match-presence';
 import {
   computerPlays,
   matchTurnLimit,
+  standInSides,
   stayedSides,
   turnDueMs,
   withStandIns,

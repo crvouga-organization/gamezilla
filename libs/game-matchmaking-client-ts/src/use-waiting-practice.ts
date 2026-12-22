@@ -32,12 +32,25 @@ export type PracticeModel = {
   readonly play: (action: string) => void;
 };
 
+function useComputerAnswer(
+  waiting: Accessor<WaitingPractice | null>,
+  answer: (practice: WaitingPractice) => void
+): void {
+  const timers = useTimers();
+  createEffect(waiting, (practice) => {
+    if (practice === null) return undefined;
+    const timer = timers.setTimeout(() => {
+      answer(practice);
+    }, PRACTICE_ANSWER_MS);
+    return () => timers.clearTimeout(timer);
+  });
+}
+
 export function useWaitingPractice(
   search: Accessor<{ readonly id: string; readonly control: string } | null>
 ): PracticeModel {
   const games = useTurnGames();
   const random = useRandom();
-  const timers = useTimers();
   const [held, setHeld] = createSignal<{
     readonly searchId: string;
     readonly game: WaitingPractice;
@@ -61,15 +74,9 @@ export function useWaitingPractice(
     const at = search();
     if (at !== null) setHeld({ searchId: at.id, game: next });
   };
-  createEffect(
+  useComputerAnswer(
     () => (standing() === 'theirs' ? game() : null),
-    (waiting) => {
-      if (waiting === null) return undefined;
-      const timer = timers.setTimeout(() => {
-        keep(answerPractice(games, waiting, random));
-      }, PRACTICE_ANSWER_MS);
-      return () => timers.clearTimeout(timer);
-    }
+    (practice) => keep(answerPractice(games, practice, random))
   );
   return {
     offered,

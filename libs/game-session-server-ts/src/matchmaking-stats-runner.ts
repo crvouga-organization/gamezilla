@@ -146,7 +146,7 @@ function summarizeStatsRows(
         timeControl,
         searching: wireCount(searching),
       }))
-      .toSorted((a, b) => a.timeControl.localeCompare(b.timeControl)),
+      .toSorted((a, b) => (a.timeControl < b.timeControl ? -1 : 1)),
   };
 }
 

@@ -2,7 +2,7 @@ import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-stat
 import {
   EVERYONE_LEFT,
   STAYED_AWAY,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-presence';
 import type { MultiplayerNoticeResult } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import type {
   GameNoticeText,

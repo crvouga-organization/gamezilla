@@ -5,8 +5,8 @@ import type {
 import {
   awaitingSetups,
   setupReadySides,
-  standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
 import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';

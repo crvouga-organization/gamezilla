@@ -1,4 +1,4 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
 import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';

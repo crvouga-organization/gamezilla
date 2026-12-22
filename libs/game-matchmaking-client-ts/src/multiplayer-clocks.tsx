@@ -2,12 +2,10 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   matchTurnLimit,
-  TURN_LOW_MS,
+  standInSides,
   turnDueMs,
-  turnLeftMs,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   clockLeftMs,
@@ -33,6 +31,7 @@ import {
   liveClockStepMs,
 } from './multiplayer-format';
 import { daysText, hoursText, minutesText } from './multiplayer-time-left';
+import { TURN_LOW_MS, turnLeftMs } from './turn-time-left';
 import { useOfflineSince } from './use-offline-since';
 
 function dailyClockLabel(ms: number): string {

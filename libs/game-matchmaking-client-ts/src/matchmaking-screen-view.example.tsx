@@ -1,4 +1,4 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
 import { SpacePersonAvatar } from '@libs/spaces-client-ts/space-person-view';
 import { AVERY, JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
@@ -384,13 +384,31 @@ type PlayChanges = Pick<
   MatchmakingScreenViewProps,
   'you' | 'searchBoard' | 'board' | 'status' | 'result' | 'setup'
 >;
+function useStoryFind(match: MatchmakingScreenViewProps) {
+  const [chosen, setChosen] = createSignal<string | null>(null);
+  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
+  return {
+    find: () => ({
+      ...match.find,
+      timeControl: chosen() ?? match.find.timeControl,
+      stakes: stakes() ?? match.find.stakes,
+    }),
+    chooseTimeControl: (timeControl: string) => {
+      match.onChooseTimeControl(timeControl);
+      setChosen(timeControl);
+    },
+    chooseStakes: (next: PlayStakes) => {
+      match.onChooseStakes(next);
+      setStakes(next);
+    },
+  };
+}
+
 export function StoryPlaces(
   input: { match: MatchmakingScreenViewProps } & (PairingChanges | PlayChanges)
 ): JSX.Element {
   const props = merge(() => input.match, input);
-
-  const [chosen, setChosen] = createSignal<string | null>(null);
-  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
+  const finding = useStoryFind(props);
   const [asked, setAsked] = createSignal<MultiplayerConfirm | null>(null);
   return (
     <MatchmakingScreenView
@@ -435,19 +453,9 @@ export function StoryPlaces(
         props.onCloseConfirm();
         setAsked(null);
       }}
-      find={{
-        ...props.find,
-        timeControl: chosen() ?? props.find.timeControl,
-        stakes: stakes() ?? props.find.stakes,
-      }}
-      onChooseTimeControl={(timeControl) => {
-        props.onChooseTimeControl(timeControl);
-        setChosen(timeControl);
-      }}
-      onChooseStakes={(next) => {
-        props.onChooseStakes(next);
-        setStakes(next);
-      }}
+      find={finding.find()}
+      onChooseTimeControl={finding.chooseTimeControl}
+      onChooseStakes={finding.chooseStakes}
     />
   );
 }

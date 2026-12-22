@@ -1,6 +1,8 @@
 import { opponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { stakesOf } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
+  matchChoiceOf,
+  stakesOf,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   formatMultiplayerRating,
   NEW_MULTIPLAYER_RATING,

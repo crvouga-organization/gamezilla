@@ -1,7 +1,7 @@
 import {
   type PlayStakes,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   GameSetupMode,
   useSetupGameName,

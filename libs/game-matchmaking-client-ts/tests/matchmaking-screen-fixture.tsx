@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { mock } from 'bun:test';
 import {
   MatchmakingScreenView,
@@ -8,7 +9,6 @@ import type {
   MultiplayerGameView,
 } from '@libs/game-matchmaking-client-ts/multiplayer-game-view';
 import type { MultiplayerStage } from '@libs/game-matchmaking-client-ts/use-multiplayer-stage';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';

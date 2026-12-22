@@ -1,8 +1,9 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
-  isFinished,
+  type PlayStakes,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
@@ -30,7 +31,6 @@ import {
   MatchmakingSetupView,
 } from './matchmaking-screen-view';
 import { MultiplayerBoard, MultiplayerGameStatus } from './multiplayer-board';
-import type { MultiplayerGameView } from './multiplayer-game-view';
 import { multiplayerResultShown } from './multiplayer-outcome';
 import {
   MultiplayerSetupActions,
@@ -247,8 +247,7 @@ export function useMultiplayerScreen(props: ScreenProps) {
 
 function MatchStatus(
   props: Pick<ScreenProps, 'data'> & {
-    readonly boardLine: string | null;
-    readonly opponent: MultiplayerGameView['opponent'];
+    readonly screen: ReturnType<typeof useMultiplayerScreen>;
   }
 ): JSX.Element {
   return (
@@ -257,8 +256,8 @@ function MatchStatus(
         <MultiplayerGameStatus
           game={game()}
           myId={props.data.myId()}
-          boardLine={props.boardLine}
-          opponent={props.opponent}
+          boardLine={props.screen.boardLine[0]()}
+          opponent={props.screen.game()?.opponent ?? 'here'}
         />
       )}
     </Show>
@@ -352,6 +351,24 @@ function useMatchReview(data: ScreenProps['data']) {
   };
 }
 
+function askingFor(
+  controls: ScreenProps['controls'],
+  finding: ReturnType<typeof useMultiplayerFind>
+) {
+  return {
+    chooseTimeControl: (timeControl: string) => {
+      controls.clearError();
+      finding.choose(timeControl);
+    },
+    chooseStakes: (stakes: PlayStakes) => {
+      controls.clearError();
+      finding.chooseStakes(stakes);
+    },
+    find: (choice: string | undefined) =>
+      controls.begin(choice, stakesOf(finding.find())),
+  };
+}
+
 function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
@@ -392,6 +409,7 @@ function useMatchContent(props: ScreenProps) {
     review,
     boardPending,
     searchExtras,
+    asking: askingFor(controls, screen.finding),
   };
 }
 
@@ -444,17 +462,9 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         online={sync.status().online}
         devicePending={devicePending()}
         find={screen.finding.find()}
-        onChooseTimeControl={(timeControl) => {
-          controls.clearError();
-          screen.finding.choose(timeControl);
-        }}
-        onChooseStakes={(stakes) => {
-          controls.clearError();
-          screen.finding.chooseStakes(stakes);
-        }}
-        onFind={(choice) =>
-          controls.begin(choice, stakesOf(screen.finding.find()))
-        }
+        onChooseTimeControl={content.asking.chooseTimeControl}
+        onChooseStakes={content.asking.chooseStakes}
+        onFind={content.asking.find}
         returnTo={controls.returnInstead() ?? undefined}
         onReturn={screen.returnToGame}
         onReview={content.review()}
@@ -477,13 +487,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         board={(slots) => (
           <MatchBoardSlot match={props} screen={screen} slots={slots} />
         )}
-        status={
-          <MatchStatus
-            data={data}
-            boardLine={screen.boardLine[0]()}
-            opponent={screen.game()?.opponent ?? 'here'}
-          />
-        }
+        status={<MatchStatus data={data} screen={screen} />}
         result={content.navigation.exiting() ? undefined : screen.result()}
       />
       <MultiplayerCommandDenial controls={controls} />

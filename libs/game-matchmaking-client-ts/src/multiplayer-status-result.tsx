@@ -1,10 +1,10 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   EVERYONE_LEFT,
-  isFinished,
   STAYED_AWAY,
-  stakesOf,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-presence';
 import {
   multiplayerSideOf,
   multiplayerSides,

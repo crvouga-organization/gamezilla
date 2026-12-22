@@ -2,7 +2,7 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
+import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   multiplayerOwner,
   multiplayerSideOf,

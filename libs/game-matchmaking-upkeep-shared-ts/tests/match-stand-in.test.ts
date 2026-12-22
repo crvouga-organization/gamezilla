@@ -3,16 +3,15 @@ import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
 import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { standInSides } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   leaveSeat,
   takeSeatBack,
 } from '@libs/game-matchmaking-shared-ts/match-stand-in';
 import {
   STAND_IN_PLAY_MS,
+  standInSides,
   TURN_GRACE_MS,
   turnDueMs,
-  turnLeftMs,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import {
@@ -38,16 +37,21 @@ import {
 const TURN_MS = TURN_SECONDS * 1_000 + TURN_GRACE_MS;
 const START_MS = 1_000_000;
 
-let db: Awaited<ReturnType<typeof openCardTable>>;
-let ids = 0;
-const createId = () =>
-  `${String((ids += 1)).padStart(8, '0')}-0000-4000-8000-000000000000`;
+function countedIds(): () => string {
+  let ids = 0;
+  return () =>
+    `${String((ids += 1)).padStart(8, '0')}-0000-4000-8000-000000000000`;
+}
+
+const createId = countedIds();
+const held: { table?: Awaited<ReturnType<typeof openCardTable>> } = {};
+const db = () => present(held.table, 'the card table of this test');
 
 beforeEach(async () => {
-  await db?.disconnect();
-  db = await openCardTable();
+  await held.table?.disconnect();
+  held.table = await openCardTable();
   await createMultiplayerGame(
-    db,
+    db(),
     {
       id: 'cards-1',
       whiteId: 'alice',
@@ -62,13 +66,13 @@ beforeEach(async () => {
     CARD_TABLES
   );
 });
-afterAll(() => db?.disconnect());
+afterAll(() => held.table?.disconnect());
 
-const repository = () => new MultiplayerGameRepository(db);
+const repository = () => new MultiplayerGameRepository(db());
 const saved = async (): Promise<MultiplayerGame> =>
   present(await repository().byId('cards-1'), 'the saved game');
 const settle = (nowMs: number) =>
-  settleDueGame(db, { gameId: 'cards-1', nowMs, createId }, CARD_TABLES);
+  settleDueGame(db(), { gameId: 'cards-1', nowMs, createId }, CARD_TABLES);
 
 async function play(person: string, card: string, nowMs: number) {
   const before = await saved();
@@ -79,11 +83,11 @@ async function play(person: string, card: string, nowMs: number) {
       revision: before.revision,
       uci: card,
       nowMs,
-      hidden: await readMultiplayerHidden(db, before.id),
+      hidden: await readMultiplayerHidden(db(), before.id),
     },
     CARD_TABLES
   );
-  await saveMultiplayerHands(db, moved.game, {
+  await saveMultiplayerHands(db(), moved.game, {
     hidden: present(moved.hidden, 'the hands left'),
     rules: CARD_TABLES,
     nowMs,
@@ -95,7 +99,7 @@ async function play(person: string, card: string, nowMs: number) {
 }
 
 async function available(person: string): Promise<boolean> {
-  const rows = await db.query(sql<{ available: boolean | number }>`
+  const rows = await db().query(sql<{ available: boolean | number }>`
     SELECT available FROM matchmaking_owners WHERE id = ${person}`);
   return Boolean(rows[0]?.available);
 }
@@ -116,17 +120,9 @@ test('a turn that runs out goes to a computer player and the game goes on', asyn
   });
 });
 
-test('each turn starts its own time, shown without the moment kept for a late card', async () => {
+test('each turn starts its own time', async () => {
   const game = await play('alice', '2', START_MS + 5_000);
   expect(turnDueMs(game)).toBe(START_MS + 5_000 + TURN_MS);
-  const limit = present(
-    CARD_TABLES.capability('card-table', 'matchmaking')?.turnLimit,
-    'the turn limit'
-  );
-  const left = (side: 'black' | 'red', after: number) =>
-    turnLeftMs(game, side, { limit, nowMs: START_MS + 5_000 + after });
-  expect([left('black', 0), left('black', 12_000)]).toEqual([30_000, 18_000]);
-  expect([left('black', TURN_MS), left('red', 12_000)]).toEqual([0, 30_000]);
 });
 
 test('a card played before the computer took over still counts after the time shown is up', async () => {
@@ -147,7 +143,7 @@ test("the computer plays the absent seat's own cards, one at a time and slowly e
   expect(await settle(now + STAND_IN_PLAY_MS - 1)).toEqual([]);
   await settle(now + STAND_IN_PLAY_MS);
   expect(await saved()).toMatchObject({ revision: 5, pgn: '1 3 5 7 2' });
-  const hands = await db.query(sql<{ hand: string }>`
+  const hands = await db().query(sql<{ hand: string }>`
     SELECT hand FROM chess_multiplayer_hands WHERE game_id = 'cards-1' ORDER BY side`);
   expect(hands.map((row) => row.hand).sort()).toEqual(['', '4', '6', '8']);
 });
@@ -195,9 +191,9 @@ test('someone whose seat was taken can look for another game while this one goes
 test('someone who started another game cannot take their old seat back', async () => {
   await settle(START_MS + TURN_MS);
   const now = START_MS + TURN_MS;
-  expect(await requireFreeToReturn(db, 'alice', now)).toBeUndefined();
+  expect(await requireFreeToReturn(db(), 'alice', now)).toBeUndefined();
   await createMultiplayerGame(
-    db,
+    db(),
     {
       id: 'cards-2',
       whiteId: 'alice',
@@ -211,14 +207,14 @@ test('someone who started another game cannot take their old seat back', async (
     },
     CARD_TABLES
   );
-  await expect(requireFreeToReturn(db, 'alice', now)).rejects.toThrow(
+  await expect(requireFreeToReturn(db(), 'alice', now)).rejects.toThrow(
     'You are already playing another multiplayer game.'
   );
 });
 
 test('the end of a game does not free someone who already plays another one', async () => {
   await settle(START_MS + TURN_MS);
-  await db.run(
+  await db().run(
     sql`UPDATE matchmaking_owners SET available = ${false} WHERE id = 'alice'`
   );
   await settle(START_MS + 2 * TURN_MS);
@@ -299,7 +295,7 @@ test('people who share the best score draw instead of losing the last card', () 
 });
 
 test('a game from before turn limits starts its time instead of losing a turn', async () => {
-  await db.run(sql`UPDATE chess_multiplayer_games
+  await db().run(sql`UPDATE chess_multiplayer_games
     SET turn_due_ms = ${null}, turn_due_revision = ${null} WHERE id = 'cards-1'`);
   const old = await saved();
   expect(multiplayerDeadlineMs(old)).toBeNull();
@@ -308,7 +304,7 @@ test('a game from before turn limits starts its time instead of losing a turn', 
 });
 
 test('a due time an older server left behind after a card is not a missed turn', async () => {
-  await db.run(sql`UPDATE chess_multiplayer_games
+  await db().run(sql`UPDATE chess_multiplayer_games
     SET revision = ${1}, turn = 'bob' WHERE id = 'cards-1'`);
   expect(multiplayerDeadlineMs(await saved())).toBeNull();
   expect(await settle(START_MS + 10 * TURN_MS)).toEqual([]);

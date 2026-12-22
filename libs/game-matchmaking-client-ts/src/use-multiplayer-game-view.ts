@@ -3,12 +3,12 @@ import {
   bothHaveMoved,
   isFinished,
   matchActions,
-  stakesOf,
-  standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   computerPlays,
   matchTurnLimit,
+  standInSides,
   stayedPeople,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {

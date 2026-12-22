@@ -1,7 +1,7 @@
 import { OPPONENT_SEARCH_RADIUS } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { scheduleMultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';

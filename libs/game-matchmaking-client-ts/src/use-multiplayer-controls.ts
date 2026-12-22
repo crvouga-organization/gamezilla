@@ -1,7 +1,9 @@
 import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
+  defaultMatchChoice,
+  type PlayStakes,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   claimWinMutation,

@@ -5,6 +5,7 @@ import {
   suggestedStakes,
   usePreferredStakes,
 } from '@libs/game-matchmaking-client-ts/use-preferred-stakes';
+import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { cleanup, render } from '@solidjs/testing-library';
@@ -12,16 +13,16 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-const played = (games: number, casualGames = 0): MultiplayerRatingView => ({
+const played = (rated: number, casualGames = 0): MultiplayerRatingView => ({
   pool: 'game',
   rating: 1500,
-  games,
+  games: rated,
   casualGames,
 });
 
 function mount(kv: KvImplInMemory) {
   const [myId, account] = createSignal('alice');
-  const [gameId, game] = createSignal('chess');
+  const [gameId, game] = createSignal<string>(games.connectFour);
   const [ratings, rate] = createSignal<readonly MultiplayerRatingView[]>([]);
   let preference: ReturnType<typeof usePreferredStakes> | undefined;
   function Setup() {
@@ -55,10 +56,10 @@ test("a person's own choice outlives the suggestion, for that game only", async 
   view.choose('casual');
   flush();
   expect(view.stakes()).toBe('casual');
-  view.game('hearts');
+  view.game(games.wordTiles);
   flush();
   expect(view.stakes()).toBe('rated');
-  view.game('chess');
+  view.game(games.connectFour);
   view.account('bob');
   flush();
   expect(view.stakes()).toBe('rated');

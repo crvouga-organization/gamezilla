@@ -3,8 +3,8 @@ import type {
   TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
-import { standInSides } from './game-state';
 import {
+  MULTIPLAYER_SIDES,
   type MultiplayerRoster,
   multiplayerOwner,
   multiplayerSideOf,
@@ -14,8 +14,6 @@ import {
 export const STAND_IN_PLAY_MS = 1_200;
 
 export const TURN_GRACE_MS = 1_000;
-
-export const TURN_LOW_MS = 10_000;
 
 type DueGame = Pick<
   MultiplayerGame,
@@ -36,6 +34,13 @@ export function turnDueMs(game: DueGame): number | null {
     game.turn_due_revision === game.revision
     ? (game.turn_due_ms ?? null)
     : null;
+}
+
+export function standInSides(
+  game: Pick<MultiplayerGame, 'stand_ins'>
+): readonly MultiplayerSide[] {
+  const stored = (game.stand_ins ?? '').split(',');
+  return MULTIPLAYER_SIDES.filter((side) => stored.includes(side));
 }
 
 type SeatedPeople = MultiplayerRoster & Pick<MultiplayerGame, 'stand_ins'>;
@@ -77,20 +82,4 @@ export function withTurnDue(
     turn_due_ms: nowMs + wait,
     turn_due_revision: game.revision,
   };
-}
-
-export function turnLeftMs(
-  game: MultiplayerGame,
-  side: MultiplayerSide,
-  at: { readonly limit: MatchTurnLimit; readonly nowMs: number }
-): number {
-  const full = at.limit.seconds * 1_000;
-  const due = turnDueMs(game);
-  if (
-    due === null ||
-    game.turn !== multiplayerOwner(game, side) ||
-    standInSides(game).includes(side)
-  )
-    return full;
-  return Math.min(full, Math.max(0, due - TURN_GRACE_MS - at.nowMs));
 }

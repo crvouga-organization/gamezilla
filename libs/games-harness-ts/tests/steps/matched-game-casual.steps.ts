@@ -5,10 +5,10 @@ import { tapMultiplayerControl } from '@libs/game-matchmaking-harness-ts/multipl
 import { shownMultiplayerText } from '@libs/game-matchmaking-harness-ts/multiplayer-reads';
 import { openFindingAnOpponent } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import {
+  matchChoiceOf,
   PLAY_STAKES,
   type PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import { backToTabs } from '@libs/harness-ts/shell-actions';

@@ -10,10 +10,8 @@ import {
   type OptimisticSearchRow,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
 import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type {
-  MultiplayerGame,
-  PlayStakes,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
@@ -106,12 +104,7 @@ type RaceContext = {
   readonly syncLocal: () => void;
 };
 
-async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
-  if (ctx.rawSearch()?.standing === 'waiting')
-    throw new Error('You are already looking for an opponent.');
-  const gate = ctx.options.gates?.shift();
-  if (gate !== undefined) await gate.promise;
-  if (ctx.options.failFind === true) throw new Error('Pool paused');
+function readRequestId(args: unknown): string {
   if (
     typeof args !== 'object' ||
     args === null ||
@@ -119,7 +112,25 @@ async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
     typeof args.requestId !== 'string'
   )
     throw new Error('Missing Find request ID');
-  const id = opponentSearchId('alice', args.requestId);
+  return args.requestId;
+}
+
+function readStakes(args: unknown): Pick<OptimisticSearchRow, 'stakes'> {
+  return typeof args === 'object' &&
+    args !== null &&
+    'stakes' in args &&
+    typeof args.stakes === 'string'
+    ? { stakes: args.stakes }
+    : {};
+}
+
+async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
+  if (ctx.rawSearch()?.standing === 'waiting')
+    throw new Error('You are already looking for an opponent.');
+  const gate = ctx.options.gates?.shift();
+  if (gate !== undefined) await gate.promise;
+  if (ctx.options.failFind === true) throw new Error('Pool paused');
+  const id = opponentSearchId('alice', readRequestId(args));
   if (ctx.options.matchOnFind === true) {
     ctx.state.search = searchRow(id, 'matched');
     ctx.setRawGame(makeGame({ id: 'matched-1', outcome: 'ongoing' }));
@@ -127,8 +138,7 @@ async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
   }
   ctx.state.search = {
     ...searchRow(id, 'waiting', readTimeControl(args)),
-    ...('stakes' in args &&
-      typeof args.stakes === 'string' && { stakes: args.stakes }),
+    ...readStakes(args),
   };
   if (ctx.options.syncOnFind === true) ctx.syncLocal();
 }

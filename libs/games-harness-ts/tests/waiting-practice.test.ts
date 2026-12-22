@@ -77,11 +77,12 @@ for (const id of ['connect-four', 'hearts']) {
       `${id} finds opponents`
     );
     let practice = startPractice(games, control, random);
-    let plays = 0;
-    while (practice.winner === null && plays < MOST_PLAYS) {
+    for (
+      let plays = 0;
+      plays < MOST_PLAYS && practice.winner === null;
+      plays += 1
+    )
       practice = answerPractice(games, practice, random);
-      plays += 1;
-    }
     expect(practice.winner).not.toBeNull();
     expect(['won', 'lost', 'drawn']).toContain(
       practiceStanding(games, practice)

@@ -9,7 +9,6 @@ export { searchIdFor as opponentSearchId } from '@pkgs/matchmaking-root-shared-t
 export const OPPONENT_POOL_KEY = 'matchmaking/pool';
 export const OPPONENT_RATING_KEY = 'player/rating';
 export const OPPONENT_TIME_CONTROL_KEY = 'chess/time-control';
-export const OPPONENT_STAKES_KEY = 'matchmaking/stakes';
 
 export function opponentPool(timeControl: string, rules: TurnGames): string {
   const parts = timeControl.split('/');

@@ -4,7 +4,7 @@ import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-oppo
 import {
   type PlayStakes,
   stakesOf,
-} from '@libs/game-matchmaking-shared-ts/game-state';
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import type {
   ActiveSearchSession,

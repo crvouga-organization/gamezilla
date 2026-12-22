@@ -8,10 +8,12 @@ import {
   matchPhase,
   otherPerson,
   requireUnfinished,
-  STAYED_AWAY,
 } from './game-state';
 import { multiplayerSideOf, multiplayerSides } from './multiplayer-roster';
 import { isDailyTimeControl } from './time-control';
+
+export const EVERYONE_LEFT = 'everyone else left';
+export const STAYED_AWAY = 'opponent stayed away';
 
 export const MATCH_PRESENCE_KEY = asKeyword('chess-match/presence');
 

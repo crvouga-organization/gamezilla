@@ -29,7 +29,6 @@
     "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
-    "@libs/game-matchmaking-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/turn-game-shared-ts": "workspace:*",
