@@ -1,0 +1,1721 @@
+{
+  "id": "sokoban-online",
+  "name": "Sokoban Online",
+  "url": "https://www.sokobanonline.com/",
+  "summary": "A web Sokoban community with a very large puzzle library, step-count rankings, a builder, event puzzles and a strong phone layout.",
+  "category": "puzzle-library",
+  "games": ["sokoban"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 5,
+    "quality": 5,
+    "popularity": 2,
+    "innovation": 4,
+    "reason": "The strongest Sokoban play experience studied: touch movement, result panel, rankings, events and building."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Guests can play packs and events with no advertisements seen.",
+    "Phone play is excellent: full-width board, tap to walk, swipe and a thumb control bar.",
+    "The solved panel compares with the world best and offers replay, select and next.",
+    "Huge library with board thumbnails and pack counts, and rankings grouped by step count.",
+    "Modern mechanics and a dated event give reasons to return."
+  ],
+  "weaknesses": [
+    "No warning or highlight when a box is stuck for good.",
+    "Building, recording solves and ranks all need an account.",
+    "Touch gestures such as long press to undo are only discoverable through the help page."
+  ],
+  "evidence": [
+    {
+      "id": "sokoban-online.advent-desktop.calendar",
+      "title": "Advent calendar",
+      "description": "A dated event grid of 24 doors states how many are cleared and open, counts down to the next door, marks ice doors apart from snowman doors and keeps missed doors open until the month ends.",
+      "url": "https://www.sokobanonline.com/play/advent",
+      "capturedAt": "2026-12-22T00:18:10Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-select",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "advent-desktop.calendar",
+      "landmarks": [
+        "Back",
+        "Build",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Play",
+        "Search",
+        "Settings",
+        "Shop",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Advent Calendar",
+        "heading: The Nice List:"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "4a28516b0351448e95876e46f68e8152de30ab58c0478840f27bccbf8a27e202",
+        "dhash": "e4cf8f1f0f0b2b2b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.advent-desktop.snowman",
+      "title": "Snowman door puzzle",
+      "description": "An event puzzle adds a patrolling snowman and coloured suit boxes with matching goals, introduced by a one-line banner warning above the board.",
+      "url": "https://www.sokobanonline.com/play/community/mike-daas/modern-puzzles/131671_cave-out",
+      "capturedAt": "2026-12-22T00:18:17Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "advent-desktop.snowman",
+      "landmarks": [
+        "Back to Modern Puzzles",
+        "Build",
+        "Community",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Mike Daas",
+        "Modern Puzzles",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Switch player",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "heading: Cave out"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d20b2b8763b715e43c7d2ca846578cfac04d33c15e211f04a21ba823b109cb4d",
+        "dhash": "93968e9e8c968e85"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.adventure-settings-desktop.map",
+      "title": "Adventure world map",
+      "description": "The adventure pack is a scrolling world where a character on a bike stands on a road beside factory buildings, with numbered world tabs and later ones blacked out.",
+      "url": "https://www.sokobanonline.com/play/adventure",
+      "capturedAt": "2026-12-22T00:18:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-select",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "adventure-settings-desktop.map",
+      "landmarks": [
+        "Back",
+        "Build",
+        "Enter Factory I",
+        "Factory I",
+        "Factory II",
+        "Factory III",
+        "Factory IV",
+        "Factory V",
+        "Factory VI",
+        "Factory VII",
+        "Go to Factory II",
+        "Go to Factory III",
+        "Go to Factory IV",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "More",
+        "Pack Info",
+        "Pack View",
+        "Play",
+        "Search",
+        "Settings",
+        "Shop",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Factory I"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "571069492530d55e49459faf5e48c5e5610463fb0a2aa4bfdf8e8edc09b8ef75",
+        "dhash": "c9a29a9a9e464f0c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.adventure-settings-desktop.settings",
+      "title": "Quick settings popover",
+      "description": "A small popover toggles play animations and grid, and links to character, graphics and control remapping.",
+      "url": "https://www.sokobanonline.com/play/adventure",
+      "capturedAt": "2026-12-22T00:18:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "adventure-settings-desktop.settings",
+      "landmarks": [
+        "Back",
+        "Build",
+        "Enter Factory I",
+        "Factory I",
+        "Factory II",
+        "Factory III",
+        "Factory IV",
+        "Factory V",
+        "Factory VI",
+        "Factory VII",
+        "Go to Factory II",
+        "Go to Factory III",
+        "Go to Factory IV",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "More",
+        "Pack Info",
+        "Pack View",
+        "Play",
+        "Play animations",
+        "Search",
+        "Settings",
+        "Shop",
+        "Show grid",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Factory I"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "906fe33ddacffc2769a24e3ac5357a140a54640d8bda82b12c3210b7e27146a3",
+        "dhash": "c9a29a9a9e868f8c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.arrive-desktop.home",
+      "title": "Home page",
+      "description": "Four large tiles for playing, building, social and shop, an announcement of the running advent event, and a small first-visit question about turning music on.",
+      "url": "https://www.sokobanonline.com/",
+      "capturedAt": "2026-12-22T00:18:45Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "home",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "arrive-desktop.home",
+      "landmarks": [
+        "Help",
+        "Login",
+        "No",
+        "Search",
+        "Settings",
+        "Signup",
+        "Sound: on",
+        "Yes",
+        "heading:",
+        "heading: New Community Puzzles: See all"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "189e1822d5bf5e4ab60f9d1f7e79487b971627ce301fe7c0962013f61a8d951c",
+        "dhash": "44b7b7973d373773"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.arrive-desktop.packs",
+      "title": "Puzzle packs",
+      "description": "The play page offers packs as large pictures with their puzzle counts, rows of never-solved and top-rated puzzles with rendered board thumbnails, and a random puzzle button.",
+      "url": "https://www.sokobanonline.com/play",
+      "capturedAt": "2026-12-22T00:18:51Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-select",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "arrive-desktop.packs",
+      "landmarks": [
+        "Back",
+        "Build",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Play",
+        "Random Puzzle",
+        "Search",
+        "Settings",
+        "Shop",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Packs:",
+        "heading: Play",
+        "heading: Top Rated: See all",
+        "heading: Unsolved: See all"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "924474841ba88e130f41058c6c3715ad7af01bc50e05557f81db0bdf1aaba5db",
+        "dhash": "c9cb4b496b4be933"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.deadlock-desktop.corner",
+      "title": "Box stuck in a corner",
+      "description": "After pushing a box into a corner off any goal, which makes the level unwinnable, nothing warns the player; only undo and restart are available.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:19:08Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "deadlock-desktop.corner",
+      "landmarks": [
+        "Back to Microban",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d06f8a6bf9e745263df050bc883e861513b7ea59891d3fa87eb4bd68f8d6c8f5",
+        "dhash": "d1a28c8696868e80"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.finish-desktop.info",
+      "title": "Puzzle details",
+      "description": "The details view lists type and size, pack position, world best, play and solve counts, rating and how many people love the puzzle, with share and next buttons.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:21:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "finish-desktop.info",
+      "landmarks": [
+        "Back to the puzzle",
+        "Build",
+        "David W. Skinner",
+        "Details",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "My Solutions",
+        "Next",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Share",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9c2892f32a73f9c23148963c7d2b730d0a314bd7e2f6acb9fbdebc22978ed789",
+        "dhash": "d18ea6b48e808082"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.finish-desktop.rank-times",
+      "title": "Players in one rank ordered by time",
+      "description": "Opening a rank lists everyone with that step count fastest first, with solve time and date (names masked).",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:21:31Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "stats",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "finish-desktop.rank-times",
+      "landmarks": [
+        "Back to the puzzle",
+        "Build",
+        "Close, back to the ranks",
+        "David W. Skinner",
+        "Help",
+        "Latest",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "More step counts",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Show more players",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Top Score",
+        "Undo",
+        "Web Archive",
+        "heading: # # steps",
+        "heading: Microban ##",
+        "heading: Top solutions"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "02f8b7f45f84872eb3772048ade99181df2798fc67e5643ac1b1632412ef33cb",
+        "dhash": "b196560f560b5617"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.finish-desktop.rankings",
+      "title": "Rankings grouped by step count",
+      "description": "Solutions are grouped into ranks by step count, with trophies for the best three and the number of players holding each (names masked).",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:21:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "stats",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "finish-desktop.rankings",
+      "landmarks": [
+        "Back to the puzzle",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Latest",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "More step counts",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Top Score",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##",
+        "heading: Top solutions"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "ca6c36ba48fec4629c10364d0dd1c071df39b24ef59244469c9562d2b802c3e9",
+        "dhash": "d1ce5a4b524b523b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.finish-desktop.solved",
+      "title": "Puzzle solved",
+      "description": "The finish panel compares the player's step count with the world best, offers share, love and rating buttons, a rankings link, a login note, and three large tiles for puzzle select, replay and next puzzle.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:21:16Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-result",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "finish-desktop.solved",
+      "landmarks": [
+        "Back to Microban",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "Next Puzzle",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Puzzle Select",
+        "Rankings",
+        "Redo",
+        "Replay Puzzle",
+        "Restart",
+        "Search",
+        "See the rankings",
+        "Settings",
+        "Share",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##",
+        "heading: Puzzle Solved!"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "acb9046cbc61af2af812c7d40e4c3531bb6ed08655ca1ac33ce95dd80a6c6598",
+        "dhash": "d1a2b68e9296a4b0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.help-build-desktop.build-gate",
+      "title": "Builder asks for an account",
+      "description": "A guest sees one sentence about designing and publishing puzzles and a button to log in; no editor is shown.",
+      "url": "https://www.sokobanonline.com/build",
+      "capturedAt": "2026-12-22T00:21:50Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "help-build-desktop.build-gate",
+      "landmarks": [
+        "Back",
+        "Build",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Play",
+        "Search",
+        "Settings",
+        "Shop",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Build"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "8565c552fb3cef10b1164a063fdb5098c7936d34c84a954ce3512e55f82b6a57",
+        "dhash": "cc6e808080808080"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.help-build-desktop.scoring",
+      "title": "Scoring explained",
+      "description": "The help page sets out points per solve, extra points for gold, silver and bronze trophies and says trophies can be lost when beaten.",
+      "url": "https://www.sokobanonline.com/help",
+      "capturedAt": "2026-12-22T00:37:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "help-build-desktop.scoring",
+      "landmarks": [
+        "About",
+        "Back",
+        "Build",
+        "Controls",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Play",
+        "Report Bug or Idea",
+        "Rules",
+        "Scoring",
+        "Search",
+        "Settings",
+        "Shop",
+        "Signup",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "heading: Help",
+        "heading: How Trophies are decided",
+        "heading: Points",
+        "heading: What does not earn points",
+        "heading: Your rank"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "18c59ed0a9fcaf559bc837488aa623b773edcf1d61d1310429f61705a383f850",
+        "dhash": "ccadb51c1ebd8bb9"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.help-controls",
+      "title": "Controls help page",
+      "description": "The help page lists touch controls (swipe to move and hold to keep walking, tap a square to walk, long press or two-finger tap to undo, pinch to zoom, hold the eye button to peek) and remappable keys for moving, undo, redo, restart, pause and twin player.",
+      "url": "https://www.sokobanonline.com/help",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": null,
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-desktop.restart-confirm",
+      "title": "Restart asks in place",
+      "description": "The restart icon turns into a short confirmation word in the same spot, so a second press is needed before progress is lost.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:22:06Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-desktop.restart-confirm",
+      "landmarks": [
+        "Back to Microban",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Tap again to restart",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "00abe110bc61699c24d098b5a33ed6ac1e22199150fc093ae560d2e8e8c5479c",
+        "dhash": "d1a28c869e8e8cb1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-desktop.start",
+      "title": "Puzzle board",
+      "description": "A canvas board with steps, pushes, time, personal best and world best in one header, undo, redo, restart and peek in a side rail, and a bar naming the next puzzle.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:21:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-desktop.start",
+      "landmarks": [
+        "Back to Microban",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e9005747f5cae3c976fd29b02c17aadfaaf671f51f9f061a29ed415328b9eeb5",
+        "dhash": "d1a28c869e868cb1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-desktop.tap-walk",
+      "title": "Tap a square to walk",
+      "description": "One click on a far floor square walks the character there by a path, counting three steps.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:22:03Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-desktop.tap-walk",
+      "landmarks": [
+        "Back to Microban",
+        "Build",
+        "David W. Skinner",
+        "Help",
+        "Log in or sign up",
+        "Login",
+        "Love this puzzle",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Search",
+        "Settings",
+        "Shop",
+        "Social",
+        "Sokoban Online home",
+        "Sound: on",
+        "Talk about this puzzle",
+        "Thumbs down",
+        "Thumbs up",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "85e2cc3d03b699b51d9b0778e215374ae2b756225fc53e9a797775c41febf7e9",
+        "dhash": "d1a28c869e8e8cb0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-phone.start",
+      "title": "Puzzle on a phone",
+      "description": "The board fills the phone width, stats sit under the title and undo, redo, restart, peek and pause form a thumb bar at the bottom.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:22:15Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-phone.start",
+      "landmarks": [
+        "Back to Microban",
+        "David W. Skinner",
+        "Login",
+        "Love and rating: score #",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Talk about this puzzle",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "ff94b80c37fb64fb059c1145991049fc9a8ea7aaa0cd2a43c8df5c7e8c666b8b",
+        "dhash": "3f074cc734e4c715"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-phone.tap-walk",
+      "title": "Tap to walk on a phone",
+      "description": "Tapping a floor square walks the character there and the step counter advances.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:22:19Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-phone.tap-walk",
+      "landmarks": [
+        "Back to Microban",
+        "David W. Skinner",
+        "Login",
+        "Love and rating: score #",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Talk about this puzzle",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9f390ad4f1ae2c1b88d240d91d48cb3e08a22b8e431ddabce53e5a92d8795cb7",
+        "dhash": "3f074cc724a4a7d5"
+      },
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.solve-phone.undo",
+      "title": "Undo from the thumb bar",
+      "description": "The undo button in the bottom bar steps the walk back.",
+      "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1",
+      "capturedAt": "2026-12-22T00:22:22Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "solve-phone.undo",
+      "landmarks": [
+        "Back to Microban",
+        "David W. Skinner",
+        "Login",
+        "Love and rating: score #",
+        "Microban",
+        "Pause",
+        "Peek under the boxes and players (hold, or hold the Peek key)",
+        "Play",
+        "Puzzle InfoInfo",
+        "Rankings",
+        "Redo",
+        "Restart",
+        "Talk about this puzzle",
+        "Undo",
+        "Web Archive",
+        "heading: Microban ##"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "aa0ef475e1405bdc620c53665a3b9374e07bc95c29c286787176d513eaf9913b",
+        "dhash": "3f074cc724c4dfb5"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "sokoban-online.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Packs, puzzles and an event door opened, and one puzzle was solved, without an account. Logging in is offered for recording solves, ranks and stats, and pack tiles carry a note saying stats need a login.",
+      "quality": {
+        "rating": 5,
+        "reason": "The whole library is playable as a guest and the login ask appears where its value is obvious, on the result."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-desktop.start",
+        "sokoban-online.arrive-desktop.packs",
+        "sokoban-online.finish-desktop.solved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "From the home page a guest answers or ignores a music question, opens Play, scrolls to a puzzle card and clicks it: two clicks to a live board, with no setup screen.",
+      "quality": {
+        "rating": 4,
+        "reason": "Puzzle cards with thumbnails put a board two presses away."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.arrive-desktop.home",
+        "sokoban-online.arrive-desktop.packs"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Four large tiles on the home page (Play, Build, Social, Shop) become a narrow icon rail with search, help, settings, sound and account on other desktop pages, and breadcrumbs sit under the puzzle title.",
+      "quality": {
+        "rating": 4,
+        "reason": "The rail keeps the board large while every section stays one press away."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.arrive-desktop.home",
+        "sokoban-online.solve-desktop.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.puzzle-library.sokoban",
+      "feature": "puzzle-library",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Packs of Adventure (320), Web Archive (115,835) and Community (15,378) puzzles are shown with counts, with a further row of unsolved puzzles as board thumbnails and a Random Puzzle button.",
+      "quality": {
+        "rating": 5,
+        "reason": "A very large library with visible counts, and thumbnails that show each board before opening."
+      },
+      "verification": "verified",
+      "evidence": ["sokoban-online.arrive-desktop.packs"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.puzzle-completion-feedback.sokoban",
+      "feature": "puzzle-completion-feedback",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Solving replaces the board with a panel showing My Solution and World Best in steps, share, love and thumb rating buttons, a note that logging in records solves, a rankings button and three large tiles: puzzle select, replay and next puzzle.",
+      "quality": {
+        "rating": 5,
+        "reason": "It answers how well I did and what next in one glance, with the next puzzle one press away."
+      },
+      "verification": "verified",
+      "evidence": ["sokoban-online.finish-desktop.solved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.solution-scoring.sokoban",
+      "feature": "solution-scoring",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Trophies are decided by steps only: fewest takes gold, then silver and bronze, with 1 point per solve plus 1 to 3 trophy points that are lost if someone does better. Pushes and time are shown and time only orders players within a rank.",
+      "quality": {
+        "rating": 4,
+        "reason": "One clear measure with time as a tie-break is easy to chase and explain."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.help-build-desktop.scoring",
+        "sokoban-online.finish-desktop.rankings",
+        "sokoban-online.finish-desktop.rank-times"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each puzzle has rankings grouped by step count with the number of players at each rank; opening a rank lists them fastest first with date. A Latest tab is also offered.",
+      "quality": {
+        "rating": 5,
+        "reason": "Grouping ties by step count stays readable even with 970 players sharing first place."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.finish-desktop.rankings",
+        "sokoban-online.finish-desktop.rank-times"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The Latest tab was not opened."],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.sokoban-undo.sokoban",
+      "feature": "sokoban-undo",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Undo and redo buttons sit in a side rail on desktop and a bottom bar on phones, with U, Z or Backspace and Y on a keyboard. Restart changes to a short confirm word and needs a second press.",
+      "quality": {
+        "rating": 4,
+        "reason": "Undo from the thumb bar worked, and restart asks for a second press without a dialog."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-desktop.restart-confirm",
+        "sokoban-online.solve-phone.undo",
+        "sokoban-online.help-controls"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "One undo was captured; redo, repeated undo and the keys were not exercised."
+      ],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.sokoban-tap-to-move.sokoban",
+      "feature": "sokoban-tap-to-move",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Tapping or clicking a free square walks the character there by the shortest path, on desktop and on phones. The help page adds swipe to step and hold to keep walking.",
+      "quality": {
+        "rating": 5,
+        "reason": "Walking between pushes takes one tap, which removes the tedium of stepping on a phone."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-desktop.tap-walk",
+        "sokoban-online.solve-phone.tap-walk",
+        "sokoban-online.help-controls"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Moves can be made by tapping a destination, swiping, or keys. Pushing is done by stepping into a box.",
+      "quality": {
+        "rating": 4,
+        "reason": "Tap and swipe cover both precision and speed; boxes cannot be dragged."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-phone.tap-walk",
+        "sokoban-online.help-controls"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Arrows or WASD move, U, Z or Backspace undo, Y redo, R restart, P pause, E swaps twin players, and keys can be remapped. A level was solved with arrows.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sokoban-online.finish-desktop.solved",
+        "sokoban-online.help-controls"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The key list and remapping come from the help page; a still cannot show which input solved the level."
+      ],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Restart asks in place with a second press before discarding progress; ordinary moves rely on undo.",
+      "quality": {
+        "rating": 4,
+        "reason": "The only destructive action is guarded without a dialog."
+      },
+      "verification": "verified",
+      "evidence": ["sokoban-online.solve-desktop.restart-confirm"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The character turns to face its direction and takes a pushing pose, a box on a goal changes shade, and the header counts steps and pushes live against the world best. Pushing a box into a dead corner gives no warning.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear character poses and live counters, but no help noticing an unwinnable position."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.deadlock-desktop.corner",
+        "sokoban-online.solve-desktop.tap-walk"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.puzzle-modes.sokoban",
+      "feature": "puzzle-modes",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Beside classic puzzles there are modern puzzles with several box and goal suits, and event puzzles with patrolling snowmen or sliding ice.",
+      "quality": {
+        "rating": 4,
+        "reason": "New mechanics arrive inside the same controls, introduced by a one-line banner."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.advent-desktop.snowman",
+        "sokoban-online.advent-desktop.calendar"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Modern rules add coloured suit boxes that must reach matching goals, hazards that move with each step, and ice floors.",
+      "quality": {
+        "rating": 4,
+        "reason": "Variants extend a solved format without changing how to play."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.advent-desktop.snowman",
+        "sokoban-online.advent-desktop.calendar"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A December calendar opens one door a day at midnight New York time, counts down to the next, shows cleared and open totals, keeps missed doors open to the end of the month and awards a profile star for all 24.",
+      "quality": {
+        "rating": 4,
+        "reason": "Catch-up is allowed and the countdown is visible, so missing a day does not end the run."
+      },
+      "verification": "verified",
+      "evidence": ["sokoban-online.advent-desktop.calendar"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Seasonal event; a daily puzzle outside December was not observed."
+      ],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Per-puzzle trophies, points and trophies and event stars mark progress; the Adventure pack is a world map with numbered worlds, later ones hidden.",
+      "quality": {
+        "rating": 4,
+        "reason": "The map turns a pack of 320 puzzles into a journey with a visible next place."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.adventure-settings-desktop.map",
+        "sokoban-online.help-build-desktop.scoring"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.puzzle-creation.sokoban",
+      "feature": "puzzle-creation",
+      "game": "sokoban",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Players can design classic and modern puzzles, test and publish them; a guest sees only a short description and a login button. Publishing a solved puzzle scores points for building, solving and holding the gold trophy.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sokoban-online.help-build-desktop.build-gate",
+        "sokoban-online.help-build-desktop.scoring"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The result panel and the puzzle details view each have a Share button.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.finish-desktop.solved",
+        "sokoban-online.finish-desktop.info"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The share output was not opened."],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A help section has tabs for scoring, rules of classic and modern puzzles and controls; no interactive lesson on the board was seen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear written rules, away from the board."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.help-build-desktop.scoring",
+        "sokoban-online.help-controls"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Settings toggle animations and grid and link to character, graphics and control choices.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["sokoban-online.adventure-settings-desktop.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The character and graphics choices were not opened."],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A Play animations switch in the quick settings popover is offered.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["sokoban-online.adventure-settings-desktop.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Whether the system reduced-motion preference is followed was not checked.",
+        "The switch was not toggled."
+      ],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Music is opt-in through a first-visit question and a sound button sits in the rail.",
+      "quality": {
+        "rating": 4,
+        "reason": "Asking before playing audio respects the visitor."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.arrive-desktop.home",
+        "sokoban-online.solve-desktop.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The sound button was not pressed."],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "At 390px the board fills the width, breadcrumbs and Talk, Info, Rankings and Login sit above it, and undo, redo, restart, peek and pause form a bottom bar. No advertisements were seen.",
+      "quality": {
+        "rating": 4,
+        "reason": "A board-first layout with thumb-reachable controls; the Login button is clipped at the right edge."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-phone.start",
+        "sokoban-online.solve-phone.tap-walk"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On desktop the board is centred with a navigation rail on the left, a rating and control rail on the right, stats on top and a next-puzzle bar below.",
+      "quality": {
+        "rating": 4,
+        "reason": "Controls stay at the edges and the board gets the space."
+      },
+      "verification": "verified",
+      "evidence": ["sokoban-online.solve-desktop.start"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sokoban-online.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No advertisements appeared on any captured screen or around solving.",
+      "quality": {
+        "rating": 5,
+        "reason": "Nothing interrupts play."
+      },
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.finish-desktop.solved",
+        "sokoban-online.solve-phone.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only guest screens used in this research."],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "sokoban-online.flow.first-solve",
+      "journey": "solve-a-puzzle",
+      "title": "Solve, compare and move on",
+      "objective": "Finish a puzzle as a guest and see where the solution ranks.",
+      "game": "sokoban",
+      "features": [
+        "guest-play",
+        "keyboard-play",
+        "puzzle-completion-feedback",
+        "leaderboards"
+      ],
+      "preconditions": ["A guest browser with no account or stored data."],
+      "entryPoints": ["Opening the product address directly."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open Microban 1 from the packs page",
+          "result": "Board with steps, pushes, time and world best 33",
+          "evidence": ["sokoban-online.solve-desktop.start"]
+        },
+        {
+          "actor": "guest",
+          "action": "Solve it in 33 steps",
+          "result": "A solved panel compares 33 with the world best 33",
+          "evidence": ["sokoban-online.finish-desktop.solved"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open Puzzle Info",
+          "result": "Type, size, pack position, plays, solves and rating",
+          "evidence": ["sokoban-online.finish-desktop.info"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open Rankings",
+          "result": "Step-count ranks with trophies and player counts",
+          "evidence": ["sokoban-online.finish-desktop.rankings"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the first rank",
+          "result": "Players with that count ordered by time",
+          "evidence": ["sokoban-online.finish-desktop.rank-times"]
+        }
+      ],
+      "branches": [],
+      "completion": "The guest sees an optimal result and can replay or continue to the next puzzle, but the solve is not recorded.",
+      "recovery": [],
+      "strengths": [
+        "Result, comparison and next step are on one panel.",
+        "Rankings stay readable with many ties."
+      ],
+      "friction": ["A guest solve is not saved."],
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-desktop.start",
+        "sokoban-online.finish-desktop.solved",
+        "sokoban-online.finish-desktop.info",
+        "sokoban-online.finish-desktop.rankings",
+        "sokoban-online.finish-desktop.rank-times"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.flow.phone-tap",
+      "journey": "first-game-as-guest",
+      "title": "Play on a phone by tapping",
+      "objective": "Make first moves on a phone with no account.",
+      "game": "sokoban",
+      "features": ["phone-layout", "sokoban-tap-to-move", "sokoban-undo"],
+      "preconditions": ["A guest browser with no account or stored data."],
+      "entryPoints": ["Opening the product address directly."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open a puzzle on a phone",
+          "result": "Full-width board with a thumb bar",
+          "evidence": ["sokoban-online.solve-phone.start"]
+        },
+        {
+          "actor": "guest",
+          "action": "Tap a far floor square",
+          "result": "The character walks there and steps read 3",
+          "evidence": ["sokoban-online.solve-phone.tap-walk"]
+        },
+        {
+          "actor": "guest",
+          "action": "Press undo in the bottom bar",
+          "result": "The last step is taken back",
+          "evidence": ["sokoban-online.solve-phone.undo"]
+        }
+      ],
+      "branches": [],
+      "completion": "Walking and undo work with no instruction shown.",
+      "recovery": [],
+      "strengths": ["No on-screen direction pad is needed."],
+      "friction": [
+        "Swipe and long-press undo are only explained on the help page."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.solve-phone.start",
+        "sokoban-online.solve-phone.tap-walk",
+        "sokoban-online.solve-phone.undo"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.flow.event-door",
+      "journey": "return-daily",
+      "title": "Play an event door",
+      "objective": "Open the day-based event and start one of its puzzles.",
+      "game": "sokoban",
+      "features": ["daily-puzzle", "puzzle-modes"],
+      "preconditions": ["A guest browser with no account or stored data."],
+      "entryPoints": ["Opening the product address directly."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open the advent calendar from the home banner",
+          "result": "24 doors with cleared and open counts and a countdown",
+          "evidence": ["sokoban-online.advent-desktop.calendar"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open door 2",
+          "result": "A snowman puzzle with a one-line warning banner",
+          "evidence": ["sokoban-online.advent-desktop.snowman"]
+        }
+      ],
+      "branches": [],
+      "completion": "The event puzzle is ready to play.",
+      "recovery": [],
+      "strengths": ["Missed days stay open."],
+      "friction": ["New hazards are explained by one sentence only."],
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.advent-desktop.calendar",
+        "sokoban-online.advent-desktop.snowman"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "sokoban-online.flow.retry",
+      "journey": "solve-a-puzzle",
+      "title": "Recover from a bad position",
+      "objective": "Notice a dead end and start again.",
+      "game": "sokoban",
+      "features": ["sokoban-undo", "move-confirmation", "motion-and-feedback"],
+      "preconditions": ["A guest browser with no account or stored data."],
+      "entryPoints": ["Opening the product address directly."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Push a box into a corner off any goal",
+          "result": "No warning is shown",
+          "evidence": ["sokoban-online.deadlock-desktop.corner"]
+        },
+        {
+          "actor": "guest",
+          "action": "Press restart once",
+          "result": "The icon asks for confirmation in place",
+          "evidence": ["sokoban-online.solve-desktop.restart-confirm"]
+        }
+      ],
+      "branches": [],
+      "completion": "Restart waits for a second press.",
+      "recovery": ["Undo steps back a move."],
+      "strengths": ["Restart cannot happen by a single stray tap."],
+      "friction": ["The player must work out alone that the position is dead."],
+      "verification": "verified",
+      "evidence": [
+        "sokoban-online.deadlock-desktop.corner",
+        "sokoban-online.solve-desktop.restart-confirm"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "The corner and the restart confirmation were captured in different board positions, and the second press was not captured."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "sokoban-online.gap.account-features",
+      "subject": "Recording solves, profile, stats, building and publishing puzzles",
+      "reason": "account-required",
+      "detail": "These need an account, which research does not create.",
+      "features": [
+        "puzzle-creation",
+        "personal-statistics",
+        "streaks",
+        "guest-to-account-carryover",
+        "player-profile"
+      ],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "sokoban-online.gap.social-talk",
+      "subject": "The social section, puzzle discussion and shop",
+      "reason": "not-yet-explored",
+      "detail": "Discussion holds other people's messages and was not opened; the shop was not reviewed.",
+      "features": [
+        "friends-list",
+        "activity-feed",
+        "paid-tier",
+        "in-game-chat"
+      ],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "sokoban-online.gap.replay-solutions",
+      "subject": "Whether other players' solutions can be replayed and what Share produces",
+      "reason": "not-yet-explored",
+      "detail": "No playback control was seen in the rankings view, and share was not pressed.",
+      "features": ["shareable-result", "game-history"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "id": "words-with-friends",
+  "name": "Words With Friends",
+  "url": "https://www.zynga.com/games/words-with-friends-2/",
+  "summary": "The best known casual word tile game, built around friends and turns over days.",
+  "category": "native-app",
+  "games": ["word-tiles"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 3,
+    "reason": "The most popular turn-based word tile product."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A home list that turns waiting games into one-tap resumes with the last word shown.",
+    "Large tiles, labelled premium squares and a clear last-move highlight.",
+    "Named computer characters and daily content give something to do while waiting."
+  ],
+  "weaknesses": [
+    "Rewards, coins, store and badges crowd the home screen.",
+    "Native apps only, with a required connection and paid random items."
+  ],
+  "evidence": [
+    {
+      "id": "words-with-friends.owner.in-progress-games",
+      "title": "Home with games in progress",
+      "description": "Phone home screen: a reward banner, a Your Move list with one human game showing the last word, its points and both scores, two computer word-master challenges with progress bars, a recommended match of the day, coins, friends and inbox badges, and a bottom bar for standings, daily puzzles, home, store and clubs.",
+      "url": "",
+      "capturedAt": "2026-11-26",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "word-tiles",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/words-with-friends-in-progress-games.png",
+        "sha256": "c2cc6384d9386f1ef6e6818fc3c74becf9d10ce86ee41289f1b014bb52273148",
+        "dhash": "27255d6c64786d0d"
+      },
+      "limitations": [
+        "The exact address was not recorded. The date is when the file was first committed.",
+        "An owner screenshot of the iPhone app; the recorded viewport is the image pixel size."
+      ]
+    },
+    {
+      "id": "words-with-friends.owner.play",
+      "title": "Game board on a new game",
+      "description": "Phone game screen: both scores and avatars, a line naming the last word and points, three counted power-up buttons, a 15 by 15 board labelled with letter and word multipliers, the last play highlighted with its score badge, tiles remaining, a seven-tile rack and Pass, Play and Swap.",
+      "url": "",
+      "capturedAt": "2026-11-26",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/words-with-friends-play.png",
+        "sha256": "272b1d265194a0c51d8e8fd5c9a2b03728686ea03dbb229bc7c5b1f4db8846d8",
+        "dhash": "e3864732a26933b2"
+      },
+      "limitations": [
+        "The exact address was not recorded. The date is when the file was first committed.",
+        "An owner screenshot of the iPhone app; the recorded viewport is the image pixel size."
+      ]
+    },
+    {
+      "id": "words-with-friends.doc.app-store",
+      "title": "App Store listing",
+      "description": "Zynga listing text for the current app: modes, matchmaking, rewards, daily puzzles, purchases, age limit and network requirement.",
+      "url": "https://apps.apple.com/us/app/words-with-friends-word-game/id1196764367",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "words-with-friends.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Home is a Your Move list: the waiting human game shows opponent, last word as tiles, its points, both scores and how long ago, above computer challenges and a recommended new match.",
+      "quality": {
+        "rating": 4,
+        "reason": "The last word drawn in tiles makes each row a reason to open the game."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.in-progress-games"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A five-item bottom bar: standings, daily puzzles, home in the centre, store and clubs, with friends, inbox and profile at the top and badges on several.",
+      "quality": {
+        "rating": 2,
+        "reason": "Store, rewards banner and many badges compete with the games list for attention."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.in-progress-games"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.computer-opponent.word-tiles",
+      "feature": "computer-opponent",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Themed computer characters appear in the games list as challenges with a defeat counter out of five and a reward; the listing calls them Solo Challenge over five rounds.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.computer-personalities.word-tiles",
+      "feature": "computer-personalities",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Computer opponents have names, illustrated faces and themed portraits.",
+      "quality": {
+        "rating": 4,
+        "reason": "Characters turn solo play into a ladder with faces and visible progress."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.in-progress-games"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A seasonal rewards pass with keys and collectibles, chest rewards on challenges, level badges on avatars and coins.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A Daily Puzzles tab with an unread badge; the listing also names daily goals and a word wheel mini game.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.skill-based-pairing.word-tiles",
+      "feature": "skill-based-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Smart Match finds an opponent, with ranked play and weekly leaderboards, and the home screen recommends a match of the day showing the opponent's average word score.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.correspondence-play.word-tiles",
+      "feature": "correspondence-play",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Turn-based asynchronous games with friends or matched strangers, listed with the time since the last move.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A Clubs tab, with club leaderboards named in the listing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "words-with-friends.owner.in-progress-games",
+        "words-with-friends.doc.app-store"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.tile-tracking.word-tiles",
+      "feature": "tile-tracking",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A single line states how many letters are left above the rack.",
+      "quality": {
+        "rating": 3,
+        "reason": "Always visible but only a count."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "A per-letter breakdown may exist behind the info button and was not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.rack-tools.word-tiles",
+      "feature": "rack-tools",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Seven large tiles fill the width with values, and Pass, Play and Swap sit below; Play is dimmed until tiles are placed.",
+      "quality": {
+        "rating": 4,
+        "reason": "Tiles are thumb-sized and the three turn actions are unmistakable."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Premium squares carry both colour and a two-letter label (TW, DW, TL, DL) on rounded cells.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Multiplier squares are labelled with letters as well as coloured.",
+      "quality": {
+        "rating": 4,
+        "reason": "The board stays readable without telling the four premium colours apart."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The opponent's last word stays highlighted on the board with its score badge and is repeated in words above the board.",
+      "quality": {
+        "rating": 4,
+        "reason": "What just happened is answered twice without any tap."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Three power-up buttons above the board each carry a use count of three.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "What each power-up does was not seen; icons suggest aids for move strength, swapping and word search."
+      ],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A chat button sits in the game header.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The full board fits the phone width with header, power-ups, rack and actions on one screen.",
+      "quality": {
+        "rating": 4,
+        "reason": "Nothing scrolls during a turn, though squares are small and the header stack is tall."
+      },
+      "verification": "verified",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Free to download with optional purchases including paid random items; a coin balance with an add button and a store tab are on the main screens.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "words-with-friends.doc.app-store",
+        "words-with-friends.owner.in-progress-games"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing states an internet connection is required.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["words-with-friends.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "words-with-friends.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "assumption",
+      "availability": "available",
+      "statement": "The captured player appears under a generated placeholder handle, suggesting play is possible before naming an account.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["words-with-friends.owner.play"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [],
+  "gaps": [
+    {
+      "id": "words-with-friends.gap.native-app",
+      "subject": "Move entry, word validation, hints, swap, results, settings, onboarding and puzzles in the running app.",
+      "reason": "native-app-only",
+      "detail": "Only two owner screenshots and the store listing were available; the app was not run.",
+      "features": [
+        "word-validation",
+        "board-direct-manipulation",
+        "move-confirmation",
+        "onboarding-guidance",
+        "guest-play"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "chesstempo",
+  "name": "ChessTempo",
+  "url": "https://chesstempo.com/",
+  "summary": "A chess training site known for rated tactics, endgames and opening study.",
+  "category": "puzzle-library",
+  "games": ["chess"],
+  "platforms": ["web", "ios", "android"],
+  "priority": {
+    "relevance": 3,
+    "quality": 3,
+    "popularity": 3,
+    "innovation": 3,
+    "reason": "A respected specialist for rated chess puzzles."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "manual-only",
+    "note": "The site answers automated browsers with a refusal page. It is studied only through owner captures and public documents."
+  },
+  "strengths": [
+    "Publisher describes mistake-driven and spaced-repetition training across tactics, openings and endgames."
+  ],
+  "weaknesses": [
+    "Much of the targeted training is described as premium, with some custom sets only creatable on the website."
+  ],
+  "evidence": [
+    {
+      "id": "chesstempo.doc.app-store",
+      "title": "ChessTempo App Store listing",
+      "description": "Describes tactics, online play, opening, endgame and guess-the-move training, an analysis board and monthly Silver, Gold and Diamond memberships; version 5.0.12, about 4.0 from 114 ratings.",
+      "url": "https://apps.apple.com/us/app/chess-tempo-chess-tactics/id1441878094",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Publisher text only; the app was not installed and the website refuses automated browsers."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "chesstempo.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Over 100,000 tactics problems, both winning and defensive types; premium members can solve custom sets targeting motifs or past mistakes, with spaced repetition, built on the website.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.correspondence-play.chess",
+      "feature": "correspondence-play",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Play against other members both live and correspondence.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Every rated game gets a full engine analysis returned in seconds from a server cluster; premium members also get tactics problems extracted from their games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "An opening explorer feeds repertoire building, limited to 10 moves deep for free members.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Opening repertoires built by hand or PGN import are drilled with spaced repetition, with progress graphs and PGN export; endgame practice draws on over 14,000 positions of 3 to 7 pieces, two a day for free members.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Monthly auto-renewing Silver, Gold and Diamond memberships unlock custom sets, more endgames, game-derived tactics and cloud engine analysis.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    },
+    {
+      "id": "chesstempo.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "An official phone and tablet app fronts the website features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chesstempo.doc.app-store"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Stated by the publisher and not used."],
+      "history": []
+    }
+  ],
+  "flows": [],
+  "gaps": [
+    {
+      "id": "chesstempo.gap.website",
+      "subject": "The website and its puzzle solving, feedback and play screens were not observed.",
+      "reason": "automation-refused",
+      "detail": "The site answers automated browsers with a refusal page, so no page was requested; only the App Store listing was read. Owner captures are needed.",
+      "features": [
+        "puzzle-completion-feedback",
+        "puzzle-hints",
+        "puzzle-adaptive-difficulty",
+        "guest-play",
+        "phone-layout"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

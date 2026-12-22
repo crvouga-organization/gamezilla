@@ -1,0 +1,149 @@
+{
+  "competitor": "plato",
+  "mask": [
+    "[class*=leader] [class*=name]",
+    "[class*=rank] [class*=name]",
+    "[class*=winner] [class*=name]"
+  ],
+  "journeys": [
+    {
+      "id": "web-play",
+      "title": "Play Ocho in the browser",
+      "game": null,
+      "features": ["guest-play", "time-to-first-move", "native-app"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Decline",
+          "optional": true
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Home",
+          "screen": "landing",
+          "describes": "Desktop home: Ocho hero with a Play now button, an editorial card for a word game and a list of top ranked winners."
+        },
+        {
+          "do": "click",
+          "text": "Play Now",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "entry",
+          "title": "After Play now",
+          "screen": "game-setup",
+          "describes": "Pressing Play now leads to a blank page holding a Cloudflare human verification widget; nothing was interacted with and no game was reached."
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "title": "Catalog and pages",
+      "game": null,
+      "features": ["game-catalog", "leaderboards"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/games"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Decline",
+          "optional": true
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Games list",
+          "screen": "catalog",
+          "describes": "Games page: claim of 50 or more titles, category chips (arcade, board, card, social, sports, word) and large cards each with a one-line pitch."
+        },
+        {
+          "do": "scroll",
+          "pixels": 800
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "catalog-lower",
+          "title": "More games",
+          "screen": "catalog",
+          "describes": "Further down the catalog: cards for bubble shooter, poker, monster matching, bowling, tank arena and Ludo."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/leaderboard"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "leaderboard",
+          "title": "Leaderboard",
+          "screen": "social",
+          "describes": "Leaderboard page with one top list per game and a claim of real-time rankings across 50 or more games; player entries are public."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/games/4-in-a-row"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "four",
+          "title": "Four in a row page",
+          "screen": "game-home",
+          "describes": "4 in a Row page: store badges, pictures of the in-app board with numbered highlights and cosmetic skins, rule tabs including Settings, and a winners list."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/games/sea-battle"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "battle",
+          "title": "Sea battle page",
+          "screen": "game-home",
+          "describes": "Sea Battle page: store badges, two in-app screenshots with a turn banner and fleet tracker, rules including ship placement, and a winners list."
+        }
+      ]
+    }
+  ]
+}

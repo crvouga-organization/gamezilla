@@ -1,0 +1,524 @@
+{
+  "opportunities": [
+    {
+      "id": "quick-play-from-home",
+      "title": "Start a game from the home screen in two presses",
+      "kind": "close-gap",
+      "problem": "A newcomer needs a space, a game tile, a computer opponent and a start press before the first move. The home screen lists spaces, not games, and the landing page shows no games at all.",
+      "principle": "The best rivals make the first decision a move, not a setup. They choose sensible defaults and let the player change them later.",
+      "recommendation": "Put a play row on the home screen: each game opens a ready board against the computer with the last settings, and one press finds a person. Create the space silently and offer to invite people once the game is running.",
+      "avoid": "Do not add another mode picker in front of the board, and do not hide spaces, which are what makes the product different.",
+      "features": ["time-to-first-move", "setup-presets", "game-catalog"],
+      "games": "all",
+      "evidence": [
+        "cardgames-io.time-to-first-move",
+        "chess-com.time-to-first-move",
+        "world-of-card-games.time-to-first-move",
+        "connect-four-solver.time-to-first-move",
+        "chess-com.setup-presets",
+        "ours.time-to-first-move"
+      ],
+      "impact": 5,
+      "confidence": 5,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": [
+        "Faster starts raise the share of visitors who finish a first game. Measure this before and after."
+      ]
+    },
+    {
+      "id": "turn-notices-outside-the-app",
+      "title": "Tell people it is their turn when the app is closed",
+      "kind": "close-gap",
+      "problem": "Daily games, reminders and results are announced only in a tab inside the app. A player who closes the app learns about a turn by chance, so games with days per move time out.",
+      "principle": "Correspondence play works only when the turn reaches the player. Rivals offer several channels and limit how often each one speaks.",
+      "recommendation": "Send a push or email notice for a turn and for the last reminder, off for live games. Offer one notice until the player returns, or a single daily summary, and let each kind be switched off in the notice itself.",
+      "avoid": "Do not send marketing through the same channel, and do not ask for push permission before the player has a daily game.",
+      "features": ["turn-notifications", "correspondence-play"],
+      "games": "all",
+      "evidence": [
+        "board-game-arena.turn-notifications",
+        "chess-com.turn-notifications",
+        "lichess.turn-notifications",
+        "ours.turn-notifications",
+        "ours.correspondence-play"
+      ],
+      "impact": 5,
+      "confidence": 5,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "release-hearts-from-absent-player",
+      "title": "Stop one absent player from holding a rated Hearts game",
+      "kind": "close-gap",
+      "problem": "A matched Hearts game has no clock and no way to claim an absence. One player who leaves holds three others in a rated game, and an unfinished matched game also blocks them from starting another.",
+      "principle": "Every multiplayer game needs a bounded wait that ends without help from the person who left.",
+      "recommendation": "Give matched Hearts a time limit per play with a visible countdown. When it runs out, let a computer player take the seat and settle the rating of the player who left.",
+      "avoid": "Do not cancel the game for everybody, which would punish the three who stayed.",
+      "features": [
+        "disconnect-handling",
+        "clock-options",
+        "correspondence-play"
+      ],
+      "games": ["hearts"],
+      "evidence": [
+        "ours.disconnect-handling.hearts",
+        "ours.clock-options.hearts",
+        "board-game-arena.disconnect-handling",
+        "lichess.disconnect-handling.chess"
+      ],
+      "impact": 5,
+      "confidence": 5,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "rematch-for-everyone",
+      "title": "Let either player ask for a rematch",
+      "kind": "close-gap",
+      "problem": "In a space only the host can start another game. The other player sees no action after the result, which is the moment when wanting one more game is strongest.",
+      "principle": "A rematch is a request between equals. The result screen should show the request, the answer and a quick way out.",
+      "recommendation": "Give every seated player a rematch button on the result. Mark the button when the opponent asks, start when all agree and swap sides.",
+      "avoid": "Do not start automatically, and do not leave a spinner without an end when the opponent has gone.",
+      "features": ["rematch"],
+      "games": "all",
+      "evidence": [
+        "barricade.rematch.quoridor",
+        "lidraughts.rematch",
+        "pychess.rematch.chess",
+        "papergames.rematch.connect-four",
+        "playstrategy.rematch.chess",
+        "ours.rematch"
+      ],
+      "impact": 4,
+      "confidence": 5,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "repair-word-tiles-hint",
+      "title": "Make the Word Tiles hint do something",
+      "kind": "improve",
+      "problem": "A Hint button is shown and enabled on the turn of the player in Word Tiles, but pressing it gives nothing. A control that does not answer costs trust in every other control.",
+      "principle": "Every enabled control gives a visible answer. A hint should help a player see an idea without playing the move for them.",
+      "recommendation": "Give help in steps: first a part of the board worth looking at, then the tiles, then the word with its score. Remove the button wherever no hint can be produced.",
+      "avoid": "Do not show the best word at once, which ends the thinking the player came for.",
+      "features": ["move-help-in-play", "in-game-assistant"],
+      "games": ["word-tiles"],
+      "evidence": [
+        "ours.move-help-in-play.word-tiles",
+        "ours.in-game-assistant.word-tiles",
+        "cardgames-io.in-game-assistant"
+      ],
+      "impact": 4,
+      "confidence": 5,
+      "effort": 1,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "one-daily-puzzle-for-all",
+      "title": "Give everybody the same daily puzzle and a result to share",
+      "kind": "close-gap",
+      "problem": "The daily chess puzzle differs from person to person, five games have none, and no daily result can be shared. Two friends cannot compare how they did.",
+      "principle": "A shared puzzle with one attempt gives people a reason to return and something to talk about, without a feed or a purchase.",
+      "recommendation": "Publish one numbered puzzle a day for each game with a puzzle format, with one scored attempt, the number of days in a row and a short result text that reveals nothing. Begin with Battleship, Numberlink and Sokoban, where one position suits every skill.",
+      "avoid": "Do not punish a missed day or sell its repair. Do not place an advert between the last move and the result.",
+      "features": ["daily-puzzle", "streaks", "shareable-result"],
+      "games": ["chess", "battleship", "numberlink", "sokoban", "word-tiles"],
+      "evidence": [
+        "battleships-io.daily-puzzle",
+        "playquoridor-online.daily-puzzle",
+        "lichess.daily-puzzle",
+        "barricade.streaks",
+        "ours.daily-puzzle.chess",
+        "ours.streaks"
+      ],
+      "impact": 5,
+      "confidence": 4,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": [
+        "Shared results bring new players. No rival publishes figures that can be checked."
+      ]
+    },
+    {
+      "id": "safe-reactions",
+      "title": "Add short preset reactions to games",
+      "kind": "close-gap",
+      "problem": "Players cannot say hello, thank an opponent or react to a move, even with friends in a private space. A game against a stranger feels the same as a game against the computer.",
+      "principle": "A fixed set of friendly phrases gives most of the warmth of a chat with little of the abuse, and needs no translation.",
+      "recommendation": "Offer about eight phrases and faces beside the seat, limited in number, with a mute that lasts. Consider free text only among friends in a private space.",
+      "avoid": "Do not open free text to strangers without reporting, blocking and moderation. Do not sell reactions.",
+      "features": ["in-game-chat"],
+      "games": "all",
+      "evidence": [
+        "cardgames-io.in-game-chat",
+        "battleship-game-org.in-game-chat",
+        "barricade.in-game-chat",
+        "playok.in-game-chat",
+        "ours.in-game-chat"
+      ],
+      "impact": 4,
+      "confidence": 4,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "casual-matches",
+      "title": "Let people play strangers without risking a rating",
+      "kind": "close-gap",
+      "problem": "Every matched game with a stranger is rated and the menu says so only in its label. A newcomer who wants to try a game online must accept a public rating first.",
+      "principle": "Serious players want stakes and new players want safety. The choice belongs beside the start button, with its state always visible.",
+      "recommendation": "Add a rated switch to matchmaking. Start with casual for the first games in each game family, then suggest rated play once the player has finished a few.",
+      "avoid": "Do not split a small queue into empty halves. Search both groups and pair a casual seeker with a rated one when both allow it.",
+      "features": ["unrated-choice", "low-population-fallback"],
+      "games": "all",
+      "evidence": [
+        "chess-com.unrated-choice.chess",
+        "lichess.unrated-choice.chess",
+        "ours.unrated-choice",
+        "ours.low-population-fallback"
+      ],
+      "impact": 4,
+      "confidence": 4,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "finer-computer-levels",
+      "title": "Give computer opponents more steps and a character",
+      "kind": "close-gap",
+      "problem": "Each game has three levels and three identical opponents called Bot. A player who beats medium and loses to hard has nowhere to go.",
+      "principle": "A good ladder always has a next step that looks beatable. A name, a face and a stated strength make the step easy to choose and remember.",
+      "recommendation": "Give each game six to eight named opponents with one line about their style and a strength shown on the same scale as player ratings. Suggest the next one after a result.",
+      "avoid": "Do not make weak levels play random blunders, and do not lock ordinary opponents behind payment.",
+      "features": ["computer-difficulty", "computer-personalities"],
+      "games": "all",
+      "evidence": [
+        "chess-com.computer-personalities.chess",
+        "chess-com.computer-difficulty.chess",
+        "poki.computer-difficulty.chess",
+        "words-with-friends.computer-personalities.word-tiles",
+        "woogles.computer-difficulty.word-tiles",
+        "ours.computer-difficulty",
+        "ours.computer-personalities"
+      ],
+      "impact": 4,
+      "confidence": 5,
+      "effort": 4,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "variants-in-real-games",
+      "title": "Bring the chess variants out of the study area",
+      "kind": "improve",
+      "problem": "Chess960, Three-Check and King of the Hill are built but can only be tried alone in the study area. They cannot be chosen in private, computer or matched games.",
+      "principle": "Work that players cannot find has no value. Variants belong in the same setup as the ordinary game.",
+      "recommendation": "Offer the three variants in computer and private games first, with a one-line rule summary on the choice and a reminder beside the board. Add matched play only when private use shows demand.",
+      "avoid": "Do not open a rated queue for each variant, which would be empty.",
+      "features": ["rule-variants"],
+      "games": ["chess"],
+      "evidence": [
+        "pychess.rule-variants",
+        "lichess.rule-variants",
+        "board-game-arena.rule-variants",
+        "ours.rule-variants.chess"
+      ],
+      "impact": 3,
+      "confidence": 5,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "adaptive-packs-for-path-and-crate",
+      "title": "Choose the next Numberlink and Sokoban puzzle by skill",
+      "kind": "exceed-market",
+      "problem": "Packs run in a fixed order. A strong solver sits through easy puzzles and a new one meets a wall, and nothing measures either of them.",
+      "principle": "Chess puzzle products keep people near the edge of their ability. No rival studied does this for path or crate puzzles.",
+      "recommendation": "Use the puzzle rating engine that chess already has. Seed difficulty from solution length and the number of dead ends, then correct it from solve times. Keep packs for people who like order.",
+      "avoid": "Do not hide the packs, and do not lower a rating because somebody used a hint to learn.",
+      "features": [
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "solution-scoring"
+      ],
+      "games": ["numberlink", "sokoban"],
+      "evidence": [
+        "lichess.puzzle-adaptive-difficulty.chess",
+        "flow-free.puzzle-modes.numberlink",
+        "sokoban-online.solution-scoring.sokoban",
+        "flow-free.solution-scoring.numberlink",
+        "ours.puzzle-adaptive-difficulty.numberlink",
+        "ours.puzzle-adaptive-difficulty.sokoban"
+      ],
+      "impact": 4,
+      "confidence": 4,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": [
+        "Seeded difficulty agrees well enough with real solve times to be useful from the first day."
+      ]
+    },
+    {
+      "id": "best-solution-records",
+      "title": "Show how a solution compares",
+      "kind": "close-gap",
+      "problem": "Solving a Numberlink or Sokoban puzzle ends with stars that depend only on hints and replays. Moves, time and the best known solution are not shown, so there is no reason to solve it better.",
+      "principle": "A visible best and the distance to it turn one puzzle into several sessions.",
+      "recommendation": "Show moves, time, the personal best and the shortest known solution on the result. Rank friends on the same puzzle before adding a public table.",
+      "avoid": "Do not reduce stars for being slow, because calm solving is part of the appeal.",
+      "features": ["solution-scoring", "leaderboards"],
+      "games": ["numberlink", "sokoban"],
+      "evidence": [
+        "flow-free.solution-scoring.numberlink",
+        "sokoban-online.solution-scoring.sokoban",
+        "sokoban-online.leaderboards",
+        "sokoban-info.leaderboards",
+        "ours.solution-scoring.numberlink"
+      ],
+      "impact": 3,
+      "confidence": 5,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "review-after-every-game",
+      "title": "Extend the plain review to Hearts and Battleship",
+      "kind": "exceed-market",
+      "problem": "Hearts has no evaluation at all after a game and Battleship grades shots in three steps. These are the games where luck hides mistakes most.",
+      "principle": "Our review explains in plain words why a move was good. No rival studied offers that for Hearts or Battleship.",
+      "recommendation": "For Hearts name the two or three tricks where another card would have saved the most points and say why. For Battleship show the likelihood map at the moment of the weakest shots.",
+      "avoid": "Do not judge a decision by its lucky result, and do not use knowledge the player did not have.",
+      "features": ["game-analysis", "plain-language-review"],
+      "games": ["hearts", "battleship"],
+      "evidence": [
+        "ours.game-analysis.hearts",
+        "ours.plain-language-review.hearts",
+        "ours.plain-language-review.battleship",
+        "ours.game-analysis.battleship",
+        "chess-com.plain-language-review.chess"
+      ],
+      "impact": 4,
+      "confidence": 3,
+      "effort": 4,
+      "status": "proposed",
+      "assumptions": [
+        "Players of casual card games want a review. Nobody in the market has shown this yet."
+      ]
+    },
+    {
+      "id": "share-a-finished-game",
+      "title": "Give a finished game a public link and a clip",
+      "kind": "close-gap",
+      "problem": "A finished game has no public link, picture or clip. A player who wants to show a good win has to take a screenshot.",
+      "principle": "The result is the moment of pride. Sharing should take one press and show the interesting seconds, not the final position.",
+      "recommendation": "Create a read-only replay page with a preview image for every finished game the player chooses to share, then a short clip of the last moves.",
+      "avoid": "Do not publish by default, and do not show the name of an opponent who has not agreed.",
+      "features": ["shareable-result", "replay-viewer"],
+      "games": "all",
+      "evidence": [
+        "barricade.shareable-result",
+        "chess-com.shareable-result",
+        "lichess.shareable-result",
+        "ours.shareable-result"
+      ],
+      "impact": 3,
+      "confidence": 4,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "move-ahead-of-the-turn",
+      "title": "Let people prepare a move before their turn",
+      "kind": "close-gap",
+      "problem": "Connect Four, Quoridor and Hearts boards are locked while the opponent thinks. On a short clock that costs time on each turn, and a wall cannot even be tried out.",
+      "principle": "Waiting is thinking time. A tentative move should be possible, clearly marked and easy to cancel.",
+      "recommendation": "Allow a queued move in the clocked games and a tentative wall in Quoridor, using the manner of the word planning that Word Tiles already has. Drop it with a clear sign when it is no longer legal.",
+      "avoid": "Do not send the tentative move to the opponent or play it when the position makes it illegal.",
+      "features": ["premove-or-queue"],
+      "games": ["connect-four", "quoridor", "hearts"],
+      "evidence": [
+        "barricade.premove-or-queue.quoridor",
+        "chess-com.premove-or-queue.chess",
+        "lichess.premove-or-queue.chess",
+        "woogles.premove-or-queue.word-tiles",
+        "ours.premove-or-queue.quoridor",
+        "ours.premove-or-queue.connect-four"
+      ],
+      "impact": 3,
+      "confidence": 4,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "speak-more-languages",
+      "title": "Offer the interface in more languages",
+      "kind": "close-gap",
+      "problem": "The interface is English only although its text is already extracted for translation. Every large rival offers many languages.",
+      "principle": "Board games need few words, so a small, careful translation opens a large audience.",
+      "recommendation": "Finish the switch for catalogues that exist already and start with Spanish, Portuguese, German and French. Follow the browser language on the first visit. Leave Word Tiles in English until other dictionaries are licensed.",
+      "avoid": "Do not ship machine translations of rules and refusals without a reader who knows the game.",
+      "features": ["language-support"],
+      "games": "all",
+      "evidence": [
+        "board-game-arena.language-support",
+        "internet-scrabble-club.language-support",
+        "lichess.language-support",
+        "chess-com.language-support",
+        "ours.language-support"
+      ],
+      "impact": 4,
+      "confidence": 4,
+      "effort": 4,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "recurring-public-events",
+      "title": "Run one small public event that is never empty",
+      "kind": "close-gap",
+      "problem": "There are no public tournaments. A person without friends in the product has no reason to come at a particular hour.",
+      "principle": "A fixed hour gathers a small population better than an open queue. One busy event is worth more than twenty empty ones.",
+      "recommendation": "Run a single short arena in the evening that rotates through the games and fills seats with labelled computer players. Show the next start time on the home screen.",
+      "avoid": "Do not publish a full calendar before the first event fills, because empty events look abandoned.",
+      "features": ["scheduled-tournaments", "low-population-fallback"],
+      "games": "all",
+      "evidence": [
+        "woogles.scheduled-tournaments.word-tiles",
+        "lidraughts.scheduled-tournaments",
+        "playstrategy.scheduled-tournaments",
+        "lichess.scheduled-tournaments.chess",
+        "ours.scheduled-tournaments"
+      ],
+      "impact": 4,
+      "confidence": 3,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": [
+        "Enough people are online at one hour to fill an arena even with computer players in it."
+      ]
+    },
+    {
+      "id": "confirm-moves-on-touch",
+      "title": "Offer confirmation where a slip is final",
+      "kind": "close-gap",
+      "problem": "Chess has no confirmation, and in Hearts it is off, so one stray touch plays a move for good in a rated game.",
+      "principle": "Confirm only where the cost of a slip is high and time is plentiful, and let the player choose.",
+      "recommendation": "Turn confirmation on for daily games and on for the first rated Hearts games on a phone. Keep it off for fast clocks and offer the switch beside the board.",
+      "avoid": "Do not add a dialog. Use a second press on the destination.",
+      "features": ["move-confirmation"],
+      "games": ["chess", "hearts"],
+      "evidence": [
+        "lichess.move-confirmation",
+        "quoridor-ai.move-confirmation.quoridor",
+        "chess-com.move-confirmation",
+        "ours.move-confirmation.chess",
+        "ours.move-confirmation.hearts"
+      ],
+      "impact": 3,
+      "confidence": 4,
+      "effort": 2,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "keep-games-free-of-forced-adverts",
+      "title": "Keep play free of forced adverts and use it as a promise",
+      "kind": "protect-lead",
+      "problem": "Many rivals interrupt play or the result with adverts and purchases. Ours shows an advert only when the player asks for its reward, but never says so.",
+      "principle": "Respect for attention is an advantage only when people know about it before they choose.",
+      "recommendation": "State the promise on the landing page and in the store text. Test every monetisation change against it.",
+      "avoid": "Do not trade the promise for short-term income by placing a banner beside a board.",
+      "features": ["ad-interruption", "paywall-timing"],
+      "games": "all",
+      "evidence": ["ours.ad-interruption"],
+      "impact": 3,
+      "confidence": 4,
+      "effort": 1,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "invites-that-wait",
+      "title": "Let an invite work before the host is back",
+      "kind": "close-gap",
+      "problem": "An invite link works only while the host is online. A friend who opens it early is told to come back later, and even a friend who is on time must join, accept and press ready before a game begins.",
+      "principle": "The link is the product for a new guest. It should open the exact game that was meant and need one press.",
+      "recommendation": "Let a link carry a game and its settings. The guest who opens it presses play once and waits beside the board, and the host gets a notice that somebody has arrived.",
+      "avoid": "Do not require the host to keep a page open, and do not drop the settings the host chose.",
+      "features": ["invite-by-link", "invite-without-account"],
+      "games": "all",
+      "evidence": [
+        "battleship-game-org.invite-by-link.battleship",
+        "papergames.invite-by-link.connect-four",
+        "playing-cards-io.invite-by-link.hearts",
+        "lidraughts.invite-by-link",
+        "ours.invite-by-link",
+        "ours.invite-without-account"
+      ],
+      "impact": 5,
+      "confidence": 5,
+      "effort": 3,
+      "status": "proposed",
+      "assumptions": [
+        "Fewer presses raise the share of invited friends who finish a game. Measure it by invite."
+      ]
+    },
+    {
+      "id": "honest-puzzle-feedback",
+      "title": "Never praise a failed puzzle",
+      "kind": "improve",
+      "problem": "A chess puzzle that was failed can be praised as solved and can even raise the rating of the solver. A player who knows they failed stops believing the numbers.",
+      "principle": "Feedback has to match what the player just experienced. Kind words belong to the effort, not to a result that did not happen.",
+      "recommendation": "After a miss say plainly what the better move was and why, show the rating falling or standing still, and offer a second try that is not rated.",
+      "avoid": "Do not scold, and do not take the solution away from somebody who wants to study it.",
+      "features": ["puzzle-completion-feedback"],
+      "games": ["chess"],
+      "evidence": [
+        "ours.puzzle-completion-feedback.chess",
+        "lidraughts.puzzle-completion-feedback",
+        "playstrategy.puzzle-completion-feedback.chess",
+        "chess-com.puzzle-completion-feedback.chess"
+      ],
+      "impact": 4,
+      "confidence": 5,
+      "effort": 1,
+      "status": "proposed",
+      "assumptions": []
+    },
+    {
+      "id": "hints-that-point",
+      "title": "Make the first hint point at something",
+      "kind": "improve",
+      "problem": "The first hint in chess and Connect Four is a general line, and it can mention a spot that is not marked anywhere. The player spends a press and learns nothing.",
+      "principle": "Each step of a hint should narrow the search. The first step can be small, but it must be visible on the board.",
+      "recommendation": "Mark the relevant area with the first hint, the piece or column with the second and the move with the third. Test each step for a mark on the board.",
+      "avoid": "Do not jump to the answer to fix the vague first step.",
+      "features": ["in-game-assistant", "move-help-in-play"],
+      "games": ["chess", "connect-four"],
+      "evidence": [
+        "ours.in-game-assistant.chess",
+        "ours.in-game-assistant.connect-four",
+        "connect-four-solver.in-game-assistant",
+        "chess-com.in-game-assistant"
+      ],
+      "impact": 3,
+      "confidence": 5,
+      "effort": 1,
+      "status": "proposed",
+      "assumptions": []
+    }
+  ]
+}

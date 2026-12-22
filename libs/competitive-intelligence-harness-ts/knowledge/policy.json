@@ -1,0 +1,34 @@
+{
+  "freshnessDays": {
+    "low": 180,
+    "medium": 90,
+    "high": 45
+  },
+  "priorityMultiplier": {
+    "leading": 0.5,
+    "standard": 1,
+    "minor": 2
+  },
+  "minimumStoreRatings": 2000,
+  "reviewStoreRatings": 50000,
+  "minimumCompetitorsPerGame": 3,
+  "capture": {
+    "concurrentCompetitors": 6,
+    "attempts": 3,
+    "pauseMs": 750,
+    "stepTimeoutMs": 15000,
+    "maxVisualDistance": 10,
+    "minLandmarkOverlap": 0.6
+  },
+  "repository": {
+    "maxImageBytes": 180000,
+    "maxKnowledgeBytes": 6000000,
+    "maxImagesBytes": 20000000
+  },
+  "issues": {
+    "minimumImpact": 4,
+    "minimumConfidence": 4,
+    "minimumEvidence": 2,
+    "maximumOpen": 8
+  }
+}

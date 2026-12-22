@@ -1,0 +1,721 @@
+{
+  "id": "netgames",
+  "name": "netgames.io",
+  "url": "https://netgames.io/",
+  "summary": "Party games played on several phones in one room.",
+  "category": "social-play",
+  "games": [],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 2,
+    "quality": 3,
+    "popularity": 2,
+    "innovation": 3,
+    "reason": "Focused design for people who are together in person."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A four-letter code with a memorable phrase makes joining across a table effortless.",
+    "Reload returns a player to the running round with no prompts.",
+    "Hidden role cards are revealed by sliding, so screens stay private in person."
+  ],
+  "weaknesses": [
+    "Lobby has no share or copy control for remote friends.",
+    "Banner advertisements occupy a large part of the lobby and round screens.",
+    "Teaching is one paragraph; new players must learn rules elsewhere."
+  ],
+  "evidence": [
+    {
+      "id": "netgames.party-on-phones.game-page",
+      "title": "Game page",
+      "description": "One paragraph explains the game, with new game and join game as two large bottom buttons.",
+      "url": "https://netgames.io/games/spyfall/",
+      "capturedAt": "2026-12-22T00:28:17Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "game-home",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.game-page",
+      "landmarks": [
+        "About",
+        "Auto-detect",
+        "Avalon",
+        "Buy me a coffee :)",
+        "Codewords",
+        "Enigma",
+        "Help",
+        "Home",
+        "Join a game",
+        "Love Letter",
+        "One Night Ultimate Werewolf",
+        "Privacy Policy",
+        "Secret Sith",
+        "Settings",
+        "Spyfall",
+        "Subscribe",
+        "Support and Feedback",
+        "a coffee",
+        "heading: Games",
+        "heading: Spyfall",
+        "netgames.io"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "4542e6290e9008e206a5173a75a13626db62e5887e2939e4379ec4b026297b53",
+        "dhash": "71b0b2f0e805e8a8"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.guest-lobby",
+      "title": "Guest lobby",
+      "description": "A guest sees the same code and list with their own name highlighted and only a leave button, so only the host can start.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:28:57Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.guest-lobby",
+      "landmarks": ["heading: Players"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "51219bfda676ef8145301b341e18094cfb25678118147e209dbe44ca74ceb490",
+        "dhash": "70b08a45f0eec6b0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.join-code",
+      "title": "Join by code",
+      "description": "Join a game asks for the four-letter code the host reads out, with join and back at the bottom and a community invite for people without a group.",
+      "url": "https://netgames.io/join",
+      "capturedAt": "2026-12-22T00:28:36Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.join-code",
+      "landmarks": [
+        "About",
+        "Auto-detect",
+        "Avalon",
+        "Buy me a coffee :)",
+        "Codewords",
+        "Enigma",
+        "Help",
+        "Home",
+        "Join a game",
+        "Love Letter",
+        "One Night Ultimate Werewolf",
+        "Privacy Policy",
+        "Secret Sith",
+        "Settings",
+        "Spyfall",
+        "Subscribe",
+        "Support and Feedback",
+        "a coffee",
+        "heading: Games",
+        "heading: Join a game",
+        "netgames.io"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "203772ff6ddcf62d0ae1f98fcc27124cdbda72e6b35b61ed39f4872316b0899e",
+        "dhash": "69e8b4c8482eb0b0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.landing",
+      "title": "Phone landing",
+      "description": "A stack of seven game cards with player count and tags, a large join a game button pinned to the bottom and a donation line at the top.",
+      "url": "https://netgames.io/games/",
+      "capturedAt": "2026-12-22T00:28:10Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.landing",
+      "landmarks": [
+        "About",
+        "Auto-detect",
+        "Avalon",
+        "Buy me a coffee :)",
+        "Codewords",
+        "Enigma",
+        "Help",
+        "Home",
+        "Join a game",
+        "Love Letter",
+        "One Night Ultimate Werewolf",
+        "Privacy Policy",
+        "Secret Sith",
+        "Settings",
+        "Spyfall",
+        "Stay in the know about new games and features",
+        "Subscribe",
+        "Support and Feedback",
+        "a coffee",
+        "heading: Avalon",
+        "heading: Codewords",
+        "heading: Enigma",
+        "heading: Games",
+        "heading: Love Letter",
+        "heading: One Night Ultimate Werewolf",
+        "heading: Secret Sith",
+        "heading: Social games for your phone",
+        "heading: Spyfall",
+        "netgames.io"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e567e8cf9734537658223ded3f7bb1cca3a177970a44254dff1fc52d772a7f15",
+        "dhash": "71c49080c080a4e8"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.lobby",
+      "title": "Host lobby",
+      "description": "The lobby shows the four-letter code in large type with a memorable phrase made from its letters, a numbered player list updating live, and leave and start buttons.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:28:57Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.lobby",
+      "landmarks": ["heading: Players"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "dd42084f25394964ebd3f37f9b6de81927b24ccde91b22e4126547f5b6c3993c",
+        "dhash": "70b08246000292e0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.name",
+      "title": "Name is the only question",
+      "description": "After new game the only question is a name, with a single save button in thumb reach.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:28:22Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.name",
+      "landmarks": ["Your Name"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d81f73e758d83beac68814725eb9331b579c2535850dd8b7dd294eba5ec45703",
+        "dhash": "b0800201800009b0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.rejoin",
+      "title": "After reloading mid-round",
+      "description": "Reloading the room address mid-round returns straight to the running countdown and location list without asking for a name again.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:29:15Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.rejoin",
+      "landmarks": ["heading: #", "heading: Question time"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9cfbeecfa5ceae9033a261f7bc7306db7523074f61d613076770ebd4d8f8c131",
+        "dhash": "f1989898989a2140"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.reveal",
+      "title": "Hidden role card",
+      "description": "Every phone shows a covered card that must be slid up to reveal the secret role, so a screen can sit on the table without giving it away.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:29:03Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.reveal",
+      "landmarks": [
+        "heading: Circus Tent",
+        "heading: Not the spy",
+        "heading: Slide up",
+        "heading: We are in a",
+        "heading: You are"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fa62857b04b80cc46504da06bf225b5667c937876897063fe7f3e061cc75dc2a",
+        "dhash": "808084f0f0840890"
+      },
+      "limitations": []
+    },
+    {
+      "id": "netgames.party-on-phones.round",
+      "title": "Round timer and options",
+      "description": "The round shows a three minute countdown above the list of possible locations in two columns.",
+      "url": "https://netgames.io/games/spyfall/rooms/RZRZ",
+      "capturedAt": "2026-12-22T00:29:08Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "party-on-phones.round",
+      "landmarks": ["heading: #", "heading: Question time"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fe544cd9ffdf89b31f1c9046f949fe78b80b4077a8a14d60da7a312d572103e4",
+        "dhash": "f198989898980282"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "netgames.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No account exists on the path: choose one of seven games, press New Game, type a name, press Save and the room is open. The name is the only question asked.",
+      "quality": {
+        "rating": 5,
+        "reason": "Three taps and one text field reach a live shareable room, with nothing else to decline."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.game-page",
+        "netgames.party-on-phones.name",
+        "netgames.party-on-phones.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "From the game page a host needs New Game, a name and Save to reach the lobby, then Start once enough people have joined (three for the game tried).",
+      "quality": {
+        "rating": 4,
+        "reason": "Very short, but an advertisement sits on the name and lobby screens."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.game-page",
+        "netgames.party-on-phones.name",
+        "netgames.party-on-phones.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.invite-by-link",
+      "feature": "invite-by-link",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each room has its own address ending in a four-letter code; opening it asks only for a name and adds the person to the list. The lobby itself shows the code rather than a copy-link or share button.",
+      "quality": {
+        "rating": 3,
+        "reason": "The address works, but the screen offers no share control, so links travel only if someone copies the address bar."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.guest-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Invited phones join by typing a name, with no account or install. Join a Game from the home screen asks for the four-letter code and says to get it from the host.",
+      "quality": {
+        "rating": 5,
+        "reason": "A four-letter code shouted across a room is the lowest-effort join for people sitting together."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.join-code",
+        "netgames.party-on-phones.guest-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rooms are reached only by code or address; no list of open rooms was seen on the home or join screens.",
+      "quality": {
+        "rating": 4,
+        "reason": "Private by default with no settings; the short code is the only protection."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.join-code",
+        "netgames.party-on-phones.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The lobby lists players numbered in join order, updates as phones arrive and highlights your own name. Host view has Start and Leave; guests only see Leave.",
+      "quality": {
+        "rating": 4,
+        "reason": "Role differences are obvious at a glance, though there is no away or connection indicator."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.guest-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.waiting-experience",
+      "feature": "waiting-experience",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "While waiting, each phone shows the code in large type, a memorable phrase built from its four letters, and the live player list.",
+      "quality": {
+        "rating": 4,
+        "reason": "The phrase made from the code is a clever way to make a code sayable and memorable across a table."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.guest-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Reloading the room address in the middle of a round put the player straight back on the running countdown and location list, with no name prompt.",
+      "quality": {
+        "rating": 5,
+        "reason": "Recovery is invisible: no button, no dialog, nothing lost."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.rejoin",
+        "netgames.party-on-phones.round"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Tested with a page reload in the same browser, not with a long network outage or a closed tab."
+      ],
+      "history": []
+    },
+    {
+      "id": "netgames.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each game page explains the premise in one short paragraph and states minimum and maximum players as tags; no interactive teaching appears before play.",
+      "quality": {
+        "rating": 2,
+        "reason": "A newcomer learns the premise but not the turn order or how to win before the round starts."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.game-page",
+        "netgames.party-on-phones.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Secret roles arrive as a covered card labelled to slide up to reveal, with an OK button to dismiss, so a phone lying on a table gives nothing away.",
+      "quality": {
+        "rating": 4,
+        "reason": "A slide gesture on a covered card suits in-person play; the revealed side is not captured."
+      },
+      "verification": "verified",
+      "evidence": ["netgames.party-on-phones.reveal"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The slide gesture could not be driven by automation, so the revealed face is not captured."
+      ],
+      "history": []
+    },
+    {
+      "id": "netgames.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Designed for phones first: large text, one column, and full-width main actions pinned to the bottom edge on the setup and lobby screens.",
+      "quality": {
+        "rating": 4,
+        "reason": "Thumb reach is consistent from first screen to round; advertisements take much of the free space."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.landing",
+        "netgames.party-on-phones.game-page",
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.round"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Third-party banner advertisements appear in the flow on the name screen, in the lobby and under the round timer. None blocked a button in this visit.",
+      "quality": {
+        "rating": 2,
+        "reason": "Large bright ads on a dark interface compete with the code and timer that players look at."
+      },
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.name",
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.round"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each game card states its range, for example three to twenty-nine for the werewolf game and three or more for the spy game.",
+      "quality": {
+        "rating": 4,
+        "reason": "Group size is visible before choosing, which is the first question for a party."
+      },
+      "verification": "verified",
+      "evidence": ["netgames.party-on-phones.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "netgames.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The home screen carries a donation link at the top; it was not opened.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["netgames.party-on-phones.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "What a subscription unlocks was not read.",
+        "A subscribe entry in the menu was noted live and is not captured."
+      ],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "netgames.flow.host-party",
+      "journey": "play-friend-by-link",
+      "title": "Host a party game and bring two phones in",
+      "objective": "Get a group on separate phones into one secret-role round.",
+      "game": null,
+      "features": [
+        "guest-play",
+        "invite-without-account",
+        "room-presence",
+        "reconnect-recovery",
+        "phone-layout"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Home screen card for a game, or the join button."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Open the home screen and the spy game page",
+          "result": "Premise and two large buttons, New Game and Join Game",
+          "evidence": [
+            "netgames.party-on-phones.landing",
+            "netgames.party-on-phones.game-page"
+          ]
+        },
+        {
+          "actor": "host",
+          "action": "Press New Game, enter a name, press Save",
+          "result": "Lobby with a four-letter code and phrase",
+          "evidence": [
+            "netgames.party-on-phones.name",
+            "netgames.party-on-phones.lobby"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Tap Join a game, or open the room address, and enter a name",
+          "result": "Appears in every player list",
+          "evidence": [
+            "netgames.party-on-phones.join-code",
+            "netgames.party-on-phones.guest-lobby"
+          ]
+        },
+        {
+          "actor": "host",
+          "action": "Press Start Game with three players",
+          "result": "Every phone shows a covered role card",
+          "evidence": [
+            "netgames.party-on-phones.lobby",
+            "netgames.party-on-phones.reveal"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Dismiss the card and then reload mid-round",
+          "result": "Same countdown returns with no questions",
+          "evidence": [
+            "netgames.party-on-phones.round",
+            "netgames.party-on-phones.rejoin"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "A timed discussion round runs on all phones, and a reload does not break it.",
+      "recovery": ["Reloading the room address restores the seat."],
+      "strengths": [
+        "No account, install or setup between wanting to play and a live room.",
+        "Reload returns to the round silently."
+      ],
+      "friction": [
+        "No share or copy button on the lobby.",
+        "Advertisements sit between the code and the buttons."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "netgames.party-on-phones.landing",
+        "netgames.party-on-phones.game-page",
+        "netgames.party-on-phones.name",
+        "netgames.party-on-phones.lobby",
+        "netgames.party-on-phones.join-code",
+        "netgames.party-on-phones.guest-lobby",
+        "netgames.party-on-phones.reveal",
+        "netgames.party-on-phones.round",
+        "netgames.party-on-phones.rejoin"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["The round was not played to the vote and result screen."]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "netgames.gap.result",
+      "subject": "The end of a round, voting, scoring and playing again were not reached",
+      "reason": "not-yet-explored",
+      "detail": "The three minute discussion timer was not waited out, so the result moment and the replay action are unrecorded.",
+      "features": ["rematch", "shareable-result", "shared-room"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

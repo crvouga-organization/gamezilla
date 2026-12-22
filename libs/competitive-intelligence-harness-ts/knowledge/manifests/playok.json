@@ -1,0 +1,200 @@
+{
+  "competitor": "playok",
+  "mask": [".tbvtabs", ".tbvusers", ".awrap", "[class*=chat]"],
+  "journeys": [
+    {
+      "id": "guest-chess-desktop",
+      "title": "Enter a chess lobby as a guest",
+      "game": "chess",
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Front page",
+          "screen": "catalog",
+          "describes": "The front page is a plain text list of games with live player counts for each, a total online figure, a language selector and a log in link."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "entry",
+          "title": "Game page with guest entry",
+          "screen": "game-home",
+          "describes": "A game page puts two buttons first, log in, which unfolds username and password, and guest, which enters at once, with rules on a third-party site and an advert below."
+        }
+      ]
+    },
+    {
+      "id": "guest-phone",
+      "title": "Chess as a guest on a phone",
+      "game": "chess",
+      "features": [
+        "guest-play",
+        "phone-layout",
+        "public-open-games",
+        "private-game",
+        "clock-options"
+      ],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Phone front page",
+          "screen": "catalog",
+          "describes": "The front page on a 390 pixel screen."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Phone chess lobby",
+          "screen": "matchmaking",
+          "describes": "The guest chess lobby: new game table, a named-room selector and table tabs on top; the table list and user list are masked in full to keep other players out. The desktop layout is scaled to the phone."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "new game table"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "table",
+          "title": "Phone new table",
+          "screen": "game-setup",
+          "describes": "A new chess table created by the guest, scaled down on a phone: two numbered seats, a red select place prompt, clocks, draw, resign, undo and tabs; the chat shows only system lines naming the guest as operator."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "settings",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Phone table settings",
+          "screen": "game-setup",
+          "describes": "Operator settings of the table: a public or private selector, a non-rated checkbox, game time of 10 minutes, added time, no undo and sounds, in very small controls."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "X",
+          "exact": true,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "guest-hearts-phone",
+      "title": "Hearts as a guest on a phone",
+      "game": "hearts",
+      "features": ["guest-play", "public-open-games"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/hearts/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Phone hearts lobby",
+          "screen": "matchmaking",
+          "describes": "The guest hearts lobby with the same toolbar, table and user lists masked in full."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "new game table",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "table",
+          "title": "Phone new hearts table",
+          "screen": "room",
+          "describes": "A new hearts table: four numbered seats with scores and clocks, a red select place prompt on the felt and the same side tabs."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "X",
+          "exact": true,
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

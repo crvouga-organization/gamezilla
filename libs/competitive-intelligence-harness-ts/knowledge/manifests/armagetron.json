@@ -1,0 +1,31 @@
+{
+  "competitor": "armagetron",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "screenshots-desktop",
+      "title": "Look at the official screenshots",
+      "game": "light-cycles",
+      "features": ["arcade-controls"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.armagetronad.org/screenshots.php"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "gallery",
+          "title": "Official screenshot gallery",
+          "screen": "guide",
+          "describes": "The project screenshot page shows the 3D chase view in two graphics styles and a fortress mode, with winner and new-match text drawn over the arena and a zone meter HUD."
+        }
+      ]
+    }
+  ]
+}
