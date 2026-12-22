@@ -368,6 +368,7 @@ export function useMultiplayerControls(
     }),
     ...gameCommandsFor(data, commands),
     returnInstead: unfinished.returnInstead,
+    matchedGamesLeft: allowance.left,
     unfinishedLoading: unfinished.isLoading,
     loading: () => unfinished.isLoading() || allowance.isLoading(),
     settle: async (gameId: string) => {
