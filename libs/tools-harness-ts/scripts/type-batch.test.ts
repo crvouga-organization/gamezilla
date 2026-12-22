@@ -1,0 +1,298 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { keepTogether } from '@libs/harness-ts/pr-shard-balance';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { jsonField, jsonRecordField } from './json-fields';
+import { partitionPrTasks } from './turbo-ci-plan';
+import type { DryRunTask } from './turbo-dry-run-projection';
+import { checkTypeProgram } from './type-batch';
+import {
+  configureTypeBatch,
+  readTypeBatch,
+  sharedTypeChecks,
+  sharesTypeOptions,
+  TYPE_BATCH_ENV,
+  TYPE_BATCH_TASK,
+} from './type-batch-plan';
+import { typePrograms } from './type-batch-programs';
+
+const RESET = '../../pkgs/ts-reset-shared-ts/src/ts-reset.ts';
+const STYLES = '../../pkgs/theme-client-ts/src/styles.d.ts';
+const COMMAND =
+  'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
+
+let root = '';
+
+function write(path: string, content: unknown): void {
+  const file = join(root, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(
+    file,
+    typeof content === 'string' ? content : JSON.stringify(content)
+  );
+}
+
+type Fixture = {
+  readonly uses?: readonly string[];
+  readonly lists?: readonly string[];
+  readonly options?: Readonly<Record<string, unknown>>;
+  readonly command?: string;
+  readonly source: string;
+};
+
+function writePackage(name: string, fixture: Fixture): string {
+  const directory = `pkgs/${name}`;
+  write(`${directory}/package.json`, {
+    name: `@${directory}`,
+    scripts: { tc: fixture.command ?? COMMAND },
+    exports: { './*': './src/*.ts' },
+    dependencies: Object.fromEntries(
+      (fixture.uses ?? []).map((used) => [`@pkgs/${used}`, 'workspace:*'])
+    ),
+  });
+  write(`${directory}/tsconfig.tc.json`, {
+    extends: '../../tsconfig.base.json',
+    compilerOptions: fixture.options ?? {},
+    include: [...(fixture.lists ?? [RESET]), './src/**/*.ts'],
+  });
+  write(`${directory}/src/main.ts`, fixture.source);
+  mkdirSync(join(root, 'node_modules/@pkgs'), { recursive: true });
+  symlinkSync(join(root, directory), join(root, 'node_modules/@pkgs', name));
+  return directory;
+}
+
+const packages = {
+  card: '',
+  page: '',
+  report: '',
+  total: '',
+  bare: '',
+  strange: '',
+  scripted: '',
+};
+
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), 'type-batch-'));
+  write('tsconfig.base.json', {
+    compilerOptions: {
+      strict: true,
+      target: 'ESNext',
+      module: 'ESNext',
+      moduleResolution: 'bundler',
+      lib: ['ESNext'],
+      types: [],
+      jsx: 'preserve',
+      noUncheckedSideEffectImports: true,
+    },
+  });
+  write(
+    'pkgs/ts-reset-shared-ts/src/ts-reset.ts',
+    'export {};\ndeclare global { interface JSON { parse(text: string): unknown } }\n'
+  );
+  write('pkgs/theme-client-ts/src/styles.d.ts', "declare module '*.css';\n");
+  packages.card = writePackage('card-client-ts', {
+    lists: [RESET, STYLES],
+    source: "import './card.css';\nexport const width: number = 2;\n",
+  });
+  packages.page = writePackage('page-client-ts', {
+    uses: ['card-client-ts'],
+    lists: [RESET, STYLES],
+    source:
+      "import { width } from '@pkgs/card-client-ts/main';\nexport const page = width.toFixed(1);\n",
+  });
+  packages.report = writePackage('report-shared-ts', {
+    uses: ['card-client-ts'],
+    source:
+      "import { width } from '@pkgs/card-client-ts/main';\nexport const report = width.toFixed(1);\n",
+  });
+  packages.total = writePackage('total-shared-ts', {
+    source: 'export const total: number = 1;\n',
+  });
+  packages.bare = writePackage('bare-shared-ts', {
+    lists: [],
+    source: "export const count: number = JSON.parse('1');\n",
+  });
+  packages.strange = writePackage('strange-shared-ts', {
+    options: { strict: false },
+    source: 'export {};\n',
+  });
+  packages.scripted = writePackage('scripted-shared-ts', {
+    command: 'tsc -p tsconfig.json',
+    source: 'export {};\n',
+  });
+});
+
+afterAll(() => removeTree(root));
+
+const check = (directory: string, hash = 'abc') => ({
+  taskId: `@${directory}#tc`,
+  hash,
+  hit: false,
+  dependencies: [],
+});
+const edit = (directory: string) => ({
+  path: `${directory}/src/main.ts`,
+  deleted: false,
+});
+const compile = (program: ReturnType<typeof typePrograms>[number]) =>
+  checkTypeProgram(program, mkdtempSync(join(root, 'program-')), {
+    root,
+    keepState: false,
+  });
+
+describe('which type checks run together', () => {
+  test('only packages with the shared command and compiler options qualify', () => {
+    const shares = sharesTypeOptions(root);
+    expect(shares(packages.page)).toBe(true);
+    expect(shares(packages.strange)).toBe(false);
+    expect(shares(packages.scripted)).toBe(false);
+    expect(shares('pkgs/missing-shared-ts')).toBe(false);
+    expect(shares('../outside')).toBe(false);
+  });
+
+  test('a package the change edits keeps its own type check', () => {
+    const tasks = Object.values(packages).map((name) => check(name));
+    const together = sharedTypeChecks(tasks, [edit(packages.card)], root);
+    expect(together.map((task) => task.taskId)).toEqual(
+      [packages.page, packages.report, packages.total, packages.bare].map(
+        (name) => `@${name}#tc`
+      )
+    );
+  });
+
+  test('one remaining package has nothing to share', () => {
+    const tasks = [check(packages.page), check(packages.card)];
+    expect(sharedTypeChecks(tasks, [edit(packages.card)], root)).toEqual([]);
+    expect(configureTypeBatch([], [], {})).toEqual([]);
+  });
+
+  test('the assignment carries every package and its content hash', () => {
+    const env: NodeJS.ProcessEnv = {};
+    const tasks = [check(packages.page, 'one'), check(packages.report, 'two')];
+    expect(configureTypeBatch(tasks, [edit(packages.card)], env)).toEqual([
+      TYPE_BATCH_TASK,
+    ]);
+    expect(env[TYPE_BATCH_ENV]).toContain('"hashes":["one","two"]');
+    expect(readTypeBatch(env)).toEqual({
+      packages: [packages.page, packages.report],
+      edited: [packages.card],
+    });
+    for (const invalid of [
+      undefined,
+      '{}',
+      '{"packages":[],"hashes":[],"edited":[]}',
+      '{"packages":["pkgs/a"],"hashes":[],"edited":[]}',
+      '{"packages":["../a"],"hashes":["one"],"edited":[]}',
+    ])
+      expect(() => readTypeBatch({ [TYPE_BATCH_ENV]: invalid })).toThrow(
+        'Invalid type batch assignment'
+      );
+  });
+
+  test('Turbo hashes the assignment and the scripts that run it', () => {
+    const config: unknown = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../turbo.json'), 'utf8')
+    );
+    const name = TYPE_BATCH_TASK.slice(TYPE_BATCH_TASK.indexOf('#') + 1);
+    const task = jsonRecordField(config, 'tasks')?.[name];
+    expect(jsonField(task, 'env')).toEqual([TYPE_BATCH_ENV]);
+    for (const script of ['', '-plan', '-programs'])
+      expect(jsonField(task, 'inputs')).toContain(
+        `scripts/type-batch${script}.ts`
+      );
+  });
+});
+
+describe('global declarations stay visible only where a package lists them', () => {
+  test('a dependent that does not list a declaration is checked without it', async () => {
+    const programs = typePrograms(
+      [packages.page, packages.report],
+      [packages.card],
+      root
+    );
+    expect(programs.map((program) => program.packages)).toEqual([
+      [packages.page],
+      [packages.report],
+    ]);
+    const merged = {
+      packages: programs.flatMap((program) => program.packages),
+      files: programs.flatMap((program) => program.files),
+    };
+    expect(await Promise.all(programs.map(compile))).toEqual([true, false]);
+    expect(await compile(merged)).toBe(true);
+  });
+
+  test('declarations of unedited or unrelated packages do not split a program', () => {
+    const names = [packages.page, packages.report, packages.total];
+    expect(typePrograms(names, [], root)).toHaveLength(1);
+    expect(typePrograms(names, [packages.total], root)).toHaveLength(1);
+    const [listed, unlisted] = typePrograms(names, [packages.card], root);
+    expect(listed?.packages).toEqual([packages.page, packages.total]);
+    expect(unlisted?.packages).toEqual([packages.report]);
+  });
+
+  test('packages without the shared type reset are checked without it', async () => {
+    const programs = typePrograms([packages.bare, packages.total], [], root);
+    expect(programs.map((program) => program.packages)).toEqual([
+      [packages.total],
+      [packages.bare],
+    ]);
+    expect(await Promise.all(programs.map(compile))).toEqual([true, true]);
+  });
+
+  test('a changed type fails every program that uses it', async () => {
+    const [program] = typePrograms([packages.page, packages.total], [], root);
+    if (program === undefined) throw new Error('Expected one program');
+    write(`${packages.card}/src/main.ts`, "export const width = 'wide';\n");
+    const passed = await compile(program);
+    write(
+      `${packages.card}/src/main.ts`,
+      "import './card.css';\nexport const width: number = 2;\n"
+    );
+    expect(passed).toBe(false);
+    expect(await compile(program)).toBe(true);
+  });
+});
+
+describe('runner assignment', () => {
+  const directories = [packages.page, packages.report, packages.total];
+  const tasks = [
+    ...['alpha', 'beta', 'gamma'].map((name) => `@libs/${name}-client-ts#tc`),
+    ...directories.map(
+      (_, index) => `@libs/delta-${String(index)}-shared-ts#lint`
+    ),
+    '@libs/alpha-client-ts#test',
+  ].map((taskId): DryRunTask => ({ taskId, hash: taskId, command: 'bun run' }));
+  const isTypeCheck = (task: { readonly taskId: string }) =>
+    task.taskId.endsWith('#tc');
+  const together = tasks.filter(isTypeCheck);
+  const assign = (input: readonly DryRunTask[], total: number) =>
+    Array.from({ length: total }, (_, index) =>
+      keepTogether(input, together, {}, (rest, costs) =>
+        partitionPrTasks(rest, { index: index + 1, total }, costs)
+      )
+    );
+
+  test('shared type checks land on one runner and every task runs once', () => {
+    for (const total of [2, 4]) {
+      const shards = assign(tasks, total);
+      const holding = shards.filter((shard) => shard.some(isTypeCheck));
+      expect(holding).toHaveLength(1);
+      expect(
+        shards
+          .flat()
+          .map((task) => task.taskId)
+          .sort()
+      ).toEqual(tasks.map((task) => task.taskId).sort());
+      expect(assign(tasks.toReversed(), total)).toEqual(shards);
+    }
+  });
+});

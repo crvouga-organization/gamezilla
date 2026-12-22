@@ -240,7 +240,9 @@ function balancedRunner(loads: readonly number[], skipFirst: boolean) {
   };
 }
 
-function compareTaskId(a: ShardableTask, b: ShardableTask): number {
+type NamedTask = Pick<ShardableTask, 'taskId'>;
+
+function compareTaskId(a: NamedTask, b: NamedTask): number {
   if (a.taskId < b.taskId) return -1;
   return a.taskId > b.taskId ? 1 : 0;
 }
@@ -280,6 +282,31 @@ function partitionTasks<T extends ShardableTask>(
   return buckets[shard.index - 1] ?? [];
 }
 
+function sharedTypeCheckCost(packages: number): number {
+  return 10 + Math.ceil(packages / 8);
+}
+
+export function keepTogether<T extends NamedTask>(
+  tasks: readonly T[],
+  together: readonly T[],
+  costs: Readonly<Record<string, number>>,
+  partition: (
+    tasks: readonly T[],
+    costs: Readonly<Record<string, number>>
+  ) => readonly T[]
+): readonly T[] {
+  const [lead, ...followers] = together.toSorted(compareTaskId);
+  if (lead === undefined) return partition(tasks, costs);
+  const following = new Set(followers.map((task) => task.taskId));
+  const assigned = partition(
+    tasks.filter((task) => !following.has(task.taskId)),
+    { ...costs, [lead.taskId]: sharedTypeCheckCost(together.length) }
+  );
+  return assigned.some((task) => task.taskId === lead.taskId)
+    ? [...assigned, ...followers]
+    : assigned;
+}
+
 export async function planSharded<
   T extends ShardableTask,
   R extends {
@@ -289,22 +316,26 @@ export async function planSharded<
 >(
   compute: (request: R) => Promise<ShardablePlan<T> | null>,
   request: R,
-  costs: Readonly<Record<string, number>>
+  costs: Readonly<Record<string, number>>,
+  together: (tasks: readonly T[]) => readonly T[]
 ): Promise<ShardablePlan<T> | null> {
   const env = planEnvForShard(request.env, request.changes !== undefined);
   const plan = await compute({ ...request, env });
-  return rebalancePrPlan(plan, request.env['VERIFY_PR_SHARD'], costs);
+  const shard = isLargeShard(request.env['VERIFY_PR_SHARD']);
+  if (plan === null || shard === null) return plan;
+  return rebalancePrPlan(plan, shard, (tasks) =>
+    keepTogether(tasks, together(tasks), costs, (rest, weighted) =>
+      partitionTasks(rest, shard, weighted)
+    )
+  );
 }
 
 function rebalancePrPlan<T extends ShardableTask>(
-  plan: ShardablePlan<T> | null,
-  shardSpec: string | undefined,
-  costs: Readonly<Record<string, number>>
-): ShardablePlan<T> | null {
-  if (plan === null) return null;
-  const shard = isLargeShard(shardSpec);
-  if (shard === null) return plan;
-  const selected = partitionTasks(plan.tasks, shard, costs);
+  plan: ShardablePlan<T>,
+  shard: PrShard,
+  partition: (tasks: readonly T[]) => readonly T[]
+): ShardablePlan<T> {
+  const selected = partition(plan.tasks);
   process.stdout.write(
     `turbo-ci-run: PR shard ${String(shard.index)}/${String(shard.total)}: ${String(selected.length)}/${String(plan.tasks.length)} tasks\n`
   );
