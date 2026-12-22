@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { NEW_MULTIPLAYER_RATING } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { rateFinishedGame } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
+import { MultiplayerRatingRepository } from '@libs/game-matchmaking-shared-ts/rating-repository';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -85,6 +87,25 @@ test('rating a finished game reads and writes both players in single canonically
       }>`SELECT owner_id FROM chess_multiplayer_ratings ORDER BY owner_id`
     );
     expect(stored.map((row) => row.owner_id)).toEqual(['amy', 'zoe']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('rating repository single write and empty writeMany behave consistently', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const repo = new MultiplayerRatingRepository(db);
+    await repo.writeMany([], 1_000);
+    await repo.write(
+      'solo',
+      'blitz',
+      { ...NEW_MULTIPLAYER_RATING, rating: 1550, games: 1 },
+      2_000
+    );
+    const read = await repo.read('solo', 'blitz');
+    expect(read.rating).toBe(1550);
+    expect(read.games).toBe(1);
   } finally {
     await db.disconnect();
   }

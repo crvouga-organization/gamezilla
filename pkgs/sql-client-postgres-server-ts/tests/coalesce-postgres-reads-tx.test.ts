@@ -104,3 +104,23 @@ test('does not fall back individually inside transactions or on transient serial
     { status: 'rejected', reason: serializationError },
   ]);
 });
+
+test('rejects malformed combined rows directly when fallbackIndividually is false', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    return [];
+  });
+  const db = withPostgresReadBatching(rawClient, {
+    lanes: 1,
+    fallbackIndividually: false,
+  });
+
+  const settled = await Promise.allSettled([
+    db.query(sql<{ id: number }>`SELECT id FROM a`),
+    db.query(sql<{ id: number }>`SELECT id FROM b`),
+  ]);
+
+  expect(seen).toHaveLength(1);
+  expect(settled.every((entry) => entry.status === 'rejected')).toBe(true);
+});
