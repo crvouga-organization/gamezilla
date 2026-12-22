@@ -159,10 +159,8 @@ function useIdleWarm(
 
 function RetainedMoreHub(): JSX.Element {
   const pathname = usePathname();
-  const inMore = () =>
-    pathname() === '/more' || pathname().startsWith('/more/');
   const atMore = () => pathname() === '/more';
-  const retained = createMemo<boolean>((was) => was === true || inMore());
+  const retained = createMemo<boolean>((was) => was === true || atMore());
   return (
     <Show when={retained()}>
       <PrimaryJourney purpose="retained-pane" paneId="/more" active={atMore}>

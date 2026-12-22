@@ -5,7 +5,7 @@ import { PersistentTabDeck } from '@libs/app-root-client-ts/tabs-layout';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { composeSubClients } from '@libs/sub-client-ts/compose-client';
 import { i18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
 import { createMotionPreference } from '@pkgs/device-shared-ts/motion-preference';
@@ -58,6 +58,10 @@ function createTestTabs(preloadSearch?: () => Promise<unknown>) {
         path: '/stack',
         component: () => <Observation testId="stack">Stack</Observation>,
       },
+      {
+        path: '/more/account',
+        component: () => <Observation testId="account">Account</Observation>,
+      },
     ],
   });
   return {
@@ -83,20 +87,39 @@ function createTabRouter(
   return { history, Router };
 }
 
-function mountKeepAliveTabs(options?: {
+type KeepAliveOptions = {
   readonly persistent?: boolean;
   readonly compact?: boolean;
   readonly wrap?: (renderDeck: () => JSX.Element) => JSX.Element;
   readonly prewarmReady?: () => boolean;
   readonly preloadSearch?: () => Promise<unknown>;
-}) {
+  readonly frame?: FramePort;
+};
+
+function withDeck(
+  children: () => JSX.Element,
+  options: KeepAliveOptions | undefined
+): JSX.Element {
+  if (!options?.persistent) return children();
+  return (
+    <PersistentTabDeck prewarmReady={options.prewarmReady ?? (() => false)}>
+      {children()}
+    </PersistentTabDeck>
+  );
+}
+
+function mountKeepAliveTabs(options?: KeepAliveOptions) {
   const { clients, mounts } = createTestTabs(options?.preloadSearch);
   const harness = createHarnessClock();
   const { history, Router } = createTabRouter(clients);
 
   const content = () => (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={harness.clock} timers={harness.timers}>
+      <ClockProvider
+        clock={harness.clock}
+        timers={harness.timers}
+        frame={options?.frame}
+      >
         <TaskSession
           scope="content"
           collection={
@@ -118,15 +141,7 @@ function mountKeepAliveTabs(options?: {
               <Router>
                 {(route) => (
                   <Journey history="local">
-                    {options?.persistent ? (
-                      <PersistentTabDeck
-                        prewarmReady={options.prewarmReady ?? (() => false)}
-                      >
-                        {route.children}
-                      </PersistentTabDeck>
-                    ) : (
-                      route.children
-                    )}
+                    {withDeck(() => route.children, options)}
                   </Journey>
                 )}
               </Router>
@@ -324,3 +339,86 @@ test.each([true, false])(
     }
   }
 );
+
+function paintedFrame() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+test('a prewarmed tab mounts one paint after its code arrives, not in the load turn', async () => {
+  const loading = Promise.withResolvers<void>();
+  const frames = paintedFrame();
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => loading.promise,
+    frame: frames.port,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  loading.resolve();
+  await loading.promise;
+  flush();
+  expect(app.mounts().search).toBe(0);
+  frames.paint();
+  app.advance(0);
+  await waitFor(() => expect(app.mounts().search).toBe(1));
+});
+
+test('a prewarmed tab that loads after the tabs were left never mounts', async () => {
+  const loading = Promise.withResolvers<void>();
+  const frames = paintedFrame();
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => loading.promise,
+    frame: frames.port,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  loading.resolve();
+  await loading.promise;
+  flush();
+  app.open('/stack');
+  await waitFor(() => expect(paneActive('__tabs__')).toBe('false'));
+  frames.paint();
+  app.advance(1000);
+  flush();
+  expect(app.mounts().search).toBe(0);
+});
+
+test('the Settings hub is not built behind an account screen it was never opened from', async () => {
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.open('/more/account');
+  await waitFor(() =>
+    expect(document.querySelector('[data-testid="account"]')).toBeTruthy()
+  );
+  app.advance(1000);
+  flush();
+  expect(paneActive('/more')).toBeNull();
+});
