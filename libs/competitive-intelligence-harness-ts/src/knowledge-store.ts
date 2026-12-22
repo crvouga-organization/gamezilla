@@ -9,6 +9,7 @@ import {
 import {
   type Competitor,
   competitorSchema,
+  decisionsSchema,
   type Knowledge,
   type Ours,
   opportunitiesSchema,
@@ -61,6 +62,7 @@ export function loadKnowledge(root: string): Knowledge {
       join(root, 'opportunities.json'),
       opportunitiesSchema
     ),
+    decisions: parseFile(join(root, 'decisions.json'), decisionsSchema),
     candidates: loadCandidates(root),
     changes: loadChanges(root),
     runs: jsonFiles(join(root, 'runs')).map((path) =>
