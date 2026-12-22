@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { PR_TASKS } from './ci-stage';
+import { PR_TASK_SECONDS, tooSlowForPullRequests } from './pr-selection';
 import { MAX_CONTRACT_PARTS } from './spec-constants';
 import { testScriptViolations } from './test-scripts';
 
@@ -312,4 +313,18 @@ test('a pull request runs every exploratory and regression suite', () => {
   expect(
     testScriptViolations({ scripts: Object.fromEntries(shards), files: suites })
   ).toEqual([]);
+});
+
+test('recorded cases and explorations block a pull request however long they take', () => {
+  const slow = PR_TASK_SECONDS + 1;
+  const isLeftToTheNight = (taskId: string): boolean =>
+    tooSlowForPullRequests(taskId, slow);
+  expect(isLeftToTheNight('@libs/game-scenarios-harness-ts#test')).toBe(false);
+  expect(
+    isLeftToTheNight('@libs/journey-scenarios-harness-ts#test:unit:2')
+  ).toBe(false);
+  expect(
+    isLeftToTheNight('@libs/game-scenarios-harness-ts#test:contract:0')
+  ).toBe(true);
+  expect(isLeftToTheNight('@libs/games-harness-ts#test')).toBe(true);
 });

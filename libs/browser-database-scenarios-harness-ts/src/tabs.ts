@@ -21,6 +21,7 @@ export function loadApp(world: World, tab: Tab): void {
     const isErased = world.kept().state === 'absent';
     for (const loss of app.clearing) endLoss(ledger, loss, isErased);
     page.thread.later(() => {
+      if (tab.app !== app) return;
       leavePage(app);
       world.load(tab);
     });
@@ -74,6 +75,7 @@ export function reloadTab(world: World, at: number): void {
   const { app } = tab;
   if (app === null) return;
   app.page.thread.later(() => {
+    if (tab.app !== app) return;
     leavePage(app);
     loadApp(world, tab);
   });
