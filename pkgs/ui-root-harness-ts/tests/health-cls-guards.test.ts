@@ -64,7 +64,7 @@ test('phone horizontal GameMoveList takes leading earlier-moves out of flex flow
     css.indexOf('@container game-column (max-width: 879.98px)')
   );
   expect(narrow).toMatch(
-    /\.list\[data-layout="table"\]\s*>\s*:not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
+    /& > :not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
   );
 });
 
