@@ -129,7 +129,7 @@ export type VariableCostBreakdownUsd = {
   readonly totalVariableUsd: number;
 };
 
-export function doActiveMsToGbSeconds(activeMs: number): number {
+function doActiveMsToGbSeconds(activeMs: number): number {
   return (activeMs / 1_000) * PROVIDER_PRICING.cloudflare.doMemoryGbPerInstance;
 }
 

@@ -13,7 +13,7 @@ import { originRevalidate } from './session-revalidate-on-origin';
 
 export const SESSION_REVALIDATE_MS = 60 * 60 * 1000;
 
-export type SessionRevalidationReason =
+type SessionRevalidationReason =
   | 'revocation_push'
   | 'auth_error_401'
   | 'offline_recovery'
@@ -73,7 +73,7 @@ const invalidationBus = createBoundedInvalidationBus(
   MAX_INVALIDATION_LISTENERS
 );
 
-export function subscribeSessionInvalidation(
+function subscribeSessionInvalidation(
   listener: SessionInvalidationListener
 ): () => void {
   return invalidationBus.subscribe(listener);
@@ -136,7 +136,7 @@ export function nextPushReconnectState(
   return { state: prev, revalidate: false };
 }
 
-export function subscribeAuthRevocationChannel(args: {
+function subscribeAuthRevocationChannel(args: {
   readonly pubsub: AuthRevocationSubscriber;
   readonly accountId: string;
   readonly onRevoked?: ((event: AuthRevocationEvent) => void) | undefined;

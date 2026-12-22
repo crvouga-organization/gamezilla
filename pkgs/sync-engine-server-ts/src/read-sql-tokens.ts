@@ -1,4 +1,4 @@
-export type TokenKind =
+type TokenKind =
   | 'word'
   | 'quoted_ident'
   | 'string'

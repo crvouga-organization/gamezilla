@@ -18,7 +18,7 @@ import {
   openPuzzleStatsPlace,
   showGamePuzzleStats,
 } from '@libs/game-session-harness-ts/puzzle-stats-records';
-import { ACTOR_IDS, type Actor } from '@libs/harness-ts/parameter-types';
+import type { Actor } from '@libs/harness-ts/parameter-types';
 import { backToTabs, focusActor } from '@libs/harness-ts/shell-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { recall, remember } from '@libs/harness-ts/spec-world';
@@ -51,12 +51,6 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number';
 }
 
-const ACTORS: readonly Actor[] = Object.values(ACTOR_IDS);
-
-function isActor(value: unknown): value is Actor {
-  return ACTORS.some((actor) => actor === value);
-}
-
 export function isNamedPuzzle(value: unknown): value is NamedPuzzle {
   return (
     typeof value === 'object' &&
@@ -87,7 +81,7 @@ export function recalled<T>(
   return checkedValue(recall(w, key), key, isValue);
 }
 
-export function recalledOr<T>(
+function recalledOr<T>(
   w: HarnessWorld,
   key: string,
   fallback: T,
@@ -129,14 +123,6 @@ export async function trackPuzzle(
 
 export function currentPuzzle(w: HarnessWorld, actor: Actor): string {
   return recalled(w, currentKey(actor), isText);
-}
-
-export function previousPuzzle(w: HarnessWorld, actor: Actor): string | null {
-  return recalledOr(w, previousKey(actor), null, isTextOrNull);
-}
-
-export function lastPlayer(w: HarnessWorld): Actor {
-  return recalled(w, LAST_PLAYER, isActor);
 }
 
 export async function enterPuzzles(

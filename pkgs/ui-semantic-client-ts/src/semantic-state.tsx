@@ -18,7 +18,7 @@ import {
   ReadError,
   type ReadErrorProps,
 } from '@pkgs/ui-root-client-ts/error-state';
-import { ClockIcon, WifiOffIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
+import { WifiOffIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
 import { Main } from '@pkgs/ui-root-client-ts/landmarks';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
@@ -464,23 +464,6 @@ export function Restriction(props: {
         dataSet={props.denial.dataSet}
       />
     </Show>
-  );
-}
-
-export function Allowance(props: {
-  title: JSX.Element;
-  body: JSX.Element;
-  action?: EmptyStateAction | undefined;
-  dataSet?: Tracking;
-}): JSX.Element {
-  return (
-    <ActionNotice
-      icon={ClockIcon}
-      title={props.title}
-      body={props.body}
-      action={props.action}
-      dataSet={props.dataSet}
-    />
   );
 }
 
