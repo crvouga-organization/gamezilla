@@ -49,6 +49,7 @@ import { assertSyncProtocol } from './sync-protocol-gate';
 
 export type QueryBatchDbWrapOptions = {
   readonly lanes?: number;
+  readonly batchSize?: number;
 };
 
 export type MountQueryRoutesDeps = {
@@ -179,9 +180,9 @@ function wrapBatchDb(
   items: readonly QueryBatchItem[]
 ): SqlClient {
   if (deps.wrapQueryBatchDb === undefined) return scopedDb;
-  return items.length === 1 || allItemsWarmInSharedCache(deps, scopedDb, items)
-    ? deps.wrapQueryBatchDb(scopedDb, { lanes: 1 })
-    : deps.wrapQueryBatchDb(scopedDb);
+  return items.length <= 1 || allItemsWarmInSharedCache(deps, scopedDb, items)
+    ? deps.wrapQueryBatchDb(scopedDb, { lanes: 1, batchSize: items.length })
+    : deps.wrapQueryBatchDb(scopedDb, { batchSize: items.length });
 }
 
 async function settlePendingWave1(

@@ -10,6 +10,7 @@ import {
 } from '@pkgs/permissions-shared-ts/resolve';
 import { createSubject } from '@pkgs/permissions-shared-ts/subject';
 
+import { resolveAccessFacts } from './access-facts';
 import type { AccessScope } from './access-scope';
 import type {
   AppGrantKey,
@@ -197,6 +198,31 @@ export type ScopedDecider = (
   key: AppGrantKey,
   scope?: AccessScope | undefined
 ) => Decision;
+
+export function mightAllowDefaultGrant(args: {
+  readonly identity: AccessIdentity;
+  readonly key: AppGrantKey;
+  readonly nowMs: number;
+  readonly scope?: AccessScope | undefined;
+}): boolean {
+  const signedIn = !args.identity.isAnon && args.identity.accountId !== null;
+  const facts = resolveAccessFacts({
+    signedIn,
+    accountId: args.identity.accountId,
+    subscription: null,
+    nowMs: args.nowMs,
+    graceMs: 0,
+    confirmedAtMs: args.nowMs,
+    billingEnabled: false,
+  });
+  return decideGrant({
+    actorId: args.identity.actorId,
+    policy: policyAt(DEFAULT_PERMISSION_POLICY, args.nowMs),
+    facts,
+    key: args.key,
+    scope: args.scope,
+  }).allowed;
+}
 
 export async function scopedDeciderForActor(
   db: AccessReader,

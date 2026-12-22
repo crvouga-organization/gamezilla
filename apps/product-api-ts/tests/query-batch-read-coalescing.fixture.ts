@@ -1,12 +1,87 @@
 import { createHash } from 'node:crypto';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
 
+export type QueryMetrics = {
+  readonly statements: string[];
+  waves: number;
+  maxWaveStatements: number;
+};
+
+export function createMetrics(): QueryMetrics {
+  return { statements: [], waves: 0, maxWaveStatements: 0 };
+}
+
+export function resetMetrics(metrics: QueryMetrics): void {
+  metrics.statements.length = 0;
+  metrics.waves = 0;
+  metrics.maxWaveStatements = 0;
+}
+
+export function countingSqlClient(
+  inner: SqlClient,
+  metrics: QueryMetrics
+): SqlClient {
+  let inFlight = 0;
+  let waveStatements = 0;
+  return propagateRequestMeta(inner, {
+    ...('dbScope' in inner && inner.dbScope !== undefined
+      ? { dbScope: inner.dbScope }
+      : {}),
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    query: (q) => {
+      if (inFlight === 0) {
+        metrics.waves += 1;
+        waveStatements = 0;
+      }
+      inFlight += 1;
+      waveStatements += 1;
+      if (waveStatements > metrics.maxWaveStatements) {
+        metrics.maxWaveStatements = waveStatements;
+      }
+      metrics.statements.push(q.sql);
+      return inner.query(q).finally(() => {
+        inFlight -= 1;
+      });
+    },
+    run: (q) => inner.run(q),
+    prepare: (q) => inner.prepare(q),
+    transaction: (fn, mode) => inner.transaction(fn, mode),
+  });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function parseQueryResponseBody(value: unknown): {
+  readonly responses: readonly Record<string, unknown>[];
+} {
+  if (!isRecord(value) || !Array.isArray(value['responses'])) {
+    throw new Error('expected { responses: [...] }');
+  }
+  const responses: Record<string, unknown>[] = [];
+  for (const item of value['responses']) {
+    if (!isRecord(item)) throw new Error('expected response record');
+    responses.push(item);
+  }
+  return { responses };
+}
+
+export function stripCheckpoint(
+  entry: Record<string, unknown>
+): Record<string, unknown> {
+  const { checkpoint: _ignored, ...rest } = entry;
+  return rest;
+}
+
 export const ACTOR_ID = '11111111-1111-4111-8111-111111111111';
-const SIGNED_IN_ID = '33333333-3333-4333-8333-333333333333';
+export const SIGNED_IN_ID = '33333333-3333-4333-8333-333333333333';
 export const OTHER_USER_ID = '44444444-4444-4444-8444-444444444444';
 const IDP_USER_ID = '55555555-5555-4555-8555-555555555555';
 const SYNTHETIC_ACCOUNT_ID = '66666666-6666-4666-8666-666666666666';

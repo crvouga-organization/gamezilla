@@ -23,6 +23,11 @@ import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema
 import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { enforceEntitySql, toRowQuery } from './enforce-query-sql';
+import {
+  runGroupedQueryWith,
+  type SpeculativeRun,
+  startSpeculativeRun,
+} from './run-grouped-query';
 import type { ComposedQueryEnv } from './run-result-query';
 import { runResultQuery } from './run-result-query';
 import {
@@ -133,7 +138,7 @@ class QueryLimitExceeded extends Error {
   }
 }
 
-type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
+export type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
 
 export async function runQuery(
   deps: RunQueryDeps,
@@ -311,7 +316,7 @@ type SharedCacheContext = {
   readonly seq: Promise<string | null>;
 };
 
-type SharedCacheResolution =
+export type SharedCacheResolution =
   | {
       readonly hit: SharedQueryCacheEntry;
       readonly write: SharedCacheContext;
@@ -347,7 +352,7 @@ async function resolveSharedCache(
   return { hit: null, write };
 }
 
-type PreparedQuery = {
+export type PreparedQuery = {
   readonly params: unknown;
   readonly env: QueryCtx['env'];
   readonly limit: number;
@@ -355,47 +360,6 @@ type PreparedQuery = {
   readonly lastHash: string | undefined;
   readonly checkpoint: string;
 };
-
-type Preparation =
-  | { readonly response: QueryResponse }
-  | { readonly prepared: PreparedQuery };
-
-async function prepareQuery(
-  deps: RunQueryDeps,
-  def: QueryDef<unknown>,
-  input: RunQueryInput
-): Promise<Preparation> {
-  const paramsSchema = def.params;
-  assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
-  const parsedParams = await parseStandardSchema(paramsSchema, input.params);
-  if (!parsedParams.ok) return { response: { status: 'denied' } };
-  const params = parsedParams.value;
-  const limit = def.limit ?? DEFAULT_QUERY_LIMIT;
-  const env = authEnv(deps.auth);
-  const [authorized, shared] = await Promise.all([
-    isAuthorized(deps, def, env, params),
-    resolveSharedCache(deps, def, params),
-  ]);
-  if (!authorized) {
-    return { response: { status: 'denied' } };
-  }
-
-  const checkpoint = deps.nextCheckpoint();
-  const { lastHash } = input;
-  if (shared !== null && shared.hit !== null) {
-    return { response: responseFromCached(shared.hit, lastHash, checkpoint) };
-  }
-  return {
-    prepared: {
-      params,
-      env,
-      limit,
-      shared: shared?.write ?? null,
-      lastHash,
-      checkpoint,
-    },
-  };
-}
 
 async function finishQuery(
   deps: RunQueryDeps,
@@ -423,10 +387,91 @@ async function finishQuery(
 function runPrepared(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
-  prepared: PreparedQuery
+  prepared: Pick<PreparedQuery, 'env' | 'limit' | 'params'>
 ): Promise<QueryTables> {
   const { env, limit, params } = prepared;
   return def.run(enforcedCtx(deps, env, limit), params);
+}
+
+async function resolveDefinedTables(
+  deps: RunQueryDeps,
+  def: QueryDef<unknown>,
+  prepared: PreparedQuery,
+  speculative: Promise<SpeculativeRun<QueryTables>> | undefined
+): Promise<QueryTables> {
+  if (speculative === undefined) return runPrepared(deps, def, prepared);
+  const outcome = await speculative;
+  if (!outcome.ok) throw outcome.error;
+  return outcome.value;
+}
+
+function runDirectDefinedQuery(
+  deps: RunQueryDeps,
+  def: QueryDef<unknown>,
+  input: RunQueryInput,
+  parsed: {
+    readonly params: unknown;
+    readonly env: QueryCtx['env'];
+    readonly limit: number;
+  }
+): Promise<QueryResponse> {
+  if (!(def.allowAnon === true || deps.auth.actorId.length > 0)) {
+    return Promise.resolve({ status: 'denied' });
+  }
+  const sharedPromise = resolveSharedCache(deps, def, parsed.params);
+  const tablesPromise = runPrepared(deps, def, parsed);
+  return Promise.all([sharedPromise, tablesPromise]).then(([shared, tables]) =>
+    finishQuery(
+      deps,
+      def,
+      {
+        ...parsed,
+        shared: shared?.write ?? null,
+        lastHash: input.lastHash,
+        checkpoint: deps.nextCheckpoint(),
+      },
+      tables
+    )
+  );
+}
+
+async function runGatedDefinedQuery(
+  deps: RunQueryDeps,
+  def: QueryDef<unknown>,
+  input: RunQueryInput,
+  parsed: {
+    readonly params: unknown;
+    readonly env: QueryCtx['env'];
+    readonly limit: number;
+    readonly warm: boolean;
+  }
+): Promise<QueryResponse> {
+  const { params, env, limit, warm } = parsed;
+  const authPromise = isAuthorized(deps, def, env, params);
+  const sharedPromise = resolveSharedCache(deps, def, params);
+  const speculative = warm
+    ? undefined
+    : startSpeculativeRun(() => runPrepared(deps, def, { params, env, limit }));
+  const [authorized, shared] = await Promise.all([authPromise, sharedPromise]);
+  if (!authorized) {
+    await speculative;
+    return { status: 'denied' };
+  }
+  const checkpoint = deps.nextCheckpoint();
+  if (shared !== null && shared.hit !== null) {
+    await speculative;
+    return responseFromCached(shared.hit, input.lastHash, checkpoint);
+  }
+  const prepared: PreparedQuery = {
+    params,
+    env,
+    limit,
+    shared: shared?.write ?? null,
+    lastHash: input.lastHash,
+    checkpoint,
+  };
+  const tables = await resolveDefinedTables(deps, def, prepared, speculative);
+  return finishQuery(deps, def, prepared, tables);
 }
 
 async function runDefinedQuery(
@@ -434,56 +479,41 @@ async function runDefinedQuery(
   def: QueryDef<unknown>,
   input: RunQueryInput
 ): Promise<QueryResponse> {
-  const preparation = await prepareQuery(deps, def, input);
-  if ('response' in preparation) return preparation.response;
-  const { prepared } = preparation;
-  const tables = await runPrepared(deps, def, prepared);
-  return finishQuery(deps, def, prepared, tables);
+  const paramsSchema = def.params;
+  assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
+  const parsedParams = await parseStandardSchema(paramsSchema, input.params);
+  if (!parsedParams.ok) return { status: 'denied' };
+  const params = parsedParams.value;
+  const limit = def.limit ?? DEFAULT_QUERY_LIMIT;
+  const env = authEnv(deps.auth);
+  const warm = hasWarmSharedCacheEntry(deps, def, params);
+  if (def.authorize === undefined && !warm) {
+    return runDirectDefinedQuery(deps, def, input, { params, env, limit });
+  }
+  return runGatedDefinedQuery(deps, def, input, { params, env, limit, warm });
 }
 
-async function readTogetherUnlessClipped(
-  deps: RunQueryDeps,
-  def: QueryDef<unknown>,
-  requests: readonly PreparedQuery[]
-): Promise<readonly QueryTables[] | null> {
-  const [first] = requests;
-  if (first === undefined) return [];
-  assert.defined(def.runMany, `Query ${def.name}: runMany missing`);
-  const limit = first.limit * requests.length;
-  const ctx = enforcedCtx(deps, first.env, limit);
-  let clipped = false;
-  const tables = await def.runMany(
-    {
-      env: ctx.env,
-      db: propagateRequestMeta(deps.db, {
-        query: async (query: Sql<unknown>) => {
-          const rows = await ctx.db.query(query);
-          if (rows.length > limit) clipped = true;
-          return rows;
-        },
-      }),
-    },
-    requests.map((request) => request.params)
-  );
-  return clipped ? null : tables;
-}
+const GROUPED_QUERY_HELPERS = {
+  authEnv,
+  enforcedCtx,
+  isAuthorized,
+  hasWarmSharedCacheEntry,
+  resolveSharedCache,
+  responseFromCached,
+  runPrepared,
+};
 
 export async function runGroupedQuery(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   inputs: readonly RunQueryInput[]
 ): Promise<QueryResponse[]> {
-  const preparations = await Promise.all(
-    inputs.map((input) => prepareQuery(deps, def, input))
+  const { preparations, together } = await runGroupedQueryWith(
+    GROUPED_QUERY_HELPERS,
+    deps,
+    def,
+    inputs
   );
-  const requests = preparations.flatMap((preparation) =>
-    'prepared' in preparation ? [preparation.prepared] : []
-  );
-  const together =
-    (await readTogetherUnlessClipped(deps, def, requests)) ??
-    (await Promise.all(
-      requests.map((request) => runPrepared(deps, def, request))
-    ));
   let next = 0;
   return Promise.all(
     preparations.map((preparation) => {
