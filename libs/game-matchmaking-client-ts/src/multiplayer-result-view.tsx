@@ -51,11 +51,19 @@ function AcceptRematchButton(props: {
       label={
         <Show
           when={props.match.game.rematchVotes}
-          fallback={<Trans>Accept the multiplayer rematch</Trans>}
+          fallback={
+            <Trans>
+              Accept
+              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
+              rematch
+            </Trans>
+          }
         >
           {(votes) => (
             <Trans>
-              Accept the multiplayer rematch ({votes().agreed}/{votes().total})
+              Accept
+              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
+              rematch ({votes().agreed}/{votes().total})
             </Trans>
           )}
         </Show>
@@ -256,17 +264,19 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             name={t`What next`}
             dataSet={{
               phase:
-                props.game.newOpponent && props.game.rematch === 'offer'
+                props.game.newOpponent &&
+                (props.game.rematch === 'offer' ||
+                  props.game.rematch === 'offered')
                   ? 'rematch-available'
                   : props.game.rematch,
             }}
           >
             <RematchSecondary match={props} />
+            <Review match={props} />
+            <Flip match={props} />
             <Show when={props.game.rematch === 'answer'}>
               <NewOpponent match={props} />
             </Show>
-            <Review match={props} />
-            <Flip match={props} />
           </TurnActions>
         }
         history={

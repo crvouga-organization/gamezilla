@@ -1,4 +1,5 @@
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -42,9 +43,11 @@ export function GameCountdown(props: {
       >
         <span class={`${styles['countdownLabel']} min-w-0`}>
           <span class="text textCaption col-start-1 row-start-1">
-            {seconds() === 0
-              ? (props.expiredLabel ?? props.label)
-              : props.label}
+            <SwapText>
+              {seconds() === 0
+                ? (props.expiredLabel ?? props.label)
+                : props.label}
+            </SwapText>
           </span>
           <For each={props.labelRoom ?? []}>
             {(words) => (
