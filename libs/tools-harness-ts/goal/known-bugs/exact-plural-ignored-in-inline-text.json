@@ -1,0 +1,4 @@
+{
+  "summary": "The compiler for text built into the app kept the equals sign of an exact plural case, so '=1' never matched a count of one. Until the English catalogue had downloaded, friend activity read 'Made 1 new friends' in place of 'Made a new friend'.",
+  "regressionTest": "libs/app-root-shared-ts/tests/i18n-inline-compiler.test.ts"
+}

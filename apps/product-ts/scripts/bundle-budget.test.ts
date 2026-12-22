@@ -50,11 +50,11 @@ test('the navigation budget catches growth across many chunks without charging s
     ...WITHIN,
     {
       path: 'assets/a.js',
-      bytes: 500_000,
+      bytes: 400_000,
       imports: ['assets/c.js', 'assets/vendor-b.js'],
     },
-    { path: 'assets/b.js', bytes: 600_000, imports: ['assets/c.js'] },
-    { path: 'assets/c.js', bytes: 550_000 },
+    { path: 'assets/b.js', bytes: 500_000, imports: ['assets/c.js'] },
+    { path: 'assets/c.js', bytes: 500_000 },
   ];
   const violations = (bytes: number) =>
     bundleBudgetViolations(
@@ -64,7 +64,7 @@ test('the navigation budget catches growth across many chunks without charging s
   expect(violations(50_000)).toEqual([]);
   const [violation] = violations(50_001);
   expect(violation).toContain('navigation code');
-  expect(violation).toContain('exceeds the 1700000 byte budget by 1');
+  expect(violation).toContain('exceeds the 1450000 byte budget by 1');
 });
 
 test('search cannot pull the room or its games into the first tab switch', () => {
