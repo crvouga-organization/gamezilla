@@ -7,7 +7,7 @@ import type {
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
-export type RecordedCall =
+type RecordedCall =
   | {
       readonly kind: 'query';
       readonly sql: string;

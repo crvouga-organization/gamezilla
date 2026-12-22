@@ -12,7 +12,7 @@ export type ArenaState = {
 };
 export type ArenaCommand = { readonly round: number; readonly turn: string };
 
-export const ARENA_ROUND_TICKS = 30;
+const ARENA_ROUND_TICKS = 30;
 export const ARENA_GRACE_MS = 100;
 const sides = ['white', 'black', 'red'] as const;
 const schema = z

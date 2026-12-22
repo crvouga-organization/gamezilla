@@ -6,9 +6,9 @@ import {
 import { type Accessor, createSignal } from 'solid-js';
 import { WINDOW_TAB_BAR_HEIGHT } from './window-manager-types';
 
-export const WINDOW_DRAG_THRESHOLD = 6;
+const WINDOW_DRAG_THRESHOLD = 6;
 
-export type WindowDragState = {
+type WindowDragState = {
   readonly panel: string;
   readonly x: number;
   readonly y: number;

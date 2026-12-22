@@ -18,7 +18,7 @@ export const MultiplayerDeadline = messages(
     value['gameId'].length > 0
 );
 
-export const LIVE_MATCH_PROJECTION_MS = 5_000;
+const LIVE_MATCH_PROJECTION_MS = 5_000;
 
 export async function scheduleMultiplayerDeadline(
   tx: SqlTx,

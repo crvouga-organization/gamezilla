@@ -1,4 +1,4 @@
-export type RoomNamespace = {
+type RoomNamespace = {
   idFromName(name: string): object;
   get(id: object): {
     fetch: (request: Request) => Promise<Response>;

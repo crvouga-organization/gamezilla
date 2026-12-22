@@ -45,9 +45,7 @@ export function indexFingerprintName(
   return name;
 }
 
-export function isPackageIndexName(
-  name: string
-): name is PackagePrefixedIndexName {
+function isPackageIndexName(name: string): name is PackagePrefixedIndexName {
   return INDEX_NAME_RE.test(name);
 }
 

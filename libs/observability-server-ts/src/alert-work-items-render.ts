@@ -5,7 +5,7 @@ import type {
 } from './alert-work-items';
 import { redact } from './alert-work-items';
 
-export const LOG_MARKER = 'HEALTH_ALERTS_V1';
+const LOG_MARKER = 'HEALTH_ALERTS_V1';
 
 export function encodeLogBlock(doc: WorkItemsDocument): string {
   return `${LOG_MARKER} ${Buffer.from(JSON.stringify(doc), 'utf8').toString('base64')}`;

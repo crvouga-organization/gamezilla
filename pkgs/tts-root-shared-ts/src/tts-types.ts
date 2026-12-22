@@ -1,6 +1,6 @@
 import type { Voice } from './tts-voice';
 
-export const TTS_AUDIO_FORMATS = ['mp3', 'wav'] as const;
+const TTS_AUDIO_FORMATS = ['mp3', 'wav'] as const;
 export type TtsAudioFormat = (typeof TTS_AUDIO_FORMATS)[number];
 
 export type TtsSynthesizeRequest = {

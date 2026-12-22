@@ -3,15 +3,22 @@ import { showGameSessions } from '@libs/game-session-harness-ts/game-navigation'
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
-function menuThatMovesOn(firstHandle: string, tapDurationMs: number) {
+function menuThatMovesOn(
+  firstHandle: string,
+  tapDurationMs: number,
+  busy = false
+) {
   let moved = false;
   let now = 0;
   const shown = (handle: string): boolean =>
     handle === (moved ? 'game-session-content' : firstHandle);
   const node = (handle: string) => ({
     isVisible: () => Promise.resolve(shown(handle)),
+    attribute: (name: string) =>
+      Promise.resolve(busy && name === 'aria-busy' ? 'true' : null),
     layout: () => Promise.resolve(null),
     tap: () => {
+      if (busy) throw new Error('Repeated a pending menu tap');
       moved = true;
       now += tapDurationMs;
       return Promise.reject(
@@ -33,6 +40,7 @@ function menuThatMovesOn(firstHandle: string, tapDurationMs: number) {
         starvedAdvances: () => 0,
       },
       advanceTime: async (ms: number) => {
+        if (busy) moved = true;
         now += ms;
       },
       waitForIdle: () => Promise.resolve(),
@@ -59,4 +67,15 @@ describe('reaching the game sessions of a space', () => {
       showGameSessions(game, 'bob', 'some-game')
     ).resolves.toBeUndefined();
   });
+});
+
+test('a pending tile or game choice finishes without a second tap', async () => {
+  for (const handle of [
+    Handles.gameMenu('some-game'),
+    Handles.gameChoice('vs-human'),
+  ]) {
+    await expect(
+      showGameSessions(menuThatMovesOn(handle, 0, true), 'bob', 'some-game')
+    ).resolves.toBeUndefined();
+  }
 });

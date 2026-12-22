@@ -9,7 +9,7 @@ import {
   READ_FRAME_MONITOR_SCRIPT,
 } from './chrome-frame-monitor';
 
-export type FrameSummary = {
+type FrameSummary = {
   readonly lagging: number;
   readonly frozen: number;
   readonly worstMs: number;

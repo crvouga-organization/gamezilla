@@ -9,7 +9,7 @@ import * as z from 'zod';
 import { dismissOwnNotification } from './dismiss-notification';
 import type { NotificationsErrorCode } from './notifications-errors';
 
-export const NOTIFICATION_NOT_FOUND: NotificationsErrorCode =
+const NOTIFICATION_NOT_FOUND: NotificationsErrorCode =
   'NOTIFICATIONS_NOT_FOUND';
 
 export const notificationRef = z.object({

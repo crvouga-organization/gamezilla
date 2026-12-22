@@ -9,7 +9,7 @@ import type { HttpFetch } from './types';
 
 export type OriginAvailabilityPhase = 'unavailable' | 'probing' | 'available';
 
-export type OriginAvailabilityKind = 'health' | 'always';
+type OriginAvailabilityKind = 'health' | 'always';
 
 export type OriginAvailabilitySnapshot = {
   readonly phase: OriginAvailabilityPhase;

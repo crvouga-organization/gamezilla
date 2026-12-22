@@ -1,4 +1,4 @@
-export type AssistantClockHandle = {
+type AssistantClockHandle = {
   cancel(): void;
 };
 

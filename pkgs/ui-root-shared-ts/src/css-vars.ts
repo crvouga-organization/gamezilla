@@ -142,7 +142,7 @@ export const GAME_SURFACE_NAMES = [
 
 export type GameSurfaceName = (typeof GAME_SURFACE_NAMES)[number];
 
-export type GameSurfaceTokens = {
+type GameSurfaceTokens = {
   readonly background: ColorTokenName;
   readonly surface: ColorTokenName;
   readonly surfaceMuted: ColorTokenName;
@@ -221,9 +221,7 @@ function buildGameSurface(spec: GameSurfaceSpec): GameSurfaceTokens {
   };
 }
 
-export const GAME_SURFACES: Readonly<
-  Record<GameSurfaceName, GameSurfaceTokens>
-> = {
+const GAME_SURFACES: Readonly<Record<GameSurfaceName, GameSurfaceTokens>> = {
   numberlink: buildGameSurface({
     canvas: 'gameNumberlinkCanvas',
     surface: 'gameNumberlinkSurface',

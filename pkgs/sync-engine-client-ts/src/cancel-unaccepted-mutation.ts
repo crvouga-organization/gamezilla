@@ -27,7 +27,7 @@ export type CancellationEngine = {
 
 export type MutationCancellation = 'cancelled' | 'not_cancellable';
 
-export type CancelUnacceptedDeps = {
+type CancelUnacceptedDeps = {
   readonly db: SqlClient;
   readonly bus: TableChangeBus;
   readonly registry: MutationRegistrySource;
@@ -57,7 +57,7 @@ async function withdrawQueuedServerMutation(
   });
 }
 
-export async function cancelUnacceptedMutation(
+async function cancelUnacceptedMutation(
   deps: CancelUnacceptedDeps,
   mutationId: string
 ): Promise<MutationCancellation> {

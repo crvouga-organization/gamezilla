@@ -6,7 +6,7 @@ import type { BrowserBugReportsOptions, EarlyErrorRecord } from './wall-boot';
 
 const BUG_REPORT_REQUEST_EVENT = 'bug-report:open';
 const BUG_REPORT_PICK_EVENT = 'bug-report:pick';
-export const FEEDBACK_READY_EVENT = 'feedback:app-usable';
+const FEEDBACK_READY_EVENT = 'feedback:app-usable';
 const FALLBACK_BOOT_MS = 60_000;
 
 type EarlyBuffers = {

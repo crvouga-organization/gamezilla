@@ -45,7 +45,7 @@ function takenFromDevice(day: string, reporterId: string): string {
   return `limits/${day}/reporters/${reporterId}/`;
 }
 
-export function objectStoreBugReportRecords(
+function objectStoreBugReportRecords(
   store: ObjectStore,
   clock: Clock
 ): BugReportRecords {

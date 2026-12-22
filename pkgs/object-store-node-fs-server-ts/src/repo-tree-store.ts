@@ -1,10 +1,8 @@
-import { join } from 'node:path';
-
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { createNodeFsObjectStore } from './impl-node-fs';
 import { wallNodeFs } from './wall-node-fs';
 
-export const REPO_TREE_SKIP_DIRS: ReadonlySet<string> = new Set([
+const REPO_TREE_SKIP_DIRS: ReadonlySet<string> = new Set([
   'node_modules',
   'dist',
   '.git',
@@ -29,13 +27,5 @@ export function createRepoTreeObjectStore(
     fs: wallNodeFs(),
     layout: 'tree',
     skipDirNames: args.skipDirNames ?? REPO_TREE_SKIP_DIRS,
-  });
-}
-
-export function createRepoTreeObjectStoreFromScriptsDir(
-  scriptsDirname: string
-): ObjectStore {
-  return createRepoTreeObjectStore({
-    rootDir: join(scriptsDirname, '../..'),
   });
 }

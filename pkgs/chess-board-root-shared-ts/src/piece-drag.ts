@@ -37,7 +37,7 @@ export type PieceDragClasses = {
   readonly lifted: string;
 };
 
-export type PieceDragBegin = {
+type PieceDragBegin = {
   readonly element: HTMLElement;
   readonly clientX: number;
   readonly clientY: number;

@@ -51,7 +51,7 @@ export type AttemptCommand = z.infer<typeof attemptCommandSchema>;
 
 export const ATTEMPT_HISTORY_KEYFRAME = 32;
 
-export const attemptHistorySchema = z
+const attemptHistorySchema = z
   .object({
     entries: z
       .array(

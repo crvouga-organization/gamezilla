@@ -12,7 +12,7 @@ export type StubInput = {
 
 export type StubSlice = { readonly index: number; readonly count: number };
 
-export function sliceSuffix(slice: StubSlice | undefined): string {
+function sliceSuffix(slice: StubSlice | undefined): string {
   return slice === undefined
     ? ''
     : `-s${String(slice.index)}of${String(slice.count)}`;

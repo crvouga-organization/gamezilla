@@ -77,7 +77,7 @@ export function sessionEndingEvent(game: GameSession): TableCue | null {
 const COUNTDOWN_WINDOW_MS = 5000;
 const MAX_WARNED_SESSIONS = 64;
 
-export function sessionLowOnTimeThresholdMs(minutes: number): number {
+function sessionLowOnTimeThresholdMs(minutes: number): number {
   if (minutes <= 2) return 10_000;
   if (minutes <= 5) return 20_000;
   if (minutes <= 15) return 30_000;

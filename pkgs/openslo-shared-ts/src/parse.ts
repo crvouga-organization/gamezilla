@@ -29,8 +29,8 @@ export type ParseResult =
   | { readonly ok: true; readonly doc: OpenSloDoc }
   | { readonly ok: false; readonly issues: readonly string[] };
 
-export const API_VERSION = 'openslo/v1';
-export const SUPPORTED_KINDS: readonly string[] = [
+const API_VERSION = 'openslo/v1';
+const SUPPORTED_KINDS: readonly string[] = [
   'SLI',
   'SLO',
   'AlertPolicy',

@@ -11,8 +11,6 @@ export type BlobRecord = {
   readonly expires_at: string;
 };
 
-export type BlobDb = Pick<SqlClient, 'query' | 'run'>;
-
 export const isoOf = (ms: number): string => new Date(ms).toISOString();
 
 export async function readBlobRecord(

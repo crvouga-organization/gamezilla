@@ -41,7 +41,7 @@ export function generateCases(decision: DmnDecision): DecisionCase[] {
   }));
 }
 
-export function caseId(input: DecisionInput): string {
+function caseId(input: DecisionInput): string {
   const parts = Object.entries(input).map(
     ([name, value]) => `${name}=${String(value)}`
   );

@@ -13,7 +13,7 @@ export type TlcRun = {
   readonly distinctStates: number | null;
 };
 
-export function parseDistinctStates(output: string): number | null {
+function parseDistinctStates(output: string): number | null {
   const states = [...output.matchAll(/(\d[\d,]*) distinct states found/g)].at(
     -1
   );

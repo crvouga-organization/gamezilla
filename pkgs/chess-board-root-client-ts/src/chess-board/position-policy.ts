@@ -10,9 +10,7 @@ import type { Accessor } from 'solid-js';
 
 export const FAST_SLIDE_MS = 80;
 
-export type CoordinatePlacement = NonNullable<
-  ChessBoardProps['coordinatePlacement']
->;
+type CoordinatePlacement = NonNullable<ChessBoardProps['coordinatePlacement']>;
 
 export type ChessBoardLook = {
   readonly coordinates: Accessor<boolean>;

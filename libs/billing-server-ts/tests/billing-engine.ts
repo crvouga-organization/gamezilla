@@ -27,12 +27,12 @@ import { offerBilling, openBillingDb } from './billing-db';
 
 export const NOW_MS = 1_800_000_000_000;
 
-export type Submitted = {
+type Submitted = {
   readonly mutationId: string;
   readonly refused: { readonly code: string; readonly message: string } | null;
 };
 
-export type BillingEngine = {
+type BillingEngine = {
   readonly db: SqlClient;
   readonly notified: string[];
   readonly submit: <A, R>(
@@ -52,7 +52,7 @@ export type BillingEngine = {
   readonly dispose: () => Promise<void>;
 };
 
-export type BillingEngineOptions = {
+type BillingEngineOptions = {
   readonly adapters: readonly MembershipBilling[] | null;
   readonly checkout?: string;
   readonly accountId?: string | null;
@@ -178,7 +178,7 @@ function outcomeReaderFor(parts: EngineParts): BillingEngine['outcomeOf'] {
   };
 }
 
-export async function openBillingEngine(
+async function openBillingEngine(
   options: BillingEngineOptions
 ): Promise<BillingEngine> {
   const db = options.db ?? (await openBillingDb());

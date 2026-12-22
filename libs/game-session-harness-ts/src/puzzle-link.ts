@@ -10,13 +10,7 @@ import {
   scenarioAction,
 } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { readPuzzleOnBoard } from './puzzle-probe';
-import {
-  isPuzzleLimitShown,
-  isPuzzleOfflineNoticeShown,
-} from './puzzle-screen-observations';
 import { reachPuzzleCommand } from './puzzle-screen-shared';
 
 const WAIT_MS = 15_000;
@@ -88,27 +82,6 @@ export async function isPuzzleLinkUnavailableVisible(
 ): Promise<boolean> {
   const ui = await actorUi(s, actorId);
   return ui.get(Handles.chessPuzzleLinkUnavailable).isVisible();
-}
-
-export type PuzzleLinkOutcome =
-  | 'linked'
-  | 'dailyLimit'
-  | 'unavailable'
-  | 'offline'
-  | 'other';
-
-export async function readPuzzleLinkOutcome(
-  s: ProductHarness,
-  actorId: string,
-  puzzleId: string
-): Promise<PuzzleLinkOutcome> {
-  await bringToFront(s, actorId);
-  if (await isPuzzleLinkUnavailableVisible(s, actorId)) return 'unavailable';
-  if (await isPuzzleOfflineNoticeShown(s, actorId)) return 'offline';
-  if (await isPuzzleLimitShown(s, actorId)) return 'dailyLimit';
-  return (await readPuzzleOnBoard(s, actorId)) === puzzleId
-    ? 'linked'
-    : 'other';
 }
 
 export const PUZZLE_LINK_ACTIONS = [sharePuzzleLink, openPuzzleLink];

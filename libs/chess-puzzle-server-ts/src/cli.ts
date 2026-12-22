@@ -9,17 +9,17 @@ const CHESS_PACKAGE_ROOT = resolve(
   '../../chess-puzzle-client-ts/src'
 );
 
-export const DEFAULT_PUZZLE_URL =
+const DEFAULT_PUZZLE_URL =
   'https://database.lichess.org/lichess_db_puzzle.csv.zst';
 export const DEFAULT_CACHE_DIR = join(CHESS_PACKAGE_ROOT, '.cache', 'lichess');
 
-export const DEFAULT_BATCH_SIZE = 2000;
-export const DEFAULT_PACE_MS = 0;
-export const DEFAULT_CHECKPOINT_EVERY = 0;
-export const DEFAULT_PROGRESS_EVERY = 50;
-export const DEFAULT_DEFER_INDEXES = true;
+const DEFAULT_BATCH_SIZE = 2000;
+const DEFAULT_PACE_MS = 0;
+const DEFAULT_CHECKPOINT_EVERY = 0;
+const DEFAULT_PROGRESS_EVERY = 50;
+const DEFAULT_DEFER_INDEXES = true;
 
-export type ProfileName = 'auto' | 'fast' | 'managed';
+type ProfileName = 'auto' | 'fast' | 'managed';
 
 export type Cli = {
   source: string;

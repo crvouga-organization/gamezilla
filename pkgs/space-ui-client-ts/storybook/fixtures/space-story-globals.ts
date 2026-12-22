@@ -57,12 +57,12 @@ export const SPACE_STORY_PLAY_FIXTURE: Readonly<
   'word-tiles': 'wordTiles',
 };
 
-export type SpaceStoryBarAction = {
+type SpaceStoryBarAction = {
   readonly name: string | RegExp;
   readonly enabled: boolean;
 };
 
-export function spaceStoryBarActions(
+function spaceStoryBarActions(
   viewpoint: SpaceStoryViewpoint
 ): readonly SpaceStoryBarAction[] {
   const host = viewpoint.seat === 'host';

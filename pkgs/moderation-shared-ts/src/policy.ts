@@ -11,7 +11,7 @@ export type ModerationSubject = {
   readonly id: string;
 };
 
-export type MaskStrategy =
+type MaskStrategy =
   | {
       readonly kind: 'alias';
       readonly alias: (subject: ModerationSubject) => string;

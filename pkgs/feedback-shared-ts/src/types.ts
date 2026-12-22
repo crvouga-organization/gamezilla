@@ -23,7 +23,7 @@ export type DebugEvent = {
   readonly text: string;
 };
 
-export type DebugInfo = {
+type DebugInfo = {
   readonly events: readonly DebugEvent[];
   readonly details: readonly Diagnostic[];
 };
@@ -125,7 +125,7 @@ export type BugReportRecords = {
   check(): Promise<void>;
 };
 
-export type BugReportAttachment = {
+type BugReportAttachment = {
   readonly contentType: string;
   readonly body: ReadableStream<Uint8Array>;
   readonly size: number;

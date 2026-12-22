@@ -63,7 +63,7 @@ function focusedSquare(target: EventTarget | null): Square | undefined {
   return square !== undefined && isSquare(square) ? square : undefined;
 }
 
-export function squareName(square: Square, position: Position): string {
+function squareName(square: Square, position: Position): string {
   const piece = position[indexFromSquare(square)];
   return piece === null || piece === undefined
     ? `${square}, empty`

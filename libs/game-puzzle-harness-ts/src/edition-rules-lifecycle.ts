@@ -29,12 +29,12 @@ async function riverEditions(
     .toSorted((a, b) => a.edition - b.edition);
 }
 
-export const setupEditionRules = defineAction({
+const setupEditionRules = defineAction({
   name: 'setupEditionRules',
   act: (s: ContentHarness) => arrangePublishedContent.act(s, 'River'),
 });
 
-export const publishRiverEdition = defineAction({
+const publishRiverEdition = defineAction({
   name: 'publishRiverEdition',
   act: async (s: ContentHarness) => {
     const editor = currentContentEditor(s, ALICE);
@@ -48,7 +48,7 @@ export const publishRiverEdition = defineAction({
   },
 });
 
-export const startRiverEdition = defineAction({
+const startRiverEdition = defineAction({
   name: 'startRiverEdition',
   act: async (s: ContentHarness, index: number) => {
     const edition = (await riverEditions(s, BOB))[index];
@@ -65,7 +65,7 @@ export const startRiverEdition = defineAction({
   },
 });
 
-export const resumeRiverEdition = defineAction({
+const resumeRiverEdition = defineAction({
   name: 'resumeRiverEdition',
   act: async (s: ContentHarness, index: number) => {
     const edition = (await riverEditions(s, BOB))[index];
@@ -88,35 +88,6 @@ export const resumeRiverEdition = defineAction({
     }
   },
 });
-
-export async function editionRulesState(s: ContentHarness) {
-  const rules = s.rules.version - 1;
-  const published = await riverEditions(s, ALICE);
-  const onPhone = await riverEditions(s, BOB);
-  const play = await readAttemptLibrary(contentClient(s, BOB).db);
-  const index = (sourceId: string) =>
-    published.findIndex((edition) => edition.id === sourceId);
-  const active = play.attempts.find(
-    (attempt) => attempt.id === s.playSelections.get(BOB)?.attemptId
-  );
-  const playing =
-    active === undefined || active.rules_version - 1 !== rules
-      ? -1
-      : index(active.source_id);
-  return {
-    editions: published.map((edition) => edition.rules_version - 1),
-    rules,
-    attempts: new Set(
-      play.attempts
-        .filter((attempt) => attempt.mode === 'ordinary')
-        .map((attempt) => index(attempt.source_id))
-    ),
-    activeAttempt: playing,
-    availableOnPhone: new Set(
-      onPhone.map((edition) => index(edition.id)).filter((at) => at >= 0)
-    ),
-  };
-}
 
 export const EDITION_RULES_LIFECYCLE_ACTIONS = [
   setupEditionRules,

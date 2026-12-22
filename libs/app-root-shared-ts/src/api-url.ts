@@ -21,7 +21,7 @@ function isProductionApiHostname(hostname: string): boolean {
   return hostname === apiHost();
 }
 
-export function productionApiUrlTigerExceptionEnabled(): boolean {
+function productionApiUrlTigerExceptionEnabled(): boolean {
   return viteEnv().VITE_ALLOW_PRODUCTION_API_URL === '1';
 }
 

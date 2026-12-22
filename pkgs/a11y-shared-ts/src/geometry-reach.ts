@@ -35,7 +35,7 @@ export function indexNodes(nodes: readonly GeometryNode[]): NodeIndex {
   return new Map(nodes.map((node) => [node.id, node]));
 }
 
-export function clipChain(
+function clipChain(
   node: GeometryNode,
   index: NodeIndex
 ): readonly GeometryNode[] {
@@ -82,7 +82,7 @@ function stepThrough(span: Span, clip: GeometryNode, axis: GeometryAxis): Span {
   return { start: frameStart, end: frameStart + length, kept: span.kept };
 }
 
-export function pageScrollsY(snapshot: GeometrySnapshot): boolean {
+function pageScrollsY(snapshot: GeometrySnapshot): boolean {
   const { overflowY, scrollHeight } = snapshot.page;
   if (overflowY === 'hidden' || overflowY === 'clip') return false;
   return scrollHeight > snapshot.viewport.height + GEOMETRY_TOLERANCE;

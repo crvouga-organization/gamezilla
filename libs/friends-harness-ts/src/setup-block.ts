@@ -12,7 +12,7 @@ import type { MutateResult } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 const VERDICT_MS = 5_000;
 
-export type ReadVerdict = () => Promise<MutateResult | null>;
+type ReadVerdict = () => Promise<MutateResult | null>;
 
 async function sendDeviceBlock(
   device: DeviceMutations,

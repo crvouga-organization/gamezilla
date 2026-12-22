@@ -131,7 +131,7 @@ function parseAxiomLine(line: string): TheoremAxioms | null {
   return { theorem, axioms: [] };
 }
 
-export function parseLeanAxioms(
+function parseLeanAxioms(
   output: string
 ): ReadonlyMap<string, readonly string[]> {
   const found = new Map<string, readonly string[]>();
@@ -258,7 +258,7 @@ const PULL_REQUEST_LIMITS: TlcLimits = {
   timeoutMs: TLC_TIMEOUT_MS,
 };
 
-export async function runTlc(
+async function runTlc(
   config: string,
   limits: TlcLimits = PULL_REQUEST_LIMITS
 ): Promise<TlcRun | { readonly error: string }> {

@@ -41,21 +41,19 @@ export function isJoinResult(value: unknown): value is JoinResult {
   );
 }
 
-export function isLeaveResult(value: unknown): value is LeaveResult {
+function isLeaveResult(value: unknown): value is LeaveResult {
   return (
     isObject(value) && 'removed' in value && typeof value.removed === 'boolean'
   );
 }
 
-export function isUpdateFormulasResult(
-  value: unknown
-): value is UpdateFormulasResult {
+function isUpdateFormulasResult(value: unknown): value is UpdateFormulasResult {
   return (
     isObject(value) && 'updated' in value && typeof value.updated === 'boolean'
   );
 }
 
-export function expectResult<T>(
+function expectResult<T>(
   value: unknown,
   isExpected: (candidate: unknown) => candidate is T,
   what: string
@@ -68,10 +66,6 @@ export function expectStatus(value: unknown): StatusResult | null {
   return value === null
     ? null
     : expectResult(value, isStatusResult, 'status result');
-}
-
-export function expectJoin(value: unknown): JoinResult {
-  return expectResult(value, isJoinResult, 'join result');
 }
 
 export function expectLeave(value: unknown): LeaveResult {

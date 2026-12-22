@@ -31,7 +31,7 @@ export type WordTilesPreview =
       readonly message: string;
     };
 
-export function refusalText(refusal: PlacementRefusal): string {
+function refusalText(refusal: PlacementRefusal): string {
   return {
     'no tiles': t`Place tiles from your rack on the board.`,
     'cell taken': t`That square already holds a tile.`,

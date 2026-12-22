@@ -21,7 +21,7 @@ import type {
   FrameStatus,
 } from './game-frame-view-types';
 
-export function captionLine(status: FrameStatus): string {
+function captionLine(status: FrameStatus): string {
   return status.sending ? t`Sending choice…` : status.description;
 }
 

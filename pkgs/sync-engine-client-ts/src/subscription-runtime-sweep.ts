@@ -63,7 +63,7 @@ export type SubscriptionSweepContext = {
   readonly retention: RetentionLimits;
 };
 
-export function markSweepFirst(entry: SweepEntry): void {
+function markSweepFirst(entry: SweepEntry): void {
   if (entry.firstDone) return;
   entry.firstDone = true;
   entry.resolveFirst();
@@ -76,7 +76,7 @@ function isHttpNetworkError(error: unknown): boolean {
   );
 }
 
-export function markFirstOnNetworkError(
+function markFirstOnNetworkError(
   active: readonly SweepEntry[],
   gens: Map<string, number>,
   ctx: Pick<SubscriptionSweepContext, 'isRunning'>

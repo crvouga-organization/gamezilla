@@ -55,19 +55,3 @@ export async function multiplayerEndingView(s: ProductHarness, actor: string) {
   }));
   return { result, gameId, position, ...leaving };
 }
-
-export async function multiplayerEndings(s: ProductHarness) {
-  const people = ['alice', 'bob'] as const;
-  const views = [];
-  for (const person of people)
-    views.push([person, await multiplayerEndingView(s, person)] as const);
-  return {
-    resultShown: new Map(views.map(([person, view]) => [person, view.result])),
-    abortOffered: new Set(
-      views.filter(([, view]) => view.abortOffered).map(([person]) => person)
-    ),
-    resignOffered: new Set(
-      views.filter(([, view]) => view.resignOffered).map(([person]) => person)
-    ),
-  };
-}

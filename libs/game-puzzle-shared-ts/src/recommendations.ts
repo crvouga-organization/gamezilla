@@ -1,6 +1,6 @@
 export const PUZZLE_MAX_RECOMMENDATIONS = 8;
 
-export type PuzzleRecommendation = {
+type PuzzleRecommendation = {
   readonly from: string;
   readonly to: string;
   readonly seq: number;

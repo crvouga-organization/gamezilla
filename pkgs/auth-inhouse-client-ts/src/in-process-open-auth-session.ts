@@ -9,11 +9,7 @@ import type {
 import type { HeadlessButton, HeadlessForm } from './headless-form';
 import { formSubmitBody, parseForms } from './headless-form';
 
-export type InProcessOpenAuthSessionFault =
-  | 'cancel'
-  | 'dismiss'
-  | 'blocked'
-  | null;
+type InProcessOpenAuthSessionFault = 'cancel' | 'dismiss' | 'blocked' | null;
 
 export type InProcessOpenAuthSessionConfig = {
   readonly fetch: HttpFetch;
@@ -178,13 +174,4 @@ async function walk(
     hop = submitHop({ submission, base: hop.url, config });
   }
   return { type: 'cancel' };
-}
-
-export function mapOpenAuthSessionError(
-  err: unknown
-): OpenAuthSessionResult | never {
-  if (err instanceof Error && err.message === AUTH_SSO_POPUP_BLOCKED_ERROR) {
-    throw err;
-  }
-  throw err;
 }

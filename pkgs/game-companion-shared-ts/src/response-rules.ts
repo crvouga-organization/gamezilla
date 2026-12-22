@@ -15,7 +15,7 @@ type Pace = {
   readonly rate?: number;
 };
 
-export const pacing = {
+const pacing = {
   ending: { interval: 0, cooldown: 1200 },
   solve: { interval: 0, cooldown: 2000 },
   hint: { interval: 0, cooldown: 1000 },

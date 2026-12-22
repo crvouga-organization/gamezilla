@@ -402,7 +402,7 @@ async function runProbeAttempt(
         attempt,
         expected: ctx.expected,
         retryable: ctx.retryable,
-        remainingMs: ctx.deadlineMs - io.now(),
+        remainingMs: () => ctx.deadlineMs - io.now(),
       },
       io.report
     );

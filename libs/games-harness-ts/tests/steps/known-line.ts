@@ -31,7 +31,7 @@ import { memoStrings } from './memo-values';
 
 const KNOWN_LINE = 'known-line';
 
-export function isSecretChoices(proposal: string | undefined): boolean {
+function isSecretChoices(proposal: string | undefined): boolean {
   return proposal !== undefined && splitCommittedProposal(proposal) !== null;
 }
 
@@ -99,21 +99,6 @@ export function secretChoiceRound(
   if (ply === undefined)
     throw new Error(
       `${game.label}: its known line has no round ${String(n)} of secret choices`
-    );
-  return ply;
-}
-
-export function roundAfterMoveBy(
-  game: TurnHarnessGame,
-  line: readonly string[],
-  side: GameSide
-): number {
-  const ply = secretChoiceRounds(line).find(
-    (round) => round > 0 && lineState(game, line, round).lastMover === side
-  );
-  if (ply === undefined)
-    throw new Error(
-      `${game.label}: no round of secret choices on its known line opens after the ${side} side's move`
     );
   return ply;
 }
@@ -189,7 +174,7 @@ export async function playToLastMove(
   await rememberGameSession(w);
 }
 
-export async function personOn(w: HarnessWorld, id: string): Promise<string> {
+async function personOn(w: HarnessWorld, id: string): Promise<string> {
   for (const person of ['alice', 'bob', 'carol', 'dave', 'eve'])
     if (
       (await w.s.read((s) => s.actors.has(person))) &&

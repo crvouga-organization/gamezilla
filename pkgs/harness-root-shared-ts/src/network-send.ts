@@ -61,7 +61,7 @@ function deliverCallback(
   };
 }
 
-export function deliverNow(state: NetworkState, args: MessageArgs): void {
+function deliverNow(state: NetworkState, args: MessageArgs): void {
   state.inFlight += 1;
   state.scheduler.scheduleAt(
     state.scheduler.clock.now(),

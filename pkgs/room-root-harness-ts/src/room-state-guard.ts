@@ -7,7 +7,7 @@ export type RejectionView = {
   readonly reason?: string;
 };
 
-export function isRoomState(value: unknown): value is RoomState {
+function isRoomState(value: unknown): value is RoomState {
   return isPlainRecord(value);
 }
 

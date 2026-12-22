@@ -1,12 +1,4 @@
-import {
-  actorUi,
-  ensureActor,
-  scenarioAction,
-} from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
-import { pongLocalView } from './pong-local-view';
-import { pongPaddlePlace } from './pong-shared-view';
-import { PONG_BOARD } from './pong-view';
+import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
 
 export const prepareLocalPongViewer = scenarioAction({
   name: 'prepareLocalPongViewer',
@@ -14,31 +6,3 @@ export const prepareLocalPongViewer = scenarioAction({
     await ensureActor(s, 'carol');
   },
 });
-
-export async function pongLocalCourts(s: ProductHarness) {
-  const alice = await pongLocalView(s, 'alice');
-  const gameShown = new Map<string, boolean>();
-  const controlledPaddles = new Map<string, Set<string>>();
-  const paddlePlace = new Map<string, string>();
-  for (const person of ['alice', 'carol']) {
-    const local = person === 'alice' ? alice : await pongLocalView(s, person);
-    const playing = local.localStage === 'playing';
-    gameShown.set(person, local.gameShown);
-    controlledPaddles.set(person, new Set(local.controlledPaddles));
-    paddlePlace.set(
-      person,
-      !playing
-        ? 'not playing'
-        : (await (await actorUi(s, person)).get(PONG_BOARD).isVisible())
-          ? await pongPaddlePlace(s, person, 'left', PONG_BOARD)
-          : 'not shown'
-    );
-  }
-  return {
-    localStage: alice.localStage,
-    localOpponent: alice.localOpponent,
-    gameShown,
-    controlledPaddles,
-    paddlePlace,
-  };
-}

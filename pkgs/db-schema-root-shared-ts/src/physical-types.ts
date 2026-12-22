@@ -1,14 +1,14 @@
 import { PG_TYPE_SQL, SQLITE_TYPE_SQL } from './type-map';
-import type { ColumnType, SqlitePhysicalType } from './types';
+import type { SqlitePhysicalType } from './types';
 
-export const ALLOWED_PG_PHYSICAL: ReadonlySet<string> = new Set([
+const ALLOWED_PG_PHYSICAL: ReadonlySet<string> = new Set([
   ...Object.values(PG_TYPE_SQL),
   'int4',
   'varchar',
   'character varying',
 ]);
 
-export const ALLOWED_SQLITE_PHYSICAL: ReadonlySet<string> = new Set([
+const ALLOWED_SQLITE_PHYSICAL: ReadonlySet<string> = new Set([
   ...Object.values(SQLITE_TYPE_SQL),
 ] satisfies SqlitePhysicalType[]);
 
@@ -47,12 +47,4 @@ export function normalizePhysicalSqlite(value: string): SqlitePhysicalType {
     return upper;
   }
   throw new Error(`invalid sqlite physical type '${value}'`);
-}
-
-export function defaultPhysicalPostgres(token: ColumnType): string {
-  return PG_TYPE_SQL[token];
-}
-
-export function defaultPhysicalSqlite(token: ColumnType): SqlitePhysicalType {
-  return SQLITE_TYPE_SQL[token];
 }

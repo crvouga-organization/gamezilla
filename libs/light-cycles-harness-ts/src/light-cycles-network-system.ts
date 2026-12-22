@@ -109,7 +109,7 @@ function resultLagOf(
   return completedArenaLagOf(final.position);
 }
 
-export function convergenceViolations(world: LightCyclesWorld): string[] {
+function convergenceViolations(world: LightCyclesWorld): string[] {
   const final = simulationRoomResult(world.kit.server.getCommittedState());
   return [...world.peers.values()].flatMap((peer) => {
     const client = world.kit.clients.get(peer.id);
@@ -124,7 +124,7 @@ export function convergenceViolations(world: LightCyclesWorld): string[] {
   });
 }
 
-export const devicesConverge = defineProperty({
+const devicesConverge = defineProperty({
   name: 'devices-converge',
   check: (world: LightCyclesWorld, _model: void, action) => {
     if (!settleArena.is(action)) return;
@@ -133,7 +133,7 @@ export const devicesConverge = defineProperty({
   },
 });
 
-export const LIGHT_CYCLES_NETWORK_ACTIONS = [
+const LIGHT_CYCLES_NETWORK_ACTIONS = [
   steerRider,
   forgeCommand,
   advanceArena,

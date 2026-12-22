@@ -75,7 +75,7 @@ export function createFaultController(): FaultController & {
 
 type Hooks = ReturnType<typeof createFaultController>;
 
-export function faultyClient(inner: SqlClient, hooks: Hooks): SqlClient {
+function faultyClient(inner: SqlClient, hooks: Hooks): SqlClient {
   return {
     connect: () => inner.connect(),
     disconnect: () => inner.disconnect(),

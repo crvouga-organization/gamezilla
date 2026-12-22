@@ -16,7 +16,7 @@ type Delivery = {
   readonly ms: number;
 };
 
-export function deliveries(faults: DeliveryFaults = {}): readonly Delivery[] {
+function deliveries(faults: DeliveryFaults = {}): readonly Delivery[] {
   const out: Delivery[] = [];
   const count = SPAN_MS / STEP_MS;
   for (let i = 0; i <= count; i++) {

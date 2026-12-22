@@ -14,8 +14,6 @@ import {
   startPuzzles,
 } from './puzzle-places';
 
-export { startPuzzles };
-
 import {
   type PuzzleProbe,
   readPickField,

@@ -6,7 +6,7 @@ export type Step = {
   readonly args: readonly unknown[];
 };
 
-export type RecordingMeta = {
+type RecordingMeta = {
   readonly system: string;
   readonly runtime?: string;
   readonly bigintSeed?: true;
@@ -79,7 +79,7 @@ function versionOf(value: unknown): unknown {
   return typeof value;
 }
 
-export function parseRecording(raw: string | Recording): Recording {
+function parseRecording(raw: string | Recording): Recording {
   const obj: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
   const version = versionOf(obj);
   if (version !== RECORDING_VERSION) {

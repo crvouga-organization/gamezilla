@@ -5,7 +5,7 @@ import { createEffect, createUniqueId, For, Show } from 'solid-js';
 import { Badge } from '../badge/index';
 import { useUiCue } from '../theme-context/index';
 
-export type SuggestionItem = {
+type SuggestionItem = {
   readonly key: string;
   readonly label: string;
   readonly detail?: string | undefined;

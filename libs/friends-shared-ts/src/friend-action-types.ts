@@ -1,5 +1,3 @@
-import type { JSX } from '@solidjs/web';
-
 import type { FriendshipStatus } from './friends-types';
 
 export type FriendActionPillsProps = {
@@ -19,7 +17,3 @@ export type FriendActionMutations = {
   readonly cancelRequest: () => Promise<void>;
   readonly unblock: () => Promise<void>;
 };
-
-export type FriendActionPillsComponent = (
-  props: FriendActionPillsProps
-) => JSX.Element;

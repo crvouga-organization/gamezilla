@@ -38,7 +38,7 @@ export type WindowManagerWindowProps = {
   readonly rect: WindowRect;
 };
 
-export function windowFrameStyle(rect: WindowRect): JSX.CSSProperties {
+function windowFrameStyle(rect: WindowRect): JSX.CSSProperties {
   const half = WINDOW_GAP / 2;
   return {
     left: `calc(${rect.left * 100}% + ${half}px)`,

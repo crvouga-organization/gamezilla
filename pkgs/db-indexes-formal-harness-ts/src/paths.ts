@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-export const PACKAGE_DIR = join(import.meta.dirname, '..');
+const PACKAGE_DIR = join(import.meta.dirname, '..');
 export const FORMAL_DIR = join(PACKAGE_DIR, 'formal');
 export const LEAN_DIR = join(FORMAL_DIR, 'lean');
 export const LEAN_SOURCE_DIR = join(LEAN_DIR, 'indexproofs');

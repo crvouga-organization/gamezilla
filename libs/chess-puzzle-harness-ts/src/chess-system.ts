@@ -11,7 +11,7 @@ import type { RoomApp } from '@pkgs/room-root-harness-ts/scenario-app';
 
 const ChessModule = createChessModule(() => 0);
 
-export const chessApp: RoomApp = {
+const chessApp: RoomApp = {
   module: ChessModule,
   domainOpArbs: () => [],
   toPayload: () => {

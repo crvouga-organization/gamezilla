@@ -10,18 +10,14 @@ import fc from 'fast-check';
 const arbIndex = (maxIndex: number): fc.Arbitrary<number> =>
   fc.integer({ min: -1, max: maxIndex });
 
-export const arbNdjsonResultFrame = (
-  maxIndex = 64
-): fc.Arbitrary<NdjsonResultFrame> =>
+const arbNdjsonResultFrame = (maxIndex = 64): fc.Arbitrary<NdjsonResultFrame> =>
   fc.record({
     frame: fc.constant('result' as const),
     index: arbIndex(maxIndex),
     result: arbJsonValue(2),
   });
 
-export const arbNdjsonErrorFrame = (
-  maxIndex = 64
-): fc.Arbitrary<NdjsonErrorFrame> =>
+const arbNdjsonErrorFrame = (maxIndex = 64): fc.Arbitrary<NdjsonErrorFrame> =>
   fc.record(
     {
       frame: fc.constant('error' as const),
@@ -34,7 +30,7 @@ export const arbNdjsonErrorFrame = (
     { requiredKeys: ['frame', 'index', 'status', 'message'] }
   );
 
-export const arbNdjsonEndFrame = (): fc.Arbitrary<NdjsonEndFrame> =>
+const arbNdjsonEndFrame = (): fc.Arbitrary<NdjsonEndFrame> =>
   fc.constant({ frame: 'end' as const });
 
 export const arbNdjsonFrame = (maxIndex = 64): fc.Arbitrary<NdjsonFrame> =>

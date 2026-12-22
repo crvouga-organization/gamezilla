@@ -6,7 +6,7 @@ import type {
 } from '@pkgs/room-root-shared-ts/types';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 
-export type GenCtx<S extends RoomState> = {
+type GenCtx<S extends RoomState> = {
   readonly rng: SeededRng;
   readonly state: S;
   readonly identity: string;

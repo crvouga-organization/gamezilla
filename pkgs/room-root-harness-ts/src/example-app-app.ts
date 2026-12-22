@@ -19,7 +19,7 @@ function whole(v: unknown, fallback: number): number {
   return typeof v === 'number' ? v : fallback;
 }
 
-export function exampleDomainOpArbs(ctx: {
+function exampleDomainOpArbs(ctx: {
   readonly clientIds: readonly string[];
 }): fc.Arbitrary<DomainOp>[] {
   const pick = fc.constantFrom(...ctx.clientIds);
@@ -45,7 +45,7 @@ export function exampleDomainOpArbs(ctx: {
   ];
 }
 
-export function exampleToPayload(op: DomainOp) {
+function exampleToPayload(op: DomainOp) {
   switch (op.command) {
     case 'take-one':
       return TakeOne({});

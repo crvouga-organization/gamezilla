@@ -9,7 +9,7 @@ import {
 
 export type AttributeState = Record<Keyword, unknown>;
 
-export type DataType =
+type DataType =
   | 'text'
   | 'uuid'
   | 'enum'
@@ -26,33 +26,9 @@ export type DataType =
   | 'json'
   | 'array';
 
-export type DataTypeValue<D extends DataType> = D extends
-  | 'text'
-  | 'uuid'
-  | 'enum'
-  | 'date'
-  | 'timestamp'
-  | 'time'
-  | 'email'
-  | 'url'
-  ? string
-  : D extends 'integer' | 'number'
-    ? number
-    : D extends 'bigint'
-      ? bigint
-      : D extends 'boolean'
-        ? boolean
-        : D extends 'binary'
-          ? Uint8Array
-          : D extends 'json'
-            ? Record<string, unknown>
-            : D extends 'array'
-              ? readonly unknown[]
-              : never;
+type AttributeParser<T> = (value: unknown) => T;
 
-export type AttributeParser<T> = (value: unknown) => T;
-
-export type AttributeIndexSpec = {
+type AttributeIndexSpec = {
   readonly sortable: boolean;
   readonly unique: boolean;
 };
@@ -77,14 +53,7 @@ export interface AttributeTag<
   }): AttributeTag<T, K, D, Nullable>;
 }
 
-export type AnyAttributeTag<T = unknown> = AttributeTag<
-  T,
-  string,
-  DataType,
-  boolean
->;
-
-export type NamespacedKey<
+type NamespacedKey<
   Prefix extends string,
   Name extends string,
 > = `${Prefix}/${Name}`;

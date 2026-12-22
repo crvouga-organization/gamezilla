@@ -157,7 +157,7 @@ export type CompanionFacts = {
   readonly reason?: string | undefined;
 };
 
-export function gameFamily(game: string): string {
+function gameFamily(game: string): string {
   return game.replace(/-(?:\d+|hill)$/, '');
 }
 

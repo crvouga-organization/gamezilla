@@ -11,7 +11,7 @@ export type FenFields = {
   readonly fullmoveNumber: number;
 };
 
-export type FenField =
+type FenField =
   | 'fieldCount'
   | 'placement'
   | 'sideToMove'

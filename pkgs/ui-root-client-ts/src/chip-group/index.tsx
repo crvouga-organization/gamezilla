@@ -27,14 +27,14 @@ type ChipGroupCommonProps<K extends string> = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type ChipGroupSingleProps<K extends string = string> =
+type ChipGroupSingleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection?: 'single' | undefined;
     selected: K;
     onSelect: (key: K) => void;
   };
 
-export type ChipGroupMultipleProps<K extends string = string> =
+type ChipGroupMultipleProps<K extends string = string> =
   ChipGroupCommonProps<K> & {
     selection: 'multiple';
     selected: readonly K[];

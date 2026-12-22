@@ -84,7 +84,7 @@ export type FrameSeatChoices = {
   readonly invitees: readonly FrameInvitee[] | null;
 };
 
-export type FrameInvitation = {
+type FrameInvitation = {
   readonly mine: boolean;
   readonly inviter: string;
   readonly inviterName: string;

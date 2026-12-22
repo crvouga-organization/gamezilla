@@ -36,7 +36,7 @@ export function FloatingActionClearanceProvider(props: {
   );
 }
 
-export function useFloatingActionClearance(): Accessor<number> {
+function useFloatingActionClearance(): Accessor<number> {
   return useContext(FloatingActionClearanceContext);
 }
 

@@ -73,7 +73,7 @@ function nodeToAriaLabel(value: JSX.Element): string {
   return '';
 }
 
-export function ariaLabelForPhase(
+function ariaLabelForPhase(
   phase: ButtonPhase,
   labels: MutationButtonLabels
 ): string {

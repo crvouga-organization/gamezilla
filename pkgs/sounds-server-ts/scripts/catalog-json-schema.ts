@@ -88,7 +88,7 @@ function buildWorkflowMetadata(): Record<string, unknown> {
   };
 }
 
-export function generateCatalogJsonSchema(): Record<string, unknown> {
+function generateCatalogJsonSchema(): Record<string, unknown> {
   const eventProperties: Record<string, unknown> = {};
   const themeOverrideProperties: Record<string, unknown> = {};
   for (const eventId of REQUIRED_EVENTS) {

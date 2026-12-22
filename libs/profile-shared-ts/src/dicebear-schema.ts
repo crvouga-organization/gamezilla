@@ -131,7 +131,7 @@ function schemaPropsFrom(properties: unknown): Record<string, JsonSchemaProp> {
   return props;
 }
 
-export function getMergedSchemaProperties(
+function getMergedSchemaProperties(
   style: AvatarStyle
 ): Record<string, JsonSchemaProp> {
   return {
@@ -230,7 +230,7 @@ const FIELD_PARSERS: Record<
   array: parseArrayField,
 };
 
-export function parseFieldFromDef(
+function parseFieldFromDef(
   key: string,
   def: JsonSchemaProp
 ): SchemaField | null {
@@ -258,7 +258,7 @@ export type EditorTab =
   | 'background'
   | 'transform';
 
-export function fieldTab(field: SchemaField): EditorTab | null {
+function fieldTab(field: SchemaField): EditorTab | null {
   const k = field.key;
   if (field.kind === 'probability') return 'effects';
   if (CORE_BACKGROUND_KEYS.has(k)) return 'background';

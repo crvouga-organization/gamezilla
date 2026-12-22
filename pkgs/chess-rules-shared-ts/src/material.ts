@@ -4,7 +4,7 @@ export type MaterialPiece = 'q' | 'r' | 'b' | 'n' | 'p';
 
 export type MaterialSide = 'white' | 'black';
 
-export const MATERIAL_VALUES: Readonly<Record<MaterialPiece, number>> = {
+const MATERIAL_VALUES: Readonly<Record<MaterialPiece, number>> = {
   q: 9,
   r: 5,
   b: 3,

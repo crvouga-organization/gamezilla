@@ -4,7 +4,6 @@ import { NotificationsError } from '@libs/notifications-shared-ts/notifications-
 import type {
   DeactivateNotificationInput,
   PublishNotificationInput,
-  UpdateNotificationInput,
 } from '@libs/notifications-shared-ts/publish-types';
 import { rowToNotification } from '@libs/notifications-shared-ts/row-mapper';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -34,15 +33,6 @@ export async function publishNotification(
     );
   }
   return rowToNotification(row);
-}
-
-export async function updateNotification(
-  db: SqlTx,
-  input: UpdateNotificationInput,
-  now: () => number,
-  createId: CreateId
-): Promise<Notification> {
-  return publishNotification(db, input, now, createId);
 }
 
 export async function deactivateNotification(

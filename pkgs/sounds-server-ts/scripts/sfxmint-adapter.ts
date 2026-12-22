@@ -17,13 +17,13 @@ export type SfxMintCandidate = {
   readonly wavSha256: string;
 };
 
-export type SfxMintSearchQuery = {
+type SfxMintSearchQuery = {
   readonly query: string;
   readonly maxDurationMs: number;
   readonly limit: number;
 };
 
-export type SfxMintSearchResult =
+type SfxMintSearchResult =
   | {
       readonly ok: true;
       readonly candidates: readonly SfxMintCandidate[];
@@ -35,7 +35,7 @@ export type SfxMintSearchResult =
       readonly reason: string;
     };
 
-export type SfxMintDownloadResult =
+type SfxMintDownloadResult =
   | {
       readonly ok: true;
       readonly bytes: Uint8Array;

@@ -25,7 +25,7 @@ export const billingSubscriptions = defineTable({
   uniqueIndexes: [['provider', 'provider_subscription_id']],
 });
 
-export const billingAccountClosures = defineTable({
+const billingAccountClosures = defineTable({
   domain: 'billing',
   name: 'billing_account_closures',
   columns: {
@@ -41,7 +41,7 @@ export const billingAccountClosures = defineTable({
   indexes: ['account_id'],
 });
 
-export const billingPaymentEvidence = defineTable({
+const billingPaymentEvidence = defineTable({
   domain: 'billing',
   name: 'billing_payment_evidence',
   columns: {
@@ -60,7 +60,7 @@ export const billingPaymentEvidence = defineTable({
   indexes: ['erase_by'],
 });
 
-export const billingCancellationFeedback = defineTable({
+const billingCancellationFeedback = defineTable({
   domain: 'billing',
   name: 'billing_cancellation_feedback',
   columns: {
@@ -73,7 +73,7 @@ export const billingCancellationFeedback = defineTable({
   uniqueIndexes: [['subscription_id']],
 });
 
-export const billingReconciliationProgress = defineTable({
+const billingReconciliationProgress = defineTable({
   domain: 'billing',
   name: 'billing_reconciliation_progress',
   columns: {

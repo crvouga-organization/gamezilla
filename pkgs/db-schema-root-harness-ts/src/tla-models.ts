@@ -6,8 +6,8 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { capture } from '@pkgs/os-server-ts/command';
 import { FORMAL_ROOT, type Toolchain, WORK_ROOT } from './toolchain';
 
-export const TLA_ROOT = join(FORMAL_ROOT, 'tla');
-export const TLA_MODULE = 'mc.tla';
+const TLA_ROOT = join(FORMAL_ROOT, 'tla');
+const TLA_MODULE = 'mc.tla';
 
 export type TlcOutcome =
   | {
@@ -35,7 +35,7 @@ function count(text: string): number {
   return Number(text.replaceAll(',', ''));
 }
 
-export function interpretTlcOutput(output: string): TlcOutcome {
+function interpretTlcOutput(output: string): TlcOutcome {
   const violation = VIOLATION.exec(output);
   if (violation !== null) {
     return {

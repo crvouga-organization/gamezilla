@@ -18,7 +18,7 @@ import type {
 } from '../../src/space-types';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 
-export type SpaceExampleLightCyclesMoment = 'riding' | 'betweenRounds';
+type SpaceExampleLightCyclesMoment = 'riding' | 'betweenRounds';
 
 export type SpaceExampleLightCyclesOptions = {
   role?: SpaceStorySeat | undefined;

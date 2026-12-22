@@ -7,8 +7,6 @@ export type SqlOwner = {
   resetStore: () => Promise<void>;
 };
 
-export type SqlOwnerFactory = (args: { readonly dbName: string }) => SqlOwner;
-
 function errorText(error: unknown): string {
   return error instanceof Error
     ? `${error.name} ${error.message}`

@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 
-export const HARNESS_AUTH_HEADER = 'x-test-user';
+const HARNESS_AUTH_HEADER = 'x-test-user';
 
 export const HARNESS_AUTH_HEADERS = {
   [HARNESS_AUTH_HEADER]: 'tester',

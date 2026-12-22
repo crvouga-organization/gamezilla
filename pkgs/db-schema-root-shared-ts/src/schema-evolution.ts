@@ -2,7 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { indexKey } from './index-fingerprint';
 import type { Snapshot } from './types';
 
-export type SchemaRule =
+type SchemaRule =
   | 'table-removed'
   | 'column-removed'
   | 'column-type-changed'

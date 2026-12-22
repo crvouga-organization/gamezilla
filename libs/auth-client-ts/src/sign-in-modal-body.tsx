@@ -4,7 +4,8 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { SignInMethods } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
 import { useEmailSignIn } from './sign-in-capabilities-context';
-export function signInMethodTestId(provider: OauthProviderId): string {
+
+function signInMethodTestId(provider: OauthProviderId): string {
   return provider === 'apple'
     ? Handles.authMethodApple
     : Handles.authMethodGoogle;

@@ -4,10 +4,7 @@ function splitSegments(path: string): string[] {
   return path.split('/').filter((segment) => segment.length > 0);
 }
 
-export function routePatternMatches(
-  pattern: string,
-  pathname: string
-): boolean {
+function routePatternMatches(pattern: string, pathname: string): boolean {
   const expected = splitSegments(pattern);
   const actual = splitSegments(pathname);
   if (expected.length !== actual.length) return false;

@@ -1,5 +1,4 @@
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
-import type { ProductHarness } from '@libs/harness-ts/harness';
 import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
 import { openTab } from '@libs/harness-ts/shell-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -23,15 +22,3 @@ export const leaveForProfile = scenarioAction({
     await Promise.resolve(openTab.act(s, actorId, Handles.tabProfile));
   },
 });
-
-export async function preferencePlace(
-  s: ProductHarness,
-  actorId: string
-): Promise<string> {
-  const handle = s.actors.get(actorId);
-  if (handle === undefined) return 'spaces';
-  const path = await handle.currentPath();
-  if (path.includes('profile')) return 'profile';
-  if (path.includes('/more')) return 'settings';
-  return 'spaces';
-}

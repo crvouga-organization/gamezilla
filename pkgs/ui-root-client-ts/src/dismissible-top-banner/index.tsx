@@ -16,13 +16,9 @@ import {
 import { useSwipeDismiss } from '../presence';
 import { useUiCue } from '../theme-context/index';
 
-export {
-  DismissibleBannerPortalProvider,
-  type DismissibleBannerPortalProviderProps,
-  type DismissibleBannerPosition,
-} from '../overlay-portal/index';
+export { DismissibleBannerPortalProvider } from '../overlay-portal/index';
 
-export type DismissibleBannerTone = 'paper' | 'warning' | 'info';
+type DismissibleBannerTone = 'paper' | 'warning' | 'info';
 
 const MISSING_PORTAL_MSG =
   'Edge banners require DismissibleBannerPortalProvider at the app root. Wrap your app inside the theme root with <DismissibleBannerPortalProvider>…</DismissibleBannerPortalProvider>.';

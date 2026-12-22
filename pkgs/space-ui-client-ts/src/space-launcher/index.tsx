@@ -475,7 +475,7 @@ export type SpaceLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'> & {
   testId?: string | undefined;
 };
 
-export function useFitWords(): (
+function useFitWords(): (
   fit: SpaceGameFit,
   present?: number,
   guest?: boolean
@@ -580,14 +580,7 @@ type SpaceLauncherTileProps = {
   onPress: (() => void) | undefined;
 };
 
-/**
- * One launcher card: the game's board as its face, then its name and one
- * line under it (its fit with the room, a suggestion, or where the host
- * is). A game too few people are here for is dimmed and says why. The host
- * can still pick it (its own choices find or invite the players); a guest
- * cannot suggest it.
- */
-export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
+function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
   const watching = () => !props.can.chooseGame && props.onPress === undefined;
   const fit = () =>
     fitFor(viewerAddsBots(props.can, props.onPress))(

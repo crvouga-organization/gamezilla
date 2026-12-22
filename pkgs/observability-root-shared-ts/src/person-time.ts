@@ -20,18 +20,6 @@ function offsetText(minutes: number): string {
   return `${sign}${hours}:${String(absolute % 60).padStart(2, '0')}`;
 }
 
-export function stamp(ms: number, zone: PersonZone, withDate: boolean): string {
-  const local = localIso(ms, zone);
-  const utc = utcIso(ms);
-  const localText = withDate
-    ? `${local.slice(5, 10)} ${local.slice(11, 19)}`
-    : local.slice(11, 19);
-  const utcText = withDate
-    ? `${utc.slice(5, 10)} ${utc.slice(11, 19)}`
-    : utc.slice(11, 19);
-  return `${localText} ${zone.zoneLabel}  ${utcText}Z`;
-}
-
 export function humanSpan(ms: number): string {
   const total = Math.abs(ms);
   if (total < 1_000) return `${Math.round(total)}ms`;

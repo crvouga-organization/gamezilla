@@ -164,14 +164,6 @@ export async function signInFailureShown(
   return nodeText(s, actorId, [Handles.authSignInFailed]);
 }
 
-export async function workingOfflineChoice(
-  s: ProductHarness,
-  actorId: string
-): Promise<boolean> {
-  const ui = await actorUi(s, actorId);
-  return ui.get(Handles.statusWorkOffline).isVisible();
-}
-
 export async function versionShownInAbout(
   s: ProductHarness,
   actorId: string

@@ -1,6 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { bulk, ident, join } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -66,18 +65,6 @@ export function buildOptimisticOwnRowStatements(
   return statements;
 }
 
-export async function recordOptimisticOwnRows(
-  tx: SqlClient,
-  mutationId: string,
-  capture: WriteCaptureSnapshot,
-  nowIso: string
-): Promise<void> {
-  await runSqlStatements(
-    tx,
-    buildOptimisticOwnRowStatements(tx, mutationId, capture, nowIso)
-  );
-}
-
 export function buildClearOptimisticRowsStatements(
   mutationIds: readonly string[],
   nowIso: string
@@ -100,17 +87,4 @@ export function buildClearOptimisticRowsStatements(
     `);
   }
   return statements;
-}
-
-export async function clearOptimisticRowsForMutation(
-  tx: SqlClient,
-  mutationId: string,
-  nowIso: string
-): Promise<void> {
-  await tx.run(sql`
-    UPDATE ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
-    SET deleted_at = ${nowIso}, updated_at = ${nowIso}
-    WHERE mutation_id = ${mutationId}
-      AND deleted_at IS NULL
-  `);
 }

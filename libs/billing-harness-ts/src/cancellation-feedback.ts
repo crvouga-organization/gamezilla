@@ -3,7 +3,6 @@ import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { signedInAccountOf } from '@libs/harness-ts/identity';
-import { partitioned } from '@libs/harness-ts/observations';
 import { cancelPlus, openBilling, subscribeToPlus } from './billing-actions';
 
 const REASON_LABELS: Readonly<Record<string, string>> = {
@@ -87,31 +86,6 @@ export async function teamFeedback(s: ProductHarness, actor: string) {
   return row === undefined
     ? { reason: '', comment: '', shared: false }
     : { reason: row.reason, comment: row.comment, shared: true };
-}
-
-export function feedbackOnline(s: ProductHarness, actor: string): boolean {
-  return !partitioned(s).some((pair) => pair.split('|').includes(actor));
-}
-
-export async function settleFeedback(
-  s: ProductHarness,
-  actor: string
-): Promise<void> {
-  if (!feedbackOnline(s, actor)) return;
-  await pollUntil(
-    s,
-    async () => {
-      const local = await feedbackShown(s, actor);
-      const team = await teamFeedback(s, actor);
-      return local !== null &&
-        local.reason === team.reason &&
-        local.comment === team.comment &&
-        local.shared === team.shared
-        ? true
-        : null;
-    },
-    { maxMs: 30_000, description: 'cancellation feedback reaches the team' }
-  );
 }
 
 export const showSavedCancellationFeedback = scenarioAction({

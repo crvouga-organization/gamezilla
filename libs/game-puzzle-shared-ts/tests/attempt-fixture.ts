@@ -3,7 +3,7 @@ import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-
 import { startPuzzlePlaytestMutation } from '@libs/game-puzzle-shared-ts/start-playtest-mutation';
 import { type ContentFixture, createContentFixture } from './content-fixture';
 
-export const FIRST_MOVE = {
+const FIRST_MOVE = {
   attemptId: 'attempt',
   parentId: 'start',
   positionId: 'one',

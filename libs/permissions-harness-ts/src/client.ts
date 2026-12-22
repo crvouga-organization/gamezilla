@@ -50,7 +50,7 @@ import {
   createRoot,
 } from 'solid-js';
 
-export type ClientProbe = () => DecisionOutput | Promise<DecisionOutput>;
+type ClientProbe = () => DecisionOutput | Promise<DecisionOutput>;
 
 export type ClientLayerOptions = {
   readonly tables: readonly TableDef[];

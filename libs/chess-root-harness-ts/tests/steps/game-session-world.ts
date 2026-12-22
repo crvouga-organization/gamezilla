@@ -127,13 +127,6 @@ async function customScreen(w: CustomWorld, actor: string): Promise<void> {
   await w.s.apply(openGameSessions, actor, CHESS_GAME_ID);
 }
 
-export async function customDefault(
-  w: CustomWorld,
-  host: string
-): Promise<void> {
-  await customSpace(w, host, host === 'bob' ? ['alice'] : ['bob']);
-  await customFact(w, host, { operation: 'create', mode: 'vs-human' });
-}
 export async function customHumans(
   w: CustomWorld,
   args: { host: string; white: string; black: string; active?: boolean }

@@ -9,7 +9,7 @@ export type NotificationRoute =
   | 'wrong-endpoint'
   | 'wrong-secret';
 
-export type MisconfiguredRoute = Exclude<NotificationRoute, 'configured'>;
+type MisconfiguredRoute = Exclude<NotificationRoute, 'configured'>;
 
 export type NotificationFault =
   | { readonly kind: 'deliver' }
@@ -39,7 +39,7 @@ export const SUPPRESS_EVERY_NOTIFICATION: NotificationPolicy = {
   fault: { kind: 'suppress' },
 };
 
-export type NotificationFate =
+type NotificationFate =
   | 'delivered'
   | 'suppressed'
   | 'dropped'
@@ -48,11 +48,9 @@ export type NotificationFate =
   | 'reordered'
   | 'misdirected';
 
-export type NotificationTally = Readonly<Record<NotificationFate, number>>;
+type NotificationTally = Readonly<Record<NotificationFate, number>>;
 
-export type NotificationSend = (
-  route: NotificationRoute
-) => void | Promise<void>;
+type NotificationSend = (route: NotificationRoute) => void | Promise<void>;
 
 export type NotificationGate = {
   readonly policy: () => NotificationPolicy;

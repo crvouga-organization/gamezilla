@@ -12,7 +12,7 @@ function BareHomeScreen(): JSX.Element {
   );
 }
 
-export const BARE_HOME_CLIENT = defineSubClient({
+const BARE_HOME_CLIENT = defineSubClient({
   name: 'harness-home',
   routes: [
     {

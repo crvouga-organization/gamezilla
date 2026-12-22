@@ -4,7 +4,7 @@ function isJsonRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function requireRoomState(value: unknown, what: string): RoomState {
+function requireRoomState(value: unknown, what: string): RoomState {
   if (!isJsonRecord(value)) throw new TypeError(`${what} is not a room state`);
   return value;
 }

@@ -9,7 +9,6 @@ import {
   createDeferredGameRegistry,
   EnsureGamesLoadedContext,
   isDeferredGameRegistry,
-  useEnsureGamesLoaded,
 } from './game-registry-source';
 import { GamesBootstrapFromPlugins } from './games-bootstrap-from-plugins';
 
@@ -19,7 +18,6 @@ export {
   type GameRegistry,
   type GameRegistrySource,
   isDeferredGameRegistry,
-  useEnsureGamesLoaded,
 };
 
 /** The composition root supplies the registry eagerly or via a deferred loader. */

@@ -8,8 +8,6 @@ import {
   parsePureBarrelReexports,
 } from './opening-chunk-demands.ts';
 
-export type { ImportDemand };
-
 export type UsedImportsOf = (
   id: string,
   needed: ImportDemand

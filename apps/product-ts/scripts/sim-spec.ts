@@ -5,7 +5,7 @@ const IPHONE_17_PRO = 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro';
 const IPAD_PRO_13_M4 =
   'com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB';
 
-export type SimPlatform = 'ios';
+type SimPlatform = 'ios';
 
 export type SimSpecEntry = {
   readonly id: string;

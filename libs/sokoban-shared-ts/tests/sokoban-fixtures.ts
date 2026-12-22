@@ -40,7 +40,7 @@ export function startOf(board: SokobanBoard): SokobanPosition {
   return start.value;
 }
 
-export function cellAt(index: number, width: number): Cell {
+function cellAt(index: number, width: number): Cell {
   return { x: index % width, y: Math.floor(index / width) };
 }
 
@@ -168,7 +168,7 @@ export function puzzleBoardArb(options: {
     );
 }
 
-export const directionArb = fc.constantFrom(...SOKOBAN_DIRECTIONS);
+const directionArb = fc.constantFrom(...SOKOBAN_DIRECTIONS);
 
 export function directionsArb(
   maxLength = 30

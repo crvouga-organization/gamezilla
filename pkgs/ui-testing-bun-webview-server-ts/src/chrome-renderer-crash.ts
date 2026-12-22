@@ -3,7 +3,7 @@ import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webv
 type ChromeView = BunWebView &
   Pick<Bun.WebView, 'url' | 'title' | 'loading' | 'cdp'>;
 
-export function chromeRendererCrash(view: EventTarget) {
+function chromeRendererCrash(view: EventTarget) {
   let crash: Error | null = null;
   const waiting = new Set<(error: Error) => void>();
   view.addEventListener('Inspector.targetCrashed', () => {

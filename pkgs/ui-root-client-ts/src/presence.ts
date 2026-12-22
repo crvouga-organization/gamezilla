@@ -13,13 +13,7 @@ import {
 import type { UiCue } from './theme-context/index';
 import { useUiCue } from './theme-context/index';
 
-export {
-  type SwipeDismissAttrs,
-  type SwipeDismissHandle,
-  type SwipeDismissOptions,
-  type SwipeEdgeZone,
-  useSwipeDismiss,
-} from './swipe-dismiss';
+export { type SwipeDismissHandle, useSwipeDismiss } from './swipe-dismiss';
 
 export type PresenceCues = {
   readonly open?: UiCue | undefined;

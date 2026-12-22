@@ -1,6 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
-export const NOTIFICATIONS_MAX_PAYLOAD_BYTES = 4096;
+const NOTIFICATIONS_MAX_PAYLOAD_BYTES = 4096;
 
 export function assertBoundedPayload(
   payload: Readonly<Record<string, unknown>> | undefined

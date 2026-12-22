@@ -1,4 +1,4 @@
-export type DurableObjectKvListOptions = {
+type DurableObjectKvListOptions = {
   start?: string;
   startAfter?: string;
   end?: string;

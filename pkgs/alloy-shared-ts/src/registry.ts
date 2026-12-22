@@ -29,14 +29,6 @@ function registry(): Registry {
   return created;
 }
 
-export function bindStructure(binding: StructureBinding): void {
-  const bindings = registry().bindings;
-  if (bindings.has(binding.spec)) {
-    throw new Error(`alloy: structure spec ${binding.spec} is bound twice`);
-  }
-  bindings.set(binding.spec, binding);
-}
-
 export function structureBinding(spec: string): StructureBinding {
   const binding = registry().bindings.get(spec);
   if (binding === undefined) {

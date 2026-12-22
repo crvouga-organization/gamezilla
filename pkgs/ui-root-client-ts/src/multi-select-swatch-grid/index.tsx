@@ -36,15 +36,12 @@ export type MultiSelectSwatchGridProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export function isSwatchSelected(
-  value: readonly string[],
-  token: string
-): boolean {
+function isSwatchSelected(value: readonly string[], token: string): boolean {
   const lower = token.toLowerCase();
   return value.some((v) => v.toLowerCase() === lower);
 }
 
-export function uniqueLowerPalette(palette: readonly string[]): string[] {
+function uniqueLowerPalette(palette: readonly string[]): string[] {
   const s = new Set<string>();
   for (const c of palette) s.add(c.toLowerCase());
   return [...s];

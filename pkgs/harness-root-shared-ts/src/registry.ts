@@ -6,7 +6,7 @@ import type { CatalogAction, CatalogProperty, SYSTEM_TAG } from './effect';
 import type { Gen } from './gen';
 import type { Ports, Runtime, Session } from './runtime-types';
 
-export type SystemCreate<S, Args = void> = {
+type SystemCreate<S, Args = void> = {
   bivarianceHack(session: Session, args: Args): Awaitable<S>;
 }['bivarianceHack'];
 
@@ -65,9 +65,7 @@ export function getSystemRegistry<S, Args>(
   return reg;
 }
 
-export function poolActions<S>(
-  system: SystemCore<S, unknown>
-): CatalogAction<S>[] {
+function poolActions<S>(system: SystemCore<S, unknown>): CatalogAction<S>[] {
   return getSystemRegistry(system).actions.filter((a) => a.pool !== false);
 }
 

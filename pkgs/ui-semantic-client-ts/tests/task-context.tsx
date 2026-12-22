@@ -134,7 +134,6 @@ export {
   CONNECTION_SETTLE_MS,
   createSettledConnectionCause,
   hearConnection,
-  SettledConnection,
   useConnectionCues,
 } from '@pkgs/ui-root-client-ts/status-icon-slot';
 

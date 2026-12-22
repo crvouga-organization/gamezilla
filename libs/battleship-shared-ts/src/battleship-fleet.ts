@@ -151,7 +151,7 @@ export function parseFleet(setup: string, board = CLASSIC): Fleet | null {
   PARSED_FLEETS.set(key, canonical);
   return canonical;
 }
-export function encodeFleet(fleet: Fleet): string {
+function encodeFleet(fleet: Fleet): string {
   return (
     FLEET_PREFIX +
     fleet.map((ship) => `${ship.ship}@${ship.bow}${ship.orientation}`).join(';')

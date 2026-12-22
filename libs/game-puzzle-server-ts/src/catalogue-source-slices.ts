@@ -19,7 +19,7 @@ import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzl
 import * as z from 'zod';
 
 export const SLICE_BYTES = 8 * 1024 * 1024;
-export const ROWS_PER_PART = 250;
+const ROWS_PER_PART = 250;
 
 const WRITE_CONCURRENCY = 8;
 
@@ -79,7 +79,7 @@ async function writeAll(
   );
 }
 
-export function groupRows(
+function groupRows(
   rows: readonly string[],
   size: number
 ): readonly (readonly string[])[] {

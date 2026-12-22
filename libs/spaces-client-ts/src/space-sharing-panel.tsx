@@ -19,7 +19,7 @@ export type SpaceSharingPanelProps = {
   readonly shareMode?: SpaceShareMode | undefined;
   /** The host may add people. */
   readonly canManage: boolean;
-  /** The add-person trigger button, placed beside Share while `canManage`. */
+  /** The add-person trigger button, placed above Share while `canManage`. */
   readonly addPeople?: JSX.Element;
   /** Feedback after adding a person, or the search-denial notice when blocked. */
   readonly addPeopleFeedback?: JSX.Element;
@@ -53,7 +53,7 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   });
   return (
     <Section purpose="actions">
-      <Section purpose="decisions" scope="task">
+      <Section purpose="moreActions" name={t`Share this space`}>
         <Show when={props.canManage}>{props.addPeople}</Show>
         <Action
           scope="choice"

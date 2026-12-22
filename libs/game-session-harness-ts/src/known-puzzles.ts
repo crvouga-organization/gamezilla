@@ -31,7 +31,7 @@ export type KnownPuzzles = readonly [PuzzleFixture, ...PuzzleFixture[]];
 
 type Fail = (problem: string) => void;
 
-export function solverMovesOf(
+function solverMovesOf(
   line: readonly string[],
   puzzles: Pick<PuzzlesCapability, 'lineMode'>
 ): readonly string[] {
@@ -42,7 +42,7 @@ export function solverMovesOf(
   );
 }
 
-export function fixtureMovesOf(
+function fixtureMovesOf(
   fixture: PuzzleFixture
 ): readonly (readonly [string, PuzzleFixtureMove])[] {
   const moves: (readonly [string, PuzzleFixtureMove | undefined])[] = [

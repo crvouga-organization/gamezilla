@@ -37,6 +37,9 @@ const { attachRequestReadScope } = await import(
 const { mountProductApp } = await import(
   '@apps/product-api-ts/product-server-mount'
 );
+const { prepareOutboxConsumers } = await import(
+  '@libs/app-root-server-ts/outbox-drain'
+);
 const { APP_AUTH_PROVIDER } = await import(
   '@libs/runtime-server-ts/app-auth-provider'
 );
@@ -100,6 +103,11 @@ const topics = await mounted.servers.pubsubTopics({
   db,
   nowMs: 0,
 });
+await prepareOutboxConsumers([
+  ...new Set(
+    mounted.servers.outboxConsumers.all().map((consumer) => consumer.on.type)
+  ),
+]);
 const afterPubsubTopics = { ...counts };
 
 await import('@libs/games-shared-ts/game-plugins');

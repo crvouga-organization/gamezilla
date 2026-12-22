@@ -24,7 +24,7 @@ export type ReadOnlyDb = {
   ) => Promise<T[]>;
 };
 
-export type StepReconciliation<T> =
+type StepReconciliation<T> =
   | { readonly found: true; readonly value: T }
   | { readonly found: false };
 

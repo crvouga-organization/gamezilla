@@ -13,7 +13,7 @@ export type PointerHandlers = {
   readonly onPointerCancel?: (() => void) | undefined;
 };
 
-export type BoardFitHeight = 'fill' | 'bounded';
+type BoardFitHeight = 'fill' | 'bounded';
 
 export type BoardFitProps = {
   /** The board, given the side of the largest square that fits (px). */
@@ -31,7 +31,7 @@ export type BoardFitProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export function boardFitSize(width: number, height: number): number {
+function boardFitSize(width: number, height: number): number {
   return Math.max(0, Math.floor(Math.min(width, height)));
 }
 

@@ -70,7 +70,7 @@ export function scanCsvRecords(
   return { records, end: bytes.length };
 }
 
-export function catalogueHeaderOf(record: string): string {
+function catalogueHeaderOf(record: string): string {
   return record.replace(/^﻿/, '');
 }
 

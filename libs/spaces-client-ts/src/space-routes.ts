@@ -18,9 +18,7 @@ export function spaceGameHref(
   return `${spaceDetailHref(spaceId)}?${query.toString()}`;
 }
 
-export function normalizeSpaceRouteParam(
-  id: string | string[] | undefined
-): string {
+function normalizeSpaceRouteParam(id: string | string[] | undefined): string {
   if (typeof id === 'string') return id;
   if (Array.isArray(id)) {
     for (const entry of id) {

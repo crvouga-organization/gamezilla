@@ -6,25 +6,6 @@ import {
   type SpaceInvitePolicy,
   type VisibilityLevel,
 } from '@libs/profile-shared-ts/social-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
-
-type QueryDb = QueryCtx['db'];
-
-type PrivacyRow = {
-  readonly account_private: boolean | number | null;
-  readonly profile_visibility: string | null;
-  readonly location_visibility: string | null;
-  readonly activity_visibility: string | null;
-  readonly friends_visibility: string | null;
-  readonly matches_visibility: string | null;
-  readonly stats_visibility: string | null;
-  readonly presence_visibility: string | null;
-  readonly friend_requests_policy: string | null;
-  readonly space_invites_policy: string | null;
-  readonly discoverable_in_search: boolean | number | null;
-  readonly discoverable_in_recommendations: boolean | number | null;
-};
 
 function toBool(value: unknown, fallback: boolean): boolean {
   if (typeof value === 'boolean') return value;
@@ -133,41 +114,4 @@ export function privacyFromRow(
       DEFAULT_SOCIAL_PRIVACY.discoverableInRecommendations
     ),
   };
-}
-
-export async function loadPrivacySettings(
-  db: QueryDb,
-  ownerId: string
-): Promise<SocialPrivacySettings> {
-  const rows = await db.query(sql<PrivacyRow>`
-    SELECT
-      account_private, profile_visibility, location_visibility,
-      activity_visibility, friends_visibility, matches_visibility,
-      stats_visibility, presence_visibility, friend_requests_policy,
-      space_invites_policy, discoverable_in_search,
-      discoverable_in_recommendations
-    FROM profile_privacy_settings
-    WHERE owner_id = ${ownerId} AND deleted_at IS NULL
-    LIMIT 1
-  `);
-  return privacyFromRow(rows[0]);
-}
-
-export function parseStringList(raw: unknown): readonly string[] {
-  if (Array.isArray(raw)) {
-    return raw.filter((item): item is string => typeof item === 'string');
-  }
-  if (typeof raw === 'string' && raw.length > 0) {
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is string => typeof item === 'string'
-        );
-      }
-    } catch {
-      return [];
-    }
-  }
-  return [];
 }

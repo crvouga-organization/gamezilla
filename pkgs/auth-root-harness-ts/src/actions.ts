@@ -43,7 +43,7 @@ import {
   setFaultsFlow,
 } from './world-flows';
 
-export const GHOST_EMAIL = 'ghost@nowhere.test';
+const GHOST_EMAIL = 'ghost@nowhere.test';
 
 export const AUTH_FAULTS: Readonly<
   Record<string, { provider: OauthProviderId; patch: Partial<ProviderFaults> }>
@@ -96,7 +96,7 @@ export const AUTH_FAULTS: Readonly<
   },
 };
 
-export function clientIds(s: AuthSurface): string[] {
+function clientIds(s: AuthSurface): string[] {
   return [...s.clients.keys()];
 }
 
@@ -426,7 +426,7 @@ export const advanceClock = defineAction({
   },
 });
 
-export const migrateSchema = defineAction({
+const migrateSchema = defineAction({
   name: 'migrateSchema',
   weight: 0.2,
   act: async (s: AuthSurface) => {
@@ -434,12 +434,12 @@ export const migrateSchema = defineAction({
   },
 });
 
-export type FetchAuthArgs = {
+type FetchAuthArgs = {
   readonly path: string;
   readonly init?: RequestInit;
 };
 
-export const fetchAuth = defineAction({
+const fetchAuth = defineAction({
   name: 'fetchAuth',
   pool: false,
   act: async (s: AuthSurface, req: FetchAuthArgs) => {

@@ -69,7 +69,7 @@ export function createClientCore<
   return core;
 }
 
-export function validateStateKeys(
+function validateStateKeys(
   core: ClientCore<RoomState, RoomCommandPayload, RoomEvent, unknown>,
   state: RoomState
 ): void {

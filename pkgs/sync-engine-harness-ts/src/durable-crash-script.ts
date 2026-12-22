@@ -18,7 +18,7 @@ import type { SyncHarness } from './scenario-system';
 
 export const LEDGER = 'ledger';
 export const ALICE = 'alice';
-export const BOB = 'bob';
+const BOB = 'bob';
 const SETTLE_MS = 20_000;
 
 async function aliceStep(

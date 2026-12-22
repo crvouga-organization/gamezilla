@@ -58,7 +58,7 @@ async function newestPlaytest(s: SokobanHarness): Promise<string | null> {
   );
 }
 
-export async function playtestFromBuilder(s: SokobanHarness): Promise<void> {
+async function playtestFromBuilder(s: SokobanHarness): Promise<void> {
   const view = await openSokobanBuilder(s, 'publish');
   const earlier = await newestPlaytest(s);
   await waitIdle(s, view, 'content-start-playtest');

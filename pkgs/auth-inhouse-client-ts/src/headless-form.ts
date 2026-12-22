@@ -94,10 +94,6 @@ export function parseForms(html: string): HeadlessForm[] {
   );
 }
 
-export function parseFirstForm(html: string): HeadlessForm | null {
-  return parseForms(html)[0] ?? null;
-}
-
 export function formSubmitBody(args: {
   readonly form: HeadlessForm;
   readonly typed: Readonly<Record<string, string>>;

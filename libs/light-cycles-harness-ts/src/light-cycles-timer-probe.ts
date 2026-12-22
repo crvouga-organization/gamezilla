@@ -11,7 +11,7 @@ type Handle = {
 };
 type ArmTimer = (handle: Handle, fn: () => void, ms: number) => void;
 
-export type TimerLateness = { fired: number; totalMs: number; maxMs: number };
+type TimerLateness = { fired: number; totalMs: number; maxMs: number };
 
 export type TimerProbe = {
   readonly timers: Timers;

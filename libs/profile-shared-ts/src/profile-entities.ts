@@ -7,7 +7,7 @@ function readString(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }
 
-export const profileNs = createAttrNamespace('profile');
+const profileNs = createAttrNamespace('profile');
 
 export const PROFILE_ENTITY_TYPE = profileNs.prefix;
 

@@ -27,7 +27,7 @@ function lookingOf(s: ProductHarness): Map<string, Looking> {
   return fresh;
 }
 
-export function gameIdOf(name: string): string {
+function gameIdOf(name: string): string {
   return syntheticGame(name).shared.id;
 }
 

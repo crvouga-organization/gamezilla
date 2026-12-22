@@ -17,7 +17,7 @@ export const REQUIREMENTS = [
   'release engineering gates',
   'completeness',
 ] as const;
-export type Requirement = (typeof REQUIREMENTS)[number];
+type Requirement = (typeof REQUIREMENTS)[number];
 
 export const FAIL_STATES = [
   'manual',
@@ -28,7 +28,7 @@ export const FAIL_STATES = [
   'stale evidence',
   'missing automation',
 ] as const;
-export type FailState = (typeof FAIL_STATES)[number];
+type FailState = (typeof FAIL_STATES)[number];
 
 export type Capability = {
   readonly id: string;
@@ -36,18 +36,18 @@ export type Capability = {
   readonly 'decided by': string;
 };
 
-export type PublicContract = {
+type PublicContract = {
   readonly id: string;
   readonly context: string;
   readonly promise: string;
 };
 
-export type Environment = {
+type Environment = {
   readonly id: string;
   readonly promise: string;
 };
 
-export type ProductionReadiness = {
+type ProductionReadiness = {
   readonly 'manual testing allowed': false;
   readonly require: readonly Requirement[];
   readonly 'fail on': readonly FailState[];

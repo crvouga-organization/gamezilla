@@ -55,9 +55,3 @@ export const UI_CUES = [
 ] as const;
 
 export type UiCue = (typeof UI_CUES)[number];
-
-const UI_CUE_SET: ReadonlySet<string> = new Set(UI_CUES);
-
-export function isUiCue(value: unknown): value is UiCue {
-  return typeof value === 'string' && UI_CUE_SET.has(value);
-}

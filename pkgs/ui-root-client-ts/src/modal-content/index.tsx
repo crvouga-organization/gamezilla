@@ -14,7 +14,7 @@ import { useModalDismissSwipe } from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
 import { useThemeLayout } from '../theme-context/index';
 
-export const MODAL_CONTENT_PADDING_STEP = 5;
+const MODAL_CONTENT_PADDING_STEP = 5;
 
 const MODAL_HEIGHT_PX: Record<ModalSize, number> = {
   small: 240,

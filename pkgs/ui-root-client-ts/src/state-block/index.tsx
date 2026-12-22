@@ -11,7 +11,7 @@ export type StateBlockVariant = 'fill' | 'compact';
 
 export type StateBlockAlign = 'center' | 'start';
 
-export type StateBlockTone = 'neutral' | 'destructive' | 'success';
+type StateBlockTone = 'neutral' | 'destructive' | 'success';
 
 export type StateBlockProps = {
   variant?: StateBlockVariant | undefined;

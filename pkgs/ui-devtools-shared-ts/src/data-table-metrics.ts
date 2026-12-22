@@ -5,15 +5,11 @@ export const DATA_TABLE_ROW_HEIGHT: Record<DataTableDensity, number> = {
   comfortable: 48,
 };
 
-export const DATA_TABLE_HEADER_HEIGHT = 40;
-
 export const DATA_TABLE_SELECTION_COL_WIDTH = 48;
 
-export const DATA_TABLE_ROW_PAD_X = 12;
+const DATA_TABLE_ROW_PAD_X = 12;
 
-export function sumColumnWidths<T>(
-  columns: readonly DataTableColumn<T>[]
-): number {
+function sumColumnWidths<T>(columns: readonly DataTableColumn<T>[]): number {
   let total = 0;
   for (const col of columns) {
     total += col.width;

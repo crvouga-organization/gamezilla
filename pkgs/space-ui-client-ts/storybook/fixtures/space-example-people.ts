@@ -7,7 +7,7 @@ import type { SpaceStorySeat } from './space-story-viewpoint';
 
 export const SPACE_EXAMPLE_HOST_NAME = 'bob';
 
-export function spaceExampleViewerId(role: SpaceStorySeat): string {
+function spaceExampleViewerId(role: SpaceStorySeat): string {
   return role === 'host' ? 'bob' : 'you';
 }
 

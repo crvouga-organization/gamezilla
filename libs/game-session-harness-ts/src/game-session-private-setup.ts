@@ -16,10 +16,10 @@ import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameAt } from './harness-game-of';
 import { keepOwnPrivateSetup } from './own-private-setups';
 
-export const GAME_SESSION_SETUP_BOARD = 'game-session-setup';
+const GAME_SESSION_SETUP_BOARD = 'game-session-setup';
 const CHOOSE = 'game-session-setup-choose';
 
-export async function openGameSessionSetupBoard(
+async function openGameSessionSetupBoard(
   s: ProductHarness,
   actor: string
 ): Promise<boolean> {
@@ -127,7 +127,7 @@ export const changeGameSessionPrivateSetup = scenarioAction({
   },
 });
 
-export type PrivateSetupShown = {
+type PrivateSetupShown = {
   readonly arranged: string | null;
   readonly own: string | null;
   readonly status: string | null;

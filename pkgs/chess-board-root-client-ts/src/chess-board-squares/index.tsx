@@ -24,7 +24,7 @@ import { HtmlPaintToken } from '../paint-token/index';
 
 import marks from './move-marks.module.css';
 
-export type SquareWashKind = 'selected' | 'check' | 'premove' | 'last-move';
+type SquareWashKind = 'selected' | 'check' | 'premove' | 'last-move';
 
 export type SquareWashInput = {
   readonly lastMove: Pick<Move, 'from' | 'to'> | null;
@@ -160,7 +160,7 @@ const LABEL_TARGET_PX = 11;
 const LABEL_MAX_UNITS = 20;
 const LABEL_MIN_UNITS = 12;
 
-export function coordinateLabelUnits(boardPx: number): number {
+function coordinateLabelUnits(boardPx: number): number {
   if (!(boardPx > 0)) return LABEL_MAX_UNITS;
   const units = (LABEL_TARGET_PX * BOARD_UNITS) / boardPx;
   return Math.round(

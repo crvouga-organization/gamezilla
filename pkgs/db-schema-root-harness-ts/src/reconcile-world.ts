@@ -186,7 +186,7 @@ const faultArb: fc.Arbitrary<Fault> = fc.oneof(
   { arbitrary: fc.constant<Fault>({ kind: 'ambiguous-commit' }), weight: 1 }
 );
 
-export const reconcile = defineAction({
+const reconcile = defineAction({
   name: 'reconcile',
   weight: 6,
   sample: (s: World) =>
@@ -225,7 +225,7 @@ export const reconcile = defineAction({
   },
 });
 
-export const deploy = defineAction({
+const deploy = defineAction({
   name: 'deploy',
   weight: 2,
   enabled: (s: World) => [...s.reconciled].some((v) => !s.deployed.has(v)),
@@ -239,7 +239,7 @@ export const deploy = defineAction({
   },
 });
 
-export const rollback = defineAction({
+const rollback = defineAction({
   name: 'rollback',
   weight: 1,
   enabled: (s: World) => s.deployed.size > 1,
@@ -253,7 +253,7 @@ export const rollback = defineAction({
   },
 });
 
-export const write = defineAction({
+const write = defineAction({
   name: 'write',
   weight: 4,
   enabled: (s: World) => s.deployed.size > 0,
@@ -286,7 +286,7 @@ export const write = defineAction({
   },
 });
 
-export const read = defineAction({
+const read = defineAction({
   name: 'read',
   weight: 2,
   enabled: (s: World) => s.deployed.size > 0,

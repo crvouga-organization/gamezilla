@@ -49,7 +49,7 @@ export function invalidateTableColumnsCache(db: object): void {
   pragmaCache.delete(resolveDbCacheKey(db));
 }
 
-export async function tableColumns(
+async function tableColumns(
   tx: SqlClient,
   table: string
 ): Promise<readonly string[]> {
@@ -158,7 +158,7 @@ async function upsertRowsSameCols(args: {
   return changes;
 }
 
-export async function upsertRowsIntersect(args: {
+async function upsertRowsIntersect(args: {
   readonly tx: SqlClient;
   readonly table: string;
   readonly rows: readonly QueryRow[];

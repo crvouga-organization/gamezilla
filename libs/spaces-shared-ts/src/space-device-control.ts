@@ -31,7 +31,7 @@ export { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-devi
 
 const nonempty = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
-export const spaceDeviceCmdNs = createMessageNamespace('space-device-cmd');
+const spaceDeviceCmdNs = createMessageNamespace('space-device-cmd');
 export const UseSpaceDevice = spaceDeviceCmdNs(
   'use-device',
   (value): value is { clientId: string; expectedToken: string | null } =>

@@ -10,7 +10,7 @@ import type {
   WrapMode,
 } from './numberlink-types';
 
-export type NotationItem = { readonly kind: string; readonly cell: Cell };
+type NotationItem = { readonly kind: string; readonly cell: Cell };
 
 export type NumberlinkRecord =
   | { readonly kind: 'hex' }
@@ -47,7 +47,7 @@ function refuse(message: string): { valid: false; issues: NumberlinkIssue[] } {
   return { valid: false, issues: [{ code: 'notation_record', message }] };
 }
 
-export function recordTag(record: NumberlinkRecord): string {
+function recordTag(record: NumberlinkRecord): string {
   return record.kind === 'unknown' ? record.tag : record.kind;
 }
 

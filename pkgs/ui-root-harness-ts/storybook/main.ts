@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem
+// @io-wall-ok filesystem environment
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -92,6 +92,8 @@ const config: StorybookConfig = {
       ...config.server,
       watch: workspaceWatchOptions(),
     };
+    if (process.env['STORYBOOK_SOURCEMAP'] === '1')
+      config.build = { ...config.build, sourcemap: 'hidden' };
     config.define = {
       ...config.define,
       'import.meta.env.VITE_TEST_HOOKS': JSON.stringify('1'),

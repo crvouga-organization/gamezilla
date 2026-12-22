@@ -17,7 +17,7 @@ import {
 } from './live-synthetic-users';
 import { lookForMultiplayerOpponent } from './opponent-finding-actions';
 
-export const GAME = 'chess';
+const GAME = 'chess';
 const SYNTHETIC = ['Cedar', 'Maple', 'Birch'] as const;
 const PEOPLE = ['bob', 'carol', 'dave', 'erin', 'frank', 'grace'] as const;
 const ANSWER_MS = 45_000;
@@ -204,30 +204,3 @@ export const personGameEnds = scenarioAction({
     throw new Error('No person is playing a Synthetic User');
   },
 });
-
-export async function observeFindingOpponents(s: ProductHarness) {
-  const world = worldOf(s);
-  const paused = await pausedNames(s);
-  const counts = {
-    peopleLooking: 0,
-    peoplePlaying: 0,
-    syntheticAvailable: 0,
-    syntheticLooking: 0,
-    syntheticPlaying: 0,
-    syntheticPaused: 0,
-  };
-  for (const person of world.people) {
-    if ((await signedInAccountOf(s, person)) === null) continue;
-    const now = await standing(s, person);
-    if (now === 'looking') counts.peopleLooking += 1;
-    if (now === 'playing') counts.peoplePlaying += 1;
-  }
-  for (const name of world.synthetic) {
-    const now = await standing(s, name.toLowerCase());
-    if (now === 'looking') counts.syntheticLooking += 1;
-    else if (now === 'playing') counts.syntheticPlaying += 1;
-    else if (paused.has(name)) counts.syntheticPaused += 1;
-    else counts.syntheticAvailable += 1;
-  }
-  return counts;
-}

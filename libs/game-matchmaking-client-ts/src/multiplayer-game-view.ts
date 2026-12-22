@@ -1,5 +1,6 @@
 import type { Participant } from '@pkgs/game-ui-client-ts/participants';
-export type MultiplayerMoveShown = {
+
+type MultiplayerMoveShown = {
   readonly ply: number;
   readonly san: string;
   readonly numbering: string;
@@ -19,9 +20,9 @@ export type MultiplayerRecordView = {
   readonly finalPosition: string;
 };
 
-export type MultiplayerOffer = 'none' | 'offer' | 'offered' | 'answer';
+type MultiplayerOffer = 'none' | 'offer' | 'offered' | 'answer';
 
-export type MultiplayerOfferVotes = {
+type MultiplayerOfferVotes = {
   readonly agreed: number;
   readonly total: number;
 };

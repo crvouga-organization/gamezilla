@@ -55,7 +55,7 @@ export type ReconcilerDeps = {
   readonly checkGitTracked?: boolean;
 };
 
-export type MutableCounters = {
+type MutableCounters = {
   reused: number;
   localMatches: number;
   reprocessed: number;
@@ -91,7 +91,7 @@ export type SlotSourceMeta = Pick<
   | 'sourceSha256'
 >;
 
-export function finalRelativePath(id: string, slot: number): string {
+function finalRelativePath(id: string, slot: number): string {
   const safeId = id.replace(/[^a-z0-9-]/g, '-');
   return `assets/${safeId}/${String(slot)}.mp3`;
 }

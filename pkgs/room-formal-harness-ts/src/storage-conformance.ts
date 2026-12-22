@@ -13,7 +13,7 @@ export type StorageCapabilities = {
   readonly injectsStorageFaults: boolean;
 };
 
-export type StorageFixture = {
+type StorageFixture = {
   readonly storage: RoomStorage;
   readonly reopen: () => RoomStorage;
   readonly failNextCommit: (kind: 'before' | 'after') => void;

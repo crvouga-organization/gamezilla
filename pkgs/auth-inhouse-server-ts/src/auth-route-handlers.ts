@@ -12,7 +12,7 @@ type SessionUserJson = {
   readonly image: string | null;
 };
 
-export function sessionJson(
+function sessionJson(
   user: SessionUserJson,
   token: string,
   expiresAtMs: number,

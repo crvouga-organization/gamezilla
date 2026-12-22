@@ -20,7 +20,7 @@ import { panelCrumbs, useRefreshAction } from './synthetic-population-frame';
 import { useFreshness } from './synthetic-population-summary';
 import { Since, shortId, useDurationLabel } from './synthetic-user-labels';
 
-export type WorkerHealth = 'ready' | 'draining' | 'unreachable';
+type WorkerHealth = 'ready' | 'draining' | 'unreachable';
 
 export type WorkerRow = {
   readonly id: string;

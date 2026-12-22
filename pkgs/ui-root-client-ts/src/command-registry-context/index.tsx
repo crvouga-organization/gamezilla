@@ -248,9 +248,3 @@ export function useCommandRegistry(): CommandRegistryContextValue {
   }
   return ctx;
 }
-
-export function useCommandRegistryOptional():
-  | CommandRegistryContextValue
-  | undefined {
-  return useContext(CommandRegistryContext) ?? undefined;
-}

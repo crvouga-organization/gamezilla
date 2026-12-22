@@ -5,7 +5,7 @@ import type { MultiplayerMove } from './multiplayer-format';
 import { multiplayerMoves, positionAfter } from './multiplayer-format';
 import { FLIPPED_GAME, useGameMark } from './use-game-mark';
 
-export type EarlierPosition = {
+type EarlierPosition = {
   readonly ply: number;
   readonly move: MultiplayerMove | null;
   readonly fen: string;

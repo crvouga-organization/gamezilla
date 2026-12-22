@@ -4,7 +4,7 @@ import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-cap
 
 const NOTICES_TABLE = 'notifications';
 
-export function deliveredNoticeCount(capture: WriteCaptureSnapshot): number {
+function deliveredNoticeCount(capture: WriteCaptureSnapshot): number {
   const rows = capture.images[NOTICES_TABLE] ?? [];
   return rows.filter((row) => row['active'] === true || row['active'] === 1)
     .length;

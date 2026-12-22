@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
 
-export const THINKING_TIME_BOUNDS = { minMs: 2_000, maxMs: 20_000 } as const;
+const THINKING_TIME_BOUNDS = { minMs: 2_000, maxMs: 20_000 } as const;
 
 const SECOND_MS = 1000;
 const JITTER_MS = 400;

@@ -1,8 +1,6 @@
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import { compareCodeUnit } from './code-unit-order';
 
-export const CHESS_PUZZLE_ENTITY_TYPE = 'chess.puzzle';
-
 function readString(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }

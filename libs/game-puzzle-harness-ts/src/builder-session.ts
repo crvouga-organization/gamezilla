@@ -125,7 +125,7 @@ export const editTitleInBuilder = defineAction({
     }),
 });
 
-export const editDetailsInBuilder = defineAction({
+const editDetailsInBuilder = defineAction({
   name: 'editDetailsInBuilder',
   act: (s: ContentHarness, clientId: string, target: string) =>
     inBuilder(s, clientId, 'board', (view) => {
@@ -135,7 +135,7 @@ export const editDetailsInBuilder = defineAction({
     }),
 });
 
-export const movePackPuzzleUpInBuilder = defineAction({
+const movePackPuzzleUpInBuilder = defineAction({
   name: 'movePackPuzzleUpInBuilder',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const packId = s.selectedPacks.get(clientId);

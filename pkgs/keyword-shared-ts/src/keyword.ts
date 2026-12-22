@@ -180,8 +180,6 @@ export function asKeywordRecord<T>(
   return record;
 }
 
-export const freezeAsKeywordMap = asKeywordRecord;
-
 export function namespacePrefixOf(key: string): string | null {
   const slash = key.indexOf('/');
   if (slash <= 0) return null;

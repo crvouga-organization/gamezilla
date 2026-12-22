@@ -20,14 +20,14 @@ import type {
   WorkloadManifest,
 } from './types';
 
-export type IndexabilityGapReason =
+type IndexabilityGapReason =
   | 'parse_failed'
   | 'no_from'
   | 'empty_key'
   | 'uncovered_path'
   | SqlAntiPatternReason;
 
-export type IndexabilityGap = {
+type IndexabilityGap = {
   readonly queryName: string;
   readonly statementIndex: number;
   readonly reason: IndexabilityGapReason;

@@ -223,14 +223,14 @@ function createLazyTtsController(options: LazyTtsOptions) {
   };
 }
 
-export type TtsArgs = {
+type TtsArgs = {
   readonly text: string;
   readonly voice: Voice;
   readonly format: TtsAudioFormat;
   readonly signal: AbortSignal;
 };
 
-export type TtsCurrent = { readonly text: string; readonly url: string };
+type TtsCurrent = { readonly text: string; readonly url: string };
 
 export type TtsApi = {
   readonly hasRecording: (text: string) => boolean;

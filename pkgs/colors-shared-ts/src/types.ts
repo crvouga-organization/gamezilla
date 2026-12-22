@@ -18,8 +18,6 @@ export type Hsla = Hsl & {
   readonly a: number;
 };
 
-export type Color = Rgba;
-
 export function clamp01(value: number): number {
   if (value < 0) return 0;
   if (value > 1) return 1;
@@ -45,12 +43,4 @@ export function hsl(h: number, s: number, l: number): Hsl {
 
 export function hsla(h: number, s: number, l: number, a: number): Hsla {
   return { h: wrapHue(h), s: clamp01(s), l: clamp01(l), a: clamp01(a) };
-}
-
-export function rgbToRgba(c: Rgb, a = 1): Rgba {
-  return rgba(c.r, c.g, c.b, a);
-}
-
-export function hslToHsla(c: Hsl, a = 1): Hsla {
-  return hsla(c.h, c.s, c.l, a);
 }

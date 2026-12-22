@@ -15,7 +15,7 @@ import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import styles from '../data-table/data-table.module.css';
 
-export type DataTableRowSelection = {
+type DataTableRowSelection = {
   readonly selected: boolean;
   readonly onToggle: (next: boolean) => void;
 };
@@ -38,7 +38,7 @@ const ALIGN_TO_JUSTIFY: Record<
   end: 'flex-end',
 };
 
-export function DataTableCellContent<T>(props: {
+function DataTableCellContent<T>(props: {
   readonly column: DataTableColumn<T>;
   readonly row: T;
 }): JSX.Element {

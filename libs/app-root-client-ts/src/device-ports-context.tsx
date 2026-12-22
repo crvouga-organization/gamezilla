@@ -26,7 +26,3 @@ export function DevicePortsProvider(props: {
 export function useNetworkStatePort(): NetworkStatePort {
   return NetworkStateContext.use();
 }
-
-export function useDevMenuPort(): DevMenuPort {
-  return DevMenuContext.use();
-}

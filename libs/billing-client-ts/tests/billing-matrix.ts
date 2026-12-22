@@ -7,7 +7,7 @@ export const PERIOD_END = new Date(NOW + 10 * DAY).toISOString();
 export const PAST_END = new Date(NOW - 3 * DAY).toISOString();
 
 export type Caller = 'guest' | 'account';
-export const CALLERS: readonly Caller[] = ['guest', 'account'];
+const CALLERS: readonly Caller[] = ['guest', 'account'];
 
 export const UNLOCK_LABEL = 'Sign in';
 
@@ -23,7 +23,7 @@ export const ROW_KIND_LIST = [
 
 export type RowKind = (typeof ROW_KIND_LIST)[number];
 
-export const ROW_KINDS: Record<RowKind, MembershipRow | null> = {
+const ROW_KINDS: Record<RowKind, MembershipRow | null> = {
   none: null,
   incomplete: row('incomplete'),
   trialing: row('trialing'),

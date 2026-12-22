@@ -34,7 +34,9 @@ import {
 } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
+  canaryDeployments,
   candidateHealthUrls,
+  confirmationDeployments,
   type HealthPorts,
   PROMOTION_SMOKE_POLICY,
   RECOVERY_SMOKE_POLICY,
@@ -94,10 +96,13 @@ type ReleaseSnapshot = LiveRelease & {
 
 async function readLive(
   ports: PromotePorts,
-  request: PromoteRequest
+  request: PromoteRequest,
+  expected?: Deployment
 ): Promise<ReleaseSnapshot> {
-  const history = deploymentsOf(
-    await ports.call('GET', deploymentsPath(request))
+  const history = await confirmationDeployments(
+    () => ports.call('GET', deploymentsPath(request)),
+    ports,
+    expected
   );
   const latest = latestDeployment(history);
   if (latest && latest.versions.length !== 1)
@@ -259,7 +264,7 @@ async function runCanaryStage(
 
   const split = requireCanaryTraffic(
     latestDeployment(
-      deploymentsOf(await ports.call('GET', deploymentsPath(request)))
+      await canaryDeployments(ports, deploymentsPath(request), expected)
     ),
     request,
     previousVersionId,
@@ -269,6 +274,7 @@ async function runCanaryStage(
   const canary = await measureWindow(ports, candidateHealthUrls(request), {
     ...windowOptions,
     samples: policy.canarySamples,
+    warmupSamples: policy.canaryWarmupSamples,
     headers: versionOverride(request.workerName, request.versionId),
   });
   const verdict = compareCanaryToBaseline(baseline, canary, policy);
@@ -349,7 +355,8 @@ async function promoteToFull(
       });
     throw error;
   }
-  await verifyFullTraffic(ports, request, await readLive(ports, request));
+  const active = await readLive(ports, request, expected);
+  await verifyFullTraffic(ports, request, active);
   return { kind: 'promoted', from: request.previous };
 }
 

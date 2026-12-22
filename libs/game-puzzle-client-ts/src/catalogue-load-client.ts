@@ -17,7 +17,7 @@ export type CatalogueLoadJob = {
   readonly finishedAt: string | null;
 };
 
-export type CatalogueSourceCheck = {
+type CatalogueSourceCheck = {
   readonly known: boolean;
   readonly checking: boolean;
   readonly error: string | null;

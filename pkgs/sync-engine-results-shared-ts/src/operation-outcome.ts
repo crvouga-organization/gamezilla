@@ -26,12 +26,6 @@ export const BLOCKING_OPERATION_STATUSES = [
   'unresolved',
 ] as const satisfies readonly OperationStatus[];
 
-export type OperationRetryReason =
-  | 'rate_limited'
-  | 'provider_unavailable'
-  | 'reconciling'
-  | 'continuing';
-
 export type OperationAction = {
   readonly kind: 'open_url';
   readonly url: string;

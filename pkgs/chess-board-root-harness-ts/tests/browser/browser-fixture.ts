@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { build, preview } from 'vite';
 
-export async function openBrowserExample() {
+async function openBrowserExample() {
   const configFile = resolve(import.meta.dirname, '../../vite.config.mts');
   await build({ configFile, logLevel: 'error' });
   const server = await preview({

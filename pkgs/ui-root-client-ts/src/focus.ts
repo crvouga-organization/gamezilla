@@ -4,7 +4,7 @@ import { dropFocus, moveFocus } from './move-focus';
 
 export type FocusTarget = ElementHandle<'focus'>;
 
-export type FocusOptions = {
+type FocusOptions = {
   readonly preventScroll?: boolean | undefined;
 };
 

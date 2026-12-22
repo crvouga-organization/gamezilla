@@ -48,7 +48,7 @@ export function matchedEnding(
   return game.outcome === side ? 'win' : lossEnding(game.reason);
 }
 
-export function matchedEndingEvent(game: MultiplayerGame): TableCue | null {
+function matchedEndingEvent(game: MultiplayerGame): TableCue | null {
   if (game.outcome === 'ongoing' || game.outcome === 'aborted') return null;
   if (game.reason === 'checkmate') return 'checkmate';
   if (game.reason === 'stalemate') return 'stalemate';

@@ -9,7 +9,7 @@ import { SettingsIcon } from '../icons';
 import { createScreenSlot } from '../screen-slot';
 import styles from './editor-stage-screen.module.css';
 
-export type EditorStageCommand = {
+type EditorStageCommand = {
   label: string;
   onPress: () => void;
   testId: string;

@@ -9,7 +9,6 @@ import { createMemo, dynamicComponent, For, Show, untrack } from 'solid-js';
 import {
   ApplicationNavigation,
   Bar,
-  type BarProps,
   useActivityLocation,
   useAppFrameBreadcrumbs,
   useAppFrameDockedPill,
@@ -31,7 +30,6 @@ import styles from './bar-surface.module.css';
 export {
   ApplicationNavigation,
   Bar,
-  type BarProps,
   useActivityLocation,
   useAppFrameDockedPill,
 };

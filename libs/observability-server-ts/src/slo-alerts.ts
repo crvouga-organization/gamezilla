@@ -23,7 +23,7 @@ export const REPOSITORY_URL = `https://github.com/${PRODUCT.external.sourceRepos
 
 export const ALERTS_SOURCE_PREFIX = `${REPOSITORY_URL}/libs/observability-server-ts/`;
 
-export const POLICIES_URL = `${ALERTS_SOURCE_PREFIX}slo-alert-policies.openslo.yaml`;
+const POLICIES_URL = `${ALERTS_SOURCE_PREFIX}slo-alert-policies.openslo.yaml`;
 
 export function runbookFor(sloName: string): string {
   return `${POLICIES_URL}#${sloName}`;
@@ -31,9 +31,9 @@ export function runbookFor(sloName: string): string {
 
 const LONGEST_INVESTIGATION = '3d';
 
-export const TIER_LABEL = 'tier';
+const TIER_LABEL = 'tier';
 
-export const TIERS = [0, 1, 2] as const;
+const TIERS = [0, 1, 2] as const;
 export type Tier = (typeof TIERS)[number];
 
 export function tierOf(slo: Slo): Tier {
@@ -47,7 +47,7 @@ export function tierOf(slo: Slo): Tier {
   return tier;
 }
 
-export const ROUTES = ['page', 'push'] as const;
+const ROUTES = ['page', 'push'] as const;
 export type Route = (typeof ROUTES)[number];
 
 export function routeOf(severity: 'critical' | 'warning', tier: Tier): Route {
@@ -55,7 +55,7 @@ export function routeOf(severity: 'critical' | 'warning', tier: Tier): Route {
   return 'push';
 }
 
-export const SPARSE_BURN_TIERS: readonly BurnTier[] = [
+const SPARSE_BURN_TIERS: readonly BurnTier[] = [
   {
     name: 'fast-burn',
     severity: 'page',
@@ -75,7 +75,7 @@ export const SPARSE_BURN_TIERS: readonly BurnTier[] = [
   },
 ];
 
-export const TEN_MINUTELY_BURN_TIERS: readonly BurnTier[] = [
+const TEN_MINUTELY_BURN_TIERS: readonly BurnTier[] = [
   {
     name: 'fast-burn',
     severity: 'page',
@@ -152,7 +152,7 @@ const ROUTE_TARGETS: Readonly<Record<Route, AlertNotificationTarget>> = {
   },
 };
 
-export const ALERT_TARGETS: readonly AlertNotificationTarget[] = [
+const ALERT_TARGETS: readonly AlertNotificationTarget[] = [
   HEALTH_JOB,
   ...ROUTES.map((route) => ROUTE_TARGETS[route]),
 ];

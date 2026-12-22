@@ -8,7 +8,7 @@ import {
 } from './payload-limits';
 import type { DistanceFormula } from './types';
 
-export const MAX_FORMULAS_PER_PARTICIPANT = 8;
+const MAX_FORMULAS_PER_PARTICIPANT = 8;
 
 export type InsertJoinAttrs = {
   readonly groupSize: number;
@@ -36,7 +36,7 @@ export function resolveGroupSize(
 
 const METADATA_UTF8 = new TextEncoder();
 
-export function resolveMetadata(
+function resolveMetadata(
   value: Record<string, unknown> | null | undefined,
   label: string
 ): Record<string, unknown> | null {

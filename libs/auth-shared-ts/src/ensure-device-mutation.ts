@@ -76,5 +76,3 @@ export const ensureDeviceMutation = defineMutation({
     );
   },
 });
-
-export const AUTH_MUTATIONS = [ensureDeviceMutation] as const;

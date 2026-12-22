@@ -13,7 +13,7 @@ import {
   perceptualVolumeGain,
 } from './volume-curve';
 
-export type { SemanticSoundCategory, SemanticSoundTier };
+export type { SemanticSoundTier };
 export { SEMANTIC_EVENT_IDS };
 
 export const SEMANTIC_SOUND_TIERS: readonly SemanticSoundTier[] = [

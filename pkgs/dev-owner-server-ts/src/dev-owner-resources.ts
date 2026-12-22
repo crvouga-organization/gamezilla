@@ -13,7 +13,7 @@ import {
   writeOwnerRecord,
 } from './dev-owner-state';
 
-export type DevResource = {
+type DevResource = {
   kind: 'simulator' | 'container';
   id: string;
   root: string;
