@@ -72,11 +72,7 @@ export {
   type AuthRevocationSubscriber,
   notifyAuthHttpStatus,
   SESSION_REVALIDATE_MS,
-  type SessionRevalidationReason,
-  type SessionRevalidationTrigger,
-  subscribeAuthRevocationChannel,
   triggerImmediateSessionRevalidation,
-  useAuthRevocationChannel,
 } from './session-invalidation';
 
 function normalizeExpiresAt(raw: unknown): string | null {

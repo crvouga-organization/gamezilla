@@ -1,6 +1,6 @@
 import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 
-export type SuccessLadderStep = {
+type SuccessLadderStep = {
   readonly slot: number;
   readonly playbackRate: number;
 };
@@ -9,7 +9,7 @@ function semitoneRatio(semitones: number): number {
   return semitones === 0 ? 1 : Number((2 ** (semitones / 12)).toFixed(5));
 }
 
-export const SUCCESS_LADDER_RUNGS: readonly SuccessLadderStep[] = [
+const SUCCESS_LADDER_RUNGS: readonly SuccessLadderStep[] = [
   { slot: 1, playbackRate: semitoneRatio(-7) },
   { slot: 2, playbackRate: semitoneRatio(-7) },
   { slot: 2, playbackRate: semitoneRatio(-5) },
