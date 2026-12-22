@@ -5,6 +5,7 @@ import {
 import type { SyncCohort } from '@pkgs/observability-root-shared-ts/metric-contract';
 import {
   type BrowserWindow,
+  type ForegroundPort,
   type IntervalTimers,
   installIdleExperience,
   installResizeExperience,
@@ -175,11 +176,6 @@ function benign(event: Event): boolean {
     event.message.startsWith('ResizeObserver loop')
   );
 }
-
-type ForegroundPort = {
-  readonly isForeground: () => boolean;
-  readonly onBackground: (run: () => void) => () => void;
-};
 
 function observeInputsToPaint(args: {
   readonly window: BrowserWindow;

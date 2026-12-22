@@ -149,6 +149,118 @@ test('short landscape matches reserve seven touch targets beside the rack', () =
   expect(landscape).toContain('height: calc(100dvh - var(--ui-space-5))');
 });
 
+function resizeEntry(
+  target: Element,
+  width: number,
+  height: number
+): ResizeObserverEntry {
+  const rect = new DOMRect(0, 0, width, height);
+  const size: ResizeObserverSize = { blockSize: height, inlineSize: width };
+  return {
+    target,
+    contentRect: rect,
+    borderBoxSize: [size],
+    contentBoxSize: [size],
+    devicePixelContentBoxSize: [size],
+  };
+}
+
+function renderFixedMatchWorkspace() {
+  const view = render(() => (
+    <div data-game-fixed="true">
+      <div data-board-workspace="true">
+        <div data-game-board="" data-testid="board-region">
+          <div data-game-board-content="" data-testid="board-content">
+            <WordTileWorkspace
+              task="match"
+              board={<div data-testid="board-slot" />}
+              rack={<div data-testid="rack-slot" />}
+              actions={<div data-testid="actions-slot" />}
+              feedback={<div data-testid="feedback-slot" />}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  ));
+  const region = view.getByTestId('board-region');
+  const workspace = view.container.querySelector<HTMLElement>(
+    '[data-word-tile-workspace]'
+  );
+  if (!workspace) throw new Error('Missing WordTileWorkspace');
+  return { region, workspace };
+}
+
+function stubManualResizeObserver(): {
+  readonly notify: (entries?: ResizeObserverEntry[]) => void;
+  readonly restore: () => void;
+} {
+  const original = globalThis.ResizeObserver;
+  let deliver: ((entries: ResizeObserverEntry[]) => void) | undefined;
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
+    observe(): void {
+      deliver = (entries) => {
+        this.callback(entries, this);
+      };
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  return {
+    notify: (entries = []) => deliver?.(entries),
+    restore: () => {
+      globalThis.ResizeObserver = original;
+    },
+  };
+}
+
+test('WordTileWorkspace skips self-only height-echo resize observer callbacks when width is unchanged', async () => {
+  const resize = stubManualResizeObserver();
+  try {
+    const { region, workspace } = renderFixedMatchWorkspace();
+    let regionHeight = 1000;
+    let workspaceWidth = 776;
+    let rectReads = 0;
+    Object.defineProperty(region, 'clientHeight', {
+      configurable: true,
+      get: () => regionHeight,
+    });
+    workspace.getBoundingClientRect = () => {
+      rectReads += 1;
+      return new DOMRect(0, 0, workspaceWidth, regionHeight);
+    };
+
+    await settledPaint();
+    rectReads = 0;
+
+    regionHeight = 900;
+    resize.notify([
+      resizeEntry(region, 776, 900),
+      resizeEntry(workspace, 776, 900),
+    ]);
+    await settledPaint();
+    expect(rectReads).toBe(1);
+    expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('900px');
+
+    resize.notify([resizeEntry(workspace, 776, 880)]);
+    await settledPaint();
+    expect(rectReads).toBe(1);
+
+    workspaceWidth = 500;
+    resize.notify([resizeEntry(workspace, 500, 880)]);
+    await settledPaint();
+    expect(rectReads).toBe(2);
+    expect(workspace.dataset['layout']).toBe('stacked');
+  } finally {
+    resize.restore();
+  }
+});
+
 const COMPACT_CELLS = [
   {
     id: 'a1',
@@ -176,8 +288,7 @@ function stubCompactViewportObservers(): {
   restore: () => void;
 } {
   const originalMatchMedia = window.matchMedia;
-  const originalResizeObserver = globalThis.ResizeObserver;
-  let notifyResize: (() => void) | undefined;
+  const resize = stubManualResizeObserver();
   window.matchMedia = (query: string): MediaQueryList => {
     const media = originalMatchMedia.call(window, query);
     Object.defineProperty(media, 'matches', {
@@ -186,25 +297,11 @@ function stubCompactViewportObservers(): {
     });
     return media;
   };
-  class ManualResizeObserver implements ResizeObserver {
-    private readonly callback: ResizeObserverCallback;
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-    }
-    observe(): void {
-      notifyResize = () => {
-        this.callback([], this);
-      };
-    }
-    unobserve(): void {}
-    disconnect(): void {}
-  }
-  globalThis.ResizeObserver = ManualResizeObserver;
   return {
-    notify: () => notifyResize?.(),
+    notify: () => resize.notify([]),
     restore: () => {
       window.matchMedia = originalMatchMedia;
-      globalThis.ResizeObserver = originalResizeObserver;
+      resize.restore();
     },
   };
 }
