@@ -34,6 +34,7 @@
     "game-puzzles",
     "game-rules",
     "game-simulation",
+    "hint-area",
     "puzzle-content",
     "puzzle-content-catalog",
     "simulation"

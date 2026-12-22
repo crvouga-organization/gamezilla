@@ -22,6 +22,18 @@ async function hints(d: Director, a: Player) {
     }
   );
   await d.step(
+    ['idea', 'Guidance', 'A'],
+    'Ask what to look for',
+    'The companion names the idea and the board marks no piece',
+    async () => {
+      await a.hit(H.chessPuzzleActionHint);
+      await a.attribute(assistant, 'data-observation', 'idea');
+      await expect(
+        a.page.locator(square + '[aria-label*="Hint:"]')
+      ).toHaveCount(0);
+    }
+  );
+  await d.step(
     ['piece', 'Guidance', 'A'],
     'Ask for the first hint',
     'One available piece is identified by its accessible name',

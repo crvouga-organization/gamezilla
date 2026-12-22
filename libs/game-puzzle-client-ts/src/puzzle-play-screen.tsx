@@ -21,6 +21,7 @@ import {
 import { DailyPuzzle } from './puzzle-daily-view';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
+import type { PuzzleShownRatingChange } from './puzzle-play-screen-model';
 import { usePuzzlePrompt } from './puzzle-prompt';
 import {
   observePuzzleBoard,
@@ -147,9 +148,25 @@ function useCorrectSoFar(p: PuzzlePlayerChromeModel): () => boolean {
   return () => p.status() === 'solving' && p.attempt.solveIdx() > firstSolveIdx;
 }
 
-function companionOf(p: PuzzlePlayerChromeModel) {
+function nextHintCost(helped: boolean, change: PuzzleShownRatingChange) {
+  if (typeof change === 'number')
+    return t`The next hint is free: this try is not rated.`;
+  if (helped) return t`The next hint may cost another star.`;
+  return change === 'unrated'
+    ? t`The next hint costs a star.`
+    : t`The next hint costs rating and a star.`;
+}
+
+function companionOf(
+  p: PuzzlePlayerChromeModel,
+  change: PuzzleShownRatingChange
+) {
+  const words = p.companion()?.text ?? '';
   return {
-    message: p.companion()?.text ?? '',
+    message:
+      p.idea() === null
+        ? words
+        : `${words} ${nextHintCost(p.attempt.helped(), change)}`,
     mood: p.companion()?.mood,
     contextKey: p.companion()?.positionKey ?? '',
     handles: {
@@ -214,7 +231,7 @@ function PuzzlePlayerChrome(props: {
       statusKind={p.statusKind()}
       solverSide={solverSide()}
       correct={correct()}
-      companion={{ ...companionOf(p), prompt: prompt() }}
+      companion={{ ...companionOf(p, result.ratingChange()), prompt: prompt() }}
       elapsedMs={p.clockElapsedMs()}
       spectator={p.isSpectator()}
       allowanceLabel={allowance.label()}
@@ -224,6 +241,8 @@ function PuzzlePlayerChrome(props: {
       line={line()}
       status={p.status()}
       hintStage={p.hintStage()}
+      ideaShown={p.idea() !== null}
+      helped={p.attempt.helped()}
       canGoForward={p.canGoForward()}
       onHint={p.onHint}
       onSolution={p.onSolution}

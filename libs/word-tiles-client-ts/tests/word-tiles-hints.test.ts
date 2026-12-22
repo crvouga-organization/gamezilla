@@ -1,0 +1,105 @@
+import { beforeAll, describe, expect, test } from 'bun:test';
+import { formatAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import { CENTER_CELL } from '@libs/word-tiles-shared-ts/word-tiles-board';
+import {
+  DEFAULT_LEXICON_KEY,
+  loadLexicon,
+} from '@libs/word-tiles-shared-ts/word-tiles-lexicon';
+import {
+  encodePosition,
+  newPosition,
+  type WordTilesPosition,
+} from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { i18n } from '@lingui/core';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
+import { rackCell, searchWordTilesHint } from '../src/word-tiles-hints';
+
+i18n.loadAndActivate({ locale: 'en', messages: {} });
+
+const MOST_SLICES = 20_000;
+const PLAYABLE = [11, 0, 80, 76, 17, 70, 53];
+const STUCK = [92, 90, 91, 47, 48, 49, 29];
+
+const OPENING = newPosition(2, DEFAULT_LEXICON_KEY);
+
+beforeAll(async () => {
+  await loadLexicon(DEFAULT_LEXICON_KEY);
+});
+
+function hintFor(
+  position: WordTilesPosition,
+  rack: readonly number[] | null
+): CompanionSuggestion | null {
+  const search = searchWordTilesHint({
+    position: encodePosition(position),
+    privateHand: rack === null ? null : rack.join(','),
+  });
+  for (let slice = 0; slice < MOST_SLICES; slice++)
+    if (search.think()) return search.found();
+  throw new Error('the hint never finished searching');
+}
+
+function steps(hint: CompanionSuggestion | null) {
+  return present(hint, 'a hint').steps;
+}
+
+describe('a Word Tiles hint', () => {
+  // regression: hint-button-that-did-nothing
+  test('goes from an area to the tiles to the word and its score', () => {
+    const hint = present(hintFor(OPENING, PLAYABLE), 'a hint');
+    const [area, tiles, word] = hint.steps;
+    expect(hint.steps).toHaveLength(3);
+    for (const early of [area, tiles])
+      expect(early?.message).not.toContain(hint.label);
+    expect(area?.message).toContain('Look in the marked area');
+    expect(area?.cells.length).toBeGreaterThan(word?.cells.length ?? 0);
+    expect(tiles?.message).toContain('Use these tiles');
+    expect(tiles?.cells.some((cell) => cell.startsWith('rack-'))).toBe(true);
+    expect(word?.message).toContain(hint.label);
+    expect(word?.message).toMatch(/for \d+ points/);
+    for (const cell of word?.cells ?? []) expect(area?.cells).toContain(cell);
+  });
+
+  test('offers an exchange when no word can be made', () => {
+    const [first, second] = steps(hintFor(OPENING, STUCK));
+    expect(first?.message).toContain("can't find a word");
+    expect(first?.cells).toEqual(STUCK.map(rackCell));
+    expect(second?.message).toContain('Exchange');
+    expect(second?.cells.length).toBeGreaterThan(0);
+  });
+
+  test('says to pass when nothing can be played or exchanged', () => {
+    const hint = hintFor({ ...OPENING, bag: 0 }, STUCK);
+    expect(hint?.action).toBe(
+      formatAction({ kind: 'pass', end: null }, OPENING.ruleset)
+    );
+    expect(steps(hint)[0]?.message).toContain('Pass this turn');
+  });
+
+  test.each([
+    ['CAT', 'accept', 'Accept the play'],
+    ['XQT', 'challenge', 'XQT'],
+  ])('answers a waiting %s with %s', (word, action, said) => {
+    const pending = formatAction(
+      {
+        kind: 'place',
+        placed: [...word].map((letter, index) => ({
+          cell: CENTER_CELL - 1 + index,
+          letter,
+          blank: false,
+        })),
+        end: null,
+      },
+      OPENING.ruleset
+    );
+    const hint = hintFor({ ...OPENING, pending }, PLAYABLE);
+    expect(hint?.action).toBe(action);
+    expect(steps(hint)[0]?.message).not.toContain('Accept');
+    expect(steps(hint).at(-1)?.message).toContain(said);
+  });
+
+  test('has nothing to say without the player’s own tiles', () => {
+    expect(hintFor(OPENING, null)).toBeNull();
+  });
+});

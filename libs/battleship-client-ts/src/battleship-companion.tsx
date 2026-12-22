@@ -1,5 +1,7 @@
 import {
   boardFor,
+  type CellCoordinates,
+  cellCoordinates,
   cellLabel,
   ORTHOGONAL,
   offsetCell,
@@ -24,15 +26,18 @@ import {
   salvoShotCount,
 } from '@libs/battleship-shared-ts/battleship-salvo';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import type {
   CompanionRemark,
+  CompanionSuggestion,
   GameCompanion,
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { type HintStep, hintArea } from '@pkgs/turn-game-shared-ts/hint-area';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -308,6 +313,92 @@ const review: GameCompanion['review'] = ({ moves, from = 0 }) => {
   };
 };
 
+const NARROWED = 3;
+
+function placeOf(cell: string): CellCoordinates {
+  return present(cellCoordinates(cell), `the place of ${cell}`);
+}
+
+function hintedArea(
+  mode: string | undefined,
+  intel: ShotIntel,
+  shot: string
+): readonly string[] {
+  const { size, cells } = boardFor(mode);
+  const open = new Set(intel.legal);
+  const place = ({ column, row }: CellCoordinates) =>
+    present(cells[row * size + column], 'a square in the hinted area');
+  return hintArea({
+    around: [placeOf(shot)],
+    columns: size,
+    rows: size,
+    open: (inside) =>
+      open.size < 2 ||
+      inside.filter((square) => open.has(place(square))).length > 1,
+  }).map(place);
+}
+
+function nearest(shot: string, open: readonly string[]): readonly string[] {
+  const from = placeOf(shot);
+  const distance = (cell: string) => {
+    const { column, row } = placeOf(cell);
+    return Math.abs(column - from.column) + Math.abs(row - from.row);
+  };
+  const kept = new Set(
+    [...open].sort((a, b) => distance(a) - distance(b)).slice(0, NARROWED)
+  );
+  return open.filter((cell) => kept.has(cell));
+}
+
+function areaStep(intel: ShotIntel, cells: readonly string[]): HintStep {
+  const from = cellLabel(present(cells[0], 'first hinted square'));
+  const to = cellLabel(present(cells.at(-1), 'last hinted square'));
+  const idea = intel.unresolved.length
+    ? t`One of your hits has not sunk a ship yet.`
+    : t`The ships left still have room to hide.`;
+  return {
+    message: `${idea} ${t`Look in the marked area, ${from} to ${to}.`}`,
+    cells,
+  };
+}
+
+function narrowStep(cells: readonly string[], shots: number): HintStep {
+  const squares = cells.map(cellLabel).join(', ');
+  return {
+    message:
+      shots > 1
+        ? t`Aim one of your shots at ${squares}.`
+        : t`Narrow it down to ${squares}.`,
+    cells,
+  };
+}
+
+function battleshipHint(
+  mode: string | undefined,
+  intel: ShotIntel,
+  shots: readonly string[]
+): CompanionSuggestion {
+  const strongest = present(shots[0], 'a hinted turn has a shot');
+  const cells = hintedArea(mode, intel, strongest);
+  const inside = new Set(cells);
+  const label = shots.map(cellLabel).join(', ');
+  return {
+    action: salvoProposal(shots),
+    label,
+    steps: [
+      areaStep(intel, cells),
+      narrowStep(
+        nearest(
+          strongest,
+          intel.legal.filter((cell) => inside.has(cell))
+        ),
+        shots.length
+      ),
+      { message: t`Try ${label} based on the shots so far.`, cells: shots },
+    ],
+  };
+}
+
 export const battleshipCompanion: GameCompanion = {
   review,
   suggest(position) {
@@ -317,15 +408,7 @@ export const battleshipCompanion: GameCompanion = {
     const count = salvoShotCount(battle, intel.legal.length);
     const cells = densestSalvo(intel, count, () => 0);
     if (!cells.length) return null;
-    const label = cells.map(cellLabel).join(', ');
-    const plan = intel.unresolved.length
-      ? t`Check the ends of each line of hits.`
-      : t`Look for crossing lanes that fit several hulls.`;
-    return {
-      action: salvoProposal(cells),
-      label,
-      steps: [plan, t`Try ${label} based on the shots so far.`],
-    };
+    return battleshipHint(battle.mode, intel, cells);
   },
   greet: () => guidance(null),
   watch(position) {

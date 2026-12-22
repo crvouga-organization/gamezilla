@@ -2,17 +2,28 @@ import {
   decodeQuoridor,
   pawnMoves,
   type Quoridor,
+  quoridorCell,
   quoridorCellName,
   quoridorCenter,
   quoridorDistance,
   quoridorGoal,
   quoridorMustPass,
+  quoridorWall,
 } from '@libs/quoridor-shared-ts/quoridor';
+import type { QuoridorEvaluation } from '@libs/quoridor-shared-ts/quoridor-bot';
 import { quoridorConnected } from '@libs/quoridor-shared-ts/quoridor-geometry';
 import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  type HintSquare,
+  type HintStep,
+  hintArea,
+} from '@pkgs/turn-game-shared-ts/hint-area';
 
 function race(
   game: Quoridor,
@@ -73,12 +84,16 @@ function winningTip(game: Quoridor): GameCompanionTip {
   };
 }
 
-function dangerTip(game: Quoridor, seat: number): GameCompanionTip | null {
-  const danger = game.pawns.find(
+function pawnNearGoal(game: Quoridor, seat: number): number | undefined {
+  return game.pawns.find(
     (_, i) =>
       i !== seat &&
       pawnMoves(game, i).some((cell) => quoridorGoal(game, i, cell))
   );
+}
+
+function dangerTip(game: Quoridor, seat: number): GameCompanionTip | null {
+  const danger = pawnNearGoal(game, seat);
   if (danger === undefined) return null;
   const pawn = quoridorCellName(danger, game.size);
   return {
@@ -113,4 +128,123 @@ export function quoridorCompanionTip(
   if (moves.some((cell) => quoridorGoal(game, seat, cell)))
     return winningTip(game);
   return dangerTip(game, seat) ?? race(game, moves, start);
+}
+
+function ownPawn(game: Quoridor): number {
+  return present(game.pawns[game.turn], 'the pawn to move');
+}
+
+function touched(game: Quoridor, action: string): readonly number[] {
+  const wall = quoridorWall(action, game.size);
+  if (wall === null) {
+    const target = quoridorCell(action, game.size);
+    return target === null ? [ownPawn(game)] : [ownPawn(game), target];
+  }
+  const corner = wall.y * game.size + wall.x;
+  return [corner, corner + 1, corner + game.size, corner + game.size + 1];
+}
+
+function squareAt(cell: number, size: number): HintSquare {
+  assert.positiveInteger(size, 'a hinted Quoridor board must have a size');
+  return { column: cell % size, row: Math.floor(cell / size) };
+}
+
+function hintedArea(
+  game: Quoridor,
+  best: string,
+  choices: readonly QuoridorEvaluation[]
+): readonly string[] {
+  const { size } = game;
+  const squares = hintArea({
+    around: touched(game, best).map((cell) => squareAt(cell, size)),
+    columns: size,
+    rows: size,
+    open: (inside) => {
+      const cells = new Set(
+        inside.map(({ row, column }) => row * size + column)
+      );
+      const possible = choices.filter((choice) =>
+        touched(game, choice.action).every((cell) => cells.has(cell))
+      );
+      return possible.length > 1;
+    },
+  });
+  return squares.map(({ row, column }) =>
+    quoridorCellName(row * size + column, size)
+  );
+}
+
+function raceIdea(game: Quoridor, best: QuoridorEvaluation): string {
+  if (best.win) return t`You can win this turn.`;
+  if (pawnNearGoal(game, game.turn) !== undefined)
+    return t`A rival is one step from winning.`;
+  const own = quoridorDistance(game, game.turn);
+  const nearest = Math.min(
+    ...game.pawns.flatMap((_, seat) =>
+      seat === game.turn ? [] : [quoridorDistance(game, seat)]
+    )
+  );
+  if (own < nearest) return t`Your route is the shortest right now.`;
+  if (own > nearest) return t`A rival has a shorter route than you.`;
+  return t`The race is level.`;
+}
+
+function pieceStep(game: Quoridor, action: string): HintStep {
+  if (quoridorWall(action, game.size) !== null)
+    return {
+      message: t`A wall belongs between the marked squares. Horizontal or vertical?`,
+      cells: touched(game, action).map((cell) =>
+        quoridorCellName(cell, game.size)
+      ),
+    };
+  const pawn = quoridorCellName(ownPawn(game), game.size);
+  return {
+    message: t`Move your pawn from ${pawn}. Which way should it go?`,
+    cells: [pawn],
+  };
+}
+
+function moveCells(game: Quoridor, action: string): readonly string[] {
+  const wall = quoridorWall(action, game.size);
+  if (wall === null) return [action];
+  const corner = wall.y * game.size + wall.x;
+  const beside = wall.direction === 'h' ? corner + 1 : corner + game.size;
+  return [corner, beside].map((cell) => quoridorCellName(cell, game.size));
+}
+
+export function quoridorHint(
+  game: Quoridor,
+  choices: readonly QuoridorEvaluation[],
+  told: { readonly label: string; readonly reason: string }
+): CompanionSuggestion {
+  const best = present(choices[0], 'a hinted Quoridor position has a move');
+  const { action } = best;
+  const answer = { action, label: told.label };
+  if (action === 'pass')
+    return {
+      ...answer,
+      steps: [
+        {
+          message: told.reason,
+          cells: [quoridorCellName(ownPawn(game), game.size)],
+        },
+      ],
+    };
+  const cells = hintedArea(game, action, choices);
+  const from = present(cells[0], 'first hinted square');
+  const to = present(cells.at(-1), 'last hinted square');
+  return {
+    ...answer,
+    steps: [
+      {
+        message: `${raceIdea(game, best)} ${t`Look in the marked area, ${from} to ${to}.`}`,
+        cells,
+      },
+      pieceStep(game, action),
+      {
+        message: `${told.label}. ${told.reason}`,
+        cells: moveCells(game, action),
+      },
+    ],
+  };
 }

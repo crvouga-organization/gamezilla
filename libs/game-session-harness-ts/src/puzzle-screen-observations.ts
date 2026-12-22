@@ -150,6 +150,7 @@ export async function readShownRatingChange(
     const node = ui.get(handle);
     if (!(await node.isVisible())) continue;
     const text = stripProbe(await node.text());
+    if (text === 'Same rating') return 'unchanged';
     const match = /^([+\-−])?(\d+)$/.exec(text);
     if (match === null) return text.length > 0 ? 'unrated' : null;
     if (match[2] === '0') return 'unchanged';

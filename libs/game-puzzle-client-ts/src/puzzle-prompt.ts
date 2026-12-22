@@ -11,7 +11,6 @@ import {
   type PracticeVoice,
   practicePrompt,
   practiceVoice,
-  SETBACK,
 } from '@pkgs/game-companion-shared-ts/practice-voice';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
@@ -29,6 +28,7 @@ type PuzzleMoment = {
   readonly multipleMoves: boolean;
   readonly viewingHistory: boolean;
   readonly hint: HintStage;
+  readonly idea: boolean;
   readonly topic: string | undefined;
   readonly usedHint: boolean;
   readonly failed: boolean;
@@ -60,7 +60,7 @@ function statusEvent(
       return { kind: 'revealed' };
     case 'solved':
       if (before.status !== 'solving') return;
-      if (now.immediate) return { kind: 'skipped' };
+      if (now.immediate || now.failed) return { kind: 'skipped' };
       return { kind: 'solved', multipleMoves: now.multipleMoves };
     default:
       return undefined;
@@ -84,6 +84,7 @@ function progressVoice(
     if (now.status === 'solving' && now.index > before.index)
       return { kind: 'step', line: true };
   }
+  if (now.idea && !before.idea) return { kind: 'hint', solution: false };
   if (now.hint !== before.hint && now.hint !== 'none')
     return { kind: 'hint', solution: now.hint === 'solution' };
   return undefined;
@@ -125,16 +126,9 @@ function retrying(before: PuzzleMoment, now: PuzzleMoment) {
   return before.status === 'wrong' && now.status === 'solving';
 }
 
-function needsExactSpeech(now: PuzzleMoment, voice: PracticeVoice): boolean {
-  if (
-    voice.query.concept === SETBACK.puzzle.struggle ||
-    voice.query.concept === SETBACK.puzzle.stuck
-  ) {
-    return false;
-  }
-  if (now.hint === 'solution') return true;
-  if (now.status !== 'wrong') return false;
-  return now.topic === 'hanging piece' || now.topic === 'knight fork';
+function needsExactSpeech(now: PuzzleMoment): boolean {
+  if (now.idea || now.hint === 'solution') return true;
+  return now.status === 'wrong' && now.topic !== undefined;
 }
 
 function buildPrompt(
@@ -148,7 +142,8 @@ function buildPrompt(
   return {
     scope: 'puzzle',
     key: `${now.id}:${eventId()}`,
-    ...(needsExactSpeech(now, voice) ? { exactOnly: true } : {}),
+    ...(needsExactSpeech(now) ? { exactOnly: true } : {}),
+    ...(voice.query.concept === 'puzzleHint' ? { answers: true } : {}),
     ...practicePrompt(voice),
   };
 }
@@ -196,6 +191,7 @@ export function usePuzzlePrompt(
     multipleMoves: player.solveIdx() > start + solverStep,
     viewingHistory: !player.atFrontier(),
     hint: player.hintStage(),
+    idea: player.idea() !== null,
     topic: player.status() === 'wrong' ? player.companion()?.kind : undefined,
     usedHint: usedHint(),
     failed: outcome() === 'failed',

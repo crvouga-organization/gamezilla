@@ -1,3 +1,4 @@
+import { markFocus } from '@pkgs/ui-root-client-ts/companion-marks';
 import type { CompanionPrompt } from '@pkgs/ui-root-client-ts/companion-voice';
 import {
   type CompanionMood,
@@ -7,7 +8,7 @@ import {
 } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createEffect, Match, Show, Switch } from 'solid-js';
 import {
   CompanionLine,
   type CompanionLineMove,
@@ -204,4 +205,18 @@ export function Guidance(props: GuidanceProps): JSX.Element {
       </Match>
     </Switch>
   );
+}
+
+export type HintMarksProps = {
+  /** The squares a hint is about, as the board names them. */
+  readonly cells: readonly string[];
+};
+
+/** Outlines a hint's squares on the board for as long as the hint stands. */
+export function HintMarks(props: HintMarksProps): JSX.Element {
+  createEffect(
+    () => props.cells,
+    (cells) => markFocus({ cells }, 'data-companion-hint')
+  );
+  return null;
 }

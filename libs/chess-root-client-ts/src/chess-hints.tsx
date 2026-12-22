@@ -1,56 +1,23 @@
+import {
+  firstTold,
+  pieceName,
+  purposeOf,
+  quietIdea,
+  tacticIdea,
+} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type ChessSuggestion,
   suggestChessMove,
 } from '@pkgs/chess-companion-shared-ts/companion-suggestion';
-import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
 import { threatTo } from '@pkgs/chess-companion-shared-ts/threats';
 import type { CompanionSuggestion } from '@pkgs/turn-game-shared-ts/game-companion';
-import { firstTold, pieceName } from './chess-companion-names';
-import { purposeOf } from './chess-move-lines';
-
-function tacticIdea(fact: MoveFact): string | null {
-  switch (fact.kind) {
-    case 'sacrifices':
-      return t`Something bold works here. What would you give up for more?`;
-    case 'forks':
-      return t`One move here attacks two things at once.`;
-    case 'wins piece':
-      return t`Something of theirs is there to be won.`;
-    case 'pins':
-    case 'skewers':
-      return t`Two of their pieces are lined up. Can you use that?`;
-    case 'double check':
-    case 'discovers check':
-      return t`One of your pieces is hiding an attack. Move it out of the way.`;
-    case 'promotes':
-      return t`One of your pawns is nearly there.`;
-    default:
-      return null;
-  }
-}
-
-function quietIdea(fact: MoveFact): string | null {
-  switch (fact.kind) {
-    case 'castles':
-      return t`Think about your king's safety.`;
-    case 'checks':
-      return t`Look at your checks.`;
-    case 'trades':
-      return t`There's a capture worth making.`;
-    case 'develops':
-      return t`One of your pieces hasn't joined the game yet.`;
-    case 'centre':
-      return t`The center is worth fighting for.`;
-    case 'passed pawn':
-      return t`One of your pawns wants to run.`;
-    case 'open file':
-    case 'seventh rank':
-      return t`One of your rooks could be doing more.`;
-    default:
-      return null;
-  }
-}
+import {
+  type HintSquare,
+  type HintStep,
+  hintArea,
+} from '@pkgs/turn-game-shared-ts/hint-area';
 
 function threatIdea(position: string): string | null {
   const threat = threatTo(position);
@@ -76,6 +43,43 @@ function ideaOf(position: string, found: ChessSuggestion): string {
   );
 }
 
+const BOARD_SIZE = 8;
+const FILES = 'abcdefgh';
+
+function squareName({ column, row }: HintSquare): string {
+  return `${FILES[column]}${row + 1}`;
+}
+
+function area({ from, movable }: ChessSuggestion): readonly string[] {
+  return hintArea({
+    around: [
+      {
+        column: FILES.indexOf(from.charAt(0)),
+        row: Number(from.charAt(1)) - 1,
+      },
+    ],
+    columns: BOARD_SIZE,
+    rows: BOARD_SIZE,
+    open: (squares) => {
+      const inside = new Set(squares.map(squareName));
+      return (
+        movable.length < 2 ||
+        movable.filter((square) => inside.has(square)).length > 1
+      );
+    },
+  }).map(squareName);
+}
+
+function areaStep(position: string, found: ChessSuggestion): HintStep {
+  const cells = area(found);
+  const from = present(cells[0], 'first hinted square');
+  const to = present(cells.at(-1), 'last hinted square');
+  return {
+    message: `${ideaOf(position, found)} ${t`Look in the marked area, ${from} to ${to}.`}`,
+    cells,
+  };
+}
+
 export function suggestChess(position: string): CompanionSuggestion | null {
   const found = suggestChessMove(position);
   if (found === null) return null;
@@ -85,9 +89,15 @@ export function suggestChess(position: string): CompanionSuggestion | null {
     action: found.uci,
     label: found.san,
     steps: [
-      ideaOf(position, found),
-      t`Look at your ${piece} on ${found.from}.`,
-      `${move} ${purposeOf(found.merits)}`.trim(),
+      areaStep(position, found),
+      {
+        message: t`Look at your ${piece} on ${found.from}.`,
+        cells: [found.from],
+      },
+      {
+        message: `${move} ${purposeOf(found.merits)}`.trim(),
+        cells: [found.from, found.uci.slice(2, 4)],
+      },
     ],
   };
 }

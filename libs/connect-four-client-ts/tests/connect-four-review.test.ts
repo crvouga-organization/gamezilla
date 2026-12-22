@@ -55,8 +55,12 @@ test('a fork is explained with both winning columns, including in quick review',
 test('hints reveal the best drop in stages, suppressing moves on completed boards', () => {
   const hint = connectFourCompanion.suggest('c4:1:00102');
   expect(hint?.action).toBe('3');
-  expect(hint?.steps[0]).not.toContain('Column 4');
-  expect(hint?.steps.at(-1)).toContain('Column 4');
+  expect(hint?.steps[0]).toEqual({
+    message: 'You can win this turn. Look at columns 3 to 5.',
+    cells: ['column-2', 'column-3', 'column-4'],
+  });
+  expect(hint?.steps[1]?.cells).toEqual(['column-3']);
+  expect(hint?.steps.at(-1)?.message).toContain('Column 4');
   expect(connectFourCompanion.suggest('c4:1:0010203')).toBeNull();
 });
 

@@ -3,6 +3,7 @@
 @import "./text-entry.css";
 @import "./held-room.css";
 @import "./motion.css";
+@import "./companion-marks.css";
 
 @layer components {
   .card {
@@ -559,17 +560,6 @@
 
   .boxNone > :not(.boxNone) {
     pointer-events: auto;
-  }
-}
-
-@layer components {
-  [data-companion-focus] {
-    outline: 3px solid var(--ui-color-primary) !important;
-    outline-offset: 2px !important;
-  }
-
-  [data-companion-cell][data-companion-focus] {
-    outline-offset: -3px !important;
   }
 }
 

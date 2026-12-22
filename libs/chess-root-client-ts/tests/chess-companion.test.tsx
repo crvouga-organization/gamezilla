@@ -180,11 +180,13 @@ describe('the chess companion on a position', () => {
   test('a hint starts with the idea, then the piece, then the move', () => {
     const hint = chessCompanion.suggest(beforeMate);
     expect(hint?.action).toBe('h5f7');
-    expect(hint?.steps).toEqual([
-      'Checkmate is on the board. Can you spot it?',
+    expect(hint?.steps.map((step) => step.message)).toEqual([
+      'Checkmate is on the board. Can you spot it? Look in the marked area, e3 to h6.',
       'Look at your queen on h5.',
       "Try Qxf7#. It's checkmate.",
     ]);
+    expect(hint?.steps.map((step) => step.cells.length)).toEqual([16, 1, 2]);
+    expect(hint?.steps.at(-1)?.cells).toEqual(['h5', 'f7']);
   });
 
   test('warns of a piece left to be taken, and is quiet when all is well', () => {

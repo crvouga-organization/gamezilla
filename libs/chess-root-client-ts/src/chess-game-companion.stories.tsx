@@ -27,6 +27,7 @@ const meta: Meta<Args> = {
       canHint={args.canHint}
       onHint={args.onHint}
       suggested={args.suggested}
+      marks={args.marks}
     />
   ),
   tags: ['autodocs', 'viewport-native-height'],
@@ -102,12 +103,16 @@ export const Warning: Story = {
   },
 };
 
-/** The first hint is an idea. */
+/** The first hint is an idea and the part of the board it is about. */
 export const HintIdea: Story = {
   args: {
-    message: 'One move here attacks two things at once.',
+    message:
+      'Something bold works here. What would you give up for more? Look in the marked area, e1 to h4.',
     move: null,
     mood: 'thinking',
+    marks: ['e', 'f', 'g', 'h'].flatMap((file) =>
+      [1, 2, 3, 4].map((rank) => `${file}${rank}`)
+    ),
   },
 };
 
@@ -117,6 +122,7 @@ export const HintPiece: Story = {
     message: 'Look at your knight on f3.',
     move: null,
     mood: 'curious',
+    marks: ['f3'],
   },
 };
 
@@ -127,6 +133,18 @@ export const HintMove: Story = {
     move: null,
     mood: 'pleased',
     suggested: 'f3e5',
+    marks: ['f3', 'e5'],
+    canHint: false,
+  },
+};
+
+/** The companion looked and found nothing clear: it says so instead of staying silent. */
+export const HintWithoutAMove: Story = {
+  args: {
+    message:
+      "I can't find a clear best move. Check what they threaten, then play the move you trust.",
+    move: null,
+    mood: 'thinking',
     canHint: false,
   },
 };

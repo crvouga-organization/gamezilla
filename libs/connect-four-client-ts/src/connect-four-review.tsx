@@ -30,6 +30,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { connectFourCompanionTip } from './connect-four-companion';
+import { connectFourHint } from './connect-four-hints';
 
 type Choice = DropEvaluation & ConnectFourStep;
 type ReviewedChoice = Choice | EndgameChoice;
@@ -340,17 +341,10 @@ export const connectFourCompanion: GameCompanion = {
     const game = decodeConnectFour(position);
     const best = choicesFor(game, false)[0];
     if (!best) return null;
-    const label = choiceLabel(best);
-    return {
-      action: formatRulesAction(game.config, best),
-      label,
-      steps: [
-        game.config.mode === 'pop-out'
-          ? t`Check both drops and pops for a winning line.`
-          : t`Check for a winning drop, then look for a threat to block.`,
-        `${label}. ${explain(game, best)}`,
-      ],
-    };
+    return connectFourHint(game, best, {
+      label: choiceLabel(best),
+      reason: explain(game, best),
+    });
   },
   greet: generalTip,
   watch: (position) => {

@@ -40,3 +40,54 @@ test('infer a void from a public discard and count only hearts already played', 
     heartsCompanionTip('hearts:2:pass:0,0,0,0:-::-', 'white')?.message
   ).toContain('Passing right');
 });
+
+// regression: hearts-last-player-tip-ignored-the-hand
+test('the tip for a player without the led suit names a card to let go instead', () => {
+  const trick = 'hearts:1:play:0,0,0,0:0:2C3C4C5C6C7C8C:-';
+  const tip = (hand: string) => heartsCompanionTip(trick, 'red', hand);
+  expect(tip('4DTD5HKH')).toMatchObject({
+    topic: 'heartsDiscard',
+    message:
+      "You have no clubs, so this trick can't be yours. K♥ is a good card to let go.",
+  });
+  expect(tip('4DQS5H')?.message).toContain('Q♠ is a good card to let go');
+  expect(tip('4DTD')?.message).toContain('10♦ is a good card to let go');
+  expect(tip('9CKCAD')).toMatchObject({
+    topic: 'heartsLast',
+    message:
+      'You play last and no points are down. K♣ is a safe high card to use up.',
+  });
+});
+
+test('every last-player tip names only a card the player holds and may play', () => {
+  const spades = (hand: string, led = '2S3SKS') =>
+    heartsCompanionTip(
+      'hearts:1:play:0,0,0,0:0:2C3C4C5C' + led + ':-',
+      'red',
+      hand
+    );
+  expect(spades('4SQS')?.message).toBe(
+    'K♠ beats Q♠, so you can let go of your queen now.'
+  );
+  expect(spades('QS', '2S3S4S')?.message).toBe(
+    'Q♠ is your only spade, so it has to go here.'
+  );
+  expect(spades('5SQSAS', '2S3S4S')?.message).toContain('A♠ is a safe');
+});
+
+test('a costly trick never asks for a lower card the player does not have', () => {
+  const trick = 'hearts:1:play:0,0,0,0:0:2C3C4C5C6C2H7C:-';
+  expect(heartsCompanionTip(trick, 'red', '8CKC')?.message).toBe(
+    '7♣ is taking 1 point, and all your clubs are higher.'
+  );
+  expect(heartsCompanionTip(trick, 'red', '8C2D')?.topic).toBe('heartsRisk');
+  expect(heartsCompanionTip(trick, 'red', '9D2D')?.topic).toBe('heartsDiscard');
+});
+
+test('a tip without the hand stays true for every hand', () => {
+  const trick = 'hearts:1:play:0,0,0,0:0:2C3C4C5C6C7C8C:-';
+  for (const hand of [undefined, null, ''])
+    expect(heartsCompanionTip(trick, 'red', hand)?.message).toBe(
+      'Follow clubs if you can. 8♣ is winning so far.'
+    );
+});

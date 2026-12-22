@@ -2,6 +2,7 @@ import {
   type GameSession,
   gameSessionAwaitingSetup,
 } from '@libs/game-session-shared-ts/game-session-state';
+import { t } from '@lingui/core/macro';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   afterPaint,
@@ -22,6 +23,7 @@ import type {
   CompanionMood,
   CompanionSuggestion,
   GameCompanion,
+  HintSearch,
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -41,10 +43,12 @@ import { readAfter, readInTurns } from './use-companion-reading';
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 const SETTLE_MS = 400;
+const THINK_EVERY_MS = 1;
+const NO_CELLS: readonly string[] = [];
 
 type Hint = {
   readonly at: string;
-  readonly suggestion: CompanionSuggestion;
+  readonly suggestion: CompanionSuggestion | null;
   readonly step: number;
 };
 
@@ -52,6 +56,7 @@ type Accompanied = { readonly game: GameSession; readonly side: GameSide };
 
 type Guided = Accompanied & {
   readonly guide: GameCompanion;
+  readonly hand: Accessor<string | null>;
   readonly facts: CompanionFacts;
 };
 
@@ -88,7 +93,13 @@ function myTurn({ game, side }: Accompanied): boolean {
 }
 
 function fullyShown(hint: Hint | null): boolean {
-  return hint !== null && hint.step >= hint.suggestion.steps.length - 1;
+  if (hint === null) return false;
+  const steps = hint.suggestion?.steps.length ?? 0;
+  return hint.step >= steps - 1;
+}
+
+function shownStep(hint: Hint | null): HintStep | null {
+  return hint?.suggestion?.steps[hint.step] ?? null;
 }
 
 const ARRIVING: FrameCompanion = {
@@ -142,7 +153,7 @@ function tookHint(found: Accompanied, hint: Hint | null): boolean {
   return (
     hint?.at === positionKey(found, before) &&
     !fullyShown(hint) &&
-    found.game.moves[before]?.uci === hint.suggestion.action
+    found.game.moves[before]?.uci === hint.suggestion?.action
   );
 }
 
@@ -275,7 +286,9 @@ function needsExactMatch(topic: string): boolean {
 }
 
 function hintLine(hint: Hint, facts: CompanionFacts): Line {
-  const message = hint.suggestion.steps[hint.step] ?? '';
+  const message =
+    shownStep(hint)?.message ??
+    t`I can't find a clear best move. Check what they threaten, then play the move you trust.`;
   const key = `${hint.at}:hint:${hint.step}`;
   const revealed = fullyShown(hint);
   return {
@@ -284,7 +297,8 @@ function hintLine(hint: Hint, facts: CompanionFacts): Line {
       scope: 'bot',
       key,
       message,
-      exactOnly: hint.step > 0,
+      exactOnly: true,
+      answers: true,
       query: { concept: 'hint', revealed, ...facts },
     },
     contextKey: key,
@@ -329,7 +343,47 @@ function outlookLine({ game, side, guide }: Guided): Line {
   };
 }
 
-type AccompaniedModel = Pick<GameSessionFrameModel, 'current' | 'mySide'>;
+type AccompaniedModel = Pick<GameSessionFrameModel, 'current' | 'mySide'> &
+  Partial<Pick<GameSessionFrameModel, 'ownHand'>>;
+
+const NO_HAND = (): null => null;
+
+function canAnswer(found: Guided): boolean {
+  return found.guide.searchHint === undefined || found.hand() !== null;
+}
+
+function hintSearch(found: Guided): HintSearch {
+  const position = found.game.fen;
+  return (
+    found.guide.searchHint?.({ position, privateHand: found.hand() }) ?? {
+      think: () => true,
+      found: () => found.guide.suggest(position),
+    }
+  );
+}
+
+function workOut(
+  timers: ReturnType<typeof useTimers>,
+  search: () => HintSearch,
+  done: (suggestion: CompanionSuggestion | null) => void
+): () => void {
+  let searching: HintSearch | undefined;
+  const finished = (): boolean => {
+    try {
+      searching ??= search();
+      if (!searching.think()) return false;
+      done(searching.found());
+    } catch {
+      done(null);
+    }
+    return true;
+  };
+  if (finished()) return () => undefined;
+  const handle = timers.setInterval(() => {
+    if (finished()) timers.clearInterval(handle);
+  }, THINK_EVERY_MS);
+  return () => timers.clearInterval(handle);
+}
 
 function accompaniedGame(model: AccompaniedModel): Accompanied | null {
   const game = model.current();
@@ -352,20 +406,33 @@ function useHinting(guided: Accessor<Guided | null>) {
     const given = asked();
     return found !== null && given?.at === positionKey(found) ? given : null;
   });
-  let stop = (): void => undefined;
-  onCleanup(() => stop());
+  let stopWaiting = (): void => undefined;
+  let stopThinking = (): void => undefined;
+  const stop = (): void => {
+    stopWaiting();
+    stopThinking();
+  };
+  onCleanup(stop);
   const search = (found: Guided): void => {
-    setSought(null);
-    if (!samePosition(found, untrack(guided))) return;
-    const suggestion = found.guide.suggest(found.game.fen);
-    if (suggestion !== null)
-      setAsked({ at: positionKey(found), suggestion, step: 0 });
+    if (!samePosition(found, untrack(guided))) {
+      setSought(null);
+      return;
+    }
+    const at = positionKey(found);
+    stopThinking = workOut(
+      timers,
+      () => untrack(() => hintSearch(found)),
+      (suggestion) => {
+        setSought(null);
+        setAsked({ at, suggestion, step: 0 });
+      }
+    );
   };
   const seeking = (found: Guided): boolean => samePosition(found, sought());
   const ask = (): void => {
     const found = guided();
     const given = hint();
-    if (found === null || fullyShown(given)) return;
+    if (found === null || fullyShown(given) || !canAnswer(found)) return;
     if (given !== null) {
       setAsked({ ...given, step: given.step + 1 });
       return;
@@ -373,8 +440,13 @@ function useHinting(guided: Accessor<Guided | null>) {
     if (seeking(found)) return;
     stop();
     setSought(found);
-    stop = afterPaint(frame, timers, () => search(found));
+    stopWaiting = afterPaint(frame, timers, () => search(found));
   };
+  createEffect(guided, (found) => {
+    if (samePosition(found, untrack(sought))) return;
+    stop();
+    setSought(null);
+  });
   return { asked, hint, ask, seeking };
 }
 
@@ -392,6 +464,7 @@ export function useLiveCompanion(model: AccompaniedModel) {
       return {
         ...found,
         guide,
+        hand: model.ownHand ?? NO_HAND,
         facts: sessionCompanionFacts(found.game, found.side, game.id),
       };
     },
@@ -419,16 +492,15 @@ export function useLiveCompanion(model: AccompaniedModel) {
       if (found !== null)
         return {
           line: line(found),
-          canHint: myTurn(found) && !fullyShown(hint()),
+          canHint: myTurn(found) && canAnswer(found) && !fullyShown(hint()),
           onHint: ask,
         };
       return taught()?.companion && companion() !== 'failed' ? ARRIVING : null;
     }),
     pointed: (): string | null => {
       const given = hint();
-      return given !== null && fullyShown(given)
-        ? given.suggestion.action
-        : null;
+      return fullyShown(given) ? (given?.suggestion?.action ?? null) : null;
     },
+    marks: createMemo(() => shownStep(hint())?.cells ?? NO_CELLS),
   };
 }

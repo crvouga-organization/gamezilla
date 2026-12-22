@@ -4,7 +4,8 @@ import type { ProductHarness } from '@libs/harness-ts/harness';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import { isHiddenFromAt } from '@pkgs/a11y-shared-ts/visibility';
-import { readPuzzleState } from './puzzle-probe';
+import { pressToFirstHint } from './puzzle-first-hint';
+import { readPuzzleHelp, readPuzzleState } from './puzzle-probe';
 import { waitNextPuzzle, waitPuzzleHelp } from './puzzle-screen';
 
 const WAIT_MS = 15_000;
@@ -50,9 +51,13 @@ async function showSolutionWithKeyboard(
   if (await visible(s, actorId, Handles.chessPuzzleActionSolution)) {
     await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionSolution);
   } else {
-    for (let presses = 0; presses < 3; presses += 1) {
+    const press = () =>
+      pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint);
+    if ((await readPuzzleHelp(s, actorId)) === 'none')
+      await pressToFirstHint(s, actorId, press);
+    for (let presses = 0; presses < 2; presses += 1) {
       if ((await readPuzzleState(s, actorId)) === 'revealed') break;
-      await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint);
+      await press();
     }
   }
   await waitStatus(s, actorId, 'revealed');
@@ -81,7 +86,9 @@ export const usePuzzleControlWithKeyboard = scenarioAction({
   name: 'usePuzzleControlWithKeyboard',
   act: async (s, actorId: string, control: PuzzleKeyboardControl) => {
     if (control === 'hint') {
-      await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint);
+      await pressToFirstHint(s, actorId, () =>
+        pressWithKeyboard(s, actorId, Handles.chessPuzzleActionHint)
+      );
       await waitPuzzleHelp(s, actorId, 'highlight');
     } else if (control === 'skip') {
       await pressWithKeyboard(s, actorId, Handles.chessPuzzleActionSkip);
