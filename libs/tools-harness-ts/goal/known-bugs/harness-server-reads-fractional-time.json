@@ -1,0 +1,4 @@
+{
+  "summary": "A display that draws 60 frames per second moves the harness world to fractions of a millisecond, and its server read that time. A real server reads whole milliseconds. Changes saved at such a moment were never announced, so both devices kept an aborted Pong game as unfinished.",
+  "regressionTest": "libs/harness-ts/tests/server-clock.test.ts"
+}
