@@ -16,6 +16,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { FrameScenario, mountFrame } from './frame-fixture';
 import { over } from './frame-place-fixture';
 
@@ -252,4 +253,19 @@ test('a companion greeting does not replace the player’s visible turn', () => 
   expect(screen.getByTestId('companion-line')).toHaveTextContent(
     'Take your time.'
   );
+});
+
+test('a spectator status uses a turn pill and replaces its line when the turn passes so layout never shifts', () => {
+  const [hostDeciding, setHostDeciding] = createSignal(true);
+  mountFrame(() => botSessionProps(hostDeciding()), 390, 'vs-bot');
+  const watching = screen.getByTestId('game-session-watching');
+  expect(watching.closest('[data-turn-pill]')).not.toBeNull();
+  const firstLine = watching.querySelector('[data-turn-pill-line="title"]');
+  expect(firstLine).toHaveTextContent("You're watching. bjvouga to move.");
+  setHostDeciding(false);
+  flush();
+  const nextLine = watching.querySelector('[data-turn-pill-line="title"]');
+  expect(nextLine).toHaveTextContent("You're watching. Bot to move.");
+  expect(firstLine?.isConnected).toBe(false);
+  expect(nextLine).not.toBe(firstLine);
 });

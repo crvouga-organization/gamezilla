@@ -317,3 +317,77 @@ test('winning adds no mark that would push the turn line sideways', () => {
   );
   expect(pill()?.getAttribute('data-tone')).toBe(playing ?? '');
 });
+
+test('arriving rating changes and rematch offers replace the detail span instead of shifting it in place', () => {
+  const [game, setGame] = createSignal({
+    ...MATCH,
+    outcome: 'white' as const,
+    reason: 'resignation',
+  });
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={game()}
+        viewer={VIEWER}
+        winnerName="Alice"
+        lowOnTime={null}
+      />
+    ),
+    PEOPLE
+  );
+  const detailSpan = () =>
+    view
+      .getByTestId('multiplayer-announcement')
+      .querySelector('[data-turn-pill-line="detail"] > span');
+  const beforeRating = detailSpan();
+  expect(beforeRating).toHaveTextContent('By resignation.');
+  setGame({
+    ...game(),
+    white_rating: '1200',
+    white_rating_diff: 16,
+  });
+  flush();
+  const afterRating = detailSpan();
+  expect(afterRating).toHaveTextContent('+16');
+  expect(beforeRating?.isConnected).toBe(false);
+  expect(afterRating).not.toBe(beforeRating);
+  setGame({
+    ...game(),
+    rematch_offer_by: 'alice',
+  });
+  flush();
+  const afterRematch = detailSpan();
+  expect(afterRematch).toHaveTextContent('Rematch offered.');
+  expect(afterRating?.isConnected).toBe(false);
+  expect(afterRematch).not.toBe(afterRating);
+});
+
+test('an opponent going away replaces the detail span instead of shifting it in place', () => {
+  const [opponent, setOpponent] = createSignal<'away' | 'claimable'>('away');
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={MATCH}
+        viewer={VIEWER}
+        winnerName="Alice"
+        lowOnTime={null}
+        opponent={opponent()}
+      />
+    ),
+    PEOPLE
+  );
+  const detailSpan = () =>
+    view
+      .getByTestId('multiplayer-announcement')
+      .querySelector('[data-turn-pill-line="detail"] > span');
+  const waiting = detailSpan();
+  expect(waiting).toHaveTextContent('After a minute you may claim the win.');
+  setOpponent('claimable');
+  flush();
+  const claimable = detailSpan();
+  expect(claimable).toHaveTextContent('You may claim the win.');
+  expect(waiting?.isConnected).toBe(false);
+  expect(claimable).not.toBe(waiting);
+});

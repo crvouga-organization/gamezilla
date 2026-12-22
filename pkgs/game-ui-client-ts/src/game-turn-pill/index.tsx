@@ -1,4 +1,3 @@
-import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -74,6 +73,12 @@ export type GameTurnPillProps = {
    * new line, so centred words are never pushed sideways.
    */
   wording?: string | undefined;
+  /**
+   * The detail line as text, for words that change in place under the
+   * headline (rating changes, rematch offers). A new wording is drawn as a
+   * new span, so centred words are never pushed sideways.
+   */
+  detailWording?: string | undefined;
 };
 
 function said(words: {
@@ -90,6 +95,11 @@ function PillWords(
   const plain = (): boolean => props.look === 'plain';
   const value = createMemo(() => said(props));
   const words = createMemo(() => ({ said: value(), wording: props.wording }));
+  const detailValue = createMemo(() => props.detail);
+  const detailWords = createMemo(() => ({
+    detail: detailValue(),
+    wording: props.detailWording,
+  }));
   const fit = createLineFit();
   return (
     <div
@@ -124,7 +134,9 @@ function PillWords(
           data-turn-pill-line="detail"
           class={['text textCaption', { 'text-on-primary-soft': props.yours }]}
         >
-          <SwapText>{props.detail}</SwapText>
+          <Show when={detailWords()} keyed>
+            {(shown) => <span>{shown.detail}</span>}
+          </Show>
         </div>
       </Show>
     </div>
@@ -290,6 +302,7 @@ type TurnFacts =
       context: 'overview' | 'play' | 'real-time' | 'already-reported';
     }
   | { event: 'offer'; answerRequired: boolean }
+  | { event: 'condition'; warning?: boolean | undefined }
   | { event: 'review'; historical: boolean }
   | {
       event: 'match';
@@ -318,6 +331,13 @@ export function turnPlan(facts: TurnFacts): Treatment {
         tone: 'neutral',
         emphasis: facts.answerRequired ? 'yours' : 'neutral',
         look: 'pill',
+        spokenOnly: false,
+      };
+    case 'condition':
+      return {
+        tone: facts.warning ? 'warning' : 'neutral',
+        emphasis: 'neutral',
+        look: 'plain',
         spokenOnly: false,
       };
     case 'review':
@@ -366,13 +386,14 @@ function sessionUpdate(facts: SessionUpdate): Treatment {
 type Update = {
   title: JSX.Element;
   testId: string;
+  wording?: string | undefined;
 } & (
-  | Extract<TurnFacts, { event: 'session' | 'offer' }>
+  | Extract<TurnFacts, { event: 'session' | 'offer' | 'condition' }>
   | (Extract<TurnFacts, { event: 'match' }> & {
       detail: JSX.Element;
+      detailWording?: string | undefined;
       deadline: JSX.Element;
       countdownOnly?: boolean;
-      wording?: string;
     })
   | (Extract<TurnFacts, { event: 'review' }> & {
       mover: Participant | undefined;
@@ -387,7 +408,7 @@ export function TurnUpdate(props: Update): JSX.Element {
       live
       title={props.title}
       dataSet={{ testid: props.testId }}
-      wording={props.event === 'match' ? props.wording : undefined}
+      wording={props.wording}
       tone={plan().tone}
       emphasis={plan().emphasis}
       look={plan().look}
@@ -396,6 +417,7 @@ export function TurnUpdate(props: Update): JSX.Element {
         (props.event === 'match' && props.countdownOnly === true)
       }
       detail={props.event === 'match' ? props.detail : undefined}
+      detailWording={props.event === 'match' ? props.detailWording : undefined}
       note={props.event === 'match' ? props.deadline : undefined}
       mark={
         props.event === 'review' && props.mover !== undefined ? (
