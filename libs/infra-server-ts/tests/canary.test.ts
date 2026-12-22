@@ -72,6 +72,48 @@ test('measureWindow aggregates error rate, latencies, and p95 across samples', a
   expect(win.p95Ms).toBe(200);
 });
 
+test('measureWindow keeps warm-up failures but not warm-up start-up time (issue #3377)', async () => {
+  let clock = 0;
+  const url = 'https://a.test/api/health/ready';
+  const durations = [3000, 40, 50];
+  let call = 0;
+  const win = await measureWindow(
+    {
+      probe: async () => {
+        const index = call++;
+        clock += durations[index] ?? 0;
+        return index !== 0;
+      },
+      sleep: async () => {},
+      now: () => clock,
+    },
+    [url],
+    { samples: 3, warmupSamples: 1, intervalMs: 0, probeTimeoutMs: 5000 }
+  );
+  expect(win.total).toBe(3);
+  expect(win.failures).toBe(1);
+  expect(win.latenciesMs).toEqual([40, 50]);
+  const urls = [url];
+  const cold = compareCanaryToBaseline(
+    windowOf({ p95Ms: 200, latenciesMs: [200] }),
+    windowOf({
+      total: 9,
+      latenciesMs: [3000, 2900, 40, 50, 60, 70],
+      p95Ms: 3000,
+    }),
+    DEFAULT_CANARY_POLICY
+  );
+  expect(cold.ok).toBe(false);
+  await expect(
+    measureWindow({ probe: async () => true, sleep: async () => {} }, urls, {
+      samples: 1,
+      warmupSamples: 1,
+      intervalMs: 0,
+      probeTimeoutMs: 5000,
+    })
+  ).rejects.toThrow('warm-up');
+});
+
 test('compareCanaryToBaseline passes healthy canaries and rejects error or latency regressions', () => {
   const pass = compareCanaryToBaseline(
     windowOf({ p95Ms: 40 }),
