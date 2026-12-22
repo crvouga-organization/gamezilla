@@ -152,6 +152,7 @@ describe('billingSummary', () => {
     expect(value).toMatchObject({
       confirmedBy: 'provider',
       membership: { status: 'trialing', price_key: 'subscription_monthly' },
+      trialEligible: false,
     });
     expect(asOf).toBe(new Date(NOW).toISOString());
     expect(asked).toEqual(['cus_paid']);
@@ -166,7 +167,11 @@ describe('billingSummary', () => {
 
   test('an account that never reached checkout costs the provider nothing', async () => {
     const { value, asked } = await summarize({ reading: LIVE, linked: false });
-    expect(value).toEqual({ membership: null, confirmedBy: 'materialized' });
+    expect(value).toEqual({
+      membership: null,
+      confirmedBy: 'materialized',
+      trialEligible: true,
+    });
     expect(asked).toEqual([]);
   });
 });
@@ -199,7 +204,11 @@ describe('billingSummary, reading the provider repeatedly or not at all', () => 
 
   test('a provider outage falls back to the materialized state instead of failing', async () => {
     const { value, asOf } = await summarize({ reading: 'down', linked: true });
-    expect(value).toEqual({ membership: null, confirmedBy: 'materialized' });
+    expect(value).toEqual({
+      membership: null,
+      confirmedBy: 'materialized',
+      trialEligible: true,
+    });
     expect(asOf).toBeNull();
   });
 });
@@ -284,6 +293,25 @@ describe('billingSummary, round trips', () => {
     ).toHaveLength(1);
     expect(asked).toEqual(['third:cus_third']);
   });
+
+  test.each([
+    ['a member', { linked: true, stored: 'active' }, 0],
+    ['someone who never reached checkout', { linked: false }, 0],
+    ['someone who left checkout without paying', { linked: true }, 1],
+  ])(
+    'payments are looked up only when the free trial depends on them: %s',
+    async (_who, history, lookups) => {
+      const { db, time, providers, external } = await seeded({
+        reading: null,
+        ...history,
+      });
+      const counted = byRound(db);
+      await ask({ db: counted.db, providers, time, external, auth: ACCOUNT });
+      expect(
+        roundsReading(counted.rounds, 'FROM billing_payment_evidence')
+      ).toHaveLength(lookups);
+    }
+  );
 });
 
 async function seedSharedStartupBilling() {
