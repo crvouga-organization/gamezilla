@@ -1,6 +1,9 @@
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { PlayShelf } from '@pkgs/collab-ui-client-ts/play-shelf';
+import {
+  PlayShelf,
+  type PlayShelfProps,
+} from '@pkgs/collab-ui-client-ts/play-shelf';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { startsAs, useQuickPlayGames } from './quick-play-games';
@@ -9,6 +12,7 @@ import type { QuickPlayKind } from './space-routes';
 export type QuickPlayShelfViewProps = {
   /** The game on its way open, marked busy. */
   readonly opening?: string | undefined;
+  readonly meanwhile?: PlayShelfProps['meanwhile'];
   /** Something is about to be played: get the rest ready. */
   readonly onPrepare?: (() => void) | undefined;
   readonly onChooseKind?: ((kind: QuickPlayKind) => void) | undefined;
@@ -50,6 +54,7 @@ export function QuickPlayShelfView(
         }}
         wayTestId={Handles.quickPlayWith}
         opening={props.opening}
+        meanwhile={props.meanwhile}
         onPrepare={props.onPrepare}
         onPlay={(id) => {
           const game = present(

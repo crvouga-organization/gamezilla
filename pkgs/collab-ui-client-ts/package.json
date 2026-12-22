@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./game-picture": "./src/game-picture/index.tsx",
     "./play-shelf": "./src/play-shelf/index.tsx",
     "./presence": "./src/presence/index.tsx",
     "./session-control": "./src/session-control.tsx",

@@ -8,7 +8,7 @@ import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-hand
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
 afterEach(cleanup);
@@ -21,14 +21,16 @@ async function home(view: () => JSX.Element) {
   renderWithI18n(view);
   const ready = await screen.findByTestId(Handles.spacesListReady);
   await screen.findByTestId(Handles.quickPlay('chess'));
+  const board = await waitFor(() =>
+    present(
+      screen.getByTestId(Handles.quickPlay('chess')).querySelector('svg'),
+      'the chess board'
+    )
+  );
   const inOrder = [...ready.querySelectorAll(GAMES_AND_WORDS)].map((part) => ({
     part: part.getAttribute('data-component') ?? part.getAttribute('data-game'),
     words: part.textContent,
   }));
-  const board = present(
-    screen.getByTestId(Handles.quickPlay('chess')).querySelector('svg'),
-    'the chess board'
-  );
   const art = board.outerHTML.replaceAll(GENERATED_ID, 'id');
   cleanup();
   return { inOrder, art };

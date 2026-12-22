@@ -8,6 +8,7 @@ import {
   deferredModule,
 } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
+import { printedPicture } from '@libs/app-root-client-ts/printed-picture';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
 import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
@@ -230,6 +231,7 @@ function ColdPlay(props: {
   return (
     <QuickPlayShelfView
       opening={opening()}
+      meanwhile={printedPicture}
       onChooseKind={(kind) =>
         props.onIntent({
           kind: 'play',

@@ -1,4 +1,4 @@
-import { GamePicture } from '@pkgs/collab-ui-client-ts/play-shelf';
+import { GamePicture } from '@pkgs/collab-ui-client-ts/game-picture';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {

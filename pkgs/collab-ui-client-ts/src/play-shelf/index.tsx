@@ -1,4 +1,3 @@
-import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
 import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
@@ -7,6 +6,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For } from 'solid-js';
+import { GamePicture, type PictureMeanwhile } from '../game-picture';
 import styles from './play-shelf.module.css';
 
 export type PlayShelfWay = 'computer' | 'person' | 'puzzle';
@@ -29,12 +29,9 @@ export type PlayShelfProps = {
   readonly onPrepare?: (() => void) | undefined;
   /** The game pressed and on its way open (its `key`), marked busy. */
   readonly opening?: string | undefined;
+  /** What fills a game's square until its own picture has downloaded. */
+  readonly meanwhile?: PictureMeanwhile | undefined;
 };
-
-/** The board that stands for a game beside its name in a list. */
-export function GamePicture(props: { readonly game: string }): JSX.Element {
-  return <GameTile motif={gameMotif(props.game)} />;
-}
 
 type Way = {
   readonly key: PlayShelfWay;
@@ -92,6 +89,7 @@ function TileName(props: { readonly name: string }): JSX.Element {
 function PlayShelfTile(props: {
   readonly game: PlayShelfGame;
   readonly opening: boolean;
+  readonly meanwhile?: PictureMeanwhile | undefined;
   readonly onPrepare?: (() => void) | undefined;
   readonly onPlay: (key: string) => void;
 }): JSX.Element {
@@ -119,7 +117,11 @@ function PlayShelfTile(props: {
       }}
     >
       <span class={styles['art']}>
-        <GameTile motif={gameMotif(props.game.key)} size="cover" />
+        <GamePicture
+          game={props.game.key}
+          size="cover"
+          meanwhile={props.meanwhile}
+        />
       </span>
       <TileName name={props.game.name} />
     </SdkButton>
@@ -163,6 +165,7 @@ export function PlayShelf(props: PlayShelfProps): JSX.Element {
             <PlayShelfTile
               game={game()}
               opening={props.opening === game().key}
+              meanwhile={props.meanwhile}
               onPrepare={props.onPrepare}
               onPlay={props.onPlay}
             />

@@ -1,7 +1,7 @@
 import '@libs/harness-ts/preload';
 
 import { expect, test } from 'bun:test';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
 import { actorPage } from '@libs/harness-ts/actor-page';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { openSpacesTab } from '@libs/spaces-harness-ts/space-actions';
@@ -41,16 +41,16 @@ test.each(Object.keys(FIRST_MOVES))(
     const ui = await s.read(actorUi, actor);
 
     await ui.get(Handles.quickPlay(game)).tap();
-    await s.until((world) => gameSessionView(world, actor), {
-      pred: (view) => view.current?.status === 'active',
+    await s.until((world) => readGameSessionProbe(world, actor), {
+      pred: (view) => view?.current?.status === 'active',
     });
     await ui.get(BOARD).expect.visible();
     await FIRST_MOVES[game]?.(ui);
 
-    const moved = await s.until((world) => gameSessionView(world, actor), {
-      pred: (view) => (view.current?.moves.length ?? 0) > 0,
+    const moved = await s.until((world) => readGameSessionProbe(world, actor), {
+      pred: (view) => (view?.current?.moves.length ?? 0) > 0,
     });
-    expect(moved.current?.mode).toBe('vs-bot');
+    expect(moved?.current?.mode).toBe('vs-bot');
     expect(counted.presses.count).toBeLessThanOrEqual(PRESS_LIMIT);
   },
   120_000

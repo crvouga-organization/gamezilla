@@ -6,7 +6,10 @@ import {
   pickGame,
 } from '@libs/game-session-harness-ts/game-navigation';
 import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import {
+  gameSessionView,
+  readGameSessionProbe,
+} from '@libs/game-session-harness-ts/game-session-probe';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import {
   openSpacesTab,
@@ -14,6 +17,7 @@ import {
 } from '@libs/spaces-harness-ts/space-actions';
 import { hostedSpaceCount } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { openHarness } from './open-app-harness';
 
 const LESSON = 'play-bots-learn';
@@ -32,11 +36,10 @@ async function quickPlay(s: World, game: string, kind?: string) {
 }
 
 async function underWay(s: World) {
-  const seen = await s.until((world) => gameSessionView(world, 'alice'), {
-    pred: (view) => view.current?.status === 'active',
+  const seen = await s.until((world) => readGameSessionProbe(world, 'alice'), {
+    pred: (view) => view?.current?.status === 'active',
   });
-  if (seen.current === null) throw new Error('No game is under way');
-  return seen.current;
+  return present(seen?.current, 'a game under way');
 }
 
 const ui = (s: World) => s.read(actorUi, 'alice');
@@ -60,7 +63,8 @@ test('a game from home is played in the space already hosted', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
   await quickPlay(s, 'connect-four');
-  expect((await underWay(s)).gameId).toBe('connect-four');
+  await underWay(s);
+  await (await ui(s)).get('game-session-board-column-4').expect.visible();
   await s.apply(openSpacesTab, 'alice');
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
@@ -103,7 +107,7 @@ test('choosing people opens the search for an opponent', async () => {
 test('a game played alone opens on a puzzle', async () => {
   await using s = await openHarness();
   await quickPlay(s, 'sokoban');
-  await (await ui(s)).get('puzzle-attempt-pack-place').expect.visible();
+  await (await ui(s)).get('sokoban-board').expect.visible();
 }, 120_000);
 
 test('a game that cannot be played with people stays in place and does nothing', async () => {

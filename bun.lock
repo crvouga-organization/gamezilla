@@ -317,6 +317,7 @@
         "@pkgs/billing-stripe-server-ts": "workspace:*",
         "@pkgs/billing-stripe-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/collab-ui-client-ts": "workspace:*",
         "@pkgs/db-migrate-shared-ts": "workspace:*",
         "@pkgs/db-schema-postgres-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
