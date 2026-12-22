@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -21,6 +23,7 @@
         "@libs/spaces-client-ts#src",
         "@libs/sub-client-ts#src",
         "@libs/synthetic-population-client-ts#src",
+        "@pkgs/async-root-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-shell-client-ts#src"
       ]
