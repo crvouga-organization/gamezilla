@@ -1,5 +1,6 @@
 import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
 import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
+import { prefetchOwnExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
 import {
   readAccessConfig,
@@ -22,6 +23,7 @@ import {
   takeLinkedPopulationOwnershipLock,
 } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
 import type { SyncAppAuth } from '@pkgs/sync-engine-server-ts/sync-app-auth';
@@ -349,6 +351,32 @@ function rememberResolvedPrefetches(
   );
 }
 
+function prepareBillingExternalAccountsPrefetch(
+  request: Request,
+  db: SqlClient | undefined,
+  authHint: SyncAppAuth | undefined
+): void {
+  if (
+    db === undefined ||
+    authHint === undefined ||
+    !hasBearerToken(request) ||
+    !isQueryRequest(request)
+  ) {
+    return;
+  }
+  const batchNames = requestReadSharing.getBatchQueryNames(db);
+  if (
+    batchNames === undefined ||
+    !batchNames.has('billingSummary') ||
+    batchNames.has('ownExternalAccounts')
+  ) {
+    return;
+  }
+  void prefetchOwnExternalAccounts(db, authHint.actorId)?.catch(
+    () => undefined
+  );
+}
+
 export async function resolveSaveAuth(
   request: Request,
   db?: SqlClient,
@@ -360,6 +388,7 @@ export async function resolveSaveAuth(
     batchNeedsAccessConfig(options?.mutationNames);
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
+  prepareBillingExternalAccountsPrefetch(request, db, authHint);
   const prefetches: SaveAuthPrefetches = {
     privacy: prepareAccountPrivacyPrefetch(request, db, options, authHint),
     hintedSubscriptions: prepareSubscriptionPrefetch(

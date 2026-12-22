@@ -8,15 +8,17 @@ const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_SINGLE_COALESCED_VALUES = 64;
 const MAX_COMBINED_VALUES = 2_000;
-const MAX_COMBINED_SQL_WEIGHT = 8_000;
+const MAX_COMBINED_SQL_WEIGHT = 8_500;
 const HEAVY_READ_WEIGHT = 1_000;
-const CTE_WEIGHT_PENALTY = 600;
+const CTE_WEIGHT_PENALTY = 300;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
 const WITH_HEAD = /^\s*with\b/i;
 const WHITESPACE_RUN = /\s+/g;
+const NULL_PROJECTION_PADDING =
+  /\bcast\s*\(\s*null\s+as\s+[a-z0-9_ ]+\)|\bnull\s+as\s+[a-z0-9_]+/gi;
 const UNSAFE_READ_CLAUSES =
   /\b(?:insert|update|delete|merge|for\s+(?:no\s+key\s+)?update|for\s+(?:key\s+)?share|nextval|setval|set_config|pg_(?:try_)?advisory\w*)\b/i;
 const PG_TIMESTAMPTZ_JSON_RE =
@@ -157,7 +159,10 @@ type WeightedRead = {
 };
 
 function readSqlWeight(text: string): number {
-  const compactLength = text.replace(WHITESPACE_RUN, ' ').trim().length;
+  const compactLength = text
+    .replace(NULL_PROJECTION_PADDING, 'NULL')
+    .replace(WHITESPACE_RUN, ' ')
+    .trim().length;
   return compactLength + (WITH_HEAD.test(text) ? CTE_WEIGHT_PENALTY : 0);
 }
 
