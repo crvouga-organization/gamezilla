@@ -12,7 +12,6 @@ import {
   bindSyncConnectivity,
   createBlobServices,
   createReadServices,
-  emptyLocalCache,
   recoveryFor,
   relayCacheChanges,
   type ServiceErrorSink,
@@ -26,7 +25,7 @@ import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
 import { interruptedOnFailure } from './interrupted-on-failure';
 import { seedLastSyncedAt } from './last-synced';
-import { migrateLocalSchema } from './local-schema-migrate';
+import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
