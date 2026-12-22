@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who had used up today's puzzles and started another one from a pack was shown an internal code instead of words. Fixed by turning the refusal into the same message the limit screen uses.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-attempt-next.test.tsx"
+}
