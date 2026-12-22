@@ -1,3 +1,4 @@
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import {
   getRequestReadScope,
   type RequestReadScope,
@@ -48,6 +49,34 @@ export function readCachedOwnExternalAccounts(
     return undefined;
   }
   return entry.byActor.get(actorId);
+}
+
+export function prefetchOwnExternalAccounts(
+  db: Pick<SqlClient, 'query'>,
+  actorId: string
+): Promise<readonly Row[]> | undefined {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return undefined;
+  const byActor = externalAccountsBucketFor(
+    scope,
+    requestReadVersion(scope, EXTERNAL_ACCOUNTS_CACHE_KEY)
+  );
+  const existing = byActor.get(actorId);
+  if (existing !== undefined) return existing;
+  const pending = db
+    .query(sql<Row>`
+      SELECT id, user_id, provider, external_id
+      FROM auth_external_accounts
+      WHERE user_id = ${actorId}
+      ORDER BY id
+      LIMIT ${OWN_EXTERNAL_ACCOUNTS_LIMIT + 1}
+    `)
+    .catch((error: unknown) => {
+      if (byActor.get(actorId) === pending) byActor.delete(actorId);
+      throw error;
+    });
+  byActor.set(actorId, pending);
+  return pending;
 }
 
 export const ownExternalAccounts = defineQuery({

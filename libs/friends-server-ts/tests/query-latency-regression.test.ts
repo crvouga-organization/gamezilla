@@ -357,3 +357,47 @@ test('social result queries execute in parallel with zero snapshot transactions,
     await fixture.rawDb.disconnect();
   }
 });
+
+test('self userActivityFeedRunner and userFriendsListRunner overlap SQL with permission lookup in 1 wave', async () => {
+  const env = {
+    actorId: 'viewer-1',
+    deviceId: 'dev-1',
+    accountId: 'viewer-1',
+    isAnon: false,
+    now: () => new Date(0),
+  };
+
+  const runInWaveCount = async (
+    work: (db: {
+      query: (statement: Sql<unknown>) => Promise<Record<string, unknown>[]>;
+    }) => Promise<unknown>
+  ) => {
+    let inFlight = 0;
+    let waves = 0;
+    const db = {
+      async query(
+        _statement: Sql<unknown>
+      ): Promise<Record<string, unknown>[]> {
+        if (inFlight === 0) waves += 1;
+        inFlight += 1;
+        await Promise.resolve();
+        await Promise.resolve();
+        inFlight -= 1;
+        return [];
+      },
+    };
+    await work(db);
+    return waves;
+  };
+
+  expect(
+    await runInWaveCount((db) =>
+      userActivityFeedRunner.run({ db, env }, { userId: 'viewer-1' })
+    )
+  ).toBe(1);
+  expect(
+    await runInWaveCount((db) =>
+      userFriendsListRunner.run({ db, env }, { userId: 'viewer-1' })
+    )
+  ).toBe(1);
+});
