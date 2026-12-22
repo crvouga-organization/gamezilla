@@ -217,21 +217,44 @@ async function attemptsOwnedMany(
   requests: readonly AttemptParams[]
 ) {
   const packReads = requests.filter(isUnfinishedPackRead);
-  const together =
-    packReads.length === 0 ? [] : await unfinishedPackAttempts(ctx, packReads);
+  const togetherPromise =
+    packReads.length === 0
+      ? Promise.resolve([])
+      : unfinishedPackAttempts(ctx, packReads);
   let next = 0;
-  return Promise.all(
-    requests.map(async (request) => {
-      if (!isUnfinishedPackRead(request)) {
-        const result = await attemptsOwned(ctx, request);
-        assert.defined(result, 'attempts owned read answered nothing');
-        return result;
-      }
-      const answer = together[next++];
-      assert.defined(answer, 'pack attempts read answered nothing');
-      return answer;
-    })
+  const directSlots: {
+    readonly index: number;
+    readonly promise: ReturnType<typeof attemptsOwned>;
+  }[] = [];
+  const packSlots = new Map<number, number>();
+  for (const [index, request] of requests.entries()) {
+    if (isUnfinishedPackRead(request)) {
+      packSlots.set(index, next++);
+    } else {
+      directSlots.push({
+        index,
+        promise: attemptsOwned(ctx, request),
+      });
+    }
+  }
+  const [together, direct] = await Promise.all([
+    togetherPromise,
+    Promise.all(directSlots.map((slot) => slot.promise)),
+  ]);
+  const results = new Array<Awaited<ReturnType<typeof attemptsOwned>>>(
+    requests.length
   );
+  for (const [position, slot] of directSlots.entries()) {
+    const result = direct[position];
+    assert.defined(result, 'attempts owned read answered nothing');
+    results[slot.index] = result;
+  }
+  for (const [index, slot] of packSlots) {
+    const answer = together[slot];
+    assert.defined(answer, 'pack attempts read answered nothing');
+    results[index] = answer;
+  }
+  return results;
 }
 
 export const puzzleContentAttemptsOwned = defineQuery({

@@ -4,6 +4,7 @@ import {
   puzzleContentPackProgress,
 } from '@libs/game-puzzle-shared-ts/attempt-query';
 import { bundledIdPattern } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { compareCodeUnit } from '@libs/game-puzzle-shared-ts/code-unit-compare';
 import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
 import {
   CONTENT_PAGE_SIZE,
@@ -187,28 +188,53 @@ async function unfinishedPackAttemptsServer(
   );
 }
 
+type AttemptAnswer = Awaited<ReturnType<typeof attemptsOwnedServer>>;
+
 async function attemptsOwnedManyServer(
   ctx: AttemptsQueryCtx,
   requests: readonly AttemptParams[]
-) {
+): Promise<AttemptAnswer[]> {
   const packReads = requests.filter(isUnfinishedPackRead);
-  const together =
+  const togetherPromise: Promise<readonly AttemptAnswer[]> =
     packReads.length === 0
-      ? []
-      : await unfinishedPackAttemptsServer(ctx, packReads);
+      ? Promise.resolve<AttemptAnswer[]>([])
+      : unfinishedPackAttemptsServer(ctx, packReads);
   let next = 0;
-  return Promise.all(
-    requests.map(async (request) => {
-      if (!isUnfinishedPackRead(request)) {
-        return attemptsOwnedServer(ctx, request);
-      }
-      const answer = together[next++];
-      if (answer === undefined) {
-        throw new Error('pack attempts read answered nothing');
-      }
-      return answer;
-    })
-  );
+  const directSlots: {
+    readonly index: number;
+    readonly promise: Promise<AttemptAnswer>;
+  }[] = [];
+  const packSlots = new Map<number, number>();
+  for (const [index, request] of requests.entries()) {
+    if (isUnfinishedPackRead(request)) {
+      packSlots.set(index, next++);
+    } else {
+      directSlots.push({
+        index,
+        promise: attemptsOwnedServer(ctx, request),
+      });
+    }
+  }
+  const [together, direct] = await Promise.all([
+    togetherPromise,
+    Promise.all(directSlots.map((slot) => slot.promise)),
+  ]);
+  const results = new Array<AttemptAnswer>(requests.length);
+  for (const [position, slot] of directSlots.entries()) {
+    const answer = direct[position];
+    if (answer === undefined) {
+      throw new Error('attempts owned read answered nothing');
+    }
+    results[slot.index] = answer;
+  }
+  for (const [index, slot] of packSlots) {
+    const answer = together[slot];
+    if (answer === undefined) {
+      throw new Error('pack attempts read answered nothing');
+    }
+    results[index] = answer;
+  }
+  return results;
 }
 
 function packProgressFromBundle(
@@ -290,63 +316,136 @@ export const serverPuzzleContentPackProgress: typeof puzzleContentPackProgress =
     run: packProgressServer,
   };
 
+const OWNED_PUB_PREFIX = '__pub_';
+const OWNED_DRAFT_PREFIX = '__draft_';
+const OWNED_REV_PREFIX = '__rev_';
+
+const OWNED_PUBLICATION_PROJECTION = sql`
+  p.id AS __pub_id,
+  p.created_at AS __pub_created_at,
+  p.updated_at AS __pub_updated_at,
+  p.deleted_at AS __pub_deleted_at,
+  p.owner_id AS __pub_owner_id,
+  p.game_id AS __pub_game_id,
+  p.kind AS __pub_kind,
+  p.published_revision_id AS __pub_published_revision_id,
+  p.publication_count AS __pub_publication_count,
+  p.status AS __pub_status,
+  p.published_at AS __pub_published_at,
+  p.synthetic_at AS __pub_synthetic_at
+`;
+
+const OWNED_DRAFT_PROJECTION = sql`
+  dr.id AS __draft_id,
+  dr.created_at AS __draft_created_at,
+  dr.updated_at AS __draft_updated_at,
+  dr.deleted_at AS __draft_deleted_at,
+  dr.document_id AS __draft_document_id,
+  dr.owner_id AS __draft_owner_id,
+  dr.parent_id AS __draft_parent_id,
+  dr.title AS __draft_title,
+  dr.description AS __draft_description,
+  dr.difficulty AS __draft_difficulty,
+  dr.definition AS __draft_definition,
+  dr.conflicted AS __draft_conflicted,
+  dr.validation_status AS __draft_validation_status,
+  dr.validation_issues AS __draft_validation_issues,
+  dr.validation_solution AS __draft_validation_solution
+`;
+
+const OWNED_REVISION_PROJECTION = sql`
+  r.id AS __rev_id,
+  r.created_at AS __rev_created_at,
+  r.updated_at AS __rev_updated_at,
+  r.deleted_at AS __rev_deleted_at,
+  r.document_id AS __rev_document_id,
+  r.owner_id AS __rev_owner_id,
+  r.game_id AS __rev_game_id,
+  r.kind AS __rev_kind,
+  r.edition AS __rev_edition,
+  r.title AS __rev_title,
+  r.description AS __rev_description,
+  r.difficulty AS __rev_difficulty,
+  r.definition AS __rev_definition,
+  r.rules_version AS __rev_rules_version
+`;
+
+function sortedMapValues(byId: ReadonlyMap<string, AttemptRow>): AttemptRow[] {
+  return [...byId.values()].sort((a, b) =>
+    compareCodeUnit(String(a['id']), String(b['id']))
+  );
+}
+
+function recordUniqueRow(target: Map<string, AttemptRow>, row: AttemptRow) {
+  const id = row['id'];
+  if (typeof id === 'string' && !target.has(id)) target.set(id, row);
+}
+
+function partitionOwnedRow(row: AttemptRow) {
+  const doc: AttemptRow = {};
+  const pub: AttemptRow = {};
+  const draft: AttemptRow = {};
+  const rev: AttemptRow = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (key.startsWith(OWNED_PUB_PREFIX)) {
+      pub[key.slice(OWNED_PUB_PREFIX.length)] = value;
+    } else if (key.startsWith(OWNED_DRAFT_PREFIX)) {
+      draft[key.slice(OWNED_DRAFT_PREFIX.length)] = value;
+    } else if (key.startsWith(OWNED_REV_PREFIX)) {
+      rev[key.slice(OWNED_REV_PREFIX.length)] = value;
+    } else {
+      doc[key] = value;
+    }
+  }
+  return { doc, pub, draft, rev };
+}
+
+function splitOwnedContentRows(rows: readonly AttemptRow[]) {
+  const documents: AttemptRow[] = [];
+  const publications = new Map<string, AttemptRow>();
+  const drafts = new Map<string, AttemptRow>();
+  const revisions = new Map<string, AttemptRow>();
+  for (const row of rows.slice(0, CONTENT_PAGE_SIZE)) {
+    const parts = partitionOwnedRow(row);
+    documents.push(parts.doc);
+    recordUniqueRow(publications, parts.pub);
+    recordUniqueRow(drafts, parts.draft);
+    recordUniqueRow(revisions, parts.rev);
+  }
+  return {
+    puzzle_content_documents: documents,
+    puzzle_content_publications: sortedMapValues(publications),
+    puzzle_content_drafts: sortedMapValues(drafts),
+    puzzle_content_revisions: sortedMapValues(revisions),
+  };
+}
+
 export const serverPuzzleContentOwned: typeof puzzleContentOwned = {
   ...puzzleContentOwned,
   async run(ctx, params) {
     const actor = ctx.env.actorId;
     const pageCondition = contentPageCondition(params);
-    const [documents, publications, drafts, revisions] = await Promise.all([
-      ctx.db.query(sql`
+    const joined = await ctx.db.query(sql`
+      WITH docs AS (
         SELECT * FROM puzzle_content_documents
         WHERE owner_id = ${actor} AND game_id = ${params.gameId}
           AND ${pageCondition}
         ORDER BY id
-      `),
-      ctx.db.query(sql`
-        WITH docs AS (
-          SELECT id FROM puzzle_content_documents
-          WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-            AND ${pageCondition}
-          ORDER BY id
-          LIMIT 32
-        )
-        SELECT * FROM puzzle_content_publications
-        WHERE owner_id = ${actor}
-          AND id IN (SELECT id FROM docs)
-        ORDER BY id
-      `),
-      ctx.db.query(sql`
-        WITH docs AS (
-          SELECT working_draft_id FROM puzzle_content_documents
-          WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-            AND ${pageCondition}
-          ORDER BY id
-          LIMIT 32
-        )
-        SELECT * FROM puzzle_content_drafts
-        WHERE owner_id = ${actor}
-          AND id IN (SELECT working_draft_id FROM docs WHERE working_draft_id IS NOT NULL)
-        ORDER BY id
-      `),
-      ctx.db.query(sql`
-        WITH docs AS (
-          SELECT published_revision_id FROM puzzle_content_documents
-          WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-            AND ${pageCondition}
-          ORDER BY id
-          LIMIT 32
-        )
-        SELECT * FROM puzzle_content_revisions
-        WHERE owner_id = ${actor}
-          AND id IN (SELECT published_revision_id FROM docs WHERE published_revision_id IS NOT NULL)
-        ORDER BY id
-      `),
-    ]);
-    return {
-      puzzle_content_documents: documents.slice(0, CONTENT_PAGE_SIZE),
-      puzzle_content_publications: publications,
-      puzzle_content_drafts: drafts,
-      puzzle_content_revisions: revisions,
-    };
+        LIMIT 32
+      )
+      SELECT d.*,
+        ${OWNED_PUBLICATION_PROJECTION},
+        ${OWNED_DRAFT_PROJECTION},
+        ${OWNED_REVISION_PROJECTION}
+      FROM docs AS d
+      LEFT JOIN puzzle_content_publications AS p
+        ON p.owner_id = ${actor} AND p.id = d.id
+      LEFT JOIN puzzle_content_drafts AS dr
+        ON dr.owner_id = ${actor} AND dr.id = d.working_draft_id
+      LEFT JOIN puzzle_content_revisions AS r
+        ON r.owner_id = ${actor} AND r.id = d.published_revision_id
+      ORDER BY d.id
+    `);
+    return splitOwnedContentRows(joined);
   },
 };

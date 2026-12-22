@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { cleanup } from '@solidjs/testing-library';
+import { WordTileBoard } from '../src/word-tile-board/index';
 import { WordTileWorkspace } from '../src/word-tile-workbench/word-tile-workspace';
 
 afterEach(cleanup);
@@ -146,4 +147,121 @@ test('short landscape matches reserve seven touch targets beside the rack', () =
     'grid-template-columns: var(--board-span) minmax(0, 1fr)'
   );
   expect(landscape).toContain('height: calc(100dvh - var(--ui-space-5))');
+});
+
+const COMPACT_CELLS = [
+  {
+    id: 'a1',
+    letter: '',
+    points: null,
+    square: 'start' as const,
+    state: 'empty' as const,
+    label: 'a1, empty',
+    detail: 'a1 · Start',
+    enabled: true,
+  },
+  ...(['b1', 'a2', 'b2'] as const).map((id) => ({
+    id,
+    letter: '',
+    points: null,
+    square: null,
+    state: 'empty' as const,
+    label: `${id}, empty`,
+    enabled: true,
+  })),
+];
+
+function stubCompactViewportObservers(): {
+  notify: () => void;
+  restore: () => void;
+} {
+  const originalMatchMedia = window.matchMedia;
+  const originalResizeObserver = globalThis.ResizeObserver;
+  let notifyResize: (() => void) | undefined;
+  window.matchMedia = (query: string): MediaQueryList => {
+    const media = originalMatchMedia.call(window, query);
+    Object.defineProperty(media, 'matches', {
+      configurable: true,
+      value: query.includes('639px'),
+    });
+    return media;
+  };
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
+    observe(): void {
+      notifyResize = () => {
+        this.callback([], this);
+      };
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  return {
+    notify: () => notifyResize?.(),
+    restore: () => {
+      window.matchMedia = originalMatchMedia;
+      globalThis.ResizeObserver = originalResizeObserver;
+    },
+  };
+}
+
+test('enlarged WordTileBoard sets scrollbar gutters before first paint so square details never shift later', async () => {
+  const env = stubCompactViewportObservers();
+  try {
+    const view = render(() => (
+      <WordTileBoard
+        label="Word board"
+        testId="game-session-board"
+        columnLabels={['a', 'b']}
+        rowLabels={['1', '2']}
+        squareText={() => ''}
+        cells={COMPACT_CELLS}
+      />
+    ));
+    const viewport = view.container.querySelector<HTMLDivElement>(
+      '[role="region"][data-enlarged="true"]'
+    );
+    if (!viewport) throw new Error('Missing enlarged WordTileBoard viewport');
+    Object.defineProperty(viewport, 'clientWidth', {
+      configurable: true,
+      value: 375,
+    });
+    Object.defineProperty(viewport, 'offsetWidth', {
+      configurable: true,
+      value: 390,
+    });
+    Object.defineProperty(viewport, 'clientHeight', {
+      configurable: true,
+      value: 249,
+    });
+    Object.defineProperty(viewport, 'offsetHeight', {
+      configurable: true,
+      value: 264,
+    });
+
+    await Promise.resolve();
+    expect(viewport.style.getPropertyValue('--word-tile-gutter-y')).toBe(
+      '15px'
+    );
+    expect(
+      viewport.parentElement?.style.getPropertyValue('--word-tile-gutter-x')
+    ).toBe('15px');
+
+    let cellRectReads = 0;
+    const cell = viewport.querySelector<HTMLElement>('[data-index="3"]');
+    if (cell) {
+      cell.getBoundingClientRect = () => {
+        cellRectReads += 1;
+        return new DOMRect(0, 0, 44, 44);
+      };
+    }
+    env.notify();
+    expect(cellRectReads).toBe(0);
+  } finally {
+    env.restore();
+  }
 });
