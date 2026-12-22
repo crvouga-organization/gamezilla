@@ -1,9 +1,15 @@
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
+import type { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
 import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
 import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
+import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type {
+  RoomActor,
   RoomCommandPayload,
   RoomEvent,
   RoomModule,
@@ -15,7 +21,7 @@ import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { RoomCrashEvent } from './edge-faults';
 import type { RoomHarnessClient, RoomHarnessNode } from './handles';
 import type { RoomInvariantViolation } from './invariants';
-import type { RoomHarnessNet } from './network';
+import type { RoomDelivery, RoomHarnessNet } from './network';
 import type {
   NeverOptions,
   UntilPredicate,
@@ -68,20 +74,58 @@ export type RoomHarnessRuntime<
   readonly armCrashAt: (clientId: string, event: RoomCrashEvent) => void;
   readonly clearEdgeFaults: () => void;
   readonly serverCrash: () => Promise<void>;
+  readonly serverKill: () => Promise<void>;
   readonly serverRestart: () => Promise<void>;
   readonly isServerCrashed: () => boolean;
   readonly dispose: () => Promise<void>;
   readonly [Symbol.asyncDispose]: () => Promise<void>;
 };
 
+export type HarnessRoomClientPorts = {
+  readonly topic: string;
+  readonly actor: RoomActor;
+  readonly storage: InMemoryClientStorage;
+  readonly transport: ClientTransport;
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly createId: CreateId;
+};
+
+export type RoomHarnessPeople<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  readonly openClientStorage?: (actor: RoomActor) => InMemoryClientStorage;
+  readonly openClient?: (
+    ports: HarnessRoomClientPorts
+  ) => Promise<RoomClient<S, C, E, string>>;
+  readonly grantsFor?: (actor: RoomActor) => readonly string[];
+};
+
+export type RoomHarnessServerPorts<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  readonly serverModule?: RoomModule<S, C, E, string>;
+  readonly authorize?: NonNullable<
+    RoomServerConfig<S, C, E, string>['authorize']
+  >;
+};
+
 export type OpenRoomHarnessArgs<
   S extends RoomState = RoomState,
   C extends RoomCommandPayload = RoomCommandPayload,
   E extends RoomEvent = RoomEvent,
-> = {
-  readonly session: Session;
-  readonly module: RoomModule<S, C, E, string>;
-  readonly topic?: string;
-  readonly mildFaults?: boolean;
-  readonly storage?: InMemoryRoomStorage;
-};
+> = RoomHarnessPeople<S, C, E> &
+  RoomHarnessServerPorts<S, C, E> & {
+    readonly session: Session;
+    readonly module: RoomModule<S, C, E, string>;
+    readonly topic?: string;
+    readonly mildFaults?: boolean;
+    readonly delivery?: RoomDelivery;
+    readonly storage?: InMemoryRoomStorage;
+    readonly carryOnAfterMs?: number;
+    readonly healthyNetwork?: NetworkFaults;
+  };

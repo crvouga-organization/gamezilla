@@ -1,8 +1,10 @@
+import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
 import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
 import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import { NO_GRANTS } from '@pkgs/room-root-shared-ts/room-server-types';
 import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
 import type {
   RoomCommandPayload,
@@ -14,7 +16,7 @@ import type {
   RoomHarnessRuntime,
   RoomHarnessRuntimeDeps,
 } from './api';
-import type { RoomKernel } from './clients';
+import { actorOf } from './client-connections';
 import {
   attachClient,
   buildRoomHarnessClient,
@@ -24,13 +26,15 @@ import {
   softDisconnectClient,
   softReconnectClient,
 } from './clients';
-import { scheduledCommandSink } from './command-views';
 import { createRoomEdgeFaultController } from './edge-faults';
 import { assembleRoomHarnessRuntime } from './facade';
 import type { RoomHarnessClient } from './handles';
 import { checkRoomInvariants } from './invariants';
-import type { HarnessRoomNetwork } from './network';
+import type { BoundSchedule } from './kit-server';
+import { bindScheduleInjectFor, createKitServer } from './kit-server';
+import type { HarnessRoomNetwork, RoomDelivery } from './network';
 import { MILD_ROOM_FAULTS, wrapRoomNetwork } from './network';
+import type { RoomKernel } from './room-kernel';
 import { SerialQueue } from './serial-queue';
 import type { RoomHarnessClientSlot } from './wait-for-idle';
 import {
@@ -47,8 +51,6 @@ type KernelBootArgs<
   E extends RoomEvent,
 > = OpenRoomHarnessArgs<S, C, E>;
 
-type BoundSchedule = ReturnType<typeof createTimerScheduleStack>;
-
 function tripScheduleWakeCrashes<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -61,46 +63,16 @@ function tripScheduleWakeCrashes<
   }
 }
 
-function bindScheduleInjectFor<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
->(schedule: BoundSchedule): (server: RoomServer<S, C, E, string>) => void {
-  return (s) => {
-    const sink = scheduledCommandSink(s);
-    schedule.bindInject((cmd) => sink.injectCommand(cmd));
-  };
-}
-
-function createKitServer<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
->(args: {
-  readonly topic: string;
-  readonly module: RoomKernel<S, C, E>['module'];
-  readonly storage: RoomKernel<S, C, E>['storage'];
-  readonly clock: RoomKernel<S, C, E>['clock'];
-  readonly timers: RoomKernel<S, C, E>['timers'];
-  readonly handler: BoundSchedule['handler'];
-}): RoomServer<S, C, E, string> {
-  return new RoomServer<S, C, E, string>({
-    topic: args.topic,
-    module: args.module,
-    storage: args.storage,
-    clock: args.clock,
-    timers: args.timers,
-    effectHandlers: [args.handler],
-  });
-}
-
-function resolveKitPorts(
-  session: Session,
-  mildFaults: boolean
-): {
+function resolveKitPorts(args: {
+  readonly session: Session;
+  readonly mildFaults?: boolean;
+  readonly delivery: RoomDelivery;
+  readonly healthyNetwork?: NetworkFaults;
+}): {
   readonly deps: RoomHarnessRuntimeDeps;
   readonly network: HarnessRoomNetwork;
 } {
+  const { session, mildFaults, delivery, healthyNetwork } = args;
   const node = session.fork('server');
   const rng = asSeededRng(node.ports.rng);
   const scheduler = session.scheduler.underlying;
@@ -116,7 +88,9 @@ function resolveKitPorts(
     network: wrapRoomNetwork({
       kernel: session.network,
       scheduler,
-      ...(mildFaults ? { faults: MILD_ROOM_FAULTS } : {}),
+      delivery,
+      healthy: healthyNetwork,
+      ...(mildFaults === true ? { faults: MILD_ROOM_FAULTS } : {}),
     }),
   };
 }
@@ -189,10 +163,8 @@ async function createRoomKernel<
   C extends RoomCommandPayload,
   E extends RoomEvent,
 >(args: KernelBootArgs<S, C, E>): Promise<RoomKernel<S, C, E>> {
-  const { deps, network } = resolveKitPorts(
-    args.session,
-    args.mildFaults === true
-  );
+  const delivery = args.delivery ?? 'datagram';
+  const { deps, network } = resolveKitPorts({ ...args, delivery });
   const topic = args.topic ?? `harness:${deps.createId()}`;
   const storage = args.storage ?? new InMemoryRoomStorage();
   const serverQueue = new SerialQueue();
@@ -201,11 +173,12 @@ async function createRoomKernel<
   const schedule = createBootSchedule({ deps, topic, serverQueue, holder });
   const server = createKitServer({
     topic,
-    module: args.module,
+    module: args.serverModule ?? args.module,
     storage,
     clock: deps.clock,
     handler: schedule.handler,
     timers: deps.timers,
+    authorize: args.authorize,
   });
   const bindScheduleInject = bindScheduleInjectFor<S, C, E>(schedule);
   bindScheduleInject(server);
@@ -221,12 +194,18 @@ async function createRoomKernel<
     createId: deps.createId,
     rng: deps.rng,
     storage,
+    openClientStorage:
+      args.openClientStorage ?? (() => new InMemoryClientStorage()),
+    openClient: args.openClient,
+    grantsFor: args.grantsFor ?? (() => NO_GRANTS),
     server,
     network,
+    delivery,
     serverQueue,
     slots: new Map(),
     handles: new Map(),
     boundary,
+    carryOnAfterMs: args.carryOnAfterMs,
     serverCrashed: false,
     scheduleDispose: schedule.dispose,
     bindScheduleInject,
@@ -248,6 +227,7 @@ function makeDrainCtx<
     scheduler: k.scheduler,
     serverQueue: k.serverQueue,
     clients: k.slots,
+    carryOnAfterMs: k.carryOnAfterMs,
   });
 }
 
@@ -266,14 +246,16 @@ async function addKitClient<
   if (k.handles.has(args.id)) {
     throw new Error(`addClient: duplicate id ${args.id}`);
   }
+  const identity = args.identity ?? args.id;
+  const clientId = args.clientId ?? args.id;
   const slot: RoomHarnessClientSlot<S, C, E> = {
     key: args.id,
     room: null,
     transport: null,
-    clientStorage: new InMemoryClientStorage(),
+    clientStorage: k.openClientStorage({ id: identity, clientId }),
     connectionId: '',
-    identity: args.identity ?? args.id,
-    clientId: args.clientId ?? args.id,
+    identity,
+    clientId,
     crashed: false,
   };
   k.slots.set(args.id, slot);
@@ -287,9 +269,9 @@ async function serverCrashImpl<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
->(k: RoomKernel<S, C, E>): Promise<void> {
+>(k: RoomKernel<S, C, E>, warned: boolean): Promise<void> {
   if (k.serverCrashed) return;
-  await k.server.setAvailability(false);
+  if (warned) await k.server.setAvailability(false);
   k.scheduleDispose();
   k.server.dispose();
   for (const slot of k.slots.values()) {
@@ -299,6 +281,7 @@ async function serverCrashImpl<
       }
       slot.connectionId = '';
     }
+    slot.stopWatching?.();
     slot.transport?.softDisconnect();
   }
   k.serverCrashed = true;
@@ -326,11 +309,12 @@ async function recreateKitServer<
   k.scheduleDispose = schedule.dispose;
   const server = createKitServer({
     topic: k.topic,
-    module: boot.module,
+    module: boot.serverModule ?? boot.module,
     storage: k.storage,
     clock: k.clock,
     handler: schedule.handler,
     timers: k.timers,
+    authorize: boot.authorize,
   });
   k.bindScheduleInject = bindScheduleInjectFor(schedule);
   k.bindScheduleInject(server);
@@ -349,7 +333,8 @@ async function recreateKitServer<
       send: (msg) => {
         transport.enqueueFromServer(msg);
       },
-      actor: { id: slot.identity, clientId: slot.clientId },
+      actor: actorOf(slot),
+      grants: k.grantsFor(actorOf(slot)),
       ...{ silent: true },
     });
   }
@@ -501,7 +486,8 @@ export async function createRoomHarnessRuntime<
     recreateServer,
     prepareForIdle,
     recoverAll: () => reviveKit(k, prepareForIdle),
-    serverCrash: () => serverCrashImpl(k),
+    serverCrash: () => serverCrashImpl(k, true),
+    serverKill: () => serverCrashImpl(k, false),
     dispose: makeKitDispose(k),
     domainQueries: domainQueriesOf(k),
     drainCtx: makeDrainCtx(k),

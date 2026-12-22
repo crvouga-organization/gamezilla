@@ -1,10 +1,28 @@
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type {
+  FaultSpec,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { SystemCore } from '@pkgs/harness-root-shared-ts/registry';
+import { resolveActions } from '@pkgs/harness-root-shared-ts/registry';
+import {
+  CONNECTION_FAULTS,
+  observeConnections,
+} from '@pkgs/room-root-harness-ts/connection-faults';
+import { EFFECTIVE_ACTIONS } from '@pkgs/room-root-harness-ts/effective-actions';
+import {
+  readMatchStatus,
+  readOwner,
+  readTally,
+  readTurnedAway,
+} from '@pkgs/room-root-harness-ts/game-room';
 import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
 import { inSync } from '@pkgs/room-root-harness-ts/observations';
 import { recoverAll } from '@pkgs/room-root-harness-ts/room-actions';
 import { exampleSystem } from '@pkgs/room-root-harness-ts/system';
+import { hostileClient } from './hostile-client';
 
 const SOURCES = [
   'pkgs/room-root-shared-ts',
@@ -47,6 +65,31 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     severity: 'critical',
     evidence: 'the command id and the log entry that differs',
     basis: 'pkgs/room-root-shared-ts/src/tiger-invariants.ts',
+  },
+  {
+    ...STEP,
+    id: 'room.every-event-has-one-command',
+    contract:
+      'Every committed event was written by exactly one command, and no command wrote twice.',
+    domain: 'multiplayer',
+    guarantee: 'transaction',
+    scope: 'the deduplication table and the event log of one room',
+    severity: 'critical',
+    evidence: 'the events in the log and the events its commands account for',
+    basis: 'specs/room/tally.feature',
+    check: ({ surface: { kit } }) => {
+      const { entries, dedup } = kit.storage.exportTopic(kit.topic) ?? {};
+      const claimed = Object.values(dedup ?? {}).flatMap((outcome) =>
+        outcome.kind === 'committed'
+          ? outcome.entries.map(({ seq }) => seq)
+          : []
+      );
+      const written = (entries ?? []).map(({ seq }) => seq);
+      if (claimed.sort((a, b) => a - b).join() !== written.join())
+        throw new Error(
+          `the log holds ${String(written.length)} events, its commands wrote ${String(claimed.length)}`
+        );
+    },
   },
   {
     ...STEP,
@@ -119,43 +162,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
-  pauseNetwork: {
-    fault: 'delayed-acknowledgement',
-    boundary: 'client socket',
-    level: 'ordinary',
-    contract: 'A socket can stay open while its packets stop arriving.',
-  },
-  disconnect: {
-    fault: 'disconnect',
-    boundary: 'client socket',
-    level: 'ordinary',
-    contract: 'A socket can close at any time.',
-  },
-  down: {
-    fault: 'disconnect',
-    boundary: 'client link',
-    level: 'ordinary',
-    contract: 'A device can lose its network.',
-  },
-  setFaults: {
-    fault: 'latency',
-    boundary: 'client link',
-    level: 'harsh',
-    contract:
-      'A reconnecting transport may delay, drop or repeat whole messages.',
-  },
-  asymmetricLink: {
-    fault: 'message-loss',
-    boundary: 'client link',
-    level: 'harsh',
-    contract: 'One direction of a link can fail before the other notices.',
-  },
-  partition: {
-    fault: 'partition',
-    boundary: 'client to server',
-    level: 'harsh',
-    contract: 'A client and its server can stop reaching each other.',
-  },
+  ...CONNECTION_FAULTS,
   crash: {
     fault: 'process-restart',
     boundary: 'client process',
@@ -168,54 +175,97 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     level: 'extreme',
     contract: 'A tab can close between receiving a message and acting on it.',
   },
-  serverCrash: {
-    fault: 'process-restart',
-    boundary: 'room server',
-    level: 'extreme',
-    contract: 'A room server can be evicted and restarted from storage.',
-  },
   clearLocalData: {
     fault: 'memory-loss',
     boundary: 'client storage',
     level: 'extreme',
     contract: 'A browser can evict site storage.',
   },
-  malformedMessages: {
+  hostileClient: {
     fault: 'stale-response',
-    boundary: 'client and server inbox',
+    boundary: 'server inbox',
     level: 'extreme',
-    contract: 'An outdated or hostile peer can send messages out of contract.',
+    contract:
+      'An outdated or hostile client can send anything over its own socket.',
   },
 };
 
-export const ROOM_TARGET = systemTarget<RoomHarness>({
-  id: 'services/room',
-  title: 'Shared rooms: one ordered log, many unreliable clients',
-  domain: 'realtime',
-  sources: SOURCES,
-  mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
-  simulation:
-    'Sockets are in-memory endpoints and storage is synchronous memory, so real back-pressure and disk latency are left out.',
-  system: exampleSystem,
-  overlapping: ['domain'],
-  faults: FAULTS,
-  invariants: INVARIANTS,
-  networks: {
-    ordinary: [
-      {
-        latencyMeanMs: 20,
-        latencyJitterMs: 15,
-        dropProbability: 0,
-        duplicateProbability: 0,
-        reorderWindowMs: 0,
-        partitionProbability: 0,
-        healProbability: 0,
-      },
+function waitingCommands(room: RoomHarness): number {
+  return [...room.clients.values()].reduce(
+    (total, client) =>
+      total + (client.room()?.diagnostics.pendingIds().length ?? 0),
+    0
+  );
+}
+
+function observeRoom(room: RoomHarness): Observation {
+  const state = room.kit.server.getCommittedState();
+  const clients = [...room.clients.values()];
+  return {
+    ...observeConnections(room),
+    behind: clients.filter((client) => !client.isSynced()).length,
+    waiting: waitingCommands(room),
+    match: readMatchStatus(state),
+    owned: readOwner(state) !== null,
+    turnedAway: readTurnedAway(state).length,
+    tally: readTally(state),
+  };
+}
+
+const HEARTBEAT_NOTICES_MS = 40_000;
+
+const CONNECTION_ACTIONS = EFFECTIVE_ACTIONS.filter(
+  ({ name }) => name !== 'malformedMessages'
+);
+
+const REPLACED = new Set([
+  'malformedMessages',
+  ...CONNECTION_ACTIONS.map(({ name }) => name),
+]);
+
+export function roomTarget(
+  id: string,
+  system: SystemCore<RoomHarness, unknown>
+): ScenarioTarget {
+  return systemTarget<RoomHarness>({
+    id,
+    title: 'Shared rooms: one ordered log, many unreliable clients',
+    domain: 'realtime',
+    sources: SOURCES,
+    mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
+    simulation:
+      'Sockets are in-memory endpoints that keep order and fall silent after a loss; storage is synchronous memory, so real back-pressure and disk latency are left out.',
+    system,
+    actions: [
+      ...resolveActions(system, undefined).filter(
+        ({ name }) => !REPLACED.has(name)
+      ),
+      ...CONNECTION_ACTIONS,
+      hostileClient,
     ],
-  },
-  settle: async ({ run }) => {
-    await run.apply(recoverAll);
-  },
-  elapse: { minMs: 1, maxMs: 5_000 },
-  maxSteps: 30,
-});
+    overlapping: ['domain'],
+    faults: FAULTS,
+    invariants: INVARIANTS,
+    networks: {
+      ordinary: [
+        {
+          latencyMeanMs: 20,
+          latencyJitterMs: 15,
+          dropProbability: 0,
+          duplicateProbability: 0,
+          reorderWindowMs: 0,
+          partitionProbability: 0,
+          healProbability: 0,
+        },
+      ],
+    },
+    observe: observeRoom,
+    settle: async ({ run }) => {
+      await run.apply(recoverAll);
+    },
+    elapse: { minMs: 1, maxMs: HEARTBEAT_NOTICES_MS },
+    maxSteps: 30,
+  });
+}
+
+export const ROOM_TARGET = roomTarget('services/room', exampleSystem);

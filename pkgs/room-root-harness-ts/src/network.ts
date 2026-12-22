@@ -7,6 +7,8 @@ import type {
 import { RELIABLE_NETWORK } from '@pkgs/harness-root-shared-ts/network-state';
 import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
 import { isPlainRecord } from '@pkgs/message-shared-ts/message';
+import type { ConnectionFrames } from './connection-frames';
+import { createConnectionFrames } from './connection-frames';
 import type { NetEffect } from './net-effect';
 import { createNetEffect } from './net-effect';
 
@@ -39,6 +41,8 @@ export type RoomNetSetArg =
 export type RoomNetDirection = 'toServer' | 'toClient';
 
 export type RoomNetEffect = NetEffect;
+
+export type RoomDelivery = 'socket' | 'datagram';
 
 export type RoomServerIngress = {
   readonly connectionId: string;
@@ -101,6 +105,9 @@ type RoomNetMaps = {
 
 type RoomNetCtx = RoomNetMaps & {
   readonly kernel: Network;
+  readonly now: () => number;
+  readonly healthy: NetworkFaults;
+  readonly frames: ConnectionFrames | null;
 };
 
 export type HarnessRoomNetwork = {
@@ -121,6 +128,8 @@ export type HarnessRoomNetwork = {
   readonly impaired: (clientKey: string) => boolean;
   readonly down: (clientKey: string) => boolean;
   readonly lostMessages: (clientKey: string) => boolean;
+  readonly silentFor: (clientKey: string, ms: number) => boolean;
+  readonly reachable: (clientKey: string) => boolean;
   readonly heldSummary: () => readonly string[];
   readonly pendingCount: () => number;
   readonly netPendingCount: () => number;
@@ -131,6 +140,7 @@ export type RoomHarnessNet = {
   readonly state: () => RoomNetLinkState;
   readonly impaired: () => boolean;
   readonly down: () => boolean;
+  readonly silent: () => boolean;
 };
 
 function linkStateOf(ctx: RoomNetCtx, clientKey: string): RoomNetLinkState {
@@ -323,6 +333,48 @@ function isRoomServerIngress(value: unknown): value is RoomServerIngress {
   );
 }
 
+const DIRECTIONS = ['toServer', 'toClient'] as const;
+
+function transmit(
+  ctx: RoomNetCtx,
+  clientKey: string,
+  direction: RoomNetDirection,
+  payload: unknown
+): void {
+  const key = roomNetKey(clientKey, direction);
+  const frame = ctx.frames === null ? payload : ctx.frames.send(key, payload);
+  const link = effectiveLink(ctx, clientKey, direction);
+  if (link === 'down') return;
+  if (link === 'hold') ctx.kernel.hold(key);
+  const client = roomClientEndpoint(clientKey);
+  if (direction === 'toServer')
+    ctx.kernel.send(client, ROOM_SERVER_ENDPOINT, frame, { key });
+  else ctx.kernel.send(ROOM_SERVER_ENDPOINT, client, frame, { key });
+}
+
+function arrivals(ctx: RoomNetCtx, payload: unknown): readonly unknown[] {
+  return ctx.frames === null ? [payload] : ctx.frames.receive(payload);
+}
+
+function oldestUndelivered(ctx: RoomNetCtx, clientKey: string): number | null {
+  const waiting = DIRECTIONS.map((direction) =>
+    ctx.frames?.undeliveredSince(roomNetKey(clientKey, direction))
+  ).filter((sentAt) => typeof sentAt === 'number');
+  return waiting.length === 0 ? null : Math.min(...waiting);
+}
+
+function isReachable(ctx: RoomNetCtx, clientKey: string): boolean {
+  return (
+    DIRECTIONS.every(
+      (direction) => effectiveLink(ctx, clientKey, direction) === 'ok'
+    ) &&
+    !ctx.kernel.isPartitioned(
+      roomClientEndpoint(clientKey),
+      ROOM_SERVER_ENDPOINT
+    )
+  );
+}
+
 function buildRoomSendApi(
   ctx: RoomNetCtx
 ): Pick<
@@ -332,51 +384,56 @@ function buildRoomSendApi(
   | 'unregisterClient'
   | 'sendToServer'
   | 'sendToClient'
-  | 'lostMessages'
 > {
   const { kernel } = ctx;
   return {
     registerServer(deliver) {
-      kernel.register(ROOM_SERVER_ENDPOINT, (payload) => {
-        if (!isRoomServerIngress(payload)) {
-          throw new TypeError('room server received a non-ingress payload');
-        }
-        return deliver(payload);
+      kernel.register(ROOM_SERVER_ENDPOINT, async (frame) => {
+        await Promise.all(
+          arrivals(ctx, frame).map((payload) => {
+            if (!isRoomServerIngress(payload)) {
+              throw new TypeError('room server received a non-ingress payload');
+            }
+            return deliver(payload);
+          })
+        );
       });
     },
     registerClient(clientKey, deliver) {
-      kernel.register(roomClientEndpoint(clientKey), deliver);
-    },
-    unregisterClient(clientKey) {
-      kernel.unregister(roomClientEndpoint(clientKey));
-    },
-    lostMessages: (clientKey) =>
-      kernel.lostSinceRegistered(roomClientEndpoint(clientKey)) > 0,
-    sendToServer(clientKey, msg) {
-      if (effectiveLink(ctx, clientKey, 'toServer') === 'down') return;
-      const key = roomNetKey(clientKey, 'toServer');
-      if (effectiveLink(ctx, clientKey, 'toServer') === 'hold') {
-        kernel.hold(key);
-      }
-      kernel.send(roomClientEndpoint(clientKey), ROOM_SERVER_ENDPOINT, msg, {
-        key,
+      for (const direction of DIRECTIONS)
+        ctx.frames?.open(roomNetKey(clientKey, direction));
+      kernel.register(roomClientEndpoint(clientKey), async (frame) => {
+        await Promise.all(arrivals(ctx, frame).map(deliver));
       });
     },
-    sendToClient(clientKey, payload) {
-      if (effectiveLink(ctx, clientKey, 'toClient') === 'down') return;
-      const key = roomNetKey(clientKey, 'toClient');
-      if (effectiveLink(ctx, clientKey, 'toClient') === 'hold') {
-        kernel.hold(key);
-      }
-      kernel.send(
-        ROOM_SERVER_ENDPOINT,
-        roomClientEndpoint(clientKey),
-        payload,
-        {
-          key,
-        }
-      );
+    unregisterClient(clientKey) {
+      for (const direction of DIRECTIONS)
+        ctx.frames?.close(roomNetKey(clientKey, direction));
+      kernel.unregister(roomClientEndpoint(clientKey));
     },
+    sendToServer: (clientKey, msg) => {
+      transmit(ctx, clientKey, 'toServer', msg);
+    },
+    sendToClient: (clientKey, payload) => {
+      transmit(ctx, clientKey, 'toClient', payload);
+    },
+  };
+}
+
+function buildRoomSilenceApi(
+  ctx: RoomNetCtx
+): Pick<HarnessRoomNetwork, 'lostMessages' | 'silentFor' | 'reachable'> {
+  const { kernel } = ctx;
+  return {
+    lostMessages: (clientKey) =>
+      ctx.frames === null
+        ? kernel.lostSinceRegistered(roomClientEndpoint(clientKey)) > 0
+        : oldestUndelivered(ctx, clientKey) !== null,
+    silentFor: (clientKey, ms) => {
+      const since = oldestUndelivered(ctx, clientKey);
+      return since !== null && ctx.now() - since >= ms;
+    },
+    reachable: (clientKey) => isReachable(ctx, clientKey),
   };
 }
 
@@ -414,7 +471,7 @@ function buildRoomLinkApi(
       kernel.releaseAll();
       kernel.healAll();
       kernel.clearFaults();
-      kernel.setFaults(RELIABLE_NETWORK);
+      kernel.setFaults(ctx.healthy);
       ctx.link.clear();
       ctx.dirToServer.clear();
       ctx.dirToClient.clear();
@@ -434,6 +491,7 @@ function buildRoomNetworkApi(args: {
   const { kernel } = ctx;
   return {
     ...buildRoomSendApi(ctx),
+    ...buildRoomSilenceApi(ctx),
     ...buildRoomLinkApi(ctx),
     heldSummary() {
       return kernel
@@ -454,12 +512,20 @@ export function wrapRoomNetwork(args: {
   readonly kernel: Network;
   readonly scheduler: VirtualScheduler;
   readonly faults?: RoomFaultProfile;
+  readonly healthy?: NetworkFaults | undefined;
+  readonly delivery?: RoomDelivery;
 }): HarnessRoomNetwork {
+  const healthy = args.healthy ?? RELIABLE_NETWORK;
+  if (args.healthy !== undefined) args.kernel.setFaults(healthy);
   if (args.faults !== undefined) {
     args.kernel.setFaults(toKernelFaults(args.faults));
   }
+  const now = (): number => args.scheduler.clock.now();
   const ctx: RoomNetCtx = {
     kernel: args.kernel,
+    now,
+    healthy,
+    frames: args.delivery === 'socket' ? createConnectionFrames(now) : null,
     link: new Map(),
     dirToServer: new Map(),
     dirToClient: new Map(),

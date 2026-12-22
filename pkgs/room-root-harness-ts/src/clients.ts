@@ -1,53 +1,25 @@
-import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
-import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
 import { RoomClient } from '@pkgs/room-root-client-ts/room-client';
-import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
 import { createTimerScheduleStack } from '@pkgs/room-root-shared-ts/timer-schedule-stack';
 import type {
   RoomCommandPayload,
   RoomEvent,
-  RoomModule,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import {
+  actorOf,
+  closeFromServer,
+  connectSlotTransport,
+  dropConnection,
+  reopenConnection,
+  watchSlotConnection,
+} from './client-connections';
 import { buildClientStateView } from './client-state-view';
 import { scheduledDispatchSink } from './command-views';
-import type { RoomEdgeFaultController } from './edge-faults';
 import type { RoomHarnessClient, RoomHarnessNode } from './handles';
-import { HarnessLoopbackRoomTransport } from './loopback-transport';
-import type { HarnessRoomNetwork } from './network';
-import type { SerialQueue } from './serial-queue';
+import type { HarnessLoopbackRoomTransport } from './loopback-transport';
+import type { RoomKernel } from './room-kernel';
 import type { RoomHarnessClientSlot } from './wait-for-idle';
 import { drainRoomHarness } from './wait-for-idle';
-
-export type RoomKernel<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
-> = {
-  readonly seed: bigint;
-  readonly topic: string;
-  readonly module: RoomModule<S, C, E, string>;
-  readonly clock: Clock;
-  readonly scheduler: VirtualScheduler;
-  readonly timers: Timers;
-  readonly createId: CreateId;
-  readonly rng: SeededRng;
-  readonly storage: InMemoryRoomStorage;
-  server: RoomServer<S, C, E, string>;
-  readonly network: HarnessRoomNetwork;
-  readonly serverQueue: SerialQueue;
-  readonly slots: Map<string, RoomHarnessClientSlot<S, C, E>>;
-  readonly handles: Map<string, RoomHarnessClient<S, C, E>>;
-  readonly boundary: RoomEdgeFaultController;
-  serverCrashed: boolean;
-  scheduleDispose: () => void;
-  bindScheduleInject: (server: RoomServer<S, C, E, string>) => void;
-  onBoundaryCrash?: (clientKey: string) => void;
-};
 
 function drainKernel<
   S extends RoomState,
@@ -61,20 +33,16 @@ function drainKernel<
     scheduler: k.scheduler,
     serverQueue: k.serverQueue,
     clients: k.slots,
+    carryOnAfterMs: k.carryOnAfterMs,
   });
 }
 
-function unregisterActorPeers<
+function refusesConnections<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
->(k: RoomKernel<S, C, E>, slot: RoomHarnessClientSlot<S, C, E>): void {
-  for (const id of k.server.connectionIdsForActor(
-    slot.identity,
-    slot.clientId
-  )) {
-    k.server.detach(id);
-  }
+>(k: RoomKernel<S, C, E>): boolean {
+  return k.delivery === 'socket' && k.serverCrashed;
 }
 
 export async function attachClient<
@@ -88,7 +56,7 @@ export async function attachClient<
 ): Promise<void> {
   if (slot.room !== null) return;
   if (opts?.wipeStorage === true) {
-    slot.clientStorage = new InMemoryClientStorage();
+    slot.clientStorage = k.openClientStorage(actorOf(slot));
   }
   slot.crashed = false;
   const connectionId = `conn-${slot.key}-${k.createId()}`;
@@ -98,55 +66,8 @@ export async function attachClient<
   slot.transport = transport;
   slot.room = room;
   slot.scheduleDispose = dispose;
+  if (refusesConnections(k)) closeFromServer(k, slot);
   await drainKernel(k);
-}
-
-function openConnection<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
->(
-  k: RoomKernel<S, C, E>,
-  slot: RoomHarnessClientSlot<S, C, E>,
-  transport: HarnessLoopbackRoomTransport<S, C, E>,
-  connectionId: string
-): void {
-  k.network.registerClient(slot.key, (payload) => {
-    transport.deliverToClientNow(payload);
-  });
-  unregisterActorPeers(k, slot);
-  k.server.attach({
-    id: connectionId,
-    send: (msg) => {
-      transport.enqueueFromServer(msg);
-    },
-    actor: { id: slot.identity, clientId: slot.clientId },
-  });
-}
-
-function connectSlotTransport<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
->(
-  k: RoomKernel<S, C, E>,
-  slot: RoomHarnessClientSlot<S, C, E>,
-  connectionId: string
-): HarnessLoopbackRoomTransport<S, C, E> {
-  const transport = new HarnessLoopbackRoomTransport<S, C, E>({
-    getServer: () => k.server,
-    connectionId,
-    identity: slot.identity,
-    clientKey: slot.key,
-    network: k.network,
-    serverQueue: k.serverQueue,
-    boundary: k.boundary,
-    onBoundaryCrash: (key) => {
-      k.onBoundaryCrash?.(key);
-    },
-  });
-  openConnection(k, slot, transport, connectionId);
-  return transport;
 }
 
 async function openSlotRoom<
@@ -161,6 +82,18 @@ async function openSlotRoom<
   readonly room: RoomClient<S, C, E, string>;
   readonly dispose: () => void;
 }> {
+  if (k.openClient !== undefined) {
+    const room = await k.openClient({
+      topic: k.topic,
+      actor: actorOf(slot),
+      storage: slot.clientStorage,
+      transport,
+      clock: k.clock,
+      timers: k.timers,
+      createId: k.createId,
+    });
+    return { room, dispose: () => undefined };
+  }
   const clientSchedule = createTimerScheduleStack({
     clock: k.clock,
     timers: k.timers,
@@ -200,12 +133,8 @@ export async function softDisconnectClient<
 >(k: RoomKernel<S, C, E>, slot: RoomHarnessClientSlot<S, C, E>): Promise<void> {
   const transport = slot.transport;
   if (transport === null || slot.room === null) return;
-  const connectionId = slot.connectionId;
-  transport.softDisconnect();
-  if (connectionId.length > 0) {
-    k.server.detach(connectionId);
-    slot.connectionId = '';
-  }
+  slot.stopWatching?.();
+  dropConnection(k, slot, transport);
   slot.room.state.read();
   await drainKernel(k);
 }
@@ -223,11 +152,10 @@ export async function softReconnectClient<
     await attachClient(k, slot);
     return;
   }
-  const connectionId = `conn-${slot.key}-${k.createId()}`;
-  slot.connectionId = connectionId;
+  if (refusesConnections(k)) return;
   const transport = slot.transport;
-  transport.setConnectionId(connectionId);
-  openConnection(k, slot, transport, connectionId);
+  reopenConnection(k, slot, transport);
+  watchSlotConnection(k, slot, transport);
   transport.softReconnect();
   await drainKernel(k);
 }
@@ -241,27 +169,15 @@ async function takeOverClient<
     await attachClient(k, slot);
     return;
   }
+  if (refusesConnections(k)) return;
   const transport = slot.transport;
   if (slot.connectionId.length > 0) {
     k.server.detach(slot.connectionId);
   }
-  unregisterActorPeers(k, slot);
-  const connectionId = `conn-${slot.key}-${k.createId()}`;
-  slot.connectionId = connectionId;
-  transport.setConnectionId(connectionId);
-  k.server.attach({
-    id: connectionId,
-    send: (msg) => {
-      transport.enqueueFromServer(msg);
-    },
-    actor: { id: slot.identity, clientId: slot.clientId },
-  });
-  if (!transport.isConnected) {
-    transport.softReconnect();
-  } else {
-    transport.softDisconnect();
-    transport.softReconnect();
-  }
+  reopenConnection(k, slot, transport);
+  watchSlotConnection(k, slot, transport);
+  if (transport.isConnected) transport.softDisconnect();
+  transport.softReconnect();
   await drainKernel(k);
 }
 
@@ -276,6 +192,7 @@ export function crashClientSync<
   const connectionId = slot.connectionId;
   slot.scheduleDispose?.();
   delete slot.scheduleDispose;
+  slot.stopWatching?.();
   slot.room = null;
   slot.transport = null;
   slot.connectionId = '';
@@ -321,7 +238,7 @@ async function clearClientLocalData<
   if (slot.room !== null) {
     await crashClient(k, slot);
   }
-  slot.clientStorage = new InMemoryClientStorage();
+  slot.clientStorage = k.openClientStorage(actorOf(slot));
   if (wasConnected || slot.crashed) {
     await attachClient(k, slot);
   }
@@ -337,6 +254,7 @@ export async function destroyClient<
   const connectionId = slot.connectionId;
   slot.scheduleDispose?.();
   delete slot.scheduleDispose;
+  slot.stopWatching?.();
   slot.room = null;
   slot.transport = null;
   slot.crashed = true;
@@ -431,6 +349,13 @@ export function buildRoomHarnessNode<
         throw new Error(`node.takeOver: unknown client ${key}`);
       }
       await takeOverClient(k, slot);
+    },
+    closeFromServer: () => {
+      const slot = k.slots.get(key);
+      if (slot === undefined) {
+        throw new Error(`node.closeFromServer: unknown client ${key}`);
+      }
+      closeFromServer(k, slot);
     },
     crash: async () => {
       const slot = k.slots.get(key);

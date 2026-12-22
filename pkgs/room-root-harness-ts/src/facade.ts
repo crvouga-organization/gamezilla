@@ -4,11 +4,11 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import type { RoomHarnessRuntime } from './api';
-import type { RoomKernel } from './clients';
 import { buildRoomHarnessNode } from './clients';
 import type { RoomCrashEvent } from './edge-faults';
 import type { RoomHarnessClient } from './handles';
 import type { RoomHarnessNet, RoomNetSetArg } from './network';
+import type { RoomKernel } from './room-kernel';
 import type { DrainCtx } from './wait-for-idle';
 import { drainRoomHarness, flushRoomAux } from './wait-for-idle';
 import type {
@@ -32,6 +32,7 @@ export type AssembleKitOpts<
   readonly prepareForIdle: () => Promise<void>;
   readonly recoverAll: () => Promise<void>;
   readonly serverCrash: () => Promise<void>;
+  readonly serverKill: () => Promise<void>;
   readonly dispose: () => Promise<void>;
   readonly domainQueries: Pick<
     RoomHarnessRuntime<S, C, E>,
@@ -83,6 +84,7 @@ function roomNet<
     state: () => k.network.linkState(clientId),
     impaired: () => k.network.impaired(clientId),
     down: () => k.network.down(clientId),
+    silent: () => k.network.lostMessages(clientId),
   };
 }
 
@@ -143,6 +145,7 @@ export function assembleRoomHarnessRuntime<
     ...opts.domainQueries,
     ...edgeFaultApi(k),
     serverCrash: opts.serverCrash,
+    serverKill: opts.serverKill,
     serverRestart: async () => {
       await opts.recreateServer();
       await drainRoomHarness(drainCtx());

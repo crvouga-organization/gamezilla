@@ -1,0 +1,49 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "space-early-host-clock-floods-room",
+  "summary": "A host whose clock ran ahead of the server sent one early \"time is up\" command per round trip for a game nobody touched, until the server's clock caught up.",
+  "invariant": "spaces.quiet-space-stays-quiet",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "71408225e438785e",
+    "scenario": {
+      "target": "services/space-rooms",
+      "fidelity": "in-process",
+      "seed": 10,
+      "input": {
+        "aheadMs": {
+          "alice-laptop": 0,
+          "alice-phone": 381,
+          "bob-phone": 0,
+          "bob-tablet": 0,
+          "carol-phone": 0
+        },
+        "devices": 1,
+        "guests": []
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startTimedGame",
+          "args": ["alice-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

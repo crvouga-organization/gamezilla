@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { serverKill } from '@pkgs/room-root-harness-ts/effective-actions';
 import { expectInSync } from '@pkgs/room-root-harness-ts/expect-in-sync';
 import {
   AddOne,
@@ -94,4 +95,26 @@ test('a replayed command must retain its original actor even when its sequence e
   } finally {
     kit.storage.replaceTopic(kit.topic, original);
   }
+});
+
+test('a room stopped without warning keeps every committed command and no pause of its own', async () => {
+  await using s = await exampleSystem.run({ seed: 'killed-room' });
+  for (const id of ['white', 'black'])
+    await s.apply(addClient, { id, identity: id });
+  await s.apply(dispatch, {
+    clientId: 'white',
+    payload: StartMatch({ whiteMs: 4000, blackMs: 4000 }),
+  });
+  await expectInSync(s);
+  const committed = await s.read(({ kit }) =>
+    kit.storage.getLastSeq(kit.topic)
+  );
+  await s.apply(serverKill);
+  expect(await s.read(serverCrashed)).toBe(true);
+  expect(await s.read(({ kit }) => kit.storage.getLastSeq(kit.topic))).toBe(
+    committed
+  );
+  await s.apply(serverRestart);
+  await expectInSync(s);
+  expect(readMatchStatus(await readServer(s))).toBe('playing');
 });

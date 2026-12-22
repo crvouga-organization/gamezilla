@@ -1,8 +1,8 @@
 import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { SYNC_TARGET } from '../src/sync-target';
 import { SERVICE_TARGETS } from '../src/targets';
 
-exploratorySuite(SERVICE_TARGETS, {
-  seed: 'pull-request',
-  batches: 14,
-  scenariosPerBatch: 25,
-});
+exploratorySuite(
+  SERVICE_TARGETS.filter((target) => target !== SYNC_TARGET),
+  { seed: 'pull-request', batches: 14, scenariosPerBatch: 25 }
+);

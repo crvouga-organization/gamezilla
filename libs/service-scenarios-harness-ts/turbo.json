@@ -4,10 +4,17 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/exploratory-testing-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/matchmaking-root-harness-ts#src",
+        "@pkgs/matchmaking-root-shared-ts#src",
         "@pkgs/regression-testing-harness-ts#src",
-        "@pkgs/room-root-harness-ts#src"
+        "@pkgs/room-root-harness-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sql-root-shared-ts#src",
+        "@pkgs/sync-engine-harness-ts#src"
       ]
     }
   }
