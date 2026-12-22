@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { OPPONENT_TIME_CONTROL_KEY } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { type MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   agreedStakes,
   OPPONENT_STAKES_KEY,
