@@ -1,0 +1,63 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "quick-return-was-called-connected-too-early",
+  "summary": "A person left a topic and came back at once, was told connected before the hub had accepted them, and missed a message.",
+  "invariant": "broadcast.connected-means-nothing-is-missed",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "0c90414294fb2a7f",
+    "scenario": {
+      "target": "infrastructure/broadcast",
+      "fidelity": "in-process",
+      "seed": 1729347811,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "tell",
+          "args": [0, 0]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "comeAndGo",
+                "args": [0, 1]
+              },
+              {
+                "action": "announce",
+                "args": [1]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 13,
+              "index": 3
+            },
+            {
+              "at": 15,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

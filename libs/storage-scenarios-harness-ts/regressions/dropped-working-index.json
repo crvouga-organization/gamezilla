@@ -1,0 +1,88 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "dropped-working-index",
+  "summary": "A server dropped the working index that another server had just built, and stopped before it built its own.",
+  "invariant": "schema.nothing-that-works-is-removed",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "14e706e21948dd78",
+    "scenario": {
+      "target": "storage/schema",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "column": 0,
+            "kind": "addIndex",
+            "table": 0
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "indexBuildIsInterrupted",
+          "args": []
+        },
+        {
+          "action": "serverStarts",
+          "args": [0, 1]
+        },
+        {
+          "action": "serverCrashes",
+          "args": [2, 11]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "serverStarts",
+                "args": [1, 1]
+              },
+              {
+                "action": "serverStarts",
+                "args": [2, 1]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 15,
+              "index": 1
+            },
+            {
+              "at": 16,
+              "index": 1
+            },
+            {
+              "at": 17,
+              "index": 1
+            },
+            {
+              "at": 18,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
