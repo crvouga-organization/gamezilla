@@ -1,4 +1,4 @@
-import { GamePicture } from '@pkgs/game-ui-client-ts/play-shelf';
+import { GamePicture } from '@pkgs/collab-ui-client-ts/play-shelf';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
@@ -56,16 +56,14 @@ function GameFoundEntry(props: {
 /** The games a search named, ahead of the people it found. */
 export function GamesFoundView(props: GamesFoundViewProps): JSX.Element {
   return (
-    <Show when={props.found.length > 0}>
-      <Collection
-        scope="topic"
-        title={<Trans>Games</Trans>}
-        dataSet={{ testid: GAME_FOUND_TEST_ID }}
-      >
-        <For each={props.found} keyed={(each) => each.game.id}>
-          {(each) => <GameFoundEntry found={each()} onPlay={props.onPlay} />}
-        </For>
-      </Collection>
-    </Show>
+    <Collection
+      scope="topic"
+      title={<Trans>Games</Trans>}
+      dataSet={{ testid: GAME_FOUND_TEST_ID }}
+    >
+      <For each={props.found} keyed={(each) => each.game.id}>
+        {(each) => <GameFoundEntry found={each()} onPlay={props.onPlay} />}
+      </For>
+    </Collection>
   );
 }

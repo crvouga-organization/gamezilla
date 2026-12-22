@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./play-shelf": "./src/play-shelf/index.tsx",
     "./presence": "./src/presence/index.tsx",
     "./session-control": "./src/session-control.tsx",
     "./space-directory": "./src/directory/index.tsx",
@@ -25,6 +26,7 @@
     "@pkgs/ui-root-shared-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@solidjs/web": "catalog:",
+    "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

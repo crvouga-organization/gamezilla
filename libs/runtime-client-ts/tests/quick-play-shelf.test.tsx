@@ -94,7 +94,7 @@ test('the game on its way open is marked busy in place', () => {
 test.each([
   ['no spaces', []],
   ['spaces', LOBBY_SPACES],
-])('with %s the games come first and share one scroll with the list', (_, spaces) => {
+])('with %s the games come first and share its scroll', (_, spaces) => {
   mount(() => (
     <SpacesScreenView
       status="ready"

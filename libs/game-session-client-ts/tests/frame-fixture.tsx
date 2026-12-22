@@ -263,6 +263,7 @@ export function FrameScenario(input: {
       onRandomSetup={state().onRandomSetup}
       onChooseSetup={state().onChooseSetup}
       onBack={state().onBack}
+      onLearn={state().onLearn}
       confirm={state().confirm}
     />
   );

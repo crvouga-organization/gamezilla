@@ -1,4 +1,4 @@
-import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/set-space-discoverable-mutation';
+import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/space-settings-mutations';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';

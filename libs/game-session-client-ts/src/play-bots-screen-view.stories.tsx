@@ -75,6 +75,7 @@ export const BotThinking: Story = {
  */
 export const FirstGame: Story = {
   args: { record: record(YOUR_TURN_RECORD), onLearn: fn() },
+  render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { useGamesNamed } from '@libs/runtime-client-ts/search-with-games';
 import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
-import { useGamesFound } from '@libs/spaces-client-ts/game-search';
 import {
   type QuickPlayGame,
   QuickPlayGamesContext,
@@ -30,13 +30,15 @@ function Searched(props: {
   readonly query: string;
   readonly onPlay: (game: string, kind: string) => void;
 }): JSX.Element {
-  const games = useGamesFound(() => props.query);
+  const games = useGamesNamed(
+    () => props.query,
+    (game, kind) => props.onPlay(game, kind)
+  );
   return (
     <SearchScreenView
       query={props.query}
       recentQueries={[]}
       games={games()}
-      onPlayGame={props.onPlay}
       search={{
         searching: false,
         needsConnection: false,

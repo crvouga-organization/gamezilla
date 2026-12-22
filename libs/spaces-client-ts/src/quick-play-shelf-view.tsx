@@ -1,6 +1,6 @@
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { PlayShelf } from '@pkgs/game-ui-client-ts/play-shelf';
+import { PlayShelf } from '@pkgs/collab-ui-client-ts/play-shelf';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 import { startsAs, useQuickPlayGames } from './quick-play-games';

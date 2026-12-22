@@ -18,7 +18,7 @@ import {
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { PERMISSIONS_CLIENT } from '@libs/permissions-client-ts/sub-client';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
+import { createSearchClient } from '@libs/search-client-ts/create-sub-client';
 import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
 import { createDeferredGameRegistry } from '@libs/spaces-client-ts/game-registry-source';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
@@ -107,7 +107,7 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,
-  SEARCH_CLIENT,
+  createSearchClient(() => import('./search-with-games')),
   BILLING_CLIENT,
   PERMISSIONS_CLIENT,
   defineSubClient({

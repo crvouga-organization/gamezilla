@@ -6,8 +6,10 @@ import {
 import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
 import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
 import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
-import { renameSpaceMutation } from '@libs/spaces-shared-ts/rename-space-mutation';
-import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/set-space-discoverable-mutation';
+import {
+  renameSpaceMutation,
+  setSpaceDiscoverableMutation,
+} from '@libs/spaces-shared-ts/space-settings-mutations';
 import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
 import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import type { JSX } from '@solidjs/web';

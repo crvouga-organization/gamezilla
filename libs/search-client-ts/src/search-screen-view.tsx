@@ -1,7 +1,4 @@
 import { searchResultPhase } from '@libs/search-shared-ts/search-result-phase';
-import type { GameFound } from '@libs/spaces-client-ts/game-search';
-import { GamesFoundView } from '@libs/spaces-client-ts/games-found-view';
-import type { QuickPlayKind } from '@libs/spaces-client-ts/space-routes';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -22,7 +19,7 @@ import {
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Loading as Suspense, Switch } from 'solid-js';
+import { createMemo, Match, Show, Loading as Suspense, Switch } from 'solid-js';
 import { SearchRecentQueries } from './search-recent-queries';
 
 const SearchResultsList = deferredComponent(
@@ -44,11 +41,11 @@ export type SearchScreenViewProps = {
   readonly query: string;
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
-  /** The games the typed text names, shown ahead of people. */
-  readonly games?: readonly GameFound[] | undefined;
-  readonly onPlayGame?:
-    | ((game: string, kind: QuickPlayKind) => void)
-    | undefined;
+  /**
+   * The games the typed text names, from the sub that plays them, shown
+   * ahead of people. Absent when the text names no game.
+   */
+  readonly games?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
   /** Set when the person may not search people; shown once they type. */
   readonly denial?: DenialView | undefined;
@@ -401,7 +398,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   void SearchResultsList.preload();
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
-  const games = () => props.games ?? [];
+  const games = createMemo(() => props.games);
 
   return (
     <Directory
@@ -432,19 +429,14 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           onClearRecent={props.onClearRecent}
         />
       </Show>
-      <Show when={!showRecent()}>
-        <GamesFoundView
-          found={games()}
-          onPlay={(game, kind) => props.onPlayGame?.(game, kind)}
-        />
-      </Show>
+      <Show when={!showRecent()}>{games()}</Show>
       <Show when={!showRecent() ? props.denial : undefined}>
         {(denial) => <Restriction denial={denial()} />}
       </Show>
       <Show when={!showRecent() && props.denial === undefined}>
         <SearchResults
           query={trimmed()}
-          answered={games().length > 0}
+          answered={games() !== undefined}
           search={props.search}
           renderUserRow={props.renderUserRow}
           onRetry={() => (props.onRetry ?? props.search.retry)?.()}

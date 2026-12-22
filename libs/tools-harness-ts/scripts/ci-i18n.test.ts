@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   LINGUI_CATALOG_SOURCES,
+  macrosNeverCompiled,
   macrosOutsideCatalog,
   underCatalogSource,
 } from '../catalog/lingui-scope';
@@ -80,6 +81,18 @@ describe('lingui catalog scope', () => {
     const ignore = readFileSync(join(REPO_ROOT, '.gitignore'), 'utf8');
     expect(ignore).toContain('libs/app-root-shared-ts/locales/*/messages.po');
   });
+});
+
+test('only a macro in a .ts module of the catalog is never compiled', () => {
+  const hook = 'libs/spaces-client-ts/src/use-quick-play';
+  expect(
+    macrosNeverCompiled([
+      { path: `${hook}.ts`, text: MACRO },
+      { path: `${hook}.tsx`, text: MACRO },
+      { path: 'libs/spaces-client-ts/src/routes.ts', text: 'export {};' },
+      { path: 'libs/spaces-client-ts/tests/words.test.ts', text: MACRO },
+    ])
+  ).toEqual([`${hook}.ts`]);
 });
 
 test('the verification extracts into scratch, never the committed catalog', () => {

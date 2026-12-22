@@ -6,10 +6,7 @@ import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  type QuickPlayGame,
-  QuickPlayGamesContext,
-} from './quick-play-games';
+import { type QuickPlayGame, QuickPlayGamesContext } from './quick-play-games';
 import { QuickPlayShelfView } from './quick-play-shelf-view';
 import { RecommendedSpacesView } from './recommended-spaces-section';
 import { SpacesScreenView } from './spaces-screen-view';

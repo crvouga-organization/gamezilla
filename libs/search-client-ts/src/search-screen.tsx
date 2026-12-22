@@ -1,11 +1,10 @@
-import { useGamesFound } from '@libs/spaces-client-ts/game-search';
-import { useQuickPlay } from '@libs/spaces-client-ts/use-quick-play';
 import {
   useDebouncedUserSearchEffect,
   useUserSearchDenial,
 } from '@libs/user-search-client-ts/use-user-search';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
+import { useSearchGames } from './search-games';
 import { useSearchResultSlots } from './search-result-slots';
 import { SearchScreenView } from './search-screen-view';
 import { SearchUserResultRow } from './search-user-result-row';
@@ -18,8 +17,7 @@ export function SearchScreen(): JSX.Element {
   const state = useDebouncedUserSearchEffect(query, history.touch);
   const denial = useUserSearchDenial();
   const slots = useSearchResultSlots();
-  const games = useGamesFound(query);
-  const quick = useQuickPlay();
+  const games = useSearchGames(query);
   return (
     <SearchScreenView
       aside={slots.aside?.()}
@@ -28,7 +26,6 @@ export function SearchScreen(): JSX.Element {
       query={query()}
       recentQueries={history.queries}
       games={games()}
-      onPlayGame={quick.play}
       search={state}
       denial={state.canSearch ? undefined : denial()}
       renderUserRow={(user, query) => (

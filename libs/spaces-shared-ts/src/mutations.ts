@@ -7,8 +7,10 @@ import { joinSpaceMutation } from './join-space-mutation';
 import { leaveSpaceMutation } from './leave-space-mutation';
 import { markSpaceJoinAnnouncedMutation } from './mark-join-announced-mutation';
 import { removeSpaceUserMutation } from './remove-space-user-mutation';
-import { renameSpaceMutation } from './rename-space-mutation';
-import { setSpaceDiscoverableMutation } from './set-space-discoverable-mutation';
+import {
+  renameSpaceMutation,
+  setSpaceDiscoverableMutation,
+} from './space-settings-mutations';
 import {
   createSpaceMutation,
   startSpaceMutation,

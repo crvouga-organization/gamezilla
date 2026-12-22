@@ -49,14 +49,13 @@
   transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
 }
 .name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   width: calc(100% + var(--ui-space-2));
   block-size: 2lh;
   margin-inline: calc(-1 * var(--ui-space-1));
   overflow: hidden;
   color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  line-height: var(--ui-leading-xs);
 }
 .promise {
   color: var(--ui-color-text-secondary);
@@ -82,6 +81,11 @@
 }
 .tile[aria-disabled="true"] .name {
   color: var(--ui-color-text-secondary);
+}
+@container (max-width: 19.5rem) {
+  .games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @container (min-width: 45rem) {
   .games {

@@ -36,13 +36,15 @@ export function GamePicture(props: { readonly game: string }): JSX.Element {
   return <GameTile motif={gameMotif(props.game)} />;
 }
 
-function useWays(
-  testId: () => PlayShelfProps['wayTestId']
-): () => readonly {
+type Way = {
   readonly key: PlayShelfWay;
   readonly label: string;
   readonly testid: string | undefined;
-}[] {
+};
+
+function useWays(
+  testId: () => PlayShelfProps['wayTestId']
+): () => readonly Way[] {
   const { t } = useLingui();
   return createMemo(() => [
     {
@@ -69,6 +71,22 @@ function usePressName(): (game: PlayShelfGame) => string {
         return game.name;
     }
   };
+}
+
+function TileName(props: { readonly name: string }): JSX.Element {
+  const words = createMemo(() => props.name.split(' '));
+  return (
+    <span class={`text textCaption ${styles['name']}`}>
+      <For each={words()}>
+        {(word, at) => (
+          <>
+            {at() === 0 ? '' : ' '}
+            <span>{word}</span>
+          </>
+        )}
+      </For>
+    </span>
+  );
 }
 
 function PlayShelfTile(props: {
@@ -103,9 +121,7 @@ function PlayShelfTile(props: {
       <span class={styles['art']}>
         <GameTile motif={gameMotif(props.game.key)} size="cover" />
       </span>
-      <span class={`text textCaption ${styles['name']}`}>
-        {props.game.name}
-      </span>
+      <TileName name={props.game.name} />
     </SdkButton>
   );
 }
@@ -117,7 +133,8 @@ function PlayShelfTile(props: {
  *   that does not offer that way stays where it is, dimmed, so the boards
  *   never trade places under a finger.
  * - The shelf is as tall with any choice, and while a game opens, as it was
- *   when it was first drawn: names always hold two lines.
+ *   when it was first drawn: names always hold two lines, and break between
+ *   words, never inside one.
  * - It says once, quietly, that ads never interrupt a game.
  */
 export function PlayShelf(props: PlayShelfProps): JSX.Element {

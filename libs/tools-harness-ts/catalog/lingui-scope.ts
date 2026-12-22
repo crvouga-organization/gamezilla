@@ -79,3 +79,16 @@ export function macrosOutsideCatalog(
     )
     .map((file) => file.path);
 }
+
+export function macrosNeverCompiled(
+  files: readonly { readonly path: string; readonly text: string }[]
+): readonly string[] {
+  return files
+    .filter(
+      (file) =>
+        file.path.endsWith('.ts') &&
+        underCatalogSource(file.path) &&
+        LINGUI_MACRO_IMPORT.test(file.text)
+    )
+    .map((file) => file.path);
+}

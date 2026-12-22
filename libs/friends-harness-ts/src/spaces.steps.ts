@@ -22,7 +22,6 @@ import {
   joinFromLobby,
   joinViaLink,
   leaveSpace,
-  lookForSpaces,
   openSpaceLink,
   openSpaceMembers,
   openSpacesTab,
@@ -33,7 +32,6 @@ import {
   startSpace,
   startSpaceForOutcome,
   stopSpace,
-  turnSpaceDiscovery,
 } from '@libs/spaces-harness-ts/space-actions';
 import { spaceNamedAfterShown } from '@libs/spaces-harness-ts/space-name-reads';
 import {
@@ -54,7 +52,6 @@ import {
   readSpaceLink,
   readSpacePresenceCount,
   renameOffered,
-  spaceDiscoverable,
   spaceEndedShown,
   spaceNameRefusalShown,
   spaceNameShown,
@@ -84,7 +81,10 @@ function rememberSpaceGuest(w: HarnessWorld, guest: Actor): void {
 }
 const hostSpaceLinkKey = (host: Actor) => `hostSpaceLink:${host}`;
 
-async function spaceLinkForHost(w: HarnessWorld, host: Actor): Promise<string> {
+export async function spaceLinkForHost(
+  w: HarnessWorld,
+  host: Actor
+): Promise<string> {
   const remembered = w.memo.get(hostSpaceLinkKey(host));
   if (typeof remembered === 'string') return remembered;
   const link = await w.s.read(readSpaceLink, host);
@@ -280,41 +280,6 @@ Then(
     expect(await w.s.read(lobbySpaceCardVisible, actor, link)).toBe(false);
   }
 );
-
-When('{actor} looks for spaces to discover', async (w, actor: Actor) => {
-  await w.s.apply(lookForSpaces, actor);
-});
-
-Then(
-  "{actor} is shown {actor}'s space to discover within {int} seconds",
-  async (w, actor: Actor, host: Actor, seconds: number) => {
-    const link = await spaceLinkForHost(w, host);
-    await w.s.until((surf) => spaceDiscoverable(surf, actor, link), {
-      maxMs: seconds * SECOND_MS,
-    });
-  }
-);
-
-Then(
-  "{actor} is not shown {actor}'s space to discover",
-  async (w, actor: Actor, host: Actor) => {
-    const link = await spaceLinkForHost(w, host);
-    await w.s.apply(letTimePass, 5 * SECOND_MS);
-    expect(await w.s.read(spaceDiscoverable, actor, link)).toBe(false);
-  }
-);
-
-When('{actor} lets anyone find the space', async (w, actor: Actor) => {
-  await w.s.apply(turnSpaceDiscovery, actor);
-});
-
-Given('{actor} has let anyone find the space', async (w, actor: Actor) => {
-  await w.s.apply(turnSpaceDiscovery, actor);
-});
-
-When('{actor} stops letting anyone find the space', async (w, actor: Actor) => {
-  await w.s.apply(turnSpaceDiscovery, actor);
-});
 
 When('{actor} stops the space', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);

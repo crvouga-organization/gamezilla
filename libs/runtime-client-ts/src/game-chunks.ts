@@ -42,7 +42,7 @@ const GAME_PLUGIN_ENTRIES = [
 export const NAVIGATION_STAGE = 'navigation';
 
 const NAVIGATION_ENTRIES = [
-  '/search-client-ts/src/search.tsx',
+  '/runtime-client-ts/src/search-with-games.tsx',
   '/spaces-client-ts/src/space.tsx',
   '/runtime-shared-ts/src/app-subs-mutations.ts',
 ] as const;
