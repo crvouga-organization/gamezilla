@@ -105,9 +105,7 @@ describe('days in a row', () => {
       row({ day: DAY - 1, game_id: 'other' }),
       row({ day: DAY, game_id: 'other' }),
     ];
-    expect(dailyStreak(rows, DAY)).toEqual(
-      dailyStreak(rows.toReversed(), DAY)
-    );
+    expect(dailyStreak(rows, DAY)).toEqual(dailyStreak(rows.toReversed(), DAY));
     expect(dailyStreak(rows, DAY).current).toBe(2);
   });
 

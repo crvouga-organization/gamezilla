@@ -112,9 +112,7 @@ function libraryDaily(
   };
 }
 
-function playerWith(
-  play: ContentPlay['play'] = () => undefined
-): ContentPlay {
+function playerWith(play: ContentPlay['play'] = () => undefined): ContentPlay {
   return {
     allowed: () => true,
     starting: () => null,

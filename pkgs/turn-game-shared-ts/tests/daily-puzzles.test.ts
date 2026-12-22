@@ -39,10 +39,7 @@ test('a season starts over when it runs out and a later season takes its place',
 });
 
 test('adding a season leaves every earlier day as it was', () => {
-  const longer: DailyPuzzles = [
-    ...DAILY,
-    { firstNumber: 9, puzzleIds: ['z'] },
-  ];
+  const longer: DailyPuzzles = [...DAILY, { firstNumber: 9, puzzleIds: ['z'] }];
   for (let number = 1; number < 9; number += 1)
     expect(dailyPuzzleIdOf(longer, day(number))).toBe(
       dailyPuzzleIdOf(DAILY, day(number))

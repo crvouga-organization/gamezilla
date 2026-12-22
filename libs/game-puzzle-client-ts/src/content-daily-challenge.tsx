@@ -224,11 +224,7 @@ function DailyActions(props: {
   const play = () => {
     const pick = props.slot.pick;
     if (pick !== null)
-      props.player.play(
-        pick.puzzle.id,
-        pick.pack.id,
-        dailyTriesFrom(pick.day)
-      );
+      props.player.play(pick.puzzle.id, pick.pack.id, dailyTriesFrom(pick.day));
   };
   return (
     <Section purpose="tools">

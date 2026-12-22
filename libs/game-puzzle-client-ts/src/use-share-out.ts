@@ -40,8 +40,5 @@ export function useShareOut(): (share: ShareOut) => void {
     });
   };
   return (share) =>
-    attempt(
-      share,
-      failure(share, () => attempt(share, failure(share)))
-    );
+    attempt(share, failure(share, () => attempt(share, failure(share))));
 }

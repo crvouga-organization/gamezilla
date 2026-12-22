@@ -156,9 +156,7 @@ test('a shared result says the number, score and run and gives nothing away', ()
   const today = dailyDayOf(3);
   expect(
     dailyShareText('Sokoban', dailyStanding(rows, GAME, today, today))
-  ).toBe(
-    'Sokoban daily puzzle No. 3\n★★★ · 5 moves · 1:12\n3 days in a row'
-  );
+  ).toBe('Sokoban daily puzzle No. 3\n★★★ · 5 moves · 1:12\n3 days in a row');
   const missed = resultOf(1, {
     outcome: 'missed',
     stars: null,

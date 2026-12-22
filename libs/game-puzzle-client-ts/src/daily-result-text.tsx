@@ -48,10 +48,7 @@ function starRow(score: DailyScore): string {
   return '★'.repeat(score.stars) + '☆'.repeat(STARS - score.stars);
 }
 
-export function dailyShareText(
-  title: string,
-  standing: DailyStanding
-): string {
+export function dailyShareText(title: string, standing: DailyStanding): string {
   const { score, game } = standing;
   const result =
     score === null

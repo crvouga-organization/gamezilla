@@ -46,9 +46,7 @@ export async function mountContentExample(
         <IdProvider createId={ports.createId} random={ports.random}>
           <SyncEngineProvider value={engine ?? client.engine}>
             <MutationClientContext value={mutations}>
-              <ClipboardProvider
-                value={{ writeText: () => Promise.resolve() }}
-              >
+              <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
                 <InteractionHost scope="simulation">
                   <ModerationProvider rules={shippedModerationRules()}>
                     <ContentExampleHost>

@@ -57,11 +57,7 @@ const SHIPPED = [
     gameId: 'word-tiles',
     length: 144,
     digest: '9284513add922a2b',
-    days: [
-      'parallel-plays-01',
-      'high-value-letters-01',
-      'midgame-relays-01',
-    ],
+    days: ['parallel-plays-01', 'high-value-letters-01', 'midgame-relays-01'],
   },
 ] as const;
 

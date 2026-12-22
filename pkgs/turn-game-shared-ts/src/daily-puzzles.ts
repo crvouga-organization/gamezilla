@@ -36,11 +36,8 @@ export function dailyPuzzleIdOf(
     season.puzzleIds.length,
     'a daily season needs puzzles'
   );
-  return (
-    season.puzzleIds[
-      (number - season.firstNumber) % season.puzzleIds.length
-    ] ?? null
-  );
+  const index = (number - season.firstNumber) % season.puzzleIds.length;
+  return season.puzzleIds[index] ?? null;
 }
 
 type PlacedPuzzle = {
