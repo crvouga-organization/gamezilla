@@ -82,8 +82,18 @@ const FRIENDS_TAB = {
   })),
 };
 
+export const HOSTS_UNANSWERED = {
+  userActivityFeed: { restricted: false, items: [] },
+  userFriendsList: FRIENDS_TAB,
+};
+
+const FRIENDS_ONLINE = {
+  ...HOSTS_UNANSWERED,
+  onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id, ROBINS_SPACE.id] },
+};
+
 export function friendsApp(
-  shown: Partial<Pick<AppStoryProps, 'path' | 'synced'>> = {}
+  shown: Partial<Pick<AppStoryProps, 'path' | 'synced' | 'answers'>> = {}
 ): () => JSX.Element {
   return () => (
     <AppStory
@@ -91,11 +101,7 @@ export function friendsApp(
       app={FRIENDS_APP}
       subs={SUBS}
       synced={shown.synced ?? FRIENDS}
-      answers={{
-        onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id, ROBINS_SPACE.id] },
-        userActivityFeed: { restricted: false, items: [] },
-        userFriendsList: FRIENDS_TAB,
-      }}
+      answers={shown.answers ?? FRIENDS_ONLINE}
     />
   );
 }

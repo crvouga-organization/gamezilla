@@ -9,6 +9,8 @@ import {
   createInMemoryNetworkStatePort,
   networkStateNone,
 } from '@pkgs/device-shared-ts/network-state';
+import { PrimaryJourney } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -25,6 +27,25 @@ const WITH_BROKEN_SCREEN = [
   defineSubClient({
     name: 'broken-screen',
     routes: [{ path: '/broken', component: BrokenScreen }],
+  }),
+];
+
+function ExampleEditor(): JSX.Element {
+  return (
+    <PrimaryJourney purpose="retained-fallback" path="/profile/edit">
+      <Empty
+        scope="page"
+        title="Edit profile"
+        body="The profile feature draws its own form here."
+      />
+    </PrimaryJourney>
+  );
+}
+
+const WITH_EDITOR = [
+  defineSubClient({
+    name: 'example-editor',
+    routes: [{ path: '/profile/edit', component: ExampleEditor }],
   }),
 ];
 
@@ -84,6 +105,20 @@ export const ScreenCrashed: Story = {
     const shown = await canvas.findByRole(
       'button',
       { name: 'Try again' },
+      LOADED
+    );
+    await expect(shown).toBeVisible();
+  },
+};
+
+/** Edit profile opens in the pane the shell keeps for it between visits. */
+export const EditProfilePane: Story = {
+  render: () => shellAt('/profile/edit', { subs: WITH_EDITOR })(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText(
+      'The profile feature draws its own form here.',
+      undefined,
       LOADED
     );
     await expect(shown).toBeVisible();

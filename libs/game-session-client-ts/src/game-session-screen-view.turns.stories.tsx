@@ -82,6 +82,25 @@ export const WatchingOwnWords: Story = {
   },
 };
 
+/** A move against the bot is on its way: Resign keeps its place, held until the move has gone through. */
+export const BotGameSendingMove: Story = {
+  args: {
+    status: status({
+      lineup: 'Red circle: avery. Yellow diamond: Bot (medium).',
+      sending: true,
+      actor: 'none',
+    }),
+    table: { shape: 'strip', near: playSeat(AVERY), others: [playSeat(BOT)] },
+    play: { ...FRAME_NO_PLAY, heldResign: true },
+  },
+  render: (args) => onBoard(MID_GAME_MOVES, 'vs-bot')(args),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await pageOf(canvasElement).findByTestId('play-bots-resign-held')
+    ).toBeDisabled();
+  },
+};
+
 /** Asking the table to undo the last move: what the request does, before it is sent. */
 export const RequestTakeback: Story = {
   args: {
