@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-export const OBSERVABILITY_EVENT_RETENTION_MS = 30 * 86_400_000;
+const OBSERVABILITY_EVENT_RETENTION_MS = 30 * 86_400_000;
 
 export async function pruneObservabilityEvents(
   db: Pick<SqlClient, 'query'>,

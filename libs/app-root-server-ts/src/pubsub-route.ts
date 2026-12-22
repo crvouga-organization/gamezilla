@@ -20,8 +20,6 @@ import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
 import { Hono } from 'hono';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
-export { PUBSUB_HEALTH_TOPIC };
-
 function sessionRequest(request: Request): Request {
   const url = new URL(request.url);
   const headers = new Headers(request.headers);

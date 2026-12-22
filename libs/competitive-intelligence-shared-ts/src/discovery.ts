@@ -18,7 +18,7 @@ const storeResponseSchema = z.object({
 
 export type Candidate = Candidates['candidates'][number];
 
-export function slugOf(name: string): string {
+function slugOf(name: string): string {
   return name
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')

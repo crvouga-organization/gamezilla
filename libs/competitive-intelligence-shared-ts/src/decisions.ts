@@ -13,7 +13,7 @@ export const CHOICES: Readonly<Record<Decision['choice'], string>> = {
   leave: 'Not now, on purpose. The last column says when to look again.',
 };
 
-export function scopeName(scope: Scope): string {
+function scopeName(scope: Scope): string {
   return scope.game === null ? scope.feature : `${scope.feature}/${scope.game}`;
 }
 

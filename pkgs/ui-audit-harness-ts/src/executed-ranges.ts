@@ -1,6 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
-export type CoverageRange = {
+type CoverageRange = {
   readonly startOffset: number;
   readonly endOffset: number;
   readonly count: number;
