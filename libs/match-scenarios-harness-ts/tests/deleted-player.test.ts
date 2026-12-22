@@ -50,19 +50,18 @@ function openGame(people: number): MultiplayerGame {
 }
 
 test.each([
-  ['before both moved', 2, { revision: 1 }, 'aborted', 'account deletion'],
-  ['later', 2, { revision: 2 }, 'black', 'account deletion'],
-  ['in a game for four', 4, { revision: 0 }, 'draw', 'participant withdrew'],
+  ['before both moved', 2, { revision: 1 }, ['aborted', 'account deletion']],
+  ['later', 2, { revision: 2 }, ['black', 'account deletion']],
+  ['in a game for four', 4, { revision: 0 }, ['draw', 'participant withdrew']],
   [
     'after the end',
     2,
     { revision: 2, outcome: 'white', reason: 'resignation', turn: '' },
-    'white',
-    'resignation',
+    ['white', 'resignation'],
   ],
 ] as const)(
   'the model and the match room agree what happens when a player deletes the account %s',
-  (_, people, change, outcome, reason) => {
+  (_, people, change, [outcome, reason]) => {
     const game: MultiplayerGame = { ...openGame(people), ...change };
     const account = accountOf(game);
     const { next, refusals } = judge(

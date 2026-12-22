@@ -227,6 +227,12 @@ function judgeAborting({ account, choice, nowMs }: Case): Verdict {
   );
 }
 
+const LEAVING = {
+  abort: judgeAborting,
+  resign: judgeResigning,
+  withdraw: judgeWithdrawing,
+} as const;
+
 function judgeRematch(at: Case, kind: Deed['kind']): Verdict {
   const { account, person, hindrances } = at;
   const { ending, rematchBy, seats } = account;
@@ -265,11 +271,9 @@ function judgeUnfinished(at: Case, deed: Deed): Verdict {
     case 'setup':
       return judgeSetup(at, deed.setup);
     case 'abort':
-      return judgeAborting(at);
     case 'resign':
-      return judgeResigning(at);
     case 'withdraw':
-      return judgeWithdrawing(at);
+      return LEAVING[deed.kind](at);
     case 'offer-draw':
       return agreeToDraw(at);
     case 'accept-draw':
