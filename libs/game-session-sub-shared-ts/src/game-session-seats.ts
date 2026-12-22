@@ -34,7 +34,7 @@ export const GAME_SESSION_SEATS_TOPIC_MAP = {
   } satisfies TopicMapEntry,
 } as const;
 
-function gameSessionSeatedPeople(game: GameSession): readonly string[] {
+export function gameSessionSeatedPeople(game: GameSession): string[] {
   const people = game.sides.flatMap((side) => {
     const seat = game[side];
     return seat.kind === 'person' && seat.person !== undefined
@@ -63,7 +63,7 @@ export function gameSessionSeatsNote(
   return {
     spaceId,
     gameSessionId: game.id,
-    people: underWay ? [...gameSessionSeatedPeople(game)] : [],
+    people: underWay ? gameSessionSeatedPeople(game) : [],
     underWay,
   };
 }
@@ -104,7 +104,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
     const clearOthers = ctx.tx.run(
       sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
     );
-    const people = [...new Set(args.people)];
+    const people = [...new Set(args.people)].sort();
     if (people.length === 0) {
       await finishWriteWave(ctx.tx, clearOthers);
       return;

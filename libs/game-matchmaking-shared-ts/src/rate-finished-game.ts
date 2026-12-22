@@ -29,13 +29,17 @@ export async function rateFinishedGame(
   if (control === null || !isFinished(game.outcome)) return game;
   const ratings = new MultiplayerRatingRepository(tx);
   const sides = multiplayerSides(game);
-  const prior = await Promise.all(
-    sides.map((side) =>
-      ratings.read(multiplayerOwner(game, side), control.ratingPool)
-    )
+  const owners = sides.map((side) => multiplayerOwner(game, side));
+  const priorByOwner = await ratings.readMany(owners, control.ratingPool);
+  const prior = owners.map((ownerId) =>
+    present(priorByOwner.get(ownerId), 'priorByOwner.get(ownerId)')
   );
   const deltas: Partial<MultiplayerGame> = {};
-  const writes: Promise<void>[] = [];
+  const updates: {
+    readonly ownerId: string;
+    readonly speed: typeof control.ratingPool;
+    readonly rating: ReturnType<typeof rateMultiplayerRound>;
+  }[] = [];
   for (const [index, side] of sides.entries()) {
     const player = present(prior[index], 'prior[index]');
     const results = sides.flatMap((opponent, other) => {
@@ -48,18 +52,15 @@ export async function rateFinishedGame(
       ];
     });
     const next = rateMultiplayerRound(player, results);
-    writes.push(
-      ratings.write(
-        multiplayerOwner(game, side),
-        control.ratingPool,
-        next,
-        nowMs
-      )
-    );
+    updates.push({
+      ownerId: present(owners[index], 'owners[index]'),
+      speed: control.ratingPool,
+      rating: next,
+    });
     Object.assign(deltas, {
       [`${side}_rating_diff`]: next.rating - player.rating,
     });
   }
-  await Promise.all(writes);
+  await ratings.writeMany(updates, nowMs);
   return { ...game, ...deltas };
 }
