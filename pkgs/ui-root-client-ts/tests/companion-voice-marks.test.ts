@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { waitFor } from '@solidjs/testing-library';
-import { markFocus } from '../src/companion-marks';
+import { markFocus } from '../src/companion-voice';
 
 const HINT = 'data-companion-hint';
 

@@ -426,10 +426,8 @@ function runTask(search: Search, task: Task): Task[] {
 function* runTasks(search: Search, roots: readonly Task[]): Generator<void> {
   const pending = [...roots].reverse();
   for (let step = 0; step < search.taskLimit && pending.length > 0; step++) {
-    if (++search.tasksInSlice >= TASKS_PER_SLICE) {
-      search.tasksInSlice = 0;
-      yield;
-    }
+    search.tasksInSlice = (search.tasksInSlice + 1) % TASKS_PER_SLICE;
+    if (search.tasksInSlice === 0) yield;
     const task = pending.pop();
     const next = runTask(search, present(task, 'pending task'));
     for (let at = next.length - 1; at >= 0; at--)
@@ -464,11 +462,7 @@ function openRunLength(search: Search, line: Line, anchor: number): number {
   return length;
 }
 
-function* searchAnchor(
-  search: Search,
-  line: Line,
-  anchor: number
-): Generator<void> {
+function* searchAnchor(search: Search, line: Line, anchor: number) {
   const { board } = search;
   const left = line.cells[anchor - 1];
   if (left !== undefined && isOccupied(board, left)) {
@@ -506,12 +500,7 @@ export type SlicedMoveSearch = {
 
 const NOTHING_FOUND: MoveSearch = { moves: [], complete: false };
 
-type OpenSearch = {
-  readonly slices: Generator<void>;
-  readonly result: () => MoveSearch;
-};
-
-function openSearch(input: MoveSearchInput): OpenSearch | null {
+function openSearch(input: MoveSearchInput) {
   const maxMoves = input.maxMoves ?? Number.POSITIVE_INFINITY;
   if (!(input.budget > 0 && maxMoves > 0)) return null;
   const search: Search = {
@@ -534,7 +523,7 @@ function openSearch(input: MoveSearchInput): OpenSearch | null {
   };
   return {
     slices: searchLines(search),
-    result: () => ({
+    result: (): MoveSearch => ({
       moves: [...search.found.values()],
       complete: search.remainingSteps > 0,
     }),

@@ -43,7 +43,6 @@
     "./chip-group": "./src/chip-group/index.tsx",
     "./chrome-breadcrumb": "./src/chrome-breadcrumb/index.tsx",
     "./close-icon-button": "./src/close-icon-button/index.tsx",
-    "./companion-marks": "./src/companion-marks.ts",
     "./companion-voice": "./src/companion-voice.tsx",
     "./code-block": "./src/code-block/index.tsx",
     "./code-editor": "./src/code-editor/index.tsx",

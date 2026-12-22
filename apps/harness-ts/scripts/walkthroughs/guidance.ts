@@ -1,7 +1,12 @@
 import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
-import { mistakeMark, solutionArrow } from './actions/annotations';
+import {
+  ideaHint,
+  mistakeMark,
+  pieceHint,
+  solutionArrow,
+} from './actions/annotations';
 import { accounts, open } from './actions/people';
 import { reach, setup, solve, start, training } from './puzzles';
 
@@ -25,26 +30,13 @@ async function hints(d: Director, a: Player) {
     ['idea', 'Guidance', 'A'],
     'Ask what to look for',
     'The companion names the idea and the board marks no piece',
-    async () => {
-      await a.hit(H.chessPuzzleActionHint);
-      await a.attribute(assistant, 'data-observation', 'idea');
-      await expect(
-        a.page.locator(square + '[aria-label*="Hint:"]')
-      ).toHaveCount(0);
-    }
+    () => ideaHint(a)
   );
   await d.step(
     ['piece', 'Guidance', 'A'],
     'Ask for the first hint',
     'One available piece is identified by its accessible name',
-    async () => {
-      await a.hit(H.chessPuzzleActionHint);
-      await a.verify('The piece is identified', async () => {
-        const hint = a.page.locator(square + '[aria-label*="Hint:"]');
-        await expect(hint).toHaveCount(1);
-        return (await hint.getAttribute('aria-label')) ?? '';
-      });
-    }
+    () => pieceHint(a)
   );
   await d.step(
     ['choices', 'Guidance', 'A'],

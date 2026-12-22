@@ -1,5 +1,7 @@
-import { markFocus } from '@pkgs/ui-root-client-ts/companion-marks';
-import type { CompanionPrompt } from '@pkgs/ui-root-client-ts/companion-voice';
+import {
+  type CompanionPrompt,
+  markFocus,
+} from '@pkgs/ui-root-client-ts/companion-voice';
 import {
   type CompanionMood,
   SpeakingAvatar,
@@ -215,7 +217,7 @@ export type HintMarksProps = {
 /** Outlines a hint's squares on the board for as long as the hint stands. */
 export function HintMarks(props: HintMarksProps): JSX.Element {
   createEffect(
-    () => props.cells,
+    () => [...props.cells],
     (cells) => markFocus({ cells }, 'data-companion-hint')
   );
   return null;
