@@ -732,6 +732,12 @@
       "replays": "71702af868f33933",
       "minimumSteps": 5
     },
+    "late-news-brought-back-an-ended-rematch-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.everybody-is-shown-what-happened",
+      "replays": "e0d6eb7649f4ca34",
+      "minimumSteps": 5
+    },
     "late-news-crashed-the-room-of-a-game-with-hands": {
       "target": "matches/groups",
       "invariant": "match-room.never-fails-by-itself",

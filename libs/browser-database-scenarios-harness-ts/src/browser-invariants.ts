@@ -200,7 +200,7 @@ export const BROWSER_INVARIANTS = keptContracts(
       guarantee: 'liveness',
       id: 'browser-database.every-request-is-answered',
       contract:
-        'Once the troubles are over every request of an open page succeeds or fails within two minutes. Every transaction that its tab gave up on may hold the others back for ten seconds.',
+        'Once the troubles are over every request of an open page succeeds or fails within two minutes, and ten seconds more for every transaction that its tab gave up on.',
       scope: 'every request of an open page',
       severity: 'high',
       evidence: 'the requests that still wait',

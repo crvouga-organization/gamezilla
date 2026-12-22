@@ -9,6 +9,7 @@ import { endLosses } from './work-ledger';
 const LONGEST_BUSY_MS = 9_001;
 const SLICE_MS = 5_000;
 const ANSWER_SLICES = 24;
+const SLICES_PER_ABANDONED_TRANSACTION = 2;
 const PROBE_SLICES = 12;
 const TRIES = 3;
 const QUIET_MS = 3_000;
@@ -49,6 +50,12 @@ function waitingCalls(world: World): ReadonlyMap<number, string> {
   );
 }
 
+function abandonedTransactions({ ledger }: World): number {
+  return ledger.works.filter(
+    ({ kind, outcome }) => kind !== 'save' && outcome !== 'saved'
+  ).length;
+}
+
 async function everyRequestEnds(probe: Probe): Promise<boolean> {
   const { surface: world } = probe;
   const asked = waitingCalls(world);
@@ -58,7 +65,8 @@ async function everyRequestEnds(probe: Probe): Promise<boolean> {
     );
   const isDone = await waitUntil(
     probe,
-    ANSWER_SLICES,
+    ANSWER_SLICES +
+      SLICES_PER_ABANDONED_TRANSACTION * abandonedTransactions(world),
     () => unanswered().length === 0
   );
   if (!isDone) breakRule(world.findings, 'answered', unanswered().join(', '));

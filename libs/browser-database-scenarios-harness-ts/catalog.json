@@ -243,7 +243,7 @@
       "trust": "proven"
     },
     "browser-database.every-request-is-answered": {
-      "contract": "Once the troubles are over every request of an open page succeeds or fails within two minutes. Every transaction that its tab gave up on may hold the others back for ten seconds.",
+      "contract": "Once the troubles are over every request of an open page succeeds or fails within two minutes, and ten seconds more for every transaction that its tab gave up on.",
       "domain": "persistence",
       "guarantee": "liveness",
       "scope": "every request of an open page",

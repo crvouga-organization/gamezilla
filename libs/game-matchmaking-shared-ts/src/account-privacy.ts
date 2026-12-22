@@ -86,7 +86,8 @@ async function clearAgreements(ctx: MutationCtx, iso: string): Promise<void> {
     WHERE (white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId})
       AND (draw_offer_by <> ${''} OR rematch_offer_by <> ${''} OR draw_votes IS NOT NULL OR rematch_votes IS NOT NULL)`);
   await ctx.tx.run(sql`UPDATE chess_multiplayer_games
-    SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}, updated_at = ${iso}
+    SET revision = CASE WHEN outcome <> 'ongoing' AND (rematch_offer_by <> ${''} OR rematch_votes IS NOT NULL) THEN revision + 1 ELSE revision END,
+      draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}, updated_at = ${iso}
     WHERE white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}`);
   if (ctx.env.serverNow === undefined) return;
   const games = new MultiplayerGameRepository(ctx.tx);
@@ -115,6 +116,7 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
           black_id = CASE WHEN black_id = ${actorId} THEN 'deleted:' || id || ':black' ELSE black_id END,
           red_id = CASE WHEN red_id = ${actorId} THEN 'deleted:' || id || ':red' ELSE red_id END,
           blue_id = CASE WHEN blue_id = ${actorId} THEN 'deleted:' || id || ':blue' ELSE blue_id END,
+          revision = CASE WHEN outcome <> 'ongoing' THEN revision + 1 ELSE revision END,
           draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
         WHERE id IN (${join(chunk)})`);
     }

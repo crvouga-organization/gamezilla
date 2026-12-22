@@ -1,4 +1,4 @@
-import { pollUntil } from '@libs/harness-ts/actor-ui';
+import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { deviceMemberIdOf } from '@libs/harness-ts/identity';
 import {
@@ -34,6 +34,7 @@ import type { JourneyWorld } from './journey-world';
 import { isAround, isDisturbed, isOnline } from './journey-world';
 
 const INSIDE_WITHIN_MS = 10_000;
+const REMOVED_WITHIN_MS = 15_000;
 
 async function requireInside(
   s: ProductHarness,
@@ -407,6 +408,10 @@ const remove = defineChoice<[Device, Device]>({
         const known = await deviceMemberIdOf(s, removed);
         const id = present(known, member);
         await perform(removePersonFromSpace, s, device, id);
+        const ui = await actorUi(s, device);
+        await ui
+          .get(Handles.spaceRemoveSuccess)
+          .expect.visible({ timeoutMs: REMOVED_WITHIN_MS });
         await perform(closeSpaceShare, s, device);
       },
       done: () => {

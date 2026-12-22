@@ -296,24 +296,32 @@ function decideLiveMatch(
   }
 }
 
+function toldLiveMatch(
+  current: MatchRoomGame,
+  incoming: MatchRoomGame
+): MatchRoomGame {
+  if (incoming.revision < (current.record_revision ?? 0)) return current;
+  return {
+    ...incoming,
+    record_revision: incoming.revision,
+    fen: current.fen,
+    pgn: current.pgn,
+    revision: current.revision,
+    turn: current.turn,
+    outcome: current.outcome,
+    reason: current.reason,
+    draw_offer_by: current.draw_offer_by,
+    draw_votes: current.draw_votes,
+    execution: current.execution,
+  };
+}
+
 function preserveIncomingSnapshot(
   current: MatchRoomGame,
   incoming: MatchRoomGame,
   rules: TurnGames
 ): MatchRoomGame | null {
-  if (current.execution !== undefined)
-    return {
-      ...incoming,
-      fen: current.fen,
-      pgn: current.pgn,
-      revision: current.revision,
-      turn: current.turn,
-      outcome: current.outcome,
-      reason: current.reason,
-      draw_offer_by: current.draw_offer_by,
-      draw_votes: current.draw_votes,
-      execution: current.execution,
-    };
+  if (current.execution !== undefined) return toldLiveMatch(current, incoming);
   if (!isDoAuthoritativeTurnGame(current, rules) || current.id !== incoming.id)
     return null;
   if (

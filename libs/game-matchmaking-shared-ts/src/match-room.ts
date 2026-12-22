@@ -60,6 +60,7 @@ export const matchRoomGameSchema = z.object({
   setup_ready: z.string().nullable().optional(),
   turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
+  record_revision: z.number().int().nonnegative().optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
 export const MultiplayerGameChanged = matchRoomMessages(

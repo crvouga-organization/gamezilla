@@ -110,6 +110,18 @@ function placeInRoom(life: Life, inRoom: Account): number {
   );
 }
 
+function withRecordedOffer(
+  life: Life,
+  before: Account,
+  after: Account
+): Account {
+  const isLeftAlone =
+    JSON.stringify(before.rematchBy) === JSON.stringify(after.rematchBy);
+  return isLeftAlone && !isUnfinished(life)
+    ? { ...after, rematchBy: truthOf(life).rematchBy }
+    : after;
+}
+
 function moveKey(person: string, { kind, ...rest }: Deed): string {
   return JSON.stringify([kind, person, rest]);
 }
@@ -214,8 +226,12 @@ export class GameLedger {
     }
     const { person, request, deed } = news;
     const asking = { person, deed, nowMs: atMs, secrets: NO_SECRETS };
-    if (this.applied(life, asking, account))
-      this.around.counted(person, request);
+    const earlier = matchRoomGame(before);
+    const shown =
+      earlier === null
+        ? account
+        : withRecordedOffer(life, accountOf(earlier), account);
+    if (this.applied(life, asking, shown)) this.around.counted(person, request);
     life.inRoom = life.states.length - 1;
   }
 
