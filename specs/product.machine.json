@@ -3178,7 +3178,7 @@
                         "snapshot": "Monthly and yearly Plus plans show their price and trial before purchase.",
                         "confidence": "assumed",
                         "source": [
-                          "specs/billing/billing-plans-details.feature#rule-someone-without-a-membership-sees-what-each-plus-plan-costs-and-is-offered-a-free-trial",
+                          "specs/billing/billing-plans-details.feature#rule-someone-without-a-live-membership-sees-what-each-plus-plan-costs-and-is-offered-a-free-trial-unless-they-have-had-one",
                           "specs/billing/billing-plans-details.feature#rule-while-a-membership-is-trialing-the-billing-plans-show-the-day-its-free-trial-ends",
                           "specs/billing/billing-plans-details.feature#rule-a-plus-member-sees-the-plus-plan-they-are-on-marked-as-their-current-plan-and-only-that-one",
                           "specs/billing/billing-plans-details.feature#rule-a-plus-member-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
