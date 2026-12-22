@@ -1,0 +1,4 @@
+{
+  "summary": "When a save was refused part-way, a check started alongside the failing statement was refused too with nobody waiting for it, which stopped the local server.",
+  "regressionTest": "pkgs/sync-engine-server-ts/tests/failed-save-reporting.test.ts"
+}

@@ -235,6 +235,7 @@ async function replayMutationsOnce(input: {
         if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
         return auth;
       });
+    void authP.catch(() => undefined);
     const notified = await prepareMutationNotifyIn({
       deps,
       auth: authP,

@@ -124,9 +124,9 @@ function RecordNotStarted(): JSX.Element {
   return (
     <Section purpose="results" testId="profile-record-not-started">
       <Section purpose="fact">
-        <Narrative purpose="byline" meaning="inactive">
+        <Phrase purpose="statistic">
           <Trans>No matches yet</Trans>
-        </Narrative>
+        </Phrase>
         <Narrative purpose="metadata">
           <Trans>Your record starts with your first match.</Trans>
         </Narrative>

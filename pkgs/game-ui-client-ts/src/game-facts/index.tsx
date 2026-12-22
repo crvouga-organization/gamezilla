@@ -100,6 +100,7 @@ export function SessionTerms(props: {
           <Show when={props.opponent}>
             {(opponent) => (
               <GameFact
+                wrap
                 label={<Trans>Against {opponent()}</Trans>}
                 testId="game-session-opponent"
               />

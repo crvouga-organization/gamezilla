@@ -321,7 +321,7 @@
 @media (min-width: 24rem) and (max-width: 32rem) and (max-height: 32rem) {
   .layout[data-task="puzzle"][data-layout="stacked"][data-has-rack="true"]:not(
     [data-fill]
-  ) {
+  ):not([data-component="ModalContent"] .layout) {
     --board-span: calc(7 * var(--ui-control-size-md));
     grid-template-columns: minmax(var(--board-span), 1fr) minmax(0, 5rem);
     row-gap: 0;
@@ -359,7 +359,7 @@
 @media (min-width: 33rem) and (max-width: 639px) and (max-height: 30rem) {
   [data-component="StackVertical"]:has(
     > .layout[data-task="puzzle"]:not([data-fill])
-  ) {
+  ):not([data-component="ModalContent"] [data-component="StackVertical"]) {
     display: grid;
     --board-span: calc(7 * var(--ui-control-size-md));
     grid-template-columns: minmax(var(--board-span), 1fr) minmax(0, 16rem);
@@ -508,6 +508,9 @@
     }
     & [data-panel-id="word-moves"] > * {
       gap: var(--ui-space-1);
+    }
+    & [data-panel-id="more"] {
+      max-height: calc(100vh - 9rem);
     }
     & [data-game-information] {
       margin-top: calc(4 * var(--ui-space-12));

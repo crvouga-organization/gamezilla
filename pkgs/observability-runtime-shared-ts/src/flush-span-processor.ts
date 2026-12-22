@@ -16,7 +16,7 @@ export type FailedTraceBuffer = {
   readonly takeFailed: () => readonly ReadableSpan[];
 };
 
-export function createFailedTraceBuffer(): FailedTraceBuffer {
+function createFailedTraceBuffer(): FailedTraceBuffer {
   const traces = new Map<string, HeldTrace>();
   let held = 0;
 

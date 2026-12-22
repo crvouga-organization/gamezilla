@@ -20,7 +20,7 @@ import {
   sameCell,
 } from './numberlink-types';
 
-export { isHardBlockedCell, matchingEndpoint };
+export { isHardBlockedCell };
 
 const MAX_BRIDGE_DISTANCE = 16;
 const MAX_BOARD_CELLS = 1024;

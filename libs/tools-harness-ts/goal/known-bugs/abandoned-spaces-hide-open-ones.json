@@ -1,0 +1,4 @@
+{
+  "summary": "Only the 40 most recently changed spaces were considered for recommendation, so spaces whose host had left hid the open ones behind them, and candidates skipped by one round of host checks were never asked again.",
+  "regressionTest": "libs/spaces-harness-ts/tests/recommended-spaces-visibility.test.ts"
+}

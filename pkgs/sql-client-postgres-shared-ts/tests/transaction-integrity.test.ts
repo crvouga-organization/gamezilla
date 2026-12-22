@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { expect, test } from 'bun:test';
 import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
 import {
@@ -193,4 +194,30 @@ test('a failed rollback blocks queued and future statements on the uncertain ses
     AggregateError
   );
   expect(f.calls.at(-1)).toBe('ROLLBACK');
+});
+
+// regression: unawaited-statement-stops-server
+test('a statement nobody waits for is reported once, by its transaction', async () => {
+  const unhandled: unknown[] = [];
+  const note = (reason: unknown) => unhandled.push(reason);
+  process.on('unhandledRejection', note);
+  try {
+    const aborted = new Error('current transaction is aborted');
+    using f = session({
+      onQuery: async (text) => {
+        if (text.startsWith('SELECT')) throw aborted;
+      },
+    });
+    await expect(
+      f.db.transaction(async (tx) => {
+        void tx.query(balances);
+        void tx.run(sql`INSERT INTO balances VALUES (1,-100)`);
+        await tx.query(balances);
+      })
+    ).rejects.toBe(aborted);
+    await Bun.sleep(0);
+    expect(unhandled).toEqual([]);
+  } finally {
+    process.off('unhandledRejection', note);
+  }
 });

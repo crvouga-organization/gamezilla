@@ -60,6 +60,7 @@ export type SkippedItem = {
 };
 
 export type Candidate = {
+  readonly adopted?: true;
   readonly definition: IndexDefinition;
   readonly equalityColumns?: number;
   readonly name: OwnedIndexName;

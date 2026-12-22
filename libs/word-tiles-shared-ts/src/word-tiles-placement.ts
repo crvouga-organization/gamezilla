@@ -211,15 +211,6 @@ export function evaluatePlacement(
   return scoreOnBoard(geometry.next, placed, geometry.line, ruleset);
 }
 
-export function scoreGeneratedLine(
-  board: string,
-  placed: readonly PlacedLetter[],
-  line: Direction,
-  ruleset = 'r1'
-): Evaluation {
-  return scoreOnBoard(withPlaced(board, placed), placed, line, ruleset);
-}
-
 function scoreOnBoard(
   next: string,
   placed: readonly PlacedLetter[],
