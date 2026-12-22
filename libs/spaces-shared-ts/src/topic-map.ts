@@ -26,7 +26,7 @@ async function partyUserTopics(
   const [rows, hosts] = await Promise.all([
     db.query(
       sql<{
-        readonly user_id: string;
+        readonly user_id: string | null;
       }>`SELECT DISTINCT user_id FROM spaces_users WHERE space_id=${spaceId}`
     ),
     db.query(
@@ -38,7 +38,7 @@ async function partyUserTopics(
   ]);
   const host = hosts[0];
   return [
-    ...rows.map((r) => r.user_id),
+    ...rows.map((r) => r.user_id ?? ''),
     host?.host_member_id ?? '',
     host?.host_account_id ?? '',
   ]

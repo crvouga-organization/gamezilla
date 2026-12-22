@@ -1,0 +1,48 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-space-an-erased-guest-had-joined-could-not-be-stopped",
+  "summary": "Somebody who had once joined a space deleted the account. From then on the host could not stop, end or leave the space: every try ended in an unexpected error.",
+  "invariant": "commands.every-save-gets-a-declared-answer",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "43c2b18b457cbfae",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "stopSpace",
+          "args": [
+            "ada",
+            {
+              "spaceId": {
+                "#known space_id": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
