@@ -341,6 +341,7 @@ test.each([0, 1])(
         id: run.id,
         path: run.path,
         event: 'push',
+        headBranch: 'main',
         displayTitle: 'Release · push',
         status: 'queued',
         createdAt,
