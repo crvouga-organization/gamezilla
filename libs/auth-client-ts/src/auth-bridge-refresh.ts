@@ -102,7 +102,7 @@ function readStoredRefreshedAt(store: SecureStorageStore): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function isTokenExpiredOrNearExpiry(
+function isTokenExpiredOrNearExpiry(
   expiresAt: string | null,
   nowMs: number
 ): boolean {

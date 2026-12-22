@@ -17,7 +17,7 @@ export const FORECAST_MAU_TIERS = [
   1_000, 10_000, 100_000, 1_000_000, 10_000_000,
 ] as const;
 
-export const MONTHLY_BACKGROUND_OVERHEAD_AFTER: WorkloadResourceUsage = {
+const MONTHLY_BACKGROUND_OVERHEAD_AFTER: WorkloadResourceUsage = {
   workerInvocations: 134_000,
   workerCpuMs: 420_000,
   doRequests: 43_200,
@@ -49,11 +49,9 @@ export type ScaleForecastRow = {
   readonly primaryBottleneck: string;
 };
 
-export type AttributionCategory =
-  | 'resource-reduction'
-  | 'pricing-model-correction';
+type AttributionCategory = 'resource-reduction' | 'pricing-model-correction';
 
-export type CostAttributionStep = {
+type CostAttributionStep = {
   readonly id: string;
   readonly label: string;
   readonly category: AttributionCategory;

@@ -3,7 +3,7 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 
 export type HedgedOpenTimers = Pick<Timers, 'setTimeout' | 'clearTimeout'>;
-export type HedgedOpenRole = 'primary' | 'read-lane';
+type HedgedOpenRole = 'primary' | 'read-lane';
 
 export type OpenHedgedPoolArgs<
   T extends { readonly sqlClient: PostgresSqlClient },

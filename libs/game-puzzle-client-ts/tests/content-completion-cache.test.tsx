@@ -29,6 +29,7 @@ test('a synced completion counts when its original attempt is outside the local 
         id: 'current-attempt',
         owner_id: owner,
         game_id: 'pile',
+        current_position_id: 'current-position',
         activity_order: 1,
         updated_at: '',
         deleted_at: null,

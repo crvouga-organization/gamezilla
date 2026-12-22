@@ -76,8 +76,6 @@ export const NOTHING_PLAYED: AttemptLibrary = {
   completions: [],
 };
 
-export const WRITE_REFUSED = 'The device could not save it. Try again.';
-
 function storyWrites(
   write: StoryWrite | undefined,
   update: Parameters<StoryWrite>[2]
