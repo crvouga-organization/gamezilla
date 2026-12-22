@@ -116,7 +116,12 @@ test('userActivityFeedRunner pipelines visibility checks concurrently for non-se
 const spacesTable = defineTable({
   domain: 'spaces',
   name: 'spaces',
-  columns: { title: 'text', host_id: 'text' },
+  columns: {
+    title: 'text',
+    host_id: 'text',
+    host_member_id: 'text',
+    host_account_id: 'text',
+  },
 });
 const spacesUsersTable = defineTable({
   domain: 'spaces',
