@@ -9,13 +9,17 @@ import {
   withFrameworkOptions,
 } from './framework-options';
 import {
+  attachLiveUpdates,
   bindSyncConnectivity,
   createBlobServices,
   createReadServices,
   recoveryFor,
   relayCacheChanges,
   type ServiceErrorSink,
+  startUploads,
   tablesAtRisk,
+  takeOverUploads,
+  wakeUploads,
 } from './local-sync-engine-services';
 import { createTableChangeBus } from './table-change-bus';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
@@ -59,12 +63,6 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
-import {
-  attachLiveUpdates,
-  startUploads,
-  takeOverUploads,
-  wakeUploads,
-} from './upload-ownership';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
