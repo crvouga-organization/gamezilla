@@ -1,0 +1,4 @@
+{
+  "summary": "A move both people had already seen could disappear from a rated game, and the reply was refused, because the match room confirmed moves up to 25 seconds before saving them and a restart or an idle sleep dropped the unsaved ones. Fixed by saving every move before confirming it.",
+  "regressionTest": "pkgs/room-adapter-durable-object-harness-ts/tests/adapter-coalesce-flush.test.ts"
+}
