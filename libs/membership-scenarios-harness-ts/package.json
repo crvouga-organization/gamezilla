@@ -1,0 +1,48 @@
+{
+  "name": "@libs/membership-scenarios-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/access-defects.test.ts tests/regression.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/money-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/news-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/recovery-defects.test.ts"
+  },
+  "dependencies": {
+    "@libs/app-config-shared-ts": "workspace:*",
+    "@libs/auth-shared-ts": "workspace:*",
+    "@libs/billing-server-ts": "workspace:*",
+    "@libs/billing-shared-ts": "workspace:*",
+    "@libs/harness-ts": "workspace:*",
+    "@libs/permissions-shared-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/db-schema-root-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@pkgs/logger-shared-ts": "workspace:*",
+    "@pkgs/outbox-shared-ts": "workspace:*",
+    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@pkgs/sync-engine-harness-ts": "workspace:*",
+    "@pkgs/sync-engine-server-ts": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

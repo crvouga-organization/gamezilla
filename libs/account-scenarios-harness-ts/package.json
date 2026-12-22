@@ -1,0 +1,43 @@
+{
+  "name": "@libs/account-scenarios-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/method-defects.test.ts tests/regression.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/exploratory.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/server-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/session-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/provider-defects.test.ts",
+    "test:contract:4": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/link-defects.test.ts"
+  },
+  "dependencies": {
+    "@libs/membership-scenarios-harness-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/auth-inhouse-shared-ts": "workspace:*",
+    "@pkgs/auth-root-harness-ts": "workspace:*",
+    "@pkgs/auth-root-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
+    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

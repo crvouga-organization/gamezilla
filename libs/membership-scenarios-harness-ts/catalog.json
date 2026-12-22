@@ -1,0 +1,322 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/membership": {
+      "title": "Membership: paying for Plus at two payment providers",
+      "domain": "persistence",
+      "system": "services/membership",
+      "sources": [
+        "libs/billing-server-ts",
+        "libs/billing-shared-ts",
+        "libs/permissions-shared-ts",
+        "pkgs/billing-root-shared-ts",
+        "pkgs/billing-stripe-server-ts",
+        "pkgs/billing-stripe-shared-ts",
+        "pkgs/outbox-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The real callback route, billing requests, background work and access rules run against two emulated Stripe accounts. The database runs transactions one after another, so conflicts between two overlapping PostgreSQL transactions are left out, and so are the durable record of a request, the cache of provider answers, Paddle, account deletion and the screens.",
+      "networks": [],
+      "actions": [
+        "callTrouble",
+        "cancelAtPeriodEnd",
+        "cancelNow",
+        "cardStopsWorking",
+        "confirmCheckoutReturn",
+        "daysPass",
+        "newCard",
+        "noticeArrives",
+        "noticeRepeats",
+        "noticesHeld",
+        "payCheckout",
+        "periodEnds",
+        "providerUnreachable",
+        "refreshMembership",
+        "refund",
+        "renewAgain",
+        "serverStops",
+        "startCheckout",
+        "switchPlan",
+        "teamSwitchesProvider"
+      ],
+      "faults": [
+        "callTrouble",
+        "noticeRepeats",
+        "noticesHeld",
+        "providerUnreachable",
+        "serverStops"
+      ],
+      "invariants": [
+        "membership.accepted-notice-is-applied",
+        "membership.access-follows-payment",
+        "membership.credit-is-the-providers-credit",
+        "membership.everyone-can-subscribe-again",
+        "membership.known-paid-time-is-kept",
+        "membership.newest-provider-state-wins",
+        "membership.nobody-pays-twice",
+        "membership.one-checkout-at-a-time",
+        "membership.only-paid-time-gives-access",
+        "membership.opening-billing-brings-the-newest-state",
+        "membership.payments-are-kept-as-paid",
+        "membership.refund-ends-access-at-once",
+        "membership.repeated-notice-changes-nothing",
+        "membership.shown-agrees-with-granted",
+        "membership.stays-with-its-person",
+        "membership.unreachable-provider-is-told"
+      ]
+    }
+  },
+  "invariants": {
+    "membership.accepted-notice-is-applied": {
+      "contract": "When the server accepts a notice, what is kept of that membership is what the provider says now, also when the notice is late or out of order. Only a notice that a stop of the server cut short before may take longer.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every notice about a linked customer that is accepted for the first time and was not cut short before",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the state at the provider and the kept state",
+      "basis": "specs/billing/membership-renewal.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.access-follows-payment": {
+      "contract": "After recovery a person has paid access exactly when they paid for the current time, its grace included.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every person after recovery",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the person, their access and whether they paid",
+      "basis": "specs/billing/membership-cancellation.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.credit-is-the-providers-credit": {
+      "contract": "After billing was opened, the kept Plus credit is exactly the credit at the provider: none is lost and none appears twice.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every membership in reach when billing was opened without trouble",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the credit at the provider and the kept credit",
+      "basis": "specs/billing/plus-credit.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.everyone-can-subscribe-again": {
+      "contract": "After recovery a person without access can subscribe, pay once and has access.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every person without paid access after recovery",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the person and the answer they got",
+      "basis": "specs/billing/membership-cancellation.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.known-paid-time-is-kept": {
+      "contract": "Once the server knows a paid period, the person keeps access until seven days after it, whatever else is started, repeated or fails.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every membership the server knew and the provider still counts as paid",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and the paid membership",
+      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.newest-provider-state-wins": {
+      "contract": "Once providers and server can talk again, what is kept of every live membership is its newest state at the provider, whatever was lost, late, repeated or out of order.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every live membership after recovery",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the state at the provider and the kept state",
+      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.nobody-pays-twice": {
+      "contract": "Nobody has two live memberships at once, at one payment provider or at two.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every person at every provider after every step",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and the second membership",
+      "basis": "specs/billing/ubiquitous-language.yml",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.one-checkout-at-a-time": {
+      "contract": "Subscribing again continues the open checkout, and nobody gets a checkout while a membership is live.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every checkout that starts without trouble",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and their open checkouts",
+      "basis": "specs/billing/subscribe.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.only-paid-time-gives-access": {
+      "contract": "A person has paid access only during a period they paid for or their free trial, and for seven days after it.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every person after every step",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and how long ago their last paid time ended",
+      "basis": "specs/billing/grace-ends.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.opening-billing-brings-the-newest-state": {
+      "contract": "When opening billing succeeds, what is kept of the memberships in reach is what the provider says now.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every time billing is opened without trouble",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the state at the provider and the kept state",
+      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.payments-are-kept-as-paid": {
+      "contract": "Every kept payment is one the provider took from that person, with its amount and never more refunded than was.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every kept payment after every step",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the kept payment and the charge",
+      "basis": "specs/billing/deleted-account-payments.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.refund-ends-access-at-once": {
+      "contract": "As soon as the server hears of a refund, the refunded membership gives no access, not even grace.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every person whose refund the server was told about",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person and the refunded membership",
+      "basis": "specs/billing/refunds.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.repeated-notice-changes-nothing": {
+      "contract": "A notice that comes again changes nothing by itself: memberships and payments stay as they were, or become what the provider says now because accepted notices were still waiting.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every repeated notice",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "what changed with the repeated notice, and the state at the provider",
+      "basis": "pkgs/sync-engine-server-ts/src/external-events.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "membership.shown-agrees-with-granted": {
+      "contract": "After recovery the billing plans show paid access exactly when the server grants it.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every person after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "what is shown and what is granted",
+      "basis": "specs/billing/billing-plans.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.stays-with-its-person": {
+      "contract": "A membership and its customer at the provider belong to the person who paid, never to another account.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every kept membership and every linked customer",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the membership or customer and the two accounts",
+      "basis": "specs/billing/billing-access-per-person.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "membership.unreachable-provider-is-told": {
+      "contract": "While no payment provider of a person can be reached, nothing claims that a checkout, a payment or a membership was confirmed.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every request made while the provider cannot be reached",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the request and the person",
+      "basis": "libs/billing-shared-ts/src/billing-operations.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    }
+  },
+  "faults": [
+    {
+      "action": "callTrouble",
+      "fault": "partial-completion",
+      "boundary": "server to payment provider, over HTTP",
+      "level": "ordinary",
+      "contract": "A call can be refused, never arrive, or take effect while its answer is lost."
+    },
+    {
+      "action": "noticeRepeats",
+      "fault": "message-duplication",
+      "boundary": "payment provider to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A provider delivers a notice at least once."
+    },
+    {
+      "action": "noticesHeld",
+      "fault": "latency",
+      "boundary": "payment provider to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A provider can deliver its notices long after the change."
+    },
+    {
+      "action": "providerUnreachable",
+      "fault": "failed-request",
+      "boundary": "server to payment provider, over HTTP",
+      "level": "ordinary",
+      "contract": "A provider can refuse every call for a while."
+    },
+    {
+      "action": "serverStops",
+      "fault": "process-restart",
+      "boundary": "the server, between any two database statements",
+      "level": "harsh",
+      "contract": "A worker can be stopped at any await; its open transaction is rolled back and its memory is gone."
+    }
+  ],
+  "regressions": {
+    "refund-after-a-failed-renewal-kept-paid-access": {
+      "target": "services/membership",
+      "invariant": "membership.refund-ends-access-at-once",
+      "replays": "9a4ffbe49d3b59b1",
+      "minimumSteps": 7
+    },
+    "subscribing-again-while-paying-opened-a-second-checkout": {
+      "target": "services/membership",
+      "invariant": "membership.nobody-pays-twice",
+      "replays": "25ae3c5450944042",
+      "minimumSteps": 2
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "apple-forwarding-notices-overtook-each-other",
+  "summary": "Somebody switched mail forwarding for their hidden address on and off again at Apple. The notice about the first change arrived after the notice about the second one and replaced it, so the account page kept showing the wrong state until the next change at Apple.",
+  "invariant": "sign-in.forwarding-is-shown-as-set-at-apple",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "5b3fe05a426d5af9",
+    "scenario": {
+      "target": "services/sign-in",
+      "fidelity": "in-process",
+      "seed": 1430913802,
+      "input": {
+        "cast": [],
+        "devices": 1,
+        "fabric": "emulates-sqlite"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": [
+            {
+              "answers": {
+                "consent": "allow",
+                "email": "alice@icloud.com",
+                "emailChoice": "hide"
+              },
+              "clientId": "c0",
+              "provider": "apple"
+            }
+          ]
+        },
+        {
+          "action": "appleHoldsNotices",
+          "args": [true]
+        },
+        {
+          "action": "appleRelayForwarding",
+          "args": [
+            {
+              "email": "alice@icloud.com",
+              "forwarding": true
+            }
+          ]
+        },
+        {
+          "action": "appleRelayForwarding",
+          "args": [
+            {
+              "email": "alice@icloud.com",
+              "forwarding": false
+            }
+          ]
+        },
+        {
+          "action": "appleDeliversLate",
+          "args": [3]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

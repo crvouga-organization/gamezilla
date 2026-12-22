@@ -1,0 +1,494 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/sign-in": {
+      "title": "Sign-in: accounts, sign-in methods and sign-ins on several devices",
+      "domain": "auth",
+      "system": "services/sign-in",
+      "sources": [
+        "pkgs/auth-inhouse-server-ts",
+        "pkgs/auth-inhouse-client-ts",
+        "pkgs/auth-inhouse-shared-ts",
+        "pkgs/auth-root-shared-ts",
+        "pkgs/auth-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The real server routes and the real client run against emulated Google, Apple and mail. The database runs transactions one after another, so conflicts between two overlapping PostgreSQL transactions are left out, and so are browsers and the link from a sign-in to a player account.",
+      "networks": [],
+      "actions": [
+        "answersLater",
+        "appRestarts",
+        "appleAccountDeleted",
+        "appleConsentRevoked",
+        "appleDeliversLate",
+        "appleHoldsNotices",
+        "appleRelayForwarding",
+        "appleRepeats",
+        "clearProviderFaults",
+        "confirmPendingLink",
+        "declinePendingLink",
+        "eraseAccount",
+        "googleEmailChanged",
+        "linkProvider",
+        "mailWorks",
+        "openEmailLinkNumber",
+        "prepareLink",
+        "requestEmailLink",
+        "requestEmailLinkAsProof",
+        "requestTrouble",
+        "rotateProviderKeys",
+        "serverStops",
+        "setOnline",
+        "setProviderFault",
+        "signIn",
+        "signOut",
+        "signOutEverywhere",
+        "stealBearer",
+        "timePasses",
+        "unlinkProvider",
+        "wrongClock"
+      ],
+      "faults": [
+        "appRestarts",
+        "appleDeliversLate",
+        "appleHoldsNotices",
+        "appleRepeats",
+        "mailWorks",
+        "requestTrouble",
+        "serverStops",
+        "setOnline",
+        "setProviderFault",
+        "wrongClock"
+      ],
+      "invariants": [
+        "sign-in.accounts-are-whole",
+        "sign-in.answers-follow-the-rules",
+        "sign-in.confirming-lapses-after-ten-minutes",
+        "sign-in.connecting-shuts-out-a-stolen-sign-in",
+        "sign-in.device-shows-what-the-server-grants",
+        "sign-in.ended-stays-ended",
+        "sign-in.ending-at-apple-signs-out",
+        "sign-in.everyone-gets-back-in",
+        "sign-in.everywhere-reaches-every-device",
+        "sign-in.forwarding-is-shown-as-set-at-apple",
+        "sign-in.lapses-after-thirty-days",
+        "sign-in.last-method-stays",
+        "sign-in.lasts-until-it-is-ended",
+        "sign-in.link-lapses-after-ten-minutes",
+        "sign-in.link-reaches-only-its-mailbox",
+        "sign-in.link-works-once",
+        "sign-in.method-keeps-its-account",
+        "sign-in.methods-are-kept",
+        "sign-in.methods-join-with-proof",
+        "sign-in.one-method-per-provider",
+        "sign-in.only-proven-accounts-open",
+        "sign-in.provider-trouble-fails-plainly",
+        "sign-in.repeated-notice-changes-nothing",
+        "sign-in.sign-out-is-never-forgotten",
+        "sign-in.sign-outs-arrive"
+      ]
+    }
+  },
+  "invariants": {
+    "sign-in.accounts-are-whole": {
+      "contract": "Every sign-in and every method belongs to an account that exists, also after a request was cut short or an account was deleted while somebody signed in or connected a method.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "all stored accounts, sign-in methods and sign-ins",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the part that has no account, or the account without a method",
+      "basis": "specs/auth/provider-trouble.feature; specs/profile/account-deletion.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.answers-follow-the-rules": {
+      "contract": "An undisturbed request has exactly the answer and the effect that the rules of accounts and sign-in methods give.",
+      "domain": "auth",
+      "guarantee": "transaction",
+      "scope": "every request that nothing interrupted, against the reference model",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "what the rules say and what happened",
+      "basis": "specs/auth/sign-in-methods.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.confirming-lapses-after-ten-minutes": {
+      "contract": "The chance to confirm a matching account, or to keep it separate, lapses after 10 minutes.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every matching account that was confirmed or kept separate",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device and how late it was",
+      "basis": "specs/auth/matching-accounts.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.connecting-shuts-out-a-stolen-sign-in": {
+      "contract": "Connecting a sign-in method replaces the sign-in of that device, and the old one stops working.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every device that connected a method",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device whose old sign-in works",
+      "basis": "specs/auth/stolen-sign-ins.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.device-shows-what-the-server-grants": {
+      "contract": "Once everything works again, a device shows the account the server lets it into, or none.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the device, what it shows and what the server grants",
+      "basis": "specs/auth/sign-in-ends.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.ended-stays-ended": {
+      "contract": "A sign-in that ended, on its own or on a device that stole it, never works again.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in that was ever used",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the account it opened again",
+      "basis": "specs/auth/stolen-sign-ins.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.ending-at-apple-signs-out": {
+      "contract": "Stopping Sign in with Apple, or deleting the only sign-in method at Apple, signs the account out everywhere.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every notice from Apple that the server accepted",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the account that is still signed in",
+      "basis": "specs/auth/at-google-and-apple.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.everyone-gets-back-in": {
+      "contract": "Once everything works again, every sign-in method gets a new device into its own account.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every sign-in method that still exists at its provider",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the method, its account and where it led",
+      "basis": "specs/auth/provider-trouble.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.everywhere-reaches-every-device": {
+      "contract": "Once a person is told they signed out everywhere, no earlier sign-in to that account works.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every stored sign-in of the account",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the account with a sign-in left",
+      "basis": "specs/auth/sign-in-ends.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.forwarding-is-shown-as-set-at-apple": {
+      "contract": "Once every notice arrived, an Apple sign-in method with a hidden email address shows whether mail is forwarded as its owner last set it at Apple.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every hidden email address whose forwarding was changed at Apple",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the method, what was set at Apple and what is shown",
+      "basis": "specs/auth/at-google-and-apple.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.lapses-after-thirty-days": {
+      "contract": "A sign-in lapses 30 days after it starts.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in that still works",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "how long ago it started",
+      "basis": "specs/auth/sign-in-ends.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.last-method-stays": {
+      "contract": "The last sign-in method of an account cannot be removed.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every account that had a sign-in method",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the account without a sign-in method",
+      "basis": "specs/auth/sign-in-methods.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.lasts-until-it-is-ended": {
+      "contract": "A sign-in works until it lapses or somebody of the same account ends it.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in that worked before a request, server stops and lost answers included",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the account whose sign-in ended",
+      "basis": "specs/auth/sign-in-ends.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.link-lapses-after-ten-minutes": {
+      "contract": "A sign-in link lapses 10 minutes after it was asked for.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every link that signed somebody in",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device and how late it was",
+      "basis": "specs/auth/sign-in-link.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.link-reaches-only-its-mailbox": {
+      "contract": "A sign-in link that is asked for arrives once, in the mailbox of that email address and nowhere else.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every request for a link while mail works",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the request and the mail that left",
+      "basis": "specs/auth/sign-in-link.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.link-works-once": {
+      "contract": "A sign-in link signs somebody in once.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every link, also opened on two devices at once",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device that used it again",
+      "basis": "specs/auth/sign-in-link.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.method-keeps-its-account": {
+      "contract": "An outside account gets into one account and never moves to another.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in method, before and after each request",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the method and both accounts",
+      "basis": "specs/auth/sign-in-methods.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.methods-are-kept": {
+      "contract": "A sign-in method leaves an account only when its owner removes it, deletes it at Apple or deletes the account.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in method, before and after each request",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the method that disappeared and its account",
+      "basis": "specs/auth/sign-in-methods.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.methods-join-with-proof": {
+      "contract": "A sign-in method joins an account only with proof of both: from a device that is signed in, by confirming, or when both email addresses are verified.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in method that starts to belong to an account",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the method and the account it joined",
+      "basis": "specs/auth/matching-accounts.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.one-method-per-provider": {
+      "contract": "An account has at most one sign-in method from each provider.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every account",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the account and the provider",
+      "basis": "specs/auth/sign-in-methods.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.only-proven-accounts-open": {
+      "contract": "A device gets into an account only by proving one of its sign-in methods there and then.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every new sign-in on every device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device and the account it got into",
+      "basis": "specs/auth/sign-in-link.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.provider-trouble-fails-plainly": {
+      "contract": "While a provider is having trouble, signing in with it fails plainly.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-in at a provider that has trouble",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the answer that was expected and the one that came",
+      "basis": "specs/auth/provider-trouble.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.repeated-notice-changes-nothing": {
+      "contract": "A notice from Apple that was already handled changes nothing when it comes again.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every notice from Apple that comes again",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "what the repeat ended or removed",
+      "basis": "specs/auth/at-google-and-apple.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.sign-out-is-never-forgotten": {
+      "contract": "Signing out ends the sign-in at the server, or the device keeps the sign-out until it arrives.",
+      "domain": "auth",
+      "guarantee": "safety",
+      "scope": "every sign-out, on or off line",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device that signed out",
+      "basis": "specs/auth/stolen-sign-ins.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sign-in.sign-outs-arrive": {
+      "contract": "Once a device is back online, every sign-out it was asked for has ended that sign-in.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every sign-out, also one asked for offline",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the account that is still open",
+      "basis": "specs/auth/stolen-sign-ins.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "appRestarts",
+      "fault": "process-restart",
+      "boundary": "the app on a device",
+      "level": "ordinary",
+      "contract": "The system can close the app at any time; what it stored stays, what it held in memory is gone."
+    },
+    {
+      "action": "appleDeliversLate",
+      "fault": "message-reordering",
+      "boundary": "Apple to server, over HTTP",
+      "level": "ordinary",
+      "contract": "Each notice is a request of its own, so one that fails or is slow can arrive after a newer one."
+    },
+    {
+      "action": "appleHoldsNotices",
+      "fault": "latency",
+      "boundary": "Apple to server, over HTTP",
+      "level": "ordinary",
+      "contract": "Apple can deliver a notice long after what it tells about."
+    },
+    {
+      "action": "appleRepeats",
+      "fault": "message-duplication",
+      "boundary": "Apple to server, over HTTP",
+      "level": "ordinary",
+      "contract": "Apple sends a notice again when it did not hear the answer."
+    },
+    {
+      "action": "mailWorks",
+      "fault": "failed-request",
+      "boundary": "server to the mail service",
+      "level": "ordinary",
+      "contract": "Sending mail can stop working and start again."
+    },
+    {
+      "action": "requestTrouble",
+      "fault": "partial-completion",
+      "boundary": "device to server or provider, over HTTP",
+      "level": "ordinary",
+      "contract": "A request can fail before it reaches the server, or after it took effect and before the answer arrives."
+    },
+    {
+      "action": "serverStops",
+      "fault": "process-restart",
+      "boundary": "the server, between any two database statements",
+      "level": "harsh",
+      "contract": "A worker can be stopped at any await; its open transaction is rolled back and its memory is gone."
+    },
+    {
+      "action": "setOnline",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its connection and get it back at any time."
+    },
+    {
+      "action": "setProviderFault",
+      "fault": "failed-request",
+      "boundary": "server to Google or Apple, over HTTP",
+      "level": "ordinary",
+      "contract": "A provider can refuse, fail or answer with a stale or unknown key at any time."
+    },
+    {
+      "action": "wrongClock",
+      "fault": "clock-skew",
+      "boundary": "the clock of a device",
+      "level": "ordinary",
+      "contract": "A device can show any time; nothing keeps it near the server."
+    }
+  ],
+  "regressions": {
+    "apple-forwarding-notices-overtook-each-other": {
+      "target": "services/sign-in",
+      "invariant": "sign-in.forwarding-is-shown-as-set-at-apple",
+      "replays": "8d644bc92cb98c2e",
+      "minimumSteps": 5
+    },
+    "connecting-while-the-account-is-deleted-locks-the-method": {
+      "target": "services/sign-in",
+      "invariant": "sign-in.accounts-are-whole",
+      "replays": "58a4809a8421ccee",
+      "minimumSteps": 3
+    },
+    "signing-in-while-the-account-is-deleted-leaves-a-sign-in": {
+      "target": "services/sign-in",
+      "invariant": "sign-in.accounts-are-whole",
+      "replays": "9ad2ccbbc2a66a8c",
+      "minimumSteps": 4
+    }
+  }
+}
