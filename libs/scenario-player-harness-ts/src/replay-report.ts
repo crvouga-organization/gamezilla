@@ -27,6 +27,13 @@ function judge(
   recorded: string | null
 ): Verdict {
   const { failure } = outcome;
+  if (failure === null && outcome.unsupported !== undefined)
+    return {
+      verdict: 'unsupported',
+      detail: Object.entries(outcome.unsupported)
+        .map(([id, reason]) => `${id}: ${reason}`)
+        .join(', '),
+    };
   if (failure === null)
     return { verdict: 'passes', detail: 'every invariant held' };
   const detail = `${failure.invariant ?? failure.kind}: ${failure.message}`;
@@ -111,6 +118,9 @@ export async function replayed(
         scenario: outcome.scenario,
         failure: outcome.failure,
         commands: outcome.commands,
+        ...(outcome.unsupported === undefined
+          ? {}
+          : { unsupported: outcome.unsupported }),
       },
     };
   } catch (error) {

@@ -1,16 +1,17 @@
-import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
-import { runClient } from '@pkgs/auth-root-harness-ts/actor';
-import { sessionUserOf } from '@pkgs/auth-root-harness-ts/checks';
-import { identityKey } from '@pkgs/auth-root-harness-ts/model';
+import { runClient } from '@pkgs/auth-inhouse-harness-ts/actor';
+import { sessionUserOf } from '@pkgs/auth-inhouse-harness-ts/checks';
+import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
+import { grantOf } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
 import {
   accountAt,
   NO_PROVIDER_FAULTS,
-} from '@pkgs/auth-root-harness-ts/providers';
-import type { ActorState } from '@pkgs/auth-root-harness-ts/types';
-import { grantOf } from '@pkgs/auth-root-harness-ts/world';
-import { setFaultsFlow } from '@pkgs/auth-root-harness-ts/world-flows';
+} from '@pkgs/auth-inhouse-harness-ts/providers';
+import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
+import { setFaultsFlow } from '@pkgs/auth-inhouse-harness-ts/world-flows';
+import { createInMemoryAuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { deliverNotice } from './sign-in-events';
 import type { Method, Snapshot } from './sign-in-record';
 import { createLinkTrouble } from './sign-in-trouble';
 import type { SignInWorld } from './sign-in-world';
@@ -81,9 +82,8 @@ export async function recover(world: SignInWorld): Promise<void> {
   }
   for (const actor of clients.values()) actor.online = true;
   notices.hold(false);
-  for (const notice of notices.waiting.splice(0)) await notices.deliver(notice);
-  world.trouble.last = null;
-  world.trouble.unseen = true;
+  for (const notice of notices.waiting.splice(0))
+    await deliverNotice(world, notice);
   await world.session.advanceTime(SIGN_OUTS_ARRIVE_MS);
   await lookAround(world);
 }

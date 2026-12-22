@@ -247,12 +247,18 @@ const accountsAreWhole: Judge = ({ before, after }) => {
         claim: 'Every sign-in method belongs to an account that exists.',
         evidence: `${key} belongs to ${account}, which does not exist`,
       };
-  for (const account of after.stored.values())
+  for (const account of after.stored.values()) {
     if (!after.accounts.has(account))
       return {
         claim: 'Every sign-in belongs to an account that exists.',
         evidence: `one belongs to ${account}, which does not exist`,
       };
+    if (methodsOf(after, account).length === 0)
+      return {
+        claim: 'Every stored sign-in has a way back into its account.',
+        evidence: `session for ${account}, who has no way to sign in`,
+      };
+  }
   for (const account of after.accounts)
     if (!before.accounts.has(account) && methodsOf(after, account).length === 0)
       return {

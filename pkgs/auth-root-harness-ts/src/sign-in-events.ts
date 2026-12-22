@@ -1,30 +1,37 @@
-import {
-  clearProviderFaults,
-  googleEmailChanged,
-  rotateProviderKeys,
-  setProviderFault,
-} from '@pkgs/auth-root-harness-ts/actions';
-import { identityKey } from '@pkgs/auth-root-harness-ts/model';
+import { signInMethodsOffered } from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
+import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
+import { migrateAuthSchema } from '@pkgs/auth-inhouse-harness-ts/nodes';
+import { grantOf } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
+import type { ProviderFaults } from '@pkgs/auth-inhouse-harness-ts/providers';
 import {
   accountAt,
   NO_PROVIDER_FAULTS,
-} from '@pkgs/auth-root-harness-ts/providers';
-import type { AuthSurface } from '@pkgs/auth-root-harness-ts/types';
-import { grantOf } from '@pkgs/auth-root-harness-ts/world';
+} from '@pkgs/auth-inhouse-harness-ts/providers';
+import type { AuthSurface } from '@pkgs/auth-inhouse-harness-ts/types';
+import { requireActor } from '@pkgs/auth-inhouse-harness-ts/types';
 import {
   appleAccountDeletedFlow,
   appleConsentRevokedFlow,
   appleRelayForwardingFlow,
-} from '@pkgs/auth-root-harness-ts/world-flows';
+  googleEmailChangedFlow,
+  rotateKeysFlow,
+  setFaultsFlow,
+} from '@pkgs/auth-inhouse-harness-ts/world-flows';
+import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { Action } from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import fc from 'fast-check';
-import { appleIsUsed, hasStarted, somebodyCame } from './sign-in-moments';
+import {
+  appleIsUsed,
+  asked,
+  hasStarted,
+  somebodyCame,
+} from './sign-in-moments';
 import {
   anyDevice,
-  asked,
+  arbEmail,
   knownPeople,
   offline,
   somebody,
@@ -88,7 +95,7 @@ async function forwardsMail(
   await outside(
     world,
     NO_ACT,
-    () => appleRelayForwardingFlow(world, email, forwarding),
+    () => appleRelayForwardingFlow(world, { email, forwarding }),
     appleIsSilent
   );
 }
@@ -141,7 +148,10 @@ const appleEmail = (world: SignInWorld) => {
       );
 };
 
-async function deliver(world: SignInWorld, notice: Notice): Promise<void> {
+export async function deliverNotice(
+  world: SignInWorld,
+  notice: Notice
+): Promise<void> {
   const about: Act = world.notices.handled.has(notice)
     ? { ...NO_ACT, kind: 'repeated-notice' }
     : notice.about;
@@ -161,66 +171,195 @@ const whileHeld =
   ({ notices }: SignInWorld): number =>
     notices.holds() ? held : otherwise;
 
+export const AUTH_FAULTS: Readonly<
+  Record<string, { provider: OauthProviderId; patch: Partial<ProviderFaults> }>
+> = {
+  'google.token-500': {
+    provider: 'google',
+    patch: { tokenEndpoint: 'server_error' },
+  },
+  'google.invalid-client': {
+    provider: 'google',
+    patch: { tokenEndpoint: 'invalid_client' },
+  },
+  'google.userinfo-500': {
+    provider: 'google',
+    patch: { userinfoEndpoint: 'server_error' },
+  },
+  'google.userinfo-401': {
+    provider: 'google',
+    patch: { userinfoEndpoint: 'unauthorized' },
+  },
+  'google.deny': { provider: 'google', patch: { denyConsent: true } },
+  'google.no-refresh-token': {
+    provider: 'google',
+    patch: { withholdRefreshToken: true },
+  },
+  'apple.token-500': {
+    provider: 'apple',
+    patch: { tokenEndpoint: 'server_error' },
+  },
+  'apple.deny': { provider: 'apple', patch: { denyConsent: true } },
+  'apple.string-booleans': {
+    provider: 'apple',
+    patch: { stringBooleanClaims: true },
+  },
+  'apple.clock-ahead-2m': {
+    provider: 'apple',
+    patch: { idTokenClockSkewSeconds: 120 },
+  },
+  'apple.clock-ahead-10m': {
+    provider: 'apple',
+    patch: { idTokenClockSkewSeconds: 600 },
+  },
+  'apple.token-stale-2h': {
+    provider: 'apple',
+    patch: { idTokenClockSkewSeconds: -7200 },
+  },
+  'apple.unknown-key': {
+    provider: 'apple',
+    patch: { idTokenSignedWithUnknownKey: true },
+  },
+};
+
 function outsideAction<A>(
-  action: Action<AuthSurface, [A]>,
-  enabled: (world: SignInWorld) => boolean = () => true
+  name: string,
+  how: {
+    readonly weight: number;
+    readonly sample: (world: SignInWorld) => fc.Arbitrary<A>;
+    readonly perform: (world: SignInWorld, args: A) => void;
+    readonly enabled?: (world: SignInWorld) => boolean;
+  }
 ): Action<SignInWorld, [A]> {
   return defineAction<SignInWorld, [A]>({
-    name: action.name,
-    weight: action.weight,
-    enabled,
-    ...(action.sample === undefined ? {} : { sample: action.sample }),
+    name,
+    weight: how.weight,
+    ...(how.enabled === undefined ? {} : { enabled: how.enabled }),
+    sample: sample(how.sample),
     act: (world, args) =>
-      outside(world, NO_ACT, async () => {
+      outside(world, NO_ACT, () => {
         world.notices.concerning(NO_ACT);
-        await action.act(world, args);
+        how.perform(world, args);
       }),
   });
 }
 
-export const SIGN_IN_EVENTS = [
-  defineAction<SignInWorld, [string]>({
-    name: 'appleConsentRevoked',
-    weight: whileHeld(12, 3),
-    enabled: appleIsUsed,
-    sample: sample(appleEmail),
-    act: (world, email) =>
-      atApple(world, email, {
-        kind: 'consent-ended',
-        tell: appleConsentRevokedFlow,
-      }),
-  }),
-  defineAction<SignInWorld, [string]>({
-    name: 'appleAccountDeleted',
-    weight: whileHeld(2, 0.6),
-    enabled: appleIsUsed,
-    sample: sample(appleEmail),
-    act: (world, email) =>
-      atApple(world, email, {
-        kind: 'apple-account-deleted',
-        tell: appleAccountDeletedFlow,
-      }),
-  }),
-  defineAction<
-    SignInWorld,
-    [{ readonly email: string; readonly forwarding: boolean }]
-  >({
-    name: 'appleRelayForwarding',
-    weight: whileHeld(12, 1.5),
-    enabled: appleIsUsed,
-    sample: sample((world) =>
-      fc.record({ email: somebody(world, 'apple'), forwarding: fc.boolean() })
-    ),
-    act: (world, { email, forwarding }) =>
-      forwardsMail(world, email, forwarding),
-  }),
-  outsideAction(googleEmailChanged, somebodyCame),
-  outsideAction(rotateProviderKeys, somebodyCame),
-  outsideAction(clearProviderFaults, ({ store }) =>
-    OAUTH_PROVIDER_IDS.some(
-      (id) => store.idps[id].faults() !== NO_PROVIDER_FAULTS
-    )
+const provider = () => fc.constantFrom(...OAUTH_PROVIDER_IDS);
+export const googleEmailChanged = outsideAction('googleEmailChanged', {
+  weight: 0.3,
+  enabled: somebodyCame,
+  sample: (s) => arbEmail(s, 'google'),
+  perform: googleEmailChangedFlow,
+});
+export const rotateProviderKeys = outsideAction('rotateProviderKeys', {
+  weight: 0.5,
+  enabled: somebodyCame,
+  sample: provider,
+  perform: rotateKeysFlow,
+});
+export const clearProviderFaults = outsideAction<OauthProviderId>(
+  'clearProviderFaults',
+  {
+    weight: 2,
+    enabled: ({ store }) =>
+      OAUTH_PROVIDER_IDS.some(
+        (id) => store.idps[id].faults() !== NO_PROVIDER_FAULTS
+      ),
+    sample: provider,
+    perform: (world, id) => setFaultsFlow(world, id, null),
+  }
+);
+export const setProviderFault = outsideAction<string>('setProviderFault', {
+  weight: 1,
+  sample: () => fc.constantFrom(...Object.keys(AUTH_FAULTS)),
+  perform: (world, name) => {
+    const fault = AUTH_FAULTS[name];
+    if (fault === undefined) throw new Error(`Unknown provider fault ${name}`);
+    setFaultsFlow(world, fault.provider, fault.patch);
+  },
+});
+
+export const appleConsentRevoked = defineAction<SignInWorld, [string]>({
+  name: 'appleConsentRevoked',
+  weight: whileHeld(12, 3),
+  enabled: appleIsUsed,
+  sample: sample(appleEmail),
+  act: (world, email) =>
+    atApple(world, email, {
+      kind: 'consent-ended',
+      tell: appleConsentRevokedFlow,
+    }),
+});
+
+export const appleAccountDeleted = defineAction<SignInWorld, [string]>({
+  name: 'appleAccountDeleted',
+  weight: whileHeld(2, 0.6),
+  enabled: appleIsUsed,
+  sample: sample(appleEmail),
+  act: (world, email) =>
+    atApple(world, email, {
+      kind: 'apple-account-deleted',
+      tell: appleAccountDeletedFlow,
+    }),
+});
+
+export const appleRelayForwarding = defineAction<
+  SignInWorld,
+  [{ readonly email: string; readonly forwarding: boolean }]
+>({
+  name: 'appleRelayForwarding',
+  weight: whileHeld(12, 1.5),
+  enabled: appleIsUsed,
+  sample: sample((world) =>
+    fc.record({ email: somebody(world, 'apple'), forwarding: fc.boolean() })
   ),
+  act: (world, { email, forwarding }) => forwardsMail(world, email, forwarding),
+});
+
+export const startSigningIn = defineAction<SignInWorld, [string]>({
+  name: 'startSigningIn',
+  sample: sample(anyDevice),
+  act: async (world, id) => {
+    requireActor(world.clients, id).offered = await signInMethodsOffered(world);
+  },
+});
+
+const migrateSchema = defineAction<SignInWorld>({
+  name: 'migrateSchema',
+  weight: 0.2,
+  act: (world) =>
+    outside(world, NO_ACT, () =>
+      migrateAuthSchema(world.store.fabric, world.store.sql)
+    ),
+});
+
+export const fetchAuth = defineAction<
+  SignInWorld,
+  [{ readonly path: string; readonly init?: RequestInit }]
+>({
+  name: 'fetchAuth',
+  weight: 0.3,
+  sample: () =>
+    gen(
+      fc.record({ path: fc.constantFrom('/auth/providers', '/auth/session') })
+    ),
+  act: async (world, { path, init }) => {
+    await outside(world, NO_ACT, async () => {
+      world.lastStatus = (await world.store.fetch(path, init)).status;
+    });
+  },
+});
+
+export const SIGN_IN_EVENTS = [
+  appleConsentRevoked,
+  appleAccountDeleted,
+  appleRelayForwarding,
+  googleEmailChanged,
+  rotateProviderKeys,
+  clearProviderFaults,
+  startSigningIn,
+  migrateSchema,
+  fetchAuth,
   defineAction<SignInWorld, [number]>({
     name: 'timePasses',
     weight: 1.5,
@@ -268,25 +407,36 @@ function cameBack({ notices, trouble }: SignInWorld): boolean {
   });
 }
 
+export const setOnline = defineAction<
+  SignInWorld,
+  [{ readonly clientId: string; readonly online: boolean }]
+>({
+  name: 'setOnline',
+  weight: 1,
+  sample: sample((world) =>
+    fc.record({
+      clientId: fc.oneof(anyDevice(world), offline(world)),
+      online: fc.boolean(),
+    })
+  ),
+  act: ({ clients }, { clientId, online }) => {
+    const actor = clients.get(clientId);
+    if (actor !== undefined) actor.online = online;
+  },
+});
+
+export const mailWorks = defineAction<SignInWorld, [boolean]>({
+  name: 'mailWorks',
+  weight: 0.4,
+  sample: () => gen(fc.constantFrom(true, true, false)),
+  act: ({ store }, works) => {
+    store.mail.available = works;
+  },
+});
+
 export const SIGN_IN_TROUBLE = [
-  outsideAction(setProviderFault),
-  defineAction<
-    SignInWorld,
-    [{ readonly clientId: string; readonly online: boolean }]
-  >({
-    name: 'setOnline',
-    weight: 1,
-    sample: sample((world) =>
-      fc.record({
-        clientId: fc.oneof(anyDevice(world), offline(world)),
-        online: fc.boolean(),
-      })
-    ),
-    act: ({ clients }, { clientId, online }) => {
-      const actor = clients.get(clientId);
-      if (actor !== undefined) actor.online = online;
-    },
-  }),
+  setProviderFault,
+  setOnline,
   defineAction<SignInWorld, [RequestTrouble & { readonly device: string }]>({
     name: 'requestTrouble',
     weight: 2,
@@ -353,7 +503,7 @@ export const SIGN_IN_TROUBLE = [
     act: async (world, index) => {
       const { waiting } = world.notices;
       const [notice] = waiting.splice(index % Math.max(1, waiting.length), 1);
-      if (notice !== undefined) await deliver(world, notice);
+      if (notice !== undefined) await deliverNotice(world, notice);
     },
   }),
   defineAction<SignInWorld, [number]>({
@@ -364,15 +514,8 @@ export const SIGN_IN_TROUBLE = [
     act: async (world, back) => {
       const { sent } = world.notices;
       const notice = sent.at(-1 - (back % Math.max(1, sent.length)));
-      if (notice !== undefined) await deliver(world, notice);
+      if (notice !== undefined) await deliverNotice(world, notice);
     },
   }),
-  defineAction<SignInWorld, [boolean]>({
-    name: 'mailWorks',
-    weight: 0.4,
-    sample: () => gen(fc.constantFrom(true, true, false)),
-    act: ({ store }, works) => {
-      store.mail.available = works;
-    },
-  }),
+  mailWorks,
 ] as const;

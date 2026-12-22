@@ -77,6 +77,8 @@ Use this outline before implementation and update it with the results. Respect t
 
 For new model drivers register the route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The specification verifier checks that the route cites its owning feature. The runner hashes both model documents in each affected partition. On completing a route, the driver records its name and the model revision on the scenario. Only a successful scenario, including cleanup, can supply this evidence. The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires these observations for every declared route and every required variant of its feature. A missing product driver leaves an open question for the owner and prevents certification. The chart alone cannot establish that a product rule is intended. Verify that each proposed outcome has an independent observable effect before connecting it.
 
+[Sign-in examples](EXPLORATORY_AND_REGRESSION_TESTING.md#sign-in) assert each Then before the simulator recovers and checks the final state.
+
 ## Product acceptance evidence
 
 At feature completion, run `bun run walkthrough:changed --list` (use `--base=<commit>` for committed changes) and `bun run walkthrough:coverage <feature>`. Include affected peers, observers, permissions and device variants. Add or revise plans for changed behavior. Record real interactions with `bun run walkthrough:run <id> --small` or `bun run walkthrough:changed`. Keep fast tests independent. Report run IDs, verification results and gaps. Only the human reviewer can approve an execution.

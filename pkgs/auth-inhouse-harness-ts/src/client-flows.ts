@@ -8,27 +8,25 @@ import {
   expectOutcome,
   pendingTargetOf,
   sessionUserOf,
-  tally,
   violate,
 } from './checks';
 import type { Prediction, SeenIdentity } from './model';
 import {
   attachIdentity,
-  expectedUser,
   identitiesOf,
   identityKey,
   predictConfirm,
   predictSignIn,
   refreshIdentity,
-  startSession,
 } from './model';
+import { providerVerdict, seenIdentity } from './provider-grants';
+import { expectedUser, startSession } from './session-model';
 import type {
   ActorOutcome,
   ActorState,
   AuthSurface,
   ProviderAnswers,
 } from './types';
-import { providerVerdict, seenIdentity } from './world';
 
 function now(s: AuthSurface): number {
   return s.session.ports.clock.now();
@@ -90,7 +88,6 @@ export async function settlePrediction(args: {
   readonly outcome: ActorOutcome;
 }): Promise<void> {
   const { s, actor, context, seen, prediction, outcome } = args;
-  tally(s, `${context.split(' ')[1] ?? ''}:${prediction.kind}`);
   if (prediction.kind === 'error') {
     expectOutcome(s, context, outcome, { error: prediction.code });
     if (prediction.provesAccount === true) refreshIdentity(s.model, seen);

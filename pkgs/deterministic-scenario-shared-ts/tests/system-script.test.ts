@@ -1,0 +1,190 @@
+import { expect, test } from 'bun:test';
+import {
+  readReplay,
+  replayScenario,
+} from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import type { Mailbox, Trouble } from './mailbox-fixture';
+import {
+  INVARIANTS,
+  mailboxDefinition,
+  post,
+  STREET_GAPS,
+  shut,
+} from './mailbox-fixture';
+
+const SETUP = {
+  fidelity: 'in-process',
+  seed: 1,
+  input: null,
+  network: null,
+  decisions: null,
+} as const;
+
+function proven(trouble: Trouble | null) {
+  return {
+    ...mailboxDefinition(trouble, () => Promise.resolve()),
+    invariants: INVARIANTS.map((spec) => ({
+      ...spec,
+      trust: 'proven' as const,
+    })),
+  };
+}
+
+test('a script uses registered actions, records time and finishes exactly once', async () => {
+  const script = await systemTarget(proven(null)).open(SETUP);
+  const other = defineAction<Mailbox>({ name: 'shut', act: () => undefined });
+  await expect(script.apply(other)).rejects.toThrow('not registered');
+  await expect(script.apply(post, 'ann', 0)).rejects.toThrow(
+    'invalid arguments'
+  );
+  await expect(script.apply(post, 'ann', Number.NaN)).rejects.toThrow(
+    'non-finite number'
+  );
+  await expect(script.advanceTime(-1)).rejects.toThrow();
+  await script.apply(post, 'ann', 3);
+  await script.advanceTime(100);
+  expect(await script.read(({ posted }) => posted)).toBe(1);
+  await script.apply(shut);
+  await expect(script.apply(post, 'ann', 3)).rejects.toThrow('disabled');
+  const result = await script.finish();
+  await script[Symbol.asyncDispose]();
+  expect(await script.finish()).toBe(result);
+  expect(result.failure).toBeNull();
+  expect(result.scenario.steps.map(({ action }) => action)).toEqual([
+    'post',
+    'elapse',
+    'shut',
+  ]);
+  expect(result.virtualMs).toBe(1100);
+  expect(result.checks['mailbox.light-goes-out']).toBe(1);
+  await expect(script.apply(shut)).rejects.toThrow('already finished');
+});
+
+test('a failing action keeps the failing step and JSON evidence through cleanup', async () => {
+  const target = systemTarget(proven('jams'));
+  const script = await target.open(SETUP);
+  try {
+    await script.apply(post, 'ann', 8);
+    throw new Error('a jam must fail');
+  } catch (error) {
+    if (!(error instanceof ScenarioError)) throw error;
+    expect(error.outcome.failure).toMatchObject({
+      phase: 'steps',
+      step: 0,
+      action: 'post',
+    });
+    const { scenario, fingerprint } = readReplay(
+      JSON.parse(error.message.slice(error.message.indexOf('\n') + 1))
+    );
+    expect(
+      (await replayScenario(target, scenario, null)).failure?.fingerprint
+    ).toBe(fingerprint ?? undefined);
+    expect(await script.finish()).toBe(error.outcome);
+    await script[Symbol.asyncDispose]();
+  }
+});
+
+test('only proven invariants gate authored steps, while exploration can challenge provisional ones', async () => {
+  const target = systemTarget(
+    mailboxDefinition('drops-long-letters', () => Promise.resolve())
+  );
+  const script = await target.open(SETUP);
+  await script.apply(post, 'ann', 8);
+  const result = await script.finish();
+  expect(result.failure).toBeNull();
+  expect(Object.values(result.checks)).toEqual([0, 0, 0]);
+  expect(
+    (await replayScenario(target, result.scenario, null)).failure?.invariant
+  ).toBe('mailbox.everything-arrives');
+});
+
+test('gaps reject authored commands and give unobservable invariants no credit', async () => {
+  const target = systemTarget({
+    ...proven('leaves-the-light-on'),
+    gaps: { 'in-process': STREET_GAPS },
+  });
+  await expect(
+    target.open({ ...SETUP, fidelity: 'localhost' })
+  ).rejects.toThrow('does not run');
+  const script = await target.open(SETUP);
+  await expect(script.apply(shut)).rejects.toThrow(
+    'only the postman has a key'
+  );
+  const result = await script.finish();
+  expect(result.failure).toBeNull();
+  expect(result.unsupported).toEqual(STREET_GAPS.observations);
+  await expect(
+    replayScenario(
+      target,
+      {
+        ...result.scenario,
+        steps: [{ action: 'shut', args: [] }],
+      },
+      null
+    )
+  ).rejects.toThrow('only the postman has a key');
+  await expect(
+    replayScenario(
+      target,
+      {
+        ...result.scenario,
+        fidelity: 'localhost',
+      },
+      null
+    )
+  ).rejects.toThrow('does not run');
+  expect(result.checks['mailbox.light-goes-out']).toBe(0);
+  expect(result.features).not.toContain('inv:mailbox.light-goes-out');
+});
+
+test('a missing runtime capability excludes both kernel properties and direct checks', async () => {
+  const definition = proven('leaves-the-light-on');
+  const target = systemTarget({
+    ...definition,
+    runtimes: { localhost: 'limited' },
+    settle: () => undefined,
+    invariants: definition.invariants.map((spec) => ({
+      ...spec,
+      needs: ['virtualTime'],
+    })),
+  });
+  const script = await target.open({ ...SETUP, fidelity: 'localhost' });
+  const result = await script.finish();
+  const replayed = await replayScenario(target, result.scenario, null);
+  for (const outcome of [result, replayed]) {
+    expect(outcome.failure).toBeNull();
+    expect(Object.values(outcome.checks)).toEqual([0, 0, 0]);
+    expect(outcome.unsupported?.['mailbox.nothing-invented']).toBe(
+      'runtime lacks virtualTime'
+    );
+    expect(outcome.unsupported?.['mailbox.light-goes-out']).toBe(
+      'runtime lacks virtualTime'
+    );
+  }
+});
+
+test('a failed initial observation still disposes the opened system', async () => {
+  let closed = 0;
+  const target = systemTarget({
+    ...proven(null),
+    observe: ({ session }) => {
+      session.onDispose(() => {
+        closed += 1;
+      });
+      throw new Error('cannot see the mailbox');
+    },
+  });
+  await expect(target.open(SETUP)).rejects.toThrow('cannot see the mailbox');
+  expect(closed).toBe(1);
+});
+
+test('disposal surfaces a failed closed check', async () => {
+  const script = await systemTarget(proven('leaves-the-light-on')).open(SETUP);
+  await expect(script[Symbol.asyncDispose]()).rejects.toThrow(
+    'mailbox.light-goes-out'
+  );
+  expect((await script.finish()).failure?.phase).toBe('close');
+});

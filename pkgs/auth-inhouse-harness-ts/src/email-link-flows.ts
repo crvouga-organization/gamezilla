@@ -4,18 +4,17 @@ import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import { runClient } from './actor';
 import { expectOutcome, violate } from './checks';
 import { settlePrediction } from './client-flows';
-import type { SeenIdentity } from './model';
 import {
   admitEmailLinkRequest,
-  endToken,
   issueEmailLink,
   mailboxAddress,
   mailboxIdentity,
-  predictConfirm,
-  predictSignIn,
   spendEmailLink,
-} from './model';
+} from './email-link-model';
+import type { SeenIdentity } from './model';
+import { predictConfirm, predictSignIn } from './model';
 import { exampleAppServes } from './relying-party';
+import { endToken } from './session-model';
 import type { ActorOutcome, ActorState, AuthSurface } from './types';
 
 type Expected = 'ok' | 'failed' | { readonly error: string };

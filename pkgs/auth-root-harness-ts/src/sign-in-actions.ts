@@ -1,34 +1,38 @@
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/actions';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
-  confirmPendingLink,
-  declinePendingLink,
-  linkProvider,
-  prepareLink,
-  signIn,
-  signOut,
-  signOutEverywhere,
-  stealBearer,
-  unlinkProvider,
-} from '@pkgs/auth-root-harness-ts/actions';
+  linkFlow,
+  prepareLinkFlow,
+  signOutEverywhereFlow,
+  signOutFlow,
+  stealBearerFlow,
+  unlinkFlow,
+} from '@pkgs/auth-inhouse-harness-ts/account-flows';
 import {
-  openEmailLinkNumber,
-  requestEmailLink,
-  requestEmailLinkAsProof,
-} from '@pkgs/auth-root-harness-ts/email-link-actions';
-import { identityKey } from '@pkgs/auth-root-harness-ts/model';
-import type { ActorState, AuthSurface } from '@pkgs/auth-root-harness-ts/types';
-import { seenIdentity } from '@pkgs/auth-root-harness-ts/world';
+  confirmPendingFlow,
+  declinePendingFlow,
+  signInFlow,
+} from '@pkgs/auth-inhouse-harness-ts/client-flows';
+import {
+  openEmailLinkFlow,
+  requestEmailLinkFlow,
+} from '@pkgs/auth-inhouse-harness-ts/email-link-flows';
+import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
+import { seenIdentity } from '@pkgs/auth-inhouse-harness-ts/provider-grants';
+import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
+import { requireActor } from '@pkgs/auth-inhouse-harness-ts/types';
+import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { Action } from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import fc from 'fast-check';
 import { SIGN_IN_EVENTS, SIGN_IN_TROUBLE } from './sign-in-events';
-import { somebodyIsIn } from './sign-in-moments';
+import { asked, somebodyIsIn } from './sign-in-moments';
+import type { ProviderStepArgs } from './sign-in-people';
 import {
   account,
   anyDevice,
   anyOf,
-  asked,
+  arbConfirmStep,
   atProvider,
   mailbox,
 } from './sign-in-people';
@@ -62,11 +66,16 @@ function noteTicket(
 }
 
 function onDevice<A>(
-  action: Action<AuthSurface, [A]>,
+  name: string,
   deviceOf: (args: A) => string,
   how: {
     readonly describe: Described<A>;
-    readonly sample?: (world: SignInWorld) => fc.Arbitrary<A>;
+    readonly perform: (
+      world: SignInWorld,
+      args: A,
+      actor: ActorState
+    ) => Promise<void>;
+    readonly sample: (world: SignInWorld) => fc.Arbitrary<A>;
     readonly enabled?: (world: SignInWorld) => boolean;
     readonly possible?: (
       world: SignInWorld,
@@ -77,16 +86,11 @@ function onDevice<A>(
     readonly weight?: number | ((world: SignInWorld) => number);
   }
 ): Action<SignInWorld, [A]> {
-  const given = how.sample;
   return defineAction<SignInWorld, [A]>({
-    name: action.name,
-    enabled: how.enabled ?? action.enabled,
-    weight: how.weight ?? action.weight,
-    ...(given === undefined
-      ? action.sample === undefined
-        ? {}
-        : { sample: action.sample }
-      : { sample: (world) => gen(given(world)) }),
+    name,
+    ...(how.enabled === undefined ? {} : { enabled: how.enabled }),
+    weight: how.weight ?? 1,
+    sample: (world) => gen(how.sample(world)),
     act: async (world, args) => {
       const id = deviceOf(args);
       const device = world.devices.get(id);
@@ -103,7 +107,7 @@ function onDevice<A>(
         perform: async () => {
           actor.last = null;
           if (how.possible?.(world, args, actor) === false) return false;
-          await action.act(world, args);
+          await how.perform(world, args, actor);
           if (how.ticket !== undefined)
             noteTicket(how.ticket, world, device, actor);
           return reportedSuccess(actor);
@@ -147,37 +151,77 @@ function parkedOn(
 const clientOf = ({ clientId }: { readonly clientId: string }) => clientId;
 const itself = (id: string) => id;
 
-const SIGNING_IN = [
-  onDevice(signIn, clientOf, {
-    weight: 9,
-    sample: (world) => atProvider(world, anyDevice(world)),
-    describe: async (world, args) => ({
-      kind: 'prove',
-      proves: await provenBy(world, args),
-    }),
+type EmailLinkArgs = { readonly clientId: string; readonly email: string };
+type MailNumber = { readonly clientId: string; readonly number: number };
+type RemoveMethod = {
+  readonly clientId: string;
+  readonly provider: SignInMethodId;
+};
+type Theft = { readonly from: string; readonly to: string };
+
+export const signIn = onDevice<ProviderStepArgs>('signIn', clientOf, {
+  perform: (world, { provider, answers }, actor) =>
+    signInFlow(world, actor, provider, answers),
+  weight: 9,
+  sample: (world) => atProvider(world, anyDevice(world)),
+  describe: async (world, args) => ({
+    kind: 'prove',
+    proves: await provenBy(world, args),
   }),
-  onDevice(confirmPendingLink, clientOf, {
+});
+
+export const confirmPendingLink = onDevice<ProviderStepArgs>(
+  'confirmPendingLink',
+  clientOf,
+  {
+    perform: (world, { provider, answers }, actor) =>
+      confirmPendingFlow(world, actor, provider, answers),
+    enabled: (world) => asked(world).length > 0,
+    sample: arbConfirmStep,
     weight: 14,
     describe: async (world, args, actor) => ({
       kind: 'prove',
       proves: await provenBy(world, args),
       ...parkedOn(world, actor.pendingLink?.token ?? null),
     }),
-  }),
-  onDevice(declinePendingLink, itself, {
+  }
+);
+
+export const declinePendingLink = onDevice<string>(
+  'declinePendingLink',
+  itself,
+  {
+    perform: (world, _id, actor) => declinePendingFlow(world, actor),
+    enabled: (world) => asked(world).length > 0,
+    sample: (world) =>
+      fc.constantFrom(...asked(world).map((actor) => actor.id)),
     weight: 7,
     describe: (world, _id, actor) => ({
       kind: 'separate',
       ...parkedOn(world, actor.pendingLink?.token ?? null),
     }),
-  }),
-  onDevice(requestEmailLink, clientOf, {
+  }
+);
+
+export const requestEmailLink = onDevice<EmailLinkArgs>(
+  'requestEmailLink',
+  clientOf,
+  {
+    perform: (world, { email }, actor) =>
+      requestEmailLinkFlow(world, actor, { email, prove: false }),
     weight: 3,
     sample: (world) =>
       fc.record({ clientId: anyDevice(world), email: mailbox(world) }),
     describe: () => ({}),
-  }),
-  onDevice(requestEmailLinkAsProof, clientOf, {
+  }
+);
+
+export const requestEmailLinkAsProof = onDevice<EmailLinkArgs>(
+  'requestEmailLinkAsProof',
+  clientOf,
+  {
+    perform: (world, { email }, actor) =>
+      requestEmailLinkFlow(world, actor, { email, prove: true }),
     weight: 7,
     enabled: (world) => asked(world).length > 0,
     sample: (world) =>
@@ -191,8 +235,19 @@ const SIGNING_IN = [
     describe: (_world, _args, actor) => ({
       question: actor.pendingLink?.token ?? null,
     }),
-  }),
-  onDevice(openEmailLinkNumber, clientOf, {
+  }
+);
+
+export const openEmailLinkNumber = onDevice<MailNumber>(
+  'openEmailLinkNumber',
+  clientOf,
+  {
+    perform: (world, { number }, actor) =>
+      openEmailLinkFlow(
+        world,
+        actor,
+        present(world.store.inbox.all()[number - 1], 'requested email link')
+      ),
     weight: 4,
     enabled: ({ store }) => store.inbox.all().length > 0,
     sample: (world) =>
@@ -215,8 +270,8 @@ const SIGNING_IN = [
         ...parkedOn(world, link?.pendingToken ?? null),
       };
     },
-  }),
-] as const;
+  }
+);
 
 const eraseAccount = defineAction<SignInWorld, [string]>({
   name: 'eraseAccount',
@@ -248,8 +303,12 @@ const eraseAccount = defineAction<SignInWorld, [string]>({
   },
 });
 
-const KEEPING = [
-  onDevice(linkProvider, clientOf, {
+export const linkProvider = onDevice<ProviderStepArgs>(
+  'linkProvider',
+  clientOf,
+  {
+    perform: (world, { provider, answers }, actor) =>
+      linkFlow(world, actor, provider, answers),
     ticket: 'spent',
     weight: 5,
     enabled: somebodyIsIn,
@@ -258,13 +317,22 @@ const KEEPING = [
       kind: 'connect',
       proves: await provenBy(world, args),
     }),
-  }),
-  onDevice(prepareLink, itself, {
-    ticket: 'prepared',
-    enabled: somebodyIsIn,
-    describe: () => ({}),
-  }),
-  onDevice(unlinkProvider, clientOf, {
+  }
+);
+
+export const prepareLink = onDevice<string>('prepareLink', itself, {
+  perform: (world, _id, actor) => prepareLinkFlow(world, actor),
+  sample: account,
+  ticket: 'prepared',
+  enabled: somebodyIsIn,
+  describe: () => ({}),
+});
+
+export const unlinkProvider = onDevice<RemoveMethod>(
+  'unlinkProvider',
+  clientOf,
+  {
+    perform: (world, { provider }, actor) => unlinkFlow(world, actor, provider),
     weight: 3,
     enabled: somebodyIsIn,
     sample: (world) =>
@@ -273,21 +341,51 @@ const KEEPING = [
         provider: fc.constantFrom('google', 'apple', 'email'),
       }),
     describe: (_world, { provider }) => ({ kind: 'remove', provider }),
-  }),
-  onDevice(signOut, itself, {
-    weight: ({ server }) => (server.isExpected() ? 9 : 2),
-    enabled: somebodyIsIn,
-    sample: account,
-    describe: () => ({ kind: 'sign-out' }),
-  }),
-  onDevice(signOutEverywhere, itself, {
-    enabled: somebodyIsIn,
-    describe: () => ({ kind: 'sign-out-everywhere' }),
-  }),
-  onDevice(stealBearer, ({ to }) => to, {
-    enabled: somebodyIsIn,
-    describe: (_world, { from }) => ({ kind: 'steal', from }),
-  }),
+  }
+);
+
+export const signOut = onDevice<string>('signOut', itself, {
+  perform: (world, _id, actor) => signOutFlow(world, actor),
+  weight: ({ server }) => (server.isExpected() ? 9 : 2),
+  enabled: somebodyIsIn,
+  sample: account,
+  describe: () => ({ kind: 'sign-out' }),
+});
+
+export const signOutEverywhere = onDevice<string>('signOutEverywhere', itself, {
+  perform: (world, _id, actor) => signOutEverywhereFlow(world, actor),
+  sample: account,
+  enabled: somebodyIsIn,
+  describe: () => ({ kind: 'sign-out-everywhere' }),
+});
+
+export const stealBearer = onDevice<Theft>('stealBearer', ({ to }) => to, {
+  perform: async (world, { from, to }, actor) => {
+    if (from !== to)
+      await stealBearerFlow(world, requireActor(world.clients, from), actor);
+  },
+  weight: 0.5,
+  sample: (world) =>
+    fc.record({ from: anyDevice(world), to: anyDevice(world) }),
+  enabled: somebodyIsIn,
+  describe: (_world, { from }) => ({ kind: 'steal', from }),
+});
+
+const SIGNING_IN = [
+  signIn,
+  confirmPendingLink,
+  declinePendingLink,
+  requestEmailLink,
+  requestEmailLinkAsProof,
+  openEmailLinkNumber,
+] as const;
+const KEEPING = [
+  linkProvider,
+  prepareLink,
+  unlinkProvider,
+  signOut,
+  signOutEverywhere,
+  stealBearer,
   eraseAccount,
 ] as const;
 

@@ -1,3 +1,4 @@
+import type { ActorState } from '@pkgs/auth-inhouse-harness-ts/types';
 import type { SignInWorld } from './sign-in-world';
 
 export function whoIsIn({ clients }: SignInWorld): readonly string[] {
@@ -19,3 +20,9 @@ export const appleIsUsed = ({ trouble }: SignInWorld): boolean =>
 
 export const hasStarted = ({ trouble }: SignInWorld): boolean =>
   trouble.last !== null;
+
+export function asked({ clients }: SignInWorld): readonly ActorState[] {
+  return [...clients.values()].filter(
+    ({ pendingLink }) => pendingLink !== null
+  );
+}

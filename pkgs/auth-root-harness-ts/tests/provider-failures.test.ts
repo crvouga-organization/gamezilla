@@ -1,23 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/actions';
+import {
+  accountsOnRecord,
+  lastOutcome,
+  signedInUser,
+} from '@pkgs/auth-inhouse-harness-ts/reads';
+import { signIn, signOut } from '@pkgs/auth-root-harness-ts/sign-in-actions';
 import {
   AUTH_FAULTS,
   clearProviderFaults,
   rotateProviderKeys,
   setProviderFault,
-  signIn,
-  signOut,
-} from '@pkgs/auth-root-harness-ts/actions';
-import {
-  accountsOnRecord,
-  auth,
-  lastOutcome,
-  signedInUser,
-} from '@pkgs/auth-root-harness-ts/system';
-import type { AuthSurface } from '@pkgs/auth-root-harness-ts/types';
+} from '@pkgs/auth-root-harness-ts/sign-in-events';
+import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
+import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 
 const BOOT_TIMEOUT_MS = 30_000;
 const DEVICE = 'c0';
@@ -35,11 +34,8 @@ function signInWith(provider: OauthProviderId): ProviderStepArgs {
   };
 }
 
-async function open(seed: string): Promise<Run<AuthSurface>> {
-  return await auth.run({
-    seed,
-    args: { fabric: 'emulates-sqlite', clientCount: 1 },
-  });
+async function open(seed: string): Promise<SystemScript<SignInWorld>> {
+  return await SIGN_IN_TARGET.open(signInSetup(seed, 1));
 }
 
 const FAILURES: readonly (readonly [string, OauthProviderId])[] = [

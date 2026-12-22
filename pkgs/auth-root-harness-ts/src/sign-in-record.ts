@@ -1,7 +1,10 @@
+import { identityKey } from '@pkgs/auth-inhouse-harness-ts/model';
+import { AUTH_SYSTEM_SECRET } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import type {
+  ActorState,
+  AuthStore,
+} from '@pkgs/auth-inhouse-harness-ts/types';
 import { hashAuthSecret } from '@pkgs/auth-inhouse-shared-ts/token-hash';
-import { identityKey } from '@pkgs/auth-root-harness-ts/model';
-import { AUTH_SYSTEM_SECRET } from '@pkgs/auth-root-harness-ts/relying-party';
-import type { ActorState, AuthStore } from '@pkgs/auth-root-harness-ts/types';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export type Method = {

@@ -12,16 +12,14 @@ import { expectedUserOf } from './client-flows';
 import type { Prediction, SeenIdentity } from './model';
 import {
   attachIdentity,
-  endToken,
-  endUserSessions,
   identitiesOf,
   identityKey,
   predictLink,
   refreshIdentity,
-  startSession,
 } from './model';
+import { providerVerdict, seenIdentity } from './provider-grants';
+import { endToken, endUserSessions, startSession } from './session-model';
 import type { ActorState, AuthSurface, ProviderAnswers } from './types';
-import { providerVerdict, seenIdentity } from './world';
 
 const TICKET_MARGIN_MS = 60_000;
 

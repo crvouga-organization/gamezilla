@@ -18,7 +18,7 @@ import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
 import type { Rng } from './rng';
 import type { Run, RunInternal } from './run-types';
-import type { Session } from './runtime-types';
+import type { Capability, Session } from './runtime-types';
 
 type ArgsOption<Args> = [Args] extends [void]
   ? { readonly args?: undefined }
@@ -35,6 +35,9 @@ export type OpenRunRequest = {
   readonly runtime: RuntimeOption | undefined;
   readonly args: unknown;
   readonly decisions?: DecisionPlan | undefined;
+  readonly propertiesFor?: (
+    caps: ReadonlySet<Capability>
+  ) => ReadonlySet<string>;
 };
 
 const ELAPSE_ACTION = 'elapse';
@@ -281,7 +284,13 @@ export async function openRun<S>(
     const surface: S = await system.create(session, systemArgs);
 
     const registry = getSystemRegistry(system);
-    const monitors = await bootMonitors(registry.properties, surface);
+    const selected = request.propertiesFor?.(session.caps);
+    const monitors = await bootMonitors(
+      selected === undefined
+        ? registry.properties
+        : registry.properties.filter(({ name }) => selected.has(name)),
+      surface
+    );
     const v0 = await resumeMonitors(monitors, surface, 0);
     if (v0.length > 0) throw present(v0[0], 'v0[0]');
     return buildRun({

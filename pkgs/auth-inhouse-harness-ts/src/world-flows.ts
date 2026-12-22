@@ -2,12 +2,13 @@ import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import { violate } from './checks';
-import { endUserSessions, identitiesOf, identityKey } from './model';
+import { identitiesOf, identityKey } from './model';
+import { grantOf } from './provider-grants';
+import { APPLE_CLIENT_ID } from './provider-settings';
 import type { ProviderFaults } from './providers';
 import { accountAt, NO_PROVIDER_FAULTS } from './providers';
-import { APPLE_CLIENT_ID } from './relying-party';
+import { endUserSessions } from './session-model';
 import type { AuthSurface } from './types';
-import { grantOf } from './world';
 
 async function appleAdmin(
   s: AuthSurface,
@@ -71,8 +72,10 @@ export async function appleAccountDeletedFlow(
 
 export async function appleRelayForwardingFlow(
   s: AuthSurface,
-  email: string,
-  forwarding: boolean
+  {
+    email,
+    forwarding,
+  }: { readonly email: string; readonly forwarding: boolean }
 ): Promise<void> {
   const account = await appleAccount(s, email);
   if (account === null) return;

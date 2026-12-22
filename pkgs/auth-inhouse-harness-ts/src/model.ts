@@ -1,9 +1,3 @@
-import {
-  AUTH_EMAIL_LINK_REQUEST_LIMIT,
-  AUTH_EMAIL_LINK_TTL_MS,
-  AUTH_EMAIL_LINK_WINDOW_MS,
-  AUTH_SESSION_TTL_MS,
-} from '@pkgs/auth-inhouse-shared-ts/auth-constants';
 import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
@@ -163,69 +157,6 @@ export function predictConfirm(
   return { kind: 'linked', userIds: [known.userId] };
 }
 
-const ADDRESS_MAX_LENGTH = 254;
-const ADDRESS_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export function mailboxAddress(typed: string): string | null {
-  const address = typed.trim().toLowerCase();
-  return address.length <= ADDRESS_MAX_LENGTH && ADDRESS_SHAPE.test(address)
-    ? address
-    : null;
-}
-
-export function mailboxIdentity(email: string): SeenIdentity {
-  return {
-    provider: 'email',
-    sub: email,
-    email,
-    verified: true,
-    isPrivate: false,
-  };
-}
-
-export function admitEmailLinkRequest(
-  model: AuthModel,
-  email: string,
-  nowMs: number
-): boolean {
-  const known = model.emailLinkRequests.get(email);
-  const lapsed =
-    known === undefined ||
-    known.windowStartedAtMs <= nowMs - AUTH_EMAIL_LINK_WINDOW_MS;
-  const next = lapsed
-    ? { windowStartedAtMs: nowMs, count: 1 }
-    : { ...known, count: known.count + 1 };
-  model.emailLinkRequests.set(email, next);
-  return next.count <= AUTH_EMAIL_LINK_REQUEST_LIMIT;
-}
-
-export function issueEmailLink(
-  model: AuthModel,
-  token: string,
-  link: Omit<ModelEmailLink, 'expiresAtMs' | 'spent'> & {
-    readonly nowMs: number;
-  }
-): void {
-  model.emailLinks.set(token, {
-    email: link.email,
-    pendingToken: link.pendingToken,
-    expiresAtMs: link.nowMs + AUTH_EMAIL_LINK_TTL_MS,
-    spent: false,
-  });
-}
-
-export function spendEmailLink(
-  model: AuthModel,
-  token: string,
-  nowMs: number
-): ModelEmailLink | null {
-  const link = model.emailLinks.get(token);
-  if (link === undefined) return null;
-  const works = !link.spent && link.expiresAtMs > nowMs;
-  link.spent = true;
-  return works ? link : null;
-}
-
 export function attachIdentity(
   model: AuthModel,
   userId: string,
@@ -243,42 +174,4 @@ export function refreshIdentity(model: AuthModel, seen: SeenIdentity): void {
   const known = model.identities.get(key);
   if (known !== undefined)
     model.identities.set(key, { ...seen, userId: known.userId });
-}
-
-export function startSession(
-  model: AuthModel,
-  actorId: string,
-  session: {
-    readonly userId: string;
-    readonly token: string;
-    readonly nowMs: number;
-  }
-): void {
-  model.sessions.set(actorId, {
-    userId: session.userId,
-    token: session.token,
-    expiresAtMs: session.nowMs + AUTH_SESSION_TTL_MS,
-  });
-}
-
-export function endToken(model: AuthModel, token: string): void {
-  for (const [actorId, session] of model.sessions) {
-    if (session.token === token) model.sessions.delete(actorId);
-  }
-}
-
-export function endUserSessions(model: AuthModel, userId: string): void {
-  for (const [actorId, session] of model.sessions) {
-    if (session.userId === userId) model.sessions.delete(actorId);
-  }
-}
-
-export function expectedUser(
-  model: AuthModel,
-  actorId: string,
-  nowMs: number
-): string | null {
-  const session = model.sessions.get(actorId);
-  if (session === undefined || session.expiresAtMs <= nowMs) return null;
-  return session.userId;
 }

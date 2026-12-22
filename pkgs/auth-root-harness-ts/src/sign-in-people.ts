@@ -1,10 +1,12 @@
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/actions';
-import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-root-harness-ts/relying-party';
-import type { ActorState } from '@pkgs/auth-root-harness-ts/types';
+import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import type {
+  AuthSurface,
+  ProviderAnswers,
+} from '@pkgs/auth-inhouse-harness-ts/types';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import fc from 'fast-check';
-import { whoIsIn } from './sign-in-moments';
+import { asked, whoIsIn } from './sign-in-moments';
 import type { SignInWorld } from './sign-in-world';
 
 function deviceIds({ clients }: SignInWorld): readonly string[] {
@@ -103,12 +105,6 @@ export function atProvider(
   );
 }
 
-export function asked({ clients }: SignInWorld): readonly ActorState[] {
-  return [...clients.values()].filter(
-    ({ pendingLink }) => pendingLink !== null
-  );
-}
-
 export const mailbox = ({ cast }: SignInWorld) =>
   fc.oneof(
     { weight: 12, arbitrary: anyOf(cast) },
@@ -121,3 +117,108 @@ export const mailbox = ({ cast }: SignInWorld) =>
       ),
     }
   );
+
+export type ProviderStepArgs = {
+  readonly clientId: string;
+  readonly provider: OauthProviderId;
+  readonly answers: ProviderAnswers;
+};
+
+const GHOST_EMAIL = 'ghost@nowhere.test';
+
+function arbProvider(): fc.Arbitrary<OauthProviderId> {
+  return fc.constantFrom(...OAUTH_PROVIDER_IDS);
+}
+
+export function arbEmail(
+  s: AuthSurface,
+  provider: OauthProviderId
+): fc.Arbitrary<string> {
+  const shared = s.directory[provider].filter((email) =>
+    OAUTH_PROVIDER_IDS.every((other) => s.directory[other].includes(email))
+  );
+  return fc.oneof(
+    {
+      weight: 1,
+      arbitrary: fc.constantFrom(...s.directory[provider], GHOST_EMAIL),
+    },
+    ...(shared.length === 0
+      ? []
+      : [{ weight: 2, arbitrary: fc.constantFrom(...shared) }])
+  );
+}
+
+function arbAnswers(
+  s: AuthSurface,
+  provider: OauthProviderId
+): fc.Arbitrary<ProviderAnswers> {
+  return fc.record({
+    email: arbEmail(s, provider),
+    consent: fc.constantFrom<'allow' | 'deny'>(
+      'allow',
+      'allow',
+      'allow',
+      'deny'
+    ),
+    emailChoice: fc.constantFrom<'share' | 'hide'>('share', 'hide'),
+  });
+}
+
+function arbProviderStep(
+  s: AuthSurface,
+  ids: readonly string[]
+): fc.Arbitrary<ProviderStepArgs> {
+  return fc
+    .record({
+      clientId: fc.constantFrom(...ids),
+      provider: arbProvider(),
+    })
+    .chain(({ clientId, provider }) =>
+      arbAnswers(s, provider).map((answers) => ({
+        clientId,
+        provider,
+        answers,
+      }))
+    );
+}
+
+export function arbConfirmStep(s: SignInWorld): fc.Arbitrary<ProviderStepArgs> {
+  const waiting = asked(s);
+  const suggested = waiting.flatMap(
+    ({ id: clientId, pendingLink: pending }) => {
+      if (pending === null) return [];
+      return pending.providers.flatMap((provider) =>
+        pending.emails.map((email) => ({ clientId, provider, email }))
+      );
+    }
+  );
+  const guided =
+    suggested.length === 0
+      ? []
+      : [
+          {
+            weight: 3,
+            arbitrary: fc
+              .constantFrom(...suggested)
+              .map(({ clientId, provider, email }) => ({
+                clientId,
+                provider,
+                answers: {
+                  email,
+                  consent: 'allow' as const,
+                  emailChoice: 'share' as const,
+                },
+              })),
+          },
+        ];
+  return fc.oneof(
+    {
+      weight: 1,
+      arbitrary: arbProviderStep(
+        s,
+        waiting.map((actor) => actor.id)
+      ),
+    },
+    ...guided
+  );
+}

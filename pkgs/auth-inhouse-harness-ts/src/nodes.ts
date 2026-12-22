@@ -12,10 +12,10 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { Hono } from 'hono';
+import { APPLE_CLIENT_ID } from './provider-settings';
 import type { AuthIdps } from './providers';
 import { idpForUrl, startIdpNodes } from './providers';
 import {
-  APPLE_CLIENT_ID,
   AUTH_SYSTEM_BASE_URL,
   AUTH_SYSTEM_PATH_PREFIX,
   AUTH_SYSTEM_SECRET,
@@ -103,6 +103,7 @@ export async function startStore(
   const { ports } = session;
   const seed = Math.floor(ports.rng.fork('sql').next() * 0xffffffff) || 1;
   const sql = openSql(opts.fabric, seed);
+  session.onDispose(() => sql.disconnect());
   await migrateAuthSchema(opts.fabric, sql);
   const inbox = createEmailInboxEmulator({ accepts: exampleAppServes });
   const mail = { available: true };

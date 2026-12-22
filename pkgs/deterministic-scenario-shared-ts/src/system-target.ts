@@ -3,7 +3,8 @@ import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
-import type { ScenarioStep } from './scenario';
+import { requireSupport } from './replay';
+import type { ScenarioSetup, ScenarioStep } from './scenario';
 import type { SystemDefinition } from './system-definition';
 import {
   catalogOf,
@@ -12,6 +13,8 @@ import {
   unclaimedProperties,
 } from './system-definition';
 import { playSystem } from './system-execution';
+import type { SystemScript } from './system-script';
+import { openScript } from './system-script';
 import type { SystemSession } from './system-session';
 import { proposeStep, takeStep } from './system-session';
 import type { ScenarioSession, ScenarioTarget } from './target';
@@ -50,16 +53,20 @@ function controls<S>(session: SystemSession<S>): ScenarioSession {
   };
 }
 
+export type SystemTarget<S> = ScenarioTarget & {
+  readonly open: (setup: ScenarioSetup) => Promise<SystemScript<S>>;
+};
+
 export function systemTarget<S>(
   definition: SystemDefinition<S>
-): ScenarioTarget {
+): SystemTarget<S> {
   const unclaimed = unclaimedProperties(definition);
   if (unclaimed.length > 0)
     throw new Error(
       `${definition.id}: declare an invariant for ${unclaimed.join(', ')}`
     );
   const catalog = catalogOf(definition);
-  return {
+  const target: SystemTarget<S> = {
     id: definition.id,
     title: definition.title,
     domain: definition.domain,
@@ -79,6 +86,10 @@ export function systemTarget<S>(
     networks: definition.networks ?? {},
     elapse: definition.elapse ?? null,
     maxSteps: definition.maxSteps,
+    open: async (setup) => {
+      requireSupport(target, { ...setup, steps: [] });
+      return openScript(catalog, setup);
+    },
     play: (setup, drive, limits) =>
       playSystem({
         catalog,
@@ -87,4 +98,5 @@ export function systemTarget<S>(
         drive: (session) => drive(controls(session)),
       }),
   };
+  return target;
 }

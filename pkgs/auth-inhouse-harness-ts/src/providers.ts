@@ -8,17 +8,18 @@ import {
   type OAuthRuntime,
   type OAuthRuntimeOptions,
 } from 'emulates/oauth';
-
 import {
   APPLE_CLIENT_ID,
   APPLE_KEY_ID,
   APPLE_ORIGIN,
   APPLE_TEAM_ID,
-  EXAMPLE_APP_API,
-  EXAMPLE_APP_NAME,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   GOOGLE_ORIGIN,
+} from './provider-settings';
+import {
+  EXAMPLE_APP_API,
+  EXAMPLE_APP_NAME,
   sharedAppleKeys,
 } from './relying-party';
 

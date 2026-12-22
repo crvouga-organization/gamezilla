@@ -38,6 +38,16 @@ flowchart TB
 
 A **target** is one part of the product that scenarios can act on: its commands, invariants, faults and starting points. A **scenario** is data: a seed, commands and the decisions of the scheduler and the network. Playing it twice gives the same events, and exploration audits that. Only `exploratory-findings-server-ts` can write to GitHub, and it never loads a target.
 
+### Sign-in
+
+[The auth harness](../pkgs/auth-root-harness-ts/src/system.ts) owns `services/sign-in`. Simulator steps open this target and use `apply`, `advanceTime` and `read`. Run `bun run test:spec` there. The [synthetic feature](../specs/auth/sign-in.feature) stays live-only. The account scenario package publishes the same target for exploration and regression.
+
+Register each [invariant](../pkgs/auth-root-harness-ts/src/sign-in-invariants.ts) once and run `bun run --silent scenario record accounts`. Proven rules apply in all three modes. Provisional rules cannot fail authored examples. Missing capabilities and observations earn zero checks and appear in `outcome.unsupported`.
+
+The engine checks `step` rules after each action and time advance. Explicit Then assertions run before recovery. Recovery restores connectivity, delivers notices and allows sign-outs to finish. The engine checks `step` again, runs `settled` checks, disposes the world and runs `closed` checks.
+
+Save the failure JSON for `scenario replay`. Replay checks the recorded actions against current invariants. Then assertions stay in the feature suite. The [tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also pass the recording to `planExploration('mutation', …)` in its `corpus` to explore continuations.
+
 ## Commands
 
 ```sh
