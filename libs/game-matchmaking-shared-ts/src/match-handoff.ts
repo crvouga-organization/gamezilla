@@ -14,11 +14,11 @@ import { formMatches } from '@pkgs/matchmaking-sql-shared-ts/match-pass';
 import { waitingPartitions } from '@pkgs/matchmaking-sql-shared-ts/waiting-partitions';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { sha256Hex } from '@pkgs/sync-engine-shared-ts/canonical';
 import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { matchIdForSearch } from './durable-names';
 import { createMultiplayerGame, readShownRatings } from './game-creation';
 import {
   MultiplayerGameRepository,
@@ -35,14 +35,6 @@ import { multiplayerSeatOwners } from './multiplayer-roster';
 import { projectFormedOpponentSearches } from './search-projection';
 
 type ColourTieBreak = () => boolean;
-
-export function matchIdForSearch(searchId: string): string {
-  return `match-${sha256Hex(searchId).slice(0, 32)}`;
-}
-
-export function rematchIdForGame(gameId: string): string {
-  return `rematch:${gameId}`;
-}
 
 function matchIdFor(participants: readonly FormedParticipant[]): string {
   const first = participants.reduce((earliest, next) =>
