@@ -16,7 +16,6 @@ import type {
 } from '@libs/game-session-shared-ts/space-tournament';
 import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   OFFLINE_STATUS,
@@ -29,6 +28,7 @@ import {
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { SyncedClock } from './synced-clock-fixture';
 
 afterEach(cleanup);
 
@@ -52,7 +52,7 @@ test('the host can choose each Arena duration in minutes', () => {
   }
 });
 
-function arena(initial?: number) {
+function arena(initial?: number, serverAheadMs = 0) {
   const { clock, timers } = createHarnessClock();
   const [endsAt, setEnd] = createSignal(initial);
   const [closed, close] = createSignal(false);
@@ -62,11 +62,11 @@ function arena(initial?: number) {
     return <ArenaTime endsAt={endsAt()} minutes={15} closed={closed()} />;
   }
   const view = renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
+    <SyncedClock time={{ clock, timers }} serverAheadMs={serverAheadMs}>
       <TaskContext scope="content">
         <Arena />
       </TaskContext>
-    </ClockProvider>
+    </SyncedClock>
   ));
   const time = () => screen.getByTestId('tournament-arena-time').textContent;
   return { clock, setEnd, close, expired, time, unmount: view.unmount };
@@ -120,6 +120,17 @@ test('replacing or removing the deadline cancels stale timers', () => {
   flush();
   unmount();
   expect(clock.nextDueAt()).toBeNull();
+});
+
+test('the Arena countdown is right on a device half a minute slow', () => {
+  const { clock, time, expired } = arena(90_000, 30_000);
+  expect(time()).toContain('1:00 remaining');
+  clock.advance(59_999);
+  flush();
+  expect(expired()).toBe(false);
+  clock.advance(1);
+  flush();
+  expect(expired()).toBe(true);
 });
 
 test('early closure stops the countdown even before the deadline', () => {

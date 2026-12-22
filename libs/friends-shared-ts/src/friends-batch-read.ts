@@ -56,7 +56,16 @@ function requestsAndBlocksSql(actor: string) {
     FROM payload
     LEFT JOIN r ON payload.row_kind = 'request' AND r.id = payload.id
     LEFT JOIN b ON payload.row_kind = 'block' AND b.id = payload.id
-    ORDER BY payload.row_kind, payload.id
+    ORDER BY
+      payload.row_kind,
+      CASE
+        WHEN COALESCE(r.deleted_at, b.deleted_at) IS NULL
+          AND COALESCE(r.status, 'pending') = 'pending'
+        THEN 0
+        ELSE 1
+      END,
+      COALESCE(r.created_at, b.created_at) DESC,
+      payload.id
   `;
 }
 

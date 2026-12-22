@@ -3,7 +3,6 @@ import type {
   MembershipProviderModule,
 } from '@pkgs/billing-root-shared-ts/provider-module';
 
-import { reconcilePaddleOffer } from './offer-reconcile';
 import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
 import { PADDLE_PROVIDER, PaddleMembershipBilling } from './paddle-membership';
 import { billingPaddleSecretDefs } from './secret-defs';
@@ -33,6 +32,7 @@ export const PADDLE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
   async reconcile(env) {
     const apiKey = await apiKeyOf(env);
     if (apiKey === null) return null;
+    const { reconcilePaddleOffer } = await import('./offer-reconcile');
     const result = await reconcilePaddleOffer(
       new PaddleApi({
         apiKey,

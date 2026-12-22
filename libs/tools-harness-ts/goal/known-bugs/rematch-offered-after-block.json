@@ -1,0 +1,4 @@
+{
+  "summary": "After blocking an opponent the finished game still offered a rematch, and pressing it only ever failed with an error.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/rematch-after-block.test.tsx"
+}

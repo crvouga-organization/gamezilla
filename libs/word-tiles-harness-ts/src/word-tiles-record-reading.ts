@@ -1,10 +1,13 @@
 import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
-import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 
 type WordTilesRecord = {
   readonly metadata: {
     readonly participants: readonly { readonly name: string }[];
-    readonly outcome: ReadGameRecord['result'];
+    readonly outcome: ReadGameRecord['result'] | readonly GameSide[];
     readonly timeControl: {
       readonly minutes: number;
       readonly incrementSeconds: number;
@@ -14,10 +17,16 @@ type WordTilesRecord = {
   readonly moves: readonly string[];
 };
 
+const SIDES: readonly unknown[] = GAME_SIDES;
 const OUTCOMES: readonly unknown[] = [...GAME_SIDES, 'draw', null];
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function isOutcome(value: unknown): boolean {
+  if (!Array.isArray(value)) return OUTCOMES.includes(value);
+  return value.length > 1 && value.every((side) => SIDES.includes(side));
 }
 
 function isParticipant(value: unknown): boolean {
@@ -44,7 +53,7 @@ function isWordTilesRecord(value: unknown): value is WordTilesRecord {
   return (
     Array.isArray(participants) &&
     participants.every(isParticipant) &&
-    OUTCOMES.includes(outcome) &&
+    isOutcome(outcome) &&
     (timeControl === null || isTimeControl(timeControl)) &&
     Array.isArray(moves) &&
     moves.every((move) => typeof move === 'string')
@@ -56,12 +65,12 @@ export function readWordTilesRecord(record: string): ReadGameRecord {
   if (!isWordTilesRecord(parsed))
     throw new Error('the word tiles record is malformed');
   const read = parsed;
-  const clock = read.metadata.timeControl;
+  const { outcome, timeControl: clock } = read.metadata;
   return {
     firstSide: read.metadata.participants[0]?.name ?? null,
     secondSide: read.metadata.participants[1]?.name ?? null,
     participants: read.metadata.participants.map((p) => p.name),
-    result: read.metadata.outcome,
+    result: outcome === null || typeof outcome === 'string' ? outcome : 'draw',
     clockChoice:
       clock === null
         ? null
