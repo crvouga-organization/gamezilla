@@ -1,39 +1,26 @@
-// @io-wall-ok filesystem process random
+// @io-wall-ok filesystem process
 import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  renameSync,
   rmdirSync,
-  unlinkSync,
-  writeFileSync,
 } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 
 function release(directory: string, owner: string) {
-  unlinkSync(join(directory, owner));
-  try {
-    rmdirSync(directory);
-  } catch (error) {
-    if (
-      !(
-        error instanceof Error &&
-        'code' in error &&
-        ['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(String(error.code))
-      )
-    )
-      throw error;
-  }
+  rmdirSync(owner);
+  rmdirSync(directory);
 }
 
 function recover(directory: string) {
   if (!lstatSync(directory).isDirectory()) return;
   const files = readdirSync(directory);
-  const owner = files[0];
-  if (files.length !== 1 || !owner) return;
-  const pid = /^owner-([1-9]\d{0,8})-[a-zA-Z0-9]{6}$/.exec(owner)?.[1];
-  if (!pid || !lstatSync(join(directory, owner)).isFile()) return;
+  const name = files[0];
+  if (files.length !== 1 || !name) return;
+  const owner = join(directory, name);
+  const pid = /^owner-([1-9]\d{0,8})-[a-zA-Z0-9]{6}$/.exec(name)?.[1];
+  if (!pid || !lstatSync(owner).isDirectory()) return;
   try {
     process.kill(Number(pid), 0);
   } catch (error) {
@@ -42,33 +29,39 @@ function recover(directory: string) {
   }
 }
 
+function acquire(directory: string) {
+  try {
+    mkdirSync(directory);
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST'))
+      throw error;
+    recover(directory);
+    mkdirSync(directory);
+  }
+  try {
+    return mkdtempSync(join(directory, 'owner-' + String(process.pid) + '-'));
+  } catch (error) {
+    rmdirSync(directory);
+    throw error;
+  }
+}
+
 export function auditSession(cache: string) {
   mkdirSync(cache, { recursive: true });
   const directory = join(cache, 'active');
-  const staging = mkdtempSync(
-    join(cache, 'owner-' + String(process.pid) + '-')
-  );
-  const owner = basename(staging);
-  writeFileSync(join(staging, owner), '');
   try {
-    try {
-      renameSync(staging, directory);
-    } catch {
-      recover(directory);
-      renameSync(staging, directory);
-    }
+    const owner = acquire(directory);
+    return {
+      [Symbol.dispose]() {
+        release(directory, owner);
+      },
+    };
   } catch (error) {
-    release(staging, owner);
     throw new Error(
       'Cannot acquire the Storybook audit session. Retry after the current audit finishes.',
       { cause: error }
     );
   }
-  return {
-    [Symbol.dispose]() {
-      release(directory, owner);
-    },
-  };
 }
 
 export function auditWorkers(requested: string | undefined, available: number) {

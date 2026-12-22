@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok filesystem
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';

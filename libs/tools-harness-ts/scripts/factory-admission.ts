@@ -109,9 +109,9 @@ function candidateFor(
   worker: Record<string, unknown>,
   id: string,
   advice: unknown,
-  held: ReadonlySet<string>,
-  hold: Hold
+  leases: { held: ReadonlySet<string>; hold: Hold }
 ) {
+  const { held, hold } = leases;
   const { machine, threads, maxBusy } = worker;
   const preference = adviceFor(id, advice);
   if (!healthy(machine) || !preference) {
@@ -148,7 +148,7 @@ function selectWorker(
     )
       return null;
     seen.add(id);
-    const candidate = candidateFor(worker, id, advice, held, hold);
+    const candidate = candidateFor(worker, id, advice, { held, hold });
     if (candidate) candidates.push(candidate);
   }
   return candidates.sort(
@@ -189,6 +189,8 @@ export function reserve(
 }
 
 if (import.meta.main) {
+  if (process.argv[2] !== '--stdin' || process.stdin.isTTY)
+    throw new Error('Expected --stdin with a piped admission sample');
   const dir = join(homedir(), '.cache', 'factory-admission');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const input: unknown = await Bun.stdin.json();

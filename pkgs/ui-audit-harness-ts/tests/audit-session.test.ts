@@ -47,7 +47,7 @@ test('an abandoned audit can be reclaimed without replacing the next active owne
   using scratch = fixture(join(tmpdir(), 'audit-recover-'));
   const active = join(scratch.path, 'active');
   mkdirSync(active);
-  writeFileSync(join(active, 'owner-99999999-abc123'), '');
+  mkdirSync(join(active, 'owner-99999999-abc123'));
   using _owner = auditSession(scratch.path);
   expect(() => auditSession(scratch.path)).toThrow('audit session');
 });
@@ -57,6 +57,7 @@ test('bounded browsers close before failure propagates, including page startup f
   expect(auditWorkers('100', 1)).toBe(1);
   expect(() => auditWorkers('NaN', 8)).toThrow();
   const closed: number[] = [];
+  const firstClosed = Promise.withResolvers<void>();
   let next = 0;
   await expect(
     runBrowsers(
@@ -67,13 +68,14 @@ test('bounded browsers close before failure propagates, including page startup f
           id,
           close: () => {
             closed.push(id);
+            if (id === 0) firstClosed.resolve();
             return Promise.resolve();
           },
         });
       },
       async (browser) => {
         if (browser.id === 0) throw new Error('page failed');
-        await Bun.sleep(5);
+        await firstClosed.promise;
       }
     )
   ).rejects.toThrow('page failed');

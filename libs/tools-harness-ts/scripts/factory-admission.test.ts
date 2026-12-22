@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process clock
+// @io-wall-ok clock
 import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -121,7 +121,11 @@ test('overlapping manager processes get a single launch', async () => {
         workers: [worker, other],
       });
       const child = Bun.spawn(
-        [process.execPath, join(import.meta.dirname, 'factory-admission.ts')],
+        [
+          process.execPath,
+          join(import.meta.dirname, 'factory-admission.ts'),
+          '--stdin',
+        ],
         {
           env: { ...process.env, HOME: dir, USERPROFILE: dir },
           stdin: new Blob([input]),

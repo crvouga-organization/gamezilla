@@ -1,9 +1,8 @@
-// @io-wall-ok filesystem environment process clock
+// @io-wall-ok filesystem environment process
 import {
   constants,
   copyFileSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -12,6 +11,7 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { jsonField } from './json-fields';
+import { clearAbandonedPublishes } from './verify-artifact-cleanup';
 import { findBudgetOverruns, type RunSummary } from './verify-budget';
 
 function passedWithinBudget(
@@ -46,33 +46,6 @@ export function restoreVerifyArtifacts(store: string, cache: string): void {
         join(cache, name),
         constants.COPYFILE_FICLONE
       );
-  }
-}
-
-function clearAbandonedPublishes(store: string) {
-  for (const entry of readdirSync(store, { withFileTypes: true })) {
-    const pid = /^\.pending-([1-9]\d{0,8})-[a-zA-Z0-9]{6}$/.exec(
-      entry.name
-    )?.[1];
-    if (!pid || !entry.isDirectory()) continue;
-    const path = join(store, entry.name);
-    if (Date.now() - lstatSync(path).mtimeMs < 86_400_000) continue;
-    try {
-      process.kill(Number(pid), 0);
-    } catch (error) {
-      if (
-        !(error instanceof Error && 'code' in error && error.code === 'ESRCH')
-      )
-        continue;
-      if (
-        readdirSync(path, { withFileTypes: true }).every(
-          (file) =>
-            file.isFile() &&
-            /^[a-f0-9]+(?:-meta\.json|\.tar\.zst)$/.test(file.name)
-        )
-      )
-        removeTree(path, { whenLocked: 'leave' });
-    }
   }
 }
 
