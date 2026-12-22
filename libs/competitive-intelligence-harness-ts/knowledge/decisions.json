@@ -1,0 +1,841 @@
+{
+  "decisions": [
+    {
+      "feature": "achievements",
+      "game": null,
+      "choice": "fix",
+      "reason": "After the first sessions nothing marks progress or suggests a next goal besides the rating.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "activity-feed",
+      "game": null,
+      "choice": "fix",
+      "reason": "News about friends has to be collected by opening profiles one by one. One list of all friends replaces that.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "choice": "fix",
+      "reason": "After a ship sinks where ships may not touch, the water around it can be marked at once instead of by hand.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "board-appearance",
+      "game": null,
+      "choice": "fix",
+      "reason": "Nine of ten games look the same for everyone. A small set of looks for every board will follow the account.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "board-direct-manipulation",
+      "game": "hearts",
+      "choice": "fix",
+      "reason": "Whether thirteen cards are comfortable to hit on a small phone was never measured. It will be measured, then corrected.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "A table of public games needs a large database that has to be hosted and kept current. Your own games are covered.",
+      "revisit": "When the owner accepts the storage cost.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "clock-options",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "Fourteen choices already spread the players over many queues. Each further clock makes every wait longer.",
+      "revisit": "When the usual wait on the main clocks is under ten seconds.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "clock-options",
+      "game": "hearts",
+      "choice": "fix",
+      "reason": "Matched Hearts has no clock, so one absent player holds three others in a rated game. Each play gets a time limit and a computer player takes an abandoned seat.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "clubs-or-groups",
+      "game": null,
+      "choice": "leave",
+      "reason": "A lasting group needs its own moderation and enough members to feel alive. Spaces and friends serve small circles now.",
+      "revisit": "When people often return to spaces with the same three or more members.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "computer-difficulty",
+      "game": null,
+      "choice": "fix",
+      "reason": "Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "computer-personalities",
+      "game": null,
+      "choice": "fix",
+      "reason": "Three identical opponents called Bot give nobody a reason to come back. Each step on the ladder gets a name, a style and a stated strength.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "correspondence-play",
+      "game": null,
+      "choice": "fix",
+      "reason": "One slow game blocks all other matched play, and friends cannot play over days at all. Several daily games will be allowed, and a challenge to a friend can use days per move.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "cross-device-sync",
+      "game": null,
+      "choice": "fix",
+      "reason": "Games follow the account but looks and preferences do not, so every device has to be set up again.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "daily-puzzle",
+      "game": "battleship",
+      "choice": "fix",
+      "reason": "The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "daily-puzzle",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Two friends get different puzzles, so nobody can compare. Everybody gets the same numbered puzzle each day.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "daily-puzzle",
+      "game": "connect-four",
+      "choice": "fix",
+      "reason": "A position to win in a set number of moves can be generated and proven by the solver we already have.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "daily-puzzle",
+      "game": "hearts",
+      "choice": "fix",
+      "reason": "One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "daily-puzzle",
+      "game": "word-tiles",
+      "choice": "fix",
+      "reason": "A shared challenge exists without a streak, a number or a result to share. It joins the common daily format.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "dictionary-choice",
+      "game": "word-tiles",
+      "choice": "leave",
+      "reason": "The current tournament lists are licensed and cost money. Our open list covers ordinary play.",
+      "revisit": "When the owner wants to buy a licence, or other languages are added.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "disconnect-handling",
+      "game": null,
+      "choice": "fix",
+      "reason": "In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "error-clarity",
+      "game": null,
+      "choice": "leave",
+      "reason": "Messages already name the cause and the next step. The remaining flaw is a status code that no player sees.",
+      "revisit": "When search engines are found to list pages that do not exist.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "choice": "fix",
+      "reason": "Rivals open with a fleet already placed, so one press starts the game. Ours has better tools but starts empty.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "game-analysis",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "The strong open engines carry a licence that this product cannot accept, and our own engine explains moves better than rivals do.",
+      "revisit": "When a strong engine with a permissive licence can run in a browser.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "game-catalog",
+      "game": null,
+      "choice": "fix",
+      "reason": "The games exist but nobody can browse them before creating a space. All ten get a place on the home screen.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "game-history",
+      "game": null,
+      "choice": "fix",
+      "reason": "Games with friends, the core of the product, are the ones that get lost. They will follow the account.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "game-setup-options",
+      "game": null,
+      "choice": "leave",
+      "reason": "Setup is already the widest of all multi-game rivals. More switches would slow down everybody to serve a few.",
+      "revisit": "When people often build the same custom setup by hand.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "global-search",
+      "game": null,
+      "choice": "fix",
+      "reason": "A search tab that answers a game name with no people found feels broken. It will find games first.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "guest-play",
+      "game": null,
+      "choice": "fix",
+      "reason": "Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "in-game-assistant",
+      "game": null,
+      "choice": "fix",
+      "reason": "The first hint is often a general line that points at nothing. Computed clues will always be shown, with or without a recording.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "in-game-chat",
+      "game": null,
+      "choice": "fix",
+      "reason": "Not even good game can be said. A small fixed set of friendly reactions gives most of the warmth with little risk and needs no translation.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "invite-by-link",
+      "game": null,
+      "choice": "fix",
+      "reason": "A link sent for this evening fails when the host is offline. A challenge link will carry the game and its settings and wait on the server.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "invite-without-account",
+      "game": null,
+      "choice": "fix",
+      "reason": "Joining, accepting and pressing ready are three confirmations. A challenge link needs one press.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "language-support",
+      "game": null,
+      "choice": "leave",
+      "reason": "A careless translation of rules is worse than none, and nobody who knows the games has been named to read one. The text is ready for translation.",
+      "revisit": "As soon as the owner names a reader, or accepts machine translation marked as such.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "leaderboards",
+      "game": null,
+      "choice": "fix",
+      "reason": "A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "legal-move-guidance",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "live-spectating",
+      "game": null,
+      "choice": "fix",
+      "reason": "Someone who watches has to be told so in every game and on a phone.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "low-population-fallback",
+      "game": null,
+      "choice": "fix",
+      "reason": "An empty queue waits without end. After a while it will offer a nearby clock or a practice game while the search goes on.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "move-confirmation",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "move-confirmation",
+      "game": "hearts",
+      "choice": "fix",
+      "reason": "One tap plays a card for good by default. Confirmation will be on for the first rated games on a phone.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "move-confirmation",
+      "game": "word-tiles",
+      "choice": "fix",
+      "reason": "Passing with one tap gives away a turn without a question. It will ask first by default.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "move-help-in-play",
+      "game": null,
+      "choice": "fix",
+      "reason": "An enabled Hint button that does nothing damages trust in every other button. Every hint must answer and mark the board.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "native-app",
+      "game": null,
+      "choice": "fix",
+      "reason": "The web app can be installed but never offers it, and without notices an installed app has little point. Both come together.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "onboarding-guidance",
+      "game": null,
+      "choice": "fix",
+      "reason": "Good interactive lessons exist in all ten games and are never offered. They get one quiet offer on the first game of each kind.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "paid-tier",
+      "game": null,
+      "choice": "leave",
+      "reason": "The offer is fair and simple. What to add to it is a decision about income.",
+      "revisit": "When the owner reviews prices.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "pass-and-play",
+      "game": null,
+      "choice": "fix",
+      "reason": "Battleship and Word Tiles are popular around one table and only need a screen that hides the hand between turns.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "paywall-timing",
+      "game": null,
+      "choice": "leave",
+      "reason": "Unlimited live play would be kinder, but the limits are what membership sells. That is a decision about income and not about design.",
+      "revisit": "When the owner reviews prices, with the share of people who reach each limit.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "phone-layout",
+      "game": null,
+      "choice": "fix",
+      "reason": "The board starts about two fifths of the way down a phone. Title, players and turn need less height.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "player-counts",
+      "game": "hearts",
+      "choice": "leave",
+      "reason": "Four seats are the standard table and computer players fill the gaps. Other counts would need new rules, teaching and queues.",
+      "revisit": "When people ask for three or five seats.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "player-counts",
+      "game": "pong",
+      "choice": "leave",
+      "reason": "The rival evidence is a general player count in a catalogue and not a game with four paddles.",
+      "revisit": "When a rival game with more than two paddles has been studied.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "player-counts",
+      "game": "quoridor",
+      "choice": "leave",
+      "reason": "Two and four are the counts of the board game. Pairs would need new rules and another queue.",
+      "revisit": "When four-player games fill without computer players.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "player-made-tournaments",
+      "game": null,
+      "choice": "fix",
+      "reason": "The result of a tournament game hides the points and gives no way back to the standings. That is repaired first; larger fields come later.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "player-profile",
+      "game": null,
+      "choice": "fix",
+      "reason": "A profile does not show the record between the viewer and that person, nor offer them a game.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "primary-navigation",
+      "game": null,
+      "choice": "fix",
+      "reason": "Playing and solving puzzles are two levels down behind spaces. The play section brings both to the first screen.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "private-game",
+      "game": null,
+      "choice": "fix",
+      "reason": "A host who wants to play one friend is listed to strangers and is not told. New spaces will be open only to people with the link.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "public-open-games",
+      "game": null,
+      "choice": "fix",
+      "reason": "Being found by strangers becomes a clear choice of the host, and a challenge can be left open for others to take.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-completion-feedback",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "A failed puzzle can be praised as solved and can raise the rating. Feedback has to match what the player just experienced.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-completion-feedback",
+      "game": "numberlink",
+      "choice": "fix",
+      "reason": "A perfect solve deserves to look like one, and the numbers beside it give a reason to try again.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-creation",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "No rival has been rated for this. A fair puzzle also needs a proof that only one move wins, which the editor for other games does not have.",
+      "revisit": "When the editor for the other puzzles is used every week.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-hints",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-library",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-library",
+      "game": "numberlink",
+      "choice": "leave",
+      "reason": "A thousand boards are enough for now. A daily board, records and a better order give more reason to play than another thousand.",
+      "revisit": "When any player has solved half of the packs.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-library",
+      "game": "sokoban",
+      "choice": "leave",
+      "reason": "The number of puzzles is not what holds this game back. The well-known hand-made sets belong to their authors and cannot be taken over without asking.",
+      "revisit": "When an author agrees to share a set.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-modes",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Sprint and survival exist, but scores stay on one device. A table among friends is what makes people return.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-modes",
+      "game": "numberlink",
+      "choice": "fix",
+      "reason": "A timed run over many small boards gives short sessions a purpose beside the packs.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "puzzle-modes",
+      "game": "sokoban",
+      "choice": "fix",
+      "reason": "Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "quick-pairing",
+      "game": null,
+      "choice": "fix",
+      "reason": "A separate queue for every clock spreads few players thinly. Seekers who allow it will be paired across casual and rated and across nearby clocks.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "reconnect-recovery",
+      "game": null,
+      "choice": "leave",
+      "reason": "Recovery already never invents or loses a move. The remaining wait for a host is how a shared space works, and challenge links avoid it.",
+      "revisit": "After challenge links have been used for a month.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rematch",
+      "game": null,
+      "choice": "fix",
+      "reason": "Only the host can ask for another game, at the moment both players want it most. Every seated player gets the button.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "replay-viewer",
+      "game": null,
+      "choice": "fix",
+      "reason": "The review people reach first, right after a game, ignores the arrow keys that work in the history replay.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "room-presence",
+      "game": null,
+      "choice": "fix",
+      "reason": "A friend who arrives for the first time is announced as being back. A first arrival will be announced as joining.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rule-variants",
+      "game": "battleship",
+      "choice": "leave",
+      "reason": "The best rival combines the same fleets with five shot rules. Ours has three shot rules and adds custom grids and powers. A longer list of switches would confuse more people than it serves.",
+      "revisit": "When people who play often ask for a fixed number of shots per turn.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rule-variants",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "Three variants are built and can only be tried alone. They belong in games with friends and the computer.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rule-variants",
+      "game": "connect-four",
+      "choice": "leave",
+      "reason": "The best rival has more board sizes and opening rules. Ours has Pop Out, three sizes and matches of three or five, so the choice is already real.",
+      "revisit": "When strong players say that moving first decides too many games, which opening rules would cure.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rule-variants",
+      "game": "hearts",
+      "choice": "leave",
+      "reason": "Presets sit above every common house rule. The rival rating covers its whole catalogue, and its extra choice is the number of players.",
+      "revisit": "When people ask for three or five seats.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rule-variants",
+      "game": "quoridor",
+      "choice": "leave",
+      "reason": "Three sizes, wall counts and an original mode are all there. The rival rating covers its whole catalogue, and its extra choice is a team mode.",
+      "revisit": "When four-player games fill without computer players.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rules-teaching",
+      "game": "battleship",
+      "choice": "fix",
+      "reason": "The course starts after setup, so placing and turning ships is learned only in a live game.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rules-teaching",
+      "game": "chess",
+      "choice": "fix",
+      "reason": "A true beginner finishes the course without promotion, stalemate, draws or how the queen moves.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "rules-teaching",
+      "game": "sokoban",
+      "choice": "fix",
+      "reason": "The course never explains what a stuck crate is, nor undo and walking by tap.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "safety-controls",
+      "game": null,
+      "choice": "fix",
+      "reason": "Cheating is not a reason to choose when reporting, and reactions need a mute that lasts.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "scheduled-tournaments",
+      "game": null,
+      "choice": "leave",
+      "reason": "An empty event looks abandoned, and nothing yet shows that enough people are online at one hour. The daily puzzle builds that habit first.",
+      "revisit": "When at least 20 people play at the same hour on most days for two weeks.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "screen-reader-play",
+      "game": null,
+      "choice": "leave",
+      "reason": "Turn games are described with care. No rival has been rated here, so nobody can say who is ahead, and guessing without a blind player helps nobody.",
+      "revisit": "When a person who uses a screen reader can test both.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "setup-presets",
+      "game": null,
+      "choice": "fix",
+      "reason": "One press on a game starts it with the last settings, so nobody rebuilds a setup to play again.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "shareable-result",
+      "game": null,
+      "choice": "fix",
+      "reason": "There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "sign-in-methods",
+      "game": null,
+      "choice": "leave",
+      "reason": "The flow for a link by email exists, but no production code connects it to a sender, and the live site does not offer Apple. Both need an account with an outside service.",
+      "revisit": "As soon as the owner approves an email sender and an Apple sign-in key.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "solution-scoring",
+      "game": "numberlink",
+      "choice": "fix",
+      "reason": "Once a board is filled there is nothing to improve. Moves, time, personal best and the least possible count will be shown.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "streaks",
+      "game": null,
+      "choice": "fix",
+      "reason": "The daily puzzle has no memory of yesterday. Days in a row will be counted without punishing a missed day.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "structured-lessons",
+      "game": null,
+      "choice": "leave",
+      "reason": "Missing rules are added to three courses first. A long curriculum is content work of another kind.",
+      "revisit": "When those three courses have been live for a month.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "tile-tracking",
+      "game": "word-tiles",
+      "choice": "fix",
+      "reason": "The tile bag is complete but hidden in a panel, although a wide screen has room for it beside the board.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "time-to-first-move",
+      "game": null,
+      "choice": "fix",
+      "reason": "Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "turn-notifications",
+      "game": null,
+      "choice": "fix",
+      "reason": "The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices will be built and tested, and sending to real people stays off until the owner turns it on.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "unrated-choice",
+      "game": null,
+      "choice": "fix",
+      "reason": "Trying a game against a stranger always costs rating. A casual choice goes beside the start button, without splitting the queue.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "voice-or-video",
+      "game": null,
+      "choice": "leave",
+      "reason": "Live voice needs a paid outside service and moderation of speech. Friends already have a call open elsewhere.",
+      "revisit": "When the owner approves the running cost, or people in spaces ask for it.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "waiting-experience",
+      "game": null,
+      "choice": "fix",
+      "reason": "The wait is explained honestly but offers nothing to do. A practice game during the search fills that.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-22"
+    }
+  ]
+}
