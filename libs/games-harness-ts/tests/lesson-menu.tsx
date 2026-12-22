@@ -25,7 +25,11 @@ import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { createSignal } from 'solid-js';
 
-await Promise.all(GAME_CLIENT_DEFINITIONS.map((game) => game.lesson?.load()));
+await Promise.all(
+  GAME_CLIENT_DEFINITIONS.flatMap((game) =>
+    game.lesson === undefined ? [] : [game.lesson.load()]
+  )
+);
 
 function LessonMenu(props: {
   game: GameClientRegistration;
