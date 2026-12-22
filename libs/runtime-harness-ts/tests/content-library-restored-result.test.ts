@@ -251,3 +251,134 @@ test('opening a content library on a following device watching an attempt waits 
   expect(fixture.taps).toEqual(['space-use-this-device']);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
+
+type HostFollowingScreen =
+  | 'solved-no-bar'
+  | 'solved-following'
+  | 'attempt-following'
+  | 'attempt-controlling'
+  | 'choices'
+  | 'play';
+
+const HOST_FOLLOWING_SCREENS: Record<HostFollowingScreen, readonly string[]> = {
+  'solved-no-bar': ['content-attempt', RESULT_CLOSE],
+  'solved-following': [
+    'content-attempt',
+    RESULT_CLOSE,
+    'space-use-this-device',
+  ],
+  'attempt-following': ['content-attempt', 'space-use-this-device'],
+  'attempt-controlling': ATTEMPT,
+  choices: [Handles.gameChoices, Handles.gameChoice('puzzle-library')],
+  play: ['content-library', 'content-play-packs', Handles.navBack],
+};
+
+const HOST_FOLLOWING_TRANSITIONS: Record<string, HostFollowingScreen> = {
+  [`solved-following:${RESULT_CLOSE}`]: 'attempt-following',
+  'attempt-following:space-use-this-device': 'attempt-controlling',
+  [`attempt-controlling:${Handles.navBack}`]: 'choices',
+  [`choices:${Handles.gameChoice('puzzle-library')}`]: 'play',
+};
+
+type HostFollowingState = {
+  screen: HostFollowingScreen;
+  confirmedSave: boolean;
+  readonly taps: string[];
+};
+
+const unusedHostOp = (): never => {
+  throw new Error('Unexpected driver operation');
+};
+
+function hostFollowingExpect(
+  id: string,
+  state: HostFollowingState,
+  shown: () => boolean
+): DriverNode['expect'] {
+  return {
+    visible: async () => {
+      if (!shown()) throw new Error(`${id} is not on ${state.screen}`);
+    },
+    hidden: async () => {
+      if (shown()) throw new Error(`${id} is still on ${state.screen}`);
+    },
+    text: async (text) => {
+      if (!shown() || id !== SAVED[0] || text !== SAVED[1])
+        throw new Error(`${id} does not read ${String(text)}`);
+      state.confirmedSave = true;
+    },
+  };
+}
+
+function hostFollowingNode(id: string, state: HostFollowingState): DriverNode {
+  const shown = (): boolean =>
+    HOST_FOLLOWING_SCREENS[state.screen].includes(id);
+  return {
+    get: unusedHostOp,
+    attribute: unusedHostOp,
+    tapAt: unusedHostOp,
+    drag: unusedHostOp,
+    layout: unusedHostOp,
+    selectFile: unusedHostOp,
+    input: unusedHostOp,
+    clear: unusedHostOp,
+    key: unusedHostOp,
+    scroll: unusedHostOp,
+    text: unusedHostOp,
+    isVisible: async () => shown(),
+    wait: async (waitState, options) => {
+      if (id === 'space-use-this-device' && state.screen === 'solved-no-bar')
+        state.screen = 'solved-following';
+      if (waitState === 'hidden') {
+        if (!shown()) return;
+        throw new Error(`${id} is still visible on ${state.screen}`);
+      }
+      const others = HOST_FOLLOWING_SCREENS[state.screen];
+      if (
+        shown() ||
+        options?.visibleOr?.some((other) => others.includes(other))
+      )
+        return;
+      throw new Error(`${id} is not on ${state.screen}`);
+    },
+    tap: async () => {
+      state.taps.push(id);
+      if (id === Handles.navBack && !state.confirmedSave)
+        throw new Error('Leaving an attempt without checking the save');
+      const next = HOST_FOLLOWING_TRANSITIONS[`${state.screen}:${id}`];
+      if (next === undefined)
+        throw new Error(`Unexpected tap ${id} on ${state.screen}`);
+      state.screen = next;
+    },
+    expect: hostFollowingExpect(id, state, shown),
+  };
+}
+
+function hostFollowingSolvedAttemptDevice() {
+  const state: HostFollowingState = {
+    screen: 'solved-no-bar',
+    confirmedSave: false,
+    taps: [],
+  };
+  const ui: Driver = {
+    kind: 'script',
+    launch: unusedHostOp,
+    close: unusedHostOp,
+    key: unusedHostOp,
+    snapshotHtml: unusedHostOp,
+    get: (id) => hostFollowingNode(id, state),
+  };
+  return { ui, taps: state.taps };
+}
+
+test('opening a content library on the host second device restoring a solved attempt waits for control takeover before navigating', async () => {
+  const fixture = hostFollowingSolvedAttemptDevice();
+  await openContentLibrary(fixture.ui, 'numberlink', 'play');
+  expect(fixture.taps).toEqual([
+    RESULT_CLOSE,
+    'space-use-this-device',
+    Handles.navBack,
+    Handles.gameChoice('puzzle-library'),
+  ]);
+  expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
+});

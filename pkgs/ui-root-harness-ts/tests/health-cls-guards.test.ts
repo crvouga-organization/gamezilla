@@ -90,3 +90,17 @@ test('BattleshipConfirmationSlot clips its inner content so lock-on countdown ne
   );
   expect(css).toMatch(/\.confirmationSlot\s*\{[^}]*overflow:\s*clip;/s);
 });
+
+test('phone puzzle attempt facts line does not depend on dev-only data-component="Text" or "P" attributes', () => {
+  const layoutCss = readPkgCss(
+    'game-ui-client-ts/src/game-session-layout/game-session-layout.module.css'
+  );
+  expect(layoutCss).not.toContain('[data-component="Text"]');
+  expect(layoutCss).toMatch(
+    /& > \[data-game-facts\]\s*\{[\s\S]*?& > span:global\(\.text\)\s*\{\s*flex-basis:\s*100%;/
+  );
+  const railCss = readPkgCss(
+    'game-ui-client-ts/src/game-session-layout/side-rail.module.css'
+  );
+  expect(railCss).not.toContain('[data-component="P"]');
+});
