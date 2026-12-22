@@ -188,6 +188,30 @@ test('a move the match room already accepted is saved before its clock is judged
   }
 });
 
+test('a game no match room decides still ends when its saved clock runs out', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await reconcileOutbox(db);
+    await seedMultiplayerGame(db, DUE);
+    let ids = 0;
+    const notified = await settleDueGame(
+      db,
+      {
+        gameId: DUE.id,
+        nowMs: 1_000,
+        createId: () => `id-${String((ids += 1))}`,
+      },
+      GAMES
+    );
+    expect(notified).toEqual([DUE.white_id, DUE.black_id]);
+    expect(await new MultiplayerGameRepository(db).byId(DUE.id)).toMatchObject({
+      outcome: 'black',
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('an unchanged availability transition notifies no players', async () => {
   const db = await openConformanceDb(TABLES);
   try {
