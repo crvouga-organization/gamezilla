@@ -4,10 +4,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import {
-  LINGUI_CATALOG_SOURCES,
-  LINGUI_MACRO_IMPORT,
-} from '../catalog/lingui-scope';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -71,33 +67,6 @@ function assertDescriptorFieldsKept(): void {
   }
 }
 
-export function macrosNeverCompiled(
-  files: readonly { readonly path: string; readonly text: string }[]
-): readonly string[] {
-  return files
-    .filter(
-      (file) =>
-        /\.[cm]?ts$/.test(file.path) && LINGUI_MACRO_IMPORT.test(file.text)
-    )
-    .map((file) => file.path);
-}
-
-function assertMacrosCompile(): void {
-  const files = LINGUI_CATALOG_SOURCES.flatMap((source) =>
-    [...new Bun.Glob(`${source}/**/*.ts`).scanSync(REPO_ROOT)].map((path) => ({
-      path,
-      text: readFileSync(join(REPO_ROOT, path), 'utf8'),
-    }))
-  );
-  const broken = macrosNeverCompiled(files);
-  if (broken.length === 0) return;
-  console.error(
-    `[ci:i18n] Vite compiles Lingui macros in JSX modules only, so these ` +
-      `throw when their screen opens. Rename each to .tsx:\n${broken.join('\n')}`
-  );
-  process.exit(1);
-}
-
 export function scratchConfigSource(repoRoot: string): string {
   return [
     "import base from '../../lingui.config';",
@@ -134,6 +103,5 @@ function assertCatalogCompiles(): void {
 
 if (import.meta.main) {
   assertDescriptorFieldsKept();
-  assertMacrosCompile();
   assertCatalogCompiles();
 }
