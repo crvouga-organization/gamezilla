@@ -1,8 +1,8 @@
 // @io-wall-ok filesystem process clock
-import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { withTimedLeases } from './local-verify-lease';
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -156,19 +156,12 @@ function selectWorker(
   )[0];
 }
 
-function choose(db: Database, input: Record<string, unknown>, now: number) {
-  const valid = request(input, now);
-  if (!valid) return null;
+function choose(
+  valid: NonNullable<ReturnType<typeof request>>,
+  held: ReadonlySet<string>,
+  hold: Hold
+) {
   const { workers, advice, items, factoryBusy } = valid;
-  db.run('DELETE FROM holds WHERE expires <= ?', [now]);
-  const held = new Set(
-    db
-      .query<{ key: string }, []>('SELECT key FROM holds')
-      .all()
-      .map((row) => row.key)
-  );
-  const hold = (key: string, ms: number) =>
-    db.run('INSERT OR REPLACE INTO holds VALUES (?,?)', [key, now + ms]);
   const selected = selectWorker(workers, advice, held, hold);
   const pending = [...held].filter((key) => key.startsWith('start:')).length;
   if (
@@ -190,16 +183,9 @@ export function reserve(
   now: number
 ): string | null {
   if (!record(input)) return null;
-  const db = new Database(path, { create: true });
-  try {
-    db.run('PRAGMA busy_timeout=500');
-    db.run(
-      'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)'
-    );
-    return db.transaction(() => choose(db, input, now)).immediate();
-  } finally {
-    db.close();
-  }
+  const valid = request(input, now);
+  if (!valid) return null;
+  return withTimedLeases(path, now, (held, hold) => choose(valid, held, hold));
 }
 
 if (import.meta.main) {

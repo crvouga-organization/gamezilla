@@ -5,10 +5,8 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { killProcessTree } from './kill-process-tree';
-import {
-  localVerifyLeasePath,
-  openLocalVerifyLease,
-} from './local-verify-lease';
+import { openLocalVerifyLease } from './local-verify-lease';
+import { localVerifyLeasePath } from './local-verify-path';
 import {
   launchLocalVerify,
   watchLocalVerifyCancellation,

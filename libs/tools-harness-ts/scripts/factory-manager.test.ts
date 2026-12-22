@@ -373,4 +373,8 @@ test('every dispatch uses the pinned admission gate, including retries', () => {
     .update(readFileSync(join(import.meta.dirname, 'factory-admission.ts')))
     .digest('hex');
   expect(prompt).toContain(digest + '  $d/admit.ts');
+  const leaseDigest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'local-verify-lease.ts')))
+    .digest('hex');
+  expect(prompt).toContain(leaseDigest + '  $d/local-verify-lease.ts');
 });

@@ -23,7 +23,6 @@ function fixture(prefix: string) {
     path,
     [Symbol.dispose]() {
       for (const file of [
-        'audit.sqlite',
         'bundle.inputs',
         'bundle/index.json',
         'bundle/iframe.html',
@@ -44,6 +43,15 @@ test('overlapping builds cannot replace a live audit and exit releases the slot'
   }
   using _next = auditSession(dir);
 });
+test('an abandoned audit can be reclaimed without replacing the next active owner', () => {
+  using scratch = fixture(join(tmpdir(), 'audit-recover-'));
+  const active = join(scratch.path, 'active');
+  mkdirSync(active);
+  writeFileSync(join(active, 'owner-99999999-abc123'), '');
+  using _owner = auditSession(scratch.path);
+  expect(() => auditSession(scratch.path)).toThrow('audit session');
+});
+
 test('bounded browsers close before failure propagates, including page startup failures', async () => {
   expect(auditWorkers(undefined, 64)).toBe(2);
   expect(auditWorkers('100', 1)).toBe(1);

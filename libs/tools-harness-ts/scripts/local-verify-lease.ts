@@ -1,14 +1,8 @@
 // @io-wall-ok filesystem process
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { dirname } from 'node:path';
 import type { VerifyLease } from './local-verify-queue';
-
-export function localVerifyLeasePath(home: string = homedir()): string {
-  return join(home, '.cache', NAMESPACE, 'local-verify.sqlite');
-}
 
 function isSqliteBusy(error: unknown): boolean {
   return (
@@ -37,4 +31,37 @@ export function openLocalVerifyLease(path: string): VerifyLease {
       db.close();
     },
   };
+}
+
+export function withTimedLeases<T>(
+  path: string,
+  now: number,
+  work: (
+    held: ReadonlySet<string>,
+    hold: (key: string, ms: number) => void
+  ) => T
+): T {
+  const db = new Database(path, { create: true });
+  try {
+    db.run('PRAGMA busy_timeout=500');
+    db.run(
+      'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)'
+    );
+    return db
+      .transaction(() => {
+        db.run('DELETE FROM holds WHERE expires <= ?', [now]);
+        const held = new Set(
+          db
+            .query<{ key: string }, []>('SELECT key FROM holds')
+            .all()
+            .map((row) => row.key)
+        );
+        const hold = (key: string, ms: number) =>
+          db.run('INSERT OR REPLACE INTO holds VALUES (?,?)', [key, now + ms]);
+        return work(held, hold);
+      })
+      .immediate();
+  } finally {
+    db.close();
+  }
 }
