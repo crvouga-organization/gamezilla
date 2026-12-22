@@ -236,6 +236,7 @@ function wiredScreen(
   if (name === 'GameClassroomScreen')
     return ids.has('screens-game-home-how-to-play--first-move');
   const child: Record<string, string> = {
+    MatchmakingScreen: 'MatchmakingScreenView',
     MultiplayerScreen: 'MatchmakingScreenView',
     PlayBotsScreen: 'PlayBotsScreenView',
     PlayFriendScreen: 'PlayFriendScreenView',
