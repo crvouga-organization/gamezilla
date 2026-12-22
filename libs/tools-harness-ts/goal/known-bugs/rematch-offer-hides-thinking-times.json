@@ -1,0 +1,4 @@
+{
+  "summary": "Offering a rematch hid every move's thinking time in the finished game, because the offer raised the saved game's revision past its move count.",
+  "regressionTest": "libs/game-session-client-ts/tests/finished-turn-times.test.ts"
+}

@@ -72,20 +72,27 @@ export function deriveOutcomeScore(
   return 0;
 }
 
+function firstOutcomes(
+  interactions: readonly PuzzleInteractionRow[]
+): readonly PuzzleInteractionRow[] {
+  const first = new Map<string, PuzzleInteractionRow>();
+  for (const row of [...interactions].sort((a, b) =>
+    compareCodeUnit(a.at, b.at)
+  )) {
+    if (isOutcomeKind(row.kind) && !first.has(row.puzzleId))
+      first.set(row.puzzleId, row);
+  }
+  return [...first.values()];
+}
+
 export function deriveCurrentStreak(
   interactions: readonly PuzzleInteractionRow[]
 ): number {
-  const sorted = [...interactions].sort((a, b) => compareCodeUnit(b.at, a.at));
-  let streak = 0;
-  for (const row of sorted) {
-    if (!isOutcomeKind(row.kind)) continue;
-    if (row.kind === PUZZLE_INTERACTION_KIND.solved) {
-      streak += 1;
-    } else {
-      break;
-    }
-  }
-  return streak;
+  const outcomes = firstOutcomes(interactions);
+  const lastMiss = outcomes.findLastIndex(
+    (row) => row.kind !== PUZZLE_INTERACTION_KIND.solved
+  );
+  return outcomes.length - 1 - lastMiss;
 }
 
 export function hasPlayOutcome(
