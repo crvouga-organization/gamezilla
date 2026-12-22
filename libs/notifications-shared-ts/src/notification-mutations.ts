@@ -50,6 +50,27 @@ export const markAllNotificationsRead = defineMutation({
   requiresOnline: true,
   async run({ tx, env }) {
     const nowIso = env.now().toISOString();
+    if (env.serverNow === undefined && env.coalescedLocalWrite === true) {
+      const rows = await tx.query<{ readonly id: string }>(sql`
+        SELECT id FROM notifications
+         WHERE user_id = ${env.actorId}
+           AND read_at IS NULL
+           AND active IS TRUE
+           AND archived_at IS NULL
+           AND dismissed_at IS NULL`);
+      if (rows.length === 0) return;
+      await Promise.all(
+        rows.map((row) =>
+          tx.run(sql`
+            UPDATE notifications
+               SET read_at = ${nowIso}, updated_at = ${nowIso}
+             WHERE id = ${row.id}
+               AND user_id = ${env.actorId}
+               AND read_at IS NULL`)
+        )
+      );
+      return;
+    }
     await tx.run(sql`
       UPDATE notifications
          SET read_at = ${nowIso}, updated_at = ${nowIso}

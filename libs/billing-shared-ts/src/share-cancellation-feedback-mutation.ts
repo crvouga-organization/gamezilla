@@ -19,13 +19,15 @@ export const shareCancellationFeedbackMutation = defineMutation({
   name: 'shareCancellationFeedback',
   args: cancellationFeedbackArgsSchema,
   async run(ctx, args) {
-    await requireInMutation(ctx, PERMISSION.billingManage);
-    const [membership] = await ctx.tx.query(sql<{ id: string }>`
-      SELECT id FROM billing_subscriptions
-      WHERE id = ${args.subscriptionId} AND account_id = ${ctx.env.actorId}
-        AND deleted_at IS NULL
-        AND (cancel_at_period_end = ${true} OR canceled_at IS NOT NULL)
-    `);
+    const [, [membership]] = await Promise.all([
+      requireInMutation(ctx, PERMISSION.billingManage),
+      ctx.tx.query(sql<{ id: string }>`
+        SELECT id FROM billing_subscriptions
+        WHERE id = ${args.subscriptionId} AND account_id = ${ctx.env.actorId}
+          AND deleted_at IS NULL
+          AND (cancel_at_period_end = ${true} OR canceled_at IS NOT NULL)
+      `),
+    ]);
     if (membership === undefined) {
       throw new MutationError(
         'CANCELLATION_REQUIRED',

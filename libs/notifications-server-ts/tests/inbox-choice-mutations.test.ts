@@ -7,7 +7,14 @@ import {
 } from '@libs/notifications-shared-ts/notification-mutations';
 import { inboxListSql } from '@libs/notifications-shared-ts/notifications-queries';
 import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@pkgs/sync-engine-shared-ts/predicted-write';
+import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
 import type { NotificationsEngine } from './notifications-engine';
 import { openNotificationsEngine } from './notifications-engine';
 import { required } from './required';
@@ -126,6 +133,73 @@ describe('markNotificationRead', () => {
     }));
 });
 
+function createCoalescedInboxTx(db: NotificationsEngine['db']) {
+  let inFlight = 0;
+  let waves = 0;
+  const pendingWrites: Array<() => Promise<void>> = [];
+  const track = async <T>(exec: () => Promise<T>): Promise<T> => {
+    if (inFlight === 0) waves += 1;
+    inFlight += 1;
+    await new Promise((resolve) => setImmediate(resolve));
+    try {
+      return await exec();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const runWrite = <T extends Record<string, unknown>>(query: Sql<T>) => {
+    const slot = createPredictedWriteSlot();
+    pendingWrites.push(async () => {
+      slot.posted = true;
+      const rows = await db.query(query);
+      slot.real = rows;
+      for (const follow of slot.follows) follow(rows);
+      slot.resolveReady(rows);
+    });
+    return Promise.resolve(predictedWriteRows<T>(slot));
+  };
+  const tx: SqlTx = {
+    query: <T extends Record<string, unknown>>(query: Sql<T>) =>
+      /^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(query.sql.trimStart())
+        ? runWrite(query)
+        : track(() => db.query(query)),
+    run: (query) => track(() => db.run(query)),
+  };
+  return {
+    tx: attachRequestReadScope(tx),
+    waves: () => waves,
+    flush: async () => {
+      if (pendingWrites.length === 0) return;
+      await track(async () => {
+        for (const write of pendingWrites) await write();
+      });
+    },
+  };
+}
+
+async function runCoalescedMarkAllRead(
+  engine: NotificationsEngine
+): Promise<number> {
+  const clientEnv = {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'device-1',
+    isAnon: false,
+    coalescedLocalWrite: true,
+    now: () => new Date(engine.clock.now()),
+    createId: () => 'id-1',
+  };
+  const coalesced = createCoalescedInboxTx(engine.db);
+  const wrapped = wrapMutationDbWithFallback(coalesced.tx, clientEnv, () => {
+    throw new Error(
+      'AST fallback must not run during markAllNotificationsRead'
+    );
+  });
+  await markAllNotificationsRead.run({ tx: wrapped.tx, env: clientEnv }, {});
+  await coalesced.flush();
+  return coalesced.waves();
+}
+
 describe('markAllNotificationsRead', () => {
   test('opens only what is waiting in the actors own inbox', () =>
     withInbox(async (engine) => {
@@ -163,6 +237,14 @@ describe('markAllNotificationsRead', () => {
       await engine.submit(markAllNotificationsRead, {});
       expect(await stamps(engine, 'alice', 'r2')).toEqual(dismissed);
       expect((await stamps(engine, 'alice', 'r1')).read_at).toBeNull();
+    }));
+
+  test('coalesces into at most 2 waves without LocalWriteReplay on client', () =>
+    withInbox(async (engine) => {
+      expect(await runCoalescedMarkAllRead(engine)).toBeLessThanOrEqual(2);
+      expect((await stamps(engine, 'alice', 'r1')).read_at).not.toBeNull();
+      expect((await stamps(engine, 'alice', 'r2')).read_at).not.toBeNull();
+      expect((await stamps(engine, 'bob', 'r3')).read_at).toBeNull();
     }));
 });
 

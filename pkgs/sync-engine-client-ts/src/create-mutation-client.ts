@@ -175,6 +175,8 @@ async function runQueueAttempt<A>(
   args: QueueMutationArgs<A>,
   attempt: number
 ): Promise<QueuedMutationOutcome> {
+  const mode =
+    args.mutation.startedByApp === true ? undefined : 'foreground-local-write';
   return args.db.transaction(async (txc) => {
     bindTxToDb(txc, args.db);
     const pendingChoice =
@@ -194,7 +196,7 @@ async function runQueueAttempt<A>(
       loadAst: () => AST_MUTATION_SQL.load(),
       ...(pendingChoice === undefined ? {} : { pendingChoice }),
     });
-  });
+  }, mode);
 }
 
 async function queueMutation<A>(
@@ -368,14 +370,65 @@ function isNotStorageFull(result: MutateResult): boolean {
   );
 }
 
+type QueuedTurn = {
+  readonly run: () => Promise<void>;
+};
+
+function createMutationTurnQueue() {
+  const foreground: QueuedTurn[] = [];
+  const automatic: QueuedTurn[] = [];
+  let activeCount = 0;
+  let tail: Promise<unknown> = Promise.resolve();
+  const runHead = (): Promise<void> | undefined =>
+    (foreground.shift() ?? automatic.shift())?.run();
+
+  return {
+    enqueue<T>(
+      priority: 'foreground' | 'automatic',
+      work: () => Promise<T>
+    ): Promise<T> {
+      return new Promise<T>((resolve, reject) => {
+        const isFirst = activeCount === 0;
+        activeCount += 1;
+        const runTurn = (): Promise<void> =>
+          Promise.resolve()
+            .then(work)
+            .then(
+              (value) => {
+                activeCount -= 1;
+                resolve(value);
+              },
+              (error) => {
+                activeCount -= 1;
+                reject(error);
+              }
+            );
+        if (isFirst) {
+          tail = tail.then(runTurn);
+        } else {
+          const lane = priority === 'foreground' ? foreground : automatic;
+          lane.push({ run: runTurn });
+          tail = tail.then(runHead);
+        }
+      });
+    },
+    drain(): Promise<void> {
+      return tail.then(
+        () => undefined,
+        () => undefined
+      );
+    },
+  };
+}
+
 export function createMutationClient(
   options: CreateMutationClientOptions
 ): MutationClient {
   const { db, env, connectivity } = options;
-  let mutationTail: Promise<void> = Promise.resolve();
+  const queue = createMutationTurnQueue();
   return {
     query: (query) => db.query(query),
-    drain: () => mutationTail,
+    drain: () => queue.drain(),
 
     async mutate<A>(
       m: Mutation<A>,
@@ -383,16 +436,13 @@ export function createMutationClient(
       retryWhile?: AbortSignal
     ): Promise<MutateResult> {
       const call = captureMutateCall(env, connectivity, m, args);
-      const previous = mutationTail;
-      const apply = () => previous.then(() => applyMutation(options, call));
+      const priority = m.startedByApp === true ? 'automatic' : 'foreground';
+      const apply = () =>
+        queue.enqueue(priority, () => applyMutation(options, call));
       const run =
         m.startedByApp === true
           ? withSpan('sync.work.automatic', apply)
           : observeSync('local-write', apply, undefined, isNotStorageFull);
-      mutationTail = run.then(
-        () => undefined,
-        () => undefined
-      );
       return withServerVerdict(m, await run, options.awaitVerdict, retryWhile);
     },
   };

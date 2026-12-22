@@ -24,15 +24,18 @@ export const requestPersonalDataExportMutation = defineMutation({
       VALUES (${ctx.env.actorId}, ${ctx.env.actorId}, ${'Preparing'}, ${now}, ${null}, ${null})
       ON CONFLICT (owner_id) DO UPDATE SET export_status = ${'Preparing'}, requested_at = ${now}, ready_at = ${null}, export_detail = ${null}, export_summary = ${null}
     `);
-    await new Outbox(ctx).send({
-      id: ctx.env.createId(),
-      message: prepareExport({ accountId: ctx.env.actorId }),
-      availableAt: new Date(nowMs + 1_000),
-    });
-    await schedulePrivacyRequestDue(ctx, {
-      accountId: ctx.env.actorId,
-      request: 'export',
-      deadlineAtMs: nowMs + EXPORT_READY_WITHIN_MS,
-    });
+    if (ctx.env.serverNow === undefined) return;
+    await Promise.all([
+      new Outbox(ctx).send({
+        id: ctx.env.createId(),
+        message: prepareExport({ accountId: ctx.env.actorId }),
+        availableAt: new Date(nowMs + 1_000),
+      }),
+      schedulePrivacyRequestDue(ctx, {
+        accountId: ctx.env.actorId,
+        request: 'export',
+        deadlineAtMs: nowMs + EXPORT_READY_WITHIN_MS,
+      }),
+    ]);
   },
 });

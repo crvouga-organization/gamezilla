@@ -1,6 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import {
   retrySqlBounded,
   runSqlChunks,
@@ -138,6 +138,45 @@ async function raiseScopeChunk(
       AND deleted_at IS NULL
   `);
   return result.changes === behind.length;
+}
+
+export function buildPushAppliedUpsertStatement(
+  topic: string,
+  pushSeq: string,
+  nowIso: string
+): Sql<unknown> | null {
+  assert.ok(
+    topic.length > 0,
+    'sync_engine_push_applied topic must be non-empty'
+  );
+  assert.ok(
+    pushSeq.length > 0,
+    'sync_engine_push_applied sequence must be non-empty'
+  );
+  if (isLegacyWallClockCheckpoint(pushSeq)) {
+    return null;
+  }
+  const id = topicRowId(topic);
+  return sql`
+    INSERT INTO sync_engine_push_applied (
+      id, topic, last_push_seq, created_at, updated_at, deleted_at
+    )
+    VALUES (
+      ${id},
+      ${topic},
+      ${pushSeq},
+      ${nowIso},
+      ${nowIso},
+      ${null}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      last_push_seq = excluded.last_push_seq,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+    WHERE sync_engine_push_applied.deleted_at IS NOT NULL
+      OR CAST(sync_engine_push_applied.last_push_seq AS BIGINT) >= ${String(LEGACY_WALL_CLOCK_MIN)}
+      OR CAST(sync_engine_push_applied.last_push_seq AS BIGINT) < CAST(excluded.last_push_seq AS BIGINT)
+  `;
 }
 
 export async function recordPushApplied(

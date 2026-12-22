@@ -57,6 +57,24 @@ export const resetGameLessonProgress = defineMutation({
   async run({ env, tx }, { game }) {
     const owner = env.actorId;
     const iso = env.now().toISOString();
+    if (env.serverNow === undefined && env.coalescedLocalWrite === true) {
+      const rows = await tx.query<{ readonly id: string }>(sql`
+        SELECT id FROM game_lesson_completions
+        WHERE owner_id = ${owner} AND game_id = ${game} AND deleted_at IS NULL
+      `);
+      if (rows.length === 0) return;
+      await finishWriteWave(
+        tx,
+        Promise.all(
+          rows.map((row) =>
+            tx.run(sql`UPDATE game_lesson_completions
+            SET updated_at = ${iso}, deleted_at = ${iso}
+            WHERE id = ${row.id} AND deleted_at IS NULL`)
+          )
+        )
+      );
+      return;
+    }
     await finishWriteWave(
       tx,
       tx.run(sql`UPDATE game_lesson_completions

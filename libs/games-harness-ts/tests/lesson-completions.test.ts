@@ -11,7 +11,14 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { bootMigratedHarnessSqlite } from '@pkgs/sql-client-root-harness-ts/boot-harness-sqlite';
+import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@pkgs/sync-engine-shared-ts/predicted-write';
+import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
 
 async function openCompletionStore() {
   const { handle } = await bootMigratedHarnessSqlite({
@@ -197,6 +204,77 @@ test('resetGameLessonProgress clears only the caller and game, is idempotent, an
     expect(
       completionPairs(await activeLessons(handle, 'alice')).sort()
     ).toEqual(['chess:advance-a-pawn', 'hearts:dump-the-queen']);
+  } finally {
+    await handle.stop();
+  }
+});
+
+function createCoalescedLessonTx(handle: CompletionStore) {
+  let inFlight = 0;
+  let waves = 0;
+  const pendingWrites: Array<() => Promise<void>> = [];
+  const track = async <T>(exec: () => Promise<T>): Promise<T> => {
+    if (inFlight === 0) waves += 1;
+    inFlight += 1;
+    await new Promise((resolve) => setImmediate(resolve));
+    try {
+      return await exec();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const coalesced: SqlTx = {
+    query: <T extends Record<string, unknown>>(query: Sql<T>) => {
+      if (/^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(query.sql.trimStart())) {
+        const slot = createPredictedWriteSlot();
+        pendingWrites.push(async () => {
+          slot.posted = true;
+          const rows = await handle.sqlClient.query(query);
+          slot.real = rows;
+          for (const follow of slot.follows) follow(rows);
+          slot.resolveReady(rows);
+        });
+        return Promise.resolve(predictedWriteRows<T>(slot));
+      }
+      return track(() => handle.sqlClient.query(query));
+    },
+    run: (query) => track(() => handle.sqlClient.run(query)),
+  };
+  return {
+    tx: attachRequestReadScope(coalesced),
+    waves: () => waves,
+    flush: async () => {
+      if (pendingWrites.length === 0) return;
+      await track(async () => {
+        for (const write of pendingWrites) await write();
+      });
+    },
+  };
+}
+
+test('resetGameLessonProgress coalesces into at most 2 waves without LocalWriteReplay on client', async () => {
+  const handle = await openCompletionStore();
+  const now = tickingNow();
+  const alice = { ...completionEnv('alice', now), coalescedLocalWrite: true };
+  try {
+    await finishLesson(handle, alice, 'chess', 'advance-a-pawn');
+    await finishLesson(handle, alice, 'chess', 'fork-two-pieces');
+    await finishLesson(handle, alice, 'hearts', 'dump-the-queen');
+    const coalesced = createCoalescedLessonTx(handle);
+    const wrapped = wrapMutationDbWithFallback(coalesced.tx, alice, () => {
+      throw new Error(
+        'AST fallback must not run during coalesced lesson reset'
+      );
+    });
+    await resetGameLessonProgress.run(
+      { env: alice, tx: wrapped.tx },
+      { game: 'chess' }
+    );
+    await coalesced.flush();
+    expect(coalesced.waves()).toBeLessThanOrEqual(2);
+    expect(completionPairs(await activeLessons(handle, 'alice'))).toEqual([
+      'hearts:dump-the-queen',
+    ]);
   } finally {
     await handle.stop();
   }
