@@ -34,8 +34,8 @@ const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
 const MINUTE_MS = 60_000;
 const PRUNE_EVERY_MINUTES = 10;
-const PRUNE_BATCH = 500;
-const PRUNE_BATCHES_PER_ROUND = 10;
+const PRUNE_BATCH = 25;
+const PRUNE_BATCHES_PER_ROUND = 200;
 
 function drainPassLimit(limit: number): number {
   return Math.ceil(SCHEDULED_DELIVERIES_PER_DRAIN / Math.max(1, limit));
