@@ -68,8 +68,21 @@
     & > * {
       flex-shrink: 0;
     }
+    & > [data-component="PuzzleTimeline"] {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: auto hidden;
+      scrollbar-width: none;
+    }
+    & > [data-component="PuzzleTimeline"]:empty {
+      display: block;
+    }
     & > .info {
       order: 1;
+    }
+    & > [data-component="PuzzleInfo"] {
+      flex: 1 1 0;
+      min-width: 0;
     }
   }
   [data-game-fixed] [data-game-information]:has(.record) {

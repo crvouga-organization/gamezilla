@@ -200,7 +200,7 @@ function QuickCommands(props: QuickProps): JSX.Element {
       <Show when={props.response.leave}>
         {(leave) => (
           <Action
-            purpose={props.match.canCommand ? 'request-removal' : 'alternative'}
+            purpose="request-removal"
             label={
               <Show
                 when={leave() === 'abort'}
