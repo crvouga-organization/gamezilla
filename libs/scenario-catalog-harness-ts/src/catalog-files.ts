@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
 import type { Retirement } from './coverage-ratchet';
 import { readRetirements } from './coverage-ratchet';
 import type { GroupCatalog } from './group-catalog';
@@ -13,24 +14,20 @@ import { SCENARIO_GROUPS } from './scenario-groups';
 export const REPOSITORY = join(import.meta.dir, '../../..');
 export const CATALOG_HOME = 'libs/scenario-catalog-harness-ts/catalog';
 export const RETIREMENTS_FILE = 'retired.json';
-const PARTICIPATION_FILE = 'participation.json';
+export const PARTICIPATION_FILE = 'participation.json';
 
 export function regressionsHome(group: ScenarioGroup): string {
   return join(REPOSITORY, group.home, 'regressions');
 }
 
-function regressionIds(group: ScenarioGroup): readonly string[] {
-  const home = regressionsHome(group);
-  if (!existsSync(home)) return [];
-  return readdirSync(home)
-    .filter((name) => name.endsWith('.json'))
-    .map((name) => name.slice(0, -'.json'.length));
-}
-
 export async function currentCatalog(
   group: ScenarioGroup
 ): Promise<GroupCatalog> {
-  return groupCatalog(group.name, await group.load(), regressionIds(group));
+  return groupCatalog(
+    group.name,
+    await group.load(),
+    readRegressionCorpus(regressionsHome(group))
+  );
 }
 
 function readJson(name: string): unknown {

@@ -246,5 +246,5 @@
       "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
     }
   ],
-  "regressions": []
+  "regressions": {}
 }

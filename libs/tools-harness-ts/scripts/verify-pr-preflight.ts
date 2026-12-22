@@ -224,6 +224,31 @@ async function dbcRegressionErrors(
   });
 }
 
+const SCENARIO_CATALOGS = 'libs/scenario-catalog-harness-ts/catalog/';
+
+function lostScenarioCoverageErrors(
+  base: string | undefined,
+  paths: readonly string[]
+): readonly string[] {
+  if (!base || !paths.some((path) => path.startsWith(SCENARIO_CATALOGS)))
+    return [];
+  const compared = spawnSync(
+    process.execPath,
+    [
+      'libs/scenario-player-harness-ts/scripts/scenario.ts',
+      'losses',
+      '--since',
+      base,
+    ],
+    { cwd: ROOT, encoding: 'utf8' }
+  );
+  return compared.status === 0
+    ? []
+    : [
+        `verify-pr-preflight: scenario coverage\n${compared.stdout}${compared.stderr}`,
+      ];
+}
+
 async function userTextErrors(
   tracked: readonly string[]
 ): Promise<readonly string[]> {
@@ -436,6 +461,7 @@ async function codeChangeErrors(input: {
       input.head,
       input.changed.allChanged
     )),
+    ...lostScenarioCoverageErrors(input.base, input.changed.allChanged),
     ...(await userTextErrors(input.tracked)),
   ];
 }

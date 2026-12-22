@@ -34,7 +34,12 @@ export function coverageClaims({
       `invariant ${id} is judged at every ${timing}`,
       `invariant ${id} is ${severity}`,
     ]),
-    ...regressions.map((id) => `regression ${id}`),
+    ...Object.entries(regressions).flatMap(
+      ([id, { replays, minimumSteps }]) => [
+        `regression ${id}`,
+        `regression ${id} replays ${replays} for at least ${String(minimumSteps)} steps`,
+      ]
+    ),
   ];
 }
 

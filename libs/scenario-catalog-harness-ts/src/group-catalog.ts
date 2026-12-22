@@ -1,8 +1,11 @@
+import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type {
   FaultSpec,
   InvariantSpec,
   ScenarioTarget,
 } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import { activeRegressions } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import * as z from 'zod';
 
 export const CATALOG_SCHEMA = 'gamezilla.scenario-catalog';
@@ -43,6 +46,13 @@ const FAULT = z.object({
   contract: z.string(),
 });
 
+const REGRESSION = z.object({
+  target: z.string(),
+  invariant: z.string().nullable(),
+  replays: z.string(),
+  minimumSteps: z.int().nonnegative(),
+});
+
 const CATALOG = z.object({
   schema: z.literal(CATALOG_SCHEMA),
   version: z.literal(CATALOG_VERSION),
@@ -50,7 +60,7 @@ const CATALOG = z.object({
   targets: z.record(z.string(), TARGET),
   invariants: z.record(z.string(), INVARIANT),
   faults: z.array(FAULT),
-  regressions: z.array(z.string()),
+  regressions: z.record(z.string(), REGRESSION),
 });
 
 export type GroupCatalog = z.infer<typeof CATALOG>;
@@ -114,10 +124,28 @@ function describeFaults(
     .map(([, entry]) => entry);
 }
 
+export function catalogedRegressions(
+  corpus: readonly RegressionCase[]
+): GroupCatalog['regressions'] {
+  return byId(
+    activeRegressions(corpus).map(
+      ({ id, invariant, minimumSteps, replay: { scenario } }) => [
+        id,
+        {
+          target: scenario.target,
+          invariant,
+          replays: scenarioId(scenario),
+          minimumSteps,
+        },
+      ]
+    )
+  );
+}
+
 export function groupCatalog(
   group: string,
   targets: readonly ScenarioTarget[],
-  regressions: readonly string[]
+  corpus: readonly RegressionCase[]
 ): GroupCatalog {
   return {
     schema: CATALOG_SCHEMA,
@@ -132,6 +160,6 @@ export function groupCatalog(
       )
     ),
     faults: [...describeFaults(targets)],
-    regressions: regressions.toSorted(),
+    regressions: catalogedRegressions(corpus),
   };
 }

@@ -13,7 +13,13 @@ import {
   FIDELITIES,
   fidelityNamed,
 } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { filesBefore } from '../src/checkout';
 import { formatFiles } from '../src/format-files';
+import {
+  committedCoverage,
+  lostCoverage,
+  lostCoverageReport,
+} from '../src/lost-coverage';
 import { playAtRevision } from '../src/play-at-revision';
 import { playReplays } from '../src/play-replays';
 import { startPlayer } from '../src/player-process';
@@ -27,8 +33,10 @@ const USAGE = `Scenario targets, shared by exploratory and regression testing.
   bun run --silent scenario replay <file|->      play one recorded scenario
       [--fidelity ${FIDELITIES.join('|')}] [--revision <commit>]
   bun run --silent scenario record               write down what the targets cover now
+  bun run --silent scenario losses --since <rev>  what was covered there and is not any more
 
 replay exits with 0 when it passes, 1 when it fails and 2 when it cannot run here.
+losses exits with 1 when coverage was lost without a recorded reason.
 `;
 
 function print(text: string): void {
@@ -112,13 +120,28 @@ async function record(): Promise<number> {
   return failed.length === 0 ? 0 : 1;
 }
 
+function losses(since: string): number {
+  const lost = lostCoverage(
+    filesBefore(since, CATALOG_HOME),
+    committedCoverage()
+  );
+  print(lostCoverageReport(lost));
+  return lost.length === 0 ? 0 : 1;
+}
+
 async function run(): Promise<number> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { fidelity: { type: 'string' }, revision: { type: 'string' } },
+    options: {
+      fidelity: { type: 'string' },
+      revision: { type: 'string' },
+      since: { type: 'string' },
+    },
   });
   const [command, subject] = positionals;
   if (command === 'record') return record();
+  if (command === 'losses' && values.since !== undefined)
+    return losses(values.since);
   if (command === 'replay' && subject !== undefined)
     return replay(subject, {
       fidelity:

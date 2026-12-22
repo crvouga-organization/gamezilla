@@ -31,6 +31,19 @@ export function changedBetween(before: string): readonly string[] {
     .filter((path) => path.length > 0);
 }
 
+export function filesBefore(
+  revision: string,
+  folder: string
+): Readonly<Record<string, string>> {
+  const base = git('merge-base', revision, 'HEAD');
+  const paths = git('ls-tree', '--name-only', base, `${folder}/`)
+    .split('\n')
+    .filter((path) => path.length > 0);
+  return Object.fromEntries(
+    paths.map((path) => [path, git('show', `${base}:${path}`)])
+  );
+}
+
 export function changedSince(revision: string): readonly string[] {
   const base = git('merge-base', revision, 'HEAD');
   return [

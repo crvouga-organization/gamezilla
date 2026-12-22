@@ -5,7 +5,8 @@
     "src": {
       "dependsOn": [
         "@libs/service-scenarios-harness-ts#src",
-        "@pkgs/deterministic-scenario-shared-ts#src"
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/regression-testing-harness-ts#src"
       ]
     },
     "test": {

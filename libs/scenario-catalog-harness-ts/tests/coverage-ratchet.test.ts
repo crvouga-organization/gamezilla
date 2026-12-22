@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  REPLAY_SCHEMA,
+  REPLAY_VERSION,
+} from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
 import type { Retirement } from '../src/coverage-ratchet';
 import { coverageLosses, readRetirements } from '../src/coverage-ratchet';
 import type { GroupCatalog } from '../src/group-catalog';
@@ -21,11 +28,39 @@ const FULL: ScenarioTarget = {
   ],
 };
 
+function sevenWasRolled(shown = 7): RegressionCase {
+  return regressionCase({
+    id: 'seven-was-rolled',
+    summary: 'A die showed seven.',
+    invariant: 'dice.in-range',
+    issue: null,
+    failedAt: '0'.repeat(40),
+    minimumSteps: 0,
+    replay: {
+      schema: REPLAY_SCHEMA,
+      version: REPLAY_VERSION,
+      fingerprint: 'feedfacefeedface',
+      scenario: {
+        target: 'test/dice',
+        fidelity: 'in-process',
+        seed: 1,
+        input: shown,
+        network: null,
+        steps: [],
+        decisions: {
+          schedule: { rest: 'first', picks: [] },
+          network: { rest: 'reliable', picks: [] },
+        },
+      },
+    },
+  });
+}
+
 function catalog(
   changes: Partial<ScenarioTarget> = {},
-  regressions: readonly string[] = ['seven-was-rolled']
+  corpus: readonly RegressionCase[] = [sevenWasRolled()]
 ): GroupCatalog {
-  return groupCatalog('test', [{ ...FULL, ...changes }], regressions);
+  return groupCatalog('test', [{ ...FULL, ...changes }], corpus);
 }
 
 function losses(
@@ -45,9 +80,8 @@ test('a catalog survives being written and read', () => {
 
 describe('coverage cannot shrink unnoticed', () => {
   test('adding coverage is no loss', () => {
-    expect(losses([catalog(), groupCatalog('new', [], ['another'])])).toEqual(
-      []
-    );
+    const another = { ...sevenWasRolled(), id: 'another' };
+    expect(losses([catalog(), groupCatalog('new', [], [another])])).toEqual([]);
   });
 
   test.each<[string, GroupCatalog, readonly string[]]>([
@@ -77,12 +111,19 @@ describe('coverage cannot shrink unnoticed', () => {
       ['invariant dice.in-range is high'],
     ],
     ['a regression case', catalog({}, []), ['regression seven-was-rolled']],
+    [
+      'what a regression case replays',
+      catalog({}, [sevenWasRolled(6)]),
+      [
+        `regression seven-was-rolled replays ${scenarioId(sevenWasRolled().replay.scenario)} for at least 0 steps`,
+      ],
+    ],
   ])('losing %s is reported', (_what, after, expected) => {
     expect(losses([after])).toEqual([...expected]);
   });
 
   test('losing a target is one loss, however much it covered', () => {
-    expect(losses([groupCatalog('test', [], ['seven-was-rolled'])])).toEqual([
+    expect(losses([groupCatalog('test', [], [sevenWasRolled()])])).toEqual([
       'target test/dice',
       'invariant dice.in-range',
     ]);
@@ -97,7 +138,7 @@ test('a retirement with a reason and evidence is accepted', () => {
       evidence: 'libs/scenario-catalog-harness-ts/tests/dice-target.ts',
     },
   ]);
-  const after = groupCatalog('test', [], ['seven-was-rolled']);
+  const after = groupCatalog('test', [], [sevenWasRolled()]);
   expect(losses([after], retirements)).toEqual(['invariant dice.in-range']);
   expect(() =>
     readRetirements([{ ...retirements[0], reason: 'flaky' }])

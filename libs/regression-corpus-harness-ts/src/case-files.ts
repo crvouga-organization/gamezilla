@@ -9,8 +9,10 @@ import {
   regressionsHome,
   writeCatalog,
 } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { catalogedRegressions } from '@libs/scenario-catalog-harness-ts/group-catalog';
 import { formatFiles } from '@libs/scenario-player-harness-ts/format-files';
 import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
 
 const KNOWN_BUGS = 'libs/tools-harness-ts/goal/known-bugs';
 
@@ -35,7 +37,9 @@ export function fileRegressionCase(
   write(knownBug, { summary, regressionTest: path });
   writeCatalog({
     ...catalog,
-    regressions: [...catalog.regressions, id].toSorted(),
+    regressions: catalogedRegressions(
+      readRegressionCorpus(regressionsHome(group))
+    ),
   });
   const written = [path, knownBug, `${CATALOG_HOME}/${group.name}.json`];
   formatFiles(written);
