@@ -14,6 +14,10 @@ import {
 import type { JSX } from '@solidjs/web';
 import { chessCompanion } from './chess-companion';
 import { ChessGameBoard, chessPresentation } from './chess-game-presentation';
+import {
+  PHASE_GAME_ACTIONS,
+  recordedChessCompanion,
+} from './chess-phase-game.example';
 
 export function chessStoryMoves(actions: readonly string[]) {
   const { rules } = chessTurnGame;
@@ -133,43 +137,12 @@ export function ChessLiveCompanionStory(
 }
 
 export function ChessPhaseStory(): JSX.Element {
-  const actions = [
-    'e2e4',
-    'e7e5',
-    'g1f3',
-    'd7d6',
-    'd2d4',
-    'c8g4',
-    'd4e5',
-    'g4f3',
-    'd1f3',
-    'd6e5',
-    'f1c4',
-    'g8f6',
-    'f3b3',
-    'd8e7',
-    'b1c3',
-    'c7c6',
-    'c1g5',
-    'b7b5',
-    'c3b5',
-    'c6b5',
-    'c4b5',
-    'b8d7',
-    'e1c1',
-    'a8d8',
-    'd1d7',
-    'd8d7',
-    'h1d1',
-    'e7e6',
-    'b5d7',
-    'f6d7',
-    'b3b8',
-    'd7b8',
-    'd1d8',
-  ];
   return renderCompanionReview(
-    { ...GAME, moves: chessStoryMoves(actions) },
-    { ply: actions.length, report: true }
+    {
+      ...GAME,
+      companion: recordedChessCompanion,
+      moves: chessStoryMoves(PHASE_GAME_ACTIONS),
+    },
+    { ply: PHASE_GAME_ACTIONS.length, report: true }
   );
 }

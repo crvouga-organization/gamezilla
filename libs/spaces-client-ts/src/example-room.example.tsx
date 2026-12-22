@@ -1,3 +1,4 @@
+import { GameSelected } from '@libs/spaces-shared-ts/games';
 import { composeSpaceRoomModule } from '@libs/spaces-shared-ts/load-game-plugins';
 import {
   SpaceHostObserved,
@@ -84,6 +85,10 @@ function createRoomPeers(space: ExampleSpace) {
       id: member.id,
       clientId: `${member.username}-phone`,
     }));
+  const elsewhere =
+    space.controlledFrom === undefined
+      ? []
+      : [{ id: AVERY.id, clientId: space.controlledFrom }];
   return {
     peers,
     broadcast(frame: ServerToClientWire): void {
@@ -92,7 +97,11 @@ function createRoomPeers(space: ExampleSpace) {
     roster(): readonly RoomActor[] {
       const connected = [...peers.values()].map(({ actor }) => actor);
       const here = new Set(connected.map(({ id }) => id));
-      return [...connected, ...others.filter(({ id }) => !here.has(id))];
+      return [
+        ...elsewhere,
+        ...connected,
+        ...others.filter(({ id }) => !here.has(id)),
+      ];
     },
   };
 }
@@ -169,6 +178,9 @@ function openExampleRoom(
     ...[space.host, ...space.guests].map(({ id }) =>
       SpaceSeatJoined({ memberId: id })
     ),
+    ...(space.playing === undefined
+      ? []
+      : [GameSelected({ game: space.playing })]),
   ]);
   const observePresence = (): void => {
     const payload = log.presence(room.roster(), space.host.id);
@@ -184,6 +196,7 @@ function openExampleRoom(
       entries: log.commit(result.events),
     });
   };
+  if (space.controlledFrom !== undefined) observePresence();
   return {
     attach(peer) {
       room.peers.set(peer.id, peer);

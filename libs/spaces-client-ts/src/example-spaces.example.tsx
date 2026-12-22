@@ -17,6 +17,8 @@ export type ExampleSpace = {
   readonly title: string | null;
   readonly guests: readonly ExamplePerson[];
   readonly stopped?: boolean | undefined;
+  readonly controlledFrom?: string | undefined;
+  readonly playing?: string | undefined;
 };
 
 export const GAME_NIGHT: ExampleSpace = {
