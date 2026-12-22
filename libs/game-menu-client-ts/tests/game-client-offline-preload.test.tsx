@@ -1,11 +1,19 @@
 import { expect, test } from 'bun:test';
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
+import { MatchmakingScreen } from '@libs/game-menu-client-ts/shared-game-screens';
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading } from 'solid-js';
-import { content, contentFrame } from './game-client-contract-fixtures';
+import {
+  content,
+  contentFrame,
+  history,
+  parts,
+  rules,
+  turnAutomation,
+} from './game-client-contract-fixtures';
 
 const CSS_PRELOAD_ERROR =
   'Unable to preload CSS for https://app.example/assets/direction-pad-ZtL8uR6k.css';
@@ -74,6 +82,25 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
   await Promise.resolve();
   expect(attempts).toBe(2);
   third.unmount();
+}, 30_000);
+
+test("preparing a game's menu also prepares its match screen", async () => {
+  const game = defineGameClient({
+    ...parts,
+    shared: defineGame({
+      rules,
+      turnAutomation,
+      capabilities: {
+        history,
+        matchmaking: {
+          namespace: 'race/',
+          notice: { side: (side) => side, ending: () => undefined },
+        },
+      },
+    }),
+  });
+  await game.preloadMenu();
+  expect(MatchmakingScreen.isLoaded?.()).toBe(true);
 }, 30_000);
 
 test('a slow board download leaves the game menu available', async () => {

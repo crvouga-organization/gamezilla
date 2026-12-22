@@ -5,6 +5,11 @@ import {
   VS_HUMAN_SCREEN,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { CLASSROOM_SCREEN } from '@libs/spaces-shared-ts/games';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+
+export const MatchmakingScreen = deferredComponent(
+  () => import('@libs/game-matchmaking-client-ts/multiplayer-screen')
+);
 
 export const SHARED_GAME_SCREEN = {
   puzzlePacksHome: 'puzzle-library',
