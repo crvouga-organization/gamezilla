@@ -30,5 +30,5 @@ Feature: Cancel and subscribe again
     Scenario: A person whose membership ended can subscribe again
       Given Alice's membership has been canceled immediately
       When Alice subscribes to Plus
-      Then Alice's membership is trialing on the monthly plan
+      Then Alice's membership is active on the monthly plan
       And Alice has paid access
