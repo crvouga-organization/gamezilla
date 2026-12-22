@@ -1,0 +1,4 @@
+{
+  "summary": "In a running Pong or Light Cycles game the harness read the room's own progress for a connected person and the kept copy for a person who was cut off. One unfinished game then looked like two different ones, so finding an opponent, opening the game again and losing the connection failed although both people had the same game.",
+  "regressionTest": "libs/game-matchmaking-harness-ts/tests/multiplayer-board-agreement.test.ts"
+}
