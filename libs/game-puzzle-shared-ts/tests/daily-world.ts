@@ -8,9 +8,12 @@ import {
 import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-attempt-mutation';
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
-import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationCtx,
@@ -154,10 +157,20 @@ export const DETOUR = [
   { action: 'step' },
 ];
 
+async function openSqlite(): Promise<SqlClient> {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  await reconcileSqliteSchema(
+    db,
+    registerTables(uniqueTables([...PUZZLE_TABLES, ...BILLING_TABLES]))
+  );
+  return db;
+}
+
 export function dailyWorld() {
   let opened: SqlClient | undefined;
   beforeEach(async () => {
-    opened = await openConformanceDb([...PUZZLE_TABLES, ...BILLING_TABLES]);
+    opened = await openSqlite();
   });
   afterEach(() => opened?.disconnect());
   const db = () => present(opened, 'the open database');
