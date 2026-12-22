@@ -144,10 +144,12 @@ export function turnLessonSequence(
   Board: LessonStep['Board'],
   step: StepCopy & {
     readonly before: readonly string[];
+    readonly startPosition?: string;
     readonly turns: readonly [TurnLessonMove, ...TurnLessonMove[]];
   }
 ): LessonStep {
   const historyBefore = (turnIndex: number): readonly string[] => {
+    if (step.startPosition !== undefined) return [];
     const history = [...step.before];
     for (let i = 0; i < turnIndex; i++) {
       const turn = step.turns[i];
@@ -160,7 +162,8 @@ export function turnLessonSequence(
   return {
     ...step,
     Board,
-    initial: () => rules.replay(step.before, step.before.length),
+    initial: () =>
+      step.startPosition ?? rules.replay(step.before, step.before.length),
     play: (position, action, moveIndex) => {
       const turn = step.turns[moveIndex];
       if (!turn) return null;
@@ -172,10 +175,9 @@ export function turnLessonSequence(
       const afterPlayer = rules.play(position, action, '', before)?.position;
       if (afterPlayer === undefined) return null;
       if (turn.reply === undefined) return afterPlayer;
-      return (
-        rules.play(afterPlayer, turn.reply, '', [...before, action])
-          ?.position ?? null
-      );
+      const replied =
+        step.startPosition === undefined ? [...before, action] : [];
+      return rules.play(afterPlayer, turn.reply, '', replied)?.position ?? null;
     },
     reachedGoal: (_position, moveCount) => moveCount >= step.turns.length,
     nextPrompt: (position, moveCount, showHint) =>

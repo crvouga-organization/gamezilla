@@ -122,7 +122,7 @@ async function playGuidedKnight(ui: LessonUi, speech: SpokenLine) {
 }
 
 async function playKnightFork(ui: LessonUi, speech: SpokenLine) {
-  await ui.get('practice-lesson-9').tap();
+  await ui.get('practice-lesson-12').tap();
   expect(await ui.get('practice-hint').isVisible()).toBe(true);
   expect(speech().text).toContain('attacks Black’s queen and rook');
   await ui.get('practice-hint').tap();
@@ -154,7 +154,7 @@ async function expectRememberedLessons(
       await reopened.get('practice-lesson-3').attribute('data-state')
     ).toBe('done');
     expect(
-      await reopened.get('practice-lesson-9').attribute('data-state')
+      await reopened.get('practice-lesson-12').attribute('data-state')
     ).toBe('done');
     expect(
       await reopened.get('practice-lesson-1').attribute('data-state')
