@@ -378,3 +378,71 @@ test.each([true, false])(
     }
   }
 );
+
+function paintedFrame() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+test('a prewarmed tab mounts one paint after its code arrives, not in the load turn', async () => {
+  const loading = Promise.withResolvers<void>();
+  const frames = paintedFrame();
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => loading.promise,
+    frame: frames.port,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  loading.resolve();
+  await loading.promise;
+  flush();
+  expect(app.mounts().search).toBe(0);
+  frames.paint();
+  app.advance(0);
+  await waitFor(() => expect(app.mounts().search).toBe(1));
+});
+
+test('a prewarmed tab that loads after the tabs were left never mounts', async () => {
+  const loading = Promise.withResolvers<void>();
+  const frames = paintedFrame();
+  const app = mountKeepAliveTabs({
+    persistent: true,
+    prewarmReady: () => true,
+    preloadSearch: () => loading.promise,
+    frame: frames.port,
+  });
+  await waitFor(() => expect(paneActive('/')).toBe('true'));
+  app.advance(200);
+  flush();
+  loading.resolve();
+  await loading.promise;
+  flush();
+  app.open('/stack');
+  await waitFor(() => expect(paneActive('__tabs__')).toBe('false'));
+  frames.paint();
+  app.advance(1000);
+  flush();
+  expect(app.mounts().search).toBe(0);
+});

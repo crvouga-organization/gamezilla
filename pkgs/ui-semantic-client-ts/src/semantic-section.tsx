@@ -1,4 +1,8 @@
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { usePathname } from '@pkgs/ui-root-client-ts/app-router';
 import { Card } from '@pkgs/ui-root-client-ts/card';
 import { Grid } from '@pkgs/ui-root-client-ts/grid';
@@ -345,6 +349,7 @@ function useIdleTabPrewarm<T extends Destination>(args: {
   readonly onPrewarm: (route: T) => void;
 }): void {
   const timers = useTimers();
+  const frame = useOptionalFramePort();
   createEffect(
     () => ({ ready: args.ready(), mounted: args.mountedTabs() }),
     ({ ready, mounted }) => {
@@ -354,17 +359,22 @@ function useIdleTabPrewarm<T extends Destination>(args: {
       const delay =
         mounted.length <= 1 ? PREWARM_INITIAL_DELAY_MS : PREWARM_STEP_DELAY_MS;
       let cancelled = false;
+      let stopPaint = (): void => undefined;
       const mount = () => {
         if (!cancelled) args.onPrewarm(next);
       };
+      const mountAfterPaint = () => {
+        if (!cancelled) stopPaint = afterPaint(frame, timers, mount);
+      };
       const handle = timers.setTimeout(() => {
         const loading = next.component?.preload?.();
-        if (loading === undefined) mount();
-        else void loading.then(mount, () => undefined);
+        if (loading === undefined) mountAfterPaint();
+        else void loading.then(mountAfterPaint, () => undefined);
       }, delay);
       return () => {
         cancelled = true;
         timers.clearTimeout(handle);
+        stopPaint();
       };
     }
   );
