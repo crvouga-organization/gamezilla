@@ -341,6 +341,51 @@ function ensureRequestScope(deps: ResultQueryDeps): ResultQueryDeps {
   };
 }
 
+type SpeculativeRead =
+  | { readonly ok: true; readonly read: ReadOutput }
+  | { readonly ok: false; readonly error: unknown };
+
+function startSpeculativeSnapshot(
+  deps: ResultQueryDeps,
+  runner: SnapshotRunner<unknown, unknown>,
+  params: unknown
+): Promise<SpeculativeRead> {
+  try {
+    return readSnapshot(deps, runner, params).then(
+      (read): SpeculativeRead => ({ ok: true, read }),
+      (error: unknown): SpeculativeRead => ({ ok: false, error })
+    );
+  } catch (error) {
+    return Promise.resolve({ ok: false, error });
+  }
+}
+
+async function authorizeAndReadResult(
+  scopedDeps: ResultQueryDeps,
+  runner: ResultQueryRunner<unknown, unknown>,
+  params: unknown
+): Promise<{ readonly checkpoint: string; readonly read: ReadOutput } | null> {
+  if (
+    runner.compose === undefined &&
+    runner.singleStatement === true &&
+    runner.authorize !== undefined
+  ) {
+    const authPromise = authorized(scopedDeps, runner, params);
+    const speculative = startSpeculativeSnapshot(scopedDeps, runner, params);
+    if (!(await authPromise)) {
+      await speculative;
+      return null;
+    }
+    const checkpoint = scopedDeps.nextCheckpoint();
+    const outcome = await speculative;
+    if (!outcome.ok) throw outcome.error;
+    return { checkpoint, read: outcome.read };
+  }
+  if (!(await authorized(scopedDeps, runner, params))) return null;
+  const checkpoint = scopedDeps.nextCheckpoint();
+  return { checkpoint, read: await readOutput(scopedDeps, runner, params) };
+}
+
 export async function runResultQuery(
   deps: ResultQueryDeps,
   runner: ResultQueryRunner<unknown, unknown>,
@@ -353,13 +398,15 @@ export async function runResultQuery(
   if (input.version !== undefined && input.version !== def.version)
     return { status: 'unsupported', supportedVersion: def.version };
   const periodKey = periodKeyFor(scopedDeps, def, input);
-  if (!(await authorized(scopedDeps, runner, parsedParams.value)))
-    return { status: 'denied' };
-  const checkpoint = scopedDeps.nextCheckpoint();
-  const read = await readOutput(scopedDeps, runner, parsedParams.value);
-  const result = await wireSnapshot(runner, read, periodKey);
+  const authorizedRead = await authorizeAndReadResult(
+    scopedDeps,
+    runner,
+    parsedParams.value
+  );
+  if (authorizedRead === null) return { status: 'denied' };
+  const result = await wireSnapshot(runner, authorizedRead.read, periodKey);
   const hash = hashResultSnapshot(result);
   if (input.lastHash !== undefined && input.lastHash === hash)
     return { status: 'not_modified' };
-  return { status: 'ok', checkpoint, hash, result };
+  return { status: 'ok', checkpoint: authorizedRead.checkpoint, hash, result };
 }

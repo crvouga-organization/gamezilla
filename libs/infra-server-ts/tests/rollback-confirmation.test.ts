@@ -81,7 +81,7 @@ test('a mismatched manifest reports the observed digest without response content
   expect(lines.join('')).not.toContain('private-response');
 });
 
-test('a single stale manifest among four canary samples still rolls back', async () => {
+test('a single stale manifest among four canary samples still rolls back once the version was reached', async () => {
   const w = world({ relation: 'ahead' });
   const delays: number[] = [];
   let manifests = 0;
@@ -91,7 +91,7 @@ test('a single stale manifest among four canary samples still rolls back', async
       delays.push(ms);
     },
     probe: async (url: string) => {
-      if (url.includes('/artifact-provenance.json')) return ++manifests > 1;
+      if (url.includes('/artifact-provenance.json')) return ++manifests !== 2;
       return true;
     },
   };
@@ -99,7 +99,7 @@ test('a single stale manifest among four canary samples still rolls back', async
     promote(ports, { ...REQUEST, canary: DEFAULT_CANARY_POLICY })
   ).rejects.toThrow('failed canary');
   expect(delays).toContain(6000);
-  expect(manifests).toBe(4);
+  expect(manifests).toBe(1 + DEFAULT_CANARY_POLICY.canarySamples);
   expect(w.posts.map((post) => post.versions)).toEqual([
     [
       { version_id: OLD_VERSION, percentage: 90 },

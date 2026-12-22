@@ -1,12 +1,14 @@
-// @io-wall-ok timers network filesystem environment clock
+// @io-wall-ok timers filesystem environment clock
 import { appendFileSync, readFileSync } from 'node:fs';
 import {
   type CanaryPolicy,
+  type CanaryVerdict,
   canaryMessage,
   canaryRollbackMessage,
   compareCanaryToBaseline,
   DEFAULT_CANARY_POLICY,
   measureWindow,
+  type ProbeWindow,
   probeLabel,
   requireCanaryTraffic,
   versionOverride,
@@ -26,16 +28,19 @@ import {
   type LiveRelease,
   liveRelease,
   parseCrons,
-  parseRelation,
   promotionMessage,
   retryRead,
   rollbackMessage,
   sameCrons,
 } from '../src/promotion.ts';
-import { requireReleaseWorkflow } from '../src/release-context.ts';
+import {
+  githubRelation,
+  requireReleaseWorkflow,
+} from '../src/release-context.ts';
 import {
   canaryDeployments,
   candidateHealthUrls,
+  candidateManifestUrl,
   confirmationDeployments,
   type HealthPorts,
   PROMOTION_SMOKE_POLICY,
@@ -43,7 +48,6 @@ import {
   smokeCheck,
   trafficWindowMs,
 } from '../src/release-health.ts';
-import { fieldOf } from '../src/wire-shape.ts';
 import {
   abandonedVersions,
   type CloudflareCall,
@@ -229,6 +233,28 @@ async function rollBack(
   );
 }
 
+async function judgeCandidate(
+  ports: PromotePorts,
+  request: PromoteRequest,
+  baseline: ProbeWindow,
+  policy: CanaryPolicy
+): Promise<CanaryVerdict> {
+  const headers = versionOverride(request.workerName, request.versionId);
+  const reached = await ports
+    .probe(candidateManifestUrl(request), policy.propagationTimeoutMs, headers)
+    .catch(() => false);
+  if (!reached)
+    return { ok: false, reason: 'the new version was never reachable' };
+  const canary = await measureWindow(ports, candidateHealthUrls(request), {
+    intervalMs: policy.sampleIntervalMs,
+    probeTimeoutMs: policy.probeTimeoutMs,
+    samples: policy.canarySamples,
+    warmupSamples: policy.canaryWarmupSamples,
+    headers,
+  });
+  return compareCanaryToBaseline(baseline, canary, policy);
+}
+
 async function runCanaryStage(
   ports: PromotePorts,
   request: PromoteRequest,
@@ -236,12 +262,9 @@ async function runCanaryStage(
   policy: CanaryPolicy
 ): Promise<Deployment> {
   const { versionId: previousVersionId, deployment: expected } = previous;
-  const windowOptions = {
+  const baseline = await measureWindow(ports, request.healthUrls, {
     intervalMs: policy.sampleIntervalMs,
     probeTimeoutMs: policy.probeTimeoutMs,
-  };
-  const baseline = await measureWindow(ports, request.healthUrls, {
-    ...windowOptions,
     samples: policy.baselineSamples,
   });
   if (baseline.failures > 0 || baseline.total === 0) {
@@ -271,13 +294,7 @@ async function runCanaryStage(
     candidatePct
   );
   if (policy.settleMs > 0) await ports.sleep(policy.settleMs);
-  const canary = await measureWindow(ports, candidateHealthUrls(request), {
-    ...windowOptions,
-    samples: policy.canarySamples,
-    warmupSamples: policy.canaryWarmupSamples,
-    headers: versionOverride(request.workerName, request.versionId),
-  });
-  const verdict = compareCanaryToBaseline(baseline, canary, policy);
+  const verdict = await judgeCandidate(ports, request, baseline, policy);
   if (!verdict.ok) {
     return rollBack(ports, request, {
       expected: split,
@@ -442,28 +459,6 @@ export async function promote(
   return promoteToFull(unguarded, request, expected);
 }
 
-async function githubRelation(
-  liveCommit: string,
-  candidate: string
-): Promise<CommitRelation> {
-  const repository = required('GITHUB_REPOSITORY');
-  const response = await fetch(
-    `https://api.github.com/repos/${repository}/compare/${liveCommit}...${candidate}`,
-    {
-      headers: {
-        authorization: `Bearer ${required('GITHUB_TOKEN')}`,
-        accept: 'application/vnd.github+json',
-      },
-      signal: AbortSignal.timeout(5_000),
-    }
-  );
-  if (!response.ok) {
-    throw new Error(`GitHub compare answered ${String(response.status)}`);
-  }
-  const body: unknown = await response.json();
-  return parseRelation(fieldOf(body, 'status'));
-}
-
 function summarize(
   workerName: string,
   request: PromoteRequest,
@@ -506,7 +501,10 @@ async function main(): Promise<void> {
   const outcome = await promote(
     {
       call: cloudflare(required('CLOUDFLARE_API_TOKEN')),
-      relation: githubRelation,
+      relation: githubRelation(
+        required('GITHUB_REPOSITORY'),
+        required('GITHUB_TOKEN')
+      ),
       probe: healthy,
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       log: (line) => writeLine(line),

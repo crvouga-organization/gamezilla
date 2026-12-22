@@ -5,6 +5,7 @@ import {
   BatchSpanProcessor,
   ParentBasedSampler,
   type Sampler,
+  SamplingDecision,
   type SpanExporter,
   type SpanProcessor,
   TraceIdRatioBasedSampler,
@@ -42,9 +43,37 @@ function resolveSampler(options: TelemetryOptions): Sampler {
   if (options.sampler !== undefined) return options.sampler;
   const ratio = options.traceSampleRatio ?? 1;
   if (ratio >= 1) return new AlwaysOnSampler();
-  return new ParentBasedSampler({
-    root: new TraceIdRatioBasedSampler(Math.max(0, ratio)),
+  const sampler = new ParentBasedSampler({
+    root: rootSampler(ratio, new Set(options.alwaysSampledRoots ?? [])),
   });
+  return options.keepFailedTraces === true
+    ? recordingUnsampled(sampler)
+    : sampler;
+}
+
+function recordingUnsampled(sampler: Sampler): Sampler {
+  return {
+    shouldSample: (...args) => {
+      const result = sampler.shouldSample(...args);
+      return result.decision === SamplingDecision.NOT_RECORD
+        ? { ...result, decision: SamplingDecision.RECORD }
+        : result;
+    },
+    toString: () => `RecordingUnsampled{${sampler.toString()}}`,
+  };
+}
+
+function rootSampler(ratio: number, always: ReadonlySet<string>): Sampler {
+  const sampled = new TraceIdRatioBasedSampler(Math.max(0, ratio));
+  if (always.size === 0) return sampled;
+  const kept = new AlwaysOnSampler();
+  return {
+    shouldSample: (context, traceId, spanName) =>
+      always.has(spanName)
+        ? kept.shouldSample()
+        : sampled.shouldSample(context, traceId),
+    toString: () => `RootSampler{${String(ratio)}}`,
+  };
 }
 
 function spanProcessors(

@@ -195,7 +195,7 @@ test('only pre-traffic deadline failures signal a promotion retry', () => {
   const dir = mkdtempSync(join(tmpdir(), 'promotion-admission-'));
   try {
     const output = join(dir, 'output');
-    for (const remaining of [29, 143, 144, 145]) {
+    for (const remaining of [29, 163, 164, 165]) {
       writeFileSync(output, '');
       const result = spawnSync(
         'bash',
@@ -215,13 +215,66 @@ ${command}`,
           },
         }
       );
-      const admitted = remaining >= 144;
+      const admitted = remaining >= 164;
       expect(result.status).toBe(admitted ? 17 : 1);
       expect(result.stdout.includes('invoked')).toBe(admitted);
       expect(readFileSync(output, 'utf8')).toBe(
         admitted ? '' : 'window_expired=true\n'
       );
     }
+  } finally {
+    removeTree(dir);
+  }
+});
+
+// regression: promotion-window-raced-the-workflow-clock
+test('a promotion admitted late in the run still gets its whole safety window', () => {
+  const workflow = readYamlFixture(
+    join(import.meta.dirname, '../../../.github/workflows/deploy.yml')
+  );
+  const job = valueAt(workflow, 'jobs', 'release-promote');
+  const steps = listItems(fieldOf(job, 'steps'), 'promotion');
+  const admission = fieldOf(steps[0], 'run');
+  const promote = steps.find((step) => fieldOf(step, 'id') === 'promote');
+  const window = Number(
+    fieldOf(fieldOf(promote, 'env'), 'PROMOTION_WINDOW_SECONDS')
+  );
+  const timeout = Number(fieldOf(job, 'timeout-minutes')) * 60;
+  if (typeof admission !== 'string') throw new Error('Missing admission');
+  const dir = mkdtempSync(join(tmpdir(), 'promotion-clock-'));
+  try {
+    const remainingFor = (name: string) => {
+      const env = join(dir, name);
+      writeFileSync(env, '');
+      const { status } = spawnSync(
+        'bash',
+        [
+          '-c',
+          `date() { if [[ "$1" == -d ]]; then echo 1000; else echo 1155; fi; }
+timeout() { echo 2026-01-01T00:00:00Z; }
+${admission}`,
+        ],
+        {
+          env: {
+            PATH: process.env['PATH'],
+            GITHUB_JOB: name,
+            GITHUB_ENV: env,
+            GITHUB_STEP_SUMMARY: join(dir, 'summary'),
+            GITHUB_REPOSITORY: 'o/r',
+            GITHUB_RUN_ID: '1',
+            GITHUB_RUN_ATTEMPT: '1',
+            STAGE_SECONDS: '290',
+            RELEASE_MINIMUM_BEFORE_SETUP: '45',
+          },
+        }
+      );
+      expect(status).toBe(0);
+      return Number(readFileSync(env, 'utf8').trim().split('=')[1]) - 1155;
+    };
+    const remaining = remainingFor('release-promote');
+    expect(remaining).toBeGreaterThanOrEqual(window + 45);
+    expect(remaining).toBeLessThan(timeout);
+    expect(remainingFor('release-data')).toBe(135);
   } finally {
     removeTree(dir);
   }

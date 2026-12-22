@@ -4,6 +4,7 @@ import { readPersonScope } from '@libs/permissions-shared-ts/access-scope';
 import {
   decideForActor,
   decideGrantsForActor,
+  mightAllowDefaultGrant,
 } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
@@ -272,4 +273,37 @@ test('readPersonScope caches within a request scope and skips friendship/block s
   bumpRequestReadVersion(scoped, 'access');
   await readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' });
   expect(calls).toHaveLength(3);
+});
+
+test('mightAllowDefaultGrant evaluates signed-in and guest grants against the default policy without DB reads', () => {
+  const scope = {
+    person: {
+      relation: 'other' as const,
+      friendInCommon: true,
+      friendRequestsFrom: 'everyone' as const,
+    },
+  };
+  expect(
+    mightAllowDefaultGrant({
+      identity: IDENTITY,
+      key: PERMISSION.friendsSendRequest,
+      nowMs: NOW,
+      scope,
+    })
+  ).toBe(true);
+  expect(
+    mightAllowDefaultGrant({
+      identity: { actorId: 'guest', accountId: null, isAnon: true },
+      key: PERMISSION.friendsSendRequest,
+      nowMs: NOW,
+      scope,
+    })
+  ).toBe(false);
+  expect(
+    mightAllowDefaultGrant({
+      identity: { actorId: 'guest', accountId: 'account', isAnon: true },
+      key: PERMISSION.puzzlesPlay,
+      nowMs: NOW,
+    })
+  ).toBe(true);
 });

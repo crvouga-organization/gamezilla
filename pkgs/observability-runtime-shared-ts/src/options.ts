@@ -37,6 +37,8 @@ export type TelemetryOptions = {
   readonly spanProcessors?: readonly SpanProcessor[];
   readonly sampler?: Sampler;
   readonly traceSampleRatio?: number;
+  readonly keepFailedTraces?: boolean;
+  readonly alwaysSampledRoots?: readonly string[];
   readonly idGenerator?: IdGenerator;
   readonly contextManager?: ContextManager;
   readonly registerGlobal?: boolean;

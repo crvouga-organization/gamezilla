@@ -8,7 +8,11 @@ import type {
 } from '@libs/app-root-shared-ts/worker-handler';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { BUG_REPORT_PATH } from '@pkgs/feedback-shared-ts/bug-report-path';
-import { isPlacedRoundRequest, runRoundInPlacedFetch } from './placed-schedule';
+import {
+  isPlacedRoundRequest,
+  PLACED_ROUND_STATUS,
+  runRoundInPlacedFetch,
+} from './placed-schedule';
 import {
   corsAllowedOriginsForEnv,
   preflightResponse,
@@ -35,7 +39,7 @@ async function runPlacedRound(
     env,
     ctx
   );
-  return new Response(null, { status: 204 });
+  return new Response(null, { status: PLACED_ROUND_STATUS });
 }
 
 export default {

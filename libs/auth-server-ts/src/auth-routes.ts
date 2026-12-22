@@ -131,6 +131,7 @@ export type ResolvedIdentityAuth = {
   readonly deviceId: string;
   readonly isAnon: boolean;
   readonly synthetic?: boolean;
+  readonly authenticatedAtMs?: number;
 };
 
 export type AuthApiRoutesOptions = {
@@ -311,6 +312,7 @@ export class AuthApiRoutes {
       readonly accountId: string;
       readonly deviceId: string;
       readonly session: {
+        readonly authenticatedAt?: Date | null;
         readonly synthetic?: boolean;
         readonly linkedAccount?: {
           readonly populationAddress?: boolean;
@@ -319,12 +321,14 @@ export class AuthApiRoutes {
     }
   ): void {
     const synthetic = resolvedSessionSynthetic(input.session);
+    const authenticatedAtMs = input.session.authenticatedAt?.getTime();
     this.onAuthResolved?.(request, {
       actorId: input.accountId,
       accountId: input.accountId,
       deviceId: input.deviceId,
       isAnon: false,
       ...(synthetic === undefined ? {} : { synthetic }),
+      ...(authenticatedAtMs === undefined ? {} : { authenticatedAtMs }),
     });
   }
 

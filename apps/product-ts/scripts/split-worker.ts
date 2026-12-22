@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
+  firstUsePackagePlugin,
   hybridNodePlugin,
   packageResolvePlugin,
 } from './worker-module-plugins';
@@ -138,7 +139,11 @@ function buildOptions(
     metafile: true,
     sourcemap: false,
     logLevel: 'silent',
-    plugins: [hybridNodePlugin(), packageResolvePlugin()],
+    plugins: [
+      firstUsePackagePlugin(),
+      hybridNodePlugin(),
+      packageResolvePlugin(),
+    ],
   };
 }
 

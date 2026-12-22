@@ -13,6 +13,8 @@ const INDEX_NAME_RE = /^(?:ix|ux)_[a-z][a-z0-9_]{0,39}_[0-9a-f]{16}$/;
 const FINGERPRINT_NAME_SHAPE = /^(?:ix|ux)_[\s\S]*_[0-9a-f]{16}$/;
 const PHYSICAL_IDENT_RE = /^[a-z_][a-z0-9_]*$/i;
 const MAX_PHYSICAL_IDENT_LENGTH = 63;
+const MAX_TABLE_PART_LENGTH = 40;
+const HASH_PART_LENGTH = 16;
 
 function isFingerprintName(name: string): name is PackagePrefixedIndexName {
   return FINGERPRINT_NAME_SHAPE.test(name);
@@ -22,6 +24,12 @@ function isPhysicalIdentName(name: string): name is PhysicalIdent {
   return (
     PHYSICAL_IDENT_RE.test(name) && name.length <= MAX_PHYSICAL_IDENT_LENGTH
   );
+}
+
+export function indexNameFits(table: string): boolean {
+  const tablePart = Math.min(table.length, MAX_TABLE_PART_LENGTH);
+  const length = 'ix_'.length + tablePart + '_'.length + HASH_PART_LENGTH;
+  return length <= MAX_PHYSICAL_IDENT_LENGTH;
 }
 
 export function indexFingerprintName(
@@ -36,8 +44,11 @@ export function indexFingerprintName(
       ? `\0whereNull\0${[...whereNull].sort().join('\0')}`
       : '';
   const canonical = `${prefix}\0${table}\0${columns.join('\0')}${wherePart}`;
-  const hex16 = bytesToHex(sha256(utf8ToBytes(canonical))).slice(0, 16);
-  const tablePart = table.slice(0, 40);
+  const hex16 = bytesToHex(sha256(utf8ToBytes(canonical))).slice(
+    0,
+    HASH_PART_LENGTH
+  );
+  const tablePart = table.slice(0, MAX_TABLE_PART_LENGTH);
   const name = `${prefix}_${tablePart}_${hex16}`;
   if (!isFingerprintName(name)) {
     throw new Error(`index fingerprint '${name}' is malformed`);

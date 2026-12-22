@@ -293,6 +293,7 @@
         "@libs/billing-harness-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
         "@libs/db-shared-ts": "workspace:*",
+        "@libs/infra-cost-shared-ts": "workspace:*",
         "@libs/infra-server-ts": "workspace:*",
         "@libs/infra-shared-ts": "workspace:*",
         "@libs/observability-server-ts": "workspace:*",
@@ -356,6 +357,7 @@
         "typescript": "catalog:",
         "vite": "catalog:",
         "wrangler": "catalog:",
+        "zod": "catalog:",
       },
     },
     "apps/review-harness-ts": {
@@ -2913,6 +2915,18 @@
         "@pkgs/ui-semantic-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/infra-cost-shared-ts": {
+      "name": "@libs/infra-cost-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -7654,7 +7668,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
-        "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
         "@pkgs/pubsub-websocket-shared-ts": "workspace:*",
@@ -10114,6 +10127,8 @@
     "@libs/hearts-shared-ts": ["@libs/hearts-shared-ts@workspace:libs/hearts-shared-ts"],
 
     "@libs/how-to-play-client-ts": ["@libs/how-to-play-client-ts@workspace:libs/how-to-play-client-ts"],
+
+    "@libs/infra-cost-shared-ts": ["@libs/infra-cost-shared-ts@workspace:libs/infra-cost-shared-ts"],
 
     "@libs/infra-report-shared-ts": ["@libs/infra-report-shared-ts@workspace:libs/infra-report-shared-ts"],
 
