@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@libs/exploratory-findings-server-ts": "workspace:*",
+    "@libs/exploratory-self-test-harness-ts": "workspace:*",
     "@libs/exploratory-testing-harness-ts": "workspace:*",
     "@libs/scenario-catalog-harness-ts": "workspace:*",
     "@libs/scenario-player-harness-ts": "workspace:*",

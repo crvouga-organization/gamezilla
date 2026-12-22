@@ -1,0 +1,20 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/exploratory-findings-server-ts#src",
+        "@libs/exploratory-testing-harness-ts#src",
+        "@libs/scenario-catalog-harness-ts#src",
+        "@libs/scenario-player-harness-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/exploratory-testing-shared-ts#src",
+        "@pkgs/outbox-formal-harness-ts#src",
+        "@pkgs/property-shared-ts#src"
+      ]
+    }
+  }
+}

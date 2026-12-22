@@ -24,6 +24,18 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
   bun run --silent exploratory classify --issue <n> --finding <kind> --reason "<evidence>"
       [--basis <file>] [--intended]         record what the finding turned out to be
   bun run --silent exploratory report     what exploratory testing found, fixed and costs
+  bun run --silent exploratory detection  how many defects planted in real modules it finds; nothing is
+                                            changed on disk; exits with 1 when a result is missing or
+                                            cannot be trusted
+      [--mutant <id or prefix>]...          only these planted defects (default: all)
+      [--target <id or prefix>]...          only with these targets (default: every target of the module)
+      [--seconds 20] [--lanes 2]            for each planted defect and group of targets: the scenarios that
+                                            usually fit in these seconds; a slow machine only takes longer
+      [--shard <n>/<of>]                    only this part of them, to share the work between machines
+      [--out <file>] [--findings <file>]    the result, saved after every planted defect, and the findings
+                                            as synthetic findings
+  bun run --silent exploratory detection --merge <folder> [--out <file>]
+                                            one result from the result files of all shards
 
 The workflow exploratory-testing.yml uses: plan, shard, compare, merge, next. The health workflow uses: health.
 `;
@@ -34,6 +46,9 @@ const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
   classify: async () =>
     (await import('../src/classify-command')).classifyCommand,
   report: async () => (await import('../src/health-command')).reportCommand,
+  detection: async () =>
+    (await import('@libs/exploratory-self-test-harness-ts/detection-command'))
+      .detectionCommand,
   health: async () => (await import('../src/health-command')).healthCommand,
   plan: async () => (await import('../src/plan-command')).planCommand,
   shard: async () => (await import('../src/shard-command')).shardCommand,

@@ -28,6 +28,18 @@ export function knownTargets(): readonly KnownTarget[] {
   );
 }
 
+export function coveringTargets<Covering extends Pick<KnownTarget, 'sources'>>(
+  targets: readonly Covering[],
+  paths: readonly string[]
+): readonly Covering[] {
+  const packages = new Set(
+    paths.map((path) => path.split('/').slice(0, 2).join('/'))
+  );
+  return targets.filter(({ sources }) =>
+    sources.some((source) => packages.has(source))
+  );
+}
+
 export function groupsOf(
   targets: readonly KnownTarget[],
   only: readonly string[]
