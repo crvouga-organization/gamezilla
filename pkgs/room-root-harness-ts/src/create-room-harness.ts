@@ -390,6 +390,23 @@ function makeKitDispose<
   };
 }
 
+function roomConverged<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  k: RoomKernel<S, C, E>,
+  clients: RoomKernel<S, C, E>['slots']
+): Promise<boolean> {
+  return checkRoomConverged({
+    module: k.module,
+    storage: k.storage,
+    topic: k.topic,
+    getServer: () => k.server,
+    clients,
+  });
+}
+
 function domainQueriesOf<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -408,14 +425,16 @@ function domainQueriesOf<
         storage: k.storage,
         topic: k.topic,
       }),
-    converged: () =>
-      checkRoomConverged({
-        module: k.module,
-        storage: k.storage,
-        topic: k.topic,
-        getServer: () => k.server,
-        clients: k.slots,
-      }),
+    converged: () => roomConverged(k, k.slots),
+    undisturbedClientsConverged: () =>
+      roomConverged(
+        k,
+        new Map(
+          [...k.slots].filter(
+            ([id, slot]) => !slot.crashed && !k.network.lostMessages(id)
+          )
+        )
+      ),
     checkInvariants: async () => {
       for (const slot of k.slots.values()) {
         if (slot.room !== null) await slot.room.persistence.flush();

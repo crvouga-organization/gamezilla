@@ -2269,6 +2269,26 @@
         "typescript": "catalog:",
       },
     },
+    "libs/game-scenarios-harness-ts": {
+      "name": "@libs/game-scenarios-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/game-session-harness-ts": "workspace:*",
+        "@libs/games-harness-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/regression-testing-harness-ts": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/game-session-client-ts": {
       "name": "@libs/game-session-client-ts",
       "version": "0.0.0",
@@ -2994,6 +3014,26 @@
         "fast-check": "catalog:",
         "typescript": "catalog:",
         "wrangler": "catalog:",
+      },
+    },
+    "libs/journey-scenarios-harness-ts": {
+      "name": "@libs/journey-scenarios-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/harness-ts": "workspace:*",
+        "@libs/runtime-harness-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/regression-testing-harness-ts": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "libs/light-cycles-client-ts": {
@@ -4394,6 +4434,22 @@
       "devDependencies": {
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/service-scenarios-harness-ts": {
+      "name": "@libs/service-scenarios-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+        "@pkgs/regression-testing-harness-ts": "workspace:*",
+        "@pkgs/room-root-harness-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
@@ -6187,6 +6243,22 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/deterministic-scenario-shared-ts": {
+      "name": "@pkgs/deterministic-scenario-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/uuid-shared-ts": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/dev-owner-server-ts": {
       "name": "@pkgs/dev-owner-server-ts",
       "version": "0.0.0",
@@ -6356,6 +6428,22 @@
       "version": "0.0.0",
       "dependencies": {
         "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/exploratory-testing-shared-ts": {
+      "name": "@pkgs/exploratory-testing-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/property-shared-ts": "workspace:*",
+        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -7739,6 +7827,20 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/regression-testing-harness-ts": {
+      "name": "@pkgs/regression-testing-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/fs-server-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -10096,6 +10198,8 @@
 
     "@libs/game-puzzle-shared-ts": ["@libs/game-puzzle-shared-ts@workspace:libs/game-puzzle-shared-ts"],
 
+    "@libs/game-scenarios-harness-ts": ["@libs/game-scenarios-harness-ts@workspace:libs/game-scenarios-harness-ts"],
+
     "@libs/game-session-client-ts": ["@libs/game-session-client-ts@workspace:libs/game-session-client-ts"],
 
     "@libs/game-session-formal-harness-ts": ["@libs/game-session-formal-harness-ts@workspace:libs/game-session-formal-harness-ts"],
@@ -10135,6 +10239,8 @@
     "@libs/infra-server-ts": ["@libs/infra-server-ts@workspace:libs/infra-server-ts"],
 
     "@libs/infra-shared-ts": ["@libs/infra-shared-ts@workspace:libs/infra-shared-ts"],
+
+    "@libs/journey-scenarios-harness-ts": ["@libs/journey-scenarios-harness-ts@workspace:libs/journey-scenarios-harness-ts"],
 
     "@libs/light-cycles-client-ts": ["@libs/light-cycles-client-ts@workspace:libs/light-cycles-client-ts"],
 
@@ -10239,6 +10345,8 @@
     "@libs/secrets-server-ts": ["@libs/secrets-server-ts@workspace:libs/secrets-server-ts"],
 
     "@libs/secrets-shared-ts": ["@libs/secrets-shared-ts@workspace:libs/secrets-shared-ts"],
+
+    "@libs/service-scenarios-harness-ts": ["@libs/service-scenarios-harness-ts@workspace:libs/service-scenarios-harness-ts"],
 
     "@libs/sokoban-client-ts": ["@libs/sokoban-client-ts@workspace:libs/sokoban-client-ts"],
 
@@ -10656,6 +10764,8 @@
 
     "@pkgs/design-system-client-ts": ["@pkgs/design-system-client-ts@workspace:pkgs/design-system-client-ts"],
 
+    "@pkgs/deterministic-scenario-shared-ts": ["@pkgs/deterministic-scenario-shared-ts@workspace:pkgs/deterministic-scenario-shared-ts"],
+
     "@pkgs/dev-owner-server-ts": ["@pkgs/dev-owner-server-ts@workspace:pkgs/dev-owner-server-ts"],
 
     "@pkgs/device-capacitor-client-ts": ["@pkgs/device-capacitor-client-ts@workspace:pkgs/device-capacitor-client-ts"],
@@ -10679,6 +10789,8 @@
     "@pkgs/experience-coverage-harness-ts": ["@pkgs/experience-coverage-harness-ts@workspace:pkgs/experience-coverage-harness-ts"],
 
     "@pkgs/experience-harness-ts": ["@pkgs/experience-harness-ts@workspace:pkgs/experience-harness-ts"],
+
+    "@pkgs/exploratory-testing-shared-ts": ["@pkgs/exploratory-testing-shared-ts@workspace:pkgs/exploratory-testing-shared-ts"],
 
     "@pkgs/feedback-client-ts": ["@pkgs/feedback-client-ts@workspace:pkgs/feedback-client-ts"],
 
@@ -10845,6 +10957,8 @@
     "@pkgs/quint-shared-ts": ["@pkgs/quint-shared-ts@workspace:pkgs/quint-shared-ts"],
 
     "@pkgs/quoridor-board-client-ts": ["@pkgs/quoridor-board-client-ts@workspace:pkgs/quoridor-board-client-ts"],
+
+    "@pkgs/regression-testing-harness-ts": ["@pkgs/regression-testing-harness-ts@workspace:pkgs/regression-testing-harness-ts"],
 
     "@pkgs/resource-naming-shared-ts": ["@pkgs/resource-naming-shared-ts@workspace:pkgs/resource-naming-shared-ts"],
 

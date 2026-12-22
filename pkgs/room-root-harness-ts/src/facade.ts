@@ -35,7 +35,11 @@ export type AssembleKitOpts<
   readonly dispose: () => Promise<void>;
   readonly domainQueries: Pick<
     RoomHarnessRuntime<S, C, E>,
-    'serverSnapshot' | 'serverHash' | 'converged' | 'checkInvariants'
+    | 'serverSnapshot'
+    | 'serverHash'
+    | 'converged'
+    | 'undisturbedClientsConverged'
+    | 'checkInvariants'
   >;
   readonly drainCtx: () => DrainCtx<S, C, E>;
 };

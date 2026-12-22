@@ -147,7 +147,7 @@ async function healthyButDiverged(s: RoomHarness): Promise<boolean> {
   if (partitioned(s).length > 0) return false;
   if (impairedClients(s).length > 0) return false;
   if (!allLiveConnected(s)) return false;
-  return !(await inSync(s));
+  return !(await s.kit.undisturbedClientsConverged());
 }
 
 export const staysInSync = defineProperty({

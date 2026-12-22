@@ -101,6 +101,29 @@ export async function attachClient<
   await drainKernel(k);
 }
 
+function openConnection<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  k: RoomKernel<S, C, E>,
+  slot: RoomHarnessClientSlot<S, C, E>,
+  transport: HarnessLoopbackRoomTransport<S, C, E>,
+  connectionId: string
+): void {
+  k.network.registerClient(slot.key, (payload) => {
+    transport.deliverToClientNow(payload);
+  });
+  unregisterActorPeers(k, slot);
+  k.server.attach({
+    id: connectionId,
+    send: (msg) => {
+      transport.enqueueFromServer(msg);
+    },
+    actor: { id: slot.identity, clientId: slot.clientId },
+  });
+}
+
 function connectSlotTransport<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -122,17 +145,7 @@ function connectSlotTransport<
       k.onBoundaryCrash?.(key);
     },
   });
-  k.network.registerClient(slot.key, (payload) => {
-    transport.deliverToClientNow(payload);
-  });
-  unregisterActorPeers(k, slot);
-  k.server.attach({
-    id: connectionId,
-    send: (msg) => {
-      transport.enqueueFromServer(msg);
-    },
-    actor: { id: slot.identity, clientId: slot.clientId },
-  });
+  openConnection(k, slot, transport, connectionId);
   return transport;
 }
 
@@ -214,14 +227,7 @@ export async function softReconnectClient<
   slot.connectionId = connectionId;
   const transport = slot.transport;
   transport.setConnectionId(connectionId);
-  unregisterActorPeers(k, slot);
-  k.server.attach({
-    id: connectionId,
-    send: (msg) => {
-      transport.enqueueFromServer(msg);
-    },
-    actor: { id: slot.identity, clientId: slot.clientId },
-  });
+  openConnection(k, slot, transport, connectionId);
   transport.softReconnect();
   await drainKernel(k);
 }

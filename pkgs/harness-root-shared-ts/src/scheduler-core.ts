@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { VirtualClock } from './clock';
+import type { Decisions } from './decisions';
 import { waitQuiescence } from './idle';
 import type { DrainBudget } from './scheduler-limits';
 import {
@@ -17,6 +18,7 @@ export type DrainContext = {
   readonly heap: Task[];
   readonly clock: VirtualClock;
   readonly choiceRng?: SeededRng;
+  readonly decisions?: Decisions;
   readonly trace?: TraceRecorder;
   readonly inFlight: InFlightTask[];
   readonly budget: DrainBudget;
@@ -98,6 +100,34 @@ function deadlockMessage(ctx: DrainContext): string {
   );
 }
 
+function decideDue(
+  ctx: DrainContext,
+  decisions: Decisions,
+  rng: SeededRng,
+  due: readonly Task[]
+): Task {
+  const index = decisions.pickTask(
+    due.map((task) => task.scope),
+    () => rng.int(due.length)
+  );
+  ctx.trace?.record({
+    type: 'choice',
+    id: 'scheduler/next',
+    index,
+    size: due.length,
+    consumed: true,
+  });
+  return present(due[index], 'due[index]');
+}
+
+function pickDue(ctx: DrainContext, due: readonly Task[]): Task {
+  const { choiceRng, decisions, trace } = ctx;
+  if (choiceRng === undefined) return present(due[0], 'due[0]');
+  return decisions === undefined || due.length === 1
+    ? choose(choiceRng, 'scheduler/next', due, trace)
+    : decideDue(ctx, decisions, choiceRng, due);
+}
+
 async function fireOneDue(ctx: DrainContext): Promise<boolean> {
   const now = ctx.clock.now();
   const due = dueAt(ctx.heap, now);
@@ -106,10 +136,7 @@ async function fireOneDue(ctx: DrainContext): Promise<boolean> {
   ctx.budget.steps += 1;
   assertDrainBudget(ctx.budget, ctx.heap);
 
-  const picked =
-    ctx.choiceRng !== undefined
-      ? choose(ctx.choiceRng, 'scheduler/next', due, ctx.trace)
-      : present(due[0], 'due[0]');
+  const picked = pickDue(ctx, due);
   takeDue(ctx.heap, picked);
   const tracked = startTask(ctx, picked);
 

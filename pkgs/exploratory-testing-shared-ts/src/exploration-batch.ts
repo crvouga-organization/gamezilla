@@ -1,0 +1,204 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { ScenarioFailure } from '@pkgs/deterministic-scenario-shared-ts/failure';
+import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
+import type {
+  ExecutionLimits,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
+import { checkSeededProperty } from '@pkgs/property-shared-ts/check-property';
+import fc from 'fast-check';
+import type { ExploratoryScenario } from './exploratory-scenarios';
+import { exploratoryScenarios } from './exploratory-scenarios';
+import type { ExplorationPlan } from './strategies';
+
+export type ObservedFailure = {
+  readonly fingerprint: string;
+  readonly original: ScenarioOutcome;
+  readonly smallest: ScenarioOutcome;
+  readonly shrinks: number;
+  readonly replayPath: string | null;
+};
+
+export type ExplorationBatchReport = {
+  readonly target: string;
+  readonly plan: ExplorationPlan;
+  readonly seed: number;
+  readonly scenarios: number;
+  readonly shrinkScenarios: number;
+  readonly suppressed: Readonly<Record<string, number>>;
+  readonly commands: ScenarioOutcome['commands'];
+  readonly virtualMs: number;
+  readonly elapsedMs: number;
+  readonly features: ReadonlyMap<string, number>;
+  readonly checks: Readonly<Record<string, number>>;
+  readonly novel: readonly ScenarioOutcome[];
+  readonly discoveries: readonly ObservedFailure[];
+  readonly interrupted: boolean;
+};
+
+export type ExplorationBatchRequest = {
+  readonly target: ScenarioTarget;
+  readonly plan: ExplorationPlan;
+  readonly seed: number;
+  readonly runs: number;
+  readonly maxShrinks: number;
+  readonly now: () => number;
+  readonly deadlineMs: number;
+  readonly limits: ExecutionLimits | null;
+  readonly suppressed: ReadonlySet<string>;
+  readonly seen: ReadonlyMap<string, number>;
+};
+
+class CounterexampleFound extends Error {
+  constructor(failure: ScenarioFailure) {
+    assert.nonEmptyString(
+      failure.fingerprint,
+      'a counterexample has an identity'
+    );
+    super(`${failure.invariant ?? failure.kind}: ${failure.message}`);
+    this.name = 'CounterexampleFound';
+  }
+}
+
+type Ledger = {
+  scenarios: number;
+  shrinkScenarios: number;
+  virtualMs: number;
+  readonly commands: { applied: number; skipped: number; idle: number };
+  readonly features: Map<string, number>;
+  readonly checks: Record<string, number>;
+  readonly suppressed: Record<string, number>;
+  readonly novel: ScenarioOutcome[];
+  readonly others: Map<string, ScenarioOutcome>;
+  held: { original: ScenarioOutcome; smallest: ScenarioOutcome } | null;
+};
+
+function createLedger(): Ledger {
+  return {
+    scenarios: 0,
+    shrinkScenarios: 0,
+    virtualMs: 0,
+    commands: { applied: 0, skipped: 0, idle: 0 },
+    features: new Map(),
+    checks: {},
+    suppressed: {},
+    novel: [],
+    others: new Map(),
+    held: null,
+  };
+}
+
+function record(
+  ledger: Ledger,
+  outcome: ScenarioOutcome,
+  seen: ReadonlyMap<string, number>
+): void {
+  if (ledger.held === null) ledger.scenarios += 1;
+  else ledger.shrinkScenarios += 1;
+  ledger.virtualMs += outcome.virtualMs;
+  ledger.commands.applied += outcome.commands.applied;
+  ledger.commands.skipped += outcome.commands.skipped;
+  ledger.commands.idle += outcome.commands.idle;
+  for (const [id, count] of Object.entries(outcome.checks))
+    ledger.checks[id] = (ledger.checks[id] ?? 0) + count;
+  let novel = false;
+  for (const feature of outcome.features) {
+    if (!seen.has(feature) && !ledger.features.has(feature)) novel = true;
+    ledger.features.set(feature, (ledger.features.get(feature) ?? 0) + 1);
+  }
+  if (novel && outcome.failure === null) ledger.novel.push(outcome);
+}
+
+function accept(
+  ledger: Ledger,
+  outcome: ScenarioOutcome,
+  suppressed: ReadonlySet<string>
+): void {
+  const { failure } = outcome;
+  if (failure === null) return;
+  const { fingerprint } = failure;
+  if (suppressed.has(fingerprint)) {
+    ledger.suppressed[fingerprint] = (ledger.suppressed[fingerprint] ?? 0) + 1;
+    return;
+  }
+  const { held } = ledger;
+  if (held === null) ledger.held = { original: outcome, smallest: outcome };
+  else if (held.original.failure?.fingerprint === fingerprint)
+    held.smallest = outcome;
+  else {
+    if (!ledger.others.has(fingerprint))
+      ledger.others.set(fingerprint, outcome);
+    return;
+  }
+  throw new CounterexampleFound(failure);
+}
+
+function discoveriesOf(
+  ledger: Ledger,
+  shrinks: number,
+  replayPath: string | null
+): readonly ObservedFailure[] {
+  const { held } = ledger;
+  const found: ObservedFailure[] = [];
+  if (held?.original.failure)
+    found.push({
+      fingerprint: held.original.failure.fingerprint,
+      ...held,
+      shrinks,
+      replayPath,
+    });
+  for (const [fingerprint, outcome] of ledger.others)
+    found.push({
+      fingerprint,
+      original: outcome,
+      smallest: outcome,
+      shrinks: 0,
+      replayPath: null,
+    });
+  return found;
+}
+
+export async function exploreBatch(
+  request: ExplorationBatchRequest
+): Promise<ExplorationBatchReport> {
+  const { target, plan, now, suppressed } = request;
+  const ledger = createLedger();
+  const startedAt = now();
+  const property = fc.asyncProperty(
+    fc.limitShrink(
+      exploratoryScenarios(target, plan, request.limits),
+      request.maxShrinks
+    ),
+    async (generated: ExploratoryScenario) => {
+      if (now() >= request.deadlineMs) throw new fc.PreconditionFailure(true);
+      const outcome = await generated.execute();
+      record(ledger, outcome, request.seen);
+      accept(ledger, outcome, suppressed);
+    }
+  );
+  const details = await checkSeededProperty(property, {
+    seed: request.seed,
+    numRuns: request.runs,
+  });
+  if (details.failed && ledger.held === null) throw details.errorInstance;
+  return {
+    target: target.id,
+    plan,
+    seed: request.seed,
+    scenarios: ledger.scenarios,
+    shrinkScenarios: ledger.shrinkScenarios,
+    suppressed: ledger.suppressed,
+    commands: ledger.commands,
+    virtualMs: ledger.virtualMs,
+    elapsedMs: now() - startedAt,
+    features: ledger.features,
+    checks: ledger.checks,
+    novel: ledger.novel,
+    discoveries: discoveriesOf(
+      ledger,
+      details.numShrinks,
+      details.counterexamplePath
+    ),
+    interrupted: details.interrupted,
+  };
+}

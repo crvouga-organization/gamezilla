@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { PINNED_RUNS, PINNED_SEED } from '../src/check-property';
 
 export type Mutant = {
   readonly id: string;
@@ -122,8 +123,8 @@ function childEnv(mutantId: string): NodeJS.ProcessEnv {
     NO_COLOR: '1',
     FORCE_COLOR: '0',
     TEST_MUTANT: mutantId,
-    FC_SEED: '424242',
-    PBT_NUM_RUNS: '40',
+    FC_SEED: String(PINNED_SEED),
+    PBT_NUM_RUNS: String(PINNED_RUNS),
     PBT_RANDOM: '0',
   };
 }

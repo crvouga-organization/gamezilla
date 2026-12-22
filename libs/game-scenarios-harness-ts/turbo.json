@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/game-session-harness-ts#src",
+        "@libs/games-harness-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/exploratory-testing-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/regression-testing-harness-ts#src"
+      ]
+    }
+  }
+}

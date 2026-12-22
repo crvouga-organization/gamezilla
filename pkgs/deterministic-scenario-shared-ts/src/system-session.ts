@@ -1,0 +1,268 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { DecisionLog } from '@pkgs/harness-root-shared-ts/decisions';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import { runEvidence } from '@pkgs/harness-root-shared-ts/evidence';
+import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
+import type { RunHandle } from '@pkgs/harness-root-shared-ts/run';
+import { applyRecordedAction, openRun } from '@pkgs/harness-root-shared-ts/run';
+import { JudgedError } from './failure';
+import { abstractState, changedKeys, stepFeatures } from './features';
+import type { TimelineEntry } from './outcome';
+import type { ScenarioSetup, ScenarioStep } from './scenario';
+import type { ScenarioProbe, SystemCatalog } from './system-definition';
+import { branchesOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
+import type { InvariantTiming } from './target';
+
+export type SystemSession<S> = {
+  readonly catalog: SystemCatalog<S>;
+  readonly setup: ScenarioSetup;
+  readonly handle: RunHandle<S>;
+  readonly elapsedMs: () => number;
+  readonly probe: ScenarioProbe<S>;
+  readonly steps: ScenarioStep[];
+  readonly timeline: TimelineEntry[];
+  readonly features: Set<string>;
+  readonly checks: Map<string, number>;
+  readonly tally: { skipped: number; idle: number };
+  readonly memory: { state: ReadonlyMap<string, string>; observed: unknown };
+};
+
+async function generating<T>(what: string, body: () => Promise<T>): Promise<T> {
+  try {
+    return await body();
+  } catch (error) {
+    throw new JudgedError(what, { kind: 'generator', invariant: null }, error);
+  }
+}
+
+async function observeSystem<S>(session: {
+  readonly catalog: SystemCatalog<S>;
+  readonly handle: RunHandle<S>;
+}): Promise<Readonly<Record<string, unknown>>> {
+  const { observe: read } = session.catalog.definition;
+  if (read !== undefined) return read(session.handle.internal.surface);
+  return session.handle.internal.transitions.at(-1)?.after ?? {};
+}
+
+async function openHandle<S>(
+  { definition }: SystemCatalog<S>,
+  setup: ScenarioSetup
+): Promise<RunHandle<S>> {
+  const handle = await openRun(definition.system, {
+    seed: setup.seed,
+    runtime: definition.runtimes?.[setup.fidelity],
+    args: setup.input ?? undefined,
+    ...(setup.decisions === null ? {} : { decisions: setup.decisions }),
+  });
+  try {
+    await definition.prepare?.(handle.run);
+    return handle;
+  } catch (error) {
+    await handle.run[Symbol.asyncDispose]();
+    throw error;
+  }
+}
+
+export async function openSession<S>(
+  catalog: SystemCatalog<S>,
+  setup: ScenarioSetup
+): Promise<SystemSession<S>> {
+  const handle = await openHandle(catalog, setup);
+  if (setup.network !== null)
+    handle.internal.session.network.setFaults(setup.network);
+  const observed = await observeSystem({ catalog, handle });
+  const timeline: TimelineEntry[] = [];
+  const { clock } = handle.internal.session.ports;
+  const openedAt = clock.now();
+  return {
+    catalog,
+    setup,
+    handle,
+    elapsedMs: () => clock.now() - openedAt,
+    probe: {
+      run: handle.run,
+      surface: handle.internal.surface,
+      evidence: () => runEvidence(handle.run),
+      timeline,
+    },
+    steps: [],
+    timeline,
+    features: new Set(),
+    checks: new Map(),
+    tally: { skipped: 0, idle: 0 },
+    memory: { state: abstractState(observed), observed },
+  };
+}
+
+async function isEnabled<S>(
+  session: SystemSession<S>,
+  action: CatalogAction<S>
+): Promise<number> {
+  const { surface } = session.handle.internal;
+  if (!(await action.enabled(surface))) return 0;
+  return Math.max(0, await action.weight(surface));
+}
+
+async function drawArgs<S>(
+  session: SystemSession<S>,
+  action: CatalogAction<S>,
+  rng: Rng
+): Promise<readonly JsonValue[]> {
+  if (action.sample === undefined)
+    return (action.args ?? []).map((arg) => assertJsonValue(arg));
+  const sampler = await action.sample(session.handle.internal.surface);
+  const drawn = sampler(rng);
+  const args: readonly unknown[] = Array.isArray(drawn) ? drawn : [drawn];
+  return args.map((arg) => assertJsonValue(arg));
+}
+
+async function pickEnabled<S>(
+  session: SystemSession<S>,
+  names: readonly string[],
+  rng: Rng
+): Promise<CatalogAction<S> | null> {
+  const enabled: { action: CatalogAction<S>; weight: number }[] = [];
+  for (const name of names) {
+    const action = session.catalog.actions.get(name);
+    if (action === undefined) continue;
+    const weight = await isEnabled(session, action);
+    if (weight > 0) enabled.push({ action, weight });
+  }
+  const total = enabled.reduce((sum, { weight }) => sum + weight, 0);
+  let remaining = rng.next() * total;
+  for (const { action, weight } of enabled) {
+    remaining -= weight;
+    if (remaining < 0) return action;
+  }
+  return enabled.at(-1)?.action ?? null;
+}
+
+export function proposeStep<S>(
+  session: SystemSession<S>,
+  names: readonly string[],
+  rng: Rng
+): Promise<ScenarioStep | null> {
+  return generating(`choosing among ${names.join(', ')}`, async () => {
+    const action = await pickEnabled(session, names, rng.fork('action'));
+    if (action === null) return null;
+    return {
+      action: action.name,
+      args: await drawArgs(session, action, rng.fork(`args:${action.name}`)),
+    };
+  });
+}
+
+function branchesEnabled<S>(
+  session: SystemSession<S>,
+  step: ScenarioStep
+): Promise<boolean> {
+  return generating(`checking ${step.action}`, async () => {
+    if (step.action === ELAPSE) return true;
+    const steps = step.action === TOGETHER ? branchesOf(step.args) : [step];
+    for (const { action: name } of steps) {
+      const action = session.catalog.actions.get(name);
+      if (action === undefined)
+        throw new Error(`${session.catalog.definition.id} has no ${name}`);
+      if (!(await action.enabled(session.handle.internal.surface)))
+        return false;
+    }
+    return steps.length > 0;
+  });
+}
+
+async function performStep<S>(
+  session: SystemSession<S>,
+  step: ScenarioStep
+): Promise<void> {
+  if (step.action === ELAPSE) {
+    await session.handle.run.advanceTime(Number(step.args[0]));
+    return;
+  }
+  const action =
+    step.action === TOGETHER
+      ? defineAction(overlapping(session.catalog))
+      : present(session.catalog.actions.get(step.action), step.action);
+  await applyRecordedAction(session.handle.internal, action, step.args);
+}
+
+export async function checkInvariants<S>(
+  session: SystemSession<S>,
+  timing: InvariantTiming
+): Promise<void> {
+  for (const invariant of session.catalog.definition.invariants) {
+    if (invariant.timing !== timing || invariant.check === undefined) continue;
+    session.checks.set(
+      invariant.id,
+      (session.checks.get(invariant.id) ?? 0) + 1
+    );
+    try {
+      await invariant.check(session.probe);
+    } catch (error) {
+      throw new JudgedError(
+        `invariant ${invariant.id} is broken`,
+        { kind: 'invariant', invariant: invariant.id },
+        error
+      );
+    }
+  }
+}
+
+type Progress = { readonly messages: number; readonly choices: number };
+
+function progressOf({ sent, schedule }: DecisionLog): Progress {
+  return { messages: sent.length, choices: schedule.length };
+}
+
+function spansBetween(
+  before: Progress,
+  after: Progress
+): Pick<TimelineEntry, 'messages' | 'choices'> {
+  return {
+    messages: { from: before.messages, to: after.messages },
+    choices: { from: before.choices, to: after.choices },
+  };
+}
+
+export async function takeStep<S>(
+  session: SystemSession<S>,
+  step: ScenarioStep
+): Promise<boolean> {
+  if (!(await branchesEnabled(session, step))) {
+    session.tally.skipped += 1;
+    return false;
+  }
+  const fromMs = session.elapsedMs();
+  const { decisions } = session.handle.internal.session;
+  const started = progressOf(decisions());
+  const previous = session.steps.at(-1)?.action ?? null;
+  session.steps.push(step);
+  await performStep(session, step);
+  const observed = await observeSystem(session);
+  const after = abstractState(observed);
+  const before = session.memory.state;
+  const changed = changedKeys(before, after);
+  session.timeline.push({
+    step: session.timeline.length,
+    action: step.action,
+    args: step.args,
+    fromMs,
+    toMs: session.elapsedMs(),
+    changed,
+    ...spansBetween(started, progressOf(decisions())),
+  });
+  if (after.size > 0 && changed.length === 0) session.tally.idle += 1;
+  for (const feature of stepFeatures({
+    action: step.action,
+    previous,
+    before,
+    after,
+  }))
+    session.features.add(feature);
+  session.memory.state = after;
+  session.memory.observed = observed;
+  await checkInvariants(session, 'step');
+  return true;
+}

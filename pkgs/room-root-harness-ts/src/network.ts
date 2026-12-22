@@ -120,6 +120,7 @@ export type HarnessRoomNetwork = {
   readonly linkState: (clientKey: string) => RoomNetLinkState;
   readonly impaired: (clientKey: string) => boolean;
   readonly down: (clientKey: string) => boolean;
+  readonly lostMessages: (clientKey: string) => boolean;
   readonly heldSummary: () => readonly string[];
   readonly pendingCount: () => number;
   readonly netPendingCount: () => number;
@@ -331,6 +332,7 @@ function buildRoomSendApi(
   | 'unregisterClient'
   | 'sendToServer'
   | 'sendToClient'
+  | 'lostMessages'
 > {
   const { kernel } = ctx;
   return {
@@ -348,6 +350,8 @@ function buildRoomSendApi(
     unregisterClient(clientKey) {
       kernel.unregister(roomClientEndpoint(clientKey));
     },
+    lostMessages: (clientKey) =>
+      kernel.lostSinceRegistered(roomClientEndpoint(clientKey)) > 0,
     sendToServer(clientKey, msg) {
       if (effectiveLink(ctx, clientKey, 'toServer') === 'down') return;
       const key = roomNetKey(clientKey, 'toServer');

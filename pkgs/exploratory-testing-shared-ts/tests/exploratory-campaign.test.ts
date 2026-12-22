@@ -1,0 +1,121 @@
+import { describe, expect, test } from 'bun:test';
+import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ExploratoryCampaignRequest } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+import { auditDeterminism } from '@pkgs/exploratory-testing-shared-ts/investigate';
+import { EXPLORATION_STRATEGIES } from '@pkgs/exploratory-testing-shared-ts/strategies';
+import { auctionTarget, BID_WHILE_CLOSING } from './auction-fixture';
+import { tallyTarget } from './shared-tally-target';
+
+const BUDGET = {
+  now: () => 0,
+  limits: null,
+  minimizeMs: Number.POSITIVE_INFINITY,
+  maxReplays: 100,
+  confirmations: 2,
+} as const;
+
+function campaign(
+  targets: readonly ScenarioTarget[],
+  changes: Partial<ExploratoryCampaignRequest> = {}
+) {
+  return runExploratoryCampaign({
+    targets,
+    emphasis: new Map(),
+    strategies: EXPLORATION_STRATEGIES,
+    seed: 'campaign',
+    deadlineMs: Number.POSITIVE_INFINITY,
+    batchMs: Number.POSITIVE_INFINITY,
+    maxRuns: 20,
+    maxBatches: 8,
+    maxShrinks: 50,
+    auditShare: 0.2,
+    corpus: [],
+    known: new Set(),
+    budget: BUDGET,
+    observe: () => undefined,
+    ...changes,
+  });
+}
+
+describe('an exploratory campaign', () => {
+  test('is the same campaign when it is run again with its seed', async () => {
+    const target = tallyTarget('wrong-sum');
+    const summary = async (seed: string) => {
+      const { findings, tallies, corpus } = await campaign([target], { seed });
+      return JSON.stringify([
+        findings.map(({ minimized }) => minimized.scenario),
+        [...tallies.values()].map(({ applied, idle }) => [applied, idle]),
+        corpus.map(({ id }) => id),
+      ]);
+    };
+    expect(await summary('one')).toBe(await summary('one'));
+    expect(await summary('one')).not.toBe(await summary('two'));
+  });
+
+  test('counts a known failure as a recurrence, not as a new finding', async () => {
+    const target = tallyTarget('wrong-sum');
+    const first = await campaign([target]);
+    const known = new Set(
+      first.findings.map(({ failure }) => failure.fingerprint)
+    );
+    expect(known.size).toBeGreaterThan(0);
+    const second = await campaign([target], { known });
+    const repeated = second.findings.filter(({ failure }) =>
+      known.has(failure.fingerprint)
+    );
+    expect(repeated).toEqual([]);
+    expect(
+      Object.keys(second.recurrences).some((fingerprint) =>
+        known.has(fingerprint)
+      )
+    ).toBe(true);
+  });
+
+  test('gives every target a turn and builds on a stored corpus', async () => {
+    const targets = [tallyTarget(null), auctionTarget(null)];
+    const { corpus, tallies } = await campaign(targets);
+    expect([...tallies.keys()]).toEqual(targets.map(({ id }) => id));
+    expect(corpus.length).toBeGreaterThan(0);
+    const next = await campaign(targets, {
+      corpus,
+      strategies: ['mutation'],
+      maxBatches: 2,
+    });
+    for (const { strategies } of next.tallies.values())
+      expect(Object.keys(strategies)).toEqual(['mutation']);
+  });
+
+  test('stops at its deadline', async () => {
+    const clock = { reads: 0 };
+    const deadlineMs = 40;
+    const { batches } = await campaign([tallyTarget(null)], {
+      deadlineMs,
+      batchMs: 10,
+      maxBatches: 1_000,
+      budget: { ...BUDGET, now: () => clock.reads++ },
+    });
+    expect(batches).toBeGreaterThan(0);
+    expect(clock.reads).toBeLessThan(2 * deadlineMs);
+  });
+});
+
+test('a run that depends on another run is a test infrastructure defect', async () => {
+  const audit = async (target: ScenarioTarget) =>
+    auditDeterminism({
+      target,
+      outcome: await replayScenario(target, BID_WHILE_CLOSING, null),
+      discovery: {
+        strategy: 'broad',
+        seed: 1,
+        replayPath: null,
+        shrinks: 0,
+      },
+      budget: BUDGET,
+    });
+  expect(await audit(auctionTarget(null))).toBeNull();
+  const finding = await audit(auctionTarget('remembers-other-runs'));
+  expect(finding?.classification.finding).toBe('infrastructure-bug');
+  expect(finding?.confirmation.identical).toBe(false);
+});
