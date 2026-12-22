@@ -165,8 +165,13 @@ export function driveSimulation<S, I>(
       ports.onError(error);
     }
   };
-  const wake = () =>
-    ports.enqueue === undefined ? execute() : ports.enqueue(execute);
+  const wake = () => {
+    if (ports.enqueue === undefined) return execute();
+    const due = state.timer;
+    ports.enqueue(() => {
+      if (state.timer === due) execute();
+    });
+  };
   const run: DriverRun<S, I> = {
     simulation,
     ports,
