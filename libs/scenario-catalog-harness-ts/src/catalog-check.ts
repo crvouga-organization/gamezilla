@@ -6,6 +6,11 @@ import {
 import { targetProblems } from './catalog-problems';
 import type { GroupCatalog } from './group-catalog';
 import { participationProblems } from './participation';
+import {
+  filedRegressions,
+  knownBugTest,
+  unrecordedRegressions,
+} from './regression-records';
 import { repositoryFacts, scenarioPackages } from './repository-scan';
 import { SCENARIO_GROUPS } from './scenario-groups';
 
@@ -38,6 +43,7 @@ export async function catalogGaps(): Promise<readonly string[]> {
     ...unregisteredPackages(),
     ...targetProblems({ targets, exists: facts.exists }),
     ...participationProblems(committedParticipation(), facts, catalogs),
+    ...unrecordedRegressions(filedRegressions(), knownBugTest),
     ...staleCatalogs(catalogs),
   ];
 }

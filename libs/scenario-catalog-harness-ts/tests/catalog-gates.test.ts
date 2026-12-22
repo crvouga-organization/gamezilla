@@ -4,6 +4,7 @@ import { committedGroupOf } from '../src/catalog-files';
 import { targetProblems } from '../src/catalog-problems';
 import { groupCatalog } from '../src/group-catalog';
 import { participationProblems } from '../src/participation';
+import { unrecordedRegressions } from '../src/regression-records';
 import { scenarioGroup } from '../src/scenario-groups';
 import { diceTarget } from './dice-target';
 
@@ -104,6 +105,26 @@ test('targets that contradict each other or point nowhere are gaps', () => {
     'test/dice names 2 targets',
     'invariant dice.in-range means different things on different targets',
     'test/dice exercises libs/nowhere, which does not exist',
+  ]);
+});
+
+test('a regression case without a known bug, or with another one, is a gap', () => {
+  const tests = new Map([
+    ['kept', 'here/kept.json'],
+    ['moved', 'elsewhere/moved.json'],
+  ]);
+  expect(
+    unrecordedRegressions(
+      [
+        { id: 'kept', path: 'here/kept.json' },
+        { id: 'moved', path: 'here/moved.json' },
+        { id: 'new', path: 'here/new.json' },
+      ],
+      (id) => tests.get(id) ?? null
+    )
+  ).toEqual([
+    'libs/tools-harness-ts/goal/known-bugs/moved.json points to elsewhere/moved.json instead of here/moved.json',
+    'here/new.json has no entry in libs/tools-harness-ts/goal/known-bugs',
   ]);
 });
 

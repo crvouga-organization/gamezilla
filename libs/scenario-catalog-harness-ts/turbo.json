@@ -16,6 +16,7 @@
         "!**/*.md",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/libs/*-scenarios-harness-ts/regressions/**",
+        "$TURBO_ROOT$/libs/tools-harness-ts/goal/known-bugs/**",
         "$TURBO_ROOT$/libs/*-harness-ts/src/**",
         "$TURBO_ROOT$/pkgs/*-harness-ts/src/**",
         "$TURBO_ROOT$/pkgs/*-root-shared-ts/package.json"
