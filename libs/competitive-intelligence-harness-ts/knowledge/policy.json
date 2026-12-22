@@ -11,7 +11,7 @@
   },
   "minimumStoreRatings": 2000,
   "reviewStoreRatings": 50000,
-  "minimumCompetitorsPerGame": 3,
+  "minimumCompetitorsPerGame": 0,
   "capture": {
     "concurrentCompetitors": 6,
     "attempts": 3,
@@ -21,14 +21,20 @@
     "minLandmarkOverlap": 0.6
   },
   "repository": {
-    "maxImageBytes": 180000,
+    "maxImageBytes": 200000,
     "maxKnowledgeBytes": 6000000,
-    "maxImagesBytes": 20000000
+    "maxImagesBytes": 40000000
   },
   "issues": {
     "minimumImpact": 4,
     "minimumConfidence": 4,
     "minimumEvidence": 2,
     "maximumOpen": 8
-  }
+  },
+  "audience": {
+    "minimumStoreRatings": 50000,
+    "minimumAndroidDownloads": 10000000,
+    "maximumSiteRank": 50000
+  },
+  "minimumCompetitorsPerJourney": 3
 }

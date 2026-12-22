@@ -4,30 +4,36 @@
 
 [Index](../INDEX.md) · [https://www.zynga.com/games/words-with-friends-2/](https://www.zynga.com/games/words-with-friends-2/) · native-app · ios, android · games: word-tiles
 
-The best known casual word tile game, built around friends and turns over days.
+The best known casual word tile game: turns over days with friends, now only in apps, wrapped in solo ladders, clubs, daily puzzles, seasonal passes and paid aids.
 
 Relevance 5, quality 4, popularity 5, innovation 3 (1 to 5). The most popular turn-based word tile product.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- A home list that turns waiting games into one-tap resumes with the last word shown.
-- Large tiles, labelled premium squares and a clear last-move highlight.
-- Named computer characters and daily content give something to do while waiting.
+- A home list turns waiting games into one-tap resumes with the last word shown in tiles.
+- Large tiles, labelled premium squares and a clear last-move highlight keep a phone board readable.
+- A daily match and an opponent carousel offer people by skill, pace or shared friends.
+- Friend streaks count a move by either person, which makes the habit shared.
+- Named computer characters and daily puzzles give something to do while waiting.
+- A badge for finishing games and good conduct cannot be bought.
 
 ## Weaknesses
 
 - Rewards, coins, store and badges crowd the home screen.
-- Native apps only, with a required connection and paid random items.
+- The browser version closed on 1 September 2026, leaving only apps with a required connection.
+- Guests cannot recover their games or merge them into an account.
+- Advertisements appear between moves unless a 30 day bundle or a pass is bought.
+- Hints, word strength and the letter list are tied to coins or limited supplies.
 
 ## Not known
 
 #### words-with-friends.gap.native-app
 
-**Move entry, word validation, hints, swap, results, settings, onboarding and puzzles in the running app.** native-app-only
+**Behaviour of the running app** native-app-only
 
-Only two owner screenshots and the store listing were available; the app was not run.
+The browser version has closed and the app was not run. Help articles, store pictures and two owner captures answer the listed features only in part.
 
 ## Observations
 
@@ -71,27 +77,27 @@ Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIE
 
 #### words-with-friends.achievements
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-01-13
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-A seasonal rewards pass with keys and collectibles, chest rewards on challenges, level badges on avatars and coins.
+Actions fill pages and books on a map, weekly and solo events give badges, a seasonal pass gives keys and cosmetics, and a distinguished badge rewards finishing games and clean conduct and cannot be bought.
 
-Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games), [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store)
+Evidence: [words-with-friends.help.14469](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14469), [words-with-friends.help.12154](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12154), [words-with-friends.help.16921](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp16921), [words-with-friends.help.22902](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22902), [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games)
 
 #### words-with-friends.daily-puzzle
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-A Daily Puzzles tab with an unread badge; the listing also names daily goals and a word wheel mini game.
+A Daily Puzzles tab groups a crossword, a letter puzzle and one-word plays on ready-made boards, with goals that reward seven days in a row; clubs have their own daily five letter guess.
 
-Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games), [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store)
+Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games), [words-with-friends.help.21362](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21362), [words-with-friends.help.21736](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21736), [words-with-friends.help.15827](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15827), [words-with-friends.help.21830](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21830), [words-with-friends.help.20026](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp20026)
 
 #### words-with-friends.skill-based-pairing.word-tiles
 
-account-required · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Smart Match finds an opponent, with ranked play and weekly leaderboards, and the home screen recommends a match of the day showing the opponent's average word score.
+The daily match is described as similar in skill, and the opponent carousel can suggest people by similar average word score or by how fast they reply.
 
-Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games), [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store)
+Evidence: [words-with-friends.help.15836](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15836), [words-with-friends.help.15837](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15837), [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games)
 
 #### words-with-friends.correspondence-play.word-tiles
 
@@ -111,15 +117,11 @@ Evidence: [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIE
 
 #### words-with-friends.tile-tracking.word-tiles
 
-available · fact, verified · 3/5 · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-A single line states how many letters are left above the rack.
+A line above the rack always shows how many letters are left, and a Tile Bag option in the game menu lists the remaining letters; the rule book prices that list in coins.
 
-**Why.** Always visible but only a count.
-
-**Limits.** A per-letter breakdown may exist behind the info button and was not seen.
-
-Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay)
+Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.store.1196764367.screen-2](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-2), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158), [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552)
 
 #### words-with-friends.rack-tools.word-tiles
 
@@ -161,21 +163,19 @@ Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-
 
 #### words-with-friends.in-game-assistant
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-01-13
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-Three power-up buttons above the board each carry a use count of three.
+Three counted power-up buttons sit above the board; Hindsight shows the best word that was possible after a move, and others suggest places or words during it.
 
-**Limits.** What each power-up does was not seen; icons suggest aids for move strength, swapping and word search.
-
-Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay)
+Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.help.15326](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15326), [words-with-friends.help.18129](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18129), [words-with-friends.help.15834](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15834)
 
 #### words-with-friends.in-game-chat
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-02-04
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
 
-A chat button sits in the game header.
+Chat opens from an icon at the top right of the board and can be switched off for all games in settings; a sticker button also appears beside the board.
 
-Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay)
+Evidence: [words-with-friends.help.10545](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10545), [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.store.1196764367.screen-2](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-2)
 
 #### words-with-friends.phone-layout
 
@@ -189,11 +189,11 @@ Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-
 
 #### words-with-friends.paid-tier
 
-paid · claim, documented · not rated · observed 2026-12-21 · review by 2027-01-13
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-Free to download with optional purchases including paid random items; a coin balance with an add button and a store tab are on the main screens.
+Coins cost 0.99 to 49.99 dollars, a 30 day bundle without advertisements 9.99, and season passes 9.99 or 12.99; coins buy power-ups, tickets and extra moves, and some items are random.
 
-Evidence: [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store), [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games)
+Evidence: [words-with-friends.doc.app-store-prices](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store-prices), [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store), [words-with-friends.help.14918](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14918)
 
 #### words-with-friends.offline-play
 
@@ -205,15 +205,733 @@ Evidence: [words-with-friends.doc.app-store](../rivals/WORDS_WITH_FRIENDS.md#wor
 
 #### words-with-friends.sign-in-methods
 
-available · assumption, reported · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The captured player appears under a generated placeholder handle, suggesting play is possible before naming an account.
+Accounts use email, Facebook or Apple sign-in, and a guest option exists for new installations.
 
-Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay)
+Evidence: [words-with-friends.help.21046](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21046), [words-with-friends.help.10543](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10543), [words-with-friends.help.10542](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10542)
+
+#### words-with-friends.guest-play
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+New players can start as a guest without giving a login, but guest games cannot be recovered after uninstalling, cannot be merged into an existing account and may lack chat, private clubs or some active games.
+
+Evidence: [words-with-friends.help.21046](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21046)
+
+#### words-with-friends.guest-to-account-carryover
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A guest can secure progress by adding a login method, but cannot merge it with an account that already exists.
+
+Evidence: [words-with-friends.help.21046](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21046)
+
+#### words-with-friends.cross-device-sync
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Logging in on a new device brings all games and progress across, including an advertisement-free purchase.
+
+Evidence: [words-with-friends.help.12160](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12160), [words-with-friends.help.14918](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14918)
+
+#### words-with-friends.onboarding-guidance
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The help centre teaches through a rule book and a step by step article on starting a game; it describes no guided first game.
+
+**Limits.** The first launch itself was not run.
+
+Evidence: [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552), [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538)
+
+#### words-with-friends.time-to-first-move
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A first game needs the friends list or Games tab and then either a person, a random match or the solo ladder; random matching must also be enabled in privacy settings before it appears.
+
+**Limits.** Steps are taken from help articles, not timed.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.12150](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12150)
+
+#### words-with-friends.global-search
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Articles on starting games and blocking mention finding a player by username only; no search over games, puzzles or settings appears in them or on the captured home screen.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.12157](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12157), [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games)
+
+#### words-with-friends.game-catalog
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Around the classic game sit solo ladders, dice rounds, a word wheel, crossword, letter lock, word search, word dash, a one word guess and club puzzles, reached from a Daily Puzzles tab and event cards.
+
+Evidence: [words-with-friends.help.21362](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21362), [words-with-friends.help.22168](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22168), [words-with-friends.help.21736](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21736), [words-with-friends.help.21353](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21353), [words-with-friends.help.21579](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21579), [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games)
+
+#### words-with-friends.game-setup-options
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Starting a game means choosing an opponent and a mode; the help on starting a game lists no clock, board or strength options, only friend, random match or solo ladder.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.22168](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22168)
+
+#### words-with-friends.setup-presets
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The Match of the Day and a carousel of suggested opponents start a game in one step, sorted by shared friends, playing pace, similar word score or newness.
+
+Evidence: [words-with-friends.help.15836](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15836), [words-with-friends.help.15837](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15837)
+
+#### words-with-friends.computer-difficulty.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The solo ladder has five sections of five opponents that get harder, with rows tagged Easy or Medium and up to three stars each; attempts use tickets that refill one every twelve minutes up to thirty.
+
+Evidence: [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333), [words-with-friends.help.13438](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13438), [words-with-friends.store.1196764367.screen-4](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-4)
+
+#### words-with-friends.pass-and-play.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The articles on starting a game and on game options list friends, random players and solo opponents, with no mode for two people on one device.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158)
+
+#### words-with-friends.move-help-in-play
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Limited or paid aids include a radar for playable places, a word clue, a tile swap that keeps the turn, and a meter comparing the current word with the best possible score.
+
+Evidence: [words-with-friends.help.18129](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18129), [words-with-friends.help.15834](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15834), [words-with-friends.help.15325](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15325), [words-with-friends.help.13652](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13652)
+
+#### words-with-friends.invite-by-link.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The help on starting a game covers the friends list, random matching and the solo ladder, and friend finding uses Facebook and Game Center; none of these articles offers a link to a specific game.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.22380](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22380)
+
+#### words-with-friends.invite-without-account.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A friend can install the app and enter as a guest, though guest access to active games may be limited; there is no browser version left to play in.
+
+Evidence: [words-with-friends.help.21046](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21046), [words-with-friends.help.22410](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22410)
+
+#### words-with-friends.private-game.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A classic game is started directly with one chosen friend from the friends list, or with a member inside a club.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.19084](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19084)
+
+#### words-with-friends.public-open-games.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Instead of an open list the app shows suggested opponents in a carousel and a daily match card.
+
+Evidence: [words-with-friends.help.15837](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15837), [words-with-friends.help.15836](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15836)
+
+#### words-with-friends.rematch.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A Rematch button closes the end of game screen and starts another game with the same opponent.
+
+Evidence: [words-with-friends.help.12153](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12153)
+
+#### words-with-friends.draw-resign-abort.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Resign sits behind the More button as a white flag and works only on your own turn; a draw offer is not described.
+
+Evidence: [words-with-friends.help.10541](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10541), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158)
+
+#### words-with-friends.disconnect-handling.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+An idle game is resigned automatically: on the sixth day against a random opponent and on the twelfth day against a friend.
+
+Evidence: [words-with-friends.help.10541](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10541)
+
+#### words-with-friends.quick-pairing.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Pick My Match, formerly Smart Match, creates a game with a random player, but it appears only after a privacy setting for finding matches is turned on.
+
+Evidence: [words-with-friends.help.12150](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12150), [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538)
+
+#### words-with-friends.waiting-experience.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+While others think, players are pointed to daily word play on ready-made boards, puzzles and the solo ladder, and an online opponent can be nudged.
+
+Evidence: [words-with-friends.help.15827](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15827), [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333), [words-with-friends.help.10551](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10551)
+
+#### words-with-friends.low-population-fallback.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The solo ladder gives immediate play against software, and its characters may start games by themselves unless switched off; no article says software fills a failed random match.
+
+Evidence: [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333), [words-with-friends.help.13202](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13202)
+
+#### words-with-friends.friends-list
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Friends come from Facebook, Game Center or past games, and a heart marks favourites that stay at the top of both the friends and games lists.
+
+Evidence: [words-with-friends.help.22380](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22380), [words-with-friends.help.21347](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21347), [words-with-friends.help.12889](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12889)
+
+#### words-with-friends.player-profile
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A profile shows wins and losses, average and highest game score, unique words, tile distance, current streak and seven-tile plays, and can be opened by tapping an opponent name.
+
+Evidence: [words-with-friends.help.10546](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10546)
+
+#### words-with-friends.activity-feed
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The inbox article covers messages and offers and the achievements article shows how far friends are; neither describes a feed of friend activity.
+
+Evidence: [words-with-friends.help.18169](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18169), [words-with-friends.help.14473](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14473)
+
+#### words-with-friends.safety-controls
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Players can block from settings or straight from chat, report abuse, disable chat entirely and are asked whether to block someone after declining several requests.
+
+Evidence: [words-with-friends.help.12157](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12157), [words-with-friends.help.10545](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10545), [words-with-friends.help.12368](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12368)
+
+#### words-with-friends.shared-room
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A club has a private hub where members chat and start classic games with each other; it is a group page and not a table.
+
+Evidence: [words-with-friends.help.19084](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19084), [words-with-friends.help.19086](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19086)
+
+#### words-with-friends.room-presence
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A green dot shows that a person is online anywhere in the app, with no sign of who is viewing a game.
+
+Evidence: [words-with-friends.help.10551](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10551)
+
+#### words-with-friends.voice-or-video
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The chat article and the list of game options describe text chat only.
+
+Evidence: [words-with-friends.help.10545](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10545), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158)
+
+#### words-with-friends.live-spectating.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The list of game options says chat is unavailable to people not in the game, and none of the club or game articles describes watching one.
+
+Evidence: [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158), [words-with-friends.help.19084](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19084)
+
+#### words-with-friends.replay-viewer.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Completed games are listed at the bottom of the main page and can be removed; the article says nothing of stepping through moves.
+
+Evidence: [words-with-friends.help.12156](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12156)
+
+#### words-with-friends.shareable-result
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Club members can share and compare daily word guess results in the club hub; no sharing of a finished board is described.
+
+Evidence: [words-with-friends.help.20026](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp20026), [words-with-friends.help.12153](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12153)
+
+#### words-with-friends.skill-rating
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Strength is shown as average word score and used for matching; the help describes no numeric rating.
+
+Evidence: [words-with-friends.help.10546](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10546), [words-with-friends.help.15837](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15837)
+
+#### words-with-friends.leaderboards
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Standings show weekly points in all languages against everyone and against friends, reset on Sunday, and clubs compete separately in four leagues.
+
+Evidence: [words-with-friends.help.12148](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12148), [words-with-friends.help.19088](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19088)
+
+#### words-with-friends.unrated-choice.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Points count towards weekly standings and no article on starting a game or on standings offers an uncounted game.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.12148](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12148)
+
+#### words-with-friends.scheduled-tournaments.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Timed events such as monthly Super Score, a legends ladder and weekly club leagues take the place of tournaments with rounds and pairings.
+
+Evidence: [words-with-friends.help.20447](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp20447), [words-with-friends.help.21555](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21555), [words-with-friends.help.19088](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19088)
+
+#### words-with-friends.player-made-tournaments.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Club articles let leaders manage members and chat but do not describe creating a tournament.
+
+Evidence: [words-with-friends.help.19084](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19084), [words-with-friends.help.19090](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp19090)
+
+#### words-with-friends.game-history
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Finished games stay at the bottom of the main list until removed one by one with an x; no searchable archive is described.
+
+Evidence: [words-with-friends.help.12156](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12156)
+
+#### words-with-friends.personal-statistics
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Besides profile figures the app makes a report on the first launch of each month and one for the year, each available only for a limited time.
+
+Evidence: [words-with-friends.help.10546](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10546), [words-with-friends.help.21442](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21442)
+
+#### words-with-friends.rules-teaching
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Rules are a long help article covering placement, swapping, endings and bonuses, reached outside the game.
+
+Evidence: [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552)
+
+#### words-with-friends.structured-lessons
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The tips article and rule book give advice in text, with no course or ordered exercises.
+
+Evidence: [words-with-friends.help.10534](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10534), [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552)
+
+#### words-with-friends.game-analysis.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Hindsight reveals only the best word for the move just made and uses up a power-up; no review of a finished game is described.
+
+Evidence: [words-with-friends.help.15326](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15326), [words-with-friends.help.17823](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp17823)
+
+#### words-with-friends.plain-language-review.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Hindsight and Word Strength return a word or a mark, and neither article mentions a written explanation of a mistake.
+
+Evidence: [words-with-friends.help.15326](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15326), [words-with-friends.help.13652](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13652)
+
+#### words-with-friends.streaks
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A flame counts days on which either of two friends moves within 24 hours and cannot be paused; four solo wins in a row add a point to each of the first seven tiles in the next game.
+
+Evidence: [words-with-friends.help.12836](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12836), [words-with-friends.help.18152](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18152)
+
+#### words-with-friends.sound-and-haptics
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Sound has an on and off switch in settings; vibration is not mentioned.
+
+Evidence: [words-with-friends.help.10547](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10547)
+
+#### words-with-friends.dark-appearance
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Articles on settings for sound, notifications, profile and tile styles mention no dark theme, and all five store pictures use the light one.
+
+Evidence: [words-with-friends.help.10547](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10547), [words-with-friends.help.10549](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10549), [words-with-friends.help.13586](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13586), [words-with-friends.store.1196764367.screen-1](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-1), [words-with-friends.store.1196764367.screen-2](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-2)
+
+#### words-with-friends.language-support
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The store lists English, French, German, Italian, Portuguese and Spanish, and standings add up points from every language played.
+
+Evidence: [words-with-friends.doc.app-store-prices](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store-prices), [words-with-friends.help.12148](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12148)
+
+#### words-with-friends.turn-notifications
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Notifications are switched on or off per device and in app settings, and a nudge reminds an online opponent to move.
+
+Evidence: [words-with-friends.help.10549](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10549), [words-with-friends.help.10551](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10551)
+
+#### words-with-friends.keyboard-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The help tells players to place tiles by hand and use the buttons below the board; browser play, where a keyboard would matter, ended on 1 September 2026.
+
+Evidence: [words-with-friends.help.10540](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10540), [words-with-friends.help.22410](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22410)
+
+#### words-with-friends.screen-reader-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Neither the settings articles nor the device troubleshooting pages mention a screen reader or other assistive technology.
+
+Evidence: [words-with-friends.help.10547](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10547), [words-with-friends.help.10549](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10549), [words-with-friends.help.10526](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10526)
+
+#### words-with-friends.reduced-motion
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Settings articles cover sound, notifications and turning tile styles off, but no control for animation.
+
+Evidence: [words-with-friends.help.10547](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10547), [words-with-friends.help.13586](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13586)
+
+#### words-with-friends.reconnect-recovery
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Games live on the server between turns, and the advice for a stuck game is to check the connection, force close and reopen; nothing describes recovery during a move.
+
+Evidence: [words-with-friends.help.22946](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22946), [words-with-friends.help.21406](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21406), [words-with-friends.help.12160](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12160)
+
+#### words-with-friends.perceived-load-speed
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A troubleshooting article for a game that does not load recommends checking the connection, restarting the device and updating, but gives no speed figure.
+
+**Limits.** The app was not run, so load time was not measured.
+
+Evidence: [words-with-friends.help.22946](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22946)
+
+#### words-with-friends.error-clarity
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The help lists kinds of words that are refused, such as names, abbreviations and slurs; the message shown in the app was not seen.
+
+Evidence: [words-with-friends.help.10533](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10533)
+
+#### words-with-friends.wide-layout
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+On an iPad in landscape a Create Game option appears on the right side; no wide board layout is described.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538)
+
+#### words-with-friends.native-app
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Apps exist for iOS, Android and Windows; the App Store shows 755 thousand ratings averaging 4.57 and Android over ten million installs, while the browser version closed on 1 September 2026.
+
+Evidence: [words-with-friends.doc.app-store-prices](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocapp-store-prices), [words-with-friends.doc.google-play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsdocgoogle-play), [words-with-friends.help.22410](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22410)
+
+#### words-with-friends.ad-interruption
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Free play shows third-party banners and advertisements between moves, which a 30 day bundle or the premium pass removes; pop-ups about the game itself remain.
+
+Evidence: [words-with-friends.help.14918](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14918), [words-with-friends.help.14916](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp14916), [words-with-friends.help.21160](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21160)
+
+#### words-with-friends.paywall-timing
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Classic games are free without a stated limit, while solo attempts need tickets and a timed word strength meter asks for coins once it runs out.
+
+Evidence: [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333), [words-with-friends.help.13652](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13652), [words-with-friends.help.8043](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp8043)
+
+#### words-with-friends.legal-move-guidance
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Play stays dim until tiles are laid, and a timed Word Strength meter says whether the laid word is valid and how strong it is; once the time runs out it has to be bought again with coins.
+
+Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.help.10540](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10540), [words-with-friends.help.13652](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp13652)
+
+#### words-with-friends.premove-or-queue.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Articles on Play, Pass, Swap and on resigning tie actions to your own turn and describe no planned move.
+
+Evidence: [words-with-friends.help.10540](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10540), [words-with-friends.help.10541](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10541)
+
+#### words-with-friends.clock-options.word-tiles
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Limits are fixed by opponent type at 5 or 11 days and players choose no clock.
+
+Evidence: [words-with-friends.help.10541](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10541)
+
+#### words-with-friends.rule-variants
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Dice Challenge plays five rounds on a random board, Super Score ends after ten moves with charged letters, and Legendary Ladder sets target scores within a move limit.
+
+Evidence: [words-with-friends.help.22168](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22168), [words-with-friends.help.20447](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp20447), [words-with-friends.help.21555](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21555)
+
+#### words-with-friends.player-counts.word-tiles
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Every mode in the articles on starting a game, dice rounds and Super Score is described for two players, and none mentions three or more.
+
+Evidence: [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538), [words-with-friends.help.22168](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp22168), [words-with-friends.help.20447](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp20447)
+
+#### words-with-friends.word-validation.word-tiles
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Words are checked against a tournament list with the publisher own additions; names, abbreviations and slurs are refused, and a searchable dictionary with definitions sits in the game menu in English only.
+
+Evidence: [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552), [words-with-friends.help.10533](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10533), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158)
+
+#### words-with-friends.dictionary-choice.word-tiles
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Games can be played in several languages, but the articles describe one word list per language and no choice between official lists.
+
+Evidence: [words-with-friends.help.10552](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10552), [words-with-friends.help.12148](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12148)
+
+#### words-with-friends.board-direct-manipulation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Tiles are placed on the board from the rack, and Shuffle, Swap and Play sit under it.
+
+**Limits.** Dragging and zooming were not tried.
+
+Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.help.12158](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12158), [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538)
+
+#### words-with-friends.move-confirmation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Laid tiles count only after Play is pressed, and Play is dim until a tile is down; a separate confirmation is not described.
+
+Evidence: [words-with-friends.owner.play](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay), [words-with-friends.help.10540](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10540)
 
 ## Flows
 
+### words-with-friends.flow.random-match
+
+**Start a game with a random player**
+
+find-opponent · word-tiles · documented · 5 steps · 2026-12-22
+
+Get a stranger as opponent.
+
+**Before**
+
+- An account or guest account.
+
+**Entry points**
+
+- Friends list icon in the games section.
+- A match of the day suggestion on the home screen.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Once, open the profile and its settings and allow matches with new people under privacy. | The option to play someone new appears in the friends list and on the games tab. | [words-with-friends.help.12150](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12150) |
+| 2 | player | Open the games section and the friends list icon at the top right. | Ways to start a game are listed. | [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538) |
+| 3 | player | Choose Pick My Match, scrolling down if it is not in view. | A game with a random player is created. | [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538) [words-with-friends.help.12150](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12150) |
+| 4 | player | Lay a word across the plus tile and press Play. | The opponent is notified. | [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538) |
+| 5 | player | Leave and wait. | The game moves to the list of games waiting for a move and a push message arrives when it is the own turn. | [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538) [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games) |
+
+**Complete when.** A turn based game is running beside the others in the list.
+
+**Branches**
+
+- Match of the day offers one player of similar skill without opening the friends list.
+
+**Recovery**
+
+- Unwanted games and opponents have their own help article on declining and blocking.
+
+**What works**
+
+- No wait: the first word can be played before the other person has reacted.
+
+**Friction**
+
+- The random option is hidden until a privacy setting is switched on.
+- The guide says that the entry may need scrolling to be found.
+
+**Limits**
+
+- Steps come from the help pages of the publisher; the app was not run.
+
+### words-with-friends.flow.solo-ladder
+
+**Climb the solo ladder**
+
+play-computer · word-tiles · documented · 4 steps · 2026-12-22
+
+Play a computer opponent and earn stars.
+
+**Entry points**
+
+- Friends list icon, Solo Challenge.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Choose Solo Challenge from the ways to start a game. | A ladder lists computer opponents with an easy or medium tag, earlier scores and up to three stars. | [words-with-friends.help.10538](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp10538) [words-with-friends.store.1196764367.screen-4](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-4) |
+| 2 | player | Spend a ticket to play a mini ladder. | A free ticket comes every 12 minutes and more can be bought with coins. | [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333) |
+| 3 | player | Play the match. | The opponent answers without a wait and there is no time limit on turns. | [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333) |
+| 4 | player | Win, or try again for missing stars. | Stars add up to further rewards, and three stars against every opponent mean mastery. | [words-with-friends.help.18333](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp18333) [words-with-friends.store.1196764367.screen-4](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-4) |
+
+**Complete when.** The next opponent of the ladder is open, harder and with better rewards.
+
+**Branches**
+
+- Computer opponents can start games by themselves; a setting stops this.
+- Four wins in a row add points to the first tiles of the next game.
+
+**Recovery**
+
+- A lost or weak match can be repeated.
+
+**What works**
+
+- Each opponent shows its difficulty and the last score, so the next goal is plain.
+
+**Friction**
+
+- Playing the computer is metered by tickets.
+
+**Limits**
+
+- Steps come from the help pages of the publisher; the app was not run.
+- The article says five rounds quickly and without time-outs; the match itself was not seen.
+
+### words-with-friends.flow.daily-goals
+
+**Do the daily puzzles**
+
+return-daily · any game · documented · 4 steps · 2026-12-22
+
+Finish daily goals for a week of rewards.
+
+**Entry points**
+
+- Daily puzzles in the bottom bar or on the home screen.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the daily puzzles section from the home screen. | Several daily modes are offered, among them a crossword and single word plays on prepared boards. | [words-with-friends.help.21362](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21362) [words-with-friends.help.15827](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15827) [words-with-friends.owner.in-progress-games](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games) |
+| 2 | player | Solve the crossword with the clue line and arrows above the keyboard. | Finishing shows a message with the time. A new puzzle comes every 24 hours. | [words-with-friends.help.21362](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21362) |
+| 3 | player | Play words on the prepared boards. | Enough points win a daily box, which resets every 24 hours, and play may go on. | [words-with-friends.help.15827](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp15827) |
+| 4 | player | Complete the daily goals. | Rewards are given, and seven days in a row unlock an extra one. | [words-with-friends.help.21830](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp21830) |
+
+**Complete when.** The day is added to a seven day run.
+
+**Branches**
+
+- A separate flame counts days on which either of two friends has moved. It appears on the third day and turns red with under three hours left.
+
+**Recovery**
+
+- Neither article offers a way to repair a missed day; the friend streak starts again with the next moves.
+
+**What works**
+
+- Puzzles fill the time between turns of a slow game.
+- The friend streak needs only one of the two to move.
+
+**Friction**
+
+- Goals, boxes and friend flames are separate counters with separate clocks.
+
+**Limits**
+
+- Steps come from the help pages of the publisher; the app was not run.
+
+### words-with-friends.flow.rematch
+
+**Play the same person again**
+
+finish-and-rematch · word-tiles · documented · 3 steps · 2026-12-22
+
+Start the next game after a finished one.
+
+**Entry points**
+
+- End of game screen.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Finish the last move. | An end of game screen appears. | [words-with-friends.help.12153](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12153) |
+| 2 | player | Press Rematch at the bottom of that screen. | Another game with the same opponent is created. | [words-with-friends.help.12153](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12153) |
+| 3 | player | Or start from the list of friend streaks later. | The list offers to play a waiting game or create a new one with that friend. | [words-with-friends.help.12836](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendshelp12836) |
+
+**Complete when.** A new game with the same person is in the list.
+
+**Branches**
+
+- From the friend streak list, Play opens a game that waits for a move and Create starts one when none does.
+
+**What works**
+
+- One press, with no setup in between.
+
+**Limits**
+
+- Steps come from the help pages of the publisher; the app was not run.
+- What the end screen says about the result is not described.
+
 ## Evidence
+
+#### words-with-friends.doc.app-store
+
+**App Store listing**
+
+document · anonymous · researcher · public-document · 2026-12-21 · [source](https://apps.apple.com/us/app/words-with-friends-word-game/id1196764367)
+
+Zynga listing text for the current app: modes, matchmaking, rewards, daily puzzles, purchases, age limit and network requirement.
 
 #### words-with-friends.owner.in-progress-games
 
@@ -223,7 +941,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-26 · add
 
 Phone home screen: a reward banner, a Your Move list with one human game showing the last word, its points and both scores, two computer word-master challenges with progress bars, a recommended match of the day, coins, friends and inbox badges, and a bottom bar for standings, daily puzzles, home, store and clubs.
 
-![Home with games in progress](../../../docs/ui-inspo/words-with-friends-in-progress-games.png)
+![Home with games in progress](../../../docs/competitive-intelligence/images/words-with-friends-25f5cc83021782a0.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. An owner screenshot of the iPhone app; the recorded viewport is the image pixel size.
 
@@ -235,14 +953,626 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-26 · add
 
 Phone game screen: both scores and avatars, a line naming the last word and points, three counted power-up buttons, a 15 by 15 board labelled with letter and word multipliers, the last play highlighted with its score badge, tiles remaining, a seven-tile rack and Pass, Play and Swap.
 
-![Game board on a new game](../../../docs/ui-inspo/words-with-friends-play.png)
+![Game board on a new game](../../../docs/competitive-intelligence/images/words-with-friends-92a9149d40b14e57.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. An owner screenshot of the iPhone app; the recorded viewport is the image pixel size.
 
-#### words-with-friends.doc.app-store
+#### words-with-friends.store.1196764367.screen-1
 
-**App Store listing**
+**Words With Friends Word Game, store screenshot 1**
 
-document · anonymous · researcher · public-document · 2026-12-21 · [source](https://apps.apple.com/us/app/words-with-friends-word-game/id1196764367)
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:46Z · [source](https://apps.apple.com/us/app/id1196764367)
 
-Zynga listing text for the current app: modes, matchmaking, rewards, daily puzzles, purchases, age limit and network requirement.
+A board in play with both portraits and scores, a line naming the last word, three power-up buttons with counts, a coin balance, chat, and one word laid in rainbow styled tiles.
+
+![Words With Friends Word Game, store screenshot 1](../../../docs/competitive-intelligence/images/words-with-friends-b1396ecc6c084701.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### words-with-friends.store.1196764367.screen-2
+
+**Words With Friends Word Game, store screenshot 2**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:46Z · [source](https://apps.apple.com/us/app/id1196764367)
+
+A board under two large facing portraits, with a line saying 86 letters are left, a sticker button, a lightning button for word strength, and More, Pass, Play, Swap and Shuffle along the bottom.
+
+![Words With Friends Word Game, store screenshot 2](../../../docs/competitive-intelligence/images/words-with-friends-58dc09c368a4eaf3.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### words-with-friends.store.1196764367.screen-3
+
+**Words With Friends Word Game, store screenshot 3**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:46Z · [source](https://apps.apple.com/us/app/id1196764367)
+
+A word wheel puzzle marked Easy: a small crossword grid to fill by connecting letters on a round dial, with the coin balance above.
+
+![Words With Friends Word Game, store screenshot 3](../../../docs/competitive-intelligence/images/words-with-friends-bff14b4b3bd28b6c.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### words-with-friends.store.1196764367.screen-4
+
+**Words With Friends Word Game, store screenshot 4**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:46Z · [source](https://apps.apple.com/us/app/id1196764367)
+
+The solo ladder: a star total out of 75, reward chests, tabs for characters, and a list of computer opponents tagged Easy or Medium with past scores and up to three stars.
+
+![Words With Friends Word Game, store screenshot 4](../../../docs/competitive-intelligence/images/words-with-friends-08c1453888df2ca6.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### words-with-friends.store.1196764367.screen-5
+
+**Words With Friends Word Game, store screenshot 5**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:46Z · [source](https://apps.apple.com/us/app/id1196764367)
+
+A board where one player uses blue patterned tiles against the standard ones, with a rewards key icon near the scores.
+
+![Words With Friends Word Game, store screenshot 5](../../../docs/competitive-intelligence/images/words-with-friends-77258cf38053410d.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### words-with-friends.doc.google-play
+
+**Google Play listing**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://play.google.com/store/apps/details?id=com.zynga.words3)
+
+Android listing with install band, rating, advertising and purchase labels.
+
+#### words-with-friends.doc.app-store-prices
+
+**App Store price list**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/words-with-friends-word-game/id1196764367)
+
+In-app purchase names and prices, languages and rating shown on the store page.
+
+#### words-with-friends.help.21046
+
+**Help centre article: what is play as guest**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21046-what-is-play-as-guest)
+
+Public help centre article 21046, on the topic "what is play as guest".
+
+#### words-with-friends.help.10543
+
+**Help centre article: how do i login or create an account in words with friends on ios**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10543-how-do-i-login-or-create-an-account-in-words-with-friends-on-ios)
+
+Public help centre article 10543, on the topic "how do i login or create an account in words with friends on ios".
+
+#### words-with-friends.help.10542
+
+**Help centre article: how do i login or create an account in words with friends on android**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10542-how-do-i-login-or-create-an-account-in-words-with-friends-on-android)
+
+Public help centre article 10542, on the topic "how do i login or create an account in words with friends on android".
+
+#### words-with-friends.help.12160
+
+**Help centre article: how can i switch transfer my game to other device**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12160-how-can-i-switch-transfer-my-game-to-other-device)
+
+Public help centre article 12160, on the topic "how can i switch transfer my game to other device".
+
+#### words-with-friends.help.14918
+
+**Help centre article: how do ads free works**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/14918-how-do-ads-free-works)
+
+Public help centre article 14918, on the topic "how do ads free works".
+
+#### words-with-friends.help.10552
+
+**Help centre article: words with friends rule book**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10552-words-with-friends-rule-book)
+
+Public help centre article 10552, on the topic "words with friends rule book".
+
+#### words-with-friends.help.10538
+
+**Help centre article: how do i start a game**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10538-how-do-i-start-a-game)
+
+Public help centre article 10538, on the topic "how do i start a game".
+
+#### words-with-friends.help.12150
+
+**Help centre article: how do i create a game through pick my match formerly smart match**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12150-how-do-i-create-a-game-through-pick-my-match-formerly-smart-match)
+
+Public help centre article 12150, on the topic "how do i create a game through pick my match formerly smart match".
+
+#### words-with-friends.help.12157
+
+**Help centre article: how do i block a user and report abuse**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12157-how-do-i-block-a-user-and-report-abuse)
+
+Public help centre article 12157, on the topic "how do i block a user and report abuse".
+
+#### words-with-friends.help.21362
+
+**Help centre article: what are crossword puzzles**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21362-what-are-crossword-puzzles)
+
+Public help centre article 21362, on the topic "what are crossword puzzles".
+
+#### words-with-friends.help.22168
+
+**Help centre article: what is dice challenge**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/22168-what-is-dice-challenge)
+
+Public help centre article 22168, on the topic "what is dice challenge".
+
+#### words-with-friends.help.21736
+
+**Help centre article: what is letter lock**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21736-what-is-letter-lock)
+
+Public help centre article 21736, on the topic "what is letter lock".
+
+#### words-with-friends.help.21353
+
+**Help centre article: what is word search**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21353-what-is-word-search)
+
+Public help centre article 21353, on the topic "what is word search".
+
+#### words-with-friends.help.21579
+
+**Help centre article: what is word dash**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21579-what-is-word-dash)
+
+Public help centre article 21579, on the topic "what is word dash".
+
+#### words-with-friends.help.15836
+
+**Help centre article: what is match of the day**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15836-what-is-match-of-the-day)
+
+Public help centre article 15836, on the topic "what is match of the day".
+
+#### words-with-friends.help.15837
+
+**Help centre article: what is discovery carousel**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15837-what-is-discovery-carousel)
+
+Public help centre article 15837, on the topic "what is discovery carousel".
+
+#### words-with-friends.help.18333
+
+**Help centre article: what is solo challenge**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/18333-what-is-solo-challenge)
+
+Public help centre article 18333, on the topic "what is solo challenge".
+
+#### words-with-friends.help.13438
+
+**Help centre article: how do i play solo challenge mastery**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/13438-how-do-i-play-solo-challenge-mastery)
+
+Public help centre article 13438, on the topic "how do i play solo challenge mastery".
+
+#### words-with-friends.help.12158
+
+**Help centre article: what game options can i choose from**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12158-what-game-options-can-i-choose-from)
+
+Public help centre article 12158, on the topic "what game options can i choose from".
+
+#### words-with-friends.help.18129
+
+**Help centre article: word radar**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/18129-word-radar-1649357331)
+
+Public help centre article 18129, on the topic "word radar".
+
+#### words-with-friends.help.15834
+
+**Help centre article: word clue**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15834-word-clue)
+
+Public help centre article 15834, on the topic "word clue".
+
+#### words-with-friends.help.15325
+
+**Help centre article: tile swap plus**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15325-tile-swap-plus)
+
+Public help centre article 15325, on the topic "tile swap plus".
+
+#### words-with-friends.help.13652
+
+**Help centre article: what is word strength**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/13652-what-is-word-strength)
+
+Public help centre article 13652, on the topic "what is word strength".
+
+#### words-with-friends.help.15326
+
+**Help centre article: hindsight**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15326-hindsight)
+
+Public help centre article 15326, on the topic "hindsight".
+
+#### words-with-friends.help.22380
+
+**Help centre article: how does apple game center connection work**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/22380-how-does-apple-game-center-connection-work)
+
+Public help centre article 22380, on the topic "how does apple game center connection work".
+
+#### words-with-friends.help.22410
+
+**Help centre article: important information wordswithfriends com and facebook canvas sunset**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/22410-important-information-wordswithfriends-com-and-facebook-canvas-sunset)
+
+Public help centre article 22410, on the topic "important information wordswithfriends com and facebook canvas sunset".
+
+#### words-with-friends.help.19084
+
+**Help centre article: what is a club**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/19084-what-is-a-club)
+
+Public help centre article 19084, on the topic "what is a club".
+
+#### words-with-friends.help.12153
+
+**Help centre article: how do i create another game with the same opponent**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12153-how-do-i-create-another-game-with-the-same-opponent)
+
+Public help centre article 12153, on the topic "how do i create another game with the same opponent".
+
+#### words-with-friends.help.10541
+
+**Help centre article: how do i resign from a game**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10541-how-do-i-resign-from-a-game)
+
+Public help centre article 10541, on the topic "how do i resign from a game".
+
+#### words-with-friends.help.15827
+
+**Help centre article: what is a daily word play**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/15827-what-is-a-daily-word-play)
+
+Public help centre article 15827, on the topic "what is a daily word play".
+
+#### words-with-friends.help.10551
+
+**Help centre article: what does the green dot on user profile mean**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10551-what-does-the-green-dot-on-user-profile-mean)
+
+Public help centre article 10551, on the topic "what does the green dot on user profile mean".
+
+#### words-with-friends.help.13202
+
+**Help centre article: how do i keep wordmasters from auto starting games with me**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/13202-how-do-i-keep-wordmasters-from-auto-starting-games-with-me-1658164421)
+
+Public help centre article 13202, on the topic "how do i keep wordmasters from auto starting games with me".
+
+#### words-with-friends.help.21347
+
+**Help centre article: favoriting friends**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21347-favoriting-friends)
+
+Public help centre article 21347, on the topic "favoriting friends".
+
+#### words-with-friends.help.12889
+
+**Help centre article: why am i being asked to connect to facebook again**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12889-why-am-i-being-asked-to-connect-to-facebook-again)
+
+Public help centre article 12889, on the topic "why am i being asked to connect to facebook again".
+
+#### words-with-friends.help.10546
+
+**Help centre article: how do i check my profile opponent s profile**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10546-how-do-i-check-my-profile-opponent-s-profile)
+
+Public help centre article 10546, on the topic "how do i check my profile opponent s profile".
+
+#### words-with-friends.help.18169
+
+**Help centre article: what is an inbox**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/18169-what-is-an-inbox)
+
+Public help centre article 18169, on the topic "what is an inbox".
+
+#### words-with-friends.help.14473
+
+**Help centre article: where can i see the levels and my progress**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/14473-where-can-i-see-the-levels-and-my-progress)
+
+Public help centre article 14473, on the topic "where can i see the levels and my progress".
+
+#### words-with-friends.help.10545
+
+**Help centre article: how do i use chat**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10545-how-do-i-use-chat)
+
+Public help centre article 10545, on the topic "how do i use chat".
+
+#### words-with-friends.help.12368
+
+**Help centre article: what happens if i keep declining game requests from another player**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12368-what-happens-if-i-keep-declining-game-requests-from-another-player)
+
+Public help centre article 12368, on the topic "what happens if i keep declining game requests from another player".
+
+#### words-with-friends.help.19086
+
+**Help centre article: open vs closed clubs**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/19086-open-vs-closed-clubs)
+
+Public help centre article 19086, on the topic "open vs closed clubs".
+
+#### words-with-friends.help.12156
+
+**Help centre article: how do i manage unwanted games opponents**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12156-how-do-i-manage-unwanted-games-opponents)
+
+Public help centre article 12156, on the topic "how do i manage unwanted games opponents".
+
+#### words-with-friends.help.20026
+
+**Help centre article: guessword**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/20026-guessword)
+
+Public help centre article 20026, on the topic "guessword".
+
+#### words-with-friends.help.12148
+
+**Help centre article: where can i see my ranking**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12148-where-can-i-see-my-ranking)
+
+Public help centre article 12148, on the topic "where can i see my ranking".
+
+#### words-with-friends.help.19088
+
+**Help centre article: leaderboards leagues**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/19088-leaderboards-leagues)
+
+Public help centre article 19088, on the topic "leaderboards leagues".
+
+#### words-with-friends.help.20447
+
+**Help centre article: what is super score**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/20447-what-is-super-score)
+
+Public help centre article 20447, on the topic "what is super score".
+
+#### words-with-friends.help.21555
+
+**Help centre article: what is legendary ladder**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21555-what-is-legendary-ladder)
+
+Public help centre article 21555, on the topic "what is legendary ladder".
+
+#### words-with-friends.help.19090
+
+**Help centre article: club leaders club management**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/19090-club-leaders-club-management)
+
+Public help centre article 19090, on the topic "club leaders club management".
+
+#### words-with-friends.help.21442
+
+**Help centre article: your month in words your year in words**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21442-your-month-in-words-your-year-in-words)
+
+Public help centre article 21442, on the topic "your month in words your year in words".
+
+#### words-with-friends.help.10534
+
+**Help centre article: are you looking for more tips and tricks**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10534-are-you-looking-for-more-tips-and-tricks)
+
+Public help centre article 10534, on the topic "are you looking for more tips and tricks".
+
+#### words-with-friends.help.17823
+
+**Help centre article: what are powerups**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/17823-what-are-powerups)
+
+Public help centre article 17823, on the topic "what are powerups".
+
+#### words-with-friends.help.12836
+
+**Help centre article: how do i play streaks**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12836-how-do-i-play-streaks)
+
+Public help centre article 12836, on the topic "how do i play streaks".
+
+#### words-with-friends.help.18152
+
+**Help centre article: solo streaks**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/18152-solo-streaks)
+
+Public help centre article 18152, on the topic "solo streaks".
+
+#### words-with-friends.help.10547
+
+**Help centre article: how do i change sound control**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10547-how-do-i-change-sound-control)
+
+Public help centre article 10547, on the topic "how do i change sound control".
+
+#### words-with-friends.help.10549
+
+**Help centre article: how do i manage my notifications settings**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10549-how-do-i-manage-my-notifications-settings)
+
+Public help centre article 10549, on the topic "how do i manage my notifications settings".
+
+#### words-with-friends.help.13586
+
+**Help centre article: can i turn tile styles off**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/13586-can-i-turn-tile-styles-off)
+
+Public help centre article 13586, on the topic "can i turn tile styles off".
+
+#### words-with-friends.help.10540
+
+**Help centre article: how do i access the play swap and pass buttons**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10540-how-do-i-access-the-play-swap-and-pass-buttons-1647641550)
+
+Public help centre article 10540, on the topic "how do i access the play swap and pass buttons".
+
+#### words-with-friends.help.10526
+
+**Help centre article: troubleshooting steps for ios**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10526-troubleshooting-steps-for-ios)
+
+Public help centre article 10526, on the topic "troubleshooting steps for ios".
+
+#### words-with-friends.help.22946
+
+**Help centre article: my game is not loading what should i do**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/22946-my-game-is-not-loading-what-should-i-do)
+
+Public help centre article 22946, on the topic "my game is not loading what should i do".
+
+#### words-with-friends.help.21406
+
+**Help centre article: game freezing issues**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21406-game-freezing-issues)
+
+Public help centre article 21406, on the topic "game freezing issues".
+
+#### words-with-friends.help.10533
+
+**Help centre article: can i use any word**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10533-can-i-use-any-word)
+
+Public help centre article 10533, on the topic "can i use any word".
+
+#### words-with-friends.help.14916
+
+**Help centre article: how do i remove ads in the game**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/14916-how-do-i-remove-ads-in-the-game)
+
+Public help centre article 14916, on the topic "how do i remove ads in the game".
+
+#### words-with-friends.help.21160
+
+**Help centre article: why am i seeing a suspicious ad**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21160-why-am-i-seeing-a-suspicious-ad)
+
+Public help centre article 21160, on the topic "why am i seeing a suspicious ad".
+
+#### words-with-friends.help.8043
+
+**Help centre article: is the app free**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/8043-is-the-app-free)
+
+Public help centre article 8043, on the topic "is the app free".
+
+#### words-with-friends.help.21830
+
+**Help centre article: daily puzzle goals**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/21830-daily-puzzle-goals)
+
+Public help centre article 21830, on the topic "daily puzzle goals".
+
+#### words-with-friends.help.14469
+
+**Help centre article: what are achievements**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/14469-what-are-achievements)
+
+Public help centre article 14469, on the topic "what are achievements".
+
+#### words-with-friends.help.12154
+
+**Help centre article: how do i earn badges**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/12154-how-do-i-earn-badges)
+
+Public help centre article 12154, on the topic "how do i earn badges".
+
+#### words-with-friends.help.16921
+
+**Help centre article: rewards pass**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/16921-rewards-pass)
+
+Public help centre article 16921, on the topic "rewards pass".
+
+#### words-with-friends.help.22902
+
+**Help centre article: new distinguished badges**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/22902-new-distinguished-badges)
+
+Public help centre article 22902, on the topic "new distinguished badges".

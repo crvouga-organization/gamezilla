@@ -2,7 +2,7 @@
   "id": "board-game-arena",
   "name": "Board Game Arena",
   "url": "https://boardgamearena.com/",
-  "summary": "The broadest board game platform: 1,000-plus official titles, live and turn-based tables, arenas, tournaments and premium, all behind a free account.",
+  "summary": "The broadest board game platform: about 1,500 titles in the browser, real time and turn based tables, ranked seasons, tournaments and a premium plan, all behind a free account.",
   "category": "game-platform",
   "games": ["chess", "connect-four", "battleship", "quoridor", "hearts"],
   "platforms": ["web", "ios", "android"],
@@ -13,23 +13,30 @@
     "innovation": 4,
     "reason": "The closest rival across several of the same games on one account."
   },
+  "audience": {
+    "storeRatings": null,
+    "androidDownloads": null,
+    "siteRank": 6531,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
-    "Catalog depth with useful filters including tutorial availability.",
-    "Live and turn-based speeds in one platform with per-turn email options.",
-    "One account covers chess, Connect Four, battleship, Quoridor and Hearts with arenas and tournaments.",
-    "Wide interface language coverage."
+    "Catalog depth with useful filters, including number of players and tutorial availability.",
+    "Real time and turn based speeds in one place, with an email choice per turn, per visit or per day.",
+    "One account covers chess, four in a row, battleship, the wall game and Hearts, with seasons that rotate their rules.",
+    "Published design rules for makers cover undo, colour, touch size, logs and refresh.",
+    "Several dozen interface languages, and one paying host opens premium games for friends."
   ],
   "weaknesses": [
-    "No guest play; the first Play press asks for registration.",
-    "Chess is explicitly casual only, with rankings disabled.",
-    "Pages are dense with forum and link content below the Play buttons.",
-    "Several conveniences (hotseat, voice, statistics, instant start) sit behind Premium."
+    "No guest play: the first press on Play asks for registration.",
+    "The classics have no computer opponent, so an empty table means waiting.",
+    "Chess is casual only, with ranked modes switched off.",
+    "Game pages are dense with forum topics and links below the Play button.",
+    "Instant start, play from one location, voice and statistics are paid."
   ],
   "evidence": [
     {
@@ -37,7 +44,7 @@
       "title": "battleship game page details",
       "description": "Battleship lower page: arena season note listing a changed fleet configuration, forum topics with names masked and rule links.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:24:17Z",
+      "capturedAt": "2026-12-22T03:58:02Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -71,8 +78,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e4cd1464c72ad18f4405d59698a165cf05126ab8e04a273fc30fd0b515e68076",
+        "path": "docs/competitive-intelligence/images/board-game-arena-5f6c1bc5076e1014.webp",
+        "sha256": "5f6c1bc5076e10148220f7ececb3f01f865926c3a7c9cf2876003d0f4339da2a",
         "dhash": "337d594564c741c3"
       },
       "limitations": []
@@ -82,7 +89,7 @@
       "title": "battleship game page",
       "description": "Battleships Pencil and Paper page: 2 players, 6 minutes, grid preview, description of secret fleet placement, Learn and Play.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:24:14Z",
+      "capturedAt": "2026-12-22T03:57:59Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -116,8 +123,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "3b3dfae4ea58608ee957a8c2dbb8552fced37f968657ee51659b224d73afa45a",
+        "path": "docs/competitive-intelligence/images/board-game-arena-7907c584964013b0.webp",
+        "sha256": "7907c584964013b0401f2e25af47f1ae4079fee43a6203027b69695e90600882",
         "dhash": "ae83a19985a55133"
       },
       "limitations": []
@@ -127,7 +134,7 @@
       "title": "Catalog filters",
       "description": "Expanded filters: number of players, play time, complexity, theme, mechanism, specific, and checkboxes for already played, never played and available tutorial.",
       "url": "https://en.boardgamearena.com/gamelist",
-      "capturedAt": "2026-12-22T00:24:32Z",
+      "capturedAt": "2026-12-22T03:58:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -147,7 +154,7 @@
         "Casual games",
         "Cookies",
         "Cooperative",
-        "Discover CATAN",
+        "Discover Brass: Lancashire",
         "English",
         "Family",
         "Filters",
@@ -174,8 +181,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "5e939b018f9bc5c4fe013badd6b9a4b9052698d17f4f694eaedbdda6a6729e0f",
+        "path": "docs/competitive-intelligence/images/board-game-arena-29d45a1b33f29d10.webp",
+        "sha256": "29d45a1b33f29d10792d8069a6ea17db5102054246a332d9abeb0449d025dbf7",
         "dhash": "a66428ab1532323d"
       },
       "limitations": []
@@ -185,7 +192,7 @@
       "title": "Game list",
       "description": "Game catalog for an anonymous visitor: quick category chips, a Filters button, then carousels for suggested, latest, trending and popular games with box art.",
       "url": "https://en.boardgamearena.com/gamelist",
-      "capturedAt": "2026-12-22T00:24:28Z",
+      "capturedAt": "2026-12-22T03:58:14Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -201,29 +208,37 @@
         "Available tutorial",
         "Best for #",
         "Casual games",
+        "Cookies",
         "Cooperative",
+        "Discover Brass: Lancashire",
         "English",
         "Family",
         "Filters",
         "For core gamers",
+        "Latest games on BGA",
         "New",
         "Online",
+        "Our selection for you",
         "Party game",
         "Popular",
+        "Popular now",
+        "Scroll right",
         "Short games",
         "Solo",
         "Sound",
         "Suggested",
         "Trending",
+        "Trending now",
+        "View more",
         "heading: Contribute",
         "heading: Follow us",
         "heading: Help",
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "670547fd65b50f26da6a2682dab9b391496b8b45a3258a476a52410210aec1c7",
-        "dhash": "a435326d1d636339"
+        "path": "docs/competitive-intelligence/images/board-game-arena-16018eb48dfe7708.webp",
+        "sha256": "16018eb48dfe7708e5324eab54ae7e5920c0fd9a918677425fa82dd7e73f56c9",
+        "dhash": "a435326d1d6d6d39"
       },
       "limitations": []
     },
@@ -232,7 +247,7 @@
       "title": "Search for chess",
       "description": "Catalog with the filter panel open after typing in the site search field; the field keeps the game name while the listing below is unchanged.",
       "url": "https://en.boardgamearena.com/gamelist",
-      "capturedAt": "2026-12-22T00:24:59Z",
+      "capturedAt": "2026-12-22T03:58:45Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -276,7 +291,7 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/board-game-arena-3d97010e3236117f.webp",
         "sha256": "3d97010e3236117f35b99ed9463b6cf3df96656dc8b813a9c1d0aa2a1f885cb0",
         "dhash": "a66428ab1532323d"
       },
@@ -287,7 +302,7 @@
       "title": "chess game page details",
       "description": "Below the chess buttons: community forum topics with names masked, community-submitted rule links with votes, and videos.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:12Z",
+      "capturedAt": "2026-12-22T03:58:58Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -319,9 +334,9 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e25fe139e416207a486456d854e1b606ff0d55a0f3666f3fa5ef9bf9c1754e4d",
-        "dhash": "335959cde6e6c361"
+        "path": "docs/competitive-intelligence/images/board-game-arena-771e7a25763d30eb.webp",
+        "sha256": "771e7a25763d30eb774d6715558cd3702dc5d8754e9a359c69dc0ad58c512ef6",
+        "dhash": "335959cde6e64361"
       },
       "limitations": []
     },
@@ -330,7 +345,7 @@
       "title": "chess game page",
       "description": "Chess game page: category tags, 2 players, 14 minutes, description saying competitive modes are disabled because helper software is easy to get, with Learn and Play buttons.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:09Z",
+      "capturedAt": "2026-12-22T03:58:54Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -362,8 +377,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "2a8b17fa7a56fc790faab736569a7e18d0fb8178e57e2a2d97602068602e1d2a",
+        "path": "docs/competitive-intelligence/images/board-game-arena-258da1f179ab58b5.webp",
+        "sha256": "258da1f179ab58b58d0d625442d68aeb23f57f1abe17218562f355afd2249090",
         "dhash": "a68b8d25a1b5d533"
       },
       "limitations": []
@@ -373,7 +388,7 @@
       "title": "connectfour game page details",
       "description": "Connect Four lower page: a latest update announcing a new arena season with a board size change from 8x9 to 9x9, forum topics about ranking, rule links and videos.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:25Z",
+      "capturedAt": "2026-12-22T03:59:10Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -407,8 +422,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "bc3b391ef97ea10f5f44273bb0d2662fd70863e5075d9922e1d01b3e6f7f1d6e",
+        "path": "docs/competitive-intelligence/images/board-game-arena-9a60e768c949a870.webp",
+        "sha256": "9a60e768c949a87018daccf1928dd7b33ee6ea4947e39edaac55e47a5c912286",
         "dhash": "334d59c5e7e767e7"
       },
       "limitations": []
@@ -418,7 +433,7 @@
       "title": "connectfour game page",
       "description": "Connect Four page: 2 players, 1 minute, complexity 1 of 5, description, side icons for watching, video, links and images, then Learn and Play.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:22Z",
+      "capturedAt": "2026-12-22T03:59:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -452,8 +467,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e6f0f58e99b47dcdd49289ba5d50988efb06212f26aa75aaee4f7862b73d5bc7",
+        "path": "docs/competitive-intelligence/images/board-game-arena-c88ebafcbee36269.webp",
+        "sha256": "c88ebafcbee36269b1e3cffc671b668bd02bd67b7395a175fe5c3570e2f25159",
         "dhash": "ab81a53999a97133"
       },
       "limitations": []
@@ -495,11 +510,213 @@
       "limitations": ["Public page text, not used in play."]
     },
     {
+      "id": "board-game-arena.doc.bots",
+      "title": "Developer page on computer players",
+      "description": "The page says the platform has no shared support for computer players, that a handful of games have solo rules, and that only one dice game seats a computer as a normal player.",
+      "url": "https://en.doc.boardgamearena.com/Bots_and_Artificial_Intelligence",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.clock",
+      "title": "Help page on the game clock",
+      "description": "The page explains speed profiles, the estimated duration, skipping a player whose clock is negative, the ten point leave penalty, a no-limit option and a polite prompt to ask an absent player.",
+      "url": "https://en.doc.boardgamearena.com/Game_clock",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.dark",
+      "title": "Developer page on dark mode",
+      "description": "The migration guide says the platform supports a dark mode and that games receive the chosen theme.",
+      "url": "https://en.doc.boardgamearena.com/BGA_Studio_Migration_Guide",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Guidance for the volunteers who build games; individual games may not follow it."
+      ]
+    },
+    {
+      "id": "board-game-arena.doc.extension",
+      "title": "Page of a community browser extension",
+      "description": "A player-made extension adds a list of current games, tables opened by friends and group members, faster table creation and muted players.",
+      "url": "https://en.doc.boardgamearena.com/ChromeExtension",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Made by players, not by the company."]
+    },
+    {
+      "id": "board-game-arena.doc.grades",
+      "title": "Help page on moderation",
+      "description": "Player grades and volunteer moderators are described, with reports as the way to raise a problem.",
+      "url": "https://en.doc.boardgamearena.com/Moderation_and_grades",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.guidelines",
+      "title": "Design guidelines for game makers",
+      "description": "Version 1.0.0 of May 2026 covers the action bar, greyed-out actions, confirm and undo, logs, animation length, sound, colour-blind safe design, touch sizes, replays and restoring a game after a refresh.",
+      "url": "https://en.doc.boardgamearena.com/BGA_Studio_Guidelines",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Guidance for the volunteers who build games; individual games may not follow it."
+      ]
+    },
+    {
+      "id": "board-game-arena.doc.help-chess",
+      "title": "Rules page for chess",
+      "description": "The page gives the full rules with diagrams and explains Chess960 starting positions and castling.",
+      "url": "https://en.doc.boardgamearena.com/Gamehelpchess",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.help-connectfour",
+      "title": "Rules page for four in a row",
+      "description": "Five board sizes and three opening rules are listed; ranked seasons rotate the board size and lock the swap rule.",
+      "url": "https://en.doc.boardgamearena.com/Gamehelpconnectfour",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.help-hearts",
+      "title": "Rules page for Hearts",
+      "description": "The page lists table options such as finishing at 50, 75 or 100 points, a bonus jack, black card variants, the passing cycle, the starting card, shooting the moon and skipping uneventful tricks.",
+      "url": "https://en.doc.boardgamearena.com/Gamehelphearts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.help-quoridor",
+      "title": "Rules page for the wall game",
+      "description": "Two people have ten walls each and four have five each; a wall may not close the last path, and jumps and a team option are explained.",
+      "url": "https://en.doc.boardgamearena.com/Gamehelpquoridor",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "quoridor",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.doc.rating",
+      "title": "Help page on rating",
+      "description": "Every game has its own rating that starts at 1500 and moves faster in the first thirty games; five named levels run from beginner to master.",
+      "url": "https://en.doc.boardgamearena.com/Rating",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
       "id": "board-game-arena.hearts-page.hearts-lower",
       "title": "hearts game page details",
       "description": "Hearts lower page: latest update note, forum topics about ranking and arena points, rule links and a how-to video.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:38Z",
+      "capturedAt": "2026-12-22T03:59:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -535,8 +752,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "73a0bb5dd163831ad9326a89f4edd36f39be61d80513dda911b0f28f1713652e",
+        "path": "docs/competitive-intelligence/images/board-game-arena-4f4407db9b58d8d6.webp",
+        "sha256": "4f4407db9b58d8d64298f75613d0618a588ae24db31deaac2fd4b9fb0d99fe0f",
         "dhash": "335959cd66f7e464"
       },
       "limitations": []
@@ -546,7 +763,7 @@
       "title": "hearts game page",
       "description": "Hearts page: 2 to 8 players, 14 minutes, trick-taking and recommended-for-real-time tags, Learn and Play.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:25:35Z",
+      "capturedAt": "2026-12-22T03:59:20Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -582,9 +799,95 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "084e4618a3de18d7cee5b693e9c53a2aa3f8fc3363b9953ec96af2ee7a7e2e3c",
-        "dhash": "e3a3a11129293133"
+        "path": "docs/competitive-intelligence/images/board-game-arena-2ef00641f77ee064.webp",
+        "sha256": "2ef00641f77ee064bf327e4fe430aafaf2a8742f20c0e08c69ef3b07ca9672f7",
+        "dhash": "e3a3a11121293133"
+      },
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.help.faq",
+      "title": "Current help page",
+      "description": "The current help page is one long list of questions with a search field, grouped into basics, playing, and account, reputation and ranking. The titles cover solo games, an automatic lobby mode, a missing opponent, the clock, a reputation score and test versions of games.",
+      "url": "https://en.boardgamearena.com/faq",
+      "capturedAt": "2026-12-22T04:47:39Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "help.faq",
+      "landmarks": [
+        "Cookies",
+        "English",
+        "Online",
+        "See the detailed list of minimum required browser versions",
+        "Sound",
+        "heading: A player is not playing. What can I do?",
+        "heading: Are there tutorials to learn game rules?",
+        "heading: Available Board games",
+        "heading: Basics",
+        "heading: Can I Play for Free?",
+        "heading: Can I join multiple real-time tables at the same time?",
+        "heading: Contribute",
+        "heading: Follow us",
+        "heading: Frequently asked questions",
+        "heading: Game tutorials",
+        "heading: Help",
+        "heading: How about game expansions?",
+        "heading: How are gift points awarded for tutorial makers?",
+        "heading: How are the Game Guru chosen?",
+        "heading: How are tutorials evaluated?",
+        "heading: How can I contact you?",
+        "heading: How can I create a tutorial for a game?",
+        "heading: How can I delete my account?",
+        "heading: How can I play a solo game?",
+        "heading: How can I start a new game?",
+        "heading: How can I translate a tutorial?",
+        "heading: How do I cancel my membership? Can I cancel my membership anytime?",
+        "heading: How do I start an Arena table?",
+        "heading: How do I update my payment information? How do I update my Credit card ",
+        "heading: How do Premium games work?",
+        "heading: How do you choose the games you make available online?",
+        "heading: How do you guys make a living?",
+        "heading: How do you manage random events (dice throws, card shuffling, ...)?",
+        "heading: How does Arena work?",
+        "heading: How does my reputation score (Karma) work?",
+        "heading: How does the ELO change calculation work?",
+        "heading: How does the game clock work exactly?",
+        "heading: How is a Premium membership billed?",
+        "heading: How is my ELO updated?",
+        "heading: How long does a game table stay open if nobody is playing anymore?",
+        "heading: How long is it possible to change translations?",
+        "heading: How many leagues are there?",
+        "heading: How to Search on BGA?",
+        "heading: I am a publisher: how and why should I get my game on Board Game Arena?",
+        "heading: I am playing on a mobile device and I have some difficulties: what can ",
+        "heading: I fixed some translations, but they do not appear to have changed on th",
+        "heading: I joined a game. When does the game start?",
+        "heading: I love BGA! How Can I Help?",
+        "heading: I want to play with someone from the same place: should I buy # Premium",
+        "heading: Is there some reward for translating?",
+        "heading: Legal and privacy",
+        "heading: Navigate",
+        "heading: People behind Board Game Arena",
+        "heading: Playing",
+        "heading: Premium",
+        "heading: Table of contents",
+        "heading: Technical issues",
+        "heading: The Arena (competitive mode)",
+        "heading: Tournaments and Karma: how does this work?",
+        "heading: Translations guidelines"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/board-game-arena-f5ff39877ff9c305.webp",
+        "sha256": "f5ff39877ff9c3055f7673628fe282a44cb3c7098956b4d879706cff4e8211ee",
+        "dhash": "a6c2606070707870"
       },
       "limitations": []
     },
@@ -593,7 +896,7 @@
       "title": "Visitor landing page",
       "description": "Visitor landing: headline, one large Start playing free button and three scale figures (games a day, titles, players) beside a phone illustration.",
       "url": "https://en.boardgamearena.com/",
-      "capturedAt": "2026-12-22T00:25:47Z",
+      "capturedAt": "2026-12-22T03:59:33Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -640,8 +943,8 @@
         "heading: Your next game is ready."
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "28b891d4b023870010372dc565563aed3fb1996918734b88c218df5c226368d4",
+        "path": "docs/competitive-intelligence/images/board-game-arena-57e4e67d36858f63.webp",
+        "sha256": "57e4e67d36858f63468a1aa9bfd130eb033c9bdc90f260b5e1284af9d40af3da",
         "dhash": "a021457566525058"
       },
       "limitations": []
@@ -651,7 +954,7 @@
       "title": "Start playing free",
       "description": "Pressing Start playing free opens a registration dialog: Google, Facebook, Apple, Discord or publisher account buttons, or an email address, plus a login link.",
       "url": "https://en.boardgamearena.com/",
-      "capturedAt": "2026-12-22T00:25:54Z",
+      "capturedAt": "2026-12-22T03:59:39Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -706,9 +1009,9 @@
         "heading: Your next game is ready."
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "9fc19a19dc1116df12582e0c0d55ac9f8df0f09c1bfa48987d1174b0939bdb7c",
-        "dhash": "f071717171707070"
+        "path": "docs/competitive-intelligence/images/board-game-arena-34bac9d4022c9a04.webp",
+        "sha256": "34bac9d4022c9a04a7324079eb4f5e39dd7f45604daf31a5dc709a16092f36df",
+        "dhash": "f071717171717070"
       },
       "limitations": []
     },
@@ -717,7 +1020,7 @@
       "title": "Language menu",
       "description": "Language menu from the header: a three-column grid of several dozen interface languages, including right-to-left scripts.",
       "url": "https://en.boardgamearena.com/gamelist",
-      "capturedAt": "2026-12-22T00:26:08Z",
+      "capturedAt": "2026-12-22T03:59:53Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -789,9 +1092,37 @@
         "čeština"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "4017a530b06fa45ca2dcf53cf446bc653924ed14a4707532db5b2b57b9581074",
-        "dhash": "ae363e6d1f636339"
+        "path": "docs/competitive-intelligence/images/board-game-arena-66337c68c1b5aaea.webp",
+        "sha256": "66337c68c1b5aaeaa4348076add02407fa870da9cc8d1c1a8c81bad896315f0a",
+        "dhash": "ae363e6d3f696d39"
+      },
+      "limitations": []
+    },
+    {
+      "id": "board-game-arena.missing.missing",
+      "title": "Unknown address",
+      "description": "An unknown address gives an almost empty white page with a joking apology and one text link to the home page; the site menu and search are gone.",
+      "url": "https://en.boardgamearena.com/no-such-page",
+      "capturedAt": "2026-12-22T07:23:09Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": "error",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "missing.missing",
+      "landmarks": [
+        "heading: It's terribly sad. Yeah.",
+        "heading: Ooooops, this page does not exist :/"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/board-game-arena-9e94e0ec2b791f9f.webp",
+        "sha256": "9e94e0ec2b791f9fea7756bc498bca3deac3f0ab47b4d93c156b75a8796214ef",
+        "dhash": "001a706000010908"
       },
       "limitations": []
     },
@@ -800,7 +1131,7 @@
       "title": "Phone catalog",
       "description": "Phone catalog: search icon, section menu, category chips and one large card per row in horizontal carousels.",
       "url": "https://en.boardgamearena.com/gamelist",
-      "capturedAt": "2026-12-22T00:26:27Z",
+      "capturedAt": "2026-12-22T04:00:12Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -841,7 +1172,7 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/board-game-arena-587c30944464af83.webp",
         "sha256": "587c30944464af8326d36785342a27577a93354cfc9e4ed321766c8d6ae2ea2d",
         "dhash": "2801c9d123190d4d"
       },
@@ -852,7 +1183,7 @@
       "title": "Phone game page",
       "description": "Phone Connect Four page: title art, players and time, description, side icons and stacked Learn and Play buttons.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:26:36Z",
+      "capturedAt": "2026-12-22T04:00:20Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -887,7 +1218,7 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/board-game-arena-7c37e953be92c121.webp",
         "sha256": "7c37e953be92c121372cd08f08d84cbb4f69c5e1b1d3fa44a1f07c115c4cf30a",
         "dhash": "ae8e86cd4f17d617"
       },
@@ -898,7 +1229,7 @@
       "title": "Phone landing",
       "description": "Phone landing: headline, figures, full-width Start playing free button and two feature cards for instant start and live or turn-based play.",
       "url": "https://en.boardgamearena.com/",
-      "capturedAt": "2026-12-22T00:26:17Z",
+      "capturedAt": "2026-12-22T04:00:03Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -911,10 +1242,14 @@
       "method": "browser-automation",
       "manifestStep": "phone.landing",
       "landmarks": [
+        "Award-winning games",
         "Classic",
+        "Cookies",
         "English",
         "Online",
         "Party game",
+        "Refresh publisher logos",
+        "Show another game",
         "Sound",
         "heading: Anywhere, anytime",
         "heading: Built-in fun",
@@ -941,8 +1276,8 @@
         "heading: Your next game is ready."
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "ffa35ffaf9274c54f0b7daa757d670bb1c5e62e4d0f4724d7e009e5a7f146ea2",
+        "path": "docs/competitive-intelligence/images/board-game-arena-796fa9f96c0387b4.webp",
+        "sha256": "796fa9f96c0387b4aeaebabd80da06594a7b37a6053fb40f0cc01185862429d6",
         "dhash": "5a6b414440710321"
       },
       "limitations": []
@@ -952,7 +1287,7 @@
       "title": "Learn pressed without account",
       "description": "Pressing Learn turns the button pair into a Learn menu and a Play tutorial button on the game page.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:27:45Z",
+      "capturedAt": "2026-12-22T04:01:29Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -985,8 +1320,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "7f602dc019c5dcec7ef758f70b0fb48a3f39db2b3f427d52c5331902777e26ef",
+        "path": "docs/competitive-intelligence/images/board-game-arena-d687fa7a51eba9d4.webp",
+        "sha256": "d687fa7a51eba9d485cc7b9f05294da4ae58097de2457bf249ab282ca448e748",
         "dhash": "ab81a53999a99939"
       },
       "limitations": []
@@ -996,7 +1331,7 @@
       "title": "Play pressed without account",
       "description": "Pressing Play on a game page as a visitor opens the registration dialog over the page; no guest game is offered.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:27:29Z",
+      "capturedAt": "2026-12-22T04:01:14Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1038,8 +1373,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e6e08d18a2a671bff07e1507b37e90175a5d307c6b75e2c0e321b5ed4d7d7e8a",
+        "path": "docs/competitive-intelligence/images/board-game-arena-92cbc759bf225438.webp",
+        "sha256": "92cbc759bf225438369f77284f64f0ab967fc1671df08ee7e8cefe9594233b57",
         "dhash": "7171337171717171"
       },
       "limitations": []
@@ -1049,7 +1384,7 @@
       "title": "Premium comparison",
       "description": "Expanded comparison rows such as playing from the same place and more options marked unavailable to free accounts, a mission statement, and gift code redeem and buy buttons.",
       "url": "https://en.boardgamearena.com/premium",
-      "capturedAt": "2026-12-22T00:28:01Z",
+      "capturedAt": "2026-12-22T04:01:46Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1068,9 +1403,9 @@
         "Does having a Premium membership give me an advantage in card draws or dice roll",
         "English",
         "How do I cancel my membership? You can cancel your Premium membership by visitin",
-        "How is a Premium membership billed? Premium membership is billed either monthly",
+        "How is a Premium membership billed? Premium membership is billed either monthly ",
         "I do not want to renew. When should I cancel my membership? You should cancel yo",
-        "I have a Premium membership, but received a Gift Code (or I want to use my Gift",
+        "I have a Premium membership, but received a Gift Code (or I want to use my Gift ",
         "I want to play with someone from the same place: should I buy # Premium membersh",
         "Online",
         "Sound",
@@ -1091,7 +1426,7 @@
         "iDEAL"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/board-game-arena-adefe214ab3251fc.webp",
         "sha256": "adefe214ab3251fc4bc91a1967f3b9ffc92e85497f95152fb2bee25e03010376",
         "dhash": "783005a16b7f2b2b"
       },
@@ -1102,7 +1437,7 @@
       "title": "Premium plans",
       "description": "Premium page for a visitor: four benefit tiles (premium games, instant start, more settings and hotseat, voice and video and statistics) and yearly and monthly plan cards.",
       "url": "https://en.boardgamearena.com/premium",
-      "capturedAt": "2026-12-22T00:27:54Z",
+      "capturedAt": "2026-12-22T04:01:39Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1121,9 +1456,9 @@
         "Does having a Premium membership give me an advantage in card draws or dice roll",
         "English",
         "How do I cancel my membership? You can cancel your Premium membership by visitin",
-        "How is a Premium membership billed? Premium membership is billed either monthly",
+        "How is a Premium membership billed? Premium membership is billed either monthly ",
         "I do not want to renew. When should I cancel my membership? You should cancel yo",
-        "I have a Premium membership, but received a Gift Code (or I want to use my Gift",
+        "I have a Premium membership, but received a Gift Code (or I want to use my Gift ",
         "I want to play with someone from the same place: should I buy # Premium membersh",
         "Online",
         "Sound",
@@ -1144,8 +1479,8 @@
         "iDEAL"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "785ccc06f037708d2f0d6e6f00c5ede35c1d6cc35bb220b06614cf1476f1eda9",
+        "path": "docs/competitive-intelligence/images/board-game-arena-f53e2a53b3456d05.webp",
+        "sha256": "f53e2a53b3456d05b9191c43ef016dee2a3a6edd41b5f82fe2a27d061605ca6f",
         "dhash": "af0d555555333323"
       },
       "limitations": []
@@ -1155,7 +1490,7 @@
       "title": "quoridor game page details",
       "description": "Quoridor lower page: forum topics with names masked including player-made analysis tools, rule downloads in many languages and videos.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:28:14Z",
+      "capturedAt": "2026-12-22T04:01:59Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1190,8 +1525,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "7a8be52e413908af774fb6adc3ffce40ab41c32770e1851dd022c117a4ed6897",
+        "path": "docs/competitive-intelligence/images/board-game-arena-83a13bf770edd54f.webp",
+        "sha256": "83a13bf770edd54fc31b95e696a172c4e413e49a3a47fca4cddee8b36296690b",
         "dhash": "335d59cd66e7d3e6"
       },
       "limitations": []
@@ -1201,7 +1536,7 @@
       "title": "quoridor game page",
       "description": "Quoridor page: 2 to 4 players, 6 minutes, recommended for real time, designer and publisher credits, Learn and Play.",
       "url": "https://en.boardgamearena.com/gamepanel",
-      "capturedAt": "2026-12-22T00:28:10Z",
+      "capturedAt": "2026-12-22T04:01:56Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1236,8 +1571,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "27e45531cfc825c34ef6249648a660008edc1b02a36f25a179598d9c16e8f840",
+        "path": "docs/competitive-intelligence/images/board-game-arena-084231fa7e0211b5.webp",
+        "sha256": "084231fa7e0211b5159bbad24813f700dbe237349019f3883d8802468cb90ba3",
         "dhash": "a0c982070d333333"
       },
       "limitations": []
@@ -1247,7 +1582,7 @@
       "title": "Tournament list",
       "description": "Tournament browser for a visitor: filters for library, status, format, type, participants and registration, tabs for own tournaments, an empty list and a create form.",
       "url": "https://en.boardgamearena.com/tournamentlist",
-      "capturedAt": "2026-12-22T00:28:24Z",
+      "capturedAt": "2026-12-22T04:02:09Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1286,8 +1621,8 @@
         "heading: Navigate"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "26e5b5d33c4531901c5181a980b6ad1dd91e4700370c4a90f832a0b9af9a2dac",
+        "path": "docs/competitive-intelligence/images/board-game-arena-a47e1b58a8da4178.webp",
+        "sha256": "a47e1b58a8da417842e3da12bdffd41c77a7be0355e68b29e8a7518d58239b05",
         "dhash": "aa53697471386c4d"
       },
       "limitations": []
@@ -1374,7 +1709,10 @@
       "kind": "fact",
       "availability": "available",
       "statement": "The header holds Play now, News, Games, Community and Forums; on phones it collapses to a search icon and section menu.",
-      "quality": null,
+      "quality": {
+        "rating": 3,
+        "reason": "The five sections are clear, though news and forums get the same weight as play."
+      },
       "verification": "verified",
       "evidence": [
         "board-game-arena.catalog.list",
@@ -1410,13 +1748,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Game options include variants such as Chess 960, and arena seasons change board sizes or fleet configurations (Connect Four 8x9 to 9x9, a new battleship fleet).",
-      "quality": null,
+      "statement": "Variants are table options. Chess offers 960 starting positions; four in a row has five board sizes and three opening rules. Ranked seasons rotate them: four in a row moved from 8x9 to 9x9.",
+      "quality": {
+        "rating": 5,
+        "reason": "Rotating season rules keep solved classics fresh for ranked players."
+      },
       "verification": "verified",
       "evidence": [
-        "board-game-arena.chess-page.chess-top",
-        "board-game-arena.connectfour-page.connectfour-lower",
-        "board-game-arena.battleship-page.battleship-lower"
+        "board-game-arena.doc.help-chess",
+        "board-game-arena.doc.help-connectfour",
+        "board-game-arena.connectfour-page.connectfour-lower"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1426,14 +1767,17 @@
       "id": "board-game-arena.skill-rating",
       "feature": "skill-rating",
       "game": null,
-      "kind": "claim",
+      "kind": "fact",
       "availability": "partial",
-      "statement": "Ranked and arena modes exist per game, but the chess page says competitive modes and rankings are disabled because engine help is easy to get.",
-      "quality": null,
-      "verification": "documented",
+      "statement": "Every game has its own rating from 1500, moving quickly for thirty games, with five named levels from beginner to master at 2000. Chess is excluded because engine help is easy to get.",
+      "quality": {
+        "rating": 4,
+        "reason": "Clear levels per game, with an open explanation where it is missing."
+      },
+      "verification": "verified",
       "evidence": [
-        "board-game-arena.chess-page.chess-top",
-        "board-game-arena.connectfour-page.connectfour-lower"
+        "board-game-arena.doc.rating",
+        "board-game-arena.chess-page.chess-top"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1445,12 +1789,15 @@
       "game": null,
       "kind": "claim",
       "availability": "available",
-      "statement": "Game pages have an example game and a watch-games-in-progress link, showing a count of running games.",
+      "statement": "Help pages and game pages describe watching: a game page links an example game and the games in progress. The links lead to tables that robots rules exclude.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["board-game-arena.chess-page.chess-top"],
+      "evidence": [
+        "board-game-arena.chess-page.chess-top",
+        "board-game-arena.doc-faq"
+      ],
       "observedAt": "2026-12-22",
-      "limitations": ["Watching opens table paths that robots rules exclude."],
+      "limitations": ["No table was opened."],
       "history": []
     },
     {
@@ -1501,11 +1848,15 @@
       "game": null,
       "kind": "claim",
       "availability": "account-required",
-      "statement": "Each player has a game clock; once it is negative others can skip them, the absent player takes a leave penalty and the remaining one wins by forfeit.",
+      "statement": "Each player has a game clock; once it is negative the others may skip that player, who is marked as gone, takes a leave penalty and loses by forfeit in a game for two. The game goes on with the remaining players.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["board-game-arena.doc-faq"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "board-game-arena.doc.clock",
+        "board-game-arena.doc-faq",
+        "board-game-arena.help.faq"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -1601,11 +1952,14 @@
       "feature": "personal-statistics",
       "game": null,
       "kind": "claim",
-      "availability": "paid",
-      "statement": "Detailed game statistics are listed as a Premium benefit.",
+      "availability": "partial",
+      "statement": "A hit rate that weighs wins by table size is explained in the help pages, and detailed statistics for each game are sold as a Premium benefit.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["board-game-arena.premium.plans"],
+      "evidence": [
+        "board-game-arena.doc-faq",
+        "board-game-arena.premium.plans"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1667,16 +2021,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Visitor pages captured on a phone reflow to one column with large buttons.",
+      "statement": "On a phone the header shrinks to a search icon and a section menu, covers become one large card per row, and Learn and Play fill the width; the game page needs a scroll before Play is fully visible.",
       "quality": {
-        "rating": 4,
-        "reason": "Clean reflow with large targets on the public pages."
+        "rating": 3,
+        "reason": "Readable and large, but one card per row makes a 1,500 title catalog long."
       },
       "verification": "verified",
       "evidence": [
-        "board-game-arena.phone.landing",
         "board-game-arena.phone.catalog",
-        "board-game-arena.phone.game"
+        "board-game-arena.phone.game",
+        "board-game-arena.phone.landing"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1686,12 +2040,15 @@
       "id": "board-game-arena.clubs-or-groups",
       "feature": "clubs-or-groups",
       "game": null,
-      "kind": "interpretation",
-      "availability": "not-observed",
-      "statement": "The visitor pages show Community and Forums but clubs or groups were not opened.",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Groups exist: the community extension refers to tables opened by members of the player's groups, and the header has a Community entry. The group pages themselves were not opened.",
       "quality": null,
       "verification": "reported",
-      "evidence": ["board-game-arena.catalog.list"],
+      "evidence": [
+        "board-game-arena.doc.extension",
+        "board-game-arena.catalog.list"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1720,6 +2077,712 @@
       "quality": null,
       "verification": "reported",
       "evidence": ["board-game-arena.play-wall.play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "From the front page a visitor meets a registration card at once. Afterwards a real time table still has to fill and be started by its creator, so the first move depends on other people.",
+      "quality": {
+        "rating": 2,
+        "reason": "Registration comes before any play, and there is no solo start for the classics."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.landing.start-free",
+        "board-game-arena.doc-faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A first visit offers no question about skill or taste. Game pages split into Learn and Play, and the catalog has labels such as casual and short games plus a tutorial filter for finding an easy start.",
+      "quality": {
+        "rating": 3,
+        "reason": "Learn beside Play is clear, but the first visit is not guided."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.chess-page.chess-top",
+        "board-game-arena.catalog.filters"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games live on the account and run in the browser of a computer, tablet or phone without an install, so a turn based table can be opened anywhere.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc-turn-based",
+        "board-game-arena.landing.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A daily report by email lists the tables that wait for the player, and turn based games stay in a list of current tables. The signed-in home screen was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc-turn-based"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A new table is created real time or turn based, with a speed, a minimum and maximum number of players and the options of the game. These numbers lock when the first person joins, and the creator starts the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc-turn-based",
+        "board-game-arena.doc-faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Speed is a named choice: slow, normal or fast in real time, and a number of moves per day in turn based play. Ranked play fixes all options for the season, which removes setup completely.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc-turn-based",
+        "board-game-arena.doc.help-connectfour"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The developer page says there is no platform support for computer players. A few modern games have solo rules and one dice game seats a computer, but none of the classic board and card games is named. The current help page has a question on playing solo.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.bots", "board-game-arena.help.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Undo is offered only where it does not disturb others. The guidelines ask for one restart of the whole turn and a timed confirmation instead of many small undo buttons; no hint is mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc-turn-based",
+        "board-game-arena.doc.guidelines"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.public-open-games",
+      "feature": "public-open-games",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The lobby lists open tables, real time ones on green and turn based ones on brown, with a switch between the two kinds and the table options in the description.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc-turn-based"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Tables among friends are mentioned throughout and the community extension searches for tables opened by friends or group members. How a table is closed to strangers was not described on the pages read.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "board-game-arena.landing.landing",
+        "board-game-arena.doc.extension"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.quick-pairing",
+      "feature": "quick-pairing",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The front page promises play with people worldwide, and Play on a game page leads into matching after registration. A lobby in automatic mode, which uses saved game preferences, is named in the current help page.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.help.faq",
+        "board-game-arena.landing.landing",
+        "board-game-arena.doc.help-connectfour",
+        "board-game-arena.play-wall.play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.skill-based-pairing",
+      "feature": "skill-based-pairing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Each game has its own rating with levels from beginner to master shown at tables, and arena seasons rank players. The public pages do not say how close in strength an opponent will be.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.rating"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.low-population-fallback",
+      "feature": "low-population-fallback",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The help page suggests checking how many players are around, coming back in the evening in Central Europe, or turning an empty real time table into a turn based one so that someone can join days later.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc-faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The page is marked as old and points to a newer help page."
+      ],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.waiting-experience",
+      "feature": "waiting-experience",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A real time table waits until its creator starts it. The premium comparison sells an instant start without waiting, which confirms that waiting is a known cost of free play.",
+      "quality": {
+        "rating": 2,
+        "reason": "Avoiding the wait is something people pay for."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.premium.plans",
+        "board-game-arena.doc-faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.unrated-choice",
+      "feature": "unrated-choice",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Ranked play is separated by mode, and chess has it switched off completely because engines are easy to consult. Leaving a rated table costs ten points.",
+      "quality": {
+        "rating": 3,
+        "reason": "Honest about cheating, but chess players get no ranked play."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.chess-page.chess-top",
+        "board-game-arena.doc.clock"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Many games have a playable step by step tutorial, marked by a filter in the catalog and a Play tutorial button. There is no course beyond the rules of a single game.",
+      "quality": {
+        "rating": 4,
+        "reason": "A tutorial per game with its own filter is a strong base for a large catalog."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.play-wall.learn",
+        "board-game-arena.catalog.filters"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Makers are asked to use short sounds below the standard volume, always paired with something visible, and to offer sound as a setting. Vibration is not mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The platform has a dark mode, and games are tested for readability in it before release. A signed-out visitor sees the light theme and no switch in the header.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc.dark",
+        "board-game-arena.catalog.list"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The guidelines require shapes, icons or patterns beside colour, outlines for light player colours and a text beside red errors. Whether each of the 1,500 games follows them was not checked.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Makers are asked to label every button and interactive element for screen readers and to give logs text alternatives. No game was tested, and no promise is made to players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Animations should stay near half a second and never beyond 0.8 seconds, with no looping or flashing decoration; speed may be a setting in a game. A link to the reduced motion setting of the system is not mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The guidelines ask for movement that shows what moved and where, grouped updates, and a log entry for each major action that names who did what.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No running table was seen."],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games run on the server, and the help page recommends a refresh for most problems. Makers must restore the exact position, the active player and half-made choices after a refresh.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc-faq",
+        "board-game-arena.doc.guidelines"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The company says under two percent of moves take more than 200 milliseconds to process, with game servers in France and images served from nineteen places.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc-faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The page is marked as old and points to a newer help page."
+      ],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A wrong address gives an almost empty page with a joke and a home link. On the public side an empty tournament list explains itself and offers a link to widen the filter. The rules for makers ask that every refused action says why.",
+      "quality": {
+        "rating": 3,
+        "reason": "Good words where the product is in use, but the wrong-address page drops menu and search."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.doc.guidelines",
+        "board-game-arena.tournaments.list",
+        "board-game-arena.missing.missing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "Every refused action should say why in plain words, and a disabled button may appear only when the action is relevant. On the public side an empty tournament list explains itself and offers a link to widen the filter.",
+          "reason": "An unknown address was opened."
+        }
+      ]
+    },
+    {
+      "id": "board-game-arena.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Catalog and game pages use the full width with rows of covers and two columns of rules, videos and forum topics. Boards could not be opened for comparison.",
+      "quality": {
+        "rating": 3,
+        "reason": "The width is used, though the lower half of a game page is crowded."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.catalog.list",
+        "board-game-arena.chess-page.chess-lower"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Play is promised in the browser without a download on computers, tablets and phones. An older help page rules out a mobile version, while the front page now shows the site on a phone; a store app was not confirmed on the pages read.",
+      "quality": null,
+      "verification": "conflicting",
+      "evidence": [
+        "board-game-arena.landing.landing",
+        "board-game-arena.doc-faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Old and new company pages disagree."],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No advertising appeared on the front page, the catalog, five game pages or the premium page while signed out. Tables were not reachable.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.landing.landing",
+        "board-game-arena.catalog.list",
+        "board-game-arena.chess-page.chess-lower",
+        "board-game-arena.premium.plans"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The premium page says the core is free and lists what is not: premium titles, instant start, play from one location, voice and statistics. Premium games carry a gold corner in the catalog before a visitor opens them.",
+      "quality": {
+        "rating": 4,
+        "reason": "Limits are visible in advance and a paying host opens premium games for friends."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.premium.plans",
+        "board-game-arena.premium.benefits",
+        "board-game-arena.catalog.list"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A confirm step is recommended for actions that cannot be undone, preferably one that runs out by itself after five to eight seconds.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Actions that are relevant but unavailable are greyed out, and a refused action must give a reason. How the chess or wall boards mark legal squares was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Makers are told that players should act on the board itself as in real life, with buttons only for actions that have no place on it, and that touch targets need at least 32 pixels.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.guidelines"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.clock-options",
+      "feature": "clock-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Real time tables use slow, normal or fast profiles or no limit; turn based tables use a number of moves per day. When a clock is negative the others may skip that player, and a link lets a player ask for a little more patience.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc.clock",
+        "board-game-arena.doc-turn-based"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Filters start from the number of players. Hearts runs from two to eight people, the wall game takes two or four with a team option, and the other classics are for two.",
+      "quality": {
+        "rating": 4,
+        "reason": "Player number is a first-class filter and unusual counts are supported."
+      },
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.hearts-page.hearts-top",
+        "board-game-arena.quoridor-page.quoridor-top",
+        "board-game-arena.doc.help-quoridor"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.wall-placement.quoridor",
+      "feature": "wall-placement",
+      "game": "quoridor",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Two people have ten walls each and four have five each. A wall that would close the last path to a goal is not allowed. How a wall is dragged or previewed on the board was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.help-quoridor"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The game page shows two grids filled with crosses and dashes in pencil style, and fleets are chosen by option: a season change moved ranked play from seven ships of 5-4-3-2-2-1-1 to five of 5-4-3-3-2.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.battleship-page.battleship-lower",
+        "board-game-arena.battleship-page.battleship-top"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Whether a hit earns another shot was not stated."],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.hearts-rule-options.hearts",
+      "feature": "hearts-rule-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Table options include the finishing score of 50, 75 or 100, a bonus jack, two black card variants, the starting card, how shooting the moon is scored and skipping tricks that cannot matter.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.help-hearts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.card-passing.hearts",
+      "feature": "card-passing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The passing cycle is one of the table options for Hearts, beside the choice of the starting card.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["board-game-arena.doc.help-hearts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Named rating levels, grades for conduct and arena seasons mark progress. Trophies were not described on the pages read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc.rating",
+        "board-game-arena.doc.grades"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.game-analysis",
+      "feature": "game-analysis",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the chess rules page, the premium comparison and the guidelines: replays are described, but no software judgement of a finished game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "board-game-arena.doc.help-chess",
+        "board-game-arena.premium.benefits",
+        "board-game-arena.doc.guidelines"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the header, the catalog rows and its filters: every entry is a full game, with no puzzle or challenge of the day.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "board-game-arena.catalog.list",
+        "board-game-arena.catalog.filters"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "board-game-arena.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess page links rules, videos and forum topics; no opening statistics appear in the part captured.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["board-game-arena.chess-page.chess-lower"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1858,37 +2921,80 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": []
+    },
+    {
+      "id": "board-game-arena.flow.tournament-list",
+      "journey": "join-a-tournament",
+      "title": "Look for a tournament as a visitor",
+      "objective": "Find organised competition.",
+      "game": null,
+      "features": ["scheduled-tournaments"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "visitor",
+          "action": "Opens the tournament page.",
+          "result": "Filters for status, format, type, size and registration above an empty list, with a link to widen the search and a create form.",
+          "evidence": ["board-game-arena.tournaments.list"]
+        }
+      ],
+      "branches": [],
+      "completion": "The page can be read; joining needs an account.",
+      "recovery": [],
+      "strengths": [
+        "Very fine filters, and the empty list says why it is empty."
+      ],
+      "friction": ["A visitor sees no event at all with the default filters."],
+      "verification": "verified",
+      "evidence": ["board-game-arena.tournaments.list"],
+      "observedAt": "2026-12-22",
+      "limitations": []
     }
   ],
   "gaps": [
     {
       "id": "board-game-arena.gap.tables",
-      "subject": "Actual table play, tutorials, lobby, rematch, spectating and replay",
+      "subject": "Boards and tables",
       "reason": "robots-disallowed",
-      "detail": "Game tables, play and player paths are excluded by robots rules and also need an account, so no board was seen.",
+      "detail": "Table, play, player and report paths are excluded by robots rules and also need an account, so no board, result or invitation was seen.",
       "features": [
         "live-spectating",
         "replay-viewer",
         "rematch",
         "board-direct-manipulation",
         "legal-move-guidance",
-        "waiting-experience"
+        "waiting-experience",
+        "invite-by-link",
+        "invite-without-account",
+        "premove-or-queue",
+        "board-annotation",
+        "trick-visibility",
+        "fleet-placement",
+        "shareable-result",
+        "keyboard-play"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     },
     {
       "id": "board-game-arena.gap.account",
-      "subject": "Friends, profiles, turn-based inbox, ratings and arena screens",
+      "subject": "Signed-in home, people and progress",
       "reason": "account-required",
-      "detail": "No account was created, so signed-in social and ranking screens are unknown.",
+      "detail": "No account was created, so social, ranking and settings screens are unknown.",
       "features": [
         "friends-list",
         "player-profile",
         "skill-rating",
         "game-history",
-        "turn-notifications"
+        "turn-notifications",
+        "guest-to-account-carryover",
+        "shared-room",
+        "leaderboards",
+        "streaks",
+        "board-appearance",
+        "offline-play"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     },
     {
       "id": "board-game-arena.gap.purchase",
@@ -1897,6 +3003,25 @@
       "detail": "Premium features were read from the comparison page only.",
       "features": ["paid-tier", "voice-or-video", "personal-statistics"],
       "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "board-game-arena.gap.computer-and-puzzles",
+      "subject": "Computer strength, teaching and puzzles",
+      "reason": "account-required",
+      "detail": "The public help has no page about these and the catalog has no such section; confirming that they are absent would need a signed-in visit.",
+      "features": [
+        "computer-difficulty",
+        "computer-personalities",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation"
+      ],
+      "recordedAt": "2026-12-22"
     }
   ]
 }

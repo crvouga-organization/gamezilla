@@ -2,7 +2,7 @@
   "id": "colonist",
   "name": "Colonist",
   "url": "https://colonist.io/",
-  "summary": "A web platform for a well-known trading board game.",
+  "summary": "A web and phone platform for one trading board game, with open rooms, computer opponents, ranked seasons, a real time fast mode and memberships that cover a whole group.",
   "category": "single-game",
   "games": [],
   "platforms": ["web", "ios", "android"],
@@ -13,20 +13,29 @@
     "innovation": 4,
     "reason": "Exceptional guest onboarding, matchmaking and live board game polish."
   },
+  "audience": {
+    "storeRatings": 4481,
+    "androidDownloads": null,
+    "siteRank": 43276,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
     "Open rooms show mode, map, timer and filled seats at a glance without names.",
-    "Bot, casual and ranked play are picture-led presets with difficulty on the card.",
-    "One member can unlock paid content for a whole group of friends."
+    "Computer, casual and ranked play are picture-led presets with difficulty on the card.",
+    "One member can unlock paid content for a whole group of friends.",
+    "Rules are one illustrated page with a short video and a tab for each mode.",
+    "Leaderboards reach down to friends, country and state and end in a play button."
   ],
   "weaknesses": [
     "Phone visitors meet app promotion and a sign-in screen before the lobby.",
-    "A start that does not proceed gave no explanation in our automated visit."
+    "A start that does not proceed gave no explanation in our automated visit.",
+    "The company itself calls its computer opponents old and reports many automated accounts.",
+    "Refund articles lead the help page, and looks and maps are mostly paid."
   ],
   "evidence": [
     {
@@ -34,7 +43,7 @@
       "title": "Bot game presets",
       "description": "A Bots, Casual and Ranked switch over preset cards that show turn timer, one human and three bots, and an easy, medium or hard selector, above a single start button.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T00:24:32Z",
+      "capturedAt": "2026-12-22T03:55:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -64,14 +73,248 @@
         "heading: #v#",
         "heading: Cities & Knights",
         "heading: Colonist Rush",
-        "heading: Gift Colonist this Christmas",
+        "heading: Plus Membership",
         "heading: Shuffle"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e11849232889721e186e917a51450f93a06254636591fbff260673f77434ff0f",
-        "dhash": "c5c9980697cfc6e3"
+        "path": "docs/competitive-intelligence/images/colonist-2b2605f7fa1522dd.webp",
+        "sha256": "2b2605f7fa1522dd164fb1bd575bc889a1b7184b6a16984ec8f6ba6533f326f9",
+        "dhash": "c5c9990696c1c9e2"
       },
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.basics",
+      "title": "Company beginner guide",
+      "description": "Points out the rules window with a video at the bottom of the table, the ready check before a game and ten placement games before a rank.",
+      "url": "https://blog.colonist.io/colonist-101-how-to-play/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.cheats",
+      "title": "Company article on cheating",
+      "description": "In November 2026 the company described finding sixty thousand games by automated players, banning accounts, adding a report reason for computer players and planning stronger opponents of its own.",
+      "url": "https://blog.colonist.io/cheat-bots-in-colonist/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.discord",
+      "title": "Company article on the voice chat version",
+      "description": "The game runs as an activity inside a voice chat: solo against computer players or with friends, the rulebook at the top left, no history or ranked play there, no adverts, and the account is linked automatically.",
+      "url": "https://blog.colonist.io/play-colonist-on-discord/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.guidelines",
+      "title": "Community rules",
+      "description": "The September 2026 rules list reasons for a report, from cheating to wasting time, automatic checks of chat, growing mutes and bans, and a message to the reporter when action follows.",
+      "url": "https://colonist.io/community-guidelines",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.languages",
+      "title": "Company article on languages",
+      "description": "A 2022 article lists the added interface languages; the public site map now has about thirty two language versions.",
+      "url": "https://blog.colonist.io/new-colonist-languages/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.portrait",
+      "title": "Company article on portrait play",
+      "description": "The phone layout is portrait only since June 2025, made for one hand and said to be thirty percent faster to load.",
+      "url": "https://blog.colonist.io/why-colonist-is-going-portrait-on-mobile/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.press",
+      "title": "Press page",
+      "description": "The page describes a browser game to ten points against computer players, friends or strangers.",
+      "url": "https://colonist.io/press-kit",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.ranked",
+      "title": "Company article on ranked play",
+      "description": "Ranked play pairs people by strength and could be opened without a membership by watching a short advert.",
+      "url": "https://blog.colonist.io/colonist-ranked-games-leaderboards-memberhip-system/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["The article is from 2022."]
+    },
+    {
+      "id": "colonist.doc.rush",
+      "title": "Company questions and answers on the fast mode",
+      "description": "Everybody acts at the same time, dice roll by themselves, a game lasts under ten minutes, up to eight share a room, computer players can fill seats and ranked seasons apply.",
+      "url": "https://blog.colonist.io/colonist-rush-faq/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.store",
+      "title": "App Store page",
+      "description": "Version 1.3.4 with a 4.5 rating from about 4,500 people, custom colours and avatars, tables of up to eight, advertising in the privacy label and a portrait mode added in 1.1.8.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.summary",
+      "title": "Company review of 2025",
+      "description": "Sixty million games, 3.6 million players over the year, 65 percent on phones, and shares of ranked, computer, room and casual play, with weekly special modes, tournaments and work on friends and chat behaviour.",
+      "url": "https://blog.colonist.io/colonist-io-2025-summary/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.timers",
+      "title": "Company article on timers",
+      "description": "Five speeds from very fast to very slow set the time per action, and the opening placement has its own time up to a table without hurry; profiles list the last hundred games.",
+      "url": "https://blog.colonist.io/updated-timers/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "colonist.doc.trade",
+      "title": "Company article on trading",
+      "description": "The trade window was rebuilt with what is given above what is wanted, a bank tab, exchange rates on the cards and an embargo against one player.",
+      "url": "https://blog.colonist.io/improving-the-colonist-trade-system/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
       "limitations": []
     },
     {
@@ -79,7 +322,7 @@
       "title": "Join by room identifier",
       "description": "A small dialog asks for a room identifier of up to ten characters with cancel and confirm buttons.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T00:24:51Z",
+      "capturedAt": "2026-12-22T03:55:47Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -102,13 +345,13 @@
         "Rooms",
         "Spectate",
         "Store",
-        "heading: Enter Room ID",
-        "heading: Gift Colonist this Christmas"
+        "heading: Colonist in # Minutes",
+        "heading: Enter Room ID"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "496581fa0d32e9f0a20e3b3f2881729862af5f7eb1712ca7f88cf7ee77f8bf9f",
-        "dhash": "858d60e069fb86c3"
+        "path": "docs/competitive-intelligence/images/colonist-0728caa4b2d95317.webp",
+        "sha256": "0728caa4b2d95317846b573e23c55ab592049b334872342270342269e7c8b748",
+        "dhash": "858761e069f989c3"
       },
       "limitations": []
     },
@@ -117,7 +360,7 @@
       "title": "Desktop landing",
       "description": "A live game board beside two buttons, play with friends first and play online second, with counts of players online and games played today.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T00:24:41Z",
+      "capturedAt": "2026-12-22T03:55:36Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -131,8 +374,8 @@
       "manifestStep": "guest-desktop.landing",
       "landmarks": ["heading: ## Free Online Settlers of Catan Alternative"],
       "image": {
-        "storage": "withheld",
-        "sha256": "05c98e3bbe6109432c3c4ab051d8b5a7fe0db1587eec5fd9cf2ca2dd223c2c5a",
+        "path": "docs/competitive-intelligence/images/colonist-d6e4bad3031854bc.webp",
+        "sha256": "d6e4bad3031854bc89e02e34119a161c0f923825736cc73ba9a43ecb735dc727",
         "dhash": "c0cc8c8cccccc320"
       },
       "limitations": []
@@ -142,7 +385,7 @@
       "title": "Open room list",
       "description": "Open rooms listed by mode, map and turn timer with seat icons showing filled places, above create and join by identifier buttons; no player names are shown.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T00:24:48Z",
+      "capturedAt": "2026-12-22T03:55:43Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -165,12 +408,12 @@
         "Rooms",
         "Spectate",
         "Store",
-        "heading: Gift Colonist this Christmas"
+        "heading: Colonist in # Minutes"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "c48887f17d408a220ed1f66fa32e770e7909e186b60542e750973f20df4e981e",
-        "dhash": "c78d0aaea7a7a6cb"
+        "path": "docs/competitive-intelligence/images/colonist-176f9efcd304c830.webp",
+        "sha256": "176f9efcd304c830568d3d9fd314f5692b27ae13a3e3f4c302fa362755e98eec",
+        "dhash": "c78f2da6a6adadcb"
       },
       "limitations": []
     },
@@ -179,7 +422,7 @@
       "title": "Membership tiers",
       "description": "Three membership tiers with annual discount, listing no ads, matchmaking, replay, hosting of expansions and player colours, with a note that one member is enough for a group of friends.",
       "url": "https://colonist.io/store",
-      "capturedAt": "2026-12-22T00:25:28Z",
+      "capturedAt": "2026-12-22T03:56:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -253,9 +496,180 @@
         "heading: Worker"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/colonist-2d6a71b2d9097806.webp",
         "sha256": "2d6a71b2d90978061f2a5b8965a29c86f97f7db547925b06b96d1c44d4d43e73",
         "dhash": "81ece8d81293a9e1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.more.faq",
+      "title": "Questions and answers",
+      "description": "The question page has a search field over a list of articles, starting with a general one and refund topics, with a chat bubble in the corner.",
+      "url": "https://colonist.io/faq",
+      "capturedAt": "2026-12-22T04:47:07Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "more.faq",
+      "landmarks": ["Leaderboards", "Login", "More", "Play", "Rooms", "Store"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp",
+        "sha256": "ecd0c4c8ec0bf0f98f005bf56859f555c549fe11bd72ae3fde535abb5ba272e7",
+        "dhash": "c1c0c2c2d0d0ecda"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.more.language",
+      "title": "Language choice",
+      "description": "Choosing Language opens a small dialog with one list and a confirm button. A note admits that translation is still going on, covers only some pages and may lack a language.",
+      "url": "https://colonist.io/more",
+      "capturedAt": "2026-12-22T04:47:27Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "menu",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "more.language",
+      "landmarks": [
+        "Login",
+        "heading: #",
+        "heading: Change Language",
+        "heading: Community",
+        "heading: Company",
+        "heading: Follow us",
+        "heading: Game"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp",
+        "sha256": "71ef338ca947b2bca129ae6666ef3613f74522b539020ddcdc2687f3c069fc68",
+        "dhash": "8988b3b0b0328898"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.more.leaderboards",
+      "title": "Leaderboards",
+      "description": "The leaderboard has modes at the left, tabs for friends, the world, the continent, the country and the state, a player search and columns for division, rating, win share and games. A bar shows when the season ends and one large button starts a game in the chosen mode.",
+      "url": "https://colonist.io/leaderboards",
+      "capturedAt": "2026-12-22T04:47:00Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "stats",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "more.leaderboards",
+      "landmarks": [
+        "# Player",
+        "Arizona",
+        "Cities & Knights",
+        "Colonist Rush",
+        "Friends",
+        "Global",
+        "Login",
+        "North America",
+        "Play Base",
+        "United States",
+        "heading: #"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp",
+        "sha256": "5b05ed666469ce5181d74f7bcc2245b3bac2aafc1d13146c3c71c9b1deb94f0e",
+        "dhash": "9313939393939390"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.more.more",
+      "title": "More menu",
+      "description": "The More page groups links under Game, Community and Company: patch notes with a version number, language, rules, questions, a championship, suggestions and a player hub. A panel shows how many people are online and how many games were played today.",
+      "url": "https://colonist.io/more",
+      "capturedAt": "2026-12-22T04:47:24Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "menu",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "more.more",
+      "landmarks": [
+        "Login",
+        "heading: #",
+        "heading: Community",
+        "heading: Company",
+        "heading: Follow us",
+        "heading: Game"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp",
+        "sha256": "bc54c4522b5bc9dee573e0f40f884976769f81f3877c959f9b0078e7ad8e06cb",
+        "dhash": "999a9b9898189898"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.more.rules",
+      "title": "Rules page",
+      "description": "The rules page has five tabs for the base game, larger tables, two expansions and the fast mode. Beside a six minute video stands a numbered contents list from how to win to trading, and the text below is broken up with game pictures.",
+      "url": "https://colonist.io/catan-rules",
+      "capturedAt": "2026-12-22T04:46:52Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "more.rules",
+      "landmarks": [
+        "Leaderboards",
+        "Login",
+        "More",
+        "Play",
+        "Rooms",
+        "Store",
+        "heading: # Building & buying costs",
+        "heading: # Collecting resources",
+        "heading: # Development Cards",
+        "heading: # Dice rolls",
+        "heading: # FAQ",
+        "heading: # How to win",
+        "heading: # Initial placements",
+        "heading: # Player",
+        "heading: # Robber & discards",
+        "heading: # Trading",
+        "heading: Block and steal cards with the Robber",
+        "heading: Discard to the bank"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp",
+        "sha256": "6c833539a97bfbea2a61640c84c0721997ecd989670e756865ea277126b4ffd7",
+        "dhash": "a1adc3b0f8d0f2d8"
       },
       "limitations": []
     },
@@ -264,7 +678,7 @@
       "title": "Sign-in gate with guest option",
       "description": "Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below.",
       "url": "https://colonist.io/mobile",
-      "capturedAt": "2026-12-22T00:25:43Z",
+      "capturedAt": "2026-12-22T03:56:40Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -300,7 +714,7 @@
         "heading: Shuffle"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/colonist-c64b6098f57cb69b.webp",
         "sha256": "c64b6098f57cb69b7ac01cab49faf02ff36c430b79a4a80dfdd8b3d6ee6766d9",
         "dhash": "4cb271d41529294a"
       },
@@ -311,7 +725,7 @@
       "title": "Phone landing",
       "description": "The phone landing leads with App Store and Google Play badges plus an open-in-app banner; playing in the browser is a plain text link underneath.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T00:25:36Z",
+      "capturedAt": "2026-12-22T03:56:33Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -328,11 +742,262 @@
         "heading: ## Free Online Settlers of Catan Alternative"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "b83013b5e99870d8f80738ecc1272ea1a9cd751bfdb80cb7446e5b3b5a07b29c",
-        "dhash": "22f071e8cc4d0564"
+        "path": "docs/competitive-intelligence/images/colonist-a5175475a40fa510.webp",
+        "sha256": "a5175475a40fa51018d0e364ed6be07dbb6b072029dcdf6ece4cd3caa6c828de",
+        "dhash": "22f071e8cc4d1564"
       },
       "limitations": []
+    },
+    {
+      "id": "colonist.spectate-list.championship",
+      "title": "Championship page",
+      "description": "The championship page names the yearly event, links to a live video broadcast and lists results and replays by round from round one to the grand final, each marked completed. Player names in the table are masked.",
+      "url": "https://colonist.io/championship2026",
+      "capturedAt": "2026-12-22T07:29:12Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "tournament",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "spectate-list.championship",
+      "landmarks": [
+        "Leaderboards",
+        "Login",
+        "More",
+        "Play",
+        "Rooms",
+        "Store",
+        "View all partners",
+        "heading: Assets",
+        "heading: Colonist Championship #",
+        "heading: Colonist Championship # Finals",
+        "heading: Documentation",
+        "heading: Partners (#)",
+        "heading: Prizes",
+        "heading: Results & Replays",
+        "heading: Rules and Support",
+        "heading: Schedule",
+        "heading: Stay Updated",
+        "heading: The best Colonist players in the world compete for the # title."
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp",
+        "sha256": "e2dfddb977e97b8467b0e8db88ca8b4c37166be5cc88b92308f1458e026ddded",
+        "dhash": "f17878707292d6c6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.spectate-list.list",
+      "title": "Games open for watching",
+      "description": "The rooms page has a Spectate tab beside Open Rooms: running games with mode, turn timer and seat icons and a refresh button, for a visitor without an account. A mask covers the map column.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T07:29:01Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "watch",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "spectate-list.list",
+      "landmarks": [
+        "Create Room",
+        "Join Room",
+        "Leaderboards",
+        "Login",
+        "More",
+        "Open Rooms",
+        "Play",
+        "Rooms",
+        "Spectate",
+        "Store",
+        "heading: Gift Colonist this Christmas"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp",
+        "sha256": "9e46f62505d3fc137ecea0b02f1b77b8f954552e06f18b1ba49f757b5c8f7691",
+        "dhash": "b13926a6a7a7a6d3"
+      },
+      "limitations": [
+        "Pressing a row twice on two visits did not open a game for the guest and gave no message."
+      ]
+    },
+    {
+      "id": "colonist.spectate-list.missing",
+      "title": "Unknown address",
+      "description": "An unknown address keeps the site rail and says page not found with a short line and a text link back to the home page.",
+      "url": "https://colonist.io/no-such-page-here",
+      "capturedAt": "2026-12-22T07:29:18Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "error",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "spectate-list.missing",
+      "landmarks": [
+        "Leaderboards",
+        "Login",
+        "More",
+        "Play",
+        "Rooms",
+        "Store",
+        "heading: # Error: Page Not Found"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp",
+        "sha256": "6a3e2a80fd8018c62efb3e004fe67c21747568846e917aaac7b6e89bf17c1aba",
+        "dhash": "c1c0c0c0c0c0c0c0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.store.6444831129.screen-1",
+      "title": "Colonist.io - Catan Inspired, store screenshot 1",
+      "description": "A board of terrain tiles with number tokens, ports along the coast, a robber figure and roads and houses in four player colours, under a banner with yearly player and game counts.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-f1c1fdbaebf84001.webp",
+        "sha256": "f1c1fdbaebf840019d1a3c8cd70a7a02eef2f07551dd23bbf2404e0946f421e6",
+        "dhash": "b898cc09d35768e6"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "colonist.store.6444831129.screen-2",
+      "title": "Colonist.io - Catan Inspired, store screenshot 2",
+      "description": "Two dice lie large over the middle of the board just after a roll, with the ports and number tokens still readable around them.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-515995b679e3d59a.webp",
+        "sha256": "515995b679e3d59ad0937d1e1840358ddcd8e93cbd96dd4224010dadea14f9e9",
+        "dhash": "c8ccf1faa8aa34b5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "colonist.store.6444831129.screen-3",
+      "title": "Colonist.io - Catan Inspired, store screenshot 3",
+      "description": "A sea map with islands: a translucent ship shows where the new piece would go, with an arrow over the spot, while the pirate figure blocks another area.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-8014434036e5170f.webp",
+        "sha256": "8014434036e5170ff8cccc0e3f68d511ab629691b2b27fd1e6815b9e24a9603b",
+        "dhash": "e8ec6956a8494a82"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "colonist.store.6444831129.screen-4",
+      "title": "Colonist.io - Catan Inspired, store screenshot 4",
+      "description": "The leaderboard opens on a podium of three players with flags and division badges and ratings a little above 1,900, followed by the list.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "stats",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-6e82b5a826e3f539.webp",
+        "sha256": "6e82b5a826e3f539c50479e582bbaf96a7c9040e91f837aefa60d78dae7b1ee1",
+        "dhash": "ea6096b64f2ba2a2"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "colonist.store.6444831129.screen-5",
+      "title": "Colonist.io - Catan Inspired, store screenshot 5",
+      "description": "Game creation is three rows of picture cards to swipe: the mode, such as a duel, the base game or an expansion, the map, with a badge on new ones, and the largest number of players.",
+      "url": "https://apps.apple.com/us/app/id6444831129",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/colonist-92ba0e4d5adafdb5.webp",
+        "sha256": "92ba0e4d5adafdb57d1f8e9e97d7dc3a5f35be402a38298f3d00aaa5a3f5faae",
+        "dhash": "c0e8071717061616"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
     }
   ],
   "observations": [
@@ -363,16 +1028,13 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A left rail holds Leaderboards, Rooms, Play, Store and More, with Login top left and a coin balance top right.",
+      "statement": "A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, a language entry below, Login at the top left and the coin balance at the top right.",
       "quality": {
         "rating": 4,
-        "reason": "Five labelled destinations with icons, stable across screens."
+        "reason": "Five plain entries that never move."
       },
       "verification": "verified",
-      "evidence": [
-        "colonist.guest-desktop.rooms",
-        "colonist.guest-desktop.store"
-      ],
+      "evidence": ["colonist.guest-desktop.rooms", "colonist.more.more"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -434,13 +1096,13 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Each bot preset carries an Easy, Medium and Hard segmented control on the card itself.",
+      "statement": "Each computer game card has Easy, Medium and Hard on the card itself. The company calls its present opponents old and plans stronger ones.",
       "quality": {
         "rating": 4,
-        "reason": "Difficulty is chosen in place without a settings screen."
+        "reason": "The choice is on the card, so no settings page is needed."
       },
       "verification": "verified",
-      "evidence": ["colonist.bots-preset.bots"],
+      "evidence": ["colonist.bots-preset.bots", "colonist.doc.cheats"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -517,14 +1179,18 @@
       "feature": "phone-layout",
       "game": null,
       "kind": "fact",
-      "availability": "available",
-      "statement": "Phone visitors pass a landing page and then a full sign-in interstitial before seeing the lobby.",
+      "availability": "partial",
+      "statement": "The phone app is portrait only since June 2025, built for one hand. On the phone web a landing with store badges and a full sign-in page come before the lobby.",
       "quality": {
         "rating": 2,
-        "reason": "Two screens promoting app and account stand between a phone visitor and the game."
+        "reason": "The web on a phone mainly sends people to the app."
       },
       "verification": "verified",
-      "evidence": ["colonist.phone-entry.landing", "colonist.phone-entry.gate"],
+      "evidence": [
+        "colonist.doc.portrait",
+        "colonist.phone-entry.landing",
+        "colonist.phone-entry.gate"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -542,6 +1208,725 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "On a computer the landing offers two buttons, friends first, and the lobby opens without a form; a computer game is then one card and Start. The start could not be completed by the automated visit.",
+      "quality": {
+        "rating": 4,
+        "reason": "Two choices between arriving and a start button on a wide screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.landing",
+        "colonist.bots-preset.bots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A visitor is a guest with an empty coin balance and a Login button in view all the time. Whether games played as a guest are kept after signing up was not stated; history needs an account.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.rooms", "colonist.bots-preset.bots"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No account was created."],
+      "history": []
+    },
+    {
+      "id": "colonist.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The same account works on the web, in the phone apps and inside a voice chat, where it is linked automatically. History and ranked play are missing in the voice chat version.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.discord", "colonist.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The leaderboard has a player search and the question page an article search. No single search field covers people, rooms and help.",
+      "quality": {
+        "rating": 3,
+        "reason": "Search sits where it is needed, once per section."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.more.leaderboards", "colonist.more.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One game is offered as many modes: base game, duel, five to eight players, two large expansions, a real time fast mode and several maps. Creation shows them as picture cards to swipe.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.store.6444831129.screen-5", "colonist.more.rules"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Creating a game is three rows of picture cards: mode, map and number of players, with badges on new maps. Timer and room visibility appear in the lobby list as separate properties.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "colonist.store.6444831129.screen-5",
+        "colonist.guest-desktop.rooms"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the rules, the beginner guide and store pictures: placement previews are shown, but no hint or undo is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "colonist.doc.basics",
+        "colonist.more.rules",
+        "colonist.store.6444831129.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The leaderboard has a Friends tab, and the company reports 312,000 friendships added during 2025 with more friend features planned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.more.leaderboards", "colonist.doc.summary"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A profile shows the last hundred games, a colour and an avatar, and a division badge follows the player into the leaderboard.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.timers", "colonist.store.6444831129.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the side navigation and the More page: community means a championship, suggestions, a player hub and outside channels, with no groups of players.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.more.more"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The More page shows totals of people online and games today, and the rooms list shows open games. Nothing tells what friends are playing.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.more.more", "colonist.guest-desktop.rooms"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players are muted or reported from their name with reasons such as cheating, chat abuse, wasting time or being a computer player. Chat is checked automatically, penalties grow, and reporters hear when action followed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.guidelines", "colonist.doc.cheats"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A private room with an identifier gathers friends for a game, and the company runs a version in a voice chat where the group stays together. What happens to the room after a game was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.guest-desktop.join", "colonist.doc.discord"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The game has no voice of its own; the company offers it as an activity inside a voice chat service instead.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.discord"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the yearly review, the beginner guide and the store pictures: replays and podiums are mentioned, but no picture or link for sharing a result.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "colonist.doc.summary",
+        "colonist.doc.basics",
+        "colonist.store.6444831129.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ranked play has a rating near 2,000 at the top and a division badge, after ten placement games, with separate tables for a duel, the base game, the fast mode and one expansion.",
+      "quality": {
+        "rating": 4,
+        "reason": "Rating, division and a visible season end sit in one table."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.more.leaderboards", "colonist.doc.basics"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Tables can be narrowed to friends, the world, a continent, a country or a state, with rating, win share and games, and a button to start a game in that mode at the bottom.",
+      "quality": {
+        "rating": 5,
+        "reason": "Local tabs give an ordinary player a reachable ranking, and the next step is one button away."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.more.leaderboards"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Profiles list the latest hundred games according to a company article, and membership adds fuller replays.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.timers", "colonist.guest-desktop.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Win share and number of games are shown for each player in the leaderboard. Deeper personal figures were not seen signed out.",
+      "quality": {
+        "rating": 2,
+        "reason": "Signed out, only win share and game count in a ranking are visible."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.more.leaderboards"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rules are one page with five tabs, a six minute video and nine numbered chapters illustrated with game pieces. The same rules open from inside the table.",
+      "quality": {
+        "rating": 5,
+        "reason": "Short chapters, pictures of the real pieces and a video in one place, open to anybody."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.more.rules", "colonist.doc.basics"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Blog guides on strategy and openings and tutorial videos stand beside the rules, without exercises or progress.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.basics", "colonist.doc.press"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No assistant is described in the beginner guide, the rules or the review of 2025; help in a game means the rules window.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.basics", "colonist.doc.summary"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No daily challenge appears in the navigation, the Play tab or the More page. A special mode changes weekly instead.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.more",
+        "colonist.bots-preset.bots",
+        "colonist.doc.summary"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for on the leaderboard, the More page and in the yearly review; seasons and divisions bring players back, not day counts.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.leaderboards",
+        "colonist.more.more",
+        "colonist.doc.summary"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Division badges and season ranks mark progress, and a yearly championship is linked from the More page. A list of achievements was not seen.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.leaderboards",
+        "colonist.more.more",
+        "colonist.store.6444831129.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "The store has tabs for maps, colours and avatars beside memberships and coins, so looks and boards are the goods for sale.",
+      "quality": {
+        "rating": 3,
+        "reason": "Well organised shop; nothing free to change was seen."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.store", "colonist.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Every captured page uses the same saturated blue, and the More page holds no appearance setting for a visitor.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.more",
+        "colonist.more.leaderboards",
+        "colonist.guest-desktop.rooms"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A language entry sits at the foot of the side bar and in the More page and opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.",
+      "quality": {
+        "rating": 3,
+        "reason": "Always in view and broad, but openly incomplete."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.more",
+        "colonist.more.language",
+        "colonist.doc.languages"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Tables have a chat that is checked automatically, and each player can be muted from the name. The company reports a year of work against abusive messages.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.guidelines", "colonist.doc.summary"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The company pages describe games only through its servers, computer opponents included; no offline mode is named.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.summary", "colonist.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The company says the portrait layout loads about thirty percent faster than the earlier one. No time was measured here.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.portrait"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "An unknown address keeps the menu and offers a link back. In the automated visit a start or a press on a game to watch that did not go through gave no message at all. The question page has a search and a chat bubble.",
+      "quality": {
+        "rating": 2,
+        "reason": "Wrong addresses are handled, but presses that fail stay silent."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.faq",
+        "colonist.bots-preset.bots",
+        "colonist.spectate-list.missing",
+        "colonist.spectate-list.list"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "The question page has a search, articles that begin with refunds and a chat bubble. In the automated visit a start that did not go through gave no message at all.",
+          "reason": "An unknown address and the watch list were tried."
+        }
+      ]
+    },
+    {
+      "id": "colonist.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A fixed side bar with five large entries, a wide table or card area and one strong button at the bottom hold every wide page together.",
+      "quality": {
+        "rating": 4,
+        "reason": "Consistent structure with one clear action per page."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.leaderboards",
+        "colonist.guest-desktop.rooms",
+        "colonist.more.more"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Adverts are part of the free version, as shown by the membership benefit of having none, and a short video could open ranked play for free players. None appeared on the captured pages.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.store",
+        "colonist.doc.ranked",
+        "colonist.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The base game is free; expansions, more maps and hosting them are paid, and only one person in a room has to be a member. Prices show monthly amounts billed by the year.",
+      "quality": {
+        "rating": 4,
+        "reason": "One payer opens a table for everyone, which suits groups."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Pieces are placed on the board with a preview at the chosen spot, and trades are built by moving cards between what is given and what is wanted.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.store.6444831129.screen-3", "colonist.doc.trade"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Before a ship or road is built a translucent piece and an arrow mark the place, and exchange rates stand on the cards in the bank tab.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.store.6444831129.screen-3", "colonist.doc.trade"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The preview of a piece before it is built works as a check in the store picture. An undo or a separate confirm step is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.store.6444831129.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Beside the base game there are a duel, tables for up to eight, two expansions, a fast mode in which all act at once, special maps and a mode that changes each week.",
+      "quality": {
+        "rating": 5,
+        "reason": "Depth from one rule set, each with its own rules tab."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.rules",
+        "colonist.doc.rush",
+        "colonist.doc.summary"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Rooms go from two people to eight, computer players can fill seats, and ranked tables exist for two and for four.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "colonist.more.rules",
+        "colonist.doc.rush",
+        "colonist.store.6444831129.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "All described modes are live games with short timers; no reminder outside the game is named in the articles read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["colonist.doc.timers", "colonist.doc.rush"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The lobby pages captured signed out show no unfinished game, and none could be started to test it.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.rooms", "colonist.bots-preset.bots"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.live-spectating",
+      "feature": "live-spectating",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A Spectate tab beside the open rooms lists running games with mode, timer and seats to a visitor without an account. Pressing a row did not open the game on two visits and gave no reason.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.spectate-list.list"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Automated visits are held back on this site, so a real guest may get further."
+      ],
+      "history": []
+    },
+    {
+      "id": "colonist.scheduled-tournaments",
+      "feature": "scheduled-tournaments",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "One yearly championship has its own page with a link to the live video broadcast and results and replays for every round. No regular events with a start time were seen for ordinary players.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear and complete for following the event, but not something a normal player can enter."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.spectate-list.championship", "colonist.more.more"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -609,14 +1994,105 @@
       "limitations": [
         "Start was pressed outside the manifest in the automated session."
       ]
+    },
+    {
+      "id": "colonist.flow.learn-rules",
+      "journey": "learn-the-rules",
+      "title": "Learn the game before joining",
+      "objective": "Understand the rules without an account.",
+      "game": null,
+      "features": ["rules-teaching", "primary-navigation", "leaderboards"],
+      "preconditions": [],
+      "entryPoints": ["Rules in the More page or the footer."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open the rules page",
+          "result": "A video, a contents list and tabs per mode appear",
+          "evidence": ["colonist.more.rules"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the leaderboard",
+          "result": "Rankings per mode and region with a button to play",
+          "evidence": ["colonist.more.leaderboards"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open More",
+          "result": "Links to rules, language, questions and patch notes with live totals",
+          "evidence": ["colonist.more.more"]
+        }
+      ],
+      "branches": [],
+      "completion": "The visitor has read how to win and knows where to start a game.",
+      "recovery": [],
+      "strengths": ["No sign-in is asked for on the way."],
+      "friction": ["The rules are for reading and watching, not for trying."],
+      "verification": "verified",
+      "evidence": [
+        "colonist.more.rules",
+        "colonist.more.leaderboards",
+        "colonist.more.more"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "colonist.flow.spectate-list",
+      "journey": "watch-a-game",
+      "title": "Look for a game to watch",
+      "objective": "Follow a game that other people are playing.",
+      "game": null,
+      "features": ["live-spectating"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Presses Play with Friends on the landing.",
+          "result": "The rooms page lists open rooms.",
+          "evidence": ["colonist.guest-desktop.rooms"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses the Spectate tab.",
+          "result": "Running games are listed with mode, turn timer and seats and a refresh button.",
+          "evidence": ["colonist.spectate-list.list"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses a game row.",
+          "result": "The list stays as it is; no game opens and no message appears.",
+          "evidence": ["colonist.spectate-list.list"]
+        }
+      ],
+      "branches": [],
+      "completion": "The list can be read without an account; a game could not be entered.",
+      "recovery": [],
+      "strengths": [
+        "Watching has its own tab beside the open rooms, so it is found without a search."
+      ],
+      "friction": [
+        "A press that does nothing leaves the visitor guessing whether an account is needed."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.rooms",
+        "colonist.spectate-list.list"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The same block against automated visitors that stops game starts may also stop watching."
+      ]
     }
   ],
   "gaps": [
     {
       "id": "colonist.gap.in-game",
-      "subject": "Lobby, invite link, in-game board, timers, trading, results and reload recovery were not reached",
+      "subject": "A running table",
       "reason": "automation-refused",
-      "detail": "Starting or creating a game loads a bot-check challenge that automated visits did not pass; nothing was worked around.",
+      "detail": "Starting or creating a game loads a check against automated players that the visit did not pass; nothing was worked around, so sound, keys and recovery were not tested. Rows in the watch list did not open either.",
       "features": [
         "invite-by-link",
         "invite-without-account",
@@ -625,9 +2101,14 @@
         "reconnect-recovery",
         "motion-and-feedback",
         "disconnect-handling",
-        "rematch"
+        "rematch",
+        "sound-and-haptics",
+        "keyboard-play",
+        "screen-reader-play",
+        "colour-independence",
+        "reduced-motion"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     }
   ]
 }

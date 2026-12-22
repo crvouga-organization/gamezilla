@@ -2,29 +2,50 @@
 
 # PlayOK
 
-[Index](../INDEX.md) · [https://www.playok.com/](https://www.playok.com/) · game-platform · web, ios, android · games: chess, hearts
+[Index](../INDEX.md) · [https://www.playok.com/](https://www.playok.com/) · game-platform · web · games: chess, hearts
 
-A lean server of board and card games with thousands of players online, guest entry and numbered tables.
+A lean browser server of board and card games in many languages, with thousands of players online, guest entry and numbered tables.
 
-Relevance 4, quality 2, popularity 4, innovation 1 (1 to 5). Large live population with a minimal interface.
+Relevance 4, quality 2, popularity 5, innovation 1 (1 to 5). Large live population with a minimal interface.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Instant guest entry and a large live population across many games.
+- Guest entry takes one press and gives a rated name at once.
+- Live player counts stand beside every game before you enter.
+- About 37 languages, with game lists fitted to some countries.
+- Table operators control access, rating floor, time, undo and who stays.
+- Reporting insults and switching chat off are inside the chat itself.
+- Pages are small and appear in under a second.
 
 ## Weaknesses
 
-- Dense dated lobby, adverts, no shareable invite link seen and a desktop layout on phones.
+- On phones the lobby and table are the desktop layout shrunk to tiny controls.
+- A table address does not bring a friend to that table.
+- Rules are left to an outside encyclopedia and newcomers get no guidance.
+- No computer opponent or puzzle fills the wait when nobody joins.
+- The dense tables and lists look dated and adverts sit in the lobby.
 
 ## Not known
 
 #### playok.gap.play
 
-**Actual play, results, rematch, disconnects and ratings.** opponent-required
+**Actual play and results** opponent-required
 
-Playing would mean a real stranger at the table, which the rules forbid.
+Playing would mean a real stranger at the table; a second own guest from the same network replaced the first.
+
+#### playok.gap.tournament-hosting
+
+**Who can create tournaments** robots-disallowed
+
+The pages of single tournaments are closed to automated readers.
+
+#### playok.gap.own-result
+
+**Result of a finished table** opponent-required
+
+Tables need a second person and offer no computer player, so no result screen was seen.
 
 ## Observations
 
@@ -50,19 +71,21 @@ Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-ches
 
 #### playok.public-open-games.chess
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
 
-The guest lobby has a new game table button, a named-room selector and table tabs; the table list itself is masked in the captures.
+The lobby splits hundreds of players over named rooms with their head counts, with a new table button beside the selector; the table list is masked in the captures.
 
-**Limits.** The list is masked in the stored capture. Table rows are masked, so how open games are listed and joined is not visible.
+**Why.** A lively list, in a dense layout.
 
 Evidence: [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
 
 #### playok.public-open-games.hearts
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
 
 Hearts uses the same lobby toolbar as chess, and a new table has four seats.
+
+**Why.** The four-seat tables work the same way as in chess, but nothing guides a newcomer to a fitting one.
 
 **Limits.** No hearts game was played. Table rows are masked, so how open games are listed and joined is not visible.
 
@@ -72,13 +95,11 @@ Evidence: [playok.guest-hearts-phone.lobby](../rivals/PLAYOK.md#playokguest-hear
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
 
-The creator becomes table operator, is told they can boot users, and has a public or private selector in the table settings. No link to hand a friend was seen.
+The creator becomes operator and can switch the table from public to private, invite people from the users tab and boot them. The address does not work as an invitation.
 
-**Why.** Control exists, but there is no invite link to hand a friend.
+**Why.** Privacy is one list away, but bringing a friend in is awkward.
 
-**Limits.** Neither inviting nor entering a private table was tried.
-
-Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+Evidence: [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers)
 
 #### playok.clock-options.chess
 
@@ -92,13 +113,13 @@ Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phoneset
 
 #### playok.in-game-chat
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Every table has a chat tab, with a notice that insults lead to blocking.
+Every table has a chat tab with a warning about insults, a row of emoji, short phrases such as hi and gg, and a switch to turn chat off.
 
-**Why.** Moderation is stated where people type.
+**Why.** Quick phrases and an off switch cover most needs.
 
-Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.chat-tools](../rivals/PLAYOK.md#playokprivate-table-phonechat-tools)
 
 #### playok.phone-layout.chess
 
@@ -112,21 +133,721 @@ Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
 
 #### playok.language-support
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-06-20
 
-The front page has a language selector, shown set to English.
+The footer lists about 37 languages, and each has its own front page; the Polish one has another brand name and other games, a word tile game among them.
 
-**Limits.** The list of languages was not opened.
+**Why.** Rare breadth, with game lists fitted to the country.
 
-Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.home](../rivals/PLAYOK.md#playokguest-phonehome)
+Evidence: [playok.site-pages.polish](../rivals/PLAYOK.md#playoksite-pagespolish), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
 
 #### playok.computer-opponent.chess
 
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The entry and lobby screens and the feature list name live opponents only.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.time-to-first-move
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+From the front page: pick a game, press guest, then take a seat at a listed table or open one. A move still needs a second person to sit down and start.
+
+**Why.** Three quick presses to a table, then a wait for someone.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.onboarding-guidance
+
 not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The entry and lobby screens advertise live opponents only.
+The guest lands straight in a list of tables; neither the game page, lobby nor new table asks about skill or explains how to begin beyond a select place prompt.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.sign-in-methods
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Log in unfolds a username and password; signing up is free, and an email address is used only to recover a password. No social sign-in is on the page.
+
+**Why.** Quick and private, but only a username and password.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page), [playok.doc.privacy](../rivals/PLAYOK.md#playokdocprivacy), [playok.login-desktop.login](../rivals/PLAYOK.md#playoklogin-desktoplogin)
+
+#### playok.guest-to-account-carryover
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Guests play under a generated name with a 1200 rating; the lobby, table and settings say nothing about keeping it on sign-up.
+
+Evidence: [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.cross-device-sync
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Statistics, contacts and game records are listed as account features kept by the site, so they follow the name to another device.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.primary-navigation
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Pages share two links, online games and tournaments, with the number of players online. Inside a game the site menu is gone and only lobby controls remain.
+
+**Why.** Simple enough to need no learning, with no way across games from the lobby.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.site-pages.tournaments](../rivals/PLAYOK.md#playoksite-pagestournaments), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.global-search
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The front page is one list to scan and the lobby has a room selector; no search field was seen on either, nor on the tournaments page.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.site-pages.tournaments](../rivals/PLAYOK.md#playoksite-pagestournaments)
+
+#### playok.resume-prompt
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The front page and the lobby shown on a fresh visit have no place for unfinished games, and play is live only.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.game-setup-options
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+A table opens first and is configured afterwards: who may enter, minutes from 1 to 60, added time from 0 to 30, rated or not, undo allowed and sounds.
+
+**Why.** Everything is there, inside very small controls behind a tab.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate)
+
+#### playok.setup-presets
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A new chess table starts with 10 minutes and no added time; no named speeds or saved set-ups are in the settings or lobby.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.computer-difficulty.chess
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Every page advertises live opponents only and no computer player is on the entry page, in the lobby or at the table, so there are no levels.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.computer-personalities
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+With no computer opponents advertised or shown, there are no characters to choose.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.pass-and-play.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A table has one seat per person online; the settings hold no option for two people on one device.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.move-help-in-play
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Chess tables have an undo button that the operator can forbid; no hint button is on the table.
+
+**Why.** Undo is a table rule both sides can see, but nothing helps a stuck player.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.invite-by-link
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The table number is part of the page address, yet opening that address elsewhere showed the ordinary game page and then the lobby, not the table. Inviting works from inside, through the users tab.
+
+**Limits.** Tried with two guests from one network, where the second guest replaced the first.
+
+Evidence: [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry)
+
+#### playok.invite-without-account.chess
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+A friend can enter as a guest without an account, but must reach the same game and room and be invited there by a generated name.
+
+**Why.** Free of accounts but laborious.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers)
+
+#### playok.correspondence-play.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Table times run from 1 to 60 minutes and the site speaks of live opponents; no game lasting days was seen.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.draw-resign-abort.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Draw and resign buttons sit above the chat for the whole game and are greyed out until it starts.
+
+**Why.** Both are always in the same visible place.
+
+**Limits.** Not pressed, as no game was played.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate)
+
+#### playok.quick-pairing.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The lobby offers a list of tables and a new table button; no button that finds an opponent automatically is in its toolbar.
+
+Evidence: [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.skill-based-pairing.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+The operator can close a table to players under a chosen rating, in steps of 150 from 1200 to 2100, or leave it public.
+
+**Why.** A lower limit is easy to set, though there is no upper one.
+
+Evidence: [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.waiting-experience.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+After taking a seat the board shows a red label, awaiting opponent, that also invites someone, while chat and settings stay open. No estimate of the wait or number of interested players is given.
+
+**Why.** The state and the next step are named, without any idea of how long.
+
+Evidence: [playok.private-table-phone.seated](../rivals/PLAYOK.md#playokprivate-table-phoneseated), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers)
+
+#### playok.low-population-fallback.chess
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+The front page shows how many people are in each game before entering and rooms show their numbers, but nobody fills an empty table.
+
+**Why.** Honest numbers without an alternative when they are low.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.friends-list
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Contact lists are named among the features; a guest lobby shows no contacts.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.player-profile
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+User profiles are named among the features and rating numbers stand beside names at a table.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.clubs-or-groups
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rooms are named after places and split by number; no clubs or groups are on the front page, lobby or feature list.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.activity-feed
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The front page lists games and counts; neither it nor the lobby shows what friends have been doing.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.safety-controls
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+A new table warns that insults lead to a block. The chat menu has a report insults button and a switch that turns chat off, and the operator can boot people.
+
+**Why.** Reporting and muting are two presses from the conversation.
+
+Evidence: [playok.private-table-phone.chat-tools](../rivals/PLAYOK.md#playokprivate-table-phonechat-tools), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers)
+
+#### playok.shared-room
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+A numbered table keeps its people, chat and settings between games; one operator controls it.
+
+**Why.** It works as a small room, although it disappears when people leave.
+
+**Limits.** Persistence across games was not tested.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.room-presence
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The users tab lists everyone at the table with a coloured dot and rating, and the chat prints who joins.
+
+**Why.** Clear for a small table, in tiny text on a phone.
+
+Evidence: [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.voice-or-video
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The table has chat, history, users and settings tabs only, and the feature list names private messaging, not calls.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.chat-tools](../rivals/PLAYOK.md#playokprivate-table-phonechat-tools), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.live-spectating.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+A guest can press any public table with two players and sees the game live with clocks and move history. Players' controls are shown greyed, and the table announces who came in.
+
+**Why.** Watching takes one press and no account; only the bare list gives no help in choosing a game.
+
+**Limits.** One public table was seen for a few seconds.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.watch-phone.table](../rivals/PLAYOK.md#playokwatch-phonetable)
+
+Earlier (2026-12-22, available): Entering a table does not seat you: a red prompt offers a place, so anyone let in can stay and watch. A public table was opened as an onlooker.
+
+#### playok.replay-viewer.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A history tab at the table has back and forward buttons for the moves played.
+
+**Why.** Always beside the board, but limited to single steps.
+
+**Limits.** Seen empty, before a game.
+
+Evidence: [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory)
+
+#### playok.shareable-result.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The history tab carries a PGN button, which gives the moves in the standard notation other chess tools read.
+
+**Why.** Portable for chess players, not a picture or link for others.
+
+**Limits.** Seen empty, before a game.
+
+Evidence: [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory)
+
+#### playok.leaderboards
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rankings are named among the features of every game page.
+
+**Limits.** The ranking pages are closed to robots and were not opened.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page), [playok.doc.hearts-page](../rivals/PLAYOK.md#playokdochearts-page)
+
+#### playok.skill-rating
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Everyone starts at 1200, guests included, and the rating stands beside the name in the users tab and in the join message.
+
+**Why.** Visible at once, with nothing that explains it.
+
+Evidence: [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.unrated-choice.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Non-rated is a tick box in the table settings, off by default.
+
+**Why.** One tick, hidden behind the settings tab.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate)
+
+#### playok.scheduled-tournaments.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+A tournaments page links to events for twenty games, chess among them.
+
+**Why.** Easy to find, though the list shows no dates or numbers.
+
+**Limits.** The tournament pages themselves are closed to robots.
+
+Evidence: [playok.site-pages.tournaments](../rivals/PLAYOK.md#playoksite-pagestournaments)
+
+#### playok.scheduled-tournaments.hearts
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Hearts is not among the twenty games on the tournaments page.
+
+Evidence: [playok.site-pages.tournaments](../rivals/PLAYOK.md#playoksite-pagestournaments)
+
+#### playok.game-history
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Game records are named among the account features.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.personal-statistics
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Extensive statistics are named among the features; their pages are closed to robots.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.rules-teaching
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+The game page has one short paragraph and a link to the rules on an outside encyclopedia.
+
+**Why.** A newcomer leaves the site to learn the game.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page), [playok.doc.hearts-page](../rivals/PLAYOK.md#playokdochearts-page)
+
+#### playok.structured-lessons
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The game page and front page offer play and a rules link; the lesson links in their middle are adverts.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.game-analysis.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The table has a move list with a PGN button and no computer review; the feature list names records, not analysis.
+
+Evidence: [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.plain-language-review.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Nothing on the table, history tab or feature list explains moves in words.
+
+Evidence: [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.in-game-assistant
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The table tabs are chat, history, users and settings, with no helper among them.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.private-table-phone.chat-tools](../rivals/PLAYOK.md#playokprivate-table-phonechat-tools)
+
+#### playok.puzzle-library.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess page leads only to live tables, and the front page lists games against people; no collection of puzzles is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.puzzle-adaptive-difficulty.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page leads only to live tables, and the front page lists games against people; no puzzles that adjust to a rating is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.puzzle-modes.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page leads only to live tables, and the front page lists games against people; no timed or themed puzzle mode is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.puzzle-hints.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page leads only to live tables, and the front page lists games against people; no puzzle hint is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.puzzle-completion-feedback.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The chess page leads only to live tables, and the front page lists games against people; no solved puzzle screen is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.puzzle-creation.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess page leads only to live tables, and the front page lists games against people; no puzzle editor is on either.
+
+Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome)
+
+#### playok.daily-puzzle
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The English front page, chess page and lobby carry no puzzle of the day.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.streaks
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The front page, lobby and users tab show counts and ratings, never a run of days or wins.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers)
+
+#### playok.achievements
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+No badge or award appears in the lobby, at the table or in the feature list.
+
+Evidence: [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.board-appearance
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+Three small buttons above the table make the board smaller or larger and switch the page around it to black. Board colours and pieces cannot be changed.
+
+**Why.** It works at once but changes only the empty area, and the buttons do not explain themselves.
+
+**Limits.** The size buttons made no visible difference at phone width.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate), [playok.table-look-phone.light](../rivals/PLAYOK.md#playoktable-look-phonelight), [playok.table-look-phone.dark](../rivals/PLAYOK.md#playoktable-look-phonedark)
+
+Earlier (2026-12-22, not-observed): The table settings cover access, time, undo and sounds; no board colours or piece sets. Three small unlabelled buttons above the table were not tried. The unlabelled buttons above the table were tried.
+
+#### playok.sound-and-haptics
+
+available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-06-20
+
+Sounds are a tick box in the table settings, off when the table opens.
+
+**Why.** A single switch among the operator settings.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.dark-appearance
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-06-20
+
+A dot button above the table turns the page around it black. The board, the light blue side panel, the lobby and the front page have no dark form.
+
+**Why.** The bright side panel stays, so little is gained for the eyes.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.table-look-phone.dark](../rivals/PLAYOK.md#playoktable-look-phonedark)
+
+Earlier (2026-12-22, not-observed): The site and table are white and blue; no theme choice is on the front page or in the table settings. The unlabelled button above the table was tried.
+
+#### playok.turn-notifications
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The settings have sounds only; no browser notice was requested on entering the lobby or a table.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.keyboard-play
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Neither the table nor its settings mention typing a move or a shortcut.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.screen-reader-play
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Buttons have words, but the board is a drawn grid and the settings and feature list offer no spoken or text form of play.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.colour-independence
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Chess pieces differ by outline as well as fill, the seats are numbered and controls carry words rather than colours.
+
+**Why.** The board reads without colour, though the online dot does not.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.reduced-motion
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No motion setting is among the table settings.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.offline-play
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Every game is against live opponents on the server, so nothing works without a connection.
+
+Evidence: [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.perceived-load-speed
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+On one fast connection the chess page painted in about 0.7 seconds and finished in 1.7 with 29 requests; the lobby then opened within a few seconds.
+
+**Why.** Small pages that are readable almost at once.
+
+**Limits.** Single measurement from one location.
 
 Evidence: [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby)
+
+#### playok.error-clarity
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+An unknown address gives a bare white page with two words and a home link. Opening another table address silently led to the lobby.
+
+**Why.** It is correct but looks like a broken server and explains nothing.
+
+Evidence: [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.login-desktop.missing](../rivals/PLAYOK.md#playoklogin-desktopmissing)
+
+Earlier (2026-12-22, not-observed): No error text appeared; opening another table address silently led to the lobby, without saying the table could not be entered. An unknown address was opened.
+
+#### playok.wide-layout
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The front page uses a centred block of three columns and leaves the rest empty; on a computer the lobby opens in a separate browser tab with the board beside a side panel.
+
+**Why.** Dense and stable, without using a large window.
+
+**Limits.** The desktop table was seen in a probe, not in a stored capture.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry)
+
+#### playok.native-app
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The pages speak of support for mobile devices in the browser; no store link is on the front page or game page, and searches of the two big stores found none.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.home](../rivals/PLAYOK.md#playokguest-phonehome), [playok.doc.chess-page](../rivals/PLAYOK.md#playokdocchess-page)
+
+#### playok.ad-interruption
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Advert blocks sit in the front page, the game page and the lobby list; none covered the board of the table that was opened.
+
+**Why.** Always present around play but never in front of it.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.doc.privacy](../rivals/PLAYOK.md#playokdocprivacy)
+
+#### playok.paid-tier
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The front page, game page and privacy policy mention free play and adverts; no paid plan was seen.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.doc.privacy](../rivals/PLAYOK.md#playokdocprivacy)
+
+#### playok.paywall-timing
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+No request to pay appeared from the front page to an open table.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-chess-desktop.entry](../rivals/PLAYOK.md#playokguest-chess-desktopentry), [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby), [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable)
+
+#### playok.rule-variants
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Variants are separate games in the front list, such as several national forms of draughts; chess tables have only time, undo and rating options.
+
+**Why.** Good breadth for draughts and none for chess.
+
+Evidence: [playok.guest-chess-desktop.home](../rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.player-counts.hearts
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A Hearts table has four numbered seats, each with a score and a clock.
+
+**Why.** Four numbered seats make clear who is missing; other table sizes are not offered.
+
+Evidence: [playok.guest-hearts-phone.table](../rivals/PLAYOK.md#playokguest-hearts-phonetable)
+
+#### playok.chess-opening-explorer.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The history tab has step and PGN buttons, with no opening name or book.
+
+Evidence: [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory)
+
+#### playok.board-annotation.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No arrow or marking tool is on the table or in its settings.
+
+Evidence: [playok.guest-phone.table](../rivals/PLAYOK.md#playokguest-phonetable), [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.premove-or-queue.chess
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The table settings list access, time, undo, rating and sounds, with no move in advance.
+
+Evidence: [playok.guest-phone.settings](../rivals/PLAYOK.md#playokguest-phonesettings)
+
+#### playok.card-passing.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The Hearts page says passing cards and shooting the moon are supported.
+
+**Limits.** Not seen in play.
+
+Evidence: [playok.doc.hearts-page](../rivals/PLAYOK.md#playokdochearts-page)
 
 ## Flows
 
@@ -154,84 +875,394 @@ Reach a seat without an account.
 
 - No explanation for newcomers and tiny phone controls.
 
+### playok.flow.private-table
+
+**Set up a private chess table**
+
+play-friend-by-link · chess · verified · 4 steps · 2026-12-21
+
+Prepare a table for one known person.
+
+**Before**
+
+- Entered the chess lobby as a guest.
+
+**Entry points**
+
+- New game table button in the lobby.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | host | Opened a table and set it to private in the settings tab | The table stayed open with the guest as operator. | [playok.private-table-phone.private](../rivals/PLAYOK.md#playokprivate-table-phoneprivate) |
+| 2 | host | Opened the users tab | Invite and boot buttons appeared under the list of people. | [playok.private-table-phone.users](../rivals/PLAYOK.md#playokprivate-table-phoneusers) |
+| 3 | host | Looked through history and the chat menu | Step and PGN buttons, a report button, a chat switch and short phrases were found. | [playok.private-table-phone.history](../rivals/PLAYOK.md#playokprivate-table-phonehistory) [playok.private-table-phone.chat-tools](../rivals/PLAYOK.md#playokprivate-table-phonechat-tools) |
+| 4 | host | Took the first seat | A red label said awaiting opponent and offered an invitation. | [playok.private-table-phone.seated](../rivals/PLAYOK.md#playokprivate-table-phoneseated) |
+
+**Complete when.** The table waits for an invited person.
+
+**Branches**
+
+- Rating floors can be used instead of private.
+
+**Recovery**
+
+- X leaves the table.
+
+**What works**
+
+- Access, time and undo are all in one tab.
+
+**Friction**
+
+- The address of the table does not work as an invitation.
+- Controls are a few pixels high on a phone.
+
+**Limits**
+
+- No second person joined and no game was played.
+
+### playok.flow.watch-table
+
+**Look on at a public table**
+
+watch-a-game · chess · verified · 2 steps · 2026-12-22
+
+Follow a game that other people are playing.
+
+**Entry points**
+
+- Table list in the lobby
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Presses guest on the chess page. | The lobby lists tables with their time limits; tables with two players stand below those with a free seat. | [playok.guest-phone.lobby](../rivals/PLAYOK.md#playokguest-phonelobby) |
+| 2 | guest | Presses a table that already has two players. | The live board opens with both clocks and the tabs of the table; draw, resign and undo are greyed. | [playok.watch-phone.table](../rivals/PLAYOK.md#playokwatch-phonetable) |
+
+**Complete when.** The guest follows the game live one press after the lobby.
+
+**What works**
+
+- Any public table can be watched by a guest, in one press and without a wait.
+- Moves, clocks and move history are the same as the players see.
+
+**Friction**
+
+- Nothing marks the best or most followed games; tables are only numbers and names.
+- The board is tiny on a phone, and joining is announced to the table by name.
+
+**Limits**
+
+- One public table was opened for a few seconds; no seat was taken and no chat was read or written.
+
+### playok.flow.dark-surround
+
+**Change the surround of the table**
+
+customize-board · chess · verified · 2 steps · 2026-12-22
+
+Adjust how the table looks and sounds.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Opens an own private table and its settings tab. | Access, rating, time, undo and a sounds switch; no choice of pieces or board. | [playok.table-look-phone.light](../rivals/PLAYOK.md#playoktable-look-phonelight) |
+| 2 | guest | Presses the dot button above the board. | The page around the table turns black while board, pieces and side panel stay the same. | [playok.table-look-phone.dark](../rivals/PLAYOK.md#playoktable-look-phonedark) |
+
+**Complete when.** The surround is dark; board and pieces cannot be changed.
+
+**What works**
+
+- The change is instant and needs no menu.
+
+**Friction**
+
+- Three unlabelled buttons above the board do not say what they do.
+- Only the empty area changes, and sounds are off until a player finds the tick box.
+
+### playok.flow.login-entry
+
+**Find the sign-up button**
+
+create-account · any game · verified · 1 steps · 2026-12-22
+
+Move from guest to a kept identity.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Presses log in on a game page. | Two boxes for username and password unfold with log in, sign up for free and a password link. | [playok.login-desktop.login](../rivals/PLAYOK.md#playoklogin-desktoplogin) |
+
+**Complete when.** The sign-up button is visible; it was not pressed.
+
+**What works**
+
+- The form unfolds in place, beside the guest button.
+
+**Friction**
+
+- The boxes have no labels of their own and no outside sign-in is offered.
+
+**Limits**
+
+- The sign-up page itself was not opened.
+
+### playok.flow.find-table
+
+**From game page to the table list**
+
+find-opponent · hearts · verified · 2 steps · 2026-12-22
+
+Get to a point where a stranger can be met.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Opens the hearts page and presses guest. | The lobby opens under a generated name with a room selector, new game table and the list of tables. | [playok.guest-hearts-phone.lobby](../rivals/PLAYOK.md#playokguest-hearts-phonelobby) |
+| 2 | guest | Presses new game table. | A table with four numbered seats waits for others and asks to select a place. | [playok.guest-hearts-phone.table](../rivals/PLAYOK.md#playokguest-hearts-phonetable) |
+
+**Complete when.** Stops before taking a seat, since people would join.
+
+**What works**
+
+- Live tables and head counts are visible before any commitment.
+
+**Friction**
+
+- The player has to pick or open a table; there is no single button that finds an opponent.
+
+**Limits**
+
+- No stranger was joined and no seat was taken.
+
 ## Evidence
+
+#### playok.doc.chess-page
+
+**Chess page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.playok.com/en/chess/)
+
+Short game description, feature list, account fields, third-party rules link and about 37 languages in the footer.
+
+#### playok.doc.contact
+
+**Contact page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.playok.com/en/contact.phtml)
+
+Contact address with links to delete an account and recover a password.
+
+#### playok.doc.hearts-page
+
+**Hearts page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.playok.com/en/hearts/)
+
+Hearts description naming card passing and shooting the moon, with the same feature list.
+
+#### playok.doc.privacy
+
+**Privacy policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.playok.com/en/privacy.phtml)
+
+States the data kept, email used for password recovery, and third-party adverts.
 
 #### playok.guest-chess-desktop.entry
 
 **Game page with guest entry**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T00:29:25Z · [source](https://www.playok.com/en/chess/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:52Z · [source](https://www.playok.com/en/chess/)
 
 A game page puts two buttons first, log in, which unfolds username and password, and guest, which enters at once, with rules on a third-party site and an advert below.
 
-Image withheld (sha256 `a87ae85ee085`)
+![Game page with guest entry](../../../docs/competitive-intelligence/images/playok-1a7208f18d1c78a3.webp)
 
 #### playok.guest-chess-desktop.home
 
 **Front page**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T00:29:21Z · [source](https://www.playok.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:48Z · [source](https://www.playok.com/)
 
 The front page is a plain text list of games with live player counts for each, a total online figure, a language selector and a log in link.
 
-Image withheld (sha256 `60e51aa2264e`)
+![Front page](../../../docs/competitive-intelligence/images/playok-ea208362e0f3d845.webp)
 
 #### playok.guest-hearts-phone.lobby
 
 **Phone hearts lobby**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:29:39Z · [source](https://www.playok.com/en/hearts/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:05Z · [source](https://www.playok.com/en/hearts/)
 
 The guest hearts lobby with the same toolbar, table and user lists masked in full.
 
-Image withheld (sha256 `dfbddde9c747`)
+![Phone hearts lobby](../../../docs/competitive-intelligence/images/playok-e3a1589bfc908b9e.webp)
 
 #### playok.guest-hearts-phone.table
 
 **Phone new hearts table**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:29:44Z · [source](https://www.playok.com/en/hearts/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:10Z · [source](https://www.playok.com/en/hearts/)
 
 A new hearts table: four numbered seats with scores and clocks, a red select place prompt on the felt and the same side tabs.
 
-Image withheld (sha256 `adcabe57bce3`)
+![Phone new hearts table](../../../docs/competitive-intelligence/images/playok-e77495618f83416d.webp)
 
 #### playok.guest-phone.home
 
 **Phone front page**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:29:50Z · [source](https://www.playok.com/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:16Z · [source](https://www.playok.com/)
 
 The front page on a 390 pixel screen.
 
-Image withheld (sha256 `6500ed0dd5c3`)
+![Phone front page](../../../docs/competitive-intelligence/images/playok-6c446efec18f4e71.webp)
 
 #### playok.guest-phone.lobby
 
 **Phone chess lobby**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:30:03Z · [source](https://www.playok.com/en/chess/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:29Z · [source](https://www.playok.com/en/chess/)
 
 The guest chess lobby: new game table, a named-room selector and table tabs on top; the table list and user list are masked in full to keep other players out. The desktop layout is scaled to the phone.
 
-Image withheld (sha256 `2a3e8d94de7f`)
+![Phone chess lobby](../../../docs/competitive-intelligence/images/playok-e02e977693db91e0.webp)
 
 #### playok.guest-phone.settings
 
 **Phone table settings**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:30:10Z · [source](https://www.playok.com/en/chess/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:36Z · [source](https://www.playok.com/en/chess/)
 
 Operator settings of the table: a public or private selector, a non-rated checkbox, game time of 10 minutes, added time, no undo and sounds, in very small controls.
 
-Image withheld (sha256 `6e11604c8739`)
+![Phone table settings](../../../docs/competitive-intelligence/images/playok-3213286cabc8864c.webp)
 
 #### playok.guest-phone.table
 
 **Phone new table**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:30:07Z · [source](https://www.playok.com/en/chess/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:31:33Z · [source](https://www.playok.com/en/chess/)
 
 A new chess table created by the guest, scaled down on a phone: two numbered seats, a red select place prompt, clocks, draw, resign, undo and tabs; the chat shows only system lines naming the guest as operator.
 
-Image withheld (sha256 `7bc43a952438`)
+![Phone new table](../../../docs/competitive-intelligence/images/playok-798ae6d0138041af.webp)
+
+#### playok.login-desktop.login
+
+**Log in unfolded on the game page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:12:45Z · [source](https://www.playok.com/en/chess/)
+
+Log in unfolds two unlabelled boxes under the words username, password, a log in button, a sign up for free button and a password link, all inside the game page. No outside sign-in such as Google is offered here.
+
+![Log in unfolded on the game page](../../../docs/competitive-intelligence/images/playok-857052001a92797a.webp)
+
+#### playok.login-desktop.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:12:48Z · [source](https://www.playok.com/en/nosuchgame/)
+
+An unknown address gives a bare white page with the words Not Found and one link to the home page, without the site header.
+
+![Unknown address](../../../docs/competitive-intelligence/images/playok-ef5b08485e654a46.webp)
+
+#### playok.private-table-phone.chat-tools
+
+**Chat tools**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:44:37Z · [source](https://www.playok.com/en/chess/)
+
+The chat menu holds a button to report insults, a switch that turns chat off, a row of emoji and short phrases such as hi and gg.
+
+![Chat tools](../../../docs/competitive-intelligence/images/playok-945f3e82bce0c9b2.webp)
+
+#### playok.private-table-phone.history
+
+**Move history tab**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:44:33Z · [source](https://www.playok.com/en/chess/)
+
+The history tab, empty before a game, has back and forward buttons and a PGN button.
+
+![Move history tab](../../../docs/competitive-intelligence/images/playok-a662c8d04d7985cc.webp)
+
+#### playok.private-table-phone.private
+
+**Table set to private**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:44:28Z · [source](https://www.playok.com/en/chess/)
+
+The host has switched the table from public to private; the same list also offers rating floors from 1200 to 2100.
+
+![Table set to private](../../../docs/competitive-intelligence/images/playok-65e271e9b4b8d61b.webp)
+
+#### playok.private-table-phone.seated
+
+**Seat taken**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:44:40Z · [source](https://www.playok.com/en/chess/)
+
+The guest has taken the first seat of the private table; the red label now reads awaiting opponent and offers to invite one, and the second seat is still empty.
+
+![Seat taken](../../../docs/competitive-intelligence/images/playok-6164e541adadd2c7.webp)
+
+#### playok.private-table-phone.users
+
+**People at the table**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:44:31Z · [source](https://www.playok.com/en/chess/)
+
+The users tab of the table names the operator and has invite and boot buttons; only the guest who made the table is present.
+
+![People at the table](../../../docs/competitive-intelligence/images/playok-e419089eb8dc5d3b.webp)
+
+#### playok.site-pages.polish
+
+**Polish front page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:32:24Z · [source](https://www.kurnik.pl/)
+
+The Polish front page carries another brand name and its own order of games, adding word and drawing games that the English page does not list, with the same live counts beside each.
+
+![Polish front page](../../../docs/competitive-intelligence/images/playok-6827f3b09014b0ea.webp)
+
+#### playok.site-pages.tournaments
+
+**Tournaments page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:32:17Z · [source](https://www.playok.com/en/tournaments/)
+
+The tournaments page is a plain two-column list of links, one per game that runs tournaments: twenty games, chess among them and hearts not.
+
+![Tournaments page](../../../docs/competitive-intelligence/images/playok-e2c203d4299c344f.webp)
+
+#### playok.table-look-phone.dark
+
+**The page turned dark**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:28:39Z · [source](https://www.playok.com/en/chess/)
+
+The dot button turned the page around the table black; the green board, the pieces and the light blue side panel stay exactly the same.
+
+![The page turned dark](../../../docs/competitive-intelligence/images/playok-52336ca8fb56fcdd.webp)
+
+#### playok.table-look-phone.light
+
+**Table options with the light page**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:28:36Z · [source](https://www.playok.com/en/chess/)
+
+The settings tab of an own private table: who may enter, non-rated, game time, added time, no undo and a sounds switch. Three tiny buttons above the board make it smaller, larger or change the page background. Nothing offers other pieces or board colours.
+
+![Table options with the light page](../../../docs/competitive-intelligence/images/playok-d1692250906f91c2.webp)
+
+#### playok.watch-phone.table
+
+**Watching a public table**
+
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:28:12Z · [source](https://www.playok.com/en/chess/)
+
+One press on a table with two players opens their game for a guest: the live board, both clocks, and the same draw, resign and undo buttons and tabs as at an own table, all greyed out while watching. No seat was taken. Player names and chat lines are masked.
+
+![Watching a public table](../../../docs/competitive-intelligence/images/playok-1b29328e19678b79.webp)
+
+**Limits.** Seen for a few seconds at a public table; no chat was read or written.

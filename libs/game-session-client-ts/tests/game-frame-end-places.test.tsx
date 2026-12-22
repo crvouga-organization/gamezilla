@@ -148,3 +148,15 @@ test.each(['vs-bot', 'vs-human'] as const)(
     expect(band()?.textContent).toContain('avery to move.');
   }
 );
+
+// regression: readonly-turn-status-shifts-history-strip
+test.each(['vs-bot', 'vs-human'] as const)(
+  'a read-only %s device renders its turn line inside a fixed-width turn pill so player names never shift the move strip',
+  (mode) => {
+    const watched = frameProps();
+    mountFrame(() => watched, 390, mode, 'mirror');
+    const band = document.querySelector('[data-stage-status]');
+    expect(band?.querySelector('[data-turn-pill]')).not.toBeNull();
+    expect(band?.textContent).toContain('avery to move.');
+  }
+);

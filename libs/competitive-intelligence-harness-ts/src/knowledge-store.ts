@@ -53,9 +53,9 @@ export function loadKnowledge(root: string): Knowledge {
     taxonomy: loadTaxonomy(root),
     policy: loadPolicy(root),
     procedure: loadProcedure(root),
-    competitors: jsonFiles(join(root, 'competitors')).map((path) =>
-      parseFile(path, competitorSchema)
-    ),
+    competitors: jsonFiles(join(root, 'competitors'))
+      .map((path) => parseFile(path, competitorSchema))
+      .sort((a, b) => b.priority.popularity - a.priority.popularity),
     ours: loadOurs(root),
     opportunities: parseFile(
       join(root, 'opportunities.json'),

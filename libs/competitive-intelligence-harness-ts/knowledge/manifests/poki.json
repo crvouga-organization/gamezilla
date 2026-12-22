@@ -248,6 +248,709 @@
           "describes": "A category page of tiles with a few category shortcuts, including chess, tic-tac-toe and connect four entries, and no filters for players or devices."
         }
       ]
+    },
+    {
+      "id": "account-desktop",
+      "title": "Look at sign in as a guest",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "[aria-label=Profile]",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "panel",
+          "title": "Account panel for a guest",
+          "screen": "sign-in",
+          "describes": "Account panel sliding in from the left with Register and Login tabs and four choices: Apple, Google, Microsoft and passkey. There is no email and password form."
+        }
+      ]
+    },
+    {
+      "id": "chess-modes-desktop",
+      "title": "Look through the chess side rail",
+      "game": "chess",
+      "features": [
+        "pass-and-play",
+        "daily-puzzle",
+        "puzzle-library",
+        "structured-lessons",
+        "board-appearance"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.37
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "friend",
+          "title": "Friend tab",
+          "screen": "game-setup",
+          "describes": "Play a friend tab inside the chess game: a time control menu set to five minutes, a switch to rotate the board after each move, a learn prompt, then Invite with a link icon, Join with a code and a large Start game button for one device."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.477
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "puzzles",
+          "title": "Puzzle tab",
+          "screen": "puzzle-select",
+          "describes": "Daily puzzle tab: the board is blurred behind a Ready dialog saying the clock starts when the puzzle appears and faster solves score higher. The side shows day streak, days solved, a difficulty number and a list of earlier days that can still be played."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.58
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "learn",
+          "title": "Learn tab",
+          "screen": "learn",
+          "describes": "Learn tab drawn as a path of fourteen lessons, beginning with rook, bishop, queen and king; later ones are locked. The side panel previews lesson one with a small board and up to three crowns to earn."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.722
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "themes",
+          "title": "Appearance tab",
+          "screen": "settings",
+          "describes": "Themes panel for piece sets: Classic in use, while others such as Chessnut, Celtic and Kawaii need 3, 8 or 12 stars or can be opened by watching an ad."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.827
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "profile",
+          "title": "Profile tab",
+          "screen": "profile",
+          "describes": "Profile panel for a guest with a generated animal nickname that can be edited, a starting rating of 400 on a bar from Newcomer to Beginner, a rating graph for the last thirty games and counters for games, wins and best rating."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.93
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Settings tab",
+          "screen": "settings",
+          "describes": "Settings panel of the chess game with three rows only: language, sound and dark mode, the last two as switches that start on."
+        }
+      ]
+    },
+    {
+      "id": "connect-four-desktop",
+      "title": "Play the computer at four in a row",
+      "game": "connect-four",
+      "features": ["computer-opponent", "pass-and-play", "ad-interruption"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/four-in-a-row"
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Four in a row page",
+          "screen": "game-home",
+          "describes": "Four in a Row page: a title screen with a large play button inside the embed, sound button in its corner, likes, dislikes and a problem flag below, then empty advertisement frames and rows of other games."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.7,
+            "y": 0.7
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Opponent choice",
+          "screen": "game-setup",
+          "describes": "Choose game mode screen with two picture buttons only: a person against a robot and a person against a person. No level or colour choice."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.35,
+            "y": 0.6
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Board",
+          "screen": "board",
+          "describes": "Empty blue 7 by 6 rack with an arrow above the aimed column, a red disc labelled player turn, elapsed time below and sound, restart and close buttons in the corner."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "moved",
+          "title": "After one disc",
+          "screen": "board",
+          "describes": "After one press in the centre column the red disc has landed and the computer has answered in yellow within five seconds; the turn sign is red again. Neither disc is marked as the last move."
+        }
+      ]
+    },
+    {
+      "id": "battleship-desktop",
+      "title": "Place a fleet and shoot",
+      "game": "battleship",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "fleet-placement"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/battleships-armada"
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Battleship difficulty",
+          "screen": "game-setup",
+          "describes": "Battleships Armada opens on its own title screen with Easy, Normal and Hard buttons plus sound and help, inside the page with an ad frame below and beside it."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.5,
+            "y": 0.75
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "next",
+          "title": "Fleet placement",
+          "screen": "game-setup",
+          "describes": "Placing the fleet on a 10 by 10 grid: the current ship sits under a cross-hair, a line says double tap to rotate, an Auto button and a confirm tick are at the top, and five ship silhouettes with their lengths wait below."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.68,
+            "y": 0.083
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.625,
+            "y": 0.083
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "battle",
+          "title": "Shooting phase",
+          "screen": "board",
+          "describes": "Shooting phase after automatic placement: one large target grid with the words your turn, three shells in a rack at the bottom, a menu button, an opponent portrait and a hint button with a video icon."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.45,
+            "y": 0.4
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "shot",
+          "title": "After a shot",
+          "screen": "board",
+          "describes": "After the first shot the missed cell has a dark round mark and one of the three shells is gone, while it is still the player turn."
+        }
+      ]
+    },
+    {
+      "id": "chess-result-desktop",
+      "title": "Reload a bot game, then resign it",
+      "game": "chess",
+      "features": [
+        "result-screen",
+        "draw-resign-abort",
+        "rematch",
+        "game-analysis",
+        "reconnect-recovery"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.81,
+            "y": 0.9
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.34,
+            "y": 0.84
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.34,
+            "y": 0.6
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "capture",
+          "id": "reloaded",
+          "title": "After a reload in mid-game",
+          "screen": "board",
+          "describes": "Reloading the page in mid-game brings the same bot game straight back: moves played, move list, greeting and controls are unchanged, with no resume question."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.936,
+            "y": 0.78
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "resign",
+          "title": "Resign pressed",
+          "screen": "board",
+          "describes": "Resign asks first: a dialog over the dimmed board with a filled Resign button, Keep playing below it and a close cross."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "After the resignation",
+          "screen": "result",
+          "describes": "Result card over the dimmed board: Pebble won, by resignation, then Review game with a video icon, a large Rematch button and Choose another bot. Behind it the bot says a cheerful closing line."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.81,
+            "y": 0.55
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "after-result",
+          "title": "Final position after closing the card",
+          "screen": "result",
+          "describes": "With the card closed the final board stays, with the bot closing line, winner and reason, move list with step buttons, and Review game, Rematch and Choose another bot in the side panel."
+        }
+      ]
+    },
+    {
+      "id": "chess-friend-desktop",
+      "title": "Prepare a private chess game by link",
+      "game": "chess",
+      "features": ["invite-by-link", "private-game", "invite-without-account"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.04,
+            "y": 0.37
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.81,
+            "y": 0.66
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "invite",
+          "title": "Invite pressed",
+          "screen": "room",
+          "describes": "Invite a friend panel: waiting for your friend to join, a link in a field with a large Copy link button, and below it a four-character code in separate tiles, with Cancel at the bottom."
+        }
+      ]
+    },
+    {
+      "id": "pong-desktop",
+      "title": "Open the table tennis game",
+      "game": "pong",
+      "features": ["arcade-controls", "computer-opponent"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/ping-pong-go"
+        },
+        {
+          "do": "wait",
+          "ms": 14000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Table tennis page",
+          "screen": "game-home",
+          "describes": "Table tennis seen from behind a paddle, with an animated hand showing the swipe, buttons for game mode, awards and bats, a trophy counter and a gem counter. The site bar adds a fullscreen button for this game."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.063,
+            "y": 0.74
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "modes",
+          "title": "Game modes",
+          "screen": "game-setup",
+          "describes": "Game mode drawer of the table tennis game with six round picture buttons: arcade, career with a rank of 500, challenge, bug hunt, invite and online match."
+        },
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/ping-pong-go"
+        },
+        {
+          "do": "wait",
+          "ms": 14000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.5,
+            "y": 0.75
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "next",
+          "title": "Match ready to serve",
+          "screen": "board",
+          "describes": "After the first press the menu buttons are gone: ball above the paddle, two empty stars at the top for the points needed, pause and sound buttons in the corner."
+        }
+      ]
+    },
+    {
+      "id": "chess-play-phone",
+      "title": "Chess on a phone width to the result",
+      "game": "chess",
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.25,
+            "y": 0.88
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Chess game at phone width",
+          "screen": "board",
+          "describes": "At phone width the running game stays 630 pixels wide inside the tile page, so the panel with move list, flip, undo, hint and resign is visible while most of the board lies outside the screen.",
+          "limitations": [
+            "An automated browser with a narrow window may be given the wide page that a real phone would not get."
+          ]
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.42,
+            "y": 0.7
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Result card at phone width",
+          "screen": "result",
+          "describes": "After resigning, the result card names the winner and the reason with Rematch and Choose another bot; at this width its right part is cut off and the board stays out of view.",
+          "limitations": [
+            "An automated browser with a narrow window may be given the wide page that a real phone would not get."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-desktop",
+      "title": "Unknown address",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/no-such-game-here"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown game address shows the word error in a playful scene, one line that the page does not exist and a single button that starts a surprise game."
+        }
+      ]
     }
   ]
 }

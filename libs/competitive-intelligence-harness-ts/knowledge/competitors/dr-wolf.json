@@ -1,0 +1,1100 @@
+{
+  "id": "dr-wolf",
+  "name": "Learn Chess with Dr. Wolf",
+  "url": "https://www.learnchesswithdrwolf.com/",
+  "summary": "A chess teacher app: the opponent is a drawn character who explains both sides' moves in words during the game, then brings the learner's own mistakes back as practice. Three taught games are free.",
+  "category": "native-app",
+  "games": ["chess"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 5,
+    "popularity": 4,
+    "innovation": 5,
+    "reason": "The clearest example of teaching during play and not after it."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Teaching happens during the game: each comment gives a reason for the move just played, in one to three short cards.",
+    "Comments link to the matching lesson by name at the moment the idea occurs on the board.",
+    "Practice material is the learner's own past mistakes, repeated at growing intervals.",
+    "The free limit is clear and generous: three complete taught games, then unlimited plain games without ads.",
+    "A studied opening is played by the teacher in the next game, joining lesson and play."
+  ],
+  "weaknesses": [
+    "The part that makes the product special, commentary, stops after three games without a subscription.",
+    "Reviewers find the steps between difficulty levels too large, above all from advanced to expert.",
+    "Hints often show a move without its reason, according to several reviewers.",
+    "No play with other people is described anywhere, so progress cannot be tested on a person.",
+    "There is no browser version."
+  ],
+  "evidence": [
+    {
+      "id": "dr-wolf.store.1353041020.screen-1",
+      "title": "Teachered game",
+      "description": "A game against the teacher. The teacher portrait and two short speech cards sit above the board; key terms in the text are underlined. Under the portrait are three square buttons: question mark, take back and a three dot menu. The last move is marked in green on a cream board with hatched dark squares.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-7abe301e1af5a0a9.webp",
+        "sha256": "7abe301e1af5a0a94bc548236dcd6e533004c9ff4255064f4ee70c8f26d40710",
+        "dhash": "2b1357313165656d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-2",
+      "title": "Lesson about the pieces",
+      "description": "The first teaching lesson, step 1 of 20. The teacher describes how the rook moves and asks the player to put it on a star. A card titled The Pieces lies over the dimmed board with six piece drawings.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-03694e01b7c8c407.webp",
+        "sha256": "03694e01b7c8c4074d6557f89328016d826bb2c17f90ea6069a09c69ee675d05",
+        "dhash": "161b175775555d61"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-3",
+      "title": "Lesson map",
+      "description": "The lesson map shows 53 of 95 points earned. Lessons are piece icons joined by dotted lines, with pie marks for progress, a 4/5 bar and red Mastered tags. An Intermediate heading separates the levels.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-7911974926ccdbfb.webp",
+        "sha256": "7911974926ccdbfb79c1e6146bc2ac5fd3bfd8210f02ad6625e38a86167da305",
+        "dhash": "0b0f697333337133"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-4",
+      "title": "Praise linked to a lesson",
+      "description": "A second teacher praises a capture and names three reasons for it. The capturing bishop bursts on the board and a small card names the matching lesson, Defending Hanging Pieces. Captured pieces and a plus 10 score sit above the board.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-24ccc121e8f5f078.webp",
+        "sha256": "24ccc121e8f5f07827430d22bbc34041e3e58ccc1e5004b418d2fe8298b3e49a",
+        "dhash": "9687333d7961594b"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-5",
+      "title": "Choice of teacher",
+      "description": "A choice of four teachers shown as drawn portraits in a two by two grid under the product name.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-aa2ea60ac94ed8e3.webp",
+        "sha256": "aa2ea60ac94ed8e328507d55a15110ff8e6dd6b701dabe8aaa72ec6d189a55c1",
+        "dhash": "0f07712b23273737"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-6",
+      "title": "Checkmate with an offer to go back",
+      "description": "The teacher announces checkmate and offers to take back the last move and try something else. Red arrows on the board show the mating lines. The board is turned to the Black side.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-3bed6ef7fa477f0e.webp",
+        "sha256": "3bed6ef7fa477f0e15113b9236e900b9448bcc3dbb199a31508c78bbbce2d5d0",
+        "dhash": "2b031d3d716d5d5d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.store.1353041020.screen-7",
+      "title": "Practising a past mistake",
+      "description": "Practice of a past mistake. The teacher reminds the player that the question mark gives a hint. A red arrow shows the threat along the edge, and a forward arrow replaces the menu button.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/dr-wolf-f685b798a3eaa497.webp",
+        "sha256": "f685b798a3eaa497cd3b7408f19c75b1631b77defe30e1e97190f051a603fb1c",
+        "dhash": "161f333d55293545"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "dr-wolf.doc.app-store",
+      "title": "App Store listing and version history",
+      "description": "Description, languages, in-app prices and release notes from version 3.9 to 3.20 (December 2026).",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "dr-wolf.doc.reviews",
+      "title": "App Store reviews with developer replies",
+      "description": "Eight featured user reviews and the replies the developer gave to them.",
+      "url": "https://apps.apple.com/us/app/id1353041020",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Featured reviews are chosen by the store and are individual opinions."
+      ]
+    },
+    {
+      "id": "dr-wolf.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Android listing with rating, download band, update date and the same feature description.",
+      "url": "https://play.google.com/store/apps/details?id=com.chess.chessc%6Fach&hl=en_US&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "dr-wolf.doc.website",
+      "title": "Product website",
+      "description": "One page site describing in-game teaching, lessons, hints and practice against past mistakes.",
+      "url": "https://learnchesswithdrwolf.com/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "dr-wolf.doc.privacy",
+      "title": "Privacy policy",
+      "description": "States what is collected with and without an account and that an email address is optional.",
+      "url": "https://learnchesswithdrwolf.com/privacy-policy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "dr-wolf.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Every game is played against the teacher, and the listing promises he will always play with the learner whether or not they subscribe. The listing names no other kind of opponent.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.store.1353041020.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing offers a variety of skill levels. Reviews name them as running through intermediate, strong intermediate, advanced and expert, and three reviewers call the step between neighbouring levels very large.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["dr-wolf.doc.app-store", "dr-wolf.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Four drawn teachers are offered on one selection screen. The listing says each has its own voice, teaching style and personality, so the choice changes the words and not only the picture.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-5",
+        "dr-wolf.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The teacher comments in one to three short cards beside his portrait after moves by both sides, underlining terms such as castling and developing. He gives reasons and may ask the learner to reconsider. This is free for three games and then needs Teaching.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-1",
+        "dr-wolf.store.1353041020.screen-4",
+        "dr-wolf.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Hint and take back are permanent buttons under the teacher portrait. The listing gives unlimited hints and undos to Teaching subscribers; a reviewer adds that a hint often shows the move without saying why.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-1",
+        "dr-wolf.doc.app-store",
+        "dr-wolf.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A 20 step lesson introduces each piece: the teacher describes the move in two sentences and the learner carries it out by moving the piece onto a star.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.store.1353041020.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "More than 50 lessons sit on a map grouped by level, with points earned out of a total, partial progress marks and a Mastered tag. Openings, checkmate patterns and endgames are covered; the full library needs Teaching.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-3",
+        "dr-wolf.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The same listing says over 50 lessons in one place and over thirty in another."
+      ],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "There is no engine graph in any screenshot. The app stores the learner's own mistakes and brings them back as exercises, and a setting covers a best move arrow in an Explore From Here mode for intermediate levels and above.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.store.1353041020.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.plain-language-review.chess",
+      "feature": "plain-language-review",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Mistakes are replayed as positions with the teacher still talking: he prompts for a better move, offers a hint and draws the threat as a red arrow. No centipawn numbers appear.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.store.1353041020.screen-7", "dr-wolf.doc.website"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The practice positions come from the learner's own games and not from a general puzzle set. The website says they return by spaced repetition.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.website", "dr-wolf.store.1353041020.screen-7"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.puzzle-adaptive-difficulty.chess",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Practice follows the person: past mistakes come back at growing intervals, and since an update a problem solved correctly also hides the original wrong move.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.website", "dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.puzzle-hints.chess",
+      "feature": "puzzle-hints",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "While practising a mistake the question mark button gives a hint, and the teacher reminds the learner about it in his own words.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.store.1353041020.screen-7"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Lessons earn points toward a visible total, 53 of 95 in the picture, and finished ones carry a Mastered tag. No badges, leagues or trophies are shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.store.1353041020.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The rook lesson marks the goal square with a star and describes the allowed directions. No screenshot of a normal game shows dots for legal squares.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-2",
+        "dr-wolf.store.1353041020.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The last move is tinted green, a strong capture bursts, red arrows show attack lines, and a small card names the lesson that the move belongs to.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-4",
+        "dr-wolf.store.1353041020.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Pieces are moved on the board itself, as the lesson text asks the learner to move the rook onto a star. The pictures do not show whether tapping and dragging both work.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.store.1353041020.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a phone the portrait and cards take the upper half and the full width board the lower half, with only three buttons between them. There is no move list or clock.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-1",
+        "dr-wolf.store.1353041020.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The product exists only as apps: iPhone and iPad from iOS 15, and Android with more than 10 million downloads. The Android listing also names Windows. There is no browser version on the website.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.doc.google-play",
+        "dr-wolf.doc.website"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The interface and lessons come in English, French, German and Spanish. New lessons such as the Sicilian Dragon are released in all four at once.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The teacher speaks his comments aloud so the learner can keep looking at the board. Gameplay and Sounds are two separate settings menus; the Android text says voice outside English is still to come.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store", "dr-wolf.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Teaching costs 5.99 to 6.99 dollars a month or 39.99 to 49.99 a year, with a family plan at 49.99 and a 30 day pass at 4.99. It unlocks commentary after the third game, all lessons, and unlimited hints and undos.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The learner gets three full taught games first. After that the teacher falls silent and the paid plan is offered, but plain games against him stay free.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither store marks the app as containing ads, and the listing explains income by subscription only. Reviewers describe the free version as free of ads.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["dr-wolf.doc.app-store", "dr-wolf.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "An account is optional. The policy describes use without registering and, for registered people, an email address that is itself optional. It names no social providers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The privacy policy covers people who are not registered and the listing gives three taught games before any purchase, so a first game needs no account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.privacy", "dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Release notes fixed a fault that stopped the teacher from moving when the connection was lost, which shows that a game is meant to go on without one. Which lessons work offline is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "There is no statistics tree. Openings are taught as lessons, and since version 3.17 the teacher plays the opening just studied in the next game so that it is practised.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing says topics are introduced while the learner plays, new vocabulary arrives gradually and the level can be chosen. A first lesson covers every piece for complete beginners.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.store.1353041020.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "One reviewer could not step back through a game after checkmate or during training. Later release notes add an Explore From Here mode, so some replay now exists.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["dr-wolf.doc.reviews", "dr-wolf.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A reviewer quotes wins, losses and draws at one level, so results are counted per level. No statistics screen appears in the pictures.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["dr-wolf.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.board-annotation.chess",
+      "feature": "board-annotation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "All arrows in the pictures are drawn by the teacher to explain threats and mates. No tool for the learner to draw is visible or described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.store.1353041020.screen-6",
+        "dr-wolf.store.1353041020.screen-7",
+        "dr-wolf.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "dr-wolf.quick-pairing.chess",
+      "feature": "quick-pairing",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither listing nor the website mentions playing against another person. The product is described only as games with the teacher.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.doc.google-play",
+        "dr-wolf.doc.website"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "dr-wolf.flow.first-lesson",
+      "journey": "learn-the-rules",
+      "title": "Learn how the pieces move",
+      "objective": "Go from knowing nothing to moving every piece.",
+      "game": "chess",
+      "features": [
+        "rules-teaching",
+        "structured-lessons",
+        "onboarding-guidance"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Lesson map of the app."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the lesson about the pieces.",
+          "result": "A title card with six piece drawings lies over the board and the lesson counts step 1 of 20.",
+          "evidence": ["dr-wolf.store.1353041020.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Read the short text beside the teacher.",
+          "result": "Two sentences say how the rook moves and ask for it to be put on a star.",
+          "evidence": ["dr-wolf.store.1353041020.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Move the piece onto the star.",
+          "result": "The lesson is carried out on the board itself; its reply is not pictured.",
+          "evidence": ["dr-wolf.store.1353041020.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Return to the lesson map.",
+          "result": "Lessons are joined by lines, with partial progress, points and a mastered tag for finished ones.",
+          "evidence": ["dr-wolf.store.1353041020.screen-3"]
+        },
+        {
+          "actor": "player",
+          "action": "Play a game with the teacher.",
+          "result": "He comments on moves by both sides and underlines new terms. After studying an opening he plays it in the next game.",
+          "evidence": [
+            "dr-wolf.store.1353041020.screen-1",
+            "dr-wolf.doc.app-store"
+          ]
+        }
+      ],
+      "branches": [
+        "Later groups cover tactics, openings and endgames; the full set needs a subscription."
+      ],
+      "completion": "Points on the map grow and the next lesson or a game follows.",
+      "recovery": ["Hint and take back stay under the portrait during a game."],
+      "strengths": [
+        "Each rule is used on the board right after it is read.",
+        "New words arrive in small doses during play."
+      ],
+      "friction": [
+        "Three games with comments are free, then the teacher is silent unless paid for."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.store.1353041020.screen-1",
+        "dr-wolf.store.1353041020.screen-2",
+        "dr-wolf.store.1353041020.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "dr-wolf.flow.taught-game",
+      "journey": "play-computer",
+      "title": "Play a game with comments",
+      "objective": "Play and understand each move.",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "in-game-assistant",
+        "move-help-in-play",
+        "computer-personalities",
+        "computer-difficulty"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Start of a game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Choose one of four teachers and a level.",
+          "result": "Each has a voice and style of its own.",
+          "evidence": [
+            "dr-wolf.store.1353041020.screen-5",
+            "dr-wolf.doc.app-store"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Move a piece.",
+          "result": "One to three short cards beside the portrait explain what the moves did.",
+          "evidence": [
+            "dr-wolf.store.1353041020.screen-1",
+            "dr-wolf.store.1353041020.screen-4"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press the question mark for a hint, or the arrow to take a move back.",
+          "result": "Both stay available under the portrait.",
+          "evidence": [
+            "dr-wolf.store.1353041020.screen-1",
+            "dr-wolf.doc.app-store"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Reach the end of the game.",
+          "result": "The teacher announces mate, draws the lines on the board and offers to take back the last move and try another.",
+          "evidence": ["dr-wolf.store.1353041020.screen-6"]
+        }
+      ],
+      "branches": [],
+      "completion": "The player tries again from before the mistake or ends the game.",
+      "recovery": ["A lost game can be reopened one move earlier."],
+      "strengths": [
+        "Defeat becomes a retry with the reason still on the board."
+      ],
+      "friction": ["The comments are free for three games only."],
+      "verification": "documented",
+      "evidence": [
+        "dr-wolf.doc.app-store",
+        "dr-wolf.store.1353041020.screen-1",
+        "dr-wolf.store.1353041020.screen-4",
+        "dr-wolf.store.1353041020.screen-5",
+        "dr-wolf.store.1353041020.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "dr-wolf.flow.past-mistakes",
+      "journey": "review-a-game",
+      "title": "Practise own mistakes",
+      "objective": "Turn errors of earlier games into exercises.",
+      "game": "chess",
+      "features": [
+        "game-analysis",
+        "puzzle-hints",
+        "puzzle-adaptive-difficulty"
+      ],
+      "preconditions": ["At least one earlier game with a mistake."],
+      "entryPoints": ["Training on past mistakes."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Play games with the teacher.",
+          "result": "Mistakes are kept for later.",
+          "evidence": ["dr-wolf.doc.website"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the training on past mistakes.",
+          "result": "A position from an own game appears with an arrow for the threat.",
+          "evidence": ["dr-wolf.store.1353041020.screen-7"]
+        },
+        {
+          "actor": "player",
+          "action": "Look for the better move, using the question mark if needed.",
+          "result": "The teacher reminds the player of the hint button.",
+          "evidence": ["dr-wolf.store.1353041020.screen-7"]
+        },
+        {
+          "actor": "player",
+          "action": "Go on with the forward arrow.",
+          "result": "Positions return at growing intervals.",
+          "evidence": [
+            "dr-wolf.store.1353041020.screen-7",
+            "dr-wolf.doc.website"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The mistake comes back later until it is mastered.",
+      "recovery": [],
+      "strengths": [
+        "The practice is always about the own play and never about a stranger."
+      ],
+      "friction": [
+        "There is no picture of a full review of one game from start to end."
+      ],
+      "verification": "documented",
+      "evidence": ["dr-wolf.doc.website", "dr-wolf.store.1353041020.screen-7"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "dr-wolf.gap.online-people",
+      "subject": "Play with other people",
+      "reason": "native-app-only",
+      "detail": "The listings describe a single learner and a teacher. Whether any menu inside the app leads to people cannot be confirmed without installing it.",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "disconnect-handling",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "leaderboards",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "in-game-chat",
+        "pass-and-play",
+        "premove-or-queue"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "dr-wolf.gap.inside-app",
+      "subject": "Screens only visible in the installed app",
+      "reason": "native-app-only",
+      "detail": "Store pictures and public pages do not show these screens or settings.",
+      "features": [
+        "time-to-first-move",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "primary-navigation",
+        "global-search",
+        "resume-prompt",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "rematch",
+        "draw-resign-abort",
+        "shareable-result",
+        "skill-rating",
+        "game-history",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "board-appearance",
+        "dark-appearance",
+        "turn-notifications",
+        "keyboard-play",
+        "screen-reader-play",
+        "colour-independence",
+        "reduced-motion",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "move-confirmation",
+        "clock-options",
+        "rule-variants"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 27444,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

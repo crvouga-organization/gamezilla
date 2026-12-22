@@ -1,0 +1,1339 @@
+{
+  "id": "ping-pong-fury",
+  "name": "Ping Pong Fury",
+  "url": "https://apps.apple.com/us/app/ping-pong-fury-table-tennis/id1484641433",
+  "summary": "A landscape table tennis game with live one against one matches, swipe strokes, ten arenas and collectable equipment that affects play.",
+  "category": "native-app",
+  "games": ["pong"],
+  "platforms": ["ios", "android", "windows"],
+  "priority": {
+    "relevance": 4,
+    "quality": 4,
+    "popularity": 4,
+    "innovation": 4,
+    "reason": "The best-known live ball duel on phones, with over ten million Android downloads. Its one-finger stroke and spin control and clean match view are the reference for touch play."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "One gesture sets position, timing, aim and spin, with no buttons on screen during a rally.",
+    "The match view shows only the score, so the ball stays readable in very different arenas.",
+    "Matches are short, to five points at launch, which suits quick phone sessions.",
+    "A guest can start without signing in and link Google, Facebook or Apple later.",
+    "Training mode lets players rehearse each stroke with better equipment before paying for it."
+  ],
+  "weaknesses": [
+    "Equipment changes performance, and reviewers report rivals with far stronger sets in the same arena.",
+    "Each match stakes virtual cash, so a losing run can lower what a player may enter.",
+    "An unlinked guest account cannot be recovered.",
+    "No play without a connection, and no bot match is described.",
+    "Emotes sit over the play area and reportedly cannot be turned off."
+  ],
+  "evidence": [
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-1",
+      "title": "London arena, store screenshot 1",
+      "description": "A blue London table seen from behind the near end with a free-floating bat and a rainbow arc left by the swing. A top banner shows both players with portrait and badge, the score 6 to 5 and the stake of 1,000.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-f882d38fcae318cd.webp",
+        "sha256": "f882d38fcae318cd5bf8f219db8aeabb0f7881b192a9b33ea1b3f1b331de5b32",
+        "dhash": "71f131f2e51b1a8f"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-2",
+      "title": "Rio arena, store screenshot 2",
+      "description": "A green table on a beach court seen at an angle; the ball is mid-flight with a thin trail, the rival bat is at the far end and a corner badge shows 9 to 7.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-c791912bf1414d5b.webp",
+        "sha256": "c791912bf1414d5b8570c8e283fe4685fa9efff4a0fdf52d62f1c063ad546157",
+        "dhash": "58ea9a7073139b8d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-3",
+      "title": "Berlin arena, store screenshot 3",
+      "description": "A dark table on a red floor; the ball has just bounced, leaving a ring on the table and coloured swing lines, with the score 4 to 2 in the corner.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-1d9748784aa8089e.webp",
+        "sha256": "1d9748784aa8089ea43bc4b3412255e822185258cdf69b61663b76af6d91b412",
+        "dhash": "c972729d92362ece"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-4",
+      "title": "Miami arena, store screenshot 4",
+      "description": "A sunny street court with a pale table, an orange ball and a yellow striped bat handle; the score reads 10 to 9.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-903003a35667e9f2.webp",
+        "sha256": "903003a35667e9f22187adecc9180de43af4a3352b3b8702da3e060d3bd48fdd",
+        "dhash": "28210732f1b21796"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-5",
+      "title": "Delhi arena, store screenshot 5",
+      "description": "A purple hall with a dark red table; a red bat is held at the left while the ball passes, a bounce ring stays on the table and the score is 1 to 2.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-e7f214d828d11ab7.webp",
+        "sha256": "e7f214d828d11ab71b15b7cf7de37d41f46856828e0b7555b7a470534d41be0d",
+        "dhash": "b0ba92f3b2535949"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-6",
+      "title": "New York arena, store screenshot 6",
+      "description": "A night court with string lights and a red table; the bat is reached far to the right and the score is 6 to 5.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-9b83952c850a2328.webp",
+        "sha256": "9b83952c850a2328ab0895dfc6f3d6c6564122ba2e2026a85c9685b404b032d6",
+        "dhash": "e3e0e49933f249c9"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.store.1484641433.screen-7",
+      "title": "Tokyo arena, store screenshot 7",
+      "description": "A red court with lantern-lit stalls and a white table; an orange ball leaves the far side at 0 to 2.",
+      "url": "https://apps.apple.com/us/app/id1484641433",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ping-pong-fury-df2bd40add79cf01.webp",
+        "sha256": "df2bd40add79cf0159271333266cb587347e2b836d9355be485624d4b463bdd2",
+        "dhash": "b69ab876320d0d8c"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.doc.appstore",
+      "title": "App Store listing",
+      "description": "Describes real-time matches, swipe and spin gestures, a world tour of ten arenas, equipment, friends, a season pass and training; lists thirteen languages, purchase prices and frequent dated versions.",
+      "url": "https://apps.apple.com/us/app/ping-pong-fury-table-tennis/id1484641433",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "ping-pong-fury.doc.appstore-story",
+      "title": "App Store editorial story",
+      "description": "Apple describes fast online matches at venues around the world and explains that a circular swipe against the shot direction adds spin.",
+      "url": "https://apps.apple.com/us/story/id1559798139",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "ping-pong-fury.doc.googleplay",
+      "title": "Google Play listing",
+      "description": "The Android and Windows edition contains ads and random-item purchases, has over ten million downloads and a 4.6 rating, and shows recent player reviews.",
+      "url": "https://play.google.com/store/apps/details?id=uk.co.yakuto.PingPongKing",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "ping-pong-fury.doc.site",
+      "title": "Official site",
+      "description": "A one-page site with pictures, trailer, store links and short claims: intuitive swipe control, worldwide real-time opponents and twelve leagues.",
+      "url": "http://www.pingpongfury.com/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "ping-pong-fury.doc.help-account",
+      "title": "Help centre: saving a guest account",
+      "description": "Read as search extracts: guest accounts can be linked to Google, Facebook or Apple from Settings, then Account, and cannot be recovered if lost.",
+      "url": "https://support.yaku.to/hc/en-gb/articles/31993701515537-Why-and-how-to-save-a-Guest-Account",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help centre answers automated visitors with a challenge page, so only search extracts were read."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.doc.help-guides",
+      "title": "Help centre: game guides index",
+      "description": "Read as search extracts: article titles cover saving a guest account, finding the user ID, pod queuing and what happens when a player shares a unique link.",
+      "url": "https://support.yaku.to/hc/en-gb/sections/10624404082065-Game-Guides",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Only titles were visible in search extracts; the site refuses automated visitors."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.doc.review-gamezebo",
+      "title": "Launch review by a games site",
+      "description": "Describes first-person play with a hovering bat, matches to five points, cash wagers, pods of equipment cards, fans that raise league rank, adverts and a season pass.",
+      "url": "https://www.gamezebo.com/2021/03/18/ping-pong-fury-review-table-tennis-with-a-growl/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Written at the 2021 launch; details may have changed."]
+    },
+    {
+      "id": "ping-pong-fury.doc.review-commonsense",
+      "title": "Family review",
+      "description": "Notes short matches to five points, a deciding-point notice, crowd and ball sounds, tips released with new arenas, optional reward ads, courtside promotions and purchases up to 99.99 dollars.",
+      "url": "https://www.commonsensemedia.org/app-reviews/ping-pong-fury",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Third-party review, not dated on the text read."]
+    },
+    {
+      "id": "ping-pong-fury.doc.reviews",
+      "title": "Player reviews on the stores",
+      "description": "Players praise the physics and criticise opponents with far better equipment, tracking slips, an emote bar that cannot be hidden, courtside adverts and repeated rewards.",
+      "url": "https://play.google.com/store/apps/details?id=uk.co.yakuto.PingPongKing&showAllReviews=true",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Opinions of individual players from 2021 to 2026."]
+    }
+  ],
+  "observations": [
+    {
+      "id": "ping-pong-fury.realtime-responsiveness.pong",
+      "feature": "realtime-responsiveness",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Matches are played live, one against one, and an internet connection is required throughout. No latency method is published. A 2022 player review says the bat sometimes stops following the finger during a rally.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore", "ping-pong-fury.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Network feel was not tested."],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.arcade-controls.pong",
+      "feature": "arcade-controls",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One finger does everything: the bat follows it, a swipe hits, and direction and curve of the swipe set aim, spin and chop. Apple explains that a circular swipe against the shot direction adds spin; the screen carries no buttons during a rally.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.appstore-story",
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The bat floats in the scene and is moved by dragging anywhere on the screen, so position, timing and stroke are one gesture.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.review-gamezebo",
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The swing leaves a coloured arc, a bounce leaves a ring on the table and the ball a thin trail. Reviews add crowd cheers after a point, a notice at the deciding point and a large victory word.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-3",
+        "ping-pong-fury.store.1484641433.screen-5",
+        "ping-pong-fury.doc.review-commonsense"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.arcade-power-ups.pong",
+      "feature": "arcade-power-ups",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "No pickups appear during a rally. Lasting equipment such as blades, rubbers, balls and shoes changes the player statistics instead, and cards from pods upgrade it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.review-gamezebo"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.rule-variants.pong",
+      "feature": "rule-variants",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The standard match is first to five points at launch, later images show scores up to 10 to 9, and a training mode lets players practise each shot with high-end equipment.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.review-gamezebo",
+        "ping-pong-fury.store.1484641433.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The point target per arena is not stated."],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.player-counts.pong",
+      "feature": "player-counts",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Every image and description is one against one; doubles are neither shown nor mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-2",
+        "ping-pong-fury.store.1484641433.screen-6",
+        "ping-pong-fury.doc.appstore"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.quick-pairing.pong",
+      "feature": "quick-pairing",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The main mode pairs the player with an online opponent for a chosen arena, each paying the same stake of virtual cash and the winner taking it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.review-gamezebo",
+        "ping-pong-fury.store.1484641433.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.skill-based-pairing.pong",
+      "feature": "skill-based-pairing",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Wins earn fans, and fans unlock arenas with stronger opponents and larger stakes, so arena acts as a skill band. Reviewers complain that rivals with two to four times better equipment appear in the same arena.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.appstore", "ping-pong-fury.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Progress is counted in fans won during a season rather than a published rating, and the site speaks of twelve leagues.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore", "ping-pong-fury.doc.site"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing names leaderboards in general and a separate friends leaderboard.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players can invite and challenge friends and compare themselves on a friends leaderboard; the help centre explains where to copy the user ID in Settings.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.help-guides"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.invite-by-link.pong",
+      "feature": "invite-by-link",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The help centre has articles on sharing a unique link and on a link that does not work, which points to link invitations, but whether it opens a match or only adds a friend could not be read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.help-guides"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.invite-without-account.pong",
+      "feature": "invite-without-account",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "A friend needs the installed app; no browser play is offered on the site or in the listings. Guest accounts mean no sign-up is needed after installing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.site",
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.help-account"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.private-game.pong",
+      "feature": "private-game",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing offers matches against invited friends beside the public arenas.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A guest account is made without sign-in; the help centre urges players to link it later because guest progress is lost with the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.help-account"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A guest account can be linked to Google, Facebook or Apple through Settings, then Account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.help-account"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Linking turns the existing guest account into a saved one, so progress continues. A guest account that was never linked cannot be recovered by support.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.help-account"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Linking an account to Google, Facebook or Apple is described as the way to keep progress; one reviewer who reinstalled without it lost equipment.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.help-account",
+        "ping-pong-fury.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Newcomers get a brief introduction to basic strokes, and further techniques such as counter spin are explained and practised as new arenas are reached.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.review-commonsense"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Technique tips are tied to milestones: the player reads a short explanation, then tries the move. A family review finds that some tips arrive long after they would have helped.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.review-commonsense"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Training mode covers each shot separately and lets the player try stronger equipment; it is practice by stroke rather than a graded course.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.computer-opponent.pong",
+      "feature": "computer-opponent",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The listing stresses real opponents and offers training without calling it a match against software. Google Play tags include single player, but no bot match is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.googleplay"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Communication is limited to preset emotes in a bar at the bottom and about seven phrases before the match, and one 2026 reviewer objects that it cannot be hidden.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Each season players win fans to unlock ten arenas, collect prizes that grow with the arena, and climb a season pass with free and paid rewards; pods hold equipment cards to collect and upgrade.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.review-gamezebo"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each arena has its own table, floor, crowd and light, among them London, Rio, Berlin, Miami, Delhi, New York and Tokyo, and bats, handles and balls differ in colour.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-2",
+        "ping-pong-fury.store.1484641433.screen-3",
+        "ping-pong-fury.store.1484641433.screen-4",
+        "ping-pong-fury.store.1484641433.screen-5",
+        "ping-pong-fury.store.1484641433.screen-6",
+        "ping-pong-fury.store.1484641433.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A family review describes crowd cheers after points and a realistic knock when ball meets table. Sound controls and vibration are not described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.review-commonsense"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The App Store lists thirteen languages including English, French, German, Japanese, Korean, Turkish, Russian and both forms of Chinese.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing states that an internet connection is required to play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free on iPhone, iPad and Android, with a Windows edition through Google Play. Version 1.68.0 appeared in December 2026 and versions follow every one to three months; ratings are 4.7 from 38,000 on iOS and 4.6 from over 200,000 on Android.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.googleplay"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Play is in landscape with the table centred and only the score at the edge, either a slim corner badge or a full banner with names and stake, leaving the rest free for the finger.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-2",
+        "ping-pong-fury.store.1484641433.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The iOS app also supports iPad and Google Play lists tablet and desktop, always as a landscape scene; no layout made for large screens is shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.googleplay",
+        "ping-pong-fury.store.1484641433.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Google Play marks the app as containing ads. Reviewers report an ad after four or five early matches, optional reward ads and courtside boards that promote products during play.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.googleplay",
+        "ping-pong-fury.doc.reviews",
+        "ping-pong-fury.doc.review-commonsense"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Free to install. Listed purchases include a gold season pass at 4.99 dollars, a pass bundle at 7.99, currency packs from 2.99 and equipment offers from 0.99 to 3.99, and the store labels random paid items.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "No mode is locked behind payment, but each match costs virtual cash, upgrades grow expensive and cash or gems can be bought. A launch review found patience enough; later player reviews call top equipment out of reach without paying.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.review-gamezebo",
+        "ping-pong-fury.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Players can only send presets, which removes free-text abuse. The store pages mention no block or report control.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.reviews", "ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The App Store page says the developer has not declared any supported accessibility features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.scheduled-tournaments.pong",
+      "feature": "scheduled-tournaments",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Seasons are the only timed competition in the listing. A 2025 reviewer asks for tournaments to be added, which suggests none existed then.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["ping-pong-fury.doc.appstore", "ping-pong-fury.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A guest account avoids sign-up, and play begins with a short introduction to strokes before the first arena; the number of screens was not counted.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.help-account",
+        "ping-pong-fury.doc.review-commonsense"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Only touch gestures are described, although Google Play also offers the game on Windows.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.googleplay"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.computer-difficulty.pong",
+      "feature": "computer-difficulty",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No opponent strength setting is described; difficulty follows the arena a player enters.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Ball and table always contrast strongly in brightness, and an orange ball is used on pale tables; no colour-blind option is mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-4",
+        "ping-pong-fury.store.1484641433.screen-7",
+        "ping-pong-fury.store.1484641433.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The match banner shows a portrait, name and ranking badge for both players, and Settings shows a user ID to copy. A full profile page is not shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.doc.help-guides"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No search is mentioned in the listings or guide titles; friends are found by user ID or link.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.help-guides"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.unrated-choice.pong",
+      "feature": "unrated-choice",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Friend matches and training sit beside the arenas that earn or cost fans and cash; whether friend matches affect progress is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["ping-pong-fury.doc.appstore"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "ping-pong-fury.pass-and-play.pong",
+      "feature": "pass-and-play",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the listings nor the images show two people on one device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.googleplay",
+        "ping-pong-fury.store.1484641433.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "ping-pong-fury.flow.arena-match",
+      "journey": "find-opponent",
+      "title": "Enter an arena match",
+      "objective": "Play a live opponent for a stake.",
+      "game": "pong",
+      "features": [
+        "quick-pairing",
+        "skill-based-pairing",
+        "arcade-controls",
+        "realtime-responsiveness"
+      ],
+      "preconditions": ["An internet connection and enough virtual cash."],
+      "entryPoints": ["Arena choice."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Choose an arena that is unlocked.",
+          "result": "Each arena has a stake of virtual cash that both players pay.",
+          "evidence": [
+            "ping-pong-fury.doc.appstore",
+            "ping-pong-fury.doc.review-gamezebo"
+          ]
+        },
+        {
+          "actor": "system",
+          "action": "Pair the player with someone online.",
+          "result": "The banner names both players with portrait and badge and shows the stake.",
+          "evidence": [
+            "ping-pong-fury.doc.appstore",
+            "ping-pong-fury.store.1484641433.screen-1"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Swipe to hit the ball.",
+          "result": "The bat follows the finger, and the curve of the swipe gives spin.",
+          "evidence": [
+            "ping-pong-fury.doc.appstore",
+            "ping-pong-fury.doc.appstore-story"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play to the target score.",
+          "result": "The launch review counts five points; later pictures show scores up to ten.",
+          "evidence": [
+            "ping-pong-fury.doc.review-gamezebo",
+            "ping-pong-fury.store.1484641433.screen-4"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Win.",
+          "result": "The winner takes the stake and gains fans, which open further arenas.",
+          "evidence": [
+            "ping-pong-fury.doc.review-gamezebo",
+            "ping-pong-fury.doc.appstore"
+          ]
+        }
+      ],
+      "branches": [
+        "Friends can be invited to a match beside the arenas.",
+        "A training mode practises each stroke."
+      ],
+      "completion": "Cash and fans change and the next match can be entered.",
+      "recovery": [],
+      "strengths": [
+        "One finger covers the whole match, so nothing has to be learned before the first ball."
+      ],
+      "friction": [
+        "A loss costs the stake.",
+        "Reviewers meet rivals with far better equipment in the same arena."
+      ],
+      "verification": "reported",
+      "evidence": [
+        "ping-pong-fury.doc.appstore",
+        "ping-pong-fury.doc.appstore-story",
+        "ping-pong-fury.doc.review-gamezebo",
+        "ping-pong-fury.store.1484641433.screen-1",
+        "ping-pong-fury.store.1484641433.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Assembled from the store text, pictures and an independent review; no picture shows the menus or the search."
+      ]
+    },
+    {
+      "id": "ping-pong-fury.flow.save-guest",
+      "journey": "create-account",
+      "title": "Turn a guest into a saved account",
+      "objective": "Keep progress when the phone changes.",
+      "game": null,
+      "features": [
+        "guest-play",
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "cross-device-sync"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Settings, Account."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Play as a guest.",
+          "result": "No sign-in is needed.",
+          "evidence": ["ping-pong-fury.doc.help-account"]
+        },
+        {
+          "actor": "player",
+          "action": "Open Settings and then Account.",
+          "result": "Google, Facebook and Apple are offered for linking.",
+          "evidence": ["ping-pong-fury.doc.help-account"]
+        },
+        {
+          "actor": "player",
+          "action": "Link one of them.",
+          "result": "The guest account becomes a saved one with its progress.",
+          "evidence": ["ping-pong-fury.doc.help-account"]
+        }
+      ],
+      "branches": [],
+      "completion": "The same progress can be reached after signing in elsewhere.",
+      "recovery": [
+        "A guest account that was never linked cannot be recovered."
+      ],
+      "strengths": ["Nothing is lost when moving from guest to account."],
+      "friction": [
+        "The step sits in the settings, and one reviewer lost equipment by reinstalling without it."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "ping-pong-fury.doc.help-account",
+        "ping-pong-fury.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read as search extracts, because the help centre refuses automated visitors."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "ping-pong-fury.gap.app",
+      "subject": "Menus, settings, waiting, result and error screens inside the app.",
+      "reason": "native-app-only",
+      "detail": "The app was not installed. Store pages, the site, two reviews, an editorial story and help extracts were read and none shows these screens.",
+      "features": [
+        "primary-navigation",
+        "resume-prompt",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "move-help-in-play",
+        "waiting-experience",
+        "move-confirmation",
+        "legal-move-guidance",
+        "dark-appearance",
+        "reduced-motion",
+        "error-clarity",
+        "perceived-load-speed",
+        "turn-notifications",
+        "in-game-assistant",
+        "daily-puzzle",
+        "streaks",
+        "game-history",
+        "personal-statistics",
+        "replay-viewer",
+        "shareable-result",
+        "activity-feed",
+        "computer-personalities"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "ping-pong-fury.gap.online",
+      "subject": "Behaviour of live matches with another person.",
+      "reason": "opponent-required",
+      "detail": "Needs a live stranger or a second installed app; the help centre refuses automated visitors, so its answers on matches could not be read.",
+      "features": [
+        "public-open-games",
+        "rematch",
+        "draw-resign-abort",
+        "disconnect-handling",
+        "low-population-fallback",
+        "reconnect-recovery",
+        "live-spectating",
+        "room-presence",
+        "shared-room",
+        "voice-or-video"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "ping-pong-fury.gap.community",
+      "subject": "Groups and player-run events.",
+      "reason": "automation-refused",
+      "detail": "Store pages do not mention them and the official help centre shows a challenge page to automated visitors.",
+      "features": ["clubs-or-groups", "player-made-tournaments"],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 38399,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

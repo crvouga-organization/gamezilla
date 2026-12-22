@@ -56,3 +56,29 @@ test('review stays anchored after the changing rematch choices', () => {
   );
   expect(review).toHaveAttribute('data-kind', 'board-tool');
 });
+
+// regression: rematch-offer-shifts-result-command-bar
+test('accepting a rematch keeps its visible label concise and holds the rematch slot across offer, offered and answer', () => {
+  const view = mountScreen({ stage: 'finished', props: { game: FINISHED } });
+  const dialog = screen.getByRole('dialog', { name: 'Game over' });
+  expect(
+    within(dialog).getByRole('group', { name: 'What next' })
+  ).toHaveAttribute('data-phase', 'rematch-available');
+
+  view.set({ game: { ...FINISHED, rematch: 'offered' } });
+  expect(
+    within(dialog).getByRole('group', { name: 'What next' })
+  ).toHaveAttribute('data-phase', 'rematch-available');
+
+  view.set({ game: { ...FINISHED, rematch: 'answer' } });
+  const accept = within(dialog).getByTestId('multiplayer-accept-rematch');
+  expect(accept.textContent).toBe('Accept the multiplayer rematch');
+  const hidden = accept.querySelector('.sr-only')?.textContent ?? '';
+  expect(hidden).toContain('the multiplayer rematch');
+  const visible = accept.textContent.replace(hidden, '').trim();
+  expect(accept.textContent).toContain(visible);
+  expect(visible).toBe('Accept');
+  expect(
+    within(dialog).getByRole('group', { name: 'What next' })
+  ).toHaveAttribute('data-phase', 'answer');
+});

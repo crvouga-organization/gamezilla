@@ -80,7 +80,7 @@ function imageProblems(
   facts: RepositoryFacts
 ): string[] {
   const image = evidence.image;
-  if (image === null || image.storage === 'withheld') return [];
+  if (image === null) return [];
   if (!facts.exists(image.path)) return [`${at}: ${image.path} is missing`];
   return facts.digest(image.path) === image.sha256
     ? []
@@ -348,6 +348,21 @@ function taxonomyProblems(taxonomy: Taxonomy, index: Index): string[] {
   ];
 }
 
+function audienceProblems(knowledge: Knowledge): string[] {
+  const rule = knowledge.policy.audience;
+  return knowledge.competitors
+    .filter(({ audience }) => {
+      const { storeRatings, androidDownloads, siteRank, exception } = audience;
+      return !(
+        exception !== null ||
+        (storeRatings ?? 0) >= rule.minimumStoreRatings ||
+        (androidDownloads ?? 0) >= rule.minimumAndroidDownloads ||
+        (siteRank ?? Number.POSITIVE_INFINITY) <= rule.maximumSiteRank
+      );
+    })
+    .map((entry) => `${entry.id}: has too small an audience to be a rival`);
+}
+
 function growthProblems(
   knowledge: Knowledge,
   facts: RepositoryFacts
@@ -357,7 +372,7 @@ function growthProblems(
   const used = new Set(
     [...knowledge.competitors, knowledge.ours].flatMap((owner) =>
       owner.evidence.flatMap((entry) =>
-        entry.image?.storage === 'repository' ? [entry.image.path] : []
+        entry.image === null ? [] : [entry.image.path]
       )
     )
   );
@@ -393,6 +408,7 @@ export function knowledgeProblems(
     ),
     ...oursProblems(knowledge, index, facts),
     ...opportunityProblems(knowledge, index),
+    ...audienceProblems(knowledge),
     ...growthProblems(knowledge, facts),
   ];
 }

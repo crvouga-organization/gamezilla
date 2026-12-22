@@ -21,7 +21,7 @@ import {
   removeFile,
   writeAtomically,
 } from '../src/repository-files';
-import { CACHE, KNOWLEDGE, REPO, repositoryFacts } from './workspace';
+import { KNOWLEDGE, REPO, repositoryFacts } from './workspace';
 
 export function allPages(knowledge: Knowledge): Page[] {
   return [...overviewPages(knowledge), ...recordPages(knowledge)];
@@ -76,28 +76,4 @@ export function writeDocumentation(pages: readonly Page[]): string {
     writeAtomically(join(REPO, entry.path), entry.text)
   );
   return `${String(pages.length)} pages, ${String(written.length)} updated`;
-}
-
-export function writeGallery(knowledge: Knowledge): string {
-  const owners = [
-    { name: 'Ours', evidence: knowledge.ours.evidence },
-    ...knowledge.competitors,
-  ];
-  const sections = owners.flatMap((owner) => {
-    const shown = owner.evidence.flatMap((entry) => {
-      const { image } = entry;
-      if (image === null) return [];
-      const path =
-        image.storage === 'repository'
-          ? join(REPO, image.path)
-          : join(CACHE, 'evidence', `${image.sha256}.webp`);
-      return existsSync(path)
-        ? [`### ${entry.id}\n\n![${entry.id}](${path})\n\n${entry.description}`]
-        : [];
-    });
-    return shown.length === 0 ? [] : [`## ${owner.name}`, ...shown];
-  });
-  const path = join(CACHE, 'GALLERY.md');
-  writeAtomically(path, `# Evidence gallery\n\n${sections.join('\n\n')}\n`);
-  return path;
 }

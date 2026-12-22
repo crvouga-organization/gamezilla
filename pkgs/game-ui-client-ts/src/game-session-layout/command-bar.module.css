@@ -108,6 +108,7 @@
   }
   & :global([data-phase="rematch-available"])::after {
     content: "";
+    order: -1;
     padding-inline: var(--ui-space-1);
     border-inline: 1px solid transparent;
     flex: 1 1 0;
@@ -187,6 +188,14 @@
     & :global(.btn[data-kind="board-tool"]) {
       flex: 0 0 4rem;
     }
+    &
+      :global([data-phase])
+      > :global(
+        .btn:not([data-kind="board-tool"]):not([data-bar-overflow="true"])
+      ) {
+      order: -1;
+      flex: 1 1 0;
+    }
     &:has(:global(.btn[data-has-icon="true"]))
       :global(.btn:not([data-has-icon="true"])) {
       flex-grow: 2;
@@ -254,7 +263,11 @@
       flex: 1 1 32%;
     }
     & .primary :global(.btn) {
+      min-height: 3.5rem;
       padding-inline: var(--ui-space-1);
+      @media (max-height: 560px) {
+        min-height: var(--ui-control-size-md);
+      }
       & p {
         font-size: var(--ui-text-caption-size);
         line-height: 1.15;

@@ -15,8 +15,7 @@
         "$TURBO_DEFAULT$",
         "!**/*.md",
         "$TURBO_ROOT$/turbo-platform-key.json",
-        "$TURBO_ROOT$/docs/competitive-intelligence/**",
-        "$TURBO_ROOT$/docs/ui-inspo/**"
+        "$TURBO_ROOT$/docs/competitive-intelligence/**"
       ],
       "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
       "outputLogs": "errors-only",

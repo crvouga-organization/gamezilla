@@ -1,0 +1,1958 @@
+{
+  "id": "nyt-crossplay",
+  "name": "NYT Crossplay",
+  "url": "https://www.nytimes.com/games/crossplay",
+  "summary": "A calm two player word tile app from the New York Times with games over days, its own scoring rules, live word checking, chat and a written computer review of each game.",
+  "category": "native-app",
+  "games": ["word-tiles"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 4,
+    "reason": "A polished entry from January 2026 in exactly the word tiles category, with 252 thousand App Store ratings in its first year and the clearest game review among these rivals."
+  },
+  "access": {
+    "automation": "manual-only",
+    "note": "The game belongs to the New York Times, whose robots rules exclude our agents from the whole site. No page of that site or its help centre was opened. Facts come from the store listings and pictures, independent articles and search extracts."
+  },
+  "strengths": [
+    "A laid word is confirmed with an outline, a check mark and its points before Play.",
+    "The game review explains luck and skill in written sentences and rates highlighted moves.",
+    "Both players get one last turn when the bag is empty, and leftovers cost nothing.",
+    "History replays a game move by move with a dictionary button on each word.",
+    "The board screen stays plain, with four labelled actions and no coins or boosts."
+  ],
+  "weaknesses": [
+    "An account is needed before the first game, even against the computer.",
+    "Strangers often stop playing, and a turn may take seven days.",
+    "The gap between medium and hard computer play is reported as too wide.",
+    "Store labels and reviewers contradict the promise of no advertisements.",
+    "The last word is described in a sentence but, by one review, not highlighted on the board.",
+    "There is no browser version, shared-device play or game for more than two."
+  ],
+  "evidence": [
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-1",
+      "title": "NYT Crossplay: Word Games, store screenshot 1",
+      "description": "Two phones with a game in progress. The word being laid is dark blue inside a green outline with a check mark and an 18 point badge; a bag icon says 15, and More, Swap, Recall and Play line the bottom.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-72c6aa5e751ea307.webp",
+        "sha256": "72c6aa5e751ea307691ed67a0810cdd656067932b27f64ae65614512ee52df94",
+        "dhash": "068f6c36563cd861"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-2",
+      "title": "NYT Crossplay: Word Games, store screenshot 2",
+      "description": "A computer game at medium level, 173 to 143 with 40 letters in the bag, a line telling which word the player made for 75 points, a praise callout, a chat icon and squares labelled 2L, 3L, 2W and 3W.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-4c437f9224d6f19e.webp",
+        "sha256": "4c437f9224d6f19e7ca932d0f5b2b870f379e5949e410c5e3486d340650857a1",
+        "dhash": "c0e89b8dace3d3dc"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-3",
+      "title": "NYT Crossplay: Word Games, store screenshot 3",
+      "description": "A game against a person at 75 to 62 with the board zoomed in, a line naming the opponent word and its 18 points, and a new word outlined with a check and a value of 5.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-88a301d90add799a.webp",
+        "sha256": "88a301d90add799a8ccd17dedb542a8aba521eca6fae3be14efacd5a69b267c9",
+        "dhash": "f8e686368b46b7f8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-4",
+      "title": "NYT Crossplay: Word Games, store screenshot 4",
+      "description": "The start of a match: two illustrated portraits either side of a versus mark, a Start game button and further portraits around them.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-117fbcf16cbc85a2.webp",
+        "sha256": "117fbcf16cbc85a2dee3ef91d77c0fb39e630eca68e3a66c14f240f23313fe7a",
+        "dhash": "f0ccc8eccccccce0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-5",
+      "title": "NYT Crossplay: Word Games, store screenshot 5",
+      "description": "A game review with short written paragraphs on luck and skill, each with a four step meter, a small robot, and a list of highlighted moves with ratings from solid to amazing and Back and Next buttons.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-dd8094c758720af9.webp",
+        "sha256": "dd8094c758720af916a074ba8f7fe5f21dfcab740b704f12829f3f81adf12c48",
+        "dhash": "cccee9fadad2f8e8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-6",
+      "title": "NYT Crossplay: Word Games, store screenshot 6",
+      "description": "A dictionary sheet over the game with a search field, definitions and pronunciation, naming the tournament word list as its source.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "guide",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-e55fdbb5a5b1e771.webp",
+        "sha256": "e55fdbb5a5b1e7714e4234a9993716aedc24991b4fa7def27fa879da38b630f3",
+        "dhash": "0f4de0e8f8b8c8cc"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-7",
+      "title": "NYT Crossplay: Word Games, store screenshot 7",
+      "description": "A game history sheet against the computer: the board with the chosen move highlighted, a list of moves with points and a Dictionary button for each.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "history",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-119076661957bf0c.webp",
+        "sha256": "119076661957bf0c41fecfc824c489f0cccf473ae98bc5b90462c8abc293137d",
+        "dhash": "0b96a6ca5c5eece8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.store.6615086509.screen-8",
+      "title": "NYT Crossplay: Word Games, store screenshot 8",
+      "description": "A statistics page: 83 wins and 67 losses as a bar, best game score 241, 643 words played, the best move with its tiles, and a record against one friend.",
+      "url": "https://apps.apple.com/us/app/id6615086509",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1298
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "stats",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-crossplay-d856efa9d192ae19.webp",
+        "sha256": "d856efa9d192ae19355ee77d904ed8b514cf9f8789a7c8bd761e648c1bfe1929",
+        "dhash": "c8cc92868cb2c8e8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.doc.app-store",
+      "title": "App Store listing",
+      "description": "Listing text, version notes, price list, advertising label and rating of the iOS app.",
+      "url": "https://apps.apple.com/us/app/nyt-crossplay-word-games/id6615086509",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Android listing with features, advertising label, install band and recent player reviews.",
+      "url": "https://play.google.com/store/apps/details?id=com.nytimes.wordgame",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.search.help",
+      "title": "Search extracts of the publisher help pages",
+      "description": "Short extracts of the publisher Crossplay help and conduct pages as a search engine returned them: account, start game screen, matching and opting in, accepting or declining, time limit, cancelling, resigning, adding friends, computer levels, game review and chat controls.",
+      "url": "https://thenewyorktimeshelpcenter.helpjuice.com/crossplay-app",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site was not opened; only search extracts were read."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.press.techcrunch",
+      "title": "TechCrunch launch article",
+      "description": "Launch report describing matching, advertising for free players and the computer review.",
+      "url": "https://techcrunch.com/2026/01/21/nyt-games-scrabble-like-game-crossplay-is-a-dream-come-true/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.press.swipe",
+      "title": "Swipe review",
+      "description": "Independent review from February 2026, updated in September, on rules, opponents, highlighting and missing modes.",
+      "url": "https://swipemag.app/nyt-crossplay-review/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.press.parade-how-to",
+      "title": "How to play article",
+      "description": "Launch guide quoting the game team on simultaneous games, the final turn and the friend leaderboard, with early player comments.",
+      "url": "https://www.aol.com/articles/york-times-releasing-game-crossplay-180417411.html",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.press.parade-tips",
+      "title": "Strategy article",
+      "description": "Article quoting the game team on chat, computer levels and the game review for subscribers.",
+      "url": "https://www.aol.com/articles/win-every-round-crossplay-nyt-011000719.html",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.press.whistleout",
+      "title": "WhistleOut review",
+      "description": "Independent review updated in June 2026 on the account, letter values, word list, review and advertising.",
+      "url": "https://www.whistleout.com/CellPhones/Apps/nyt-crossplay-app",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-crossplay.press.droid-gamers",
+      "title": "Droid Gamers launch note",
+      "description": "Android launch note on scoring, the last round and what computer games do not record.",
+      "url": "https://www.droidgamers.com/news/new-york-times-crossplay/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "nyt-crossplay.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "A free publisher account is needed before playing, whether or not the player subscribes.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.whistleout",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players register or log in with an email address and password for the publisher account that its other products use.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Other login buttons may exist and were not seen."],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No guest state exists to carry over, because an account is needed first.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.whistleout",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Logging in brings progress and statistics to other devices, except that computer games are neither saved across devices nor counted.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.press.droid-gamers"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Account creation comes first, then Start game on the Play tab, where the player picks a friend, a suggested match or, lower on the page, a computer level.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A short set of seven instruction cards introduces the rules, and a player complains that they never say which words are allowed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A Play tab holds new games, games in progress and suggested matches; other destinations are friends, statistics and settings.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The Play tab lists ongoing games and shows whose turn it is.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The app contains one game; the other puzzles of the publisher live in a separate app.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.whistleout",
+        "nyt-crossplay.press.parade-how-to"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Starting a game means choosing an opponent or one of three computer levels; no clock, board or word list choice is described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help", "nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The app suggests ready matches on the Play tab, drawn from friends, other players or a computer opponent.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.computer-opponent.word-tiles",
+      "feature": "computer-opponent",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Solo games against the computer are part of the app and can be cancelled at any time without a loss.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.store.6615086509.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.computer-difficulty.word-tiles",
+      "feature": "computer-difficulty",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Three levels are offered, easy, medium and hard; players report that medium is won easily while hard is nearly always lost.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.doc.google-play",
+        "nyt-crossplay.press.parade-tips"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.computer-personalities.word-tiles",
+      "feature": "computer-personalities",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The computer game picture shows only a level name for the opponent, and the review robot is a teacher and not a set of rivals.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.store.6615086509.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.pass-and-play.word-tiles",
+      "feature": "pass-and-play",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "An independent review states that there is no pass and play mode.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.press.swipe"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Pictures of the board show More, Swap, Recall and Play and no hint; advice arrives after the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.invite-by-link.word-tiles",
+      "feature": "invite-by-link",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Friends are added with a link or a QR code, which opens the app store when the app is missing; the link connects people and is not described as opening a game.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.invite-without-account.word-tiles",
+      "feature": "invite-without-account",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "An invited friend needs both the app and an account to play.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.press.whistleout"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.private-game.word-tiles",
+      "feature": "private-game",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A game can be started directly with a chosen friend from the friend list.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store", "nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.public-open-games.word-tiles",
+      "feature": "public-open-games",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Instead of an open list, players who opt in to matching appear as suggestions with statistics that can be checked first.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.correspondence-play.word-tiles",
+      "feature": "correspondence-play",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Turns are taken over days with up to 30 games at once and a seven day limit for each turn.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.parade-how-to",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.rematch.word-tiles",
+      "feature": "rematch",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The review, history and statistics pictures show no rematch control.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-5",
+        "nyt-crossplay.store.6615086509.screen-7",
+        "nyt-crossplay.store.6615086509.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.draw-resign-abort.word-tiles",
+      "feature": "draw-resign-abort",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The More menu offers Cancel before the first move is made and Resign afterwards, which counts as a loss.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.disconnect-handling.word-tiles",
+      "feature": "disconnect-handling",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A turn not taken within seven days ends the game as an automatic resignation.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.quick-pairing.word-tiles",
+      "feature": "quick-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The app matches a player with a random opponent on request, for those who have opted in to matching.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store", "nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.skill-based-pairing.word-tiles",
+      "feature": "skill-based-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher promises equal opponents, and a reviewer found that skill is considered but not whether people keep playing.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.doc.app-store", "nyt-crossplay.press.swipe"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.waiting-experience.word-tiles",
+      "feature": "waiting-experience",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Other games, computer play, a word of the day and suggested matches fill the time; a reviewer describes many matches abandoned by strangers.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.doc.app-store", "nyt-crossplay.press.swipe"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.low-population-fallback.word-tiles",
+      "feature": "low-population-fallback",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Suggestions may include a computer opponent, which a reviewer calls a decent fallback when people do not answer.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help", "nyt-crossplay.press.swipe"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Friends come from a link, a QR code or phone contacts, up to 100 can be on the leaderboard, and discoverability can be changed in settings.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.press.parade-how-to"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Tapping a portrait opens statistics, so a possible opponent can be judged before a game.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.store.6615086509.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing and the pictures cover friends, random opponents and a leaderboard, with no groups.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.store.6615086509.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The store description lists chat, history, statistics and leaderboard and mentions no feed of friend activity.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Opponents can be muted, blocked or reported from a gear icon in chat or on a profile, chat can be turned off, and messages may be scanned automatically.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "All play in the listing is a two player game or a computer game, without a place to gather.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The match and board pictures show portraits and scores without any online mark.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-3",
+        "nyt-crossplay.store.6615086509.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing names in-game chat only, and the board pictures show a single chat icon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.store.6615086509.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.live-spectating.word-tiles",
+      "feature": "live-spectating",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing offers playing, history and statistics but nothing about watching the games of others.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.replay-viewer.word-tiles",
+      "feature": "replay-viewer",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Game History shows the board with a selected move highlighted beside a list of moves with points, each with a dictionary button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.store.6615086509.screen-7"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The review, history and statistics pictures show no share control.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-5",
+        "nyt-crossplay.store.6615086509.screen-7",
+        "nyt-crossplay.store.6615086509.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The statistics picture shows wins, losses, best score and words, and no rating; matching by level is promised without a visible number.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-8",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A leaderboard ranks up to 100 friends by score.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.parade-how-to",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.unrated-choice.word-tiles",
+      "feature": "unrated-choice",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Human games feed statistics and computer games do not; no switch for an uncounted human game is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.press.droid-gamers"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.scheduled-tournaments.word-tiles",
+      "feature": "scheduled-tournaments",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The full feature list in the store names a leaderboard and no tournaments.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.player-made-tournaments.word-tiles",
+      "feature": "player-made-tournaments",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The full feature list in the store has no events that players could set up.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Finished games can be reopened as a board with a move list, and the listing includes checking earlier games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-7",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Statistics show wins and losses, best game score, number of words, the best move with its tiles and a record against a friend; computer games are left out.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-8",
+        "nyt-crossplay.press.droid-gamers"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Rules come as seven instruction slides rather than a guided move, according to a player review.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Learning tools in the listing are the review, word of the day and dictionary, with no course.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.game-analysis.word-tiles",
+      "feature": "game-analysis",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Cross Bot goes through each move, finds better ones and rates the game for luck and strategy.",
+      "quality": null,
+      "verification": "conflicting",
+      "evidence": [
+        "nyt-crossplay.press.techcrunch",
+        "nyt-crossplay.press.whistleout",
+        "nyt-crossplay.store.6615086509.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The iOS listing says it also follows computer games; a February review found it missing there and the Android listing names two player games only.",
+        "A member of the game team described it as a subscriber feature."
+      ],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.plain-language-review.word-tiles",
+      "feature": "plain-language-review",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The review writes short paragraphs about luck and skill, puts each on a four step meter and lists highlighted moves with word ratings.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.store.6615086509.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The robot teacher speaks only after a game; during play the player has a dictionary but no advice.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-5",
+        "nyt-crossplay.store.6615086509.screen-6",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A word of the day is the only daily item; there is no daily board.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither the statistics picture nor the listing mentions a run of days or wins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-8",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Praise appears as a callout on a strong move, and the listing names no badges or levels.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "All board pictures share one plain style, and the listing names no themes.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The store lists English only, and the dictionary is an English tournament list.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.store.6615086509.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players chat with their opponent from an icon on the board, the first chat in any game of this publisher, and can turn it off.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.parade-tips",
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The launch article opens with the wish for a phone alert when challenged but does not describe one; the listing is silent.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.press.techcrunch",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Bonus squares carry 2L, 3L, 2W and 3W, and a valid word gets a check mark besides its green outline.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The Android page carries an offline tag, but neither listing says which part works without a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.doc.google-play",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Games are kept with the account for days between turns, so closing the app does not end one; some players report freezes.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help", "nyt-crossplay.press.swipe"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A check mark shows a valid word before Play, but a player complains that refused words come without an explanation of what is allowed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Scores, a line about the last move, the board, seven tiles and four labelled actions fit one phone screen, and the board can be zoomed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The version of 16 December 2026 makes the app playable on iPad; no wide arrangement is shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "It is only an app: iOS with 252 thousand ratings averaging 4.85, and Android with over a million installs and a 4.7 rating; early players miss a browser version.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.doc.google-play",
+        "nyt-crossplay.press.parade-how-to"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The publisher promises no in-app advertisements, while both stores label the app as containing them and reviewers saw banners or advertisements between matches for free players.",
+      "quality": null,
+      "verification": "conflicting",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.doc.google-play",
+        "nyt-crossplay.press.techcrunch",
+        "nyt-crossplay.press.whistleout"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Listing text and store labels contradict each other; the app was not run."
+      ],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "A Crossplay subscription costs 5.99 dollars a month or 49.99 a year, and a general games subscription at 5.99 a month is listed too; it removes advertisements and is described as including the game review.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.doc.app-store",
+        "nyt-crossplay.press.techcrunch",
+        "nyt-crossplay.press.parade-tips"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Playing people and the computer is free; the subscription is about the advertisements and the review after the game.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.press.techcrunch",
+        "nyt-crossplay.press.parade-tips",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Tiles go from a tray to a board that zooms in, and Recall takes them back.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The gesture was not tried."],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "While tiles are laid, a valid word gets a green outline, a check mark and its points before Play is pressed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A word counts only after Play, and Recall sits beside it to undo the placement.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-crossplay.store.6615086509.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A sentence above the board names the last word and its points and strong moves earn a callout, but a reviewer misses a highlight of the last word on the board.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-2",
+        "nyt-crossplay.store.6615086509.screen-3",
+        "nyt-crossplay.press.swipe"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.premove-or-queue.word-tiles",
+      "feature": "premove-or-queue",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The board pictures and listing describe no way to plan a word during the opponent turn.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-3",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.clock-options.word-tiles",
+      "feature": "clock-options",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "One limit of seven days per turn applies, and no faster clock is described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is a single rule set of its own: changed letter values, a 40 point bonus for seven tiles, one last turn each once the bag is empty and no deduction for leftovers.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.press.swipe",
+        "nyt-crossplay.press.droid-gamers"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.player-counts.word-tiles",
+      "feature": "player-counts",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Games are for two; an independent review notes that three and four player matches are missing.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-crossplay.press.swipe", "nyt-crossplay.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.word-validation.word-tiles",
+      "feature": "word-validation",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Words are checked while they are laid, and a built-in dictionary with definitions names a tournament word list; players still report missing everyday words.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-6",
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.dictionary-choice.word-tiles",
+      "feature": "dictionary-choice",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "One English word list serves every game, and no choice appears in the pictures or listing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-6",
+        "nyt-crossplay.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.rack-tools.word-tiles",
+      "feature": "rack-tools",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Swap and Recall sit beside Play, and the game team advises shuffling the tray.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.press.parade-tips"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-crossplay.tile-tracking.word-tiles",
+      "feature": "tile-tracking",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A bag icon shows how many letters are left; no list of which ones is visible.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "nyt-crossplay.flow.match-me",
+      "journey": "find-opponent",
+      "title": "Get matched with a player of similar level",
+      "objective": "Start a game with a stranger.",
+      "game": "word-tiles",
+      "features": [
+        "quick-pairing",
+        "skill-based-pairing",
+        "correspondence-play"
+      ],
+      "preconditions": ["A free publisher account."],
+      "entryPoints": [
+        "Start Game on the Play tab.",
+        "Suggested matches lower on the same tab."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Sign in and opt in to matching.",
+          "result": "Only people who have opted in are suggested to others.",
+          "evidence": ["nyt-crossplay.search.help"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Start Game at the top of the Play tab.",
+          "result": "A list of people of similar level appears, friends and others mixed, with the computer levels on the same screen.",
+          "evidence": ["nyt-crossplay.search.help"]
+        },
+        {
+          "actor": "player",
+          "action": "Pick a person or use the option to be matched now.",
+          "result": "A versus screen shows both portraits and a start button.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.store.6615086509.screen-4"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Lay the first word and press Play.",
+          "result": "The other person gets one chance to accept or decline.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.store.6615086509.screen-1"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Leave the game and return for later turns.",
+          "result": "The Play tab shows whose turn it is. A turn may take seven days.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.press.parade-how-to"
+          ]
+        }
+      ],
+      "branches": [
+        "The statistics of a suggested person can be opened first.",
+        "A computer game at one of three levels starts from the same screen."
+      ],
+      "completion": "A turn based game is running; up to thirty can run at once.",
+      "recovery": [
+        "A game can be cancelled without a loss before the first move.",
+        "A turn missed for seven days ends the game as a resignation."
+      ],
+      "strengths": [
+        "People, friends and computer sit on one start screen.",
+        "Matching uses level and how recently someone was online."
+      ],
+      "friction": [
+        "A reviewer describes many matches that strangers left unfinished."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.store.6615086509.screen-1",
+        "nyt-crossplay.store.6615086509.screen-4",
+        "nyt-crossplay.press.parade-how-to",
+        "nyt-crossplay.press.swipe"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app was not run."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.flow.cross-bot-review",
+      "journey": "review-a-game",
+      "title": "Read the game review",
+      "objective": "Learn where luck and skill decided a finished game.",
+      "game": "word-tiles",
+      "features": [
+        "game-analysis",
+        "plain-language-review",
+        "replay-viewer",
+        "paid-tier"
+      ],
+      "preconditions": [
+        "A subscription for full use; registered players get limited use."
+      ],
+      "entryPoints": ["A finished game against a person."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Finish a game against a person and open the review.",
+          "result": "A robot says that it is analysing the moves.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.store.6615086509.screen-5"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Read the summary.",
+          "result": "Two short paragraphs cover luck and skill, each with a four step meter.",
+          "evidence": ["nyt-crossplay.store.6615086509.screen-5"]
+        },
+        {
+          "actor": "player",
+          "action": "Go through the highlighted plays with Back and Next.",
+          "result": "Four or five plays of both people are picked as lessons and rated in words from solid to amazing.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.store.6615086509.screen-5"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Open any other play.",
+          "result": "Plays outside the highlights can be inspected too.",
+          "evidence": ["nyt-crossplay.search.help"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the game history for the full list.",
+          "result": "The board marks the chosen move beside a list of moves with points and a dictionary button.",
+          "evidence": ["nyt-crossplay.store.6615086509.screen-7"]
+        }
+      ],
+      "branches": [
+        "Computer games are outside the review according to the help text."
+      ],
+      "completion": "The last highlight is reached; where the review leads next is not shown.",
+      "recovery": [],
+      "strengths": [
+        "Luck is judged apart from skill, which takes the sting out of a bad draw.",
+        "Only a handful of moves is singled out."
+      ],
+      "friction": ["Most of the review is for subscribers."],
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.search.help",
+        "nyt-crossplay.store.6615086509.screen-5",
+        "nyt-crossplay.store.6615086509.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app was not run.",
+        "The entry point to the review is not described."
+      ]
+    },
+    {
+      "id": "nyt-crossplay.flow.add-friend",
+      "journey": "play-friend-by-link",
+      "title": "Bring a friend by link or code",
+      "objective": "Get a known person into a game.",
+      "game": "word-tiles",
+      "features": ["invite-by-link", "friends-list", "invite-without-account"],
+      "preconditions": ["Both people need the app and an account."],
+      "entryPoints": ["Friends tab."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Press Add Friends or the friend icon at the top right.",
+          "result": "A link and a QR code are offered.",
+          "evidence": ["nyt-crossplay.search.help"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the link.",
+          "result": "The app opens, or its store page when it is not installed.",
+          "evidence": ["nyt-crossplay.search.help"]
+        },
+        {
+          "actor": "guest",
+          "action": "Install the app and sign in.",
+          "result": "A publisher account is required before playing.",
+          "evidence": [
+            "nyt-crossplay.search.help",
+            "nyt-crossplay.press.whistleout"
+          ]
+        },
+        {
+          "actor": "host",
+          "action": "Choose the friend on the friends tab and start a game.",
+          "result": "The friend can accept or decline once.",
+          "evidence": ["nyt-crossplay.search.help"]
+        }
+      ],
+      "branches": ["Phone contacts are another way to find friends."],
+      "completion": "Both are in a private turn based game.",
+      "recovery": [],
+      "strengths": ["The code suits two people in the same room."],
+      "friction": [
+        "The link connects two people and is not described as opening a game, so starting one is a second step."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "nyt-crossplay.press.whistleout",
+        "nyt-crossplay.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app was not run."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "nyt-crossplay.gap.site-and-help",
+      "subject": "Settings and other details that the publisher explains on its own site",
+      "reason": "robots-disallowed",
+      "detail": "The robots rules of the publisher exclude our agents from the whole site, so its game page and help pages were not opened; neither stores, press nor search extracts answer these points.",
+      "features": [
+        "global-search",
+        "sound-and-haptics",
+        "dark-appearance",
+        "keyboard-play",
+        "screen-reader-play",
+        "reduced-motion",
+        "turn-notifications"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "nyt-crossplay.gap.native-app",
+      "subject": "Speed and handling in the running app",
+      "reason": "native-app-only",
+      "detail": "The game exists only as an app that needs an account, and it was not run.",
+      "features": [
+        "perceived-load-speed",
+        "board-direct-manipulation",
+        "rematch"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 252430,
+    "androidDownloads": 1000000,
+    "siteRank": 169,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

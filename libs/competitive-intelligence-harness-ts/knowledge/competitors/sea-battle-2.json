@@ -1,0 +1,1040 @@
+{
+  "id": "sea-battle-2",
+  "name": "Sea Battle 2",
+  "url": "https://byril.com",
+  "summary": "A notebook-styled sea battle app with online battles, special weapons, staked arenas, tournaments and a port city to build, plus Bluetooth and shared-device play.",
+  "category": "native-app",
+  "games": ["battleship"],
+  "platforms": ["ios", "android", "windows"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 4,
+    "reason": "The most downloaded sea battle app seen, with a distinctive paper look, weapons on top of the classic rules and a city that ties battles together."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "A squared-paper look that is recognisable at once and still carries planes, explosions and wrecks clearly.",
+    "Both grids, both captains, the weapons and the turn countdown fit on one landscape phone screen.",
+    "Every way to play is covered: strangers, friends online, Bluetooth, one shared device and a bot with levels.",
+    "Battles pay for a port city and open new arenas, a goal that lasts beyond a single win.",
+    "Classic rules remain available beside the mode with weapons."
+  ],
+  "weaknesses": [
+    "Arena stakes make a loss cost coins, which are refilled by adverts or purchases.",
+    "Reviewers report long adverts that break up online rematches.",
+    "No browser version, so an invited friend must install the app, and differing versions reportedly block a game.",
+    "Reviewers report progress lost on reinstalling and data cannot be deleted on request according to the Android listing.",
+    "Chat with strangers, but no blocking or reporting is described."
+  ],
+  "evidence": [
+    {
+      "id": "sea-battle-2.store.913173849.screen-1",
+      "title": "Online battle on squared paper",
+      "description": "Online battle drawn on squared paper: two ten by ten grids side by side, avatars, flags, rank titles and points for both captains, an arsenal tab, a home button and an arrow with a turn countdown of 25 between the grids. A helicopter attacks, and the cells round sunk ships are hatched as empty.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-829966164f7da027.webp",
+        "sha256": "829966164f7da027812e6d7d6c35a0cc9e7dedd28744946021de07322be19bf6",
+        "dhash": "e6f3f8957cbcbcfb"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-2",
+      "title": "Bomber attack",
+      "description": "Battle with special weapons: a bomber drops bombs across a grid, sunk ships are drawn broken with red corners and their surrounding cells are hatched.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-255bc86aa8b499ba.webp",
+        "sha256": "255bc86aa8b499bad428d6ca9625c0a4a838accb973eb4a205a05c660748b007",
+        "dhash": "2667bc33a55eecc0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-3",
+      "title": "Customised fleet and grids",
+      "description": "The same battle screen with bought looks: a pirate fleet, animal pictures behind both grids, framed avatars and a turn countdown of 23 in the arrow.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-5742910f0630c01e.webp",
+        "sha256": "5742910f0630c01e9e5d8f304e5a748e091a626fbc380e6eb9ab5c5adfe6f0e2",
+        "dhash": "26662aba8aaaa880"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-4",
+      "title": "Port city",
+      "description": "Port city: a map of the player’s own harbour town filled with buildings that were built with coins.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-baef134fa223a98e.webp",
+        "sha256": "baef134fa223a98e8f4c8082c3ab38a665f212ee1ccd93de273262eac0a17505",
+        "dhash": "c2c8d4f476ba7433"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-5",
+      "title": "Avatar collection",
+      "description": "Avatar collection: a wall of many portrait avatars to pick from.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "profile",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-056e3fa800f4acca.webp",
+        "sha256": "056e3fa800f4accaec9a8b67809223d7017761403281681249afa080c57a5630",
+        "dhash": "f5b2b4b749e98ff1"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-6",
+      "title": "Tournament quarterfinal",
+      "description": "Tournament quarterfinal: two captains with avatars, flags and rank titles face each other with a trophy between them.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "tournament",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-89ad67615974c51e.webp",
+        "sha256": "89ad67615974c51e2d2bc3d2887ae47da3888b5859b288d526a77e1f9394cdbe",
+        "dhash": "e4eef2d0f6fc9df9"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.store.913173849.screen-7",
+      "title": "Arena with stake and reward",
+      "description": "Arena choice: a card for an icy ocean shows a reward of 100 coins, an entry stake of 50 and the number of buildings for wins completed; the next arena peeks in at the side.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/sea-battle-2-8cc5c6ed8c8f0636.webp",
+        "sha256": "8cc5c6ed8c8f0636a8c069ccdd13bc88c02de5de1079c0a8a706e6ee3b5bc7a3",
+        "dhash": "f090b2b971f9d9e1"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "sea-battle-2.doc.app-store",
+      "title": "App Store listing",
+      "description": "Description, price list, languages, Game Center support, privacy labels, version history and public reviews of the iPhone and iPad app.",
+      "url": "https://apps.apple.com/us/app/id913173849",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "sea-battle-2.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Rating, downloads, feature description, platforms, data safety section and public reviews of the Android and Windows app.",
+      "url": "https://play.google.com/store/apps/details?id=com.byril.seabattle2",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "sea-battle-2.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free app for iPhone, iPad, Android and Windows, with more than 50 million Android downloads and 1.61 million ratings averaging 4.4. New versions appear every one to three weeks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Removing adverts costs $3.99 once on iOS. Diamonds are sold from $1.99 to $16.99 and themes at $0.99; on Android a Play Pass subscription also removes adverts and purchases.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Play is free, but each arena asks a stake in coins, 50 for a reward of 100 in the example shown, so a losing streak drains the currency that can be bought or earned by watching adverts.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-7",
+        "sea-battle-2.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["That adverts pay currency comes from a public review."],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "Both listings declare advertising, and public reviews complain about long adverts that break an online rematch or are needed to progress.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No advert was seen here; the reviews are of different ages."
+      ],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listings do not say whether an account or name is needed before the first game, and no browser version was found from them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Listed choices are classic or advanced mode, online, computer, friend online, Bluetooth or one shared device, the arena with its stake, and the weapons to carry.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Classic mode has ships only. Advanced mode adds planes, bombers, submarines, mines and radar, which the player buys into an arsenal before battle and uses from a tab beside the grids.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Players place their own ships, and mines and anti-air guns in the advanced mode, on a ten by ten grid. Sunk ships are surrounded by hatched cells, which shows that ships may not touch.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The placement screen itself is not among the screenshots; a review complains that weapons must be laid out again every battle."
+      ],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Turns alternate under a countdown drawn inside an arrow between the grids that points at the side to shoot; it reads 25 and 23 in two screenshots.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Whether a hit gives another shot is not stated in the listings."
+      ],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.computer-opponent.battleship",
+      "feature": "computer-opponent",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A practice bot can be played, listed as training for real battles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.computer-difficulty.battleship",
+      "feature": "computer-difficulty",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The practice bot has a choice of difficulty levels. Public reviews say that it finds ships too well late in the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The number and names of the levels are not given."],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.pass-and-play.battleship",
+      "feature": "pass-and-play",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Two people can use one phone or tablet, taking turns to place ships and choose weapons before fighting.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.invite-by-link.battleship",
+      "feature": "invite-by-link",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Friends can be invited to an online game or play over Bluetooth. The listings say nothing of a link, and a review reports that differing app versions stop friends from joining.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.invite-without-account.battleship",
+      "feature": "invite-without-account",
+      "game": "battleship",
+      "kind": "interpretation",
+      "availability": "not-offered",
+      "statement": "The invited friend needs the app on a phone, tablet or Windows computer; only installed apps are listed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.private-game.battleship",
+      "feature": "private-game",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games with a chosen friend exist online, over Bluetooth and on one device, apart from battles against the world.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.quick-pairing.battleship",
+      "feature": "quick-pairing",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Real-time online battles against players from around the world are the main mode.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.skill-based-pairing.battleship",
+      "feature": "skill-based-pairing",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The listings describe ranks and arenas with different stakes but do not say that opponents are matched by strength.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.scheduled-tournaments.battleship",
+      "feature": "scheduled-tournaments",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Tournaments are played in knock-out rounds; a quarterfinal pairs two captains with a cup between them, and trophies are collected in a trophy room.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "When tournaments start and who may enter are not stated."
+      ],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Global rankings count wins, and the iOS version also uses the Game Center leaderboards.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Captains carry points, 679 against 1,704 in one battle, and a rank title that climbs from sailor to admiral with wins. It rewards activity more than it measures strength.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rank titles, a trophy room for tournament cups, buildings unlocked by wins and Game Center achievements on iOS.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-4",
+        "sea-battle-2.store.913173849.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A captain has a name, avatar, flag, rank title and points, all shown to the rival beside the grids.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-3",
+        "sea-battle-2.store.913173849.screen-5",
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["A separate profile page was not seen."],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Fleet skins, pictures behind the grids, avatar frames and flags can be changed; a pirate fleet and animal grid pictures are shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-3",
+        "sea-battle-2.store.913173849.screen-5",
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Attacks are drawn as planes and helicopters flying over squared paper; hits burn, sunk ships break apart with red corners and their neighbours are hatched automatically.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Chat and emojis are available during battles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither listing describes blocking, reporting or chat filters, although strangers can chat; an older public review complains that there is no report button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The App Store lists 14 languages.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["sea-battle-2.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Bluetooth, one shared device and the practice bot do not need another person online, and the Android listing carries an offline label.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["What still works without a connection was not tested."],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.clock-options.battleship",
+      "feature": "clock-options",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A turn countdown runs in online battles, seen at 25 and 23. The listings mention no choice of time.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ships, burning wrecks, hatching and dots differ by drawing as well as by colour on the paper grid.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "In landscape both grids fit side by side with the captains above and the weapons tab at the edge.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2",
+        "sea-battle-2.store.913173849.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No daily or winning streak appears in the listings or in the seven screenshots; the return motive shown is the city, which pays out coins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play",
+        "sea-battle-2.store.913173849.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listings mention practice against a bot but no tutorial, and a public review says that beginners get no instructions.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listings do not mention saving progress to an account, and public reviews report city and ranks lost after reinstalling.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The App Store page says that the developer has not indicated any accessibility features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["sea-battle-2.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.disconnect-handling.battleship",
+      "feature": "disconnect-handling",
+      "game": "battleship",
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "According to a public review a player who misses two turns loses the battle.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["sea-battle-2.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": ["One review; the current behaviour was not seen."],
+      "history": []
+    },
+    {
+      "id": "sea-battle-2.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-offered",
+      "statement": "The app holds one game with several modes and arenas; no other game is listed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "sea-battle-2.doc.app-store",
+        "sea-battle-2.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "sea-battle-2.flow.arena",
+      "journey": "find-opponent",
+      "title": "From an arena stake to a battle",
+      "objective": "Win coins and points against a stranger.",
+      "game": "battleship",
+      "features": ["quick-pairing", "paywall-timing", "rule-variants"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Picks an arena.",
+          "result": "The card shows stake, reward and the buildings that wins will complete.",
+          "evidence": ["sea-battle-2.store.913173849.screen-7"]
+        },
+        {
+          "actor": "player",
+          "action": "Fights an online battle.",
+          "result": "Both grids, ranks, points and a turn countdown are on one screen.",
+          "evidence": ["sea-battle-2.store.913173849.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Uses a weapon from the arsenal.",
+          "result": "A bomber crosses the rival grid and several cells are resolved together.",
+          "evidence": ["sea-battle-2.store.913173849.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Spends the winnings.",
+          "result": "Buildings appear in the port city.",
+          "evidence": ["sea-battle-2.store.913173849.screen-4"]
+        }
+      ],
+      "branches": [],
+      "completion": "Coins and wins complete buildings and open the next arena.",
+      "recovery": [],
+      "strengths": [
+        "Every battle feeds a visible place that belongs to the player."
+      ],
+      "friction": [
+        "The stake makes a loss cost something that adverts or purchases can refill."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "sea-battle-2.store.913173849.screen-7",
+        "sea-battle-2.store.913173849.screen-1",
+        "sea-battle-2.store.913173849.screen-2",
+        "sea-battle-2.store.913173849.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Pieced together from store screenshots and listing text; the app was not used and the order of steps is inferred."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "sea-battle-2.gap.app-screens",
+      "subject": "Screens inside the app that the listings do not show",
+      "reason": "native-app-only",
+      "detail": "The game runs only as an installed app, which was not used. Neither listing nor screenshots show how these parts work.",
+      "features": [
+        "time-to-first-move",
+        "onboarding-guidance",
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "primary-navigation",
+        "global-search",
+        "resume-prompt",
+        "setup-presets",
+        "computer-personalities",
+        "move-help-in-play",
+        "sound-and-haptics",
+        "dark-appearance",
+        "reduced-motion",
+        "keyboard-play",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "board-direct-manipulation",
+        "legal-move-guidance",
+        "move-confirmation",
+        "premove-or-queue",
+        "structured-lessons",
+        "in-game-assistant",
+        "daily-puzzle",
+        "turn-notifications"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "sea-battle-2.gap.online-behaviour",
+      "subject": "What happens around an online battle",
+      "reason": "native-app-only",
+      "detail": "Waiting, leaving, rematch, friends and records can only be seen in the installed app, against other people.",
+      "features": [
+        "public-open-games",
+        "correspondence-play",
+        "rematch",
+        "draw-resign-abort",
+        "reconnect-recovery",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "clubs-or-groups",
+        "activity-feed",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "unrated-choice",
+        "player-made-tournaments",
+        "game-history",
+        "personal-statistics",
+        "replay-viewer",
+        "shareable-result",
+        "game-analysis",
+        "plain-language-review"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 5849,
+    "androidDownloads": 50000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

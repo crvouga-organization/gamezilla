@@ -2,38 +2,37 @@
 
 # Poki
 
-[Index](../INDEX.md) · [https://poki.com/](https://poki.com/) · casual-portal · web · games: chess, connect-four, battleship, pong
+[Index](../INDEX.md) · [https://poki.com/](https://poki.com/) · casual-portal · web, android · games: chess, connect-four, battleship, pong
 
-A large casual web game portal.
+A large casual web portal whose embedded chess, four in a row, battleship and table tennis games start within seconds, free and without an account.
 
 Relevance 3, quality 4, popularity 5, innovation 2 (1 to 5). A benchmark for catalog browsing and instant start.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Chess is playable within seconds with no preroll, account or load click.
-- A one-tap bot ladder with a learning shortcut.
+- Games are playable within seconds with no account, video or launch button.
+- A bot ladder from 400 to 2200 with names, stars and a first line of talk.
+- Lessons, daily puzzle, bots and friend play sit in one chess rail.
+- A reload returns to the same bot position.
+- Battleship offers manual and automatic placement on one screen.
 
 ## Weaknesses
 
-- Help features cost rewarded ads.
-- Search and mosaic omit game names.
-- Phone web layout hides the board during setup.
+- Undo and hints cost a video ad.
+- Search and home tiles hide game names.
+- The phone web layout cuts the board off during setup.
+- Friends, sound and settings are separate in every game.
+- Four in a row has one robot strength and does not mark the last disc.
 
 ## Not known
 
 #### poki.gap.online
 
-**Online and friend play inside embedded chess.** opponent-required
+**Playing other people online** opponent-required
 
-The online tab pairs strangers and the friend path was not opened.
-
-#### poki.gap.connect-battle-pong
-
-**Connect four, battleship and pong style entries.** not-yet-explored
-
-Only chess and the category and search pages were opened.
+The online tab of the chess game may seat a stranger at once, so it was not opened. Pairing, waiting, fallback to bots, and strength matching are therefore unknown.
 
 ## Observations
 
@@ -41,11 +40,11 @@ Only chess and the category and search pages were opened.
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Games run without an account; the person icon offers sign in but nothing asked for it during a chess game.
+Games run without an account, and the chess game gives a guest an editable animal nickname, a rating and saved settings. Sign in sits behind a person icon and nothing asked for it in three different games.
 
-**Why.** Play starts with no name, form or prompt.
+**Why.** No prompt or wall appeared before or during play.
 
-Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile), [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
 
 #### poki.time-to-first-move
 
@@ -57,21 +56,13 @@ The chess page was interactive within a few seconds with no preroll ad or click-
 
 Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
 
-#### poki.game-catalog.chess
-
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
-
-The portal embeds third-party titles; its chess entry is credited to another studio and shows thumbs up and down counts.
-
-Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
-
 #### poki.game-catalog
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-The catalog is an image mosaic with mostly untitled tiles, category pages such as two player, and live player counts on popular phone tiles.
+The home page is an image mosaic of tiles that mostly carry no visible name, followed by rows such as popular games with live player counts on the phone. Categories such as two player gather related titles.
 
-**Why.** Fast to scan for children, hard to find a specific classic without searching.
+**Why.** Fast to scan by picture, poor for finding a known classic by name.
 
 Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.landing-phone.landing](../rivals/POKI.md#pokilanding-phonelanding), [poki.two-player-desktop.two-player](../rivals/POKI.md#pokitwo-player-desktoptwo-player)
 
@@ -87,11 +78,13 @@ Evidence: [poki.search-desktop.search](../rivals/POKI.md#pokisearch-desktopsearc
 
 #### poki.computer-opponent.chess
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-The embedded chess offers ten bots rated 400 to 2200 in steps of 200, each with stars, name and chat lines.
+Ten bots rated 400 to 2200 in steps of 200, each with a portrait and three stars to earn. The 400 bot answered the first move within three seconds.
 
-Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted)
+**Why.** Immediate start and a clear ladder.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
 
 #### poki.computer-difficulty.chess
 
@@ -107,9 +100,9 @@ Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
 
 partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
 
-Undo and hint are each gated behind watching a video ad, shown by a clapper icon.
+Undo and hint each show a video icon, so both are tied to watching an ad.
 
-**Why.** Basic help costs an advertisement.
+**Why.** Undo is paid with an ad even against the 400 bot.
 
 Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
 
@@ -127,27 +120,33 @@ Evidence: [poki.chess-desktop.selected](../rivals/POKI.md#pokichess-desktopselec
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-Display ads flank and sit under the game frame but no ad played before chess; rewarded video is used for undo and hint.
+Ad frames sit below and beside every game. No video played before chess, four in a row, battleship or table tennis; video ads are the price of undo, hints and faster unlocking of themes.
 
-**Why.** Ads stay outside the board until help is wanted.
+**Why.** Quick start without a video, but display ads always frame the board.
 
-Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted)
+**Limits.** The help page says that ads between games cannot be skipped.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.connect-four-desktop.loaded](../rivals/POKI.md#pokiconnect-four-desktoploaded), [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle), [poki.chess-modes-desktop.themes](../rivals/POKI.md#pokichess-modes-desktopthemes)
 
 #### poki.phone-layout.chess
 
 available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
 
-On a phone web view the chess embed shows the setup panel with the board cut off at the right edge, between page tiles.
+At phone width in an automated browser the chess frame keeps its wide form: the panel fits, the board is cut off at the right during setup and play, and so is the result card.
 
-**Why.** The board is only partly visible while choosing and page chrome competes for space.
+**Why.** The game cannot be played properly at this width in the browser we used.
 
-Evidence: [poki.chess-phone.chess](../rivals/POKI.md#pokichess-phonechess)
+**Limits.** A real phone may be served another page than this automated browser with a narrow window.
+
+Evidence: [poki.chess-phone.chess](../rivals/POKI.md#pokichess-phonechess), [poki.chess-play-phone.board](../rivals/POKI.md#pokichess-play-phoneboard), [poki.chess-play-phone.result](../rivals/POKI.md#pokichess-play-phoneresult)
+
+Earlier (2026-12-22, available): On a phone web view the chess frame shows the setup panel with the board cut off at the right edge, between page tiles. A game was played and resigned at phone width.
 
 #### poki.public-open-games.chess
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
 
-The chess mode rail has an online tab with a green live dot and a friends tab; neither was opened.
+The chess rail has a globe tab with a green dot beside the friend tab. It was left closed because it may seat a stranger, so any list of open games is unknown.
 
 Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
 
@@ -161,19 +160,881 @@ Evidence: [poki.two-player-desktop.two-player](../rivals/POKI.md#pokitwo-player-
 
 #### poki.friends-list
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
 
-No friends entry appeared in the portal bar, only account and search; friends live inside individual games.
+The portal bar has no friends entry; account and search are the only personal controls. Friends exist only inside single games.
 
-Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding)
+Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.account-desktop.panel](../rivals/POKI.md#pokiaccount-desktoppanel)
 
 #### poki.offline-play
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-No offline section was seen on the home or game pages.
+The help page answers the question directly: games need a connection.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.onboarding-guidance
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+The portal explains nothing on arrival. Guidance is left to each game: the chess entry shows a framed Learn the moves in 5 minutes prompt on the bot and friend tabs, the table tennis entry an animated hand.
+
+**Why.** The prompts are short, sit beside the start button and do not block it.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend), [poki.pong-desktop.loaded](../rivals/POKI.md#pokipong-desktoploaded)
+
+#### poki.sign-in-methods
+
+account-required · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+An account can be made with Apple, Google, Microsoft or a passkey. No email and password form is offered.
+
+**Why.** Four one-press choices without a password to invent.
+
+Evidence: [poki.account-desktop.panel](../rivals/POKI.md#pokiaccount-desktoppanel)
+
+#### poki.guest-to-account-carryover
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Guest progress is kept in browser storage. The help page recommends an account to keep it, but does not say how progress already made on the device is merged.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq), [poki.doc.accounts](../rivals/POKI.md#pokidocaccounts)
+
+#### poki.cross-device-sync
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Signed-in players get cloud saves, so supported games continue on another device. The developer guide limits each save to under one megabyte.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq), [poki.doc.accounts](../rivals/POKI.md#pokidocaccounts)
+
+#### poki.primary-navigation
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+One small floating bar holds popular, new, random, search and account as icons without words. On game pages it shrinks to the logo, account and search.
+
+**Why.** Compact and the same on phone and desktop, but the icons carry no visible names.
+
+Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.landing-phone.landing](../rivals/POKI.md#pokilanding-phonelanding)
+
+#### poki.resume-prompt
+
+not-offered · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Reopening the chess page in mid-game puts the player straight back on the board, without a question or a list of unfinished games.
+
+**Why.** Nothing to decide, though the portal itself never says that a game is waiting.
+
+Evidence: [poki.chess-result-desktop.reloaded](../rivals/POKI.md#pokichess-result-desktopreloaded)
+
+#### poki.game-setup-options.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Before a bot game the player picks one of ten ratings and White, Random or Black. The friend tab has a time control menu and a switch to rotate the board after each move.
+
+**Why.** Every choice is on one panel beside the board with sensible defaults.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend)
+
+#### poki.setup-presets.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+White, the 400 bot and a five-minute friend clock are already chosen, so one press starts a game.
+
+**Why.** The large start button names the opponent it will start.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend)
+
+#### poki.computer-opponent.connect-four
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The four in a row game offers person against robot on its second screen. The robot replied to a centre opening within five seconds.
+
+**Why.** Works at once but offers no level and does not mark its last disc.
+
+Evidence: [poki.connect-four-desktop.menu](../rivals/POKI.md#pokiconnect-four-desktopmenu), [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.computer-opponent.battleship
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Battleships Armada is played only against the computer, chosen as easy, normal or hard on the first screen.
+
+**Why.** Reaches the first shot in three presses with automatic placement.
+
+Evidence: [poki.battleship-desktop.loaded](../rivals/POKI.md#pokibattleship-desktoploaded), [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle)
+
+#### poki.computer-opponent.pong
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Ping Pong Go serves against a computer paddle across a table seen in perspective; a match shows how many stars are needed.
+
+**Why.** A match starts quickly and the goal in stars is visible; no strength can be chosen.
+
+Evidence: [poki.pong-desktop.loaded](../rivals/POKI.md#pokipong-desktoploaded), [poki.pong-desktop.next](../rivals/POKI.md#pokipong-desktopnext)
+
+#### poki.computer-difficulty.connect-four
+
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+The only choice before a four in a row game is robot or person; there is no strength setting.
+
+**Why.** A beginner and an expert meet the same robot.
+
+Evidence: [poki.connect-four-desktop.menu](../rivals/POKI.md#pokiconnect-four-desktopmenu)
+
+#### poki.computer-difficulty.battleship
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Easy, Normal and Hard are the start buttons of the battleship game.
+
+**Why.** One press, but nothing explains what changes.
+
+Evidence: [poki.battleship-desktop.loaded](../rivals/POKI.md#pokibattleship-desktoploaded)
+
+#### poki.computer-personalities.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+Bots have a name, a coloured portrait and a line of talk. The 400 bot, Pebble, opens by asking whether the horse is the one that jumps.
+
+**Why.** The remark tells the player the level is friendly without a rating table.
+
+Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.pass-and-play.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+The friend tab starts a game on one device with an optional clock and board rotation after each move.
+
+**Why.** Rotation is a visible switch instead of a surprise.
+
+Evidence: [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend)
+
+#### poki.pass-and-play.connect-four
+
+available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A person against person button starts a shared-device game of four in a row.
+
+Evidence: [poki.connect-four-desktop.menu](../rivals/POKI.md#pokiconnect-four-desktopmenu)
+
+#### poki.invite-by-link.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Invite opens a panel that says it is waiting for the friend, with the link and a copy button on top and a four-letter code below. The friend tab has Join with a code for the other side.
+
+**Why.** Link and spoken code are offered together in one press.
+
+**Limits.** The link was not opened in a second browser.
+
+Evidence: [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend), [poki.chess-friend-desktop.invite](../rivals/POKI.md#pokichess-friend-desktopinvite)
+
+#### poki.invite-without-account.chess
+
+partial · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No sign-in was requested for a guest to press Invite, so a friend probably needs no account either; the join side was not walked.
+
+Evidence: [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend), [poki.chess-friend-desktop.invite](../rivals/POKI.md#pokichess-friend-desktopinvite)
+
+#### poki.private-game.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+A guest can open a waiting game that only somebody with the link or the four-letter code can join.
+
+**Why.** A guest gets a link and a four-letter code at once; joining with them was not tried.
+
+Evidence: [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend), [poki.chess-friend-desktop.invite](../rivals/POKI.md#pokichess-friend-desktopinvite)
+
+#### poki.correspondence-play.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The published description lists bots, a friend, puzzles and an online mode with clocks; no slow or daily game is mentioned.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.draw-resign-abort.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Resign opens a question with Resign and Keep playing. Leave game is a separate button. No draw offer is present against a bot.
+
+**Why.** The dialog names both outcomes in plain words.
+
+Evidence: [poki.chess-result-desktop.resign](../rivals/POKI.md#pokichess-result-desktopresign), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.draw-resign-abort.connect-four
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A restart arrow and a cross sit in the corner during a game; there is no resign or draw.
+
+Evidence: [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.rematch.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+The result dialog has a large Rematch button and Choose another bot. Closing it leaves the final board with the same buttons beside it.
+
+**Why.** The next game is one press away and the final position stays available.
+
+Evidence: [poki.chess-result-desktop.result](../rivals/POKI.md#pokichess-result-desktopresult), [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result)
+
+#### poki.disconnect-handling.chess
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+A bot game waits on the device and returns after a reload. What happens to an online opponent who leaves was not tested.
+
+**Why.** A bot game survives a reload exactly as it was.
+
+Evidence: [poki.chess-result-desktop.reloaded](../rivals/POKI.md#pokichess-result-desktopreloaded)
+
+#### poki.low-population-fallback.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Bots, a shared device, puzzles and lessons sit in the same rail as the online tab, so there is always something to do alone.
+
+**Why.** Every alternative is one press away on the same screen.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles)
+
+#### poki.player-profile.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The chess game keeps its own profile: nickname, rating on a named scale from Newcomer to Beginner, graph and counters. The portal account shows no public page.
+
+**Why.** A nickname, a rating with a name and a graph for a guest, but only inside this one game.
+
+Evidence: [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile), [poki.account-desktop.panel](../rivals/POKI.md#pokiaccount-desktoppanel)
+
+#### poki.clubs-or-groups
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No groups, clubs or community pages are linked from the home page, the game pages or the account panel.
+
+Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.account-desktop.panel](../rivals/POKI.md#pokiaccount-desktoppanel)
+
+#### poki.activity-feed
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Neither the home page nor the account panel shows what other people are playing, apart from total player counts on popular tiles.
 
 Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.landing-phone.landing](../rivals/POKI.md#pokilanding-phonelanding)
+
+#### poki.safety-controls
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Most games have no chat. Where one exists the portal prefers preset messages, and a separate ad-free site serves younger children. A flag under each game reports problems.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.shared-room
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The portal has no room that people can stay in while changing games; every game handles its own friends.
+
+Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend)
+
+#### poki.room-presence
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No page or help text describes seeing who is present; players appear only as counts on tiles.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq), [poki.landing-phone.landing](../rivals/POKI.md#pokilanding-phonelanding)
+
+#### poki.voice-or-video
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The help page describes text and preset chat only, inside some games. No voice or video is offered.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.live-spectating.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The published feature list of the chess game has no watching mode, and its rail has no such tab.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.replay-viewer.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+First, previous, next and last buttons under the move list step through the current game and still work after it has ended.
+
+**Why.** Standard controls, disabled when they do nothing.
+
+**Limits.** Opening an old finished game was not tried.
+
+Evidence: [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved), [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result)
+
+#### poki.shareable-result.chess
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The end of a game offers review, rematch and another bot. There is no share button or link.
+
+Evidence: [poki.chess-result-desktop.result](../rivals/POKI.md#pokichess-result-desktopresult), [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result)
+
+#### poki.skill-rating.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+A guest starts at 400 on a scale with named bands, and a graph covers the last thirty rated games.
+
+**Why.** Bands with names make the number readable for a beginner.
+
+Evidence: [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile)
+
+#### poki.leaderboards
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No ranking of players was found on the portal or in the chess rail; the only number per game is likes and dislikes.
+
+Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.unrated-choice.chess
+
+partial · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The profile speaks of rated games, which suggests some are not, but no switch was visible on the bot or friend panels.
+
+Evidence: [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile), [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend)
+
+#### poki.scheduled-tournaments.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The chess rail and its published feature list contain bots, online, friend, puzzles, lessons, themes and profile, but no events.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.player-made-tournaments.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No way to run an event for a group appears in the chess rail or the published feature list.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.game-history.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The visible part of the chess profile holds rating and counters. A list of finished games was not seen, and the panel continues below the fold.
+
+Evidence: [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile)
+
+#### poki.personal-statistics.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The profile counts games, share won and best rating, with a graph of the last thirty rated games.
+
+**Why.** The basics for one game; nothing spans the portal.
+
+Evidence: [poki.chess-modes-desktop.profile](../rivals/POKI.md#pokichess-modes-desktopprofile)
+
+#### poki.rules-teaching.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Fourteen short lessons teach how pieces move, starting with the rook. Each has a small board and up to three crowns, and the next opens when the last is done.
+
+**Why.** One piece at a time on a visible path, beside the real game.
+
+Evidence: [poki.chess-modes-desktop.learn](../rivals/POKI.md#pokichess-modes-desktoplearn)
+
+#### poki.rules-teaching
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+For other titles, rules are a paragraph and a list of controls under the game on its page.
+
+Evidence: [poki.doc.four](../rivals/POKI.md#pokidocfour), [poki.doc.armada](../rivals/POKI.md#pokidocarmada), [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.structured-lessons.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+The Learn tab is a path of fourteen locked steps with a progress bar and a crown total.
+
+**Why.** Progress and next step are always visible.
+
+Evidence: [poki.chess-modes-desktop.learn](../rivals/POKI.md#pokichess-modes-desktoplearn)
+
+#### poki.game-analysis.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The end of a game offers Review game, marked with a video icon, so it costs an ad. The game page promises accuracy scores and labels such as mistake and blunder.
+
+**Why.** Offered at the right moment as the first button, but priced with a video.
+
+**Limits.** The review itself was not opened.
+
+Evidence: [poki.chess-result-desktop.result](../rivals/POKI.md#pokichess-result-desktopresult), [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result), [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.plain-language-review.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Review uses verdict words such as mistake and blunder. No sentence explaining a move is described.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.in-game-assistant.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The bot speaks a line at the start and another at the end, but gives no advice. Help comes from a separate hint button.
+
+Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result)
+
+#### poki.puzzle-library.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Besides the daily puzzle there is a Puzzles tab with a choice of difficulty or positions near the player rating.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles)
+
+#### poki.puzzle-adaptive-difficulty.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A setting serves puzzles around the player rating.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.puzzle-modes.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The daily puzzle is a race against time: the clock starts when the position appears and faster solves score higher. No rush or versus format is listed.
+
+**Why.** The rule is stated before the clock starts, so nobody loses points by surprise.
+
+Evidence: [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles), [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.daily-puzzle.chess
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-06-20
+
+One dated puzzle a day with a difficulty number. The side list keeps earlier days playable.
+
+**Why.** Date, difficulty, streak and past days share one panel, and the board stays hidden until the player is ready.
+
+Evidence: [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles)
+
+#### poki.puzzle-hints.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A solver can ask for a hint or view the solution. The daily score drops with time, a wrong move costs ten seconds and viewing the solution scores zero.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.puzzle-completion-feedback.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The daily puzzle ends with a score that starts from 1,000 and falls with time. The finishing screen was not seen.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.puzzle-creation.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess feature list has no way to build or send a puzzle.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.streaks.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The daily puzzle panel counts day streak and days solved.
+
+**Why.** Shown in the puzzle only, with no reminder on the portal.
+
+Evidence: [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles)
+
+#### poki.achievements.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The chess game lists 33 achievements, three stars per bot for a win, a win as Black and a win without undo, and crowns for lessons.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.chess-modes-desktop.learn](../rivals/POKI.md#pokichess-modes-desktoplearn)
+
+#### poki.board-appearance.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Piece sets such as Chessnut, Celtic and Kawaii open with 3, 8 or 12 stars earned from bots, or by watching an ad.
+
+**Why.** Two clear ways to unlock and none of them costs money.
+
+Evidence: [poki.chess-modes-desktop.themes](../rivals/POKI.md#pokichess-modes-desktopthemes)
+
+#### poki.sound-and-haptics
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Sound is a switch in the chess settings and a corner button in the four in a row, battleship and table tennis games. The portal has no master switch, as its help page confirms.
+
+**Why.** Always reachable, but separate in every game.
+
+Evidence: [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings), [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved), [poki.battleship-desktop.loaded](../rivals/POKI.md#pokibattleship-desktoploaded), [poki.pong-desktop.next](../rivals/POKI.md#pokipong-desktopnext), [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.dark-appearance
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess game has a dark mode switch, on by default. The portal around it stays bright turquoise with no choice.
+
+Evidence: [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings), [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding)
+
+#### poki.language-support
+
+available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The portal is published in many languages with a site map for each, and the chess game has its own language menu.
+
+Evidence: [poki.doc.robots](../rivals/POKI.md#pokidocrobots), [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings)
+
+#### poki.in-game-chat
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Most games have no chat. Some use a safe chat made of preset messages.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.turn-notifications
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The help page describes no message outside the site, by mail or push, about games or invitations.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.colour-independence.connect-four
+
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-06-20
+
+The two sides are plain red and yellow discs without any mark, and neither the last disc nor the turn sign adds a shape.
+
+**Why.** Red and yellow differ in lightness, yet nothing helps a player who cannot tell them apart.
+
+Evidence: [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.screen-reader-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No accessibility statement was found in the help pages, and the games were not tried with assistive technology.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.keyboard-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Pages list the controls of each game. The four board and paddle titles opened here list mouse or touch only.
+
+Evidence: [poki.doc.four](../rivals/POKI.md#pokidocfour), [poki.doc.armada](../rivals/POKI.md#pokidocarmada), [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.reduced-motion
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess settings hold language, sound and dark mode only, and the portal has no settings page, so no motion choice was found.
+
+Evidence: [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings), [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktoplanding)
+
+#### poki.reconnect-recovery.chess
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-06-20
+
+A reload during a bot game returned to the same position with the move list, greeting and controls intact.
+
+**Why.** Nothing was lost and nothing had to be confirmed.
+
+Evidence: [poki.chess-result-desktop.reloaded](../rivals/POKI.md#pokichess-result-desktopreloaded), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.perceived-load-speed
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+The chess board was ready to use five seconds after opening the page, with no launch button. The four in a row and battleship titles were ready within nine and twelve seconds.
+
+**Why.** The game loads before the surrounding ads finish.
+
+**Limits.** Times are the waits of the recorded run, not measurements.
+
+Evidence: [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded), [poki.connect-four-desktop.loaded](../rivals/POKI.md#pokiconnect-four-desktoploaded), [poki.battleship-desktop.loaded](../rivals/POKI.md#pokibattleship-desktoploaded)
+
+#### poki.error-clarity
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+An unknown address says in one line that the page does not exist and offers one button to a surprise game. For a game that will not load the help page suggests refreshing, clearing data and turning off blockers, and a flag button reports it.
+
+**Why.** Friendly and never a dead end, though it does not help to find the game that was meant.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq), [poki.missing-desktop.missing](../rivals/POKI.md#pokimissing-desktopmissing)
+
+Earlier (2026-12-22, partial): For a game that will not load the help page suggests refreshing, clearing data and turning off blockers, and a flag button reports it. An unknown address was opened.
+
+#### poki.wide-layout
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+On a wide screen the chess panel sits beside the board, while the game frame uses about two thirds of the width and the rest is ads and other games.
+
+**Why.** Good use of space inside the frame, crowded around it.
+
+Evidence: [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.native-app
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+An Android app is on Google Play. The help page mentions no app for iPhone.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.paid-tier
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+There is no paid or ad-free version; the help page says everything is free and paid for by advertising.
+
+Evidence: [poki.doc.faq](../rivals/POKI.md#pokidocfaq)
+
+#### poki.paywall-timing.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+No money is asked for. The cost appears as a small film icon on undo and hint and as a watch-ad line under locked themes.
+
+**Why.** The player sees the price before pressing.
+
+Evidence: [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted), [poki.chess-modes-desktop.themes](../rivals/POKI.md#pokichess-modes-desktopthemes)
+
+#### poki.move-help-in-play.battleship
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A hint button with a video icon sits under the target grid.
+
+Evidence: [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle)
+
+#### poki.board-direct-manipulation.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+A press on a pawn and a press on a square made the move.
+
+**Why.** Two presses make the move and the possible squares are dotted.
+
+**Limits.** Dragging was not tried.
+
+Evidence: [poki.chess-desktop.selected](../rivals/POKI.md#pokichess-desktopselected), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.board-direct-manipulation.connect-four
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+One press on a column drops the disc, with an arrow above the rack to show the aim.
+
+**Why.** The whole column is a target.
+
+Evidence: [poki.connect-four-desktop.board](../rivals/POKI.md#pokiconnect-four-desktopboard), [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.move-confirmation.connect-four
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A press drops the disc at once; the corner buttons are sound, restart and close, with no undo.
+
+Evidence: [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.motion-and-feedback.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+The start and end squares of the last move are tinted, a selected piece is tinted and its reachable squares are dotted.
+
+**Why.** Enough to follow a quick reply.
+
+Evidence: [poki.chess-desktop.selected](../rivals/POKI.md#pokichess-desktopselected), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.motion-and-feedback.connect-four
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+A turn sign shows whose colour is next and a timer runs, but the disc just played is not marked.
+
+**Why.** With a few discs on the rack the last reply is easy to miss.
+
+Evidence: [poki.connect-four-desktop.moved](../rivals/POKI.md#pokiconnect-four-desktopmoved)
+
+#### poki.board-annotation.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The published features and the visible controls include no arrows or marks.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.premove-or-queue.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The published features and the three settings do not mention entering a move in advance.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings)
+
+#### poki.clock-options.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The friend tab has a time control menu, five minutes by default. Bot games showed no clock.
+
+**Limits.** The other entries of the menu were not opened.
+
+Evidence: [poki.chess-modes-desktop.friend](../rivals/POKI.md#pokichess-modes-desktopfriend), [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved)
+
+#### poki.rule-variants.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A random starting position variant is offered beside standard chess.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro)
+
+#### poki.rule-variants.pong
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+A game mode button opens arcade, career, challenge, bug hunt, invite and online match.
+
+**Why.** Six modes on one drawer, named but not explained.
+
+Evidence: [poki.pong-desktop.modes](../rivals/POKI.md#pokipong-desktopmodes), [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.invite-by-link.pong
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The table tennis mode drawer has an Invite button beside Online match. It was not followed to a link.
+
+Evidence: [poki.pong-desktop.modes](../rivals/POKI.md#pokipong-desktopmodes)
+
+#### poki.player-counts.pong
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Table tennis is one against one, against the computer or a friend online.
+
+Evidence: [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.chess-opening-explorer.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The published feature list and the chess rail contain no opening statistics.
+
+Evidence: [poki.doc.chess-pro](../rivals/POKI.md#pokidocchess-pro), [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded)
+
+#### poki.fleet-placement.battleship
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Ships are placed one at a time under a cross-hair on a 10 by 10 grid. Double tap rotates, Auto fills the board and a tick confirms.
+
+**Why.** Manual and automatic placement share one screen, and the remaining ships are drawn with their lengths.
+
+Evidence: [poki.battleship-desktop.next](../rivals/POKI.md#pokibattleship-desktopnext), [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle)
+
+#### poki.battleship-turn-rules.battleship
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+The player has three shells a turn: after the first miss one shell was gone and the turn sign still said your turn.
+
+**Why.** The shell rack makes the rule visible without text.
+
+**Limits.** What a hit does to the turn was not seen.
+
+Evidence: [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle), [poki.battleship-desktop.shot](../rivals/POKI.md#pokibattleship-desktopshot)
+
+#### poki.realtime-responsiveness.pong
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A served rally was not played long enough to judge delay, and online play would need a second person.
+
+Evidence: [poki.pong-desktop.next](../rivals/POKI.md#pokipong-desktopnext)
+
+#### poki.arcade-controls.pong
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A hand animation shows the swipe that hits the ball; the page says click and swipe on a computer and touch on a phone.
+
+**Why.** One gesture to learn, but no keyboard.
+
+Evidence: [poki.pong-desktop.loaded](../rivals/POKI.md#pokipong-desktoploaded), [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.arcade-power-ups.pong
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Gems collected in play unlock new paddles, and the bug hunt mode adds targets on the table.
+
+Evidence: [poki.doc.ping-pong](../rivals/POKI.md#pokidocping-pong)
+
+#### poki.phone-layout
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+The portal is a grid of picture tiles that reaches past the right edge at phone width, with search and account in the logo tile.
+
+**Why.** Tiles are easy to press, but the page and its games did not fit the width in our browser.
+
+**Limits.** A real phone may be served another page than this automated browser with a narrow window.
+
+Evidence: [poki.landing-phone.landing](../rivals/POKI.md#pokilanding-phonelanding), [poki.chess-play-phone.board](../rivals/POKI.md#pokichess-play-phoneboard)
 
 ## Flows
 
@@ -181,30 +1042,35 @@ Evidence: [poki.landing-desktop.landing](../rivals/POKI.md#pokilanding-desktopla
 
 **Play the chess bot from the portal**
 
-play-computer · chess · verified · 3 steps · 2026-12-21
+play-computer · chess · verified · 4 steps · 2026-12-22
 
-Reach a first move against software from the game page.
+Reach a first move against software from the game page, and survive a reload.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Open the chess page | Embed loads ready with bot ladder | [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded) |
-| 2 | player | Press Play bot 400 | Board active, bot greets | [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted) |
-| 3 | player | Tap the d pawn then two squares ahead | Legal dots, move played, bot replies | [poki.chess-desktop.selected](../rivals/POKI.md#pokichess-desktopselected) [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved) |
+| 1 | player | Open the chess page. | The game is loaded with a bot ladder, White chosen and a start button naming the bot. | [poki.chess-desktop.loaded](../rivals/POKI.md#pokichess-desktoploaded) |
+| 2 | player | Press the start button. | The bot greets in one line and it is the player turn. | [poki.chess-desktop.started](../rivals/POKI.md#pokichess-desktopstarted) |
+| 3 | player | Press the queen pawn, then its far square. | Dots show the squares, the pawn moves and the bot answers within three seconds. | [poki.chess-desktop.selected](../rivals/POKI.md#pokichess-desktopselected) [poki.chess-desktop.moved](../rivals/POKI.md#pokichess-desktopmoved) |
+| 4 | player | Reload the page. | The same position, move list and controls return without a question. | [poki.chess-result-desktop.reloaded](../rivals/POKI.md#pokichess-result-desktopreloaded) |
 
-**Complete when.** Two moves were on the board with the game in progress.
+**Complete when.** A bot game was in progress and still there after a reload.
+
+**Recovery**
+
+- The game is kept in the browser and reopens by itself.
 
 **What works**
 
-- No preroll or sign-in.
+- No launch button, video or account before the first move.
 - Defaults make one press enough.
 
 **Friction**
 
-- Undo and hint need a video ad.
+- Undo and hint cost a video ad.
 
 **Limits**
 
-- The game was not finished.
+- The game was not played to checkmate.
 
 ### poki.flow.find-pong
 
@@ -228,94 +1094,631 @@ Find a paddle game in the catalog.
 
 - No result was opened.
 
+### poki.flow.resign-review
+
+**Resign and choose what comes next**
+
+finish-and-rematch · chess · verified · 3 steps · 2026-12-22
+
+End a bot game and find the next step.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Press Resign. | A dialog asks and offers Keep playing. | [poki.chess-result-desktop.resign](../rivals/POKI.md#pokichess-result-desktopresign) |
+| 2 | player | Confirm. | A card names the winner and the reason and offers review, rematch and another bot. | [poki.chess-result-desktop.result](../rivals/POKI.md#pokichess-result-desktopresult) |
+| 3 | player | Close the card. | The final board stays with move list, step buttons and the same three choices. | [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result) |
+
+**Complete when.** The player could rematch, review or change bot.
+
+**What works**
+
+- Three clear next steps and a friendly closing line from the bot.
+
+**Friction**
+
+- Review costs a video ad.
+
+**Limits**
+
+- The rematch was not started.
+
+### poki.flow.battleship
+
+**Place a fleet and fire**
+
+first-game-as-guest · battleship · verified · 4 steps · 2026-12-22
+
+Get from the game page to the first shot as a guest.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the battleship page. | Easy, Normal and Hard wait on the first screen. | [poki.battleship-desktop.loaded](../rivals/POKI.md#pokibattleship-desktoploaded) |
+| 2 | player | Press Normal. | A placement grid opens with one ship under a cross-hair and buttons for automatic placement and confirming. | [poki.battleship-desktop.next](../rivals/POKI.md#pokibattleship-desktopnext) |
+| 3 | player | Press Auto, then the tick. | The target grid opens with your turn and three shells. | [poki.battleship-desktop.battle](../rivals/POKI.md#pokibattleship-desktopbattle) |
+| 4 | player | Press a cell. | A round mark shows the miss, one shell is gone and the turn continues. | [poki.battleship-desktop.shot](../rivals/POKI.md#pokibattleship-desktopshot) |
+
+**Complete when.** The first shot landed four presses after opening the page.
+
+**What works**
+
+- Automatic placement and three visible shells keep the rules simple.
+
+**Friction**
+
+- The hint costs a video ad.
+
+**Limits**
+
+- The battle was not played to the end.
+
+### poki.flow.account-panel
+
+**Open the account panel**
+
+create-account · any game · verified · 1 steps · 2026-12-22
+
+Move from guest to a kept identity.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses the profile icon. | A panel with Register and Login tabs offers Apple, Google, Microsoft and a passkey. | [poki.account-desktop.panel](../rivals/POKI.md#pokiaccount-desktoppanel) |
+
+**Complete when.** The choices are visible; none was used.
+
+**What works**
+
+- No password to invent, and a passkey as a private choice.
+
+**Friction**
+
+- Without one of the three companies or a passkey there is no way in.
+
+**Limits**
+
+- No account was made.
+
+### poki.flow.reload-bot-game
+
+**Load the page again during a bot game**
+
+resume-unfinished · chess · verified · 1 steps · 2026-12-22
+
+Come back without losing the game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Plays a move against the first bot and loads the page again. | The same game is back with moves, list and controls, without a question. | [poki.chess-result-desktop.reloaded](../rivals/POKI.md#pokichess-result-desktopreloaded) |
+
+**Complete when.** The game goes on where it was left.
+
+**Recovery**
+
+- The position is kept on the device.
+
+**What works**
+
+- Nothing to press and nothing lost, without an account.
+
+**Friction**
+
+- Nothing on the portal itself shows that a game is waiting.
+
+### poki.flow.daily-chess-puzzle
+
+**Reach the puzzle of the day**
+
+return-daily · chess · verified · 1 steps · 2026-12-22
+
+Complete a daily challenge and keep a streak.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses the puzzle tab in the chess game. | The board is hidden behind a Ready dialog that explains the clock; streak and solved days stand beside it, with earlier days below. | [poki.chess-modes-desktop.puzzles](../rivals/POKI.md#pokichess-modes-desktoppuzzles) |
+
+**Complete when.** The puzzle waits for the player to press Ready; it was not solved.
+
+**What works**
+
+- The clock starts only when the player is ready.
+- Missed days stay playable.
+
+**Friction**
+
+- Solving fast is rewarded, which works against thinking it through.
+
+**Limits**
+
+- The closing screen was not seen.
+
+### poki.flow.piece-themes
+
+**Look at piece sets and settings**
+
+customize-board · chess · verified · 2 steps · 2026-12-22
+
+Change the look and sound of the game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses the themes tab. | Piece sets with the number of stars each needs, or a video instead; the classic set is in use. | [poki.chess-modes-desktop.themes](../rivals/POKI.md#pokichess-modes-desktopthemes) |
+| 2 | player | Presses the settings tab. | Language, sound and dark mode, the last two on. | [poki.chess-modes-desktop.settings](../rivals/POKI.md#pokichess-modes-desktopsettings) |
+
+**Complete when.** The choices are visible; a new guest can use only the classic set.
+
+**What works**
+
+- Sets are earned by beating bots, so they mark progress.
+
+**Friction**
+
+- Nothing can be changed on day one without a video.
+- Board colours are not among the choices.
+
+**Limits**
+
+- No set was unlocked, so a changed board was not seen.
+
+### poki.flow.lesson-path
+
+**Open the lesson path**
+
+learn-the-rules · chess · verified · 1 steps · 2026-12-22
+
+Learn how the pieces move.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses the learn tab. | A path of fourteen lessons starts with the rook; later ones are locked and the first is previewed with crowns to earn. | [poki.chess-modes-desktop.learn](../rivals/POKI.md#pokichess-modes-desktoplearn) |
+
+**Complete when.** The first lesson can be started; it was not played.
+
+**What works**
+
+- Small ordered steps with a visible goal.
+
+**Friction**
+
+- Somebody who knows the basics cannot jump ahead.
+
+**Limits**
+
+- No lesson was played.
+
+### poki.flow.after-resign
+
+**Look back after a bot game**
+
+review-a-game · chess · verified · 2 steps · 2026-12-22
+
+Look back over a finished game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Resigns and sees the result card. | Winner, reason, Review game with a video sign, Rematch and Choose another bot. | [poki.chess-result-desktop.result](../rivals/POKI.md#pokichess-result-desktopresult) |
+| 2 | player | Closes the card. | The final board stays with a move list and step buttons. | [poki.chess-result-desktop.after-result](../rivals/POKI.md#pokichess-result-desktopafter-result) |
+
+**Complete when.** Stepping through is free; the review of the moves costs a video.
+
+**What works**
+
+- The board and move list stay as long as the player likes.
+
+**Friction**
+
+- The learning part is behind a video ad.
+
+**Limits**
+
+- The video was not watched, so the review itself was not seen.
+
 ## Evidence
+
+#### poki.account-desktop.panel
+
+**Account panel for a guest**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:57Z · [source](https://poki.com/)
+
+Account panel sliding in from the left with Register and Login tabs and four choices: Apple, Google, Microsoft and passkey. There is no email and password form.
+
+![Account panel for a guest](../../../docs/competitive-intelligence/images/poki-2a285de6e0ee6f28.webp)
+
+#### poki.battleship-desktop.battle
+
+**Shooting phase**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:17:07Z · [source](https://poki.com/en/g/battleships-armada)
+
+Shooting phase after automatic placement: one large target grid with the words your turn, three shells in a rack at the bottom, a menu button, an opponent portrait and a hint button with a video icon.
+
+![Shooting phase](../../../docs/competitive-intelligence/images/poki-4a3944e7752c42dd.webp)
+
+#### poki.battleship-desktop.loaded
+
+**Battleship difficulty**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:50Z · [source](https://poki.com/en/g/battleships-armada)
+
+Battleships Armada opens on its own title screen with Easy, Normal and Hard buttons plus sound and help, inside the page with an ad frame below and beside it.
+
+![Battleship difficulty](../../../docs/competitive-intelligence/images/poki-4d94411789268181.webp)
+
+#### poki.battleship-desktop.next
+
+**Fleet placement**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:57Z · [source](https://poki.com/en/g/battleships-armada)
+
+Placing the fleet on a 10 by 10 grid: the current ship sits under a cross-hair, a line says double tap to rotate, an Auto button and a confirm tick are at the top, and five ship silhouettes with their lengths wait below.
+
+![Fleet placement](../../../docs/competitive-intelligence/images/poki-ed0d2c66af174391.webp)
+
+#### poki.battleship-desktop.shot
+
+**After a shot**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:17:13Z · [source](https://poki.com/en/g/battleships-armada)
+
+After the first shot the missed cell has a dark round mark and one of the three shells is gone, while it is still the player turn.
+
+![After a shot](../../../docs/competitive-intelligence/images/poki-c9ed88dd212a89cd.webp)
 
 #### poki.chess-desktop.loaded
 
 **Chess page ready to play**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:30:36Z · [source](https://poki.com/en/g/chess-pro)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:04:29Z · [source](https://poki.com/en/g/chess-pro)
 
 The embedded chess title is interactive inside the page with a bot ladder from 400 to 2200, colour choice, a learn prompt, mode rail and ads around it.
 
-Image withheld (sha256 `33433cb1945f`)
+![Chess page ready to play](../../../docs/competitive-intelligence/images/poki-cd0ac7481d16656e.webp)
 
 #### poki.chess-desktop.moved
 
 **Reply played**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:30:47Z · [source](https://poki.com/en/g/chess-pro)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:04:41Z · [source](https://poki.com/en/g/chess-pro)
 
 The bot has answered; both moves are listed, the last move squares are tinted and undo is now enabled.
 
-Image withheld (sha256 `f8edb2c0d899`)
+![Reply played](../../../docs/competitive-intelligence/images/poki-4cadb9e33841fcbd.webp)
 
 #### poki.chess-desktop.selected
 
 **Legal squares shown**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:30:42Z · [source](https://poki.com/en/g/chess-pro)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:04:36Z · [source](https://poki.com/en/g/chess-pro)
 
 Selecting a pawn tints it and dots the two squares it can reach.
 
-Image withheld (sha256 `11a67c1fca2e`)
+![Legal squares shown](../../../docs/competitive-intelligence/images/poki-5f11abae22a91440.webp)
 
 #### poki.chess-desktop.started
 
 **Game against the 400 bot**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:30:40Z · [source](https://poki.com/en/g/chess-pro)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:04:34Z · [source](https://poki.com/en/g/chess-pro)
 
 The bot greets with a line of chat beside the board; move list, flip, undo and hint marked with a video-ad icon, resign and leave.
 
-Image withheld (sha256 `0a47210e5569`)
+![Game against the 400 bot](../../../docs/competitive-intelligence/images/poki-163a5067e22f7ca6.webp)
+
+#### poki.chess-friend-desktop.invite
+
+**Invite pressed**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:25:03Z · [source](https://poki.com/en/g/chess-pro)
+
+Invite a friend panel: waiting for your friend to join, a link in a field with a large Copy link button, and below it a four-character code in separate tiles, with Cancel at the bottom.
+
+![Invite pressed](../../../docs/competitive-intelligence/images/poki-8a3b04a8c3e2a177.webp)
+
+#### poki.chess-modes-desktop.friend
+
+**Friend tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:14:46Z · [source](https://poki.com/en/g/chess-pro)
+
+Play a friend tab inside the chess game: a time control menu set to five minutes, a switch to rotate the board after each move, a learn prompt, then Invite with a link icon, Join with a code and a large Start game button for one device.
+
+![Friend tab](../../../docs/competitive-intelligence/images/poki-3d683691ee095ef8.webp)
+
+#### poki.chess-modes-desktop.learn
+
+**Learn tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:14:55Z · [source](https://poki.com/en/g/chess-pro)
+
+Learn tab drawn as a path of fourteen lessons, beginning with rook, bishop, queen and king; later ones are locked. The side panel previews lesson one with a small board and up to three crowns to earn.
+
+![Learn tab](../../../docs/competitive-intelligence/images/poki-1eb93621bea169ec.webp)
+
+#### poki.chess-modes-desktop.profile
+
+**Profile tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:15:03Z · [source](https://poki.com/en/g/chess-pro)
+
+Profile panel for a guest with a generated animal nickname that can be edited, a starting rating of 400 on a bar from Newcomer to Beginner, a rating graph for the last thirty games and counters for games, wins and best rating.
+
+![Profile tab](../../../docs/competitive-intelligence/images/poki-266f3c7d20ee2245.webp)
+
+#### poki.chess-modes-desktop.puzzles
+
+**Puzzle tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:14:50Z · [source](https://poki.com/en/g/chess-pro)
+
+Daily puzzle tab: the board is blurred behind a Ready dialog saying the clock starts when the puzzle appears and faster solves score higher. The side shows day streak, days solved, a difficulty number and a list of earlier days that can still be played.
+
+![Puzzle tab](../../../docs/competitive-intelligence/images/poki-02e9c209142f5cc6.webp)
+
+#### poki.chess-modes-desktop.settings
+
+**Settings tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:15:08Z · [source](https://poki.com/en/g/chess-pro)
+
+Settings panel of the chess game with three rows only: language, sound and dark mode, the last two as switches that start on.
+
+![Settings tab](../../../docs/competitive-intelligence/images/poki-697b3a9d3a254181.webp)
+
+#### poki.chess-modes-desktop.themes
+
+**Appearance tab**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:14:59Z · [source](https://poki.com/en/g/chess-pro)
+
+Themes panel for piece sets: Classic in use, while others such as Chessnut, Celtic and Kawaii need 3, 8 or 12 stars or can be opened by watching an ad.
+
+![Appearance tab](../../../docs/competitive-intelligence/images/poki-786999250a7f651a.webp)
 
 #### poki.chess-phone.chess
 
 **Chess on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:30:58Z · [source](https://poki.com/en/g/chess-pro)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:04:53Z · [source](https://poki.com/en/g/chess-pro)
 
 On a phone width the page stays a tile grid around the embed, which shows the bot panel and cuts off the board to the right.
 
-Image withheld (sha256 `5ac69e07b614`)
+![Chess on a phone](../../../docs/competitive-intelligence/images/poki-e281cc5d870dc34d.webp)
+
+#### poki.chess-play-phone.board
+
+**Chess game at phone width**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:16:19Z · [source](https://poki.com/en/g/chess-pro)
+
+At phone width the running game stays 630 pixels wide inside the tile page, so the panel with move list, flip, undo, hint and resign is visible while most of the board lies outside the screen.
+
+![Chess game at phone width](../../../docs/competitive-intelligence/images/poki-f8d0fa7a950c32f6.webp)
+
+**Limits.** An automated browser with a narrow window may be given the wide page that a real phone would not get.
+
+#### poki.chess-play-phone.result
+
+**Result card at phone width**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:16:28Z · [source](https://poki.com/en/g/chess-pro)
+
+After resigning, the result card names the winner and the reason with Rematch and Choose another bot; at this width its right part is cut off and the board stays out of view.
+
+![Result card at phone width](../../../docs/competitive-intelligence/images/poki-b13bfb35d3cc106a.webp)
+
+**Limits.** An automated browser with a narrow window may be given the wide page that a real phone would not get.
+
+#### poki.chess-result-desktop.after-result
+
+**Final position after closing the card**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:24:43Z · [source](https://poki.com/en/g/chess-pro)
+
+With the card closed the final board stays, with the bot closing line, winner and reason, move list with step buttons, and Review game, Rematch and Choose another bot in the side panel.
+
+![Final position after closing the card](../../../docs/competitive-intelligence/images/poki-e38e4388c60f3c31.webp)
+
+#### poki.chess-result-desktop.reloaded
+
+**After a reload in mid-game**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:24:27Z · [source](https://poki.com/en/g/chess-pro)
+
+Reloading the page in mid-game brings the same bot game straight back: moves played, move list, greeting and controls are unchanged, with no resume question.
+
+![After a reload in mid-game](../../../docs/competitive-intelligence/images/poki-090554e703c10f4b.webp)
+
+#### poki.chess-result-desktop.resign
+
+**Resign pressed**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:24:31Z · [source](https://poki.com/en/g/chess-pro)
+
+Resign asks first: a dialog over the dimmed board with a filled Resign button, Keep playing below it and a close cross.
+
+![Resign pressed](../../../docs/competitive-intelligence/images/poki-f0bc9fb94bbc8a0a.webp)
+
+#### poki.chess-result-desktop.result
+
+**After the resignation**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:24:36Z · [source](https://poki.com/en/g/chess-pro)
+
+Result card over the dimmed board: Pebble won, by resignation, then Review game with a video icon, a large Rematch button and Choose another bot. Behind it the bot says a cheerful closing line.
+
+![After the resignation](../../../docs/competitive-intelligence/images/poki-37381a7ca909d1f8.webp)
+
+#### poki.connect-four-desktop.board
+
+**Board**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:28Z · [source](https://poki.com/en/g/four-in-a-row)
+
+Empty blue 7 by 6 rack with an arrow above the aimed column, a red disc labelled player turn, elapsed time below and sound, restart and close buttons in the corner.
+
+![Board](../../../docs/competitive-intelligence/images/poki-f72c90a5aa0aa19e.webp)
+
+#### poki.connect-four-desktop.loaded
+
+**Four in a row page**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:12Z · [source](https://poki.com/en/g/four-in-a-row)
+
+Four in a Row page: a title screen with a large play button inside the embed, sound button in its corner, likes, dislikes and a problem flag below, then empty advertisement frames and rows of other games.
+
+![Four in a row page](../../../docs/competitive-intelligence/images/poki-dba8c68b6f1942ed.webp)
+
+#### poki.connect-four-desktop.menu
+
+**Opponent choice**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:20Z · [source](https://poki.com/en/g/four-in-a-row)
+
+Choose game mode screen with two picture buttons only: a person against a robot and a person against a person. No level or colour choice.
+
+![Opponent choice](../../../docs/competitive-intelligence/images/poki-870d9e8c43c6b387.webp)
+
+#### poki.connect-four-desktop.moved
+
+**After one disc**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:16:35Z · [source](https://poki.com/en/g/four-in-a-row)
+
+After one press in the centre column the red disc has landed and the computer has answered in yellow within five seconds; the turn sign is red again. Neither disc is marked as the last move.
+
+![After one disc](../../../docs/competitive-intelligence/images/poki-1773b818d9fb95e8.webp)
+
+#### poki.doc.accounts
+
+**Developer guide: accounts**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://developers.poki.com/guide/accounts)
+
+Cloud saves for signed-in players, a size limit per game and the page reload after login.
+
+#### poki.doc.armada
+
+**Battleships Armada game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/en/g/battleships-armada)
+
+Placing ships and choosing easy, normal or hard computer opponents.
+
+#### poki.doc.chess-pro
+
+**Chess Pro game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/en/g/chess-pro)
+
+Text of the chess page: ten bots, friend play on one device, daily and graded puzzles, review with accuracy and labels, achievements, themes and a random start variant.
+
+#### poki.doc.faq
+
+**Help: frequently asked questions**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/en/c/faq)
+
+Saving in the browser, optional accounts, sign-in methods, ads, chat in games, the children site, offline use and reporting a broken game.
+
+#### poki.doc.four
+
+**Four in a Row game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/en/g/four-in-a-row)
+
+Friend or computer with red and yellow discs and mouse control.
+
+#### poki.doc.ping-pong
+
+**Ping Pong Go game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/en/g/ping-pong-go)
+
+Swipe control, arcade, classic and bug hunt modes, online friends and gems for paddles.
+
+#### poki.doc.robots
+
+**Robots file and site maps**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://poki.com/robots.txt)
+
+Crawler rules and one site map per language version.
 
 #### poki.landing-desktop.landing
 
 **Portal home as a wall of tiles**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:31:06Z · [source](https://poki.com/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:05:21Z · [source](https://poki.com/)
 
 The home page is a floating icon bar (popular, new, random, search, account) over a mosaic of game tiles without text, then rows such as popular games.
 
-Image withheld (sha256 `64b23f36f69b`)
+![Portal home as a wall of tiles](../../../docs/competitive-intelligence/images/poki-94d99522b5370684.webp)
 
 #### poki.landing-phone.landing
 
 **Phone home grid**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:31:14Z · [source](https://poki.com/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:05:29Z · [source](https://poki.com/)
 
 The same icon bar sits on top of a horizontally cut tile mosaic; popular games below carry live player counts.
 
-Image withheld (sha256 `a10a83aba567`)
+![Phone home grid](../../../docs/competitive-intelligence/images/poki-597cd1c3c72a335c.webp)
+
+#### poki.missing-desktop.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:16:36Z · [source](https://poki.com/en/g/no-such-game-here)
+
+An unknown game address shows the word error in a playful scene, one line that the page does not exist and a single button that starts a surprise game.
+
+![Unknown address](../../../docs/competitive-intelligence/images/poki-693e50201c50d93a.webp)
+
+#### poki.pong-desktop.loaded
+
+**Table tennis page**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:25:21Z · [source](https://poki.com/en/g/ping-pong-go)
+
+Table tennis seen from behind a paddle, with an animated hand showing the swipe, buttons for game mode, awards and bats, a trophy counter and a gem counter. The site bar adds a fullscreen button for this game.
+
+![Table tennis page](../../../docs/competitive-intelligence/images/poki-691cacd36efe6ba9.webp)
+
+#### poki.pong-desktop.modes
+
+**Game modes**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:25:26Z · [source](https://poki.com/en/g/ping-pong-go)
+
+Game mode drawer of the table tennis game with six round picture buttons: arcade, career with a rank of 500, challenge, bug hunt, invite and online match.
+
+![Game modes](../../../docs/competitive-intelligence/images/poki-5c2e5e0ec15210bf.webp)
+
+#### poki.pong-desktop.next
+
+**Match ready to serve**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:25:46Z · [source](https://poki.com/en/g/ping-pong-go)
+
+After the first press the menu buttons are gone: ball above the paddle, two empty stars at the top for the points needed, pause and sound buttons in the corner.
+
+![Match ready to serve](../../../docs/competitive-intelligence/images/poki-05785b690971b3d0.webp)
 
 #### poki.search-desktop.search
 
 **Search overlay for pong**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:31:27Z · [source](https://poki.com/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:06:07Z · [source](https://poki.com/)
 
 A side panel filters as you type and returns untitled tiles plus category cards; the pong query mixes table tennis with horse and tile games.
 
-Image withheld (sha256 `675febe35a99`)
+![Search overlay for pong](../../../docs/competitive-intelligence/images/poki-93e64fa32e115a0b.webp)
 
 #### poki.two-player-desktop.two-player
 
 **Two player category**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:31:42Z · [source](https://poki.com/en/two-player)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:06:22Z · [source](https://poki.com/en/two-player)
 
 A category page of tiles with a few category shortcuts, including chess, tic-tac-toe and connect four entries, and no filters for players or devices.
 
-Image withheld (sha256 `744bba18b57c`)
+![Two player category](../../../docs/competitive-intelligence/images/poki-277d05a7d6fc11e0.webp)
