@@ -49,7 +49,7 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE spaces SET stopped_at = ${now}, ended_at = ${now} WHERE (host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}) AND stopped_at IS NULL AND ended_at IS NULL`
     );
     await tx.run(
-      sql`UPDATE spaces_users SET deleted_at = ${now} WHERE user_id = ${env.actorId}`
+      sql`UPDATE spaces_users SET deleted_at = ${now}, participation_revision = participation_revision + 1 WHERE user_id = ${env.actorId}`
     );
     await tx.run(
       sql`UPDATE spaces_open_sessions SET deleted_at = ${now} WHERE device_id IN (SELECT device_id FROM auth_account_devices WHERE user_id = ${env.actorId})`

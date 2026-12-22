@@ -6,10 +6,12 @@ import {
   sessionAccountId,
 } from '@libs/auth-shared-ts/auth-context';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   matchRoomAdmits,
   spaceRoomAdmits,
 } from '@libs/permissions-shared-ts/space-roles';
+import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
 import {
   SPACE_ROOM_MODULE_NAME,
@@ -17,9 +19,11 @@ import {
 } from '@libs/sub-shared-ts/room-schema';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
+import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
+import { settleAfterResponse } from './after-response';
 import { mintRoomTicket, verifyRoomTicket } from './room-ticket';
 
 export const ROOM_ACTOR_ID_HEADER = 'x-actor-id';
@@ -104,7 +108,30 @@ async function openRoom(
   const url = new URL(c.req.raw.url);
   url.searchParams.delete('ticket');
   url.searchParams.delete('token');
-  return stub.fetch(new Request(url, { headers }));
+  const response = await stub.fetch(new Request(url, { headers }));
+  if (takesPartInSpace(topic, grants))
+    await settleAfterResponse(() =>
+      disconnectDeparted(ns, roomGrants, { topic, actor })
+    );
+  return response;
+}
+
+function takesPartInSpace(topic: string, grants: readonly string[]): boolean {
+  return (
+    topic.startsWith(SPACE_ROOM_PREFIX) &&
+    grants.includes(PERMISSION.spacesParticipate)
+  );
+}
+
+async function disconnectDeparted(
+  ns: Parameters<typeof createRoomService>[0],
+  roomGrants: ComposedSubServers['roomGrants'],
+  args: { readonly topic: string; readonly actor: RoomActor }
+): Promise<void> {
+  const unremembered = withScopedRequestCache(requireRequestStore().sqlClient);
+  const grants = await decideRoomGrants(roomGrants, args, unremembered);
+  if (grants === null || takesPartInSpace(args.topic, grants)) return;
+  await createRoomService(ns).disconnect(args.topic, args.actor.memberId);
 }
 
 async function readTicketTopic(request: Request): Promise<string | null> {
@@ -238,12 +265,13 @@ async function resolveRoomActor(
 
 async function decideRoomGrants(
   roomGrants: ComposedSubServers['roomGrants'],
-  args: { readonly topic: string; readonly actor: RoomActor }
+  args: { readonly topic: string; readonly actor: RoomActor },
+  db = requireRequestStore().sqlClient
 ): Promise<readonly string[] | null> {
-  const { sqlClient, clock } = requireRequestStore();
+  const { clock } = requireRequestStore();
   try {
     return await roomGrants({
-      db: sqlClient,
+      db,
       topic: args.topic,
       actor: {
         memberId: args.actor.memberId,

@@ -1,0 +1,55 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "person-removed-while-connecting-stayed-connected",
+  "summary": "The host removed somebody from a space whose phone was just being connected. The server had read their rights before the removal and connected them after it, so nobody closed the connection: they stayed in the space and could act there as a member, until their phone connected again.",
+  "invariant": "space-membership.departed-lose-their-connection",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "c0dd431bf82a1510",
+    "scenario": {
+      "target": "services/space-membership",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "firstRoundInMs": 30000,
+        "foundingWaits": false,
+        "guests": []
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextAdmissionIsLate",
+          "args": [800]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "removePerson",
+          "args": ["bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [1000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

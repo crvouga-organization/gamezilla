@@ -1,0 +1,55 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "late-membership-change-undid-a-newer-one",
+  "summary": "Somebody left a space and came back at once. The news that they had left reached the room after the news that they had joined, and took their seat away for good although they were a member. A removal, or a join that arrived after the person had gone, undid the newer change the same way.",
+  "invariant": "space-membership.seats-are-the-members",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "842bb6e218588e6f",
+    "scenario": {
+      "target": "services/space-membership",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "firstRoundInMs": 30000,
+        "foundingWaits": false,
+        "guests": ["bob"]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextCallIsLate",
+          "args": [800]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [1000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
