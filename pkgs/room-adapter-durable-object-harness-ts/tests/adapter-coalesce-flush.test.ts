@@ -126,8 +126,8 @@ class AlarmMemoryKv extends MemoryKv {
   }
 }
 
-function makeSocket() {
-  return fakeHibernatableSocket(
+function makeSocket(onSend: (raw: string) => void) {
+  const socket = fakeHibernatableSocket(
     {
       connId: 'conn-alice',
       identityRaw: 'alice',
@@ -140,13 +140,26 @@ function makeSocket() {
     [],
     []
   );
+  socket.send = (raw) => onSend(String(raw));
+  return socket;
 }
 
-function createHarness(initialAlarm: number | null = null) {
+function bufferedMoveStorage(object: DurableObjectInstanceState) {
+  return new DurableObjectRoomStorage(object.storage, MODULE_NAME, {
+    maxBufferedEvents: 20,
+    shouldDefer: (entries) =>
+      entries.every(({ event }) => readOutcome(event.payload) === 'ongoing'),
+  });
+}
+
+function createHarness({ buffered }: { readonly buffered: boolean }) {
   const kv = new AlarmMemoryKv();
-  kv.alarm = initialAlarm;
   const waitUntilWork: Promise<unknown>[] = [];
-  const ws = makeSocket();
+  const savedWhenConfirmed: number[] = [];
+  const ws = makeSocket((raw) => {
+    if (JSON.parse(raw).kind === ROOM_WIRE_KIND.committed)
+      savedWhenConfirmed.push(kv.eventPuts);
+  });
   const state: DurableObjectInstanceState = {
     storage: kv,
     acceptWebSocket: () => undefined,
@@ -163,6 +176,7 @@ function createHarness(initialAlarm: number | null = null) {
     createId: () => 'gen-id',
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
+    ...(buffered ? { createStorage: bufferedMoveStorage } : {}),
   });
   const room = new RoomObject(state, {});
   const sendMove = (id: string, outcome = 'ongoing') =>
@@ -178,20 +192,50 @@ function createHarness(initialAlarm: number | null = null) {
     );
   const drainWaitUntil = () =>
     Promise.all(waitUntilWork.splice(0, waitUntilWork.length));
-  return { room, kv, ws, sendMove, drainWaitUntil };
+  const restart = () => new RoomObject(state, {});
+  return {
+    room,
+    kv,
+    ws,
+    sendMove,
+    drainWaitUntil,
+    savedWhenConfirmed,
+    restart,
+  };
 }
 
-test('buffers ongoing moves, schedules 25s idle alarm when none exists, and flushes on alarm()', async () => {
-  const h = createHarness();
-  for (let i = 1; i <= 5; i++) {
-    await h.sendMove(`m-${String(i)}`);
-  }
+// regression: confirmed-match-move-lost-on-restart
+test('every move is saved before either player is told it was played', async () => {
+  const h = createHarness({ buffered: false });
+  for (let i = 1; i <= 3; i++) await h.sendMove(`m-${String(i)}`);
   await h.drainWaitUntil();
+  expect(h.savedWhenConfirmed).toEqual([1, 2, 3]);
+  expect(h.kv.alarm).toBeNull();
+});
 
+// regression: confirmed-match-move-lost-on-restart
+test('a match dropped from memory comes back with every confirmed move', async () => {
+  const h = createHarness({ buffered: false });
+  await h.sendMove('m-1');
+  await h.sendMove('m-2');
+  const response = await h.restart().fetch(
+    new Request(
+      `https://room.internal/room-service?module=${MODULE_NAME}&topic=chess-match:g1`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'read' }),
+      }
+    )
+  );
+  expect(JSON.stringify(await response.json())).toContain(`"${COUNT_KEY}":2`);
+});
+
+test('flushes buffered moves on alarm()', async () => {
+  const h = createHarness({ buffered: true });
+  for (let i = 1; i <= 5; i++) await h.sendMove(`m-${String(i)}`);
   expect(h.kv.eventPuts).toBe(0);
-  expect(h.kv.alarm).toBe(125_000);
 
-  h.kv.alarm = null;
   await h.room.alarm?.();
   expect(h.kv.eventPuts).toBe(1);
 
@@ -202,17 +246,8 @@ test('buffers ongoing moves, schedules 25s idle alarm when none exists, and flus
   expect(persisted).toHaveLength(5);
 });
 
-test('does not disturb an existing earlier alarm when buffering ongoing moves', async () => {
-  const h = createHarness(105_000);
-  await h.sendMove('m-1');
-  await h.drainWaitUntil();
-
-  expect(h.kv.eventPuts).toBe(0);
-  expect(h.kv.alarm).toBe(105_000);
-});
-
 test('flushes buffered moves on webSocketClose via waitUntil', async () => {
-  const h = createHarness();
+  const h = createHarness({ buffered: true });
   await h.sendMove('m-1');
   await h.sendMove('m-2');
   await h.sendMove('m-3');
@@ -231,7 +266,7 @@ test('flushes buffered moves on webSocketClose via waitUntil', async () => {
 });
 
 test('flushes buffered moves on webSocketError via waitUntil', async () => {
-  const h = createHarness();
+  const h = createHarness({ buffered: true });
   await h.sendMove('m-1');
   await h.sendMove('m-2');
   await h.drainWaitUntil();
@@ -249,7 +284,7 @@ test('flushes buffered moves on webSocketError via waitUntil', async () => {
 });
 
 test('flushes buffered moves on /room-service fetch before returning', async () => {
-  const h = createHarness();
+  const h = createHarness({ buffered: true });
   for (let i = 1; i <= 4; i++) {
     await h.sendMove(`m-${String(i)}`);
   }
@@ -277,7 +312,7 @@ test('flushes buffered moves on /room-service fetch before returning', async () 
 });
 
 test('flushes buffered moves immediately when a terminal move commits', async () => {
-  const h = createHarness();
+  const h = createHarness({ buffered: true });
   for (let i = 1; i <= 4; i++) {
     await h.sendMove(`m-${String(i)}`);
   }

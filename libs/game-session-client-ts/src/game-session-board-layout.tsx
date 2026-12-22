@@ -4,8 +4,8 @@ import {
   PlaySession,
   SessionTerms,
 } from '@pkgs/game-ui-client-ts/game-activity';
+import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
@@ -52,9 +52,18 @@ function ReadOnlyTurn(props: {
   return (
     <Show when={moverName(props.session.table)}>
       {(player) => (
-        <Narrative purpose="guidance" update="event">
-          <Trans>{player()} to move.</Trans>
-        </Narrative>
+        <TurnUpdate
+          event="session"
+          actor="none"
+          ready={false}
+          pending={false}
+          hasDescription
+          routine={false}
+          context="play"
+          testId="game-session-status"
+          wording={player()}
+          title={<Trans>{player()} to move.</Trans>}
+        />
       )}
     </Show>
   );

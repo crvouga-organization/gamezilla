@@ -41,6 +41,7 @@ export const REQUEST = {
     sampleIntervalMs: 0,
     probeTimeoutMs: 5000,
     settleMs: 0,
+    propagationTimeoutMs: 5000,
     maxErrorRate: 0,
     maxLatencyMultiplier: 3,
     minLatencyHeadroomMs: 1000,

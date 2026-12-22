@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem
+// @io-wall-ok filesystem process
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RepositoryFacts } from '@libs/competitive-intelligence-shared-ts/knowledge-checks';
@@ -26,8 +26,20 @@ export function repositoryFacts(): RepositoryFacts {
   };
 }
 
+export function changedSince(revision: string): ReadonlySet<string> {
+  const { exitCode, stdout } = Bun.spawnSync(
+    ['git', 'diff', '--name-only', revision],
+    { cwd: REPO, stderr: 'ignore' }
+  );
+  return new Set(exitCode === 0 ? stdout.toString().trim().split('\n') : []);
+}
+
 export function copyIntoRepository(from: string, to: string): void {
   writeAtomically(join(REPO, to), readFileSync(from));
+}
+
+export function storeImage(path: string, bytes: Uint8Array): void {
+  writeAtomically(join(REPO, path), bytes);
 }
 
 export function pruneImages(
@@ -36,10 +48,10 @@ export function pruneImages(
 ): void {
   const used = new Set(
     evidence.flatMap((entry) =>
-      entry.image?.storage === 'repository' ? [entry.image.path] : []
+      entry.image === null ? [] : [entry.image.path]
     )
   );
-  const owned = new RegExp(`^${owner}-[0-9a-f]{16}\\.webp$`);
+  const owned = new RegExp(`^${owner}-[0-9a-f]{16}\\.(?:webp|mp4)$`);
   for (const file of filesIn(join(REPO, IMAGES))) {
     const path = `${IMAGES}/${file.path}`;
     if (owned.test(file.path) && !used.has(path)) rmSync(join(REPO, path));

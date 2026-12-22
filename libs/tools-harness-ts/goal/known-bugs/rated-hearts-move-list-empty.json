@@ -1,0 +1,4 @@
+{
+  "summary": "A rated Hearts game showed \"No moves yet.\" during and after the whole game, because its move list ignored the saved record; the list also now names who really played each card.",
+  "regressionTest": "libs/hearts-shared-ts/tests/variants.test.ts"
+}

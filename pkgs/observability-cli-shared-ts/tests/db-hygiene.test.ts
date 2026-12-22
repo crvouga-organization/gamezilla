@@ -86,6 +86,13 @@ function healthySnapshot(): DbHygieneSnapshot {
         n_live_tup: 5_000,
       },
     ],
+    storage: [
+      {
+        table_name: 'spaces',
+        table_bytes: '40000000',
+        database_bytes: '900000000',
+      },
+    ],
   };
 }
 
@@ -94,6 +101,21 @@ test('healthy database snapshot passes with zero findings', () => {
   expect(report.ok).toBe(true);
   expect(report.findings).toEqual([]);
   expect(formatDbHygieneReport(report)).toContain('Status: PASS');
+});
+
+test('growth is reported at half the plan, and an unreadable size is not a pass', () => {
+  const kinds = (database_bytes: number | string) =>
+    evaluateDbHygiene({
+      ...healthySnapshot(),
+      storage: [{ table_name: 'spaces', table_bytes: 1, database_bytes }],
+    }).findings.map((finding) => finding.kind);
+  expect(kinds('5000000000')).toEqual([]);
+  expect(kinds('5000000001')).toEqual(['storage_near_plan_limit']);
+  expect(kinds(0)).toEqual(['storage_near_plan_limit']);
+  expect(kinds('unknown')).toEqual(['storage_near_plan_limit']);
+  expect(formatDbHygieneReport(evaluateDbHygiene(healthySnapshot()))).toContain(
+    '0.90 GB stored. Largest: spaces 40 MB'
+  );
 });
 
 test('flags catalog introspection storm and dominant slow app queries', () => {
@@ -206,7 +228,7 @@ test('flags unavailable pg_stat_statements and avoids unused-index false alarms 
   ]);
 
   const idle = evaluateDbHygiene({
-    statementsAvailable: true,
+    ...healthySnapshot(),
     statements: [],
     indexes: [],
     indexUsage: [

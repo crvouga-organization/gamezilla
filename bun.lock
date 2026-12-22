@@ -293,6 +293,7 @@
         "@libs/billing-harness-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
         "@libs/db-shared-ts": "workspace:*",
+        "@libs/infra-cost-shared-ts": "workspace:*",
         "@libs/infra-server-ts": "workspace:*",
         "@libs/infra-shared-ts": "workspace:*",
         "@libs/observability-server-ts": "workspace:*",
@@ -356,6 +357,7 @@
         "typescript": "catalog:",
         "vite": "catalog:",
         "wrangler": "catalog:",
+        "zod": "catalog:",
       },
     },
     "apps/review-harness-ts": {
@@ -859,6 +861,7 @@
         "hono": "catalog:",
       },
       "devDependencies": {
+        "@lingui/format-po": "catalog:",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -1949,7 +1952,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/auth-shared-ts": "workspace:*",
-        "@libs/friends-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/notifications-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
@@ -1975,6 +1977,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@libs/friends-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -2921,6 +2924,18 @@
         "@pkgs/ui-semantic-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/infra-cost-shared-ts": {
+      "name": "@libs/infra-cost-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -6215,6 +6230,7 @@
         "capacitor-secure-storage-plugin": "0.15.0",
       },
       "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -7664,7 +7680,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
-        "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
         "@pkgs/pubsub-websocket-shared-ts": "workspace:*",
@@ -10124,6 +10139,8 @@
     "@libs/hearts-shared-ts": ["@libs/hearts-shared-ts@workspace:libs/hearts-shared-ts"],
 
     "@libs/how-to-play-client-ts": ["@libs/how-to-play-client-ts@workspace:libs/how-to-play-client-ts"],
+
+    "@libs/infra-cost-shared-ts": ["@libs/infra-cost-shared-ts@workspace:libs/infra-cost-shared-ts"],
 
     "@libs/infra-report-shared-ts": ["@libs/infra-report-shared-ts@workspace:libs/infra-report-shared-ts"],
 

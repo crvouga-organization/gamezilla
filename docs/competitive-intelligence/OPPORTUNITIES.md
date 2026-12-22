@@ -18,7 +18,7 @@ Priority 20 · improve · impact 4 · confidence 5 · effort 1 · proposed · ga
 
 **Avoid.** Do not scold, and do not take the solution away from somebody who wants to study it.
 
-Evidence: [ours.puzzle-completion-feedback.chess](OURS.md#ourspuzzle-completion-feedbackchess), [lidraughts.puzzle-completion-feedback](rivals/LIDRAUGHTS.md#lidraughtspuzzle-completion-feedback), [playstrategy.puzzle-completion-feedback.chess](rivals/PLAYSTRATEGY.md#playstrategypuzzle-completion-feedbackchess), [chess-com.puzzle-completion-feedback.chess](rivals/CHESS_COM.md#chess-compuzzle-completion-feedbackchess)
+Evidence: [ours.puzzle-completion-feedback.chess](OURS.md#ourspuzzle-completion-feedbackchess), [lichess.puzzle-completion-feedback.chess](rivals/LICHESS.md#lichesspuzzle-completion-feedbackchess), [chess-com.puzzle-completion-feedback.chess](rivals/CHESS_COM.md#chess-compuzzle-completion-feedbackchess)
 
 ## Make the Word Tiles hint do something
 
@@ -46,7 +46,7 @@ Priority 15 · improve · impact 3 · confidence 5 · effort 1 · proposed · ga
 
 **Avoid.** Do not jump to the answer to fix the vague first step.
 
-Evidence: [ours.in-game-assistant.chess](OURS.md#oursin-game-assistantchess), [ours.in-game-assistant.connect-four](OURS.md#oursin-game-assistantconnect-four), [connect-four-solver.in-game-assistant](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverin-game-assistant), [chess-com.in-game-assistant](rivals/CHESS_COM.md#chess-comin-game-assistant)
+Evidence: [ours.in-game-assistant.chess](OURS.md#oursin-game-assistantchess), [ours.in-game-assistant.connect-four](OURS.md#oursin-game-assistantconnect-four), [chess-com.in-game-assistant](rivals/CHESS_COM.md#chess-comin-game-assistant)
 
 ## Stop one absent player from holding a rated Hearts game
 
@@ -88,7 +88,7 @@ Priority 10 · close-gap · impact 4 · confidence 5 · effort 2 · proposed · 
 
 **Avoid.** Do not start automatically, and do not leave a spinner without an end when the opponent has gone.
 
-Evidence: [barricade.rematch.quoridor](rivals/BARRICADE.md#barricaderematchquoridor), [lidraughts.rematch](rivals/LIDRAUGHTS.md#lidraughtsrematch), [pychess.rematch.chess](rivals/PYCHESS.md#pychessrematchchess), [papergames.rematch.connect-four](rivals/PAPERGAMES.md#papergamesrematchconnect-four), [playstrategy.rematch.chess](rivals/PLAYSTRATEGY.md#playstrategyrematchchess), [ours.rematch](OURS.md#oursrematch)
+Evidence: [lichess.rematch.chess](rivals/LICHESS.md#lichessrematchchess), [papergames.rematch.connect-four](rivals/PAPERGAMES.md#papergamesrematchconnect-four), [ours.rematch](OURS.md#oursrematch)
 
 ## Let an invite work before the host is back
 
@@ -104,7 +104,7 @@ Priority 8.3 · close-gap · impact 5 · confidence 5 · effort 3 · proposed ·
 
 **Unproven.** Fewer presses raise the share of invited friends who finish a game. Measure it by invite.
 
-Evidence: [battleship-game-org.invite-by-link.battleship](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orginvite-by-linkbattleship), [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four), [playing-cards-io.invite-by-link.hearts](rivals/PLAYING_CARDS_IO.md#playing-cards-ioinvite-by-linkhearts), [lidraughts.invite-by-link](rivals/LIDRAUGHTS.md#lidraughtsinvite-by-link), [ours.invite-by-link](OURS.md#oursinvite-by-link), [ours.invite-without-account](OURS.md#oursinvite-without-account)
+Evidence: [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four), [lichess.invite-by-link.chess](rivals/LICHESS.md#lichessinvite-by-linkchess), [ours.invite-by-link](OURS.md#oursinvite-by-link), [ours.invite-without-account](OURS.md#oursinvite-without-account)
 
 ## Start a game from the home screen in two presses
 
@@ -120,7 +120,7 @@ Priority 8.3 · close-gap · impact 5 · confidence 5 · effort 3 · proposed ·
 
 **Unproven.** Faster starts raise the share of visitors who finish a first game. Measure this before and after.
 
-Evidence: [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move), [chess-com.time-to-first-move](rivals/CHESS_COM.md#chess-comtime-to-first-move), [world-of-card-games.time-to-first-move](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamestime-to-first-move), [connect-four-solver.time-to-first-move](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvertime-to-first-move), [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets), [ours.time-to-first-move](OURS.md#ourstime-to-first-move)
+Evidence: [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move), [chess-com.time-to-first-move](rivals/CHESS_COM.md#chess-comtime-to-first-move), [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets), [ours.time-to-first-move](OURS.md#ourstime-to-first-move)
 
 ## Tell people it is their turn when the app is closed
 
@@ -162,7 +162,7 @@ Priority 8 · close-gap · impact 4 · confidence 4 · effort 2 · proposed · g
 
 **Avoid.** Do not open free text to strangers without reporting, blocking and moderation. Do not sell reactions.
 
-Evidence: [cardgames-io.in-game-chat](rivals/CARDGAMES_IO.md#cardgames-ioin-game-chat), [battleship-game-org.in-game-chat](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgin-game-chat), [barricade.in-game-chat](rivals/BARRICADE.md#barricadein-game-chat), [playok.in-game-chat](rivals/PLAYOK.md#playokin-game-chat), [ours.in-game-chat](OURS.md#oursin-game-chat)
+Evidence: [cardgames-io.in-game-chat](rivals/CARDGAMES_IO.md#cardgames-ioin-game-chat), [playok.in-game-chat](rivals/PLAYOK.md#playokin-game-chat), [ours.in-game-chat](OURS.md#oursin-game-chat)
 
 ## Show how a solution compares
 
@@ -176,7 +176,7 @@ Priority 7.5 · close-gap · impact 3 · confidence 5 · effort 2 · proposed ·
 
 **Avoid.** Do not reduce stars for being slow, because calm solving is part of the appeal.
 
-Evidence: [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink), [sokoban-online.solution-scoring.sokoban](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolution-scoringsokoban), [sokoban-online.leaderboards](rivals/SOKOBAN_ONLINE.md#sokoban-onlineleaderboards), [sokoban-info.leaderboards](rivals/SOKOBAN_INFO.md#sokoban-infoleaderboards), [ours.solution-scoring.numberlink](OURS.md#ourssolution-scoringnumberlink)
+Evidence: [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink), [ours.solution-scoring.numberlink](OURS.md#ourssolution-scoringnumberlink)
 
 ## Bring the chess variants out of the study area
 
@@ -190,7 +190,7 @@ Priority 7.5 · improve · impact 3 · confidence 5 · effort 2 · proposed · g
 
 **Avoid.** Do not open a rated queue for each variant, which would be empty.
 
-Evidence: [pychess.rule-variants](rivals/PYCHESS.md#pychessrule-variants), [lichess.rule-variants](rivals/LICHESS.md#lichessrule-variants), [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants), [ours.rule-variants.chess](OURS.md#oursrule-variantschess)
+Evidence: [lichess.rule-variants](rivals/LICHESS.md#lichessrule-variants), [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants), [ours.rule-variants.chess](OURS.md#oursrule-variantschess)
 
 ## Give everybody the same daily puzzle and a result to share
 
@@ -206,7 +206,7 @@ Priority 6.7 · close-gap · impact 5 · confidence 4 · effort 3 · proposed ·
 
 **Unproven.** Shared results bring new players. No rival publishes figures that can be checked.
 
-Evidence: [battleships-io.daily-puzzle](rivals/BATTLESHIPS_IO.md#battleships-iodaily-puzzle), [playquoridor-online.daily-puzzle](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlinedaily-puzzle), [lichess.daily-puzzle](rivals/LICHESS.md#lichessdaily-puzzle), [barricade.streaks](rivals/BARRICADE.md#barricadestreaks), [ours.daily-puzzle.chess](OURS.md#oursdaily-puzzlechess), [ours.streaks](OURS.md#oursstreaks)
+Evidence: [lichess.daily-puzzle](rivals/LICHESS.md#lichessdaily-puzzle), [ours.daily-puzzle.chess](OURS.md#oursdaily-puzzlechess), [ours.streaks](OURS.md#oursstreaks)
 
 ## Offer confirmation where a slip is final
 
@@ -220,7 +220,7 @@ Priority 6 · close-gap · impact 3 · confidence 4 · effort 2 · proposed · g
 
 **Avoid.** Do not add a dialog. Use a second press on the destination.
 
-Evidence: [lichess.move-confirmation](rivals/LICHESS.md#lichessmove-confirmation), [quoridor-ai.move-confirmation.quoridor](rivals/QUORIDOR_AI.md#quoridor-aimove-confirmationquoridor), [chess-com.move-confirmation](rivals/CHESS_COM.md#chess-commove-confirmation), [ours.move-confirmation.chess](OURS.md#oursmove-confirmationchess), [ours.move-confirmation.hearts](OURS.md#oursmove-confirmationhearts)
+Evidence: [lichess.move-confirmation](rivals/LICHESS.md#lichessmove-confirmation), [chess-com.move-confirmation](rivals/CHESS_COM.md#chess-commove-confirmation), [ours.move-confirmation.chess](OURS.md#oursmove-confirmationchess), [ours.move-confirmation.hearts](OURS.md#oursmove-confirmationhearts)
 
 ## Let people prepare a move before their turn
 
@@ -234,7 +234,7 @@ Priority 6 · close-gap · impact 3 · confidence 4 · effort 2 · proposed · g
 
 **Avoid.** Do not send the tentative move to the opponent or play it when the position makes it illegal.
 
-Evidence: [barricade.premove-or-queue.quoridor](rivals/BARRICADE.md#barricadepremove-or-queuequoridor), [chess-com.premove-or-queue.chess](rivals/CHESS_COM.md#chess-compremove-or-queuechess), [lichess.premove-or-queue.chess](rivals/LICHESS.md#lichesspremove-or-queuechess), [woogles.premove-or-queue.word-tiles](rivals/WOOGLES.md#wooglespremove-or-queueword-tiles), [ours.premove-or-queue.quoridor](OURS.md#ourspremove-or-queuequoridor), [ours.premove-or-queue.connect-four](OURS.md#ourspremove-or-queueconnect-four)
+Evidence: [chess-com.premove-or-queue.chess](rivals/CHESS_COM.md#chess-compremove-or-queuechess), [lichess.premove-or-queue.chess](rivals/LICHESS.md#lichesspremove-or-queuechess), [ours.premove-or-queue.quoridor](OURS.md#ourspremove-or-queuequoridor), [ours.premove-or-queue.connect-four](OURS.md#ourspremove-or-queueconnect-four)
 
 ## Choose the next Numberlink and Sokoban puzzle by skill
 
@@ -250,7 +250,7 @@ Priority 5.3 · exceed-market · impact 4 · confidence 4 · effort 3 · propose
 
 **Unproven.** Seeded difficulty agrees well enough with real solve times to be useful from the first day.
 
-Evidence: [lichess.puzzle-adaptive-difficulty.chess](rivals/LICHESS.md#lichesspuzzle-adaptive-difficultychess), [flow-free.puzzle-modes.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-modesnumberlink), [sokoban-online.solution-scoring.sokoban](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolution-scoringsokoban), [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink), [ours.puzzle-adaptive-difficulty.numberlink](OURS.md#ourspuzzle-adaptive-difficultynumberlink), [ours.puzzle-adaptive-difficulty.sokoban](OURS.md#ourspuzzle-adaptive-difficultysokoban)
+Evidence: [lichess.puzzle-adaptive-difficulty.chess](rivals/LICHESS.md#lichesspuzzle-adaptive-difficultychess), [flow-free.puzzle-modes.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-modesnumberlink), [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink), [ours.puzzle-adaptive-difficulty.numberlink](OURS.md#ourspuzzle-adaptive-difficultynumberlink), [ours.puzzle-adaptive-difficulty.sokoban](OURS.md#ourspuzzle-adaptive-difficultysokoban)
 
 ## Give computer opponents more steps and a character
 
@@ -264,7 +264,7 @@ Priority 5 · close-gap · impact 4 · confidence 5 · effort 4 · proposed · g
 
 **Avoid.** Do not make weak levels play random blunders, and do not lock ordinary opponents behind payment.
 
-Evidence: [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess), [chess-com.computer-difficulty.chess](rivals/CHESS_COM.md#chess-comcomputer-difficultychess), [poki.computer-difficulty.chess](rivals/POKI.md#pokicomputer-difficultychess), [words-with-friends.computer-personalities.word-tiles](rivals/WORDS_WITH_FRIENDS.md#words-with-friendscomputer-personalitiesword-tiles), [woogles.computer-difficulty.word-tiles](rivals/WOOGLES.md#wooglescomputer-difficultyword-tiles), [ours.computer-difficulty](OURS.md#ourscomputer-difficulty), [ours.computer-personalities](OURS.md#ourscomputer-personalities)
+Evidence: [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess), [chess-com.computer-difficulty.chess](rivals/CHESS_COM.md#chess-comcomputer-difficultychess), [poki.computer-difficulty.chess](rivals/POKI.md#pokicomputer-difficultychess), [words-with-friends.computer-personalities.word-tiles](rivals/WORDS_WITH_FRIENDS.md#words-with-friendscomputer-personalitiesword-tiles), [ours.computer-difficulty](OURS.md#ourscomputer-difficulty), [ours.computer-personalities](OURS.md#ourscomputer-personalities)
 
 ## Run one small public event that is never empty
 
@@ -280,7 +280,7 @@ Priority 4 · close-gap · impact 4 · confidence 3 · effort 3 · proposed · g
 
 **Unproven.** Enough people are online at one hour to fill an arena even with computer players in it.
 
-Evidence: [woogles.scheduled-tournaments.word-tiles](rivals/WOOGLES.md#wooglesscheduled-tournamentsword-tiles), [lidraughts.scheduled-tournaments](rivals/LIDRAUGHTS.md#lidraughtsscheduled-tournaments), [playstrategy.scheduled-tournaments](rivals/PLAYSTRATEGY.md#playstrategyscheduled-tournaments), [lichess.scheduled-tournaments.chess](rivals/LICHESS.md#lichessscheduled-tournamentschess), [ours.scheduled-tournaments](OURS.md#oursscheduled-tournaments)
+Evidence: [lichess.scheduled-tournaments.chess](rivals/LICHESS.md#lichessscheduled-tournamentschess), [ours.scheduled-tournaments](OURS.md#oursscheduled-tournaments)
 
 ## Give a finished game a public link and a clip
 
@@ -294,7 +294,7 @@ Priority 4 · close-gap · impact 3 · confidence 4 · effort 3 · proposed · g
 
 **Avoid.** Do not publish by default, and do not show the name of an opponent who has not agreed.
 
-Evidence: [barricade.shareable-result](rivals/BARRICADE.md#barricadeshareable-result), [chess-com.shareable-result](rivals/CHESS_COM.md#chess-comshareable-result), [lichess.shareable-result](rivals/LICHESS.md#lichessshareable-result), [ours.shareable-result](OURS.md#oursshareable-result)
+Evidence: [chess-com.shareable-result](rivals/CHESS_COM.md#chess-comshareable-result), [lichess.shareable-result](rivals/LICHESS.md#lichessshareable-result), [ours.shareable-result](OURS.md#oursshareable-result)
 
 ## Offer the interface in more languages
 
@@ -308,7 +308,7 @@ Priority 4 · close-gap · impact 4 · confidence 4 · effort 4 · proposed · g
 
 **Avoid.** Do not ship machine translations of rules and refusals without a reader who knows the game.
 
-Evidence: [board-game-arena.language-support](rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support), [internet-scrabble-club.language-support](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clublanguage-support), [lichess.language-support](rivals/LICHESS.md#lichesslanguage-support), [chess-com.language-support](rivals/CHESS_COM.md#chess-comlanguage-support), [ours.language-support](OURS.md#ourslanguage-support)
+Evidence: [board-game-arena.language-support](rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support), [lichess.language-support](rivals/LICHESS.md#lichesslanguage-support), [chess-com.language-support](rivals/CHESS_COM.md#chess-comlanguage-support), [ours.language-support](OURS.md#ourslanguage-support)
 
 ## Extend the plain review to Hearts and Battleship
 

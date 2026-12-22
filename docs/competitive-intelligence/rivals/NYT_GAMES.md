@@ -2,29 +2,35 @@
 
 # NYT Games
 
-[Index](../INDEX.md) · [https://www.nytimes.com/crosswords](https://www.nytimes.com/crosswords) · daily-games · web, ios, android · games: word-tiles
+[Index](../INDEX.md) · [https://www.nytimes.com/crosswords](https://www.nytimes.com/crosswords) · daily-games · web, ios, android · games: none of ours
 
-Daily puzzles with streaks, archives and a subscription.
+Daily word, logic and number puzzles with streaks, statistics, friend scores, a deep archive and a subscription that adds analysis.
 
 Relevance 3, quality 5, popularity 5, innovation 4 (1 to 5). The benchmark for daily habit, completion moments and sharing.
 
-**Access.** manual-only. The robots rules disallow Claude user agents from the whole site, so the site was not explored. Facts come from the store listing and help centre. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** manual-only. The robots rules disallow Claude user agents from the whole site, so the site was not explored. Facts come from the store listing and help centre.
 
 ## Strengths
 
 - A free daily puzzle builds the habit and the subscription sells depth: archive and analysis.
 - Accessibility settings include high contrast, dark theme and on screen keyboard only input.
 - Streaks, badges and friend leaderboards give several reasons to return.
+- Archive calendars show the state of every past day at a glance.
+- The analysis compares skill, luck and steps with the average of all readers.
 
 ## Weaknesses
 
 - Progress across devices depends on an account, and archive and analysis are subscriber only.
+- English is the only listed language.
+- A player reports broken streaks when two devices have not synchronised in time.
+- Shared emoji grids were reported in 2022 as noise for people who use screen readers.
+- Hints lead to a forum, so help inside a puzzle depends on what others wrote.
 
 ## Not known
 
 #### nyt-games.gap.play
 
-**Guest play of Wordle and Connections: onboarding, keyboard, completion, sharing, archive paywall and settings** robots-disallowed
+**Guest play of Wordle and Connections: onboarding, completion, screen reader use and motion settings** robots-disallowed
 
 The site robots rules disallow the whole site to anthropic-ai, ClaudeBot, Claude-User and related agents, so nothing there was loaded.
 
@@ -166,9 +172,508 @@ Games are on the web and in the Games app and News app for iOS and Android.
 
 Evidence: [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
 
+#### nyt-games.sign-in-methods
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The person icon on the Play screen leads to logging in and out of a publisher account; which login buttons are offered was not found.
+
+Evidence: [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.guest-to-account-carryover
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The Wordle help recommends an account so that progress is kept, and does not say what happens to earlier guest results.
+
+Evidence: [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle)
+
+#### nyt-games.primary-navigation
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Three tabs, Games, Stats and Leaderboard, replaced five in a redesign, and all games, archives and packs sit in one scrolling list.
+
+Evidence: [nyt-games.store.307569751.screen-5](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-5), [nyt-games.press.tech-edition](../rivals/NYT_GAMES.md#nyt-gamespresstech-edition)
+
+#### nyt-games.global-search
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The home picture shows cards and the archive picture shows month calendars, with no search field in either.
+
+Evidence: [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.store.307569751.screen-4](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-4)
+
+#### nyt-games.resume-prompt
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Home cards show progress on puzzles already started, such as a line saying that Crossword clues are still left.
+
+Evidence: [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.press.tech-edition](../rivals/NYT_GAMES.md#nyt-gamespresstech-edition)
+
+#### nyt-games.game-catalog
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Home lists each game as a card with its own colour and icon, and the listing names eleven games plus the archive.
+
+Evidence: [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.game-setup-options
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Daily puzzles open without setup; Sudoku asks for easy, medium or hard and Pips has three levels each day.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.setup-presets
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+There is nothing to configure, since each puzzle is fixed for the day and at most a level is chosen.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.move-help-in-play
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A light bulb during four games opens a forum with tips written by people; Connections says when a guess is one word away.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.friends-list
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Friends are added from the leaderboard with an Add Friends button and compared on daily scores.
+
+Evidence: [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.player-profile
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Personal results live on a Stats tab per game; a public page about a player does not appear in the pictures.
+
+Evidence: [nyt-games.store.307569751.screen-5](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-5), [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7)
+
+#### nyt-games.clubs-or-groups
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The leaderboard picture ranks friends for one game and day and shows no groups or leagues.
+
+Evidence: [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.activity-feed
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The leaderboard shows what friends scored on a chosen day, and score history shows earlier days; there is no stream of events.
+
+Evidence: [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.safety-controls
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The listing covers friend scores and forums and the leaderboard has a settings button, but blocking or reporting is not described.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7)
+
+#### nyt-games.shared-room
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Every game in this app is solved alone and compared afterwards; the two player game of the publisher is a separate app.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.room-presence
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The leaderboard lists times by date and shows no sign of who is online.
+
+Evidence: [nyt-games.store.307569751.screen-7](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7)
+
+#### nyt-games.voice-or-video
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The listing offers scores and forums and no spoken contact.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.in-game-chat
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Discussion happens in forums opened from the light bulb; the puzzle pictures have no chat.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1), [nyt-games.store.307569751.screen-3](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-3)
+
+#### nyt-games.skill-rating
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The Wordle analysis scores skill and luck out of 100 for one puzzle beside the average of all readers; there is no lasting rating.
+
+Evidence: [nyt-games.store.307569751.screen-6](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-6)
+
+#### nyt-games.game-history
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Archive calendars mark the state of each past day, and the leaderboard keeps a score history.
+
+Evidence: [nyt-games.store.307569751.screen-4](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-4), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.structured-lessons
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Learning help in the listing consists of forum tips and the analysis tools, with no course.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.in-game-assistant
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A robot analyses finished Wordle and Connections puzzles for skill and luck against other players; it speaks after the puzzle and belongs to the subscription.
+
+Evidence: [nyt-games.store.307569751.screen-6](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-6), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle)
+
+#### nyt-games.board-appearance
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The settings known from the help are light, dark and high contrast; no choice of tile or board style was found.
+
+Evidence: [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.sound-and-haptics
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The Wordle help page and the search extracts list display and input settings and mention no sound.
+
+Evidence: [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.language-support
+
+not-offered · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The store lists English as the only language.
+
+Evidence: [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews)
+
+#### nyt-games.turn-notifications
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No game has turns; the app has a notification switch in its settings for reminders.
+
+Evidence: [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.perceived-load-speed
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The version notes and listing give no speed figure and the app was not run.
+
+Evidence: [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews), [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting)
+
+#### nyt-games.offline-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Neither listing says which puzzles work without a connection, and an older player review says one of them needs it.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews), [nyt-games.store.google-play](../rivals/NYT_GAMES.md#nyt-gamesstoregoogle-play)
+
+#### nyt-games.reconnect-recovery
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A player reports that a streak can break when a puzzle finished on one device has not synchronised before the next is played on another.
+
+Evidence: [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews)
+
+#### nyt-games.error-clarity
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Connections counts remaining mistakes as dots and says when a guess is one away; other messages were not seen.
+
+Evidence: [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.phone-layout
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Wordle, Connections and Strands each fit grid, controls and keyboard on one phone screen without scrolling.
+
+Evidence: [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1), [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.store.307569751.screen-3](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-3)
+
+#### nyt-games.wide-layout
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A tablet picture of Letter Boxed uses the extra width for a larger square with the word list beside it.
+
+Evidence: [nyt-games.store.307569751.screen-8](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-8)
+
+#### nyt-games.ad-interruption
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The App Store labels the app as containing advertising although the description does not mention it; where it appears was not seen.
+
+Evidence: [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews)
+
+#### nyt-games.board-direct-manipulation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Strands and Letter Boxed join letters with a drawn line, Connections selects by tapping and Wordle uses its own keyboard.
+
+Evidence: [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1), [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2), [nyt-games.store.307569751.screen-3](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-3), [nyt-games.store.307569751.screen-8](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-8)
+
+#### nyt-games.legal-move-guidance
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Used letters are coloured on the Wordle keyboard to show what is still possible, and hard mode forces known letters to be used again.
+
+Evidence: [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.move-confirmation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Connections needs Submit after four words are chosen and offers Deselect all, so a tap alone never costs a mistake.
+
+Evidence: [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2)
+
+#### nyt-games.motion-and-feedback
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Colour marks each result at once: letter tiles and keys in Wordle, blue words and a yellow theme word in Strands.
+
+Evidence: [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1), [nyt-games.store.307569751.screen-3](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-3)
+
+#### nyt-games.rule-variants
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Variety comes from three sizes of crossword, three levels of Sudoku and Pips, bonus puzzles on some weekdays and a hard mode in Wordle.
+
+Evidence: [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting), [nyt-games.store.reviews](../rivals/NYT_GAMES.md#nyt-gamesstorereviews), [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp)
+
+#### nyt-games.shareable-result
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Wordle shares a result from the Statistics page and the analysis screen has its own Share button; in 2022 the shared emoji grid was reported as unreadable in screen readers.
+
+Evidence: [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp), [nyt-games.store.307569751.screen-6](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-6), [nyt-games.press.slate](../rivals/NYT_GAMES.md#nyt-gamespressslate)
+
 ## Flows
 
+### nyt-games.flow.daily-wordle
+
+**Solve the daily Wordle and keep the streak**
+
+return-daily · any game · documented · 5 steps · 2026-12-22
+
+Come back once a day for a shared puzzle.
+
+**Entry points**
+
+- Games app home.
+- The web page of the game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the games home. | A greeting and one card for each game appear; a card can say that a started puzzle is unfinished. | [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2) |
+| 2 | player | Open Wordle and enter guesses. | Tiles and keys turn green, yellow or grey after each of up to six guesses. | [nyt-games.store.307569751.screen-1](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1) |
+| 3 | player | Solve it before midnight local time. | The day is added to the current streak. | [nyt-games.search.wordle](../rivals/NYT_GAMES.md#nyt-gamessearchwordle) [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle) |
+| 4 | player | Look at the finish page. | It shows statistics, and the result can be shared from the statistics page. | [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle) [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp) |
+| 5 | player | Return the next day. | A new puzzle has replaced the old one at local midnight. | [nyt-games.help.wordle](../rivals/NYT_GAMES.md#nyt-gameshelpwordle) |
+
+**Complete when.** The current and longest streak are updated.
+
+**Branches**
+
+- Other daily games sit on the same home, each with its own card.
+- Subscribers can open earlier days from a calendar and have a finished game analysed.
+- Friends can compare the scores of a day on a leaderboard.
+
+**Recovery**
+
+- Archive puzzles never repair a streak.
+- Players who lost one by a fault can ask support, which may restore it.
+
+**What works**
+
+- The daily puzzle is free and works without an account.
+- One deadline for everyone is easy to remember.
+
+**Friction**
+
+- Signed out, progress stays on one device.
+- A solve after midnight breaks the streak without a grace period.
+
+**Limits**
+
+- Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app and site were not run.
+
+### nyt-games.flow.connections
+
+**Solve a Connections board**
+
+solve-a-puzzle · any game · documented · 4 steps · 2026-12-22
+
+Sort sixteen words into four groups.
+
+**Entry points**
+
+- Games app home.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open Connections from the home. | A grid of words and a row of dots for the remaining mistakes appear. | [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2) |
+| 2 | player | Tap four words. | Submit and Deselect all sit below the grid. | [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2) |
+| 3 | player | Press Submit. | A right group is lifted into a coloured bar with its theme. A guess with one wrong word is called one away. | [nyt-games.store.307569751.screen-2](../rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2) [nyt-games.search.help](../rivals/NYT_GAMES.md#nyt-gamessearchhelp) |
+| 4 | player | Open the light bulb when stuck. | It leads to forum tips and not to a direct answer. | [nyt-games.store.listing](../rivals/NYT_GAMES.md#nyt-gamesstorelisting) |
+
+**Complete when.** All four groups are found or the mistakes run out. The end screen is not pictured.
+
+**Recovery**
+
+- A choice can be cleared before Submit without a cost.
+
+**What works**
+
+- A mistake needs a deliberate press.
+- The near miss message gives direction without the answer.
+
+**Limits**
+
+- Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app and site were not run.
+- Based on one picture of a running board.
+
 ## Evidence
+
+#### nyt-games.help.wordle
+
+**Help centre page for Wordle**
+
+document · anonymous · player · public-document · 2026-12-21 · [source](https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/24611727334932-Wordle)
+
+The help page says the daily Wordle needs no subscription while the full experience is subscriber only, an account keeps progress across devices, and settings offer hard mode, dark theme, high contrast mode and on screen keyboard input only.
+
+#### nyt-games.store.307569751.screen-1
+
+**NYT Games: Wordle & Crossword, store screenshot 1**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+A Wordle grid solved on the fifth of six rows with green, yellow and grey letters, the same colours on the on-screen keyboard, and icons for help, statistics and settings on top.
+
+![NYT Games: Wordle & Crossword, store screenshot 1](../../../docs/competitive-intelligence/images/nyt-games-5c38b05ac676cf80.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-2
+
+**NYT Games: Wordle & Crossword, store screenshot 2**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+The games home with a greeting and cards for the Crossword, with a line saying clues are still left, packs, archive and Spelling Bee, in front of a Connections board with remaining mistakes as dots, Deselect all and Submit.
+
+![NYT Games: Wordle & Crossword, store screenshot 2](../../../docs/competitive-intelligence/images/nyt-games-4eefe1dfb6874f46.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-3
+
+**NYT Games: Wordle & Crossword, store screenshot 3**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+A Strands puzzle with its theme on top, found words joined in blue and the theme word in yellow across the letter grid.
+
+![NYT Games: Wordle & Crossword, store screenshot 3](../../../docs/competitive-intelligence/images/nyt-games-3b9ee5ca10b3721e.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-4
+
+**NYT Games: Wordle & Crossword, store screenshot 4**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+Archives of the Crossword and Wordle as month calendars, with small icons for the state of each day.
+
+![NYT Games: Wordle & Crossword, store screenshot 4](../../../docs/competitive-intelligence/images/nyt-games-ec3bdf785e5d8023.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-5
+
+**NYT Games: Wordle & Crossword, store screenshot 5**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+Crossword statistics: 537 solved, a 61.4 percent solve rate, current and longest streak and average times as bars per weekday, above three tabs for Games, Stats and Leaderboard.
+
+![NYT Games: Wordle & Crossword, store screenshot 5](../../../docs/competitive-intelligence/images/nyt-games-5a9045bf4b28a7c1.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-6
+
+**NYT Games: Wordle & Crossword, store screenshot 6**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+A Wordle analysis that gives the player skill 32 and luck 72 over six steps against averages of 81, 57 and 3.8, with a Share button and a progress line of ten steps.
+
+![NYT Games: Wordle & Crossword, store screenshot 6](../../../docs/competitive-intelligence/images/nyt-games-3aa40f01be11efdd.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-7
+
+**NYT Games: Wordle & Crossword, store screenshot 7**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+A leaderboard for the Mini with a date picker, friends ranked by solving time, and buttons for settings and adding friends.
+
+![NYT Games: Wordle & Crossword, store screenshot 7](../../../docs/competitive-intelligence/images/nyt-games-d324f7ea3633c860.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### nyt-games.store.307569751.screen-8
+
+**NYT Games: Wordle & Crossword, store screenshot 8**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id307569751)
+
+Letter Boxed on a tablet and a phone: letters around a square joined by lines, with the words listed beside it.
+
+![NYT Games: Wordle & Crossword, store screenshot 8](../../../docs/competitive-intelligence/images/nyt-games-04995dc70cd3941a.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### nyt-games.store.listing
 
@@ -188,10 +693,56 @@ The store page lists Games monthly subscriptions at 4.99 and 5.99 and Crossword 
 
 **Limits.** The listing does not say which period or offer each price belongs to.
 
-#### nyt-games.help.wordle
+#### nyt-games.store.google-play
 
-**Help centre page for Wordle**
+**Google Play listing**
 
-document · anonymous · player · public-document · 2026-12-21 · [source](https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/24611727334932-Wordle)
+document · anonymous · player · public-document · 2026-12-22 · [source](https://play.google.com/store/apps/details?id=com.nytimes.crossword)
 
-The help page says the daily Wordle needs no subscription while the full experience is subscriber only, an account keeps progress across devices, and settings offer hard mode, dark theme, high contrast mode and on screen keyboard input only.
+Android listing with install band, rating, features and recent player reviews.
+
+#### nyt-games.store.reviews
+
+**App Store page details and player reviews**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/nyt-games-wordle-crossword/id307569751)
+
+Version, language, advertising label, rating and recent player reviews on the store page.
+
+#### nyt-games.search.help
+
+**Search extracts of the app help page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://thenewyorktimeshelpcenter.helpjuice.com/360052273251-The-New-York-Times-Games-app)
+
+Extracts of the publisher help page for the app as a search engine returned them: account menu, display settings, notifications, sharing and hard mode.
+
+**Limits.** The help site was not opened; only search extracts were read.
+
+#### nyt-games.press.tech-edition
+
+**Tech Edition article on the redesign**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.techedt.com/nyt-games-unveils-redesigned-app-for-enhanced-discovery-and-easier-navigation)
+
+March 2024 article on the change from five tabs to three, cards that show progress and greetings by time of day.
+
+#### nyt-games.press.slate
+
+**Slate article on shared results**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://slate.com/culture/2022/02/wordle-word-game-results-accessibility-twitter.html)
+
+February 2022 article on how shared emoji grids sound in a screen reader.
+
+**Limits.** Read as a search extract; published in 2022.
+
+#### nyt-games.search.wordle
+
+**Wordle help, search extracts**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://thenewyorktimeshelpcenter.helpjuice.com/24611727334932-Wordle)
+
+Extracts of the publisher help page: signed-in progress is kept with the account and signed-out progress on the device, the streak needs a solve before local midnight, archive puzzles count for totals but not for the streak, and support may restore a lost streak.
+
+**Limits.** Read as search extracts, because the robots rules of the publisher exclude our agents.

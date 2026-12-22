@@ -40,9 +40,9 @@ const FORBIDDEN_SAMPLE_PATHS = [
   'docs/SELF_SERVICE_READINESS.md',
   'docs/NEW_GUIDE.md',
   'docs/notes.txt',
-  'docs/ui-inspo/README.md',
   'docs/competitive-intelligence/notes.md',
   'docs/competitive-intelligence/images/ours.png',
+  'docs/ui-inspo/board.png',
   'docs/social-review/round-seventeen/tile.png',
   'libs/games-shared-ts/docs/ADDING_A_GAME.md',
   'libs/games-shared-ts/docs/screenshot.png',
@@ -74,8 +74,7 @@ const ALLOWED_SAMPLE_PATHS = [
   'docs/competitive-intelligence/INDEX.md',
   'docs/competitive-intelligence/rivals/CHESS_COM.md',
   'docs/competitive-intelligence/images/ours-0123456789abcdef.webp',
-  'docs/ui-inspo/barricade-clip.png',
-  'docs/ui-inspo/chess-com-chessboard-animations.mov',
+  'docs/competitive-intelligence/images/chess-com-0123456789abcdef.mp4',
   'pkgs/a/src/index.ts',
   'specs/runtime/open.feature',
 ] as const;
@@ -207,6 +206,8 @@ test('dangling references to removed docs are detected in non-test sources', () 
 
 test('the BDD publication has a finite file list and budgets', () => {
   expect(forbiddenPath('docs/audits/bdd/summary.md')).toBe(false);
+  expect(forbiddenPath('docs/audits/player-parity.json')).toBe(false);
+  expect(forbiddenPath('docs/audits/other.json')).toBe(true);
   expect(forbiddenPath('docs/audits/bdd/evidence/clauses.tsv')).toBe(false);
   for (const suffix of [
     'AGENTS.md',

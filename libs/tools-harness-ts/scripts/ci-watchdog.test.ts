@@ -150,6 +150,16 @@ describe('deciding the action', () => {
     ).toBe('cancel');
   });
 
+  test('a promotion that holds traffic finishes or rolls back on its own clock', () => {
+    const late = breachOf('deploy.yml', 'Release · push', 320);
+    expect(
+      decideAction(BUDGETS, late, [job({ name: 'Promote release' })])
+    ).toBe('recovering');
+    expect(
+      decideAction(BUDGETS, late, [job({ name: 'Publish release data' })])
+    ).toBe('cancel');
+  });
+
   test('an infrastructure apply is cancelled gracefully and never force-cancelled', () => {
     expect(
       decideAction(BUDGETS, breachOf('infra.yml', 'Infra · push', 1900), [])

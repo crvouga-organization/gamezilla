@@ -82,7 +82,7 @@ jobs:
           STAGE_SECONDS: '290'
         run: |
           set -euo pipefail
-          job_deadline=$(( $(date +%s) + 170 ))
+          job_deadline=$(( $(date +%s) + 225 ))
           read_created() { timeout 10 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" --jq ".run_started_at // .created_at"; }
           created=$(read_created) || {
             status=$?
@@ -90,7 +90,7 @@ jobs:
             created=$(read_created)
           }
           deadline=$(( $(date -d "$created" +%s) + STAGE_SECONDS ))
-          if [[ "${GITHUB_JOB:-}" == release-promote ]] && (( job_deadline < deadline )); then
+          if [[ "${GITHUB_JOB:-}" == release-promote ]]; then
             deadline=$job_deadline
           fi
           remaining=$(( deadline - $(date +%s) ))
@@ -382,7 +382,7 @@ jobs:
     needs: [release-integrity, release-build, release-data]
     if: github.ref == 'refs/heads/main' && needs.release-build.outputs.mode == 'version' && needs.release-data.outputs.data == 'applied'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 4
     environment: production
     concurrency:
       group: deploy-promote
@@ -450,7 +450,7 @@ jobs:
         if: steps.order.outputs.superseded != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          PROMOTION_WINDOW_SECONDS: '144'
+          PROMOTION_WINDOW_SECONDS: '164'
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -570,7 +570,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/docs/ui-inspo/
+            !/docs/competitive-intelligence/images/
             !/docs/audits/bdd/evidence/
       - if: steps.order.outputs.superseded != 'true'
         name: Install runtime tools (mise.toml)

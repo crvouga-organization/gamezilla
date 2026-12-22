@@ -74,6 +74,34 @@ export async function tryAcquireSyncOwnerLease(
   });
 }
 
+function waitForSyncOwnerLease(dbName: string): SyncOwnerLease | null {
+  const locks = readLockManager();
+  if (locks === null) return null;
+  const held = heldLease();
+  const waiting = new AbortController();
+  const handedOver = new Promise<void>((resolve) => {
+    locks
+      .request(
+        syncOwnerLockName(dbName),
+        { mode: 'exclusive', signal: waiting.signal },
+        () => {
+          if (waiting.signal.aborted) return undefined;
+          resolve();
+          return held.hold;
+        }
+      )
+      .catch(() => undefined);
+  });
+  return {
+    isOwner: false,
+    handedOver,
+    release: () => {
+      waiting.abort();
+      held.lease.release();
+    },
+  };
+}
+
 type HideablePage = {
   readonly visibilityState: DocumentVisibilityState;
   addEventListener(type: 'visibilitychange', listener: () => void): void;
@@ -84,9 +112,16 @@ export function releaseLeaseOnceHidden(
   lease: SyncOwnerLease
 ): SyncOwnerLease {
   const reportsSuspension = 'onfreeze' in page;
-  if (reportsSuspension || !lease.isOwner) return lease;
-  page.addEventListener('visibilitychange', () => {
+  if (reportsSuspension) return lease;
+  const releaseIfHidden = (): void => {
     if (page.visibilityState === 'hidden') lease.release();
+  };
+  const watch = (): void =>
+    page.addEventListener('visibilitychange', releaseIfHidden);
+  if (lease.isOwner) watch();
+  void lease.handedOver?.then(() => {
+    releaseIfHidden();
+    watch();
   });
   return lease;
 }
@@ -94,7 +129,10 @@ export function releaseLeaseOnceHidden(
 export function wallWebSyncLeasePort(): SyncLeasePort {
   return {
     acquire: async (dbName) => {
-      const lease = await tryAcquireSyncOwnerLease(dbName);
+      const tried = await tryAcquireSyncOwnerLease(dbName);
+      const lease = tried.isOwner
+        ? tried
+        : (waitForSyncOwnerLease(dbName) ?? tried);
       return typeof document === 'undefined'
         ? lease
         : releaseLeaseOnceHidden(document, lease);

@@ -49,6 +49,11 @@ test('canonical text is stable when it is read and written again', () => {
   expect(JSON.parse(text)).toEqual(value);
 });
 
+test('a list is broken by the columns it fills, where wide letters fill two', () => {
+  expect(canonicalJson({ list: ['x'.repeat(60)] })).toContain('": ["x');
+  expect(canonicalJson({ list: ['例'.repeat(40)] })).toContain('": [\n');
+});
+
 test('a write replaces a file whole, leaves nothing behind and skips equal text', () => {
   const folder = mkdtempSync(join(tmpdir(), 'competitive-'));
   const path = join(folder, 'records', 'one.json');
@@ -63,11 +68,10 @@ test('a write replaces a file whole, leaves nothing behind and skips equal text'
 });
 
 test('fingerprints recorded for our images can be computed again', async () => {
-  const [entry] = knowledge.ours.evidence.filter(
-    (item) => item.image?.storage === 'repository'
-  );
+  const [entry] = knowledge.ours.evidence.filter((item) => item.image !== null);
   const image = entry?.image;
-  if (image?.storage !== 'repository') throw new Error('an image of ours');
+  if (image === null || image === undefined)
+    throw new Error('an image of ours');
   const bytes = readFileSync(join(KNOWLEDGE, '../../..', image.path));
   expect(sha256Of(bytes)).toBe(image.sha256);
   expect(await differenceHash(bytes)).toBe(image.dhash ?? '');

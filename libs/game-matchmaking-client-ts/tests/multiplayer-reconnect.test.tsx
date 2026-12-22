@@ -179,3 +179,30 @@ test('watching a search through a disconnect never offers control over the hostâ
     );
   }
 });
+
+test('the quick resign control keeps its danger intent when disabled so the command bar spacing does not shift', () => {
+  const view = mountScreen({
+    stage: 'playing',
+    props: { game: GAME },
+  });
+  const resign = () => screen.getByTestId('multiplayer-leave-now');
+  expect(resign().getAttribute('data-intent')).toBe('danger');
+  expect(resign()).toBeEnabled();
+
+  view.set({ online: false });
+  expect(resign()).toBeDisabled();
+  expect(resign().getAttribute('data-intent')).toBe('danger');
+});
+
+test('going offline keeps the status line inside a turn pill so the move strip width never shifts', () => {
+  const view = mountScreen({
+    stage: 'playing',
+    width: 390,
+    props: { game: GAME },
+  });
+  view.set({ online: false });
+  const offline = screen.getByTestId('multiplayer-offline');
+  expect(offline.closest('[data-turn-pill]')).not.toBeNull();
+  expect(offline).toHaveAttribute('role', 'status');
+  expect(offline).toHaveTextContent('Offline. Reconnect to continue playing.');
+});

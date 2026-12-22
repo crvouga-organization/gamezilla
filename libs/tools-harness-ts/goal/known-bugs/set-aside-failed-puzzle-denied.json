@@ -1,0 +1,4 @@
+{
+  "summary": "Leaving the only failed puzzle and choosing the Failed feed said there were no failed puzzles yet, because the puzzle just left was still kept out of the choice.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/failed-puzzle-set-aside.test.tsx"
+}

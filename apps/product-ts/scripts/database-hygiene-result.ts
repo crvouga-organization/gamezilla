@@ -4,6 +4,7 @@
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { DATABASE_HYGIENE_CHECK } from '@libs/observability-server-ts/slo-indicators';
 import {
+  type RecordedCheck,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
   SYNTHETIC_SERVICE_NAME,
@@ -17,12 +18,17 @@ import { sendMetrics } from './health-check-results';
 
 const SEND_TIMEOUT_MS = 10_000;
 
-export function databaseHygieneRequest(input: {
+type RuntimeCheckResult = {
   readonly passed: boolean;
   readonly environment: string;
   readonly atMs: number;
   readonly version: string;
-}): unknown {
+};
+
+export function runtimeCheckRequest(
+  check: RecordedCheck,
+  input: RuntimeCheckResult
+): unknown {
   return otlpGaugeRequest({
     contract: SYNTHETIC_CHECK_METRIC,
     service: { name: SYNTHETIC_SERVICE_NAME, version: input.version },
@@ -30,11 +36,15 @@ export function databaseHygieneRequest(input: {
     atMs: input.atMs,
     readings: [
       {
-        attributes: { [SYNTHETIC_CHECK_DIMENSION]: DATABASE_HYGIENE_CHECK },
+        attributes: { [SYNTHETIC_CHECK_DIMENSION]: check },
         value: input.passed ? 1 : 0,
       },
     ],
   });
+}
+
+export function databaseHygieneRequest(input: RuntimeCheckResult): unknown {
+  return runtimeCheckRequest(DATABASE_HYGIENE_CHECK, input);
 }
 
 function flagValue(argv: readonly string[], name: string): string | undefined {

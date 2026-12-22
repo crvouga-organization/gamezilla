@@ -1,8 +1,12 @@
+import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
+import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
+import { pruneSettledOutbox } from '@pkgs/outbox-shared-ts/prune-settled';
 import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { pruneObservabilityEvents } from '@pkgs/sync-engine-server-ts/prune-observability-events';
 import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import { reconcileConfirmedChanges } from './change-reconciliation';
 import {
@@ -28,6 +32,10 @@ const SCHEDULED_DELIVERIES_PER_DRAIN = 240;
 const SCHEDULED_ROUND_BUDGET_MS = 40_000;
 const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
+const MINUTE_MS = 60_000;
+const PRUNE_EVERY_MINUTES = 10;
+const PRUNE_BATCH = 25;
+const PRUNE_BATCHES_PER_ROUND = 200;
 
 function drainPassLimit(limit: number): number {
   return Math.ceil(SCHEDULED_DELIVERIES_PER_DRAIN / Math.max(1, limit));
@@ -73,6 +81,43 @@ export async function retirePlayerReports(db: SqlClient, nowMs: number) {
   }
 }
 
+async function pruneInBatches(
+  prune: (limit: number) => Promise<number>,
+  shouldYield: () => boolean
+): Promise<void> {
+  for (let batch = 0; batch < PRUNE_BATCHES_PER_ROUND; batch++) {
+    if (shouldYield() || (await prune(PRUNE_BATCH)) < PRUNE_BATCH) return;
+  }
+}
+
+async function pruneExpiredHistory(
+  { db, clock }: Pick<ScheduledRoundArgs, 'db' | 'clock'>,
+  round: {
+    readonly reconcileSinceMs: number;
+    readonly shouldYield: () => boolean;
+  }
+): Promise<void> {
+  const nowMs = clock.now();
+  if (Math.floor(nowMs / MINUTE_MS) % PRUNE_EVERY_MINUTES !== 0) return;
+  const reconciledMs = round.reconcileSinceMs;
+  try {
+    await pruneInBatches(
+      (limit) => pruneSettledOutbox(db, { nowMs, reconciledMs, limit }),
+      round.shouldYield
+    );
+    await pruneInBatches(
+      (limit) => pruneObservabilityEvents(db, { nowMs, limit }),
+      round.shouldYield
+    );
+  } catch (error: unknown) {
+    if (isMissingTable(error)) return;
+    createLogger({ name: 'history-retention', now: clock.now }).error(
+      'expired history could not be pruned',
+      { error }
+    );
+  }
+}
+
 function createPrioritizedDelivery(args: {
   readonly base: Omit<ScheduledRoundArgs, 'hosts' | 'pause'>;
   readonly registry: ReturnType<typeof getOutboxConsumerRegistry>;
@@ -104,6 +149,13 @@ function createPrioritizedDelivery(args: {
           maxPasses: drainPassLimit(args.limit),
         });
   return async () => {
+    const due = await hasDueOutboxWork({
+      db: args.base.db,
+      clock: args.base.clock,
+      registry: args.registry,
+      reconcileSinceMs: args.reconcileSinceMs,
+    });
+    if (!due) return 0;
     const urgent = await deliverRegistry(foreground);
     if (args.shouldYield()) return urgent;
     const deferred = await deliverRegistry(background, foreground);
@@ -157,6 +209,7 @@ export async function runScheduledOutboxRound(
         return processed + operations + events + settled;
       };
       let swept = await sweep(true);
+      await pruneExpiredHistory(args, { reconcileSinceMs, shouldYield });
       for (const atMs of SCHEDULED_LATER_SWEEPS_AT_MS) {
         if (shouldYield()) break;
         const waitMs = startedMs + atMs - args.clock.now();

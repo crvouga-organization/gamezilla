@@ -1,0 +1,4 @@
+{
+  "summary": "After the wordings shared one cell, the visible first-move countdown label still sized to its own text (justify-items: start), so its box flipped between 146 and 133 px wide as the wording changed. Production Health counts that as a layout shift and failed the Connect Four, Battleship, Quoridor, Pong, Numberlink, Sokoban and Word Tiles journeys. The visible wording now stretches to the cell the reserves size, so its box never changes.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/game-ui-contract.test.tsx"
+}

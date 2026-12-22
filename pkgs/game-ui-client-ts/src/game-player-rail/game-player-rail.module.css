@@ -125,6 +125,14 @@
   min-width: 0;
   min-height: calc(var(--ui-space-6) + var(--ui-space-1));
   padding: 0 var(--ui-space-2);
+  & [data-component="GameClockValue"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 3.5rem;
+    min-block-size: calc(var(--ui-space-6) + var(--ui-space-1));
+    line-height: 1;
+  }
 }
 .chipTrailing [data-component="GameClock"][data-active="true"] {
   & [data-component="GameClockValue"] {

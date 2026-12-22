@@ -61,7 +61,7 @@ import {
   moonShot,
   seatToPlay,
 } from './hearts-tricks';
-import { DEFAULT_HEARTS_RULES } from './hearts-variants';
+import { MATCHED_HEARTS_RULES } from './hearts-variants';
 
 const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';
@@ -398,6 +398,10 @@ function playedPosition(
   };
 }
 
+function recordedActions(history: string): readonly string[] {
+  return history === '' ? [] : history.split(' ');
+}
+
 export const heartsRules: GameRules = {
   id: HEARTS_ID,
   sides: HEARTS_SIDES,
@@ -416,14 +420,7 @@ export const heartsRules: GameRules = {
   },
   recognizes: (position) => decodeHearts(position) !== null,
   initial: () => encodeHearts(INITIAL_HEARTS),
-  matchedInitial: () =>
-    encodeHearts(
-      initialHearts({
-        ...DEFAULT_HEARTS_RULES,
-        passing: 'none',
-        rotateLead: true,
-      })
-    ),
+  matchedInitial: () => encodeHearts(initialHearts(MATCHED_HEARTS_RULES)),
   play(text, action, history) {
     const position = decodeHearts(text);
     if (position === null || position.phase === 'done') return null;
@@ -450,13 +447,20 @@ export const heartsRules: GameRules = {
     return DECK.filter((card) => !position.plays.includes(card));
   },
   canWin: (text) => decodeHearts(text)?.phase !== 'done',
-  moves: (_position, _history, actions) => {
-    const steps = replayHearts(actions);
-    return steps.map((step, index) => ({
-      action: present(actions[index], 'recorded action'),
-      label: step.label,
-      before: encodeHearts(steps[index - 1]?.position ?? replayStart(actions)),
-      after: encodeHearts(step.position),
-    }));
+  moves: (_position, history, actions) => {
+    const recorded = actions.length > 0 ? actions : recordedActions(history);
+    let before = replayStart(recorded);
+    return replayHearts(recorded).map((step, index) => {
+      const seat = seatToPlay(before);
+      const move = {
+        action: present(recorded[index], 'recorded action'),
+        ...(seat === null ? {} : { side: sideOfSeat(seat) }),
+        label: step.label,
+        before: encodeHearts(before),
+        after: encodeHearts(step.position),
+      };
+      before = step.position;
+      return move;
+    });
   },
 };

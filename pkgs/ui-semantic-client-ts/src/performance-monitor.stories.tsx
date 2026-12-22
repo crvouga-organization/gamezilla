@@ -73,13 +73,17 @@ export const BeforeFirstSample: Story = { args: { snap: EMPTY_PERF_SNAPSHOT } };
 /** Janky: a low frame rate reads in the destructive tone. */
 export const Janky: Story = { args: { snap: JANKY } };
 
-/** Expanded: frame, task and heap detail, the slowest script and Hide. */
+/** Expanded: Hide stays above the slowest script and target, so it keeps its place when they appear. */
 export const Expanded: Story = {
   args: { snap: JANKY },
   play: async ({ canvasElement }) => {
     await expand(canvasElement);
     const hide = await body(canvasElement).findByTestId('perf-hud-hide');
     await expect(hide).toBeVisible();
+    const script = body(canvasElement).getByText(/worker-bootstrap/);
+    await expect(hide.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      script.getBoundingClientRect().top
+    );
   },
 };
 

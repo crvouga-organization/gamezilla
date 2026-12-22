@@ -1,0 +1,4 @@
+{
+  "summary": "When a published pack was withdrawn while another device had its edition screen open, ContentEditionScreenView inserted WithdrawnNotice inline above the pack body, pushing #content-pack-standing and the puzzle grid down 100 px (CLS 0.052) and failing the Numberlink and Sokoban pack discovery Health journeys. A withdrawal that arrives while open now floats in an Alerts condition stack without displacing the body, while editions opened already withdrawn keep the notice inline.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-edition-withdrawn-shift.test.tsx"
+}

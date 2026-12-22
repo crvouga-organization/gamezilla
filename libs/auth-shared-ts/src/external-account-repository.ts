@@ -56,6 +56,28 @@ export class ExternalAccountRepository {
       : null;
   }
 
+  async listExternalAccountsByPrefix(
+    userId: string,
+    prefix: string
+  ): Promise<{ readonly provider: string; readonly externalId: string }[]> {
+    const rows = await this.db.query(sql<{
+      provider: string;
+      external_id: string | null;
+    }>`
+      SELECT provider, external_id
+      FROM auth_external_accounts
+      WHERE user_id = ${userId}
+      ORDER BY provider ASC
+    `);
+    return rows.flatMap(({ provider, external_id }) =>
+      provider.startsWith(prefix) &&
+      typeof external_id === 'string' &&
+      external_id.length > 0
+        ? [{ provider, externalId: external_id }]
+        : []
+    );
+  }
+
   async readAccountEmail(userId: string): Promise<string | null> {
     const rows = await this.db.query(sql<{ metadata: unknown }>`
       SELECT metadata

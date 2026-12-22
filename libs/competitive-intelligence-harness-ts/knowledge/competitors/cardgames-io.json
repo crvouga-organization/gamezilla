@@ -2,7 +2,7 @@
   "id": "cardgames-io",
   "name": "CardGames.io",
   "url": "https://cardgames.io/",
-  "summary": "Free card and classic games in the browser that open directly into play.",
+  "summary": "Some fifty free card, solitaire and board games in the browser and an app that open directly into play against drawn computer characters, with optional live multiplayer and no accounts.",
   "category": "casual-portal",
   "games": ["hearts", "chess", "battleship"],
   "platforms": ["web", "ios", "android"],
@@ -13,31 +13,40 @@
     "innovation": 2,
     "reason": "The most popular instant web Hearts and a benchmark for time to first move."
   },
+  "audience": {
+    "storeRatings": 52294,
+    "androidDownloads": null,
+    "siteRank": 1358,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
-    "The page opens on a dealt-ready table with no account, name or cookie wall.",
-    "Every illegal or early tap is explained in one plain sentence beside the hand.",
+    "The page opens on a table with one Deal button, with no account, name or cookie wall.",
+    "Every illegal or early tap is explained in one plain sentence in the same place.",
     "Anonymous statistics are detailed, including shot-the-moon count and streaks.",
-    "Sea Battle marks the cells around a sunk ship automatically."
+    "The same cast of drawn opponents gives fifty games one personality.",
+    "Sea Battle marks the cells around a sunk ship automatically.",
+    "Ten languages are offered from every page."
   ],
   "weaknesses": [
+    "Loading the page again in the middle of a hand loses it without warning.",
     "Hearts never marks which cards can be played before a tap.",
     "A finished trick cannot be reviewed.",
-    "Hearts has no rule or difficulty options.",
-    "An advertisement plays beside the table and no four-in-a-row game was found."
+    "Hearts has one computer strength and one set of rules, and requests for more are refused.",
+    "Advertising cannot be removed, and video plays beside the table on a computer.",
+    "Statistics live in one browser and are lost with its data."
   ],
   "evidence": [
     {
       "id": "cardgames-io.chess-desktop.history",
-      "title": "Tap on a piece that is not yours",
-      "description": "The line under the board says the tapped piece is not yours; the move list holds only the computer opening move.",
+      "title": "Move list beside the board",
+      "description": "A panel beside the board lists the moves in standard notation as buttons, with step arrows, a Live button, and links to hide or export the list. Undo sits under the board.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T00:24:22Z",
+      "capturedAt": "2026-12-22T04:33:19Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -50,15 +59,15 @@
       "method": "browser-automation",
       "manifestStep": "chess-desktop.history",
       "landmarks": [
-        "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Rummy",
         "Live",
         "Multiplayer",
+        "Nc#",
         "Next move",
         "Not sure? Random game",
         "Previous move",
         "Undo",
+        "cxd#",
         "heading: About Chess",
         "heading: CHESS",
         "heading: Chess Rules",
@@ -74,18 +83,66 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "2ab02afd51d2b4bec977c9bcf13296edc303311f04a1842c04c59db35c954858",
-        "dhash": "e1e2d8d9d9593a2e"
+        "path": "docs/competitive-intelligence/images/cardgames-io-7c8022cfe04a257c.webp",
+        "sha256": "7c8022cfe04a257ce245e73d130efdf52ddb0314fa913386738f1482362b12c6",
+        "dhash": "e1e1d9d9d9793a2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-desktop.step-back",
+      "title": "Looking back at an earlier position",
+      "description": "Stepping back shows an earlier position and says which move is being previewed; Undo is dimmed until Live is pressed.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T04:33:22Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-desktop.step-back",
+      "landmarks": [
+        "CLOSE GAME MENU",
+        "Live",
+        "Multiplayer",
+        "Nc#",
+        "Next move",
+        "Not sure? Random game",
+        "Previous move",
+        "Undo",
+        "cxd#",
+        "heading: About Chess",
+        "heading: CHESS",
+        "heading: Chess Rules",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-ba34c17e5f811001.webp",
+        "sha256": "ba34c17e5f8110019211aa4dae2b12bae078f0f6f003187f9ed8031ced268d45",
+        "dhash": "e1e1d9d9d9793a2e"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.chess-desktop.targets",
-      "title": "Chess board after the computer opening move",
-      "description": "The computer has opened with a White pawn and the line under the board invites the visitor, playing Black, to pick a piece; no piece is selected.",
+      "title": "Legal squares after picking a piece",
+      "description": "Picking one of your pieces tints its square and every square it may go to in green, and the line under the board asks for a destination. The colour you play changes between visits and your side is always at the bottom.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T00:24:09Z",
+      "capturedAt": "2026-12-22T04:33:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -98,7 +155,6 @@
       "method": "browser-automation",
       "manifestStep": "chess-desktop.targets",
       "landmarks": [
-        "Advertisement",
         "CLOSE GAME MENU",
         "Live",
         "Multiplayer",
@@ -121,18 +177,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "74a0ca2cc4b66d61a1fad2cb56281861cb11850ae17675cb60e498dd573835e2",
-        "dhash": "e1e1d9d9d9593a2e"
+        "path": "docs/competitive-intelligence/images/cardgames-io-a4ea605d7fbb13f7.webp",
+        "sha256": "a4ea605d7fbb13f74656959744af0b0b0eb19a7c0a24e344c366733a2c2d873b",
+        "dhash": "e1e1d9d9d9193a2e"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.chess-desktop.undo",
-      "title": "Undo before any own move",
-      "description": "Pressing Undo before the visitor has moved shows a line saying a move must be made first; the board and move list are unchanged.",
+      "title": "After Undo",
+      "description": "Undo takes back the last exchange of moves and shortens the move list, leaving the visitor to move again.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T00:24:26Z",
+      "capturedAt": "2026-12-22T04:33:27Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -145,9 +201,7 @@
       "method": "browser-automation",
       "manifestStep": "chess-desktop.undo",
       "landmarks": [
-        "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Rummy",
         "Live",
         "Multiplayer",
         "Next move",
@@ -169,10 +223,372 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "43c497175f1268005b56b57f18020dfe1dd80b98d5552ff36ddb66a6ccc8c7f3",
-        "dhash": "e1e2d9d9d9593a2e"
+        "path": "docs/competitive-intelligence/images/cardgames-io-a9c7ae639cb39b38.webp",
+        "sha256": "a9c7ae639cb39b38828476b1028fd9abf2cab49cd1ee2252e46e5c23012c12c6",
+        "dhash": "e1e1d9d9d9793a2e"
       },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-desktop.wrong-piece",
+      "title": "Tapping a piece of the other side",
+      "description": "Tapping an opposing piece changes nothing on the board and a short line under it says that the piece is not yours.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T04:33:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-desktop.wrong-piece",
+      "landmarks": [
+        "CLOSE GAME MENU",
+        "Live",
+        "Multiplayer",
+        "Next move",
+        "Not sure? Random game",
+        "Previous move",
+        "Undo",
+        "heading: About Chess",
+        "heading: CHESS",
+        "heading: Chess Rules",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-de9b5590b411662d.webp",
+        "sha256": "de9b5590b411662d644e1b4abfbe2697064d98bbd1a19e36307ae2d13ce2d15d",
+        "dhash": "e1e1d9d9d9793a2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-opponents.opponents",
+      "title": "Three chess opponents",
+      "description": "A small panel over the board offers three drawn opponents by name, marked easy, medium and hard.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T04:33:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-opponents.opponents",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Live",
+        "Multiplayer",
+        "Next move",
+        "Not sure? Random game",
+        "Previous move",
+        "heading: About Chess",
+        "heading: CHESS",
+        "heading: Chess Rules",
+        "heading: Choose opponent",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-c941bede976a0db6.webp",
+        "sha256": "c941bede976a0db64d5b2c71c8b49e92c3be115bba011535656165b2668c2fdd",
+        "dhash": "e1d1d9f9f9d93a2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-opponents.options",
+      "title": "Chess options",
+      "description": "Chess has switches for sounds, highlighted moves, the history panel and notifications plus five game speeds, beside the switches shared by all games.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T04:33:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-opponents.options",
+      "landmarks": [
+        "Advertisement",
+        "Blocked users...",
+        "CLOSE GAME MENU",
+        "Close",
+        "Confetti",
+        "Customize opponents...",
+        "Fast",
+        "Favorite users...",
+        "Full Screen",
+        "Game speed",
+        "Hide Multiplayer button",
+        "Highlight moves",
+        "Holiday animations",
+        "Holiday themes",
+        "How to play Spades",
+        "Interstitial ads",
+        "Live",
+        "Multiplayer",
+        "Next Video",
+        "Next move",
+        "Normal",
+        "Not sure? Random game",
+        "Notifications",
+        "Photosensitive Mode",
+        "Play sounds",
+        "Previous Video",
+        "Previous move",
+        "Share",
+        "Show history panel",
+        "Slow",
+        "Sound Off",
+        "Spread cards",
+        "Use dark theme",
+        "heading: About Chess",
+        "heading: All games",
+        "heading: CHESS",
+        "heading: Chess",
+        "heading: Chess Rules",
+        "heading: Choose opponent",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: OPTIONS",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-310ef0fc5aea9166.webp",
+        "sha256": "310ef0fc5aea9166761e5490cac9034beb91ef0fb9b1f99b815c45f805b24b7c",
+        "dhash": "e1d2d0d0d1c9d236"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-phone.opponents",
+      "title": "Phone opponent choice",
+      "description": "New Game from the phone menu puts a small card over the board with three drawn opponents marked easy, medium and hard. The board fills the width, with the move strip and Multiplayer button under it.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T07:13:37Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-phone.opponents",
+      "landmarks": [
+        "CHESS",
+        "Change language",
+        "Multiplayer",
+        "Next move",
+        "Not sure? Random game",
+        "Previous move",
+        "heading: About Chess",
+        "heading: CHESS",
+        "heading: Chess Rules",
+        "heading: Choose opponent",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-afebf2049f2e7cc7.webp",
+        "sha256": "afebf2049f2e7cc73d2b2c25baadd7ba90dbb15f31bdcb6c61b0dfc8435246f1",
+        "dhash": "3233489686d8e055"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.chess-phone.result",
+      "title": "Phone checkmate",
+      "description": "The hard opponent mated at move two: a speech bubble calls checkmate, a card names the winner between two trophies with show final board and start a new game, and the mated king and the mating queen are tinted red. Undo stays available, even after mate.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22T07:13:58Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-phone.result",
+      "landmarks": [
+        "CHESS",
+        "Change language",
+        "Multiplayer",
+        "Next move",
+        "Not sure? Random game",
+        "Previous move",
+        "Qh##",
+        "Start a new game!",
+        "Undo",
+        "heading: About Chess",
+        "heading: Beth wins the game!",
+        "heading: CHESS",
+        "heading: Chess Rules",
+        "heading: Making a move",
+        "heading: Need to contact us?",
+        "heading: Placing a king in check",
+        "heading: Setup",
+        "heading: Special moves",
+        "heading: The Aim of the game",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-ee6cf8a59b564c4b.webp",
+        "sha256": "ee6cf8a59b564c4b5cf5c7d52105ec554ebb7478e459c616e2a709dcfa4ebb9e",
+        "dhash": "30c1c48e8ed2d251"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.daily-desktop.board",
+      "title": "Today's solitaire",
+      "description": "The daily solitaire deals at once with a running clock, a score that starts at 500 and an Undo button; links above it lead to a leaderboard, statistics and an archive.",
+      "url": "https://cardgames.io/solitaire-of-the-day/",
+      "capturedAt": "2026-12-22T04:33:51Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "daily-desktop.board",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Fast Solitaire #",
+        "Full Screen",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "Undo",
+        "heading: About Solitaire of the day",
+        "heading: Need to contact us?",
+        "heading: SOLITAIRE OF THE DAY",
+        "heading: Spider Solitaire (# Suit)",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-b78b2f31993d55fa.webp",
+        "sha256": "b78b2f31993d55fad1871923262773043cd7711af5f36166a2af4b6d054b16f1",
+        "dhash": "d1c28ae2c126262e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.app-store",
+      "title": "App Store listing",
+      "description": "Store text, version notes, rating and price of the iPhone and iPad app.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.chess",
+      "title": "Chess page",
+      "description": "Rules, computer opponents, lobby texts and turn limits.",
+      "url": "https://cardgames.io/chess/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.daily",
+      "title": "Solitaire of the day page",
+      "description": "Text on the daily deal, ranking, ties, streaks and sharing.",
+      "url": "https://cardgames.io/solitaire-of-the-day/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
       "limitations": []
     },
     {
@@ -194,11 +610,83 @@
       "limitations": []
     },
     {
+      "id": "cardgames-io.doc.home",
+      "title": "Home page text",
+      "description": "About text and short questions on accounts, single rule sets and where statistics are kept.",
+      "url": "https://cardgames.io/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.questions",
+      "title": "Frequently asked questions",
+      "description": "Answers about shuffling, faces and statistics, multiplayer checkmarks, penalties for leaving, apps, advertising and refused requests.",
+      "url": "https://cardgames.io/questions/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.seabattle",
+      "title": "Sea Battle page",
+      "description": "Rules, fleet and multiplayer texts.",
+      "url": "https://cardgames.io/seabattle/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.doc.sudoku",
+      "title": "Sudoku page",
+      "description": "Rules, difficulty levels, input by mouse or keyboard and puzzle generation.",
+      "url": "https://cardgames.io/sudoku/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
       "id": "cardgames-io.four-tac-toe.opponents",
       "title": "Opponent choice on the sister site",
       "description": "The sister site linked from More games opens its nine-grid tic-tac-toe with a choice between a local human and named computer opponents labelled easy, normal and hard.",
       "url": "https://simplegames.io/four-tac-toe/",
-      "capturedAt": "2026-12-22T00:24:30Z",
+      "capturedAt": "2026-12-22T04:33:55Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -235,7 +723,7 @@
         "heading: The center cell"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/cardgames-io-effeb09617c2c710.webp",
         "sha256": "effeb09617c2c7103c1244533460b18e387a992ba0b73caa9e9c9f974d8f971b",
         "dhash": "d131033333733333"
       },
@@ -246,7 +734,7 @@
       "title": "Hearts opens on the table",
       "description": "The Hearts page opens straight onto a table with three named computer faces, one Deal button, a status box and a running score table. No sign-in, setup or cookie wall comes first.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:24:34Z",
+      "capturedAt": "2026-12-22T04:43:42Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -274,7 +762,7 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/cardgames-io-75688d562c6bc5a8.webp",
         "sha256": "75688d562c6bc5a8a23211e4c4367d729a55585ccf463a8e9c6147c5b7bfea80",
         "dhash": "e1d1c0e1f0663636"
       },
@@ -285,7 +773,7 @@
       "title": "Late in the hand or the hand summary",
       "description": "Late in a hand the points taken this hand are printed beside your seat, captured cards sit as small face-down stacks next to each player and the total table stays in the corner.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:25:40Z",
+      "capturedAt": "2026-12-22T04:44:46Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -300,7 +788,7 @@
       "landmarks": [
         "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Crazy #'s",
+        "Fast Solitaire #",
         "Not sure? Random game",
         "heading: About Hearts",
         "heading: HEARTS",
@@ -312,18 +800,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "8862c6af021bf7baede243b497a74bd98b9d6b016d61294afa8257a700443b15",
-        "dhash": "e1d6e6a4a9662636"
+        "path": "docs/competitive-intelligence/images/cardgames-io-740d510ac310923e.webp",
+        "sha256": "740d510ac310923e9a308735d6420b3a51ada96b2e576f824929144dbcfeb435",
+        "dhash": "e1d2e2c299662636"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.hearts-desktop.mid-hand",
       "title": "A hand in progress",
-      "description": "A tap on a card of the wrong suit is refused with a sentence naming the led suit and saying you hold it, while every card keeps the same appearance.",
+      "description": "During a trick the played cards lie in the middle, the points taken this hand are printed beside your seat, captured cards become a small face-down stack, and every card in the hand keeps the same appearance whether or not it can be played.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:25:00Z",
+      "capturedAt": "2026-12-22T04:44:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -338,8 +826,8 @@
       "landmarks": [
         "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Hearts",
         "Not sure? Random game",
+        "Solitaire #",
         "heading: About Hearts",
         "heading: HEARTS",
         "heading: Hearts Rules",
@@ -350,9 +838,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "fc094909541c360bd22d21811cc44c93252afabd0544e363f6b78379d60c6703",
-        "dhash": "e1d6e6a1a9666636"
+        "path": "docs/competitive-intelligence/images/cardgames-io-f82266b00a4aec8a.webp",
+        "sha256": "f82266b00a4aec8ab3ee892c4c5cbc109038e27701f8b24a225126e983da1358",
+        "dhash": "e1d2e2a2a9666636"
       },
       "limitations": []
     },
@@ -361,7 +849,7 @@
       "title": "Three cards picked to pass",
       "description": "Three picked cards rise above the hand, a large arrow in the middle points at the receiving side and the status box says to press it to pass to the named opponent.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:24:41Z",
+      "capturedAt": "2026-12-22T04:43:49Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -377,11 +865,11 @@
         "Advertisement",
         "CLOSE GAME MENU",
         "Full Screen",
-        "How to play Hearts",
         "Next Video",
         "Not sure? Random game",
         "Previous Video",
         "Share",
+        "Solitaire #",
         "Sound Off",
         "heading: About Hearts",
         "heading: HEARTS",
@@ -393,9 +881,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "d04753dfb3d141215799b98436a7d3e854e02b262f4d47a31b57c7fc2ab45041",
-        "dhash": "e1d6e4daa8626636"
+        "path": "docs/competitive-intelligence/images/cardgames-io-b656229dde965f3c.webp",
+        "sha256": "b656229dde965f3c1228689a988fd1b6af282299852ca57eddb1fe5d67479dc8",
+        "dhash": "e1d2e2aaa8626636"
       },
       "limitations": []
     },
@@ -404,7 +892,7 @@
       "title": "After passing",
       "description": "After the pass the first trick opens with the two of clubs on the table, the hand stays fully face up with no dimming of unplayable cards, and the status box says it is your turn.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:24:46Z",
+      "capturedAt": "2026-12-22T04:43:53Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -419,8 +907,8 @@
       "landmarks": [
         "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Hearts",
         "Not sure? Random game",
+        "Solitaire #",
         "heading: About Hearts",
         "heading: HEARTS",
         "heading: Hearts Rules",
@@ -431,18 +919,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "dd8eb605f8eee56b0c039b5c4df5d500d76e95e0802ba6d6166e767f0119948a",
-        "dhash": "e1d2e5a1a8626636"
+        "path": "docs/competitive-intelligence/images/cardgames-io-4498a7823a0baebc.webp",
+        "sha256": "4498a7823a0baebc1c9537bb1442dad483680433370487638147e271ddbc79ca",
+        "dhash": "e1d2e2a2a8626636"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.hearts-desktop.refusal",
       "title": "An illegal tap explains itself",
-      "description": "A tap made while other seats are still playing gets a plain sentence in the status box saying it is not your turn; nothing moves.",
+      "description": "A tap made while another seat is playing is ignored; the box under the table names whose turn it is, or says that it is not yours.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:24:48Z",
+      "capturedAt": "2026-12-22T04:43:55Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -457,8 +945,8 @@
       "landmarks": [
         "Advertisement",
         "CLOSE GAME MENU",
-        "How to play Hearts",
         "Not sure? Random game",
+        "Solitaire #",
         "heading: About Hearts",
         "heading: HEARTS",
         "heading: Hearts Rules",
@@ -469,9 +957,49 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "919d33ff6954ed8a6c6fb49effeb6affc281be3178a42feb68ccd68dd84dbfd7",
-        "dhash": "e1d2e5a1a8626636"
+        "path": "docs/competitive-intelligence/images/cardgames-io-830a6fd7cec0e4e7.webp",
+        "sha256": "830a6fd7cec0e4e7fc24c2cc3a09e7e50128033a33cb9e46aef403160d2850f4",
+        "dhash": "e1d2e2a2a8626636"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.hearts-hand-end.result",
+      "title": "Result of a hand",
+      "description": "A panel names who won the hand and shows a table with this hand and the running total for all four seats, with small faces for the winners and one button for another hand. The penalty cards each seat took lie open beside it.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:45:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "hearts-hand-end.result",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "How to play WAR!",
+        "Not sure? Random game",
+        "Play another hand",
+        "heading: About Hearts",
+        "heading: Bill wins hand #",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-8c2d8b662f6c9154.webp",
+        "sha256": "8c2d8b662f6c915497ca9d0f2b65bd584d7d672c95290b2e179bf64aa105e44f",
+        "dhash": "e1d2cae2e068263e"
       },
       "limitations": []
     },
@@ -480,7 +1008,7 @@
       "title": "Multiplayer asks for a display name",
       "description": "Pressing Multiplayer asks only for a display name to show other players, with Cancel and a disabled OK until something is typed.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:25:56Z",
+      "capturedAt": "2026-12-22T04:37:32Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -517,7 +1045,7 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp",
         "sha256": "33e7cc009bd87cbb21ef0dc905419200465e75f5b76d1302bf5750c3594a59da",
         "dhash": "e3d6c4e2e4642616"
       },
@@ -528,7 +1056,7 @@
       "title": "Options panel",
       "description": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:25:46Z",
+      "capturedAt": "2026-12-22T04:37:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -584,7 +1112,7 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp",
         "sha256": "e44ac2b1e6dff295fd179341b6e3f3477cc19650e4d4f6e1189cbc5620bc3603",
         "dhash": "e1d2d2d2d2d2d236"
       },
@@ -595,7 +1123,7 @@
       "title": "Statistics page",
       "description": "A statistics page counts hands started, finished and abandoned, time per hand, win and loss rates, average score, tricks taken, shot-the-moon count and winning and losing streaks, all without an account.",
       "url": "https://cardgames.io/hearts/statistics/",
-      "capturedAt": "2026-12-22T00:25:50Z",
+      "capturedAt": "2026-12-22T04:37:25Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -611,13 +1139,7 @@
         "Advertisement",
         "CLOSE GAME MENU",
         "Clear statistics",
-        "Full Screen",
-        "How to play Hearts",
-        "Next Video",
         "Not sure? Random game",
-        "Previous Video",
-        "Share",
-        "Sound Off",
         "heading: Game Statistics",
         "heading: HEARTS",
         "heading: Singleplayerstatistics",
@@ -627,9 +1149,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "5e80965851162423e82c9af7b7ee2310bf0c5b3290e26205406e948003d36154",
-        "dhash": "e1e6e4e2e0f25256"
+        "path": "docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp",
+        "sha256": "e09f098862dca615236318e4f2f92ec97dff9063a1b7eb52050f98640c9624a9",
+        "dhash": "e1e1e0e1e0f25256"
       },
       "limitations": []
     },
@@ -638,7 +1160,7 @@
       "title": "Phone table before the deal",
       "description": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:26:00Z",
+      "capturedAt": "2026-12-22T04:37:36Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -666,7 +1188,7 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp",
         "sha256": "19bc365e9af04f08ea037c72de07fb67b73dd2a207e9f54aec6b80d3b5cbfbc1",
         "dhash": "692810e9690cf254"
       },
@@ -677,7 +1199,7 @@
       "title": "Phone passing step",
       "description": "The phone passing step shows the overlapping hand in one row, each card exposing only its rank and suit corner, with the pass arrow mid-table.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:26:05Z",
+      "capturedAt": "2026-12-22T04:37:40Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -703,9 +1225,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "8a261c58cbd30225dd474381e9f1ac050de60f9cd4cebc4ea3b428d683feef61",
-        "dhash": "2a69f09696abb054"
+        "path": "docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp",
+        "sha256": "f0e7dd2ea8c870111fafa85faaf762e153ac48c2a26aac3590d93a0eeb19d67d",
+        "dhash": "2a69b09686e9d056"
       },
       "limitations": []
     },
@@ -714,7 +1236,7 @@
       "title": "Phone with three cards picked",
       "description": "Three picked cards rise slightly in the phone hand and the status box above it asks to press the arrow.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:26:08Z",
+      "capturedAt": "2026-12-22T04:37:43Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -740,9 +1262,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "6197dda712010176b371be157e4ad51a6fd991e1231889cb3ac0dec72ee5e63f",
-        "dhash": "2a69f09696eb9a54"
+        "path": "docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp",
+        "sha256": "6e3062c1da4f50c500166ad99e40a15194eb0c46bb06073d6aabd53b5c72cbc1",
+        "dhash": "2a69b096869bd054"
       },
       "limitations": []
     },
@@ -751,7 +1273,7 @@
       "title": "Phone trick play",
       "description": "On a phone a trick starts with the two of clubs in the middle while the whole hand stays in one overlapping row and the status box says it is your turn.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T00:26:12Z",
+      "capturedAt": "2026-12-22T04:37:47Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -777,18 +1299,546 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "623df3514e434e6d94e646ec94e8a7cea0a7b4c55dc6856d248a7a191420f514",
-        "dhash": "2969b0b29ae4b256"
+        "path": "docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp",
+        "sha256": "70eadc803fc3d140ee3b7379abd0abb478c15ec74e0715955659bf0e4e7397aa",
+        "dhash": "2969b0a2aa95b456"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.hearts-reload.after",
+      "title": "After loading the page again",
+      "description": "Loading the page again drops the hand: the table is empty and shows the Deal button and zero scores, with no offer to continue.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:41:42Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "hearts-reload.after",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Deal",
+        "Full Screen",
+        "How to play Hearts",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-e5e771a78698bc5d.webp",
+        "sha256": "e5e771a78698bc5d7748399b2a056521735dd95905d4690c295337615caf125c",
+        "dhash": "e1d6d4e2f0663636"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.hearts-reload.before",
+      "title": "A hand under way",
+      "description": "A hand is dealt and passed and it is the visitor's turn.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:41:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "hearts-reload.before",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Full Screen",
+        "How to play Hearts",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-82712b9e155fa2df.webp",
+        "sha256": "82712b9e155fa2dfa2d3efe0ab0adff8c6362789054bcf8915620cf2c03038bb",
+        "dhash": "e1d6e49a98626636"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.hearts-reload.wrong-suit",
+      "title": "Tapping a card that breaks the rules",
+      "description": "Tapping a card that may not be played leaves it in the hand, and the yellow box says which suit or card has to be played instead.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:41:38Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "hearts-reload.wrong-suit",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "How to play Hearts",
+        "Not sure? Random game",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-54641139f8f0450f.webp",
+        "sha256": "54641139f8f0450f4de6e3446187c681bf67fc3d0fc65064cb8df85e98db1bb1",
+        "dhash": "e1d2e19998626636"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.home-desktop.all-games",
+      "title": "Full game menu",
+      "description": "The More games link unfolds a full menu grouped by kind of game, with cards for a daily solitaire, a random game and a sister site.",
+      "url": "https://cardgames.io/",
+      "capturedAt": "2026-12-22T04:38:16Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "home-desktop.all-games",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Not sure? Random game",
+        "heading: About Us",
+        "heading: CARDGAMES.IO",
+        "heading: Contact",
+        "heading: Frequently Asked Questions",
+        "heading: Latest Blog Posts",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-98393af8c78fc958.webp",
+        "sha256": "98393af8c78fc958f22dc1018de3857ac369325e3905554217c11d3568833615",
+        "dhash": "aaa8a8a8a8e894b2"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.home-desktop.home",
+      "title": "Home page",
+      "description": "The home page is a grid of drawn icons for every game in alphabetical order, with a cartoon host greeting the visitor, a row of popular games on top and advertising on both sides.",
+      "url": "https://cardgames.io/",
+      "capturedAt": "2026-12-22T04:38:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "catalog",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "home-desktop.home",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Not sure? Random game",
+        "heading: About Us",
+        "heading: CARDGAMES.IO",
+        "heading: Contact",
+        "heading: Frequently Asked Questions",
+        "heading: Latest Blog Posts",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-34afe12db303bb3c.webp",
+        "sha256": "34afe12db303bb3c279c777241d9b78d1cc8da7cc72303fc66069e8e92a17919",
+        "dhash": "71ebe3f3e3939727"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.home-phone.home",
+      "title": "Home page on a phone",
+      "description": "On a phone the games are a grid of icons four across under the site name and a menu button.",
+      "url": "https://cardgames.io/",
+      "capturedAt": "2026-12-22T04:38:23Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "catalog",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "home-phone.home",
+      "landmarks": [
+        "CARDGAMES.IO",
+        "Change language",
+        "Not sure? Random game",
+        "heading: About Us",
+        "heading: CARDGAMES.IO",
+        "heading: Contact",
+        "heading: Frequently Asked Questions",
+        "heading: Latest Blog Posts",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-d5cddaedf0e2a8fc.webp",
+        "sha256": "d5cddaedf0e2a8fc123eb88b1b5ac9e3b45cddb95258429fffd247f253e90721",
+        "dhash": "48eaaaaaaaaaaaaa"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.home-phone.menu",
+      "title": "Menu on a phone",
+      "description": "The menu button opens a full-height list with the actions of the current game first and the other games below.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:38:29Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "home-phone.menu",
+      "landmarks": [
+        "Change language",
+        "Deal",
+        "HEARTS",
+        "Multiplayer",
+        "Not sure? Random game",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-abb519972a6d4a98.webp",
+        "sha256": "abb519972a6d4a98a2965b7f44725105973318224d108517c68d2f0b083a91d7",
+        "dhash": "80808880a0808080"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.opponents-desktop.editor",
+      "title": "Opponent editor",
+      "description": "The opponent editor from the options panel: a large drawn face, a name field and tabs for skin colour, eyes, hairstyle, hair colour, mouth and ready-made faces, with a Save face button.",
+      "url": "https://cardgames.io/opponents/",
+      "capturedAt": "2026-12-22T07:14:50Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "opponents-desktop.editor",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Not sure? Random game",
+        "Save face",
+        "heading: About the opponents feature",
+        "heading: OPPONENTS",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp",
+        "sha256": "97da6cc63c382e32065fbca31be467ed3ca28646054839120a13aaad814f7b46",
+        "dhash": "71c9d4f0b0b0b096"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.opponents-desktop.missing",
+      "title": "Unknown address",
+      "description": "The page for an unknown address keeps the normal menu; a drawn host says sorry in a speech bubble and the full grid of games follows at once.",
+      "url": "https://cardgames.io/no-such-game/",
+      "capturedAt": "2026-12-22T07:15:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "error",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "opponents-desktop.missing",
+      "landmarks": [
+        "CLOSE GAME MENU",
+        "Not sure? Random game",
+        "heading: PAGE NOT FOUND!",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp",
+        "sha256": "f19a4ffd4d31defb1b8ae7dbf8a938b248e71bcddc7b3b0090696f85b04cc217",
+        "dhash": "2a07333327173727"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.opponents-desktop.named",
+      "title": "Table with the renamed opponent",
+      "description": "Back at the hearts table the renamed opponent sits at the top under the new name, inside the snowy Christmas theme that is on by default in December.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T07:14:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "opponents-desktop.named",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Deal",
+        "Full Screen",
+        "How to play Hearts",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp",
+        "sha256": "eb2aba7e0b403f3aa6be30be843358342edc16c9336e9844a7978326868fe39a",
+        "dhash": "e1d6d4e2f0663636"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.opponents-desktop.plain",
+      "title": "Table without the holiday theme",
+      "description": "The same table after switching holiday themes off and loading the page again: a plain light blue page without snow, hats or snowman; the renamed opponent is kept.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T07:15:09Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "opponents-desktop.plain",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Deal",
+        "Full Screen",
+        "How to play Hearts",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp",
+        "sha256": "8505e29c16d4e4ab1b81d17a37820a841f175f7f380b6b2451571a07c2be8ffa",
+        "dhash": "242d2d2e36662616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.rules-desktop.dark",
+      "title": "Dark theme",
+      "description": "The dark theme switched on from the options panel.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:38:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "rules-desktop.dark",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Deal",
+        "Full Screen",
+        "How to play Hearts",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-86fd45c909fe4648.webp",
+        "sha256": "86fd45c909fe4648546348252744b4414c464d889fcefc13c76b203cabe5bc75",
+        "dhash": "e376d6e2a1613136"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.rules-desktop.rules",
+      "title": "Hearts rules",
+      "description": "The rules are a numbered list written in the first person on the same page as the table, with a link to a video version at the top.",
+      "url": "https://cardgames.io/hearts/",
+      "capturedAt": "2026-12-22T04:38:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "rules-desktop.rules",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Deal",
+        "Full Screen",
+        "How to play Hearts",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Hearts",
+        "heading: HEARTS",
+        "heading: Hearts Rules",
+        "heading: Need to contact us?",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-2b2ae1bf0cf42b98.webp",
+        "sha256": "2b2ae1bf0cf42b9835068ef9c6977f97d68fa681830d84db1bd1df176685abdc",
+        "dhash": "d9f1c9d989b9993a"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.seabattle-desktop.firing",
       "title": "Shots on both grids",
-      "description": "Both grids sit side by side: hits are red crosses, misses dots, a sunk ship is ringed red and the cells around it are marked as empty automatically, and a sentence reports each shot by coordinate.",
+      "description": "Both grids sit side by side: hits are red crosses, misses blue dots, a sunk ship is ringed red and the cells around it are marked with grey dots as empty automatically. The line below keeps reporting shots and turns.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T00:27:02Z",
+      "capturedAt": "2026-12-22T04:43:37Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -801,9 +1851,11 @@
       "method": "browser-automation",
       "manifestStep": "seabattle-desktop.firing",
       "landmarks": [
+        "Advertisement",
         "CLOSE GAME MENU",
         "Multiplayer",
         "Not sure? Random game",
+        "Solitaire #",
         "heading: About Sea Battle",
         "heading: Bill's ships",
         "heading: Need to contact us?",
@@ -816,9 +1868,55 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "9049b398e61531b4d5ed26cf2bdf08061e9c10162ae3e508bc50f47f74d75d36",
-        "dhash": "e1d1d1d1d1d2262e"
+        "path": "docs/competitive-intelligence/images/cardgames-io-251cb5e2d9b2bc07.webp",
+        "sha256": "251cb5e2d9b2bc070e46d10fde33e043be304cf9ecfa335e2d86f4dfdd4b2725",
+        "dhash": "e1d2d2d2d190262e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.seabattle-desktop.first-shot",
+      "title": "The first shot",
+      "description": "After the first exchange of shots a sentence under the grids names the opponent's target by coordinate, its result and whose turn it is, while a dot marks each miss.",
+      "url": "https://cardgames.io/seabattle/",
+      "capturedAt": "2026-12-22T04:41:55Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "seabattle-desktop.first-shot",
+      "landmarks": [
+        "Advertisement",
+        "CLOSE GAME MENU",
+        "Full Screen",
+        "How to play Spades",
+        "Multiplayer",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
+        "heading: About Sea Battle",
+        "heading: Bill's ships",
+        "heading: Need to contact us?",
+        "heading: SEA BATTLE",
+        "heading: Sea Battle Rules",
+        "heading: Your ships",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-03115fea0b4dfa53.webp",
+        "sha256": "03115fea0b4dfa5391d930dca9098080ac9ccf22e85ddccfcf812947ee074902",
+        "dhash": "e1d6d4d2d1d02e2e"
       },
       "limitations": []
     },
@@ -827,7 +1925,7 @@
       "title": "Fleet placement",
       "description": "Ships arrive already placed on your grid; dragging moves them, a click rotates, a shuffle button re-deals them and the opponent announces being ready in a speech bubble.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T00:26:15Z",
+      "capturedAt": "2026-12-22T04:41:47Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -840,10 +1938,17 @@
       "method": "browser-automation",
       "manifestStep": "seabattle-desktop.placement",
       "landmarks": [
+        "Advertisement",
         "CLOSE GAME MENU",
+        "Full Screen",
+        "How to play Spades",
         "Multiplayer",
+        "Next Video",
         "Not sure? Random game",
+        "Previous Video",
         "Ready to start",
+        "Share",
+        "Sound Off",
         "heading: About Sea Battle",
         "heading: Bill's ships",
         "heading: Need to contact us?",
@@ -856,8 +1961,8 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "21114dcadc6366a4c4c51915e2e84f1a33a64e43c319f444d2ef07a5b08a0d92",
+        "path": "docs/competitive-intelligence/images/cardgames-io-8927af4087592912.webp",
+        "sha256": "8927af408759291222bfa0e6734dfaf88c600070656279fd0b02c91fb7c7f631",
         "dhash": "e1c1c9c9d0ca2e2e"
       },
       "limitations": []
@@ -867,7 +1972,7 @@
       "title": "Sound choice on the first start",
       "description": "The first start asks whether to play with loud sounds or silently and says where to change it later.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T00:26:18Z",
+      "capturedAt": "2026-12-22T04:41:49Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -880,12 +1985,19 @@
       "method": "browser-automation",
       "manifestStep": "seabattle-desktop.sound-prompt",
       "landmarks": [
+        "Advertisement",
         "CLOSE GAME MENU",
+        "Full Screen",
+        "How to play Spades",
         "Multiplayer",
+        "Next Video",
         "Not sure? Random game",
         "Play silently",
         "Play with sounds",
+        "Previous Video",
         "Ready to start",
+        "Share",
+        "Sound Off",
         "heading: About Sea Battle",
         "heading: Bill's ships",
         "heading: Need to contact us?",
@@ -899,9 +2011,405 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "62b139ab374c395fa9623b9d6eb6cb97d81da5111db5d777b080a6d1063b5edd",
-        "dhash": "e3d0c0e0e0e02e2e"
+        "path": "docs/competitive-intelligence/images/cardgames-io-8db4a88638767ed9.webp",
+        "sha256": "8db4a88638767ed90d347c543e7ecfc4976c25cbd522ff45fb1b4e158a2e05d7",
+        "dhash": "e3d6c4e2e0e02e2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.seabattle-phone.battle",
+      "title": "Phone battle",
+      "description": "Phone battle: the target grid keeps the full width while the own fleet shrinks to a small grid in the lower corner. Misses are dots, hits red crosses, and a line tells where the opponent shot and whose turn it is.",
+      "url": "https://cardgames.io/seabattle/",
+      "capturedAt": "2026-12-22T07:34:22Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "seabattle-phone.battle",
+      "landmarks": [
+        "Change language",
+        "Multiplayer",
+        "Not sure? Random game",
+        "SEA BATTLE",
+        "heading: About Sea Battle",
+        "heading: Need to contact us?",
+        "heading: SEA BATTLE",
+        "heading: Sea Battle Rules",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-ed90be59f87f1e07.webp",
+        "sha256": "ed90be59f87f1e076bae1589771ebb2b631ab8a63756b2df5c45e7805dfe0dd3",
+        "dhash": "5041d4d4d4d40646"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.seabattle-phone.placement",
+      "title": "Phone fleet placement",
+      "description": "Phone placement: the fleet is already spread over a full-width grid, a line explains dragging and tapping to rotate, a small button reshuffles, and Ready to start sits at the bottom.",
+      "url": "https://cardgames.io/seabattle/",
+      "capturedAt": "2026-12-22T07:33:51Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "seabattle-phone.placement",
+      "landmarks": [
+        "Change language",
+        "Multiplayer",
+        "Not sure? Random game",
+        "Ready to start",
+        "SEA BATTLE",
+        "heading: About Sea Battle",
+        "heading: Need to contact us?",
+        "heading: SEA BATTLE",
+        "heading: Sea Battle Rules",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-84f8951e04f3bb20.webp",
+        "sha256": "84f8951e04f3bb20841432cbff84e69aca81f165704e9f08ac5044ec59a959e0",
+        "dhash": "5049f4f4f4cc6a68"
+      },
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-1",
+      "title": "CardGames.io, store screenshot 1",
+      "description": "The app opens on a grid of drawn game icons, with the cartoon host greeting the player in a speech bubble.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-ac61059c35f4f3be.webp",
+        "sha256": "ac61059c35f4f3bef104414c00361b3b1d63eb61218a085411e9fa17f2ea5e9d",
+        "dhash": "58c6aaaaaaaaaaaa"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-10",
+      "title": "CardGames.io, store screenshot 10",
+      "description": "Backgammon with a Roll Dice button and a Multiplayer button beside the player's face.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-56f89ed9c374dd65.webp",
+        "sha256": "56f89ed9c374dd6559ca89f0e82fe23f96ee2f64ffd99fc1ab6d55fc6140b54b",
+        "dhash": "599c8ce86da64900"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-2",
+      "title": "CardGames.io, store screenshot 2",
+      "description": "A Hearts trick in the app: played cards overlap in the middle, a yellow box states the turn, and points this hand and the total table sit by the player.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-41ab28a52f1dc760.webp",
+        "sha256": "41ab28a52f1dc7605133c83b00f8a096848cbd6d0acb07de6a33374a820b6438",
+        "dhash": "2970b2b232c8f83e"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-3",
+      "title": "CardGames.io, store screenshot 3",
+      "description": "Go Fish with a loose pile in the middle and speech bubbles in which the drawn opponents ask for cards.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-4682aa52b501bda3.webp",
+        "sha256": "4682aa52b501bda34560d88174bc403e182a7fa88688b84ca344e118f327237c",
+        "dhash": "29c0f1b22af47410"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-4",
+      "title": "CardGames.io, store screenshot 4",
+      "description": "Cribbage with a running count shown beside the played cards and the scoring board next to it.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-cb07205c95eed05b.webp",
+        "sha256": "cb07205c95eed05b1ed89df7bdb52e98b2d69c586f4ce5ce964c04090d17b446",
+        "dhash": "69c47031c4f0301c"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-5",
+      "title": "CardGames.io, store screenshot 5",
+      "description": "Spit, where a line of text tells the player that a legal move is still available.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-35922395bca74519.webp",
+        "sha256": "35922395bca74519dac138081bfc09f65f03a491bc6ef46ec316695dbf0b7d6c",
+        "dhash": "29d256e9e8d45654"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-6",
+      "title": "CardGames.io, store screenshot 6",
+      "description": "Spades with each seat's bid and tricks and a team table with score and bags.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-eba63d8657f3f905.webp",
+        "sha256": "eba63d8657f3f9052b05d7c3611f3f5a801c07f79bb5bc4d7cc826c934ec9fd0",
+        "dhash": "2970b3aa32ccec3e"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-7",
+      "title": "CardGames.io, store screenshot 7",
+      "description": "Solitaire with a clock, a move counter, an Undo button and the number of the deal.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-1964f85bc2de4922.webp",
+        "sha256": "1964f85bc2de492221052218c7f036e71185cc1c3333775795b6d4fa5e2950da",
+        "dhash": "710c10f90f542828"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-8",
+      "title": "CardGames.io, store screenshot 8",
+      "description": "Chess against the medium computer opponent with Concede and Multiplayer buttons under the board.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-97591d892a7fb8db.webp",
+        "sha256": "97591d892a7fb8dbb899145e26623da824ff0691b87050c73ecddbd43c9b5122",
+        "dhash": "3130e4e6b092c081"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.store.1496007149.screen-9",
+      "title": "CardGames.io, store screenshot 9",
+      "description": "Yatzy with the dice on one side and a score sheet for all players on the other.",
+      "url": "https://apps.apple.com/us/app/id1496007149",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-d22297f6547d5e12.webp",
+        "sha256": "d22297f6547d5e12d013dc90432bab79a9097b9982525431e130a24b7333222c",
+        "dhash": "38fcaccc5cae9c98"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "cardgames-io.sudoku-desktop.board",
+      "title": "Sudoku puzzle",
+      "description": "A puzzle opens at once with a clock and a counter for hints; the chosen cell is outlined and its row and column are shaded, and the host offers a hint when his head is pressed.",
+      "url": "https://cardgames.io/sudoku/",
+      "capturedAt": "2026-12-22T04:40:45Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "sudoku-desktop.board",
+      "landmarks": [
+        "Advertisement",
+        "Boxes",
+        "CLOSE GAME MENU",
+        "Columns",
+        "Full Screen",
+        "How to play Spades",
+        "Next Video",
+        "Not sure? Random game",
+        "Previous Video",
+        "Rows",
+        "Share",
+        "Sound Off",
+        "heading: About Sudoku",
+        "heading: Controls",
+        "heading: Need to contact us?",
+        "heading: SUDOKU",
+        "heading: Settings",
+        "heading: Sudoku Rules",
+        "heading: Sudoku Strategy",
+        "♠CARD GAMES",
+        "♣MISCELLANEOUSMISC.",
+        "♥TRICK-TAKING",
+        "♦SOLITAIRES"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/cardgames-io-46af2b4a7fdfcd82.webp",
+        "sha256": "46af2b4a7fdfcd82fc4d7b7ea4a0917f4e1a2fecf61a1cdb7ca258b578595804",
+        "dhash": "e1cee4e2e066662e"
       },
       "limitations": []
     }
@@ -995,15 +2503,16 @@
       "feature": "legal-move-guidance",
       "game": "hearts",
       "kind": "fact",
-      "availability": "available",
-      "statement": "Unplayable cards look exactly like playable ones. Tapping an illegal one gets a sentence in the status box naming the rule, such as the led suit you still hold or that it is not your turn.",
+      "availability": "partial",
+      "statement": "Every card looks the same whether or not it may be played. Tapping a wrong one gets a full sentence, such as having to lead the two of clubs or to follow the led suit.",
       "quality": {
         "rating": 2,
-        "reason": "The player learns the rule only by being refused; the explanations are good but arrive after the mistake."
+        "reason": "Well explained, but only after a failed tap."
       },
       "verification": "verified",
       "evidence": [
         "cardgames-io.hearts-desktop.mid-hand",
+        "cardgames-io.hearts-reload.wrong-suit",
         "cardgames-io.hearts-desktop.refusal"
       ],
       "observedAt": "2026-12-22",
@@ -1034,15 +2543,16 @@
       "id": "cardgames-io.hearts-rule-options.hearts",
       "feature": "hearts-rule-options",
       "game": "hearts",
-      "kind": "fact",
+      "kind": "claim",
       "availability": "not-offered",
-      "statement": "The Hearts column of the options panel holds sound, scorecard, opponents points and game speed only; no rule switches such as jack of diamonds or target score are offered there.",
-      "quality": {
-        "rating": 2,
-        "reason": "House rules cannot be matched at all."
-      },
-      "verification": "verified",
-      "evidence": ["cardgames-io.hearts-panels.options"],
+      "statement": "There is one set of rules: pass left, right, across, then keep; the queen may be played before hearts are broken without breaking them; the moon gives 26 to the others. The options change only sound, scores and speed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.rules-desktop.rules",
+        "cardgames-io.doc.questions"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1053,13 +2563,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Game speed has five steps from slow to fast, and separate switches control sounds, confetti, holiday animations and a photosensitive mode.",
+      "statement": "Five speeds from slow to very fast change how cards fly. A hand ends with a panel naming the winner, a score table with faces and the penalty cards laid open beside those who took them, and losing faces frown.",
       "quality": {
         "rating": 4,
-        "reason": "Pace and motion are under the player, in one short panel."
+        "reason": "Clear and cheerful; the open penalty cards explain the score."
       },
       "verification": "verified",
-      "evidence": ["cardgames-io.hearts-panels.options"],
+      "evidence": [
+        "cardgames-io.hearts-hand-end.result",
+        "cardgames-io.hearts-panels.options"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1069,20 +2582,30 @@
       "feature": "board-appearance",
       "game": null,
       "kind": "fact",
-      "availability": "available",
-      "statement": "Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents.",
+      "availability": "partial",
+      "statement": "Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.",
       "quality": {
-        "rating": 3,
-        "reason": "Cheerful and dismissible, but snow and seasonal art compete with the cards."
+        "rating": 4,
+        "reason": "Few choices for the table itself, but the own opponents and seasonal looks give it real character for free."
       },
       "verification": "verified",
       "evidence": [
         "cardgames-io.hearts-desktop.landing",
-        "cardgames-io.hearts-panels.options"
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.opponents-desktop.editor",
+        "cardgames-io.opponents-desktop.named",
+        "cardgames-io.opponents-desktop.plain"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
-      "history": []
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents.",
+          "reason": "The opponent editor and the theme switch were used."
+        }
+      ]
     },
     {
       "id": "cardgames-io.dark-appearance",
@@ -1090,10 +2613,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A Use dark theme switch sits in the options panel and is off by default in a fresh browser.",
-      "quality": null,
+      "statement": "A switch in the options turns the background night purple and the table dark green while cards stay white. It is off at first.",
+      "quality": {
+        "rating": 3,
+        "reason": "Works, but must be found in the options and does not follow the system in a fresh browser."
+      },
       "verification": "verified",
-      "evidence": ["cardgames-io.hearts-panels.options"],
+      "evidence": [
+        "cardgames-io.rules-desktop.dark",
+        "cardgames-io.hearts-panels.options"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1145,14 +2674,16 @@
       "availability": "available",
       "statement": "At 390 pixels the table fills the screen with a menu button, opponents on three sides and the hand in one overlapping row where each card shows only its rank and suit corner.",
       "quality": {
-        "rating": 3,
-        "reason": "Everything fits without scrolling, but thirteen cards leave very narrow tap strips."
+        "rating": 4,
+        "reason": "Hearts, chess and Sea Battle all fill the phone width with large targets and a folded menu."
       },
       "verification": "verified",
       "evidence": [
         "cardgames-io.hearts-phone.landing",
         "cardgames-io.hearts-phone.play",
-        "cardgames-io.hearts-phone.pass"
+        "cardgames-io.hearts-phone.pass",
+        "cardgames-io.chess-phone.opponents",
+        "cardgames-io.seabattle-phone.battle"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1164,15 +2695,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "On desktop a video advertisement sits to the right of the table during play; options include an interstitial ads switch, off in the fresh browser. No full-screen interruption appeared in one hand.",
+      "statement": "On a computer a video advertisement plays beside the table all the time. Players may instead switch to advertisements between rounds; apps and phones have no such choice and there is no way to turn them off.",
       "quality": {
         "rating": 3,
-        "reason": "The advertisement moves beside the cards but never covers the game."
+        "reason": "Never covered the table during capture, but moving video is distracting."
       },
       "verification": "verified",
       "evidence": [
         "cardgames-io.hearts-desktop.mid-hand",
-        "cardgames-io.hearts-panels.options"
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.doc.questions"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1184,27 +2716,35 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A language picker sits at the top of the captured desktop game pages, set to English.",
-      "quality": null,
+      "statement": "A picker at the top right offers ten languages: German, English, Spanish, French, Hindi, Italian, Dutch, Polish, Portuguese and simplified Chinese, each with its own address.",
+      "quality": {
+        "rating": 4,
+        "reason": "Switchable from every page."
+      },
       "verification": "verified",
-      "evidence": ["cardgames-io.hearts-desktop.landing"],
-      "observedAt": "2026-12-22",
-      "limitations": [
-        "The picker was not captured open, so the other languages offered are unrecorded here."
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.doc.questions"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
       "id": "cardgames-io.native-app",
       "feature": "native-app",
       "game": null,
-      "kind": "claim",
+      "kind": "fact",
       "availability": "available",
-      "statement": "The page text offers a CardGames.io app for phones and tablets with the site games in full screen; the Hearts page also links a standalone web app manifest and no service worker was found.",
+      "statement": "A free app for iPhone, iPad and Android carries 35 of the games. On iOS it has 4.7 stars from about 52,000 ratings and was last updated in February 2026; it promises to keep statistics for good.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["cardgames-io.doc.hearts-page"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "cardgames-io.doc.app-store",
+        "cardgames-io.doc.questions",
+        "cardgames-io.store.1496007149.screen-1"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -1290,17 +2830,20 @@
       "id": "cardgames-io.rematch.hearts",
       "feature": "rematch",
       "game": "hearts",
-      "kind": "claim",
-      "availability": "available",
-      "statement": "The Hearts page text describes a rematch prompt for the same players after a multiplayer game.",
-      "quality": null,
-      "verification": "documented",
-      "evidence": ["cardgames-io.doc.hearts-page"],
-      "observedAt": "2026-12-21",
-      "limitations": [
-        "A button for another hand after a solo hand was noted in exploration but not captured.",
-        "The multiplayer rematch prompt was not exercised."
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Against the computer one button deals another hand with the totals kept. After a multiplayer game the page text describes a prompt to play the same people again.",
+      "quality": {
+        "rating": 4,
+        "reason": "One press to continue, seen for computer games only."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-hand-end.result",
+        "cardgames-io.doc.hearts-page"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
@@ -1309,36 +2852,39 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "Chess starts without a setup step against a named computer face, which has already opened as White, leaving the visitor to play Black; no strength choice is shown on the board page.",
-      "quality": null,
+      "statement": "Chess starts at once against the medium opponent with the visitor's side at the bottom; the colour differed between visits. Replies came within about four seconds.",
+      "quality": {
+        "rating": 4,
+        "reason": "No setup, and stronger or weaker play is two presses away."
+      },
       "verification": "verified",
       "evidence": [
         "cardgames-io.chess-desktop.targets",
-        "cardgames-io.chess-desktop.history"
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.chess-opponents.opponents"
       ],
       "observedAt": "2026-12-22",
-      "limitations": [
-        "No move by the visitor was captured, so reply speed and playing strength are unknown."
-      ],
+      "limitations": [],
       "history": []
     },
     {
       "id": "cardgames-io.legal-move-guidance.chess",
       "feature": "legal-move-guidance",
       "game": "chess",
-      "kind": "assumption",
-      "availability": "not-observed",
-      "statement": "Move target highlighting was not captured: the stored chess captures show the computer opening move and no selected piece or tinted destination.",
-      "quality": null,
-      "verification": "reported",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Picking a chess piece tints it and all its destinations green, and a switch in the options turns this off.",
+      "quality": {
+        "rating": 4,
+        "reason": "Clear at a glance and optional."
+      },
+      "verification": "verified",
       "evidence": [
         "cardgames-io.chess-desktop.targets",
-        "cardgames-io.chess-desktop.history"
+        "cardgames-io.chess-opponents.options"
       ],
       "observedAt": "2026-12-22",
-      "limitations": [
-        "The capture titled for a selected pawn shows no selection; the exploration script tapped a White square while the visitor played Black."
-      ],
+      "limitations": [],
       "history": []
     },
     {
@@ -1347,14 +2893,15 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Chess has an Undo button under the board; pressed before the visitor has moved, it answers that a move must have been made first.",
-      "quality": null,
+      "statement": "Chess has an Undo button that takes back both the last move and the reply and says so. Neither chess nor Hearts suggests a move.",
+      "quality": {
+        "rating": 3,
+        "reason": "Helpful for practice, no advice."
+      },
       "verification": "verified",
       "evidence": ["cardgames-io.chess-desktop.undo"],
       "observedAt": "2026-12-22",
-      "limitations": [
-        "A successful takeback was never captured, and no hint control was seen."
-      ],
+      "limitations": [],
       "history": []
     },
     {
@@ -1380,17 +2927,19 @@
       "game": "battleship",
       "kind": "fact",
       "availability": "available",
-      "statement": "The latest shot is reported in a sentence with its coordinate, and a sunk ship is outlined red with its neighbouring cells marked empty automatically.",
+      "statement": "A sentence names each shot by coordinate with its result and whose turn follows. A hit earns another shot, ships may not touch, and the cells around a sunk ship are dotted out automatically.",
       "quality": {
         "rating": 5,
-        "reason": "Automatic exclusion marks remove bookkeeping and teach the no-touching rule."
+        "reason": "Removes all bookkeeping while keeping the paper rules."
       },
       "verification": "verified",
-      "evidence": ["cardgames-io.seabattle-desktop.firing"],
-      "observedAt": "2026-12-22",
-      "limitations": [
-        "Whether a hit earns another shot cannot be seen in a still capture."
+      "evidence": [
+        "cardgames-io.seabattle-desktop.first-shot",
+        "cardgames-io.seabattle-desktop.firing",
+        "cardgames-io.doc.seabattle"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
@@ -1437,6 +2986,1283 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.seabattle-desktop.sound-prompt"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "There is no first-run lesson. The box under the table tells a newcomer each next step, from Deal to choosing three cards to pressing the arrow, and names the rule after a wrong tap.",
+      "quality": {
+        "rating": 4,
+        "reason": "The game explains itself exactly when needed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.hearts-desktop.pass-select",
+        "cardgames-io.hearts-reload.wrong-suit"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The site states that it has no accounts on purpose, so that nobody has to register or hand over personal details.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.home", "cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No account exists to move into: statistics, face and name live in the browser and vanish when its data is cleared.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions", "cardgames-io.doc.home"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Everything is stored only in the player's own browser, so a second device starts from nothing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A row of eight popular games and More games sits above the title, and a second row holds New Game, Rules, About, Options, Multiplayer and Statistics. On a phone one menu lists the current game's actions first.",
+      "quality": {
+        "rating": 4,
+        "reason": "Every page has the same two rows and the row of games can be customised."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.home-desktop.all-games",
+        "cardgames-io.home-phone.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the home page nor the full game menu has a search field; about fifty games are found by icon or by group.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.home-desktop.home",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Opening Hearts again in the middle of a hand showed an empty table with a Deal button and no offer to continue.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-reload.before",
+        "cardgames-io.hearts-reload.after"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The home page shows some fifty games as a grid of drawn icons in alphabetical order; the menu lists the same games in four groups with a random game button.",
+      "quality": {
+        "rating": 4,
+        "reason": "Very quick to scan, without descriptions or player counts."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.home-desktop.home",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.game-setup-options.hearts",
+      "feature": "game-setup-options",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Games start without setup. Chess asks only for one of three opponents after New Game, and Sea Battle for the fleet layout.",
+      "quality": {
+        "rating": 3,
+        "reason": "Minimal by design; side and time cannot be chosen in chess."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-opponents.opponents",
+        "cardgames-io.seabattle-desktop.placement",
+        "cardgames-io.hearts-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.setup-presets.hearts",
+      "feature": "setup-presets",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One Deal or New Game button starts the only set of rules there is, and options such as speed are remembered by the browser.",
+      "quality": {
+        "rating": 4,
+        "reason": "Nothing to configure, so repeat games are one press."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.hearts-hand-end.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.computer-difficulty.hearts",
+      "feature": "computer-difficulty",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Hearts has one level of play. The questions page says that better robot opponents are not planned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.questions",
+        "cardgames-io.hearts-panels.options"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "New Game in chess offers three opponents marked easy, medium and hard; a first visit starts against the medium one. The hard level uses a published open-source engine, the other two the site's own.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear labels, only three steps."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-opponents.opponents",
+        "cardgames-io.doc.chess"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.computer-difficulty.battleship",
+      "feature": "computer-difficulty",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The Sea Battle page starts against one computer opponent and shows no level before the fleet is placed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.seabattle-desktop.placement"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.computer-personalities.hearts",
+      "feature": "computer-personalities",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A small cast of drawn characters plays every game, changes expression when it loses, speaks in bubbles, and can be renamed and redrawn on a separate page.",
+      "quality": {
+        "rating": 4,
+        "reason": "The same faces across fifty games give the site its character."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-hand-end.result",
+        "cardgames-io.seabattle-desktop.placement",
+        "cardgames-io.hearts-panels.options"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Chess strength is presented as three family characters, two using the site's own engine and one a stronger open-source engine.",
+      "quality": {
+        "rating": 4,
+        "reason": "A face and a word are easier to choose from than a number."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-opponents.opponents",
+        "cardgames-io.doc.chess"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.pass-and-play.hearts",
+      "feature": "pass-and-play",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Hearts and chess offer computer opponents and online multiplayer; no mode for sharing one screen was found on the pages or in their menus.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.chess-opponents.opponents"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.public-open-games.hearts",
+      "feature": "public-open-games",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Four-seat games list tables that start when full, two-player games list the people online to challenge. Tables marked with a check are open only to players who finish their games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.correspondence-play.hearts",
+      "feature": "correspondence-play",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Multiplayer runs live with a timer for each move; no option for slow games appears in the Hearts or chess texts.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.hearts-page", "cardgames-io.doc.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.draw-resign-abort.hearts",
+      "feature": "draw-resign-abort",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A game with people has a Concede button that asks for confirmation. Leaving without finishing adds a waiting time before the next table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.chess",
+        "cardgames-io.store.1496007149.screen-8",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.disconnect-handling.hearts",
+      "feature": "disconnect-handling",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Texts on the Hearts page announce that a player lost connection and is reconnecting, and remove that player when time runs out. The first abandoned game costs nothing; each later one adds half a minute of waiting, up to five minutes.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.hearts-page",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.quick-pairing.hearts",
+      "feature": "quick-pairing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "There is no single find-a-game button: the visitor enters a lobby and presses a table or a person.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.questions",
+        "cardgames-io.hearts-panels.multiplayer-name"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.skill-based-pairing.hearts",
+      "feature": "skill-based-pairing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Nothing measures strength. The only sorting is a green check for people who finished three multiplayer games in a row.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.waiting-experience.hearts",
+      "feature": "waiting-experience",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "At a four-seat table play starts once the seats fill; the page texts show a waiting table with its code and a chat of preset lines, without a time estimate.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.hearts-page",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.low-population-fallback.hearts",
+      "feature": "low-population-fallback",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Playing the computer is the default on every page, so a visitor who finds no table already has a game open.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Without accounts there is no friends list. A player can be marked as favourite and is later shown with a small heart; the list is kept in options.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.chess",
+        "cardgames-io.hearts-panels.options"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A player is a drawn face and a chosen name, edited on one page and stored in the browser. Others see these and a check mark, not a page of results.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.questions",
+        "cardgames-io.hearts-panels.multiplayer-name"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The site links to an outside social network group for its community and has no groups of its own.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.home",
+        "cardgames-io.hearts-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No feed of other players' activity appears on the home page or in the menus.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.home-desktop.home",
+        "cardgames-io.home-phone.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "During a game a player can be muted, blocked or marked as favourite; a blocked person can no longer challenge or join, and joining a table where one sits gives a warning. Chat is limited to preset lines and emoji.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.chess", "cardgames-io.doc.hearts-page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "A private table belongs to one game; the lobby and invitation texts describe no room that moves between games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.hearts-page", "cardgames-io.doc.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Lobbies list who is online and private tables show the seats taken; no away state is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.questions",
+        "cardgames-io.doc.hearts-page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Communication is limited to preset lines and emoji in the texts read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.hearts-page", "cardgames-io.doc.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.live-spectating.hearts",
+      "feature": "live-spectating",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Lobby texts speak of joining tables and challenging people, never of watching.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.questions",
+        "cardgames-io.doc.hearts-page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Chess keeps a move list with step arrows beside the board during and after play and can export it. Hearts has no replay.",
+      "quality": {
+        "rating": 4,
+        "reason": "Stepping back mid-game is immediate and Live returns to the position."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.chess-desktop.step-back"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Only the daily solitaire has a Share button for its result. The panel that ends a Hearts hand offers another hand and nothing to share.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.daily",
+        "cardgames-io.hearts-hand-end.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The site says it leaves out scoreboards and accounts to stay simple, and no strength number exists.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The daily solitaire ranks everybody who finished that day by score or moves, then time, then who came first. No other game has a ranking.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.daily",
+        "cardgames-io.daily-desktop.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.unrated-choice.hearts",
+      "feature": "unrated-choice",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No game is rated, so there is nothing to choose.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.scheduled-tournaments.hearts",
+      "feature": "scheduled-tournaments",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the menus nor the questions page mention tournaments.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.home-desktop.all-games",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.player-made-tournaments.hearts",
+      "feature": "player-made-tournaments",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "A host can make a private table with a code, not an event.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.hearts-page",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Statistics are totals; the Hearts statistics page has no list of past games to open.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.hearts-panels.stats"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every game has its rules as a numbered list on the same page as the table, written in the first person with reasons, plus a link to a two-minute video.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear and close at hand, but long text without pictures or practice."
+      },
+      "verification": "verified",
+      "evidence": ["cardgames-io.rules-desktop.rules"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Rules, a video and a blog article per game are all there is; no exercises or steps were found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.rules-desktop.rules",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.game-analysis.hearts",
+      "feature": "game-analysis",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The Hearts result shows points only, and the chess page offers a move list without evaluation.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-hand-end.result",
+        "cardgames-io.chess-desktop.history"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.plain-language-review.hearts",
+      "feature": "plain-language-review",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Explanations in words appear only during play, about rules. No finished hand or game is commented on.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-hand-end.result",
+        "cardgames-io.hearts-reload.wrong-suit"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess page has no puzzles; its menu holds new game, rules, options, multiplayer and statistics.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-adaptive-difficulty.chess",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No chess puzzles exist. The site's sudoku has three fixed levels of about 35, 28 and 23 given numbers that the player picks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.sudoku",
+        "cardgames-io.chess-desktop.history"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-modes.chess",
+      "feature": "puzzle-modes",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No timed or streak puzzle mode was found for chess on its page or in the menu of all games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Solitaire of the day gives everyone the same deal, known to be winnable, in a variant that changes, with clock, score from 500, undo and an archive of earlier days.",
+      "quality": {
+        "rating": 4,
+        "reason": "Starts at once without an account."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.daily-desktop.board",
+        "cardgames-io.doc.daily"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-hints.chess",
+      "feature": "puzzle-hints",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Chess gives no hints. In sudoku pressing the host's head or a lightbulb fills in help and counts it at the top.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-desktop.targets",
+        "cardgames-io.sudoku-desktop.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-completion-feedback.chess",
+      "feature": "puzzle-completion-feedback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "There are no chess puzzles to complete on the chess page or in the menu of all games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.home-desktop.all-games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.puzzle-creation.chess",
+      "feature": "puzzle-creation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No editor for chess positions was found on the chess page or in its options.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-opponents.options",
+        "cardgames-io.chess-desktop.history"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Statistics keep the longest winning and losing run for each game, and the daily solitaire shows a current and a longest streak of days.",
+      "quality": {
+        "rating": 3,
+        "reason": "Counted quietly, not used to press the player to return."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-panels.stats",
+        "cardgames-io.doc.daily"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the statistics page nor the options contain badges or levels; the multiplayer check mark is the only sign of merit.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-panels.stats",
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Chess has a notifications switch, off by default, in its options; Hearts has none.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-opponents.options",
+        "cardgames-io.hearts-panels.options"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Sudoku can be filled in with the number keys. In Hearts pressing Tab moves through links and buttons only and never reaches a card.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.doc.sudoku",
+        "cardgames-io.sudoku-desktop.board",
+        "cardgames-io.hearts-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Checked by hand in a browser for Hearts; other games were not tried."
+      ],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Cards in Hearts are plain page elements with coded class names and no spoken label, and neither the questions page nor the store listing mentions support.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-desktop.received",
+        "cardgames-io.doc.questions",
+        "cardgames-io.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Based on the page structure, not on a test with a screen reader."
+      ],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Card suits differ by shape and Sea Battle uses crosses and dots, so play survives without colour. Legal chess squares are marked by a green tint alone.",
+      "quality": {
+        "rating": 3,
+        "reason": "Safe in most games, weak where only a tint marks a square."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.mid-hand",
+        "cardgames-io.seabattle-desktop.firing",
+        "cardgames-io.chess-desktop.targets"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table.",
+      "quality": {
+        "rating": 4,
+        "reason": "Several precise switches, though motion is on by default."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.hearts-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Loading the Hearts page again in the middle of a hand discarded it: the table came back empty with zero scores. Multiplayer texts do describe reconnecting to a table.",
+      "quality": {
+        "rating": 1,
+        "reason": "A slip on the reload button loses the hand without warning."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-reload.before",
+        "cardgames-io.hearts-reload.after",
+        "cardgames-io.doc.hearts-page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The Hearts table with its Deal button is complete about a second and a half after opening, before the advertisement beside it arrives.",
+      "quality": {
+        "rating": 5,
+        "reason": "Usable almost at once."
+      },
+      "verification": "verified",
+      "evidence": ["cardgames-io.hearts-desktop.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Timed loosely from an automated browser on a fast line."
+      ],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A refused card is explained in a full sentence that names the led suit and what you hold; chess says that a piece is not yours. Script errors lead to a report form that also explains randomness.",
+      "quality": {
+        "rating": 5,
+        "reason": "Every refused move is explained in a sentence, and a wrong address leads straight to the full grid of games with an apology in character."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-reload.wrong-suit",
+        "cardgames-io.chess-desktop.wrong-piece",
+        "cardgames-io.hearts-desktop.refusal",
+        "cardgames-io.opponents-desktop.missing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "On a wide window the table keeps a fixed width of about 700 pixels with an advertisement beside it. Only chess adds something useful, a move list.",
+      "quality": {
+        "rating": 3,
+        "reason": "Tidy but does not grow with the screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.mid-hand",
+        "cardgames-io.chess-desktop.history"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Advertising pays for the site and cannot be removed; the questions page answers the request with a plain no, and the app is free too.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions", "cardgames-io.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Nothing is for sale, so play is never interrupted by an offer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One tap plays a card and three taps choose a pass; Sea Battle ships are dragged and turned with a click. In card games that allow several cards at once a right click or long press selects them.",
+      "quality": {
+        "rating": 4,
+        "reason": "Direct and quick with mouse or finger."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.pass-select",
+        "cardgames-io.seabattle-desktop.placement",
+        "cardgames-io.doc.questions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Passing needs a press on the arrow and chess has Undo, but a Hearts card is played at once and cannot be taken back.",
+      "quality": {
+        "rating": 3,
+        "reason": "Rules are checked; slips are not."
+      },
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-desktop.pass-select",
+        "cardgames-io.chess-desktop.undo"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.board-annotation.chess",
+      "feature": "board-annotation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess page and its options offer highlighted moves and a history panel, with no arrows or marks to draw.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-opponents.options",
+        "cardgames-io.chess-desktop.history"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.premove-or-queue.hearts",
+      "feature": "premove-or-queue",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A tap in Hearts before your turn is refused with a message, not remembered.",
+      "quality": {
+        "rating": 2,
+        "reason": "Taps made a moment early are lost."
+      },
+      "verification": "verified",
+      "evidence": ["cardgames-io.hearts-desktop.refusal"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Games against the computer have no clock. Online chess allows a minute for a move and about fifteen minutes in all; players can vote to switch the timer off.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.chess", "cardgames-io.doc.hearts-page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.clock-options.hearts",
+      "feature": "clock-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Hearts against the computer is untimed. Online turns have a limit that the table can agree to switch off.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.hearts-page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The site keeps exactly one set of rules for each game and turns down requests for options.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["cardgames-io.doc.questions"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.player-counts.hearts",
+      "feature": "player-counts",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Hearts always has four seats, filled by the computer or by people.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.hearts-desktop.landing",
+        "cardgames-io.doc.hearts-page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "cardgames-io.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess page names no openings and has no database; the move list shows plain notation.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.chess-opponents.options"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1582,6 +4408,393 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.finish-hand",
+      "journey": "finish-and-rematch",
+      "title": "Finish a hand and deal the next",
+      "objective": "Play thirteen tricks and see who won.",
+      "game": "hearts",
+      "features": ["motion-and-feedback", "rematch"],
+      "preconditions": ["No account, stored state or cookies."],
+      "entryPoints": ["Direct visit to the public web page."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Set the speed to very fast in the options.",
+          "result": "The same table plays with quicker cards.",
+          "evidence": ["cardgames-io.hearts-panels.options"]
+        },
+        {
+          "actor": "player",
+          "action": "Deal, pass three cards and wait for the turn.",
+          "result": "A yellow box says that it is your turn.",
+          "evidence": ["cardgames-io.hearts-reload.before"]
+        },
+        {
+          "actor": "player",
+          "action": "Tap a card that breaks the rules.",
+          "result": "The card stays and a sentence says what must be played.",
+          "evidence": ["cardgames-io.hearts-reload.wrong-suit"]
+        },
+        {
+          "actor": "player",
+          "action": "Play the hand to the end.",
+          "result": "A panel names the winner, shows totals and offers another hand.",
+          "evidence": ["cardgames-io.hearts-hand-end.result"]
+        }
+      ],
+      "branches": ["Loading the page again before the end drops the hand."],
+      "completion": "The result panel is open with one button for the next hand.",
+      "recovery": [],
+      "strengths": ["Penalty cards lie open beside those who took them."],
+      "friction": [
+        "Legal cards are never marked, so a newcomer finds them by trial."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-panels.options",
+        "cardgames-io.hearts-reload.before",
+        "cardgames-io.hearts-reload.wrong-suit",
+        "cardgames-io.hearts-hand-end.result"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.chess",
+      "journey": "play-computer",
+      "title": "Play chess against the computer",
+      "objective": "Start a game, look back and take a move back.",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "legal-move-guidance",
+        "replay-viewer",
+        "move-help-in-play"
+      ],
+      "preconditions": ["No account, stored state or cookies."],
+      "entryPoints": ["Direct visit to the public web page."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the chess page and tap a pawn.",
+          "result": "Its squares turn green.",
+          "evidence": ["cardgames-io.chess-desktop.targets"]
+        },
+        {
+          "actor": "player",
+          "action": "Make two moves.",
+          "result": "Replies arrive and the list beside the board fills.",
+          "evidence": ["cardgames-io.chess-desktop.history"]
+        },
+        {
+          "actor": "player",
+          "action": "Press the back arrow.",
+          "result": "The earlier position is shown as a preview.",
+          "evidence": ["cardgames-io.chess-desktop.step-back"]
+        },
+        {
+          "actor": "player",
+          "action": "Return to Live and press Undo.",
+          "result": "The last move and the reply are taken back.",
+          "evidence": ["cardgames-io.chess-desktop.undo"]
+        }
+      ],
+      "branches": [],
+      "completion": "The visitor is to move again two half-moves earlier.",
+      "recovery": [],
+      "strengths": ["No setup and no account."],
+      "friction": ["The colour is given, not chosen."],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-desktop.targets",
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.chess-desktop.step-back",
+        "cardgames-io.chess-desktop.undo"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.own-opponent",
+      "journey": "customize-board",
+      "title": "Draw an own opponent and drop the holiday theme",
+      "objective": "Change who sits at the table and how it looks.",
+      "game": "hearts",
+      "features": ["board-appearance", "computer-personalities"],
+      "preconditions": [],
+      "entryPoints": ["Options in the menu of every game"],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Opens options and presses Customize opponents.",
+          "result": "A page shows the three opponents; pressing one opens a face editor with a name field.",
+          "evidence": ["cardgames-io.opponents-desktop.editor"]
+        },
+        {
+          "actor": "player",
+          "action": "Types a new name and saves the face.",
+          "result": "Back at the table the renamed opponent sits in its place, in the snowy December theme.",
+          "evidence": ["cardgames-io.opponents-desktop.named"]
+        },
+        {
+          "actor": "player",
+          "action": "Switches holiday themes off in the options and loads the page again.",
+          "result": "The table stands on a plain light page; the renamed opponent is kept.",
+          "evidence": ["cardgames-io.opponents-desktop.plain"]
+        }
+      ],
+      "branches": ["A dark theme is a separate switch in the same panel."],
+      "completion": "Names and look are kept in this browser without an account.",
+      "recovery": [],
+      "strengths": [
+        "Playful and free, with ready-made faces for those who do not want to draw.",
+        "Themes, dark mode, card spread and speed sit in one panel."
+      ],
+      "friction": [
+        "Card backs, card faces and table colour cannot be chosen.",
+        "Some switches only work after loading the page again, as a small note says."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.opponents-desktop.editor",
+        "cardgames-io.opponents-desktop.named",
+        "cardgames-io.opponents-desktop.plain"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.read-rules",
+      "journey": "learn-the-rules",
+      "title": "Read the rules beside the table",
+      "objective": "Understand the game before the first hand.",
+      "game": "hearts",
+      "features": ["rules-teaching", "onboarding-guidance"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses Rules in the game menu.",
+          "result": "The page moves to a numbered list on the same page as the table, with a video version linked on top.",
+          "evidence": ["cardgames-io.rules-desktop.rules"]
+        },
+        {
+          "actor": "player",
+          "action": "Tries a card that is not allowed.",
+          "result": "A sentence under the table says why the card cannot be played.",
+          "evidence": ["cardgames-io.hearts-reload.wrong-suit"]
+        }
+      ],
+      "branches": [],
+      "completion": "The rules are read and corrected in play.",
+      "recovery": [],
+      "strengths": [
+        "Personal, plain wording and a two minute video on the same page.",
+        "The game itself teaches by explaining every refused card."
+      ],
+      "friction": [
+        "It is a long text without pictures of the cards, and there is no guided first hand."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.rules-desktop.rules",
+        "cardgames-io.hearts-reload.wrong-suit"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.reload-hand",
+      "journey": "resume-unfinished",
+      "title": "Load the page again in the middle of a hand",
+      "objective": "Come back without losing the hand.",
+      "game": "hearts",
+      "features": ["reconnect-recovery", "resume-prompt"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Deals, passes and waits for the first turn.",
+          "result": "A hand is under way.",
+          "evidence": ["cardgames-io.hearts-reload.before"]
+        },
+        {
+          "actor": "player",
+          "action": "Loads the page again.",
+          "result": "The table is empty with a Deal button and zero scores.",
+          "evidence": ["cardgames-io.hearts-reload.after"]
+        }
+      ],
+      "branches": [],
+      "completion": "The hand is lost; the only way on is a new deal.",
+      "recovery": ["None: the player has to deal again."],
+      "strengths": [],
+      "friction": [
+        "No warning before leaving, and no trace of the lost hand afterwards."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.hearts-reload.before",
+        "cardgames-io.hearts-reload.after"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.daily-solitaire",
+      "journey": "return-daily",
+      "title": "Play the solitaire of the day",
+      "objective": "Complete a daily challenge and keep a streak.",
+      "game": null,
+      "features": ["daily-puzzle", "streaks", "leaderboards"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Opens Solitaire of the day.",
+          "result": "The deal of the day is on the table at once with clock, score and undo, and links to leaderboard, statistics and archive.",
+          "evidence": ["cardgames-io.daily-desktop.board"]
+        }
+      ],
+      "branches": [],
+      "completion": "The daily deal is running after one press; it was not finished.",
+      "recovery": [],
+      "strengths": [
+        "The same winnable deal for everybody, with an archive for missed days.",
+        "No account or start screen stands in between."
+      ],
+      "friction": [
+        "The clock starts before the player is ready, and no reminder is offered."
+      ],
+      "verification": "verified",
+      "evidence": ["cardgames-io.daily-desktop.board"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The deal was not solved, so the closing screen was not seen."
+      ]
+    },
+    {
+      "id": "cardgames-io.flow.chess-step-back",
+      "journey": "review-a-game",
+      "title": "Step back through a chess game",
+      "objective": "Look back at earlier moves.",
+      "game": "chess",
+      "features": ["replay-viewer", "game-analysis"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Plays two moves against the computer.",
+          "result": "A list beside the board keeps each move as a button, with arrows, Live and export.",
+          "evidence": ["cardgames-io.chess-desktop.history"]
+        },
+        {
+          "actor": "player",
+          "action": "Presses the back arrow.",
+          "result": "The board shows the earlier position and names the previewed move; Undo is dimmed.",
+          "evidence": ["cardgames-io.chess-desktop.step-back"]
+        },
+        {
+          "actor": "player",
+          "action": "Presses Live and then Undo.",
+          "result": "The present position returns and the last exchange is taken back.",
+          "evidence": ["cardgames-io.chess-desktop.undo"]
+        }
+      ],
+      "branches": [],
+      "completion": "Earlier positions are seen and the game goes on.",
+      "recovery": [],
+      "strengths": [
+        "Looking back never changes the game, and the label says which move is shown.",
+        "The moves can be exported for analysis elsewhere."
+      ],
+      "friction": [
+        "No judgement of moves is offered, and finished games are not kept."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-desktop.history",
+        "cardgames-io.chess-desktop.step-back",
+        "cardgames-io.chess-desktop.undo"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.chess-phone-mate",
+      "journey": "finish-and-rematch",
+      "title": "Lose a chess game on a phone and start again",
+      "objective": "Understand the result and start the next game.",
+      "game": "chess",
+      "features": ["rematch", "phone-layout", "computer-difficulty"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses New Game in the phone menu.",
+          "result": "A card offers three drawn opponents marked easy, medium and hard.",
+          "evidence": ["cardgames-io.chess-phone.opponents"]
+        },
+        {
+          "actor": "player",
+          "action": "Chooses the hard one and leaves the king open.",
+          "result": "The opponent calls checkmate; a card names the winner with show final board and start a new game, and the mating pieces are tinted.",
+          "evidence": ["cardgames-io.chess-phone.result"]
+        }
+      ],
+      "branches": [],
+      "completion": "The result card leads to the next game in one press.",
+      "recovery": [],
+      "strengths": [
+        "The result says who won and shows how on the board.",
+        "Undo remains, so a beginner can take the fatal move back."
+      ],
+      "friction": [
+        "The card covers the middle of the board, and a reason in words is missing beyond the speech bubble."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "cardgames-io.chess-phone.opponents",
+        "cardgames-io.chess-phone.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "cardgames-io.flow.multiplayer-name",
+      "journey": "find-opponent",
+      "title": "Up to the multiplayer lobby",
+      "objective": "Be paired with other people.",
+      "game": "hearts",
+      "features": ["invite-without-account", "public-open-games"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses Multiplayer at the table.",
+          "result": "A box asks only for a display name; OK stays disabled until something is typed.",
+          "evidence": ["cardgames-io.hearts-panels.multiplayer-name"]
+        }
+      ],
+      "branches": [],
+      "completion": "Stops at the name prompt, since the lobby holds strangers.",
+      "recovery": [],
+      "strengths": ["No account, only a name."],
+      "friction": [
+        "The prompt does not say what comes next: a lobby, a table or a game."
+      ],
+      "verification": "verified",
+      "evidence": ["cardgames-io.hearts-panels.multiplayer-name"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No name was entered and no stranger was met."]
     }
   ],
   "gaps": [
@@ -1589,22 +4802,22 @@
       "id": "cardgames-io.gap.multiplayer",
       "subject": "What the multiplayer lobby, private table link and in-game chat look like between two people.",
       "reason": "opponent-required",
-      "detail": "Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page text were used.",
+      "detail": "Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page texts were used.",
       "features": [
         "invite-by-link",
         "private-game",
         "disconnect-handling",
         "in-game-chat"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     },
     {
-      "id": "cardgames-io.gap.shoot-moon-screen",
-      "subject": "How a shot moon and a finished 100-point game are presented.",
+      "id": "cardgames-io.gap.sea-battle-phone-result",
+      "subject": "Sea Battle result on a phone",
       "reason": "not-yet-explored",
-      "detail": "No explored hand produced a shot moon or reached the game end; only the page text about moon scoring was read.",
-      "features": ["hearts-rule-options", "shareable-result"],
-      "recordedAt": "2026-12-21"
+      "detail": "Setup and battle were captured on a phone; the easy opponent needs more turns than one recorded run allows.",
+      "features": ["phone-layout"],
+      "recordedAt": "2026-12-22"
     }
   ]
 }

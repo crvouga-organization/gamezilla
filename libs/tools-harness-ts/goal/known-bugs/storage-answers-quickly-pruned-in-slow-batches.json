@@ -1,0 +1,4 @@
+{
+  "summary": "Scheduled rounds deleted expired outbox events and investigation-trail rows 500 at a time. In production each of those deletes took 60 to 290 ms, so every ten-minute prune of a backlog charged dozens of slow answers to Storage answers quickly and kept its count alerts firing even when traffic was quiet. Each delete now removes at most 25 rows, so every statement answers within 15 ms, and a round still clears the same 5,000 rows a table.",
+  "regressionTest": "libs/app-root-server-ts/tests/history-retention-postgres.test.ts"
+}

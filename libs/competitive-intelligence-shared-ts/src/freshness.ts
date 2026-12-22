@@ -5,6 +5,7 @@ import type {
   Observation,
   Taxonomy,
 } from './knowledge-model';
+import { featureCoverage } from './knowledge-query';
 import type { Policy } from './operations-model';
 import { compareText } from './ordering';
 
@@ -100,6 +101,11 @@ export type ResearchGap = {
     | 'game-not-in-taxonomy'
     | 'proof-moved'
     | 'game-needs-rivals'
+    | 'rival-features-open'
+    | 'rival-needs-flow'
+    | 'journey-needs-rivals'
+    | 'journey-unseen-in-ours'
+    | 'screen-unseen-in-ours'
     | 'feature-unobserved'
     | 'feature-unaudited';
   readonly subject: string;
@@ -119,6 +125,72 @@ function catalogGaps(
       detail:
         'The product offers this game and the taxonomy has no entry for it.',
     }));
+}
+
+function openFeatures(knowledge: Knowledge): ResearchGap[] {
+  return knowledge.competitors.flatMap((entry): ResearchGap[] => {
+    const { open } = featureCoverage(knowledge.taxonomy, entry);
+    return open.length === 0
+      ? []
+      : [
+          {
+            kind: 'rival-features-open',
+            subject: entry.id,
+            detail: `${String(open.length)} features have neither an observation nor a gap.`,
+          },
+        ];
+  });
+}
+
+function auditGaps(knowledge: Knowledge): ResearchGap[] {
+  const { taxonomy, competitors, ours, policy } = knowledge;
+  const minimum = policy.minimumCompetitorsPerJourney;
+  const walked = new Set(ours.flows.map((flow) => flow.journey));
+  const seen = new Set(
+    ours.evidence.flatMap((entry) => (entry.image ? [entry.screen] : []))
+  );
+  const gap = (
+    kind: ResearchGap['kind'],
+    subject: string,
+    detail: string
+  ): ResearchGap => ({ kind, subject, detail });
+  return [
+    ...competitors
+      .filter((entry) => entry.flows.length + entry.gaps.length === 0)
+      .map((entry) =>
+        gap('rival-needs-flow', entry.id, 'No flow and no gap explains why.')
+      ),
+    ...taxonomy.journeys.flatMap(({ id }) => {
+      const rivals = competitors.filter((entry) =>
+        entry.flows.some((flow) => flow.journey === id)
+      ).length;
+      return [
+        ...(walked.has(id)
+          ? []
+          : [
+              gap(
+                'journey-unseen-in-ours',
+                id,
+                'Our own flow is not recorded.'
+              ),
+            ]),
+        ...(rivals >= minimum
+          ? []
+          : [
+              gap(
+                'journey-needs-rivals',
+                id,
+                `${String(rivals)} rivals have this flow, the policy asks for ${String(minimum)}.`
+              ),
+            ]),
+      ];
+    }),
+    ...taxonomy.screens
+      .filter(({ id }) => !seen.has(id))
+      .map(({ id }) =>
+        gap('screen-unseen-in-ours', id, 'Our own screen has no image.')
+      ),
+  ];
 }
 
 export function researchGaps(
@@ -167,7 +239,13 @@ export function researchGaps(
           },
         ]),
   ]);
-  return [...catalogGaps(taxonomy, catalog), ...thin, ...features];
+  return [
+    ...catalogGaps(taxonomy, catalog),
+    ...thin,
+    ...openFeatures(knowledge),
+    ...auditGaps(knowledge),
+    ...features,
+  ];
 }
 
 export function movedProofs(

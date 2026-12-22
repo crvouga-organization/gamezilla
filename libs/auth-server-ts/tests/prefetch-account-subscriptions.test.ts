@@ -104,12 +104,14 @@ async function openSeededAuthDb(): Promise<SqlClientImplBunSqlite> {
   return db;
 }
 
+const AUTHENTICATED_AT_MS = Date.parse('2026-12-18T12:00:00.000Z');
+
 const HUMAN_SESSION: VerifiedSession = {
   externalUserId: 'ext-1',
   accountId: ACCOUNT,
   email: 'human@example.test',
   expiresAt: null,
-  authenticatedAt: null,
+  authenticatedAt: new Date(AUTHENTICATED_AT_MS),
   synthetic: false,
   linkedAccount: {
     accountId: ACCOUNT,
@@ -118,7 +120,7 @@ const HUMAN_SESSION: VerifiedSession = {
   },
 };
 
-test('AuthApiRoutes reports resolved identity hints with synthetic classification across refresh and synthetic-device routes', async () => {
+test('AuthApiRoutes reports resolved identity hints with synthetic classification and authenticatedAtMs across refresh and synthetic-device routes', async () => {
   const db = await openSeededAuthDb();
   try {
     const sessionRef: { current: VerifiedSession } = { current: HUMAN_SESSION };
@@ -156,11 +158,13 @@ test('AuthApiRoutes reports resolved identity hints with synthetic classificatio
       ).status
     ).toBe(200);
 
-    expect(hints.map((h) => [h.isAnon, h.synthetic])).toEqual([
-      [false, false],
-      [false, true],
-      [true, undefined],
-      [true, true],
+    expect(
+      hints.map((h) => [h.isAnon, h.synthetic, h.authenticatedAtMs])
+    ).toEqual([
+      [false, false, AUTHENTICATED_AT_MS],
+      [false, true, AUTHENTICATED_AT_MS],
+      [true, undefined, undefined],
+      [true, true, undefined],
     ]);
   } finally {
     await db.disconnect();

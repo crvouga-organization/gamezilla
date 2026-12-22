@@ -20,6 +20,8 @@ module "object_store" {
   account_id  = var.cloudflare.account_id
   bucket_name = module.names.bucket
   token_name  = module.names.s3_token
+
+  release_archive_prefix = "${var.project}/release-assets/"
 }
 
 module "observability" {
@@ -40,6 +42,7 @@ module "secrets" {
   variable_names = local.secret_names.derived_variables
   derived = {
     DATABASE_URL                  = module.database.database_url
+    CLOUDFLARE_ANALYTICS_TOKEN    = cloudflare_account_token.usage.value
     HYPERDRIVE_ID                 = module.database.hyperdrive_id
     API_URL                       = "https://${var.hosts.api}"
     VITE_API_URL                  = "https://${var.hosts.api}"

@@ -16,9 +16,53 @@ variable "token_name" {
   type = string
 }
 
+variable "release_archive_prefix" {
+  type        = string
+  description = "Prefix holding archived release assets: the only objects this bucket expires."
+
+  validation {
+    condition     = endswith(var.release_archive_prefix, "/release-assets/")
+    error_message = "Only the release asset archive may expire; avatars and bug reports share this bucket."
+  }
+}
+
 resource "cloudflare_r2_bucket" "objects" {
   account_id = var.account_id
   name       = var.bucket_name
+}
+
+resource "cloudflare_r2_bucket_lifecycle" "objects" {
+  account_id  = var.account_id
+  bucket_name = cloudflare_r2_bucket.objects.name
+
+  rules = [
+    {
+      id      = "abort-incomplete-multipart-uploads"
+      enabled = true
+      conditions = {
+        prefix = ""
+      }
+      abort_multipart_uploads_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 7 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-release-assets"
+      enabled = true
+      conditions = {
+        prefix = var.release_archive_prefix
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 21 * 86400
+        }
+      }
+    },
+  ]
 }
 
 data "cloudflare_account_api_token_permission_groups_list" "bucket_item_write" {

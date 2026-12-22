@@ -4,37 +4,53 @@
 
 [Index](../INDEX.md) · [https://platoapp.com/en](https://platoapp.com/en) · social-play · ios, android, macos, web · games: chess, connect-four, battleship, hearts
 
-A native-app social game library with chat, private invites and cosmetics; on the web it is mostly marketing, rules and leaderboards.
+A social game app with 57 games, group chats, private tables, ranked seasons and cosmetic purchases; its website holds rules, news and leaderboards and one browser game.
 
-Relevance 4, quality 4, popularity 4, innovation 4 (1 to 5). The strongest example of games built around a lasting group chat.
+Relevance 4, quality 4, popularity 5, innovation 4 (1 to 5). The strongest example of games built around a lasting group chat.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Games framed around lasting group chats, including large social games.
-- Large, visually consistent catalog with cosmetic-only monetisation and a stated ad-free policy.
-- Live and turn-based speeds with block, report and privacy controls.
+- Games, chats and people share one bottom bar, so a match grows out of a conversation.
+- Invitations and open tables state the rules and the free seats before anyone joins.
+- 57 games share one profile, with levels and win counts for each.
+- No account is needed before the first game, and an email can be added later.
+- The company sells only looks and entry currency and shows no advertising.
 
 ## Weaknesses
 
-- Real play requires an app apart from one browser game.
-- Browser play sits behind a human check.
-- Web claims about no-install joining conflict with game page instructions.
+- Real play needs the installed app; the one browser game sits behind a human check.
+- Web pages disagree on whether invited friends must install anything.
+- A player who never adds an email loses the profile on logging out.
+- Private messages do not return after a new login.
+- No computer opponent, move review or replay is described anywhere public.
 
 ## Not known
 
 #### plato.gap.native
 
-**All in-app play, chat, groups, invites and purchases** native-app-only
+**Screens inside the installed apps** native-app-only
 
-The installed apps were not used, so board interaction, results, rematch and group features rest on the company text.
+The iOS and Android apps were not installed, so results, history, settings and the behaviour of a live table rest on store pictures and company text.
 
 #### plato.gap.browser-ocho
 
 **Browser Ocho game** automation-refused
 
 A Cloudflare verification widget appeared after Play now; it was not attempted or bypassed.
+
+#### plato.gap.not-described
+
+**Computer play, study and puzzle features** native-app-only
+
+The help page, store listing, news and game pages do not mention these; their absence could only be confirmed in the installed app.
+
+#### plato.gap.phone-play
+
+**Setup, board and result on a phone** native-app-only
+
+The phone pages lead to the stores; the only browser game stops at a human check, so setup, board and result on a phone are known from store pictures only.
 
 ## Observations
 
@@ -58,13 +74,13 @@ Evidence: [plato.games.battle](../rivals/PLATO.md#platogamesbattle), [plato.doc-
 
 #### plato.game-catalog
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, documented · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-The games page claims 50 or more titles and shows category chips and cards with a short description each.
+The app catalog is a picture grid with All, New, Cards and Board chips and a heart on every tile for favourites. The public games page shows similar cards with short descriptions, and company news counts 57 games.
 
-**Why.** Strong art and short pitches with simple categories make a large library scannable.
+**Why.** Large pictures, short names and category chips make the web catalog quick to scan.
 
-Evidence: [plato.games.catalog](../rivals/PLATO.md#platogamescatalog), [plato.games.catalog-lower](../rivals/PLATO.md#platogamescatalog-lower)
+Evidence: [plato.store.1054747306.screen-1](../rivals/PLATO.md#platostore1054747306screen-1), [plato.games.catalog](../rivals/PLATO.md#platogamescatalog), [plato.doc.news](../rivals/PLATO.md#platodocnews)
 
 #### plato.rules-teaching
 
@@ -78,9 +94,11 @@ Evidence: [plato.games.four](../rivals/PLATO.md#platogamesfour), [plato.owner.ch
 
 #### plato.leaderboards
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
 A leaderboard page and the game pages captured list top winners publicly without sign-in.
+
+**Why.** Winners for every game are public and easy to read; a visitor cannot tell what a place is worth.
 
 Evidence: [plato.games.leaderboard](../rivals/PLATO.md#platogamesleaderboard), [plato.games.battle](../rivals/PLATO.md#platogamesbattle)
 
@@ -110,11 +128,13 @@ Evidence: [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq)
 
 #### plato.invite-without-account
 
-partial · claim, conflicting · not rated · observed 2026-12-21 · review by 2027-03-21
+partial · claim, conflicting · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The groups page claims tap-to-join with no account or heavy install, while game pages require the app for everything except browser Ocho.
+The company says no account is needed before play, so an invited person only has to install the app. The groups page also promises joining without a heavy install, which the game pages contradict outside one browser game.
 
-Evidence: [plato.owner.groups-desktop](../rivals/PLATO.md#platoownergroups-desktop), [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq)
+**Limits.** Company pages disagree about whether an install is needed.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq), [plato.owner.groups-desktop](../rivals/PLATO.md#platoownergroups-desktop)
 
 #### plato.clubs-or-groups
 
@@ -202,9 +222,361 @@ available · fact, verified · 3/5 · observed 2026-12-21 · review by 2027-02-0
 
 Public pages reflow to a single column on phones, though a cookie bar covers a large part of the first screen.
 
-**Why.** Readable, with a large cookie overlay.
+**Why.** Public pages reflow cleanly to one column with large cards, but only one game can be started from them.
 
-Evidence: [plato.owner.chess-guide-mobile](../rivals/PLATO.md#platoownerchess-guide-mobile), [plato.owner.home-mobile](../rivals/PLATO.md#platoownerhome-mobile)
+Evidence: [plato.owner.chess-guide-mobile](../rivals/PLATO.md#platoownerchess-guide-mobile), [plato.owner.home-mobile](../rivals/PLATO.md#platoownerhome-mobile), [plato.phone.home](../rivals/PLATO.md#platophonehome), [plato.phone.games](../rivals/PLATO.md#platophonegames), [plato.phone.four](../rivals/PLATO.md#platophonefour)
+
+#### plato.primary-navigation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A bottom bar of five icons separates home, people, games, chats and the personal profile with its items, so social places take three of the five positions.
+
+Evidence: [plato.store.1054747306.screen-1](../rivals/PLATO.md#platostore1054747306screen-1)
+
+#### plato.sign-in-methods
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No account is asked for before play. An email address can be added later and then works through a one-time code; once set, the address cannot be changed.
+
+Evidence: [plato.doc.faq](../rivals/PLATO.md#platodocfaq), [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.doc.privacy](../rivals/PLATO.md#platodocprivacy)
+
+#### plato.guest-to-account-carryover
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Play starts as an unregistered profile, and adding an email keeps that profile. Without an email the profile cannot be opened again after logging out.
+
+Evidence: [plato.doc.faq](../rivals/PLATO.md#platodocfaq)
+
+#### plato.cross-device-sync
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A registered player can log in on another device with an emailed code and sees a list of devices with a way to log each out, but private messages are not restored after a new login.
+
+Evidence: [plato.doc.faq](../rivals/PLATO.md#platodocfaq)
+
+#### plato.game-setup-options
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Tables carry their rules in the invitation, such as live play, eight ball, random breaks and one against one. The hearts page describes optional rules chosen while the table is created.
+
+Evidence: [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4), [plato.doc.hearts](../rivals/PLATO.md#platodochearts)
+
+#### plato.resume-prompt
+
+partial · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The bottom bar keeps chats and games one tap away and turn based games stay open for up to a day per move; a separate list of unfinished games was not visible in the pictures.
+
+Evidence: [plato.store.1054747306.screen-1](../rivals/PLATO.md#platostore1054747306screen-1), [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq)
+
+#### plato.private-game
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A player creates a private game in the app, shares its link and waits for the invited people to accept their seats; a group can be offered a table with a Join button in its chat.
+
+Evidence: [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq), [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4)
+
+#### plato.public-open-games
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Open tables appear as cards that name the game, its rules, the seats already filled and a Join button, for example a four seat table with two people waiting.
+
+Evidence: [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4)
+
+#### plato.skill-based-pairing
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Recent turn based matching pairs people by stated preferences, and ranked play runs in numbered seasons with a pre-season. The way strength is measured is not explained on the public pages.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews)
+
+#### plato.waiting-experience
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A table shows how many seats are filled while it waits, and chat is available meanwhile. The state after pressing Join was not seen.
+
+Evidence: [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4)
+
+#### plato.draw-resign-abort.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Chess allows a draw when both agree and resigning at any time, according to the game page.
+
+Evidence: [plato.doc.chess](../rivals/PLATO.md#platodocchess)
+
+#### plato.disconnect-handling
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Timers and card shuffles run on the server, so an absent player runs out of time rather than freezing the table. No grace period is described.
+
+Evidence: [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq)
+
+#### plato.friends-list
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+People have their own icon in the bottom bar. Friend requests can be blocked per person, and online state can be limited to friends or to opponents.
+
+Evidence: [plato.store.1054747306.screen-1](../rivals/PLATO.md#platostore1054747306screen-1), [plato.doc.faq](../rivals/PLATO.md#platodocfaq)
+
+#### plato.player-profile
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The profile is a showcase: banner, badges, wins, account age, two currency balances, owned items, and a level bar for each game with played and won counts.
+
+Evidence: [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3)
+
+#### plato.room-presence
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Green dots mark who is online around a table, and message ticks show what has been read. The help page lets a player hide online state from friends.
+
+Evidence: [plato.store.1054747306.screen-5](../rivals/PLATO.md#platostore1054747306screen-5), [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4), [plato.doc.faq](../rivals/PLATO.md#platodocfaq)
+
+#### plato.voice-or-video
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The store listing names voice chat between players; no public page shows its controls or says in which rooms it works.
+
+Evidence: [plato.doc.store](../rivals/PLATO.md#platodocstore)
+
+#### plato.skill-rating
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Ranked play has numbered seasons, with season 24 announced and a pre-season before it. Per-game levels on the profile measure activity and are separate from rank.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3)
+
+#### plato.unrated-choice
+
+available · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Ranked play is a named mode beside normal tables, so a group or private game stays outside the season standings.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews)
+
+#### plato.player-made-tournaments
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The store listing offers tournaments that players run for their own groups, and coins can be used for tournament entry.
+
+Evidence: [plato.doc.store](../rivals/PLATO.md#platodocstore), [plato.doc.faq](../rivals/PLATO.md#platodocfaq)
+
+#### plato.scheduled-tournaments
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Ranked seasons and player-run tournaments are named; no public calendar with start times was found on the pages read.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.doc.store](../rivals/PLATO.md#platodocstore)
+
+#### plato.personal-statistics
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Each game has a level bar with counts of games played and won on the profile, beside a total of wins and the age of the account.
+
+Evidence: [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3)
+
+#### plato.achievements
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Badges sit under the profile banner and each game has its own level that fills through play.
+
+Evidence: [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3)
+
+#### plato.daily-puzzle
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+There is no shared daily puzzle. A Daily Quest gives coins, and the news page describes small daily social prompts that people answer about each other.
+
+Evidence: [plato.doc.faq](../rivals/PLATO.md#platodocfaq), [plato.doc.news](../rivals/PLATO.md#platodocnews)
+
+#### plato.dark-appearance
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Store pictures show dark game screens and coloured profile themes; no setting for a dark interface is named on the pages read.
+
+Evidence: [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3), [plato.store.1054747306.screen-5](../rivals/PLATO.md#platostore1054747306screen-5)
+
+#### plato.sound-and-haptics
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A release note says game audio now respects the silent switch of the phone. Separate sound or vibration controls are not described.
+
+Evidence: [plato.doc.store](../rivals/PLATO.md#platodocstore)
+
+#### plato.legal-move-guidance.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess rule pictures use dots to mark the squares a piece can reach, and the page describes them as part of play.
+
+Evidence: [plato.doc.chess](../rivals/PLATO.md#platodocchess), [plato.owner.chess-guide-desktop](../rivals/PLATO.md#platoownerchess-guide-desktop)
+
+#### plato.premove-or-queue.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A chess move can be entered during the opponent's turn and is shown in blue until it is played.
+
+Evidence: [plato.doc.chess](../rivals/PLATO.md#platodocchess)
+
+#### plato.board-direct-manipulation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Pool combines dragging to aim with a power slider and a fine adjustment control; ships are dragged into place and turned with a tap.
+
+Evidence: [plato.store.1054747306.screen-2](../rivals/PLATO.md#platostore1054747306screen-2), [plato.doc.sea-battle](../rivals/PLATO.md#platodocsea-battle)
+
+#### plato.motion-and-feedback
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Callouts name special pool shots on the table and a line of text states the last card move, so an event is told in words as well as movement. The animation itself was not seen.
+
+Evidence: [plato.store.1054747306.screen-2](../rivals/PLATO.md#platostore1054747306screen-2), [plato.store.1054747306.screen-5](../rivals/PLATO.md#platostore1054747306screen-5)
+
+#### plato.player-counts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Hearts is for four people, a race game shows four seats, and group games such as the hidden role game take five or more.
+
+Evidence: [plato.doc.hearts](../rivals/PLATO.md#platodochearts), [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4), [plato.owner.groups-desktop](../rivals/PLATO.md#platoownergroups-desktop)
+
+#### plato.rule-variants
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Variants are table settings: four in a row has a second mode that needs five, and hearts adds a jack of diamonds bonus and choices for shooting the moon.
+
+Evidence: [plato.doc.four](../rivals/PLATO.md#platodocfour), [plato.doc.hearts](../rivals/PLATO.md#platodochearts)
+
+#### plato.hearts-rule-options.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The table creator can switch on ten points off for the jack of diamonds and choose how shooting the moon is scored; play ends at 100 points.
+
+Evidence: [plato.doc.hearts](../rivals/PLATO.md#platodochearts)
+
+#### plato.card-passing.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Three cards are passed left, right, across and then not at all, in a repeating cycle.
+
+Evidence: [plato.doc.hearts](../rivals/PLATO.md#platodochearts)
+
+#### plato.battleship-turn-rules.battleship
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A hit earns another shot and a miss ends the turn. Misses are crosses, hits are red markers, and a ship that is sunk is revealed in full.
+
+Evidence: [plato.doc.sea-battle](../rivals/PLATO.md#platodocsea-battle)
+
+#### plato.clock-options
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A table is either live with short timers or turn based with up to a day per move; the card table shows a running turn timer.
+
+Evidence: [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq), [plato.store.1054747306.screen-5](../rivals/PLATO.md#platostore1054747306screen-5)
+
+#### plato.structured-lessons
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+The chess page groups short tips on openings, tactics and endgames in tabs. It is reading material with pictures, not a course with exercises.
+
+**Why.** Clear short tips, but nothing to practise.
+
+Evidence: [plato.doc.chess](../rivals/PLATO.md#platodocchess), [plato.owner.chess-guide-desktop](../rivals/PLATO.md#platoownerchess-guide-desktop)
+
+#### plato.activity-feed
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The news page describes daily social prompts and a group directory; group invitations appear as cards with accept and decline. A feed of friends' results was not visible.
+
+Evidence: [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.store.1054747306.screen-4](../rivals/PLATO.md#platostore1054747306screen-4)
+
+#### plato.paywall-timing
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The company says nothing sold helps a player win. Balances with a plus button sit on the profile, and packs run from $0.99 to $99.99.
+
+Evidence: [plato.doc.about](../rivals/PLATO.md#platodocabout), [plato.doc.store](../rivals/PLATO.md#platodocstore), [plato.store.1054747306.screen-3](../rivals/PLATO.md#platostore1054747306screen-3)
+
+#### plato.error-clarity
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+A wrong address shows a broken dice and one sentence without a way on. The browser game stopped at a human check without an explanation; release notes mention a fix for invitations that were lost when accepted offline.
+
+**Why.** Both dead ends leave the visitor without a next step.
+
+Evidence: [plato.web-play.entry](../rivals/PLATO.md#platoweb-playentry), [plato.doc.store](../rivals/PLATO.md#platodocstore), [plato.phone.missing](../rivals/PLATO.md#platophonemissing)
+
+Earlier (2026-12-22, partial): The browser game stopped at a human check without an explanation of what was wrong or another way in; release notes mention a fix for invitations that were lost when accepted offline. An unknown address was opened.
+
+#### plato.wide-layout
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+On a wide screen the public pages use two and three column card layouts and the chess guide puts its picture beside the text. The game apps on tablets and computers were not seen.
+
+**Why.** Ordinary marketing layout that uses the width sensibly.
+
+Evidence: [plato.games.catalog](../rivals/PLATO.md#platogamescatalog), [plato.owner.chess-guide-desktop](../rivals/PLATO.md#platoownerchess-guide-desktop)
+
+#### plato.trick-visibility.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The hearts page was read in full for how the current trick is shown; its text covers rules and scoring but not the table display.
+
+Evidence: [plato.doc.hearts](../rivals/PLATO.md#platodochearts)
+
+#### plato.computer-opponent
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Looked for on the game pages, the help page, the store listing and news: all describe real people, matchmaking and invited friends.
+
+Evidence: [plato.doc.faq](../rivals/PLATO.md#platodocfaq), [plato.doc.news](../rivals/PLATO.md#platodocnews), [plato.doc.store](../rivals/PLATO.md#platodocstore)
+
+#### plato.chess-opening-explorer.chess
+
+not-offered · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess page has an opening tab with written tips only; no move statistics are part of it.
+
+Evidence: [plato.doc.chess](../rivals/PLATO.md#platodocchess)
 
 ## Flows
 
@@ -258,55 +630,135 @@ Page FAQ: install on iOS, Android or macOS for the full catalog with friends or 
 
 **Limits.** Public page text, not used in play.
 
+#### plato.doc.about
+
+**Company page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/about)
+
+The page promises no advertising and nothing sold that helps a player win.
+
+#### plato.doc.chess
+
+**Chess game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/games/chess)
+
+The page describes premoves shown in blue, draws by agreement, resigning at any time, dots for legal squares in its rule pictures, and tabs of opening, tactics and endgame tips.
+
+#### plato.doc.cross-platform
+
+**Cross-platform page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/solutions/cross-platform)
+
+The page describes one app for iOS, Android and Mac computers with the same tables across them.
+
+#### plato.doc.faq
+
+**Help questions and answers**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/faq)
+
+Answers cover coins, blocking, online visibility, email login codes, restoring an account, the device list, picture limits, supported systems and account deletion.
+
+#### plato.doc.four
+
+**Four in a row game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/games/4-in-a-row)
+
+The page describes a seven by six board, a second mode that needs five in a row and a tab for table settings.
+
+#### plato.doc.hearts
+
+**Hearts game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/games/hearts)
+
+The page describes four players, the passing cycle of left, right, across and none, an optional jack of diamonds bonus chosen when the table is made, choices for shooting the moon and a 100 point finish.
+
+#### plato.doc.news
+
+**News page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/news)
+
+Posts cover 57 games and 150 million downloads, turn based matching by preference, numbered ranked seasons with a pre-season, anti-cheat work, a directory of groups and new word and pair games.
+
+#### plato.doc.privacy
+
+**Privacy policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/privacy)
+
+The policy says an email address is optional and describes the data kept for play and chat.
+
+#### plato.doc.sea-battle
+
+**Sea battle game page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://platoapp.com/en/games/sea-battle)
+
+The page describes a ten by ten grid, six ships placed by dragging, rotating by tap, a random button, Ready, an extra turn after a hit, crosses for misses, red markers for hits and a sunk ship being revealed.
+
+#### plato.doc.store
+
+**App Store page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/id1054747306)
+
+The listing shows version 7.11.1, a 4.75 rating from about 290,000 people, twenty languages, voice chat, player-run tournaments, ranked play, and coin packs from $0.99 to $99.99, with recent release notes.
+
 #### plato.games.battle
 
 **Sea battle page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:56Z · [source](https://platoapp.com/en/games/sea-battle)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:42:00Z · [source](https://platoapp.com/en/games/sea-battle)
 
 Sea Battle page: store badges, two in-app screenshots with a turn banner and fleet tracker, rules including ship placement, and a winners list.
 
-Image withheld (sha256 `91a84d1d19a5`)
+![Sea battle page](../../../docs/competitive-intelligence/images/plato-60b85d82009147a4.webp)
 
 #### plato.games.catalog
 
 **Games list**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:33Z · [source](https://platoapp.com/en/games)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:36Z · [source](https://platoapp.com/en/games)
 
 Games page: claim of 50 or more titles, category chips (arcade, board, card, social, sports, word) and large cards each with a one-line pitch.
 
-Image withheld (sha256 `785508598e8e`)
+![Games list](../../../docs/competitive-intelligence/images/plato-a87e780cc73d22f7.webp)
 
 #### plato.games.catalog-lower
 
 **More games**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:37Z · [source](https://platoapp.com/en/games)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:39Z · [source](https://platoapp.com/en/games)
 
 Further down the catalog: cards for bubble shooter, poker, monster matching, bowling, tank arena and Ludo.
 
-Image withheld (sha256 `b8d10d3fae0a`)
+![More games](../../../docs/competitive-intelligence/images/plato-b8d10d3fae0ad1a8.webp)
 
 #### plato.games.four
 
 **Four in a row page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:50Z · [source](https://platoapp.com/en/games/4-in-a-row)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:53Z · [source](https://platoapp.com/en/games/4-in-a-row)
 
 4 in a Row page: store badges, pictures of the in-app board with numbered highlights and cosmetic skins, rule tabs including Settings, and a winners list.
 
-Image withheld (sha256 `240948286516`)
+![Four in a row page](../../../docs/competitive-intelligence/images/plato-49494a944b5939fa.webp)
 
 #### plato.games.leaderboard
 
 **Leaderboard**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:43Z · [source](https://platoapp.com/en/leaderboard)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:47Z · [source](https://platoapp.com/en/leaderboard)
 
 Leaderboard page with one top list per game and a claim of real-time rankings across 50 or more games; player entries are public.
 
-Image withheld (sha256 `cbfc41aec51f`)
+![Leaderboard](../../../docs/competitive-intelligence/images/plato-a86f65dd6022d614.webp)
 
 #### plato.owner.chess-guide-desktop
 
@@ -316,7 +768,7 @@ web-desktop · 1440×900 · anonymous · player · owner-capture · 2026-11-30 �
 
 Public chess page on desktop: store badges, a product picture of a board with clock and turn banner, tabs for basics, gameplay, endgame and tips, and a ranked winners list, under a cookie bar.
 
-![chess guide desktop](../../../docs/ui-inspo/plato-chess-guide-desktop.png)
+![chess guide desktop](../../../docs/competitive-intelligence/images/plato-456dbe9bb8c6a629.webp)
 
 #### plato.owner.chess-guide-mobile
 
@@ -326,7 +778,7 @@ web-mobile · 390×844 · anonymous · player · owner-capture · 2026-11-30 · 
 
 Phone chess page: store badges, product picture and rule tabs; a cookie bar with equal Decline and Accept buttons covers the lower third.
 
-![chess guide mobile](../../../docs/ui-inspo/plato-chess-guide-mobile.png)
+![chess guide mobile](../../../docs/competitive-intelligence/images/plato-c6b95c96651ff8fb.webp)
 
 #### plato.owner.groups-desktop
 
@@ -336,7 +788,7 @@ web-desktop · 1440×900 · anonymous · player · owner-capture · 2026-11-30 �
 
 Marketing page aimed at group chats: claims that a link dropped into WhatsApp, Telegram or iMessage lets people tap to join without heavy installs or account walls.
 
-![groups desktop](../../../docs/ui-inspo/plato-groups-desktop.png)
+![groups desktop](../../../docs/competitive-intelligence/images/plato-7e9c1db594761a76.webp)
 
 #### plato.owner.home-mobile
 
@@ -346,24 +798,124 @@ web-mobile · 390×844 · anonymous · player · owner-capture · 2026-11-30 · 
 
 Phone home page: a carousel hero offering to play the Ocho card game in the browser, then a seasonal sale announcement.
 
-![home mobile](../../../docs/ui-inspo/plato-home-mobile.png)
+![home mobile](../../../docs/competitive-intelligence/images/plato-55ff0ccdc4cb1d95.webp)
+
+#### plato.phone.four
+
+**Phone four in a row page**
+
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:33Z · [source](https://platoapp.com/en/games/4-in-a-row)
+
+The phone page of 4 in a row leads with two store badges, pictures of the app board and tabs for basics, gameplay and settings above the rules. It has no button to play in the browser.
+
+![Phone four in a row page](../../../docs/competitive-intelligence/images/plato-8ea0925e726c2257.webp)
+
+#### plato.phone.games
+
+**Phone games list**
+
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:26Z · [source](https://platoapp.com/en/games)
+
+The phone games list has category chips in two rows under a short pitch and one large picture card per game in a single column.
+
+![Phone games list](../../../docs/competitive-intelligence/images/plato-4433530842bda30f.webp)
+
+#### plato.phone.home
+
+**Phone home**
+
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:20Z · [source](https://platoapp.com/en)
+
+The phone home gives the first screen to one browser card game with a large Play now button in a small carousel, then a card for a word game. The menu is folded behind one button.
+
+![Phone home](../../../docs/competitive-intelligence/images/plato-761c6fc0afbb7e9b.webp)
+
+#### plato.phone.missing
+
+**Unknown address on a phone**
+
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:39Z · [source](https://platoapp.com/en/no-such-page)
+
+An unknown address shows a broken dice drawing and one sentence under the normal header; there is no link or suggestion besides the logo and the menu.
+
+![Unknown address on a phone](../../../docs/competitive-intelligence/images/plato-53ef1dca8d183797.webp)
+
+#### plato.store.1054747306.screen-1
+
+**Plato: Fun Multiplayer Games, store screenshot 1**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1054747306)
+
+The games tab has All, New, Cards and Board chips over a grid of picture tiles, each with a heart to mark a favourite, and a bottom bar of five icons for home, people, games, chats and the profile with its items. A pool table shows through behind.
+
+![Plato: Fun Multiplayer Games, store screenshot 1](../../../docs/competitive-intelligence/images/plato-9837428160af6efd.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### plato.store.1054747306.screen-2
+
+**Plato: Fun Multiplayer Games, store screenshot 2**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1054747306)
+
+Two boards side by side: a pool table with a power slider, fine aim control, an eye button and a chat field, with callouts for a kiss and a combination shot; and a gem swapping match with a 23 second timer and a label for whose turn it is.
+
+![Plato: Fun Multiplayer Games, store screenshot 2](../../../docs/competitive-intelligence/images/plato-0cd3acdf1e5966a5.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### plato.store.1054747306.screen-3
+
+**Plato: Fun Multiplayer Games, store screenshot 3**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1054747306)
+
+The player's own profile has a banner, badges, total wins and account age, two currency balances with plus buttons, a row of owned items, and per-game level bars with played and won counts.
+
+![Plato: Fun Multiplayer Games, store screenshot 3](../../../docs/competitive-intelligence/images/plato-48de84e8c86d468b.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### plato.store.1054747306.screen-4
+
+**Plato: Fun Multiplayer Games, store screenshot 4**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1054747306)
+
+A conversation lies over a chess board with read ticks on each message. Beside it are group invitations with accept and decline, and open tables such as a four seat race game with two seats filled and a pool table marked live with its rules and a Join button.
+
+![Plato: Fun Multiplayer Games, store screenshot 4](../../../docs/competitive-intelligence/images/plato-ace77627e13a979f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### plato.store.1054747306.screen-5
+
+**Plato: Fun Multiplayer Games, store screenshot 5**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1054747306)
+
+A shedding card game with four players around a table: online dots, direction arrows, a line of text describing the last move, a turn timer, the player's hand, item shortcuts and a chat field at the bottom.
+
+![Plato: Fun Multiplayer Games, store screenshot 5](../../../docs/competitive-intelligence/images/plato-f30b4c38b6413419.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### plato.web-play.entry
 
 **After Play now**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:29:15Z · [source](https://platoapp.com/en/login)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:57:37Z · [source](https://platoapp.com/en/login)
 
 Pressing Play now leads to a blank page holding a Cloudflare human verification widget; nothing was interacted with and no game was reached.
 
-Image withheld (sha256 `ae05b15045d9`)
+![After Play now](../../../docs/competitive-intelligence/images/plato-d1f8daf9352b0df7.webp)
 
 #### plato.web-play.home
 
 **Home**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:29:05Z · [source](https://platoapp.com/en)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:57:25Z · [source](https://platoapp.com/en)
 
 Desktop home: Ocho hero with a Play now button, an editorial card for a word game and a list of top ranked winners.
 
-Image withheld (sha256 `0ab442c70c5d`)
+![Home](../../../docs/competitive-intelligence/images/plato-4bc3d3467a0ea45d.webp)

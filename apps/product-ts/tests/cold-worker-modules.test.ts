@@ -17,6 +17,9 @@ const ENTRY_STATIC_BYTE_CEILING = 30_000;
 const COLD_READINESS_BYTE_CEILING = 180_000;
 const COLD_READINESS_GZIP_CEILING = 65_000;
 const COLD_READINESS_MODULE_CEILING = 32;
+const COLD_API_BYTE_CEILING = 1_990_000;
+const COLD_API_MODULE_CEILING = 56;
+const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
 const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
 const TOTAL_WORKER_GZIP_CEILING = 1_450_000;
 const FORBIDDEN_COLD = [
@@ -285,6 +288,18 @@ function assertDatabaseModules(
   ).toBe(false);
 }
 
+function assertColdApiGraph(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): void {
+  const api = namedDynamic(outputs, 'worker.js', 'product-server');
+  const cold = staticClosure(outputs, api);
+  const inputs = inputPaths(outputs, cold);
+  expect(cold.size).toBeLessThanOrEqual(COLD_API_MODULE_CEILING);
+  expect(byteLength(cold)).toBeLessThan(COLD_API_BYTE_CEILING);
+  for (const name of FIRST_USE_PACKAGES)
+    expect(inputs).toContain(`package-loaded-on-first-use:${name}`);
+}
+
 function assertWholeWorkerHygiene(
   outputs: ReadonlyMap<string, WorkerModuleOutput>,
   cold: ReadonlySet<string>
@@ -334,5 +349,6 @@ test('a cold readiness module graph leaves the product, lexicon, parsers, DiceBe
   const outputs = outputsByName(metafile);
   const cold = assertColdReadinessGraph(outputs);
   assertDatabaseModules(outputs);
+  assertColdApiGraph(outputs);
   assertWholeWorkerHygiene(outputs, cold);
 }, 60_000);

@@ -265,18 +265,11 @@ function decorateAim(
       : base
   );
 }
-function isLiveOpponentTurn(
+function isLiveSeatedBattle(
   props: GameBoardProps,
-  battle: PlayBattle,
-  interactive: boolean
+  battle: PlayBattle
 ): boolean {
-  return (
-    !props.replay &&
-    props.setup !== null &&
-    !interactive &&
-    battle.winner === null &&
-    battle.turn !== requireTwoPlayerSide(props.orientation)
-  );
+  return !props.replay && props.setup !== null && battle.winner === null;
 }
 type TurnState = {
   readonly interactive: () => boolean;
@@ -306,7 +299,7 @@ function createTargetGrids(
   );
   const guide = useDensityGuide(
     battle,
-    () => turn.live() || isLiveOpponentTurn(props, battle(), turn.live()),
+    () => turn.live() || isLiveSeatedBattle(props, battle()),
     side
   );
   const targetCells = createMemo(() =>
@@ -428,7 +421,7 @@ function renderEncounter(
   const { seated, preferences } = createBattlePresentation(props);
   const showReview = () =>
     !liveTurn() &&
-    !isLiveOpponentTurn(props, battle(), liveTurn()) &&
+    !isLiveSeatedBattle(props, battle()) &&
     battle().actions.length > 0;
   return (
     <FleetEncounter

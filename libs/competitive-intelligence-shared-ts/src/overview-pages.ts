@@ -4,13 +4,15 @@ import {
   compareGame,
   compareJourney,
   rankOpportunities,
+  scoreboard,
   VERDICT_MEANING,
   VERDICTS,
 } from './comparison';
+import { CHOICES, decisionFor, gapRows } from './decisions';
 import { landscape } from './discovery';
 import { dueDates } from './freshness';
 import type { Evidence, Knowledge } from './knowledge-model';
-import { procedureLines } from './knowledge-query';
+import { featureCoverage, procedureLines } from './knowledge-query';
 import {
   bullets,
   competitorPage,
@@ -55,19 +57,29 @@ function comparisonTable(
   );
 }
 
+function audienceText(count: number | null): string {
+  return count === null
+    ? ''
+    : String(count).replaceAll(/\B(?=(?:\d{3})+$)/g, ',');
+}
+
 function registryPage(knowledge: Knowledge): Page {
   const rivals = [...knowledge.competitors].sort(
     (a, b) =>
+      b.priority.popularity - a.priority.popularity ||
       b.priority.relevance - a.priority.relevance ||
-      b.priority.quality - a.priority.quality ||
       compareText(a.id, b.id)
   );
   return page('RIVALS.md', 'Rival registry', [
     '[Index](INDEX.md)',
+    'Most used first. Audience is US App Store ratings, Android downloads and the Tranco rank of the website, where known. The rank of Discord, LinkedIn and the New York Times covers the whole site.',
     table(
       [
         'Rival',
         'Games',
+        'Store ratings',
+        'Android downloads',
+        'Site rank',
         'Relevance',
         'Quality',
         'Popularity',
@@ -80,6 +92,9 @@ function registryPage(knowledge: Knowledge): Page {
       rivals.map((entry) => [
         `[${entry.name}](${competitorPage(entry.id, 'root')})`,
         entry.games.join(', '),
+        audienceText(entry.audience.storeRatings),
+        audienceText(entry.audience.androidDownloads),
+        audienceText(entry.audience.siteRank),
         String(entry.priority.relevance),
         String(entry.priority.quality),
         String(entry.priority.popularity),
@@ -135,7 +150,7 @@ function gamePages(knowledge: Knowledge): Page[] {
     ].filter((flow) => flow.game === game.id);
     const behind = rows.filter((row) => row.score > 0);
     return page(`games/${screaming(game.id)}`, game.name, [
-      `[Index](../INDEX.md) · rivals: ${rivals.map((entry) => `[${entry.name}](${competitorPage(entry.id, 'folder')})`).join(', ')}`,
+      `[Index](../INDEX.md) · rivals: ${rivals.map((entry) => `[${entry.name}](${competitorPage(entry.id, 'folder')})`).join(', ') || 'none large enough yet'}`,
       '## Largest gaps',
       comparisonTable(
         [...behind]
@@ -187,16 +202,11 @@ function screenPage(knowledge: Knowledge): Page {
   ];
   return page('SCREENS.md', 'Screen gallery', [
     '[Index](INDEX.md)',
-    'Images of proprietary products are withheld from this public repository. `bun run competitive gallery` builds a local page with every image cached on the machine that captured it.',
+    'Every screenshot on record, most used rivals first. Pictures of rival products belong to their owners and are kept here for comparison and commentary.',
     ...knowledge.taxonomy.screens.flatMap((screen) => {
       const shown = all.filter((entry) => entry.screen === screen.id);
       const visible = shown.filter(
-        (entry) =>
-          entry.image?.storage === 'repository' &&
-          !entry.image.path.endsWith('.mov')
-      );
-      const withheld = shown.filter(
-        (entry) => entry.image?.storage === 'withheld'
+        (entry) => entry.image !== null && !entry.image.path.endsWith('.mp4')
       );
       return [
         `## ${screen.name}`,
@@ -206,11 +216,6 @@ function screenPage(knowledge: Knowledge): Page {
               `${imageOf(entry, 'root')}\n\n${recordLink(entry.id, 'root')} ${entry.title}`
           )
           .join('\n\n') || '_No image is kept here._',
-        ...(withheld.length === 0
-          ? []
-          : [
-              `Withheld: ${withheld.map((entry) => recordLink(entry.id, 'root')).join(', ')}`,
-            ]),
       ];
     }),
   ]);
@@ -239,6 +244,36 @@ function gapPage(knowledge: Knowledge): Page {
     `## Behind on quality\n\n${ordered((row) => row.verdict === 'behind')}`,
     `## Ours is ahead\n\n${ordered((row) => row.verdict === 'ahead')}`,
     `## Seen only in ours\n\n${ordered((row) => row.verdict === 'unmatched')}`,
+  ]);
+}
+
+function decisionPage(knowledge: Knowledge): Page {
+  const decided = gapRows(knowledge).flatMap((row) => {
+    const decision = decisionFor(knowledge, row);
+    return decision === null ? [] : [{ row, decision }];
+  });
+  return page('DECISIONS.md', 'What we do about each gap', [
+    '[Index](INDEX.md)',
+    'Every gap has one decision, most valuable gap first. Validation fails when a gap has none, and when a closed gap still has one.',
+    ...(['fix', 'fixed', 'leave'] as const).map((choice) =>
+      [
+        `## ${choice}`,
+        CHOICES[choice],
+        table(
+          ['Feature', 'Verdict', 'Ours', 'Why', 'Pull requests', 'Look again'],
+          decided
+            .filter((entry) => entry.decision.choice === choice)
+            .map(({ row, decision }) => [
+              `${row.feature.name}${row.game === null ? '' : ` (${row.game})`}`,
+              row.verdict,
+              oursCell(row, 'root'),
+              decision.reason,
+              decision.pullRequests.map((id) => `#${String(id)}`).join(', '),
+              decision.revisit ?? '',
+            ])
+        ),
+      ].join('\n\n')
+    ),
   ]);
 }
 
@@ -271,6 +306,23 @@ function tally(values: readonly string[]): string[][] {
     .map(([name, count]) => [name, String(count)]);
 }
 
+function answeredTable(knowledge: Knowledge): string {
+  return table(
+    ['Rival', 'Applicable', 'Observed', 'Explained by a gap', 'Open', 'Images'],
+    knowledge.competitors.map((entry) => {
+      const coverage = featureCoverage(knowledge.taxonomy, entry);
+      return [
+        `[${entry.name}](${competitorPage(entry.id, 'root')})`,
+        String(coverage.applicable),
+        String(coverage.observed),
+        String(coverage.explained),
+        String(coverage.open.length),
+        String(entry.evidence.filter((item) => item.image !== null).length),
+      ];
+    })
+  );
+}
+
 function coveragePage(knowledge: Knowledge): Page {
   const observations = knowledge.competitors.flatMap(
     (entry) => entry.observations
@@ -283,6 +335,8 @@ function coveragePage(knowledge: Knowledge): Page {
   ).sort((a, b) => compareText(a[0] ?? '', b[0] ?? ''));
   return page('COVERAGE.md', 'Coverage and freshness', [
     '[Index](INDEX.md)',
+    '## Features answered by rival\n\nA feature is answered by an observation, or explained by a gap that says why it is not known. Anything else is open research.',
+    answeredTable(knowledge),
     '## Verification\n\nA record that is not verified is not proof of anything about the rival.',
     table(
       ['Status', 'Observations'],
@@ -360,16 +414,31 @@ function changePage(knowledge: Knowledge): Page {
   ]);
 }
 
+function scoreboardTable(knowledge: Knowledge): string {
+  return table(
+    ['Rival', 'Behind', 'Level', 'Ahead', 'Only ours', 'Unproven'],
+    scoreboard(knowledge).map(({ rival, score }) => [
+      `[${rival.name}](${competitorPage(rival.id, 'root')})`,
+      String(score.behind),
+      String(score.level),
+      String(score.ahead),
+      String(score.onlyOurs),
+      String(score.unproven),
+    ])
+  );
+}
+
 function indexPage(knowledge: Knowledge): Page {
   const { competitors, taxonomy } = knowledge;
   const count = (pick: (entry: (typeof competitors)[number]) => number) =>
     String(competitors.reduce((sum, entry) => sum + pick(entry), 0));
   const verdicts = compareFeatures(knowledge).map((row) => row.verdict);
   return page('INDEX.md', 'Competitive intelligence', [
-    'What rival products really do, with evidence, compared with our own product. Ask for the narrow answer first: `bun run competitive query --feature rematch --game chess`.',
+    'What rival products really do, with evidence, compared with our own product. See who beats us with `bun run competitive scoreboard`, then where with `bun run competitive compare chess-com`, then what to build with `bun run competitive compare chess-com --feature rematch`.',
     bullets([
       '[Opportunities](OPPORTUNITIES.md): what to do next, in order',
       '[Gaps and advantages](GAPS.md)',
+      '[What we do about each gap](DECISIONS.md)',
       '[Feature catalog](FEATURES.md)',
       '[Journeys side by side](JOURNEYS.md)',
       '[Screen gallery](SCREENS.md)',
@@ -398,6 +467,8 @@ function indexPage(knowledge: Knowledge): Page {
     ),
     '## Where ours stands\n\nOne verdict per feature, or per feature and game where our audit went game by game. See the [feature catalog](FEATURES.md) for the meaning of each.',
     table(['Verdict', 'Features'], tally(verdicts)),
+    '## Ours against each rival\n\nMost used first. Behind counts features that ours lacks, has in part or does less well. Unproven means one side has no rating or no evidence, so nobody can claim a win.',
+    scoreboardTable(knowledge),
     '## First opportunities',
     bullets(
       rankOpportunities(knowledge)
@@ -419,6 +490,7 @@ export function overviewPages(knowledge: Knowledge): Page[] {
     journeyPage(knowledge),
     screenPage(knowledge),
     gapPage(knowledge),
+    decisionPage(knowledge),
     opportunityPage(knowledge),
     coveragePage(knowledge),
     changePage(knowledge),

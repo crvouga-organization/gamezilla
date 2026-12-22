@@ -137,7 +137,8 @@ test('the final traffic check reserves the configured probe and recovery windows
   const probeMs =
     samples * policy.probeTimeoutMs +
     (samples - 2) * policy.sampleIntervalMs +
-    policy.settleMs;
+    policy.settleMs +
+    policy.propagationTimeoutMs;
   const required =
     Math.ceil(
       (probeMs +
@@ -422,8 +423,10 @@ test('a stale web bundle during the canary rolls back even when the API passes',
       });
     },
   };
-  await expect(promote(ports, REQUEST)).rejects.toThrow('failed canary');
-  expect(probes).toHaveLength(REQUEST.canary.canarySamples);
+  await expect(promote(ports, REQUEST)).rejects.toThrow(
+    'failed canary (the new version was never reachable)'
+  );
+  expect(probes).toHaveLength(1);
   expect(probes[0]).toBe(
     `https://app.test/artifact-provenance.json?sha256=${REQUEST.manifest}`
   );

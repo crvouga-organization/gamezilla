@@ -62,7 +62,6 @@ export const CLIENT_STAGES = {
   [GAME_PLUGIN_STAGE]: GAME_PLUGIN_ENTRIES,
   [NAVIGATION_STAGE]: [
     '/spaces-shared-ts/src/load-game-plugins.ts',
-    '/app-root-shared-ts/src/en-messages.ts',
     ...NAVIGATION_ENTRIES,
   ],
 };

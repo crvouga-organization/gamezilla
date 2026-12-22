@@ -6,7 +6,8 @@ import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identit
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
-import { applyPgnDelta } from './match-intent';
+import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import { encodeTurnTime } from './multiplayer-clock';
 import { simulationExecutionSchema } from './simulation-execution';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
@@ -56,6 +57,7 @@ export const matchRoomGameSchema = z.object({
   red_rating_diff: z.number().nullable().optional(),
   blue_rating_diff: z.number().nullable().optional(),
   setup_ready: z.string().nullable().optional(),
+  turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
@@ -126,12 +128,14 @@ function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
-function keepDeletedPeople(
+function keepRoomFacts(
   current: MatchRoomGame,
   game: MatchRoomGame
 ): MatchRoomGame {
+  const turnTimes = game.turn_times ?? current.turn_times;
   return {
     ...game,
+    ...(turnTimes == null ? {} : { turn_times: turnTimes }),
     white_id: current.white_id.startsWith('deleted:')
       ? current.white_id
       : game.white_id,
@@ -145,6 +149,19 @@ function keepDeletedPeople(
       ? current.black_id
       : game.black_id,
   };
+}
+
+function turnTimesAfterMove(
+  before: MatchRoomGame,
+  after: MatchRoomGame
+): Pick<MatchRoomGame, 'turn_times'> {
+  const reading = encodeTurnTime(
+    multiplayerGameFromRoom(before),
+    multiplayerGameFromRoom(after)
+  );
+  return reading === undefined
+    ? {}
+    : { turn_times: `${before.turn_times ?? ''}${reading}` };
 }
 
 function applyMatchMoveDelta(
@@ -173,7 +190,10 @@ function applyMatchMoveDelta(
       : { draw_offer_by: delta.draw_offer_by }),
     ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
   };
-  return { ...state, [MATCH_GAME_KEY]: next };
+  return {
+    ...state,
+    [MATCH_GAME_KEY]: { ...next, ...turnTimesAfterMove(current, next) },
+  };
 }
 
 function decideClientMove(
@@ -221,8 +241,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     const current = matchRoomGame(state);
     if (current !== null && isStaleUpdate(current, game))
       return { ok: true, events: [] };
-    const published =
-      current === null ? game : keepDeletedPeople(current, game);
+    const published = current === null ? game : keepRoomFacts(current, game);
     return { ok: true, events: [MultiplayerGameChanged(published)] };
   },
   reduce(state, event) {

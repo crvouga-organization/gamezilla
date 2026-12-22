@@ -44,6 +44,7 @@ export type AuthBridgeRefreshDeps = {
   signingInTokenRef: { current: string | null };
   signOutIntentRef: { current: boolean };
   countUnshared?: ((accountId: string) => Promise<number | null>) | undefined;
+  forgetUnshared?: ((accountId: string) => Promise<void>) | undefined;
   waitUntilAvailable?: (signal?: AbortSignal | null) => Promise<void>;
 };
 
@@ -377,6 +378,19 @@ export class AuthBridgeRefresh {
       unshared = await this.deps.countUnshared(accountId).catch(() => null);
     }
     await recordSignedOutNotice(this.deps.store, { unshared: unshared ?? 0 });
+    if (accountId !== null && unshared !== null && unshared > 0) {
+      await this.forgetUnshared(accountId);
+    }
+  }
+
+  private async forgetUnshared(accountId: string): Promise<void> {
+    try {
+      await this.deps.forgetUnshared?.(accountId);
+    } catch (error) {
+      this.deps.log.warn('forgetting unshared changes failed', {
+        error: errorMessage(error),
+      });
+    }
   }
 
   private async ensureAndMaybeAdopt(args: {

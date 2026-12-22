@@ -8,9 +8,11 @@ const membershipRow = z.object({
   provider: z.string().nullable().optional(),
   status: z.string().nullable(),
   price_key: z.string().nullable(),
+  currency: z.string().nullable().optional(),
   current_period_end: z.string().nullable(),
   cancel_at_period_end: z.boolean().nullable(),
   credit_cents: z.number().nullable(),
+  disputed_at: z.string().nullable().optional(),
   confirmed_at: z.string().nullable(),
 });
 

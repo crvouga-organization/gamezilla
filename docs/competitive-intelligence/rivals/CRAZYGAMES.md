@@ -4,37 +4,59 @@
 
 [Index](../INDEX.md) · [https://www.crazygames.com/](https://www.crazygames.com/) · casual-portal · web, ios, android · games: chess, connect-four, battleship, pong
 
-A large casual web game portal with friends and invitations.
+A large casual web and app portal with friends, invitations, weekly leaderboards and offline play in the app, funded by advertising.
 
 Relevance 3, quality 4, popularity 5, innovation 3 (1 to 5). Adds friends, invitations and an offline section to a portal.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Multiplayer is filtered by device situation: random, friends apart or same device.
-- Game cards show maximum players.
-- Phone game page offers play now and play with friends as two large buttons.
+- Multiplayer is sorted by situation: strangers, friends apart or friends on one device.
+- Cards state the highest number of players and the genre.
+- The phone game page offers Play now and Play with friends as two equal buttons.
+- Weekly leaderboards for friends, country and world work the same way in many games.
+- Guests may always play, and one login covers every game.
 
 ## Weaknesses
 
-- Reward and sign-up popups stack over a game that was otherwise instantly ready.
-- Friends and invites sit behind an account.
-- Undo and hint are tied to video ads.
+- Two reward windows cover the chess board before the first move.
+- Friends, saving and rankings need an account, and reminders appear in four places.
+- Undo and hint cost a video ad.
+- A game that fails to appear leaves a black area without a message.
+- Searching for a classic returns loosely related titles.
 
 ## Not known
 
 #### crazygames.gap.invite
 
-**The Invite friends and Play with friends flows from a game page.** not-yet-explored
+**The invitation itself** not-yet-explored
 
-The invite button could not be pressed by the automated run and no link was seen.
+The Invite friends button under the game was seen but no link was opened by a second visitor.
 
 #### crazygames.gap.account
 
-**Friends, saved progress and challenges.** account-required
+**Friends and profile** account-required
 
-These need a CrazyGames account.
+Friends, activity, lobby and cloud saves need an account; store pictures and help pages were used instead.
+
+#### crazygames.gap.strangers
+
+**Online matches** opponent-required
+
+Online chess pairs with strangers, so it was not started.
+
+#### crazygames.gap.battleship
+
+**Battleship game area** site-unavailable
+
+The game stayed black for up to forty seconds in the recorded browser.
+
+#### crazygames.gap.chess-phone-result
+
+**Chess result on a phone** automation-refused
+
+The bottom row with home and resign did not react to automated presses at phone width, so the game could not be ended.
 
 ## Observations
 
@@ -42,9 +64,9 @@ These need a CrazyGames account.
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-Games start with no account; a dismissible sign-up banner appears over the game.
+Games start without an account. A guest sees a dismissible sign-up line above the game and a red cloud icon warning that progress is not saved.
 
-**Why.** Play is open, but an account prompt covers part of the board.
+**Why.** Play is open, but reminders to log in appear in four places on one page.
 
 Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
 
@@ -62,25 +84,29 @@ Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygamesc
 
 available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
 
-Display ads and house promotions surround the game; no preroll video played for chess; in-game popups and undo and hint offer rewarded videos.
+House promotions and display ads frame the game, no video played before chess, and videos are the price of hints, undo and doubled bonuses. Developers may show one interrupting video every three minutes at most.
 
-**Why.** Reward popups interrupt before the first considered move.
+**Why.** The start is free of video, but the offers stack up over the board.
 
-Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.computer-desktop.bonus](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopbonus), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.computer-desktop.menu](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.doc.ads](../rivals/CRAZYGAMES.md#crazygamesdocads)
 
 #### crazygames.streaks
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
 
 The embedded chess shows a six-day daily reward calendar with growing coins.
 
-Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded)
+**Why.** The calendar rewards return visits, but it covers the board before the first move.
+
+Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.chess-play-phone.bonus](../rivals/CRAZYGAMES.md#crazygameschess-play-phonebonus)
 
 #### crazygames.friends-list
 
-account-required · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+account-required · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
 
-A header button opens a friends panel that requires an account.
+A button in the header opens a friends panel that explains the benefit and asks for a free account.
+
+**Why.** Clear pitch, but a guest can do nothing there.
 
 Evidence: [crazygames.friends-desktop.friends](../rivals/CRAZYGAMES.md#crazygamesfriends-desktopfriends)
 
@@ -96,9 +122,9 @@ Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesch
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-Catalog rows are grouped by mood and country popularity; multiplayer lists show maximum players and genre per card.
+Rows are grouped by mood, country popularity and featured titles. Multiplayer lists show the highest number of players and the genre on each card.
 
-**Why.** Player counts and a three-way mode split answer the group question before opening a game.
+**Why.** The card answers the first questions before opening a game.
 
 Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.with-friends-desktop.list](../rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist)
 
@@ -106,19 +132,19 @@ Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygame
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
 
-Local with friends is a first-class multiplayer filter beside online and online with friends.
+Local with friends is one of three multiplayer choices beside online and online with friends. Chess has Play together, which asks whether to use the app as a board.
 
-**Why.** Naming the device situation is a clear multiplayer filter; no local game was played.
+**Why.** Sorting by the situation of the players is clearer than a genre.
 
-Evidence: [crazygames.two-player-desktop.two-player](../rivals/CRAZYGAMES.md#crazygamestwo-player-desktoptwo-player), [crazygames.with-friends-desktop.list](../rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist)
+Evidence: [crazygames.two-player-desktop.two-player](../rivals/CRAZYGAMES.md#crazygamestwo-player-desktoptwo-player), [crazygames.with-friends-desktop.list](../rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist), [crazygames.chess-menu-desktop.together](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoptogether)
 
 #### crazygames.global-search
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-A full-screen overlay gives a count and titled, genre-tagged cards; loose substring matches dilute results.
+An overlay fills the page with a count and titled cards with genre. Loose matches such as a restaurant and a card game dilute the list.
 
-**Why.** Readable, but pong returns mostly unrelated titles.
+**Why.** Titles and genres help, the relevance does not.
 
 Evidence: [crazygames.search-desktop.search](../rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch)
 
@@ -126,45 +152,779 @@ Evidence: [crazygames.search-desktop.search](../rivals/CRAZYGAMES.md#crazygamess
 
 partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-A home banner promotes offline play through the downloadable app, not on the website.
+The app can keep chosen games on the device for play without a connection. The website cannot.
 
-Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+Evidence: [crazygames.store.1636658567.screen-2](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-2), [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store), [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding)
 
 #### crazygames.native-app
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
 
-The site pushes its mobile app from the home banner, side ads and the phone header.
+Apps for iPhone and Android are promoted from a home banner, side panels and the phone header. The store page shows a 4.7 average from about 30,000 ratings.
 
-Evidence: [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding), [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store)
 
 #### crazygames.computer-opponent.chess
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-The embedded chess starts straight into a game against a named computer opponent.
+The first visit drops the player into a game against a named opponent rated 100, and Play with computer lists opponents of the same kind. Nothing on the board itself says that it is software.
 
-Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+**Why.** Always available, but the opponent is easily mistaken for a person.
+
+**Limits.** That the first opponent is software is inferred from the matching list and the page text.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.chess-opponents-desktop.opponents](../rivals/CRAZYGAMES.md#crazygameschess-opponents-desktopopponents), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
 
 #### crazygames.move-help-in-play.chess
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
 
-Undo and hint carry video icons, so they are tied to watching an ad.
+Undo and hint buttons each carry a video icon, so they are tied to watching an ad.
+
+**Why.** Correcting a slip against the computer costs a video.
 
 Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
 
 #### crazygames.phone-layout.chess
 
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+A phone game page is a card with rating, genre and two large buttons, Play now and Play with friends, above a bottom bar.
+
+**Why.** The board runs from edge to edge and all controls sit in one row at the thumb, once two reward windows are closed.
+
+Evidence: [crazygames.chess-phone.chess](../rivals/CRAZYGAMES.md#crazygameschess-phonechess), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding), [crazygames.chess-play-phone.board](../rivals/CRAZYGAMES.md#crazygameschess-play-phoneboard)
+
+#### crazygames.time-to-first-move.chess
+
+available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+The chess page starts a game by itself with no setup. Two reward windows cover the board first, so the first move is possible only after closing both, about eighteen seconds after opening.
+
+**Why.** An instantly ready game is hidden behind two pop-ups.
+
+**Limits.** Times are the waits of the recorded run, not measurements.
+
+Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.computer-desktop.menu](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.onboarding-guidance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The portal opens on mood cards such as train your brain and 5-minute fun instead of an introduction. Teaching is left to each game.
+
+**Why.** Moods are an easy first choice for someone without a title in mind.
+
+Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+
+#### crazygames.sign-in-methods
+
+account-required · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Log in or sign up is one panel with Google, Facebook and Apple buttons and an email field.
+
+**Why.** One panel serves both new and returning people.
+
+Evidence: [crazygames.account-desktop.login](../rivals/CRAZYGAMES.md#crazygamesaccount-desktoplogin)
+
+#### crazygames.guest-to-account-carryover
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Guest progress is copied into a new account when the account has no cloud save for that game yet; otherwise the cloud save wins.
+
+Evidence: [crazygames.doc.account](../rivals/CRAZYGAMES.md#crazygamesdocaccount)
+
+#### crazygames.cross-device-sync
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Signed-in progress follows the player between website and app for games that support it.
+
+Evidence: [crazygames.doc.account](../rivals/CRAZYGAMES.md#crazygamesdocaccount), [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store), [crazygames.store.1636658567.screen-10](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-10)
+
+#### crazygames.primary-navigation
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+Wide screens have a rail of category icons on the left that opens into names, a search field on top, and friends, saved games, notifications and login at the right. Phones have a bottom bar with four entries.
+
+**Why.** Search and personal things stay in fixed places on every page.
+
+Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+
+#### crazygames.resume-prompt
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+A second visit to a game shows Welcome back with Continue as guest and Login now. It promotes logging in and does not say whether the earlier game is still there.
+
+**Why.** It looks like a resume question but does not answer it.
+
+Evidence: [crazygames.chess-menu-desktop.welcome-back](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopwelcome-back), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+
+#### crazygames.game-setup-options.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The chess menu separates computer, online, friends online, one device and puzzles, and computer play asks for an opponent first. Handicaps, colour and time are described on the page.
+
+**Why.** Ways to play are clearly separated, but colour and time do not appear in the quick start.
+
+Evidence: [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.chess-opponents-desktop.opponents](../rivals/CRAZYGAMES.md#crazygameschess-opponents-desktopopponents), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.setup-presets.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The game begins with a ready-made computer match: opponent, colour and board are chosen for the visitor.
+
+**Why.** No decision is needed, but the visitor did not ask for black.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.computer-difficulty.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Twenty-one opponents are rated from 100 to 3000, in steps of 100 to 300 points.
+
+**Why.** Fine steps in one view.
+
+**Limits.** The page text speaks of eighteen levels, the list shows twenty-one.
+
+Evidence: [crazygames.chess-opponents-desktop.opponents](../rivals/CRAZYGAMES.md#crazygameschess-opponents-desktopopponents)
+
+#### crazygames.computer-personalities.chess
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+Each opponent has an invented name and a drawn portrait, from a mummy to an astronaut, and both change on every visit. No style of play is described.
+
+**Why.** A changing face gives no character to come back to.
+
+Evidence: [crazygames.chess-opponents-desktop.opponents](../rivals/CRAZYGAMES.md#crazygameschess-opponents-desktopopponents)
+
+#### crazygames.invite-by-link.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page has an Invite friends button under the game and Play with friends on the phone. Where a game supports it, an invite link takes the friend straight into the room.
+
+Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.chess-phone.chess](../rivals/CRAZYGAMES.md#crazygameschess-phonechess), [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.invite-without-account
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Guests must always be allowed to play, and a link opens the room for anyone. Inviting from the friends list needs an account.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer), [crazygames.doc.account](../rivals/CRAZYGAMES.md#crazygamesdocaccount), [crazygames.friends-desktop.friends](../rivals/CRAZYGAMES.md#crazygamesfriends-desktopfriends)
+
+#### crazygames.private-game
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Rooms with friends are made by each game; the portal passes the invitation on. Games must keep such rooms apart from random players.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.public-open-games
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No list of rooms waiting for players is shown on the portal. Cards give the highest number of players only.
+
+Evidence: [crazygames.with-friends-desktop.list](../rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist)
+
+#### crazygames.correspondence-play.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess page lists bullet, blitz and rapid games. No game over several days is offered.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.rematch.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The end of a game was not reached, and the page text does not describe what is offered then.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.draw-resign-abort.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A flag stands beside the board, and the house button asks Finish the game with No and Yes. No draw offer was seen.
+
+**Why.** Leaving is confirmed, though a flag icon without a word must be recognised.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.chess-menu-desktop.leave](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopleave)
+
+#### crazygames.disconnect-handling
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Developers are asked to deal with players who leave a match. What a waiting player sees depends on the game.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.low-population-fallback
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Multiplayer games are expected to fill empty places with computer players or show that no one is there.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.player-profile
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A profile with picture and name is visible to accepted friends only, and a privacy page sets who may send requests.
+
+Evidence: [crazygames.doc.privacy](../rivals/CRAZYGAMES.md#crazygamesdocprivacy), [crazygames.doc.user](../rivals/CRAZYGAMES.md#crazygamesdocuser)
+
+#### crazygames.clubs-or-groups
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The social features described are friends, invitations and leaderboards; no lasting groups.
+
+Evidence: [crazygames.doc.user](../rivals/CRAZYGAMES.md#crazygamesdocuser), [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.activity-feed
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The friends panel shows who is online, what they are playing and a button to join them.
+
+Evidence: [crazygames.store.1636658567.screen-6](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-6), [crazygames.friends-desktop.friends](../rivals/CRAZYGAMES.md#crazygamesfriends-desktopfriends)
+
+#### crazygames.safety-controls
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Players can be blocked from sending requests through privacy settings, chat inside games must filter bad language, and under-13s are sent to a separate site without chat or login.
+
+**Limits.** Store reviews still complain about bullying in some games.
+
+Evidence: [crazygames.doc.parents](../rivals/CRAZYGAMES.md#crazygamesdocparents), [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer), [crazygames.doc.privacy](../rivals/CRAZYGAMES.md#crazygamesdocprivacy)
+
+#### crazygames.shared-room
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A lobby in the friends panel keeps invited friends together, and joining from it leads into the game being played.
+
+Evidence: [crazygames.store.1636658567.screen-6](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-6), [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer)
+
+#### crazygames.room-presence
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Friends are shown as online with the name of their current game, and separately when they are in the same lobby.
+
+Evidence: [crazygames.store.1636658567.screen-6](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-6)
+
+#### crazygames.voice-or-video
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rules for games cover text chat only; no voice or video is described for the portal.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer), [crazygames.doc.parents](../rivals/CRAZYGAMES.md#crazygamesdocparents)
+
+#### crazygames.live-spectating.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The published list of chess features has no watching mode.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.replay-viewer.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Arrows beside the move list step through the current game, and the page promises a replay of finished ones.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.shareable-result
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Pages have a Share button for the game itself. Sharing a finished result is not described.
+
+Evidence: [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded)
+
+#### crazygames.skill-rating.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess game keeps a rating for the player and remembers it between visits.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free), [crazygames.doc.chess-multi](../rivals/CRAZYGAMES.md#crazygamesdocchess-multi)
+
+#### crazygames.leaderboards
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+A leaderboards page lists games with rankings and counts down to the end of the season. Each has friends, country and global lists; seasons start on Monday and trophies go to the best shares. Ranking needs an account.
+
+**Why.** One pattern across many games, with a weekly fresh start.
+
+Evidence: [crazygames.leaderboards-desktop.page](../rivals/CRAZYGAMES.md#crazygamesleaderboards-desktoppage), [crazygames.doc.boards](../rivals/CRAZYGAMES.md#crazygamesdocboards)
+
+#### crazygames.unrated-choice.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The page text does not separate rated from casual games.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.scheduled-tournaments
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Competition is a weekly leaderboard season; no events with a start time are described.
+
+Evidence: [crazygames.doc.boards](../rivals/CRAZYGAMES.md#crazygamesdocboards)
+
+#### crazygames.player-made-tournaments
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Players can invite friends into a room, but no tool for running an event is described.
+
+Evidence: [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer), [crazygames.doc.boards](../rivals/CRAZYGAMES.md#crazygamesdocboards)
+
+#### crazygames.game-history
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Recently played games are kept on the site, and a list of finished chess matches is not described.
+
+Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.personal-statistics
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The portal documents rankings and trophies per game but no page with totals or trends.
+
+Evidence: [crazygames.doc.boards](../rivals/CRAZYGAMES.md#crazygamesdocboards), [crazygames.doc.user](../rivals/CRAZYGAMES.md#crazygamesdocuser)
+
+#### crazygames.rules-teaching.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Rules in the menu are cards with a small board, arrows and one sentence per piece, starting with the king. Trying a move is not part of the first card.
+
+**Why.** Short and visual, though only to look at.
+
+Evidence: [crazygames.chess-menu-desktop.rules](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoprules), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.structured-lessons
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess page and the chess menu list play, puzzles, rules and analysis, no course.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free), [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu)
+
+#### crazygames.game-analysis.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+An analysis highlights errors and suggests better moves after a game.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.plain-language-review.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Analysis is described as highlighted errors and suggested moves. Whether it explains them in words is not said.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.in-game-assistant.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+There is a hint button and a question mark under the move list, and no character that advises.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.puzzle-library.chess
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-06-20
+
+Solve puzzles opens a position at once. No themes, levels or list to choose from appear on that screen.
+
+**Why.** Quick to start, but nothing can be chosen.
+
+Evidence: [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.puzzle-adaptive-difficulty.chess
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The screen shows a rank from Bronze IV and a value in points per puzzle. Whether harder ones follow a higher rank was not seen.
+
+Evidence: [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.puzzle-modes.chess
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+There is one way to play puzzles: the menu opens a position directly, without a timed or versus choice.
+
+Evidence: [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.daily-puzzle.chess
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The daily return is a six-day bonus of coins and bills. Neither the chess menu nor the puzzle screen has a puzzle of the day.
+
+Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.puzzle-hints
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+Chess puzzles have a hint button that carries a video icon, and puzzle games in the app sell hint and skip the same way.
+
+**Why.** Help is there, but costs a video each time.
+
+Evidence: [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles), [crazygames.store.1636658567.screen-10](../rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-10)
+
+#### crazygames.puzzle-completion-feedback.chess
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The reward of 543 points and the distance to the next rank are shown before solving. No puzzle was solved, so the closing message is unknown.
+
+Evidence: [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.puzzle-creation.chess
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The chess menu and puzzle screen have solving and sharing but no editor.
+
+Evidence: [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles)
+
+#### crazygames.streaks.chess
+
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-A phone game page is a clear card with two large buttons, play now and play with friends, above a bottom tab bar.
+A calendar grants 10 coins on day one and up to 100 coins and 5 bills on day six, with today ticked and tomorrow marked.
 
-**Why.** Both intents are one large tap on the game page; the board itself was not seen on a phone.
+**Why.** The next reward is clear, but the window interrupts the start of play.
 
-**Limits.** The in-game phone layout was not opened.
+Evidence: [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded)
 
-Evidence: [crazygames.chess-phone.chess](../rivals/CRAZYGAMES.md#crazygameschess-phonechess), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+#### crazygames.achievements
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Chess puzzles raise a rank from Bronze IV upwards at 10 000 points a step. Trophies for the top three and the best one, five and ten percent of a weekly ranking are kept on the account.
+
+**Why.** The next rank is visible, though many puzzles away.
+
+Evidence: [crazygames.chess-menu-desktop.puzzles](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles), [crazygames.doc.boards](../rivals/CRAZYGAMES.md#crazygamesdocboards)
+
+#### crazygames.board-appearance.chess
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+Design has tabs for figures and boards. One figure set is free, and every other set in view is locked behind a video.
+
+**Why.** Plenty to look at, but nearly everything is locked.
+
+Evidence: [crazygames.chess-menu-desktop.design](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopdesign)
+
+#### crazygames.sound-and-haptics
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+A sound button is part of the bar under every game, so the portal can mute any title.
+
+**Why.** One control in one place for every game.
+
+Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded)
+
+#### crazygames.dark-appearance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+The portal is dark everywhere with bright accents. No light choice was seen.
+
+**Why.** Consistent and calm, but there is no choice for those who prefer light.
+
+Evidence: [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+
+#### crazygames.language-support
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The login panel has a language button, and the app lists twenty-five languages.
+
+Evidence: [crazygames.account-desktop.login](../rivals/CRAZYGAMES.md#crazygamesaccount-desktoplogin), [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store)
+
+#### crazygames.in-game-chat.chess
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Beside the board are a smiley and a speech-bubble button for preset emotes, and the menu has a Chat entry that was not opened. Text chat can be switched off in the account.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.chess-menu-desktop.menu](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu), [crazygames.doc.multiplayer](../rivals/CRAZYGAMES.md#crazygamesdocmultiplayer), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.turn-notifications
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A bell shows news and friend requests, and friends are told when someone comes online or invites them. A your-turn alert is not described.
+
+Evidence: [crazygames.doc.privacy](../rivals/CRAZYGAMES.md#crazygamesdocprivacy), [crazygames.landing-desktop.landing](../rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding)
+
+#### crazygames.keyboard-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A keyboard button under each game shows its controls. Chess Free lists mouse and touch only.
+
+Evidence: [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded), [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.screen-reader-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The app listing declares no accessibility support, and no game was tried with assistive technology.
+
+Evidence: [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store)
+
+#### crazygames.colour-independence.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Pieces differ in outline as well as colour. The last move is shown only by a green tint on two squares.
+
+**Why.** Outlined pieces are easy to tell apart; the last move relies on colour alone.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.reduced-motion
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No setting for animation is mentioned in the account or parent pages, while the phone home plays a featured game by itself.
+
+Evidence: [crazygames.doc.privacy](../rivals/CRAZYGAMES.md#crazygamesdocprivacy), [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding)
+
+#### crazygames.reconnect-recovery
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Saved progress returns after a reload for games that use the portal storage. A reload during a chess game was not tried.
+
+Evidence: [crazygames.doc.account](../rivals/CRAZYGAMES.md#crazygamesdocaccount)
+
+#### crazygames.perceived-load-speed
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The page frame appears within two and a half seconds with a spinner in the game area. The chess board and its pop-ups followed within fifteen.
+
+**Why.** The frame is quick, while the game itself takes noticeably longer.
+
+**Limits.** Times are the waits of the recorded run, not measurements.
+
+Evidence: [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded)
+
+#### crazygames.error-clarity
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+An unknown address gives a clear message, a home button and popular games. A game that does not appear is another matter: the battleship area stayed black for sixteen seconds without a message.
+
+**Why.** Page errors are handled well, while a game that fails to load says nothing.
+
+**Limits.** The recorded browser may lack a graphics feature the game needs.
+
+Evidence: [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded), [crazygames.missing-desktop.missing](../rivals/CRAZYGAMES.md#crazygamesmissing-desktopmissing)
+
+Earlier (2026-12-22, partial): The battleship game area stayed black for sixteen seconds without a message, and a speech-bubble button for reporting a problem sits under it. An unknown address was opened.
+
+#### crazygames.wide-layout
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+On a wide screen the game takes about two thirds, with a column of other games and promotions at the right. A fullscreen button is under the game.
+
+**Why.** The board is large enough, though surrounded by promotion.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded)
+
+#### crazygames.paid-tier
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Purchases in the app cost from 2.49 dollars, and single games sell their own extras.
+
+Evidence: [crazygames.doc.app-store](../rivals/CRAZYGAMES.md#crazygamesdocapp-store), [crazygames.doc.parents](../rivals/CRAZYGAMES.md#crazygamesdocparents)
+
+#### crazygames.paywall-timing.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+No payment was asked for. Hints, undo and doubled coins show a video icon, and saving progress is what the login prompts promise.
+
+**Why.** Prices are marked with an icon, but the first offer comes before the first move.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [crazygames.computer-desktop.menu](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu)
+
+#### crazygames.board-direct-manipulation.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Pieces are dragged, or picked and placed with two presses.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.legal-move-guidance.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The page picture shows dots on the squares a chosen piece can reach. No own move was made in the recorded game.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free), [crazygames.chess-phone.chess](../rivals/CRAZYGAMES.md#crazygameschess-phonechess)
+
+#### crazygames.move-confirmation.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A move can be taken back with undo, which costs a video; no confirm step is described.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.motion-and-feedback.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The start and end squares of the last move are tinted, and the move appears in the list.
+
+**Why.** Enough to follow, but both squares have the same tint.
+
+Evidence: [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.board-annotation.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Arrows or marks are not among the listed features and were not tried.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.premove-or-queue.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Entering a move early is not among the listed features and was not tried.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.clock-options.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Online games run at bullet, blitz or rapid speed. The computer game showed no clock.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free), [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup)
+
+#### crazygames.rule-variants.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Handicap starts with fewer pieces are offered; other variants are not.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.player-counts
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Cards in the multiplayer list state the highest number of players, from two up to more than one hundred.
+
+**Why.** A group can see at once whether everybody fits.
+
+Evidence: [crazygames.with-friends-desktop.list](../rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist)
+
+#### crazygames.chess-opening-explorer.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No opening statistics are listed for the chess game.
+
+Evidence: [crazygames.doc.chess-free](../rivals/CRAZYGAMES.md#crazygamesdocchess-free)
+
+#### crazygames.fleet-placement.battleship
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The battleship game did not appear in the recorded browser, and its page text does not say how ships are placed.
+
+Evidence: [crazygames.battleship-desktop.loaded](../rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded), [crazygames.doc.battleship](../rivals/CRAZYGAMES.md#crazygamesdocbattleship)
+
+#### crazygames.battleship-turn-rules.battleship
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The battleship game adds an air strike and a drone to normal shots and spreads battles over islands with a captain level.
+
+Evidence: [crazygames.doc.battleship](../rivals/CRAZYGAMES.md#crazygamesdocbattleship)
+
+#### crazygames.realtime-responsiveness.pong
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No plain two-paddle game was found: a search for pong returns sixteen titles such as a clicker, a football and a defence game.
+
+Evidence: [crazygames.search-desktop.search](../rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch)
+
+#### crazygames.arcade-controls.pong
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No plain two-paddle game was found to try.
+
+Evidence: [crazygames.search-desktop.search](../rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch)
+
+#### crazygames.arcade-power-ups.pong
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The sixteen results for pong are variations with power-ups, characters or defence towers instead of the classic game.
+
+Evidence: [crazygames.search-desktop.search](../rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch)
+
+#### crazygames.phone-layout
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+Browsing pages fold into cards with a bottom bar, and a started game takes the whole phone screen under a thin bar with Exit and Invite.
+
+**Why.** The jump from page to full-screen game suits a phone; the thin bar is the only thing it costs.
+
+Evidence: [crazygames.landing-phone.landing](../rivals/CRAZYGAMES.md#crazygameslanding-phonelanding), [crazygames.chess-play-phone.board](../rivals/CRAZYGAMES.md#crazygameschess-play-phoneboard)
 
 ## Flows
 
@@ -172,29 +932,31 @@ Evidence: [crazygames.chess-phone.chess](../rivals/CRAZYGAMES.md#crazygameschess
 
 **Reach a computer game on the portal**
 
-play-computer · chess · verified · 3 steps · 2026-12-21
+play-computer · chess · verified · 4 steps · 2026-12-22
 
-Get to a playable chess position.
+Get to a playable chess position from the game page.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Open the chess page | Board against a computer appears | [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading) |
-| 2 | player | Wait | Daily reward calendar covers it | [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded) |
-| 3 | player | Close the popups | Another coin offer, then the board with the computer move | [crazygames.computer-desktop.menu](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu) [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup) |
+| 1 | player | Open the chess page. | A spinner fills the game area under a sign-up line. | [crazygames.chess-desktop.loading](../rivals/CRAZYGAMES.md#crazygameschess-desktoploading) |
+| 2 | player | Wait. | A six-day bonus calendar covers the game. | [crazygames.chess-desktop.loaded](../rivals/CRAZYGAMES.md#crazygameschess-desktoploaded) |
+| 3 | player | Close the calendar. | A second window grants 310 coins and offers to double them for a video. | [crazygames.computer-desktop.menu](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu) |
+| 4 | player | Close the second window. | A game is already running and the opponent has moved. | [crazygames.computer-desktop.computer-setup](../rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup) |
 
-**Complete when.** A game against the computer was on screen; the player did not move a piece.
+**Complete when.** It is the turn of the player in a game that nobody asked to start.
 
 **What works**
 
-- No setup needed.
+- No setup and no launch button.
 
 **Friction**
 
-- Stacked reward popups and a sign-up banner.
+- Two pop-ups before the first move.
+- Side and opponent are chosen without asking.
 
 **Limits**
 
-- Popups were closed with fixed-position taps; no chess move was made.
+- No move was made by the player.
 
 ### crazygames.flow.friends
 
@@ -220,124 +982,579 @@ Find how two people on separate devices start a game.
 
 - Friends need an account.
 
+### crazygames.flow.account-panel
+
+**Open the login and sign-up panel**
+
+create-account · any game · verified · 1 steps · 2026-12-22
+
+Move from guest to a kept identity.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses Log in at the top right. | One panel slides in with Google, Facebook, Apple and an email field for both login and sign-up. | [crazygames.account-desktop.login](../rivals/CRAZYGAMES.md#crazygamesaccount-desktoplogin) |
+
+**Complete when.** The panel is open; nothing was entered.
+
+**What works**
+
+- Login and sign-up are one step, so nobody has to know which they need.
+- A link for kids and one for parents stand on the same panel.
+
+**Friction**
+
+- The panel itself gives no reason to sign up.
+
+**Limits**
+
+- No email address was typed.
+
+### crazygames.flow.daily-bonus
+
+**Meet the daily bonus calendar**
+
+return-daily · chess · verified · 2 steps · 2026-12-22
+
+Have a reason to come back tomorrow.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Starts the chess game on a phone. | A calendar covers the game: today is ticked and the coins grow each day. | [crazygames.chess-play-phone.bonus](../rivals/CRAZYGAMES.md#crazygameschess-play-phonebonus) |
+| 2 | player | Closes it and a second reward window. | The board is ready for the first move. | [crazygames.chess-play-phone.board](../rivals/CRAZYGAMES.md#crazygameschess-play-phoneboard) |
+
+**Complete when.** The first reward is credited without a press.
+
+**What works**
+
+- Tomorrow and its larger reward are named clearly.
+
+**Friction**
+
+- Two windows stand between the player and the board on every first start.
+- The reward is currency, not a challenge.
+
+**Limits**
+
+- A visit on the following day was not made.
+
+### crazygames.flow.design-tab
+
+**Look for other pieces and boards**
+
+customize-board · chess · verified · 1 steps · 2026-12-22
+
+Change the look of the board.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Opens Design in the chess menu. | Tabs for figures and boards; one set is free, the others carry a lock and a video sign. | [crazygames.chess-menu-desktop.design](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktopdesign) |
+
+**Complete when.** Only the free set can be used at once; nothing was unlocked.
+
+**What works**
+
+- Pieces and boards are chosen separately, with pictures.
+
+**Friction**
+
+- Nearly every choice asks for a video first.
+
+**Limits**
+
+- No video was watched, so the change itself was not seen.
+
+### crazygames.flow.rules-cards
+
+**Turn through the rules cards**
+
+learn-the-rules · chess · verified · 1 steps · 2026-12-22
+
+Learn how the pieces move.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses Rules in the chess menu. | A card with a small board, arrows and one sentence for the king, and an arrow to the next card. | [crazygames.chess-menu-desktop.rules](../rivals/CRAZYGAMES.md#crazygameschess-menu-desktoprules) |
+
+**Complete when.** The cards can be read before a game.
+
+**What works**
+
+- One picture and one sentence at a time is easy to take in.
+
+**Friction**
+
+- Reading only: the player never tries a move, and the menu has to be found first.
+
+**Limits**
+
+- Only the first card was opened.
+
 ## Evidence
+
+#### crazygames.account-desktop.login
+
+**Sign-in dialog**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:06:35Z · [source](https://www.crazygames.com/)
+
+Log in or sign up panel from the right with Google, Facebook and Apple buttons, an email field, a language button and footer links to a kids site and information for parents.
+
+![Sign-in dialog](../../../docs/competitive-intelligence/images/crazygames-7bd5812857377b22.webp)
+
+#### crazygames.battleship-desktop.loaded
+
+**Battleship page**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:06:56Z · [source](https://www.crazygames.com/game/battleship-coolgames)
+
+Battleship page after sixteen seconds: the game area is still black, with no message. The usual bar of buttons, advertising and other games surround it.
+
+![Battleship page](../../../docs/competitive-intelligence/images/crazygames-ba529fb45d27dcd1.webp)
 
 #### crazygames.chess-desktop.loaded
 
 **Daily bonus popup over the game**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:05Z · [source](https://www.crazygames.com/game/chess-free)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:07:26Z · [source](https://www.crazygames.com/game/chess-free)
 
-After a few more seconds a six-day daily reward calendar covers the game and must be closed.
+Fifteen seconds in, a six-day daily bonus calendar with coins and bills covers the game and must be closed before playing.
 
-Image withheld (sha256 `ab216b0aab14`)
+![Daily bonus popup over the game](../../../docs/competitive-intelligence/images/crazygames-ab216b0aab149e09.webp)
 
 #### crazygames.chess-desktop.loading
 
-**Board ready almost immediately**
+**Game page while loading**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:52Z · [source](https://www.crazygames.com/game/chess-free)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:07:13Z · [source](https://www.crazygames.com/game/chess-free)
 
-Within a few seconds the chess game already shows a board against a named computer opponent, with a dismissible sign-up banner over it and ads around.
+Two and a half seconds in, the embed still shows a spinner under a banner asking to sign up to keep progress. Around it: invite friends, like, save, cloud-save warning, feedback, keyboard, phone, sound and fullscreen icons, promotion banners and other games.
 
-Image withheld (sha256 `ea3e64405334`)
+![Game page while loading](../../../docs/competitive-intelligence/images/crazygames-e84e4c0b1bc407f0.webp)
+
+#### crazygames.chess-menu-desktop.design
+
+**Pieces and boards**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:14:25Z · [source](https://www.crazygames.com/game/chess-free)
+
+Board settings with tabs for figures and boards. One set of figures is free; the other visible ones carry a lock and a video icon, above them a balance of zero green bills.
+
+![Pieces and boards](../../../docs/competitive-intelligence/images/crazygames-d2915f468c8f5cf2.webp)
+
+#### crazygames.chess-menu-desktop.leave
+
+**Leaving a running game**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:11:02Z · [source](https://www.crazygames.com/game/chess-free)
+
+The house button opens Finish the game with No and Yes over the blurred board.
+
+![Leaving a running game](../../../docs/competitive-intelligence/images/crazygames-9f31a54fea8aefc2.webp)
+
+#### crazygames.chess-menu-desktop.menu
+
+**Chess menu**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:12:10Z · [source](https://www.crazygames.com/game/chess-free)
+
+Chess menu with two columns: play with computer, play online, play online with friends, play together and solve puzzles; and shop, bonuses, rules, profile, leaders, design and chat, with a gear below.
+
+![Chess menu](../../../docs/competitive-intelligence/images/crazygames-3ab47fd5c5578057.webp)
+
+#### crazygames.chess-menu-desktop.puzzles
+
+**Solve puzzles**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:12:21Z · [source](https://www.crazygames.com/game/chess-free)
+
+A chess puzzle opened straight from the menu: an endgame with the white king in check marked red, rank Bronze IV at 0 points with 10 000 needed for the next, 543 points for solving, and buttons to restart, get a hint for a video, give up and share.
+
+![Solve puzzles](../../../docs/competitive-intelligence/images/crazygames-b53336d5567c2585.webp)
+
+#### crazygames.chess-menu-desktop.rules
+
+**Rules cards**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:13:44Z · [source](https://www.crazygames.com/game/chess-free)
+
+Rules as a series of cards: a small board with arrows for the king, one sentence that it moves one square in any direction, and arrows to the next card.
+
+![Rules cards](../../../docs/competitive-intelligence/images/crazygames-8446d0c301de399e.webp)
+
+#### crazygames.chess-menu-desktop.together
+
+**One device for two**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:15:05Z · [source](https://www.crazygames.com/game/chess-free)
+
+A question asks whether to use the app as a board to play together, with Yes and No.
+
+![One device for two](../../../docs/competitive-intelligence/images/crazygames-992a3ec381b22d41.webp)
+
+#### crazygames.chess-menu-desktop.welcome-back
+
+**Second visit**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:11:36Z · [source](https://www.crazygames.com/game/chess-free)
+
+On a second visit a card says Welcome back and asks to log in to save progress, with Continue as guest and Login now, over the hidden chess menu.
+
+![Second visit](../../../docs/competitive-intelligence/images/crazygames-ce9bee70236eff30.webp)
+
+#### crazygames.chess-opponents-desktop.opponents
+
+**Computer opponents**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T05:18:24Z · [source](https://www.crazygames.com/game/chess-free)
+
+Choice of opponent: twenty-one computer players with invented names and portraits, rated in steps from 100 to 3000. The one rated 300 is outlined.
+
+![Computer opponents](../../../docs/competitive-intelligence/images/crazygames-a2a50b49dee051a9.webp)
 
 #### crazygames.chess-phone.chess
 
 **Phone game page**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:26:16Z · [source](https://www.crazygames.com/game/chess-free)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:07:38Z · [source](https://www.crazygames.com/game/chess-free)
 
 On a phone the game page is a card with rating, a Play now button, a separate Play with friends button and like, save and share actions.
 
-Image withheld (sha256 `114df7511486`)
+![Phone game page](../../../docs/competitive-intelligence/images/crazygames-ca9d85a44eae3201.webp)
+
+#### crazygames.chess-play-phone.board
+
+**Phone chess board**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:15:55Z · [source](https://www.crazygames.com/game/chess-free)
+
+The phone board uses the full width edge to edge, with the move list and the opponent above, and home, resign flag, undo for a video, hint for a video and settings in one row at the bottom. Both last squares are tinted.
+
+![Phone chess board](../../../docs/competitive-intelligence/images/crazygames-b1bdbb2e5bf0a31c.webp)
+
+#### crazygames.chess-play-phone.bonus
+
+**Daily bonus on a phone**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:15:39Z · [source](https://www.crazygames.com/game/chess-free)
+
+Play now opens the game across the whole phone screen, where a daily bonus calendar must be closed first: day one is ticked and the rewards grow each day. A thin bar on top holds Exit and Invite.
+
+![Daily bonus on a phone](../../../docs/competitive-intelligence/images/crazygames-5075460615c3465b.webp)
 
 #### crazygames.computer-desktop.bonus
 
-**Reward popup offering an ad to double**
+**Daily bonus calendar**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:36Z · [source](https://www.crazygames.com/game/chess-free)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:00Z · [source](https://www.crazygames.com/game/chess-free)
 
-A popup grants coins and offers to double them by watching a video.
+The daily bonus calendar over the freshly loaded game, day one ticked, larger coin and bill amounts shown for the following five days.
 
-Image withheld (sha256 `09f6d2d15566`)
+![Daily bonus calendar](../../../docs/competitive-intelligence/images/crazygames-87dedfc7ece41dcc.webp)
 
 #### crazygames.computer-desktop.computer-setup
 
 **Game against the computer**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:54Z · [source](https://www.crazygames.com/game/chess-free)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:18Z · [source](https://www.crazygames.com/game/chess-free)
 
-The board shows the computer move, move list, opponent name, flip, undo and hint buttons with video icons, resign and emotes.
+A game against a computer opponent with a person-like name, already begun with white at the top: move list, flip board, shop, undo and hint buttons with video icons, question mark, resign flag, avatars and emote buttons.
 
-Image withheld (sha256 `3071c467cb46`)
+![Game against the computer](../../../docs/competitive-intelligence/images/crazygames-5401866aaa8137b1.webp)
 
 #### crazygames.computer-desktop.menu
 
 **Second reward popup over the board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:43Z · [source](https://www.crazygames.com/game/chess-free)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:07Z · [source](https://www.crazygames.com/game/chess-free)
 
-After closing the calendar another coin popup appears over the started board, again offering to double it with a video.
+After the calendar closes, a second popup grants 310 coins over a blurred board that has already started, with a button to double the amount by watching a video.
 
-Image withheld (sha256 `5b81b085c71e`)
+![Second reward popup over the board](../../../docs/competitive-intelligence/images/crazygames-3f44553bd8a65182.webp)
+
+#### crazygames.doc.account
+
+**Developer rules: accounts**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://docs.crazygames.com/requirements/account-integration)
+
+Guests always allowed, one login everywhere, and progress merging only when no cloud save exists.
+
+#### crazygames.doc.ads
+
+**Developer rules: advertising**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://docs.crazygames.com/requirements/ads)
+
+At most one mid-game video in three minutes, optional rewarded videos with an icon and no ads before real play.
+
+#### crazygames.doc.app-store
+
+**App Store page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/crazygames/id1636658567)
+
+Offline downloads, sync, 25 languages, purchases from 2.49 dollars and a 4.7 average from about 30,000 ratings.
+
+#### crazygames.doc.battleship
+
+**Battleship page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.crazygames.com/game/battleship-coolgames)
+
+Island campaign, captain level and special weapons such as an air strike and a drone.
+
+#### crazygames.doc.boards
+
+**Developer guide: leaderboards**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://docs.crazygames.com/sdk/leaderboards)
+
+Friends, country and global lists, weekly seasons and trophies for the best shares.
+
+#### crazygames.doc.chess-free
+
+**Chess Free page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.crazygames.com/game/chess-free)
+
+Eighteen levels, handicaps, online and same-screen play, three clock speeds, analysis, saved rating, customisation and emotes.
+
+#### crazygames.doc.chess-multi
+
+**Chess Online Multiplayer page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.crazygames.com/game/chess-online-multiplayer)
+
+Friend or computer opponent, Elo rating and a coin shop for boards.
+
+#### crazygames.doc.multiplayer
+
+**Developer rules: multiplayer**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://docs.crazygames.com/requirements/multiplayer)
+
+Instant joining from an invite, friends rooms and chat rules.
+
+#### crazygames.doc.parents
+
+**Information for parents**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.crazygames.com/information-for-parents)
+
+Age limits, the separate children site, chat, purchases and advertising.
+
+#### crazygames.doc.privacy
+
+**Privacy policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.crazygames.com/privacy-policy)
+
+Profile visibility, friends, notifications and sign-in data.
+
+#### crazygames.doc.user
+
+**Developer guide: user module**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://docs.crazygames.com/sdk/user)
+
+Sign-in prompt, friends list and account link for games.
 
 #### crazygames.friends-desktop.friends
 
 **Friends panel for a guest**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:05Z · [source](https://www.crazygames.com/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:30Z · [source](https://www.crazygames.com/)
 
 The header friends button opens a side panel that asks for a free account to add friends, compare scores and invite others.
 
-Image withheld (sha256 `3e4f9c18e29a`)
+![Friends panel for a guest](../../../docs/competitive-intelligence/images/crazygames-acfc128bced1389c.webp)
 
 #### crazygames.landing-desktop.landing
 
 **Portal home with mood shortcuts and offline banner**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:14Z · [source](https://www.crazygames.com/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:39Z · [source](https://www.crazygames.com/)
 
-A search bar and icon rail above mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and ranked rows of games.
+A search bar and icon rail around mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and rows of top games for the visitor country and featured games.
 
-Image withheld (sha256 `6d30142570b1`)
+![Portal home with mood shortcuts and offline banner](../../../docs/competitive-intelligence/images/crazygames-787cc720d1c4842b.webp)
 
 #### crazygames.landing-phone.landing
 
 **Phone home with tab bar**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:27:22Z · [source](https://www.crazygames.com/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:08:49Z · [source](https://www.crazygames.com/)
 
 Mood cards, a dismissible offline app banner, an autoplaying featured game and a bottom bar of home, search, my games and login.
 
-Image withheld (sha256 `e0d89c1969ba`)
+![Phone home with tab bar](../../../docs/competitive-intelligence/images/crazygames-afc52b51988fc861.webp)
+
+#### crazygames.leaderboards-desktop.page
+
+**Leaderboard games**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:08:57Z · [source](https://www.crazygames.com/leaderboards)
+
+Leaderboards page: a countdown to the season end, a line about competing on friends, country and global lists, a sort menu, and a grid of games that carry leaderboards, chess among them.
+
+![Leaderboard games](../../../docs/competitive-intelligence/images/crazygames-912c09ec0b4d6a04.webp)
+
+#### crazygames.missing-desktop.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:16:03Z · [source](https://www.crazygames.com/game/no-such-game-here)
+
+An unknown game address shows game over in large letters, one sentence of explanation, a go back home button and a row of popular games, inside the normal site frame.
+
+![Unknown address](../../../docs/competitive-intelligence/images/crazygames-ab05c103203717a7.webp)
 
 #### crazygames.search-desktop.search
 
 **Search overlay for pong**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:34Z · [source](https://www.crazygames.com/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:09:10Z · [source](https://www.crazygames.com/)
 
 A full-screen overlay shows a result count and titled cards with genre; matches include clicker, soccer, defence and unrelated titles rather than a classic Pong.
 
-Image withheld (sha256 `c2140ea7c85d`)
+![Search overlay for pong](../../../docs/competitive-intelligence/images/crazygames-5fcd9a3673934262.webp)
+
+#### crazygames.store.1636658567.screen-1
+
+**Grid of games on a phone**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+Phone catalogue as a dense grid of square game pictures, some with a badge in the corner.
+
+![Grid of games on a phone](../../../docs/competitive-intelligence/images/crazygames-662c557a929539b3.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-10
+
+**Line puzzle with cloud save**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+A line drawing puzzle at level 10 with an Exit button, a cloud mark showing that progress is saved, and hint and skip buttons with video icons.
+
+![Line puzzle with cloud save](../../../docs/competitive-intelligence/images/crazygames-853264f5602076e5.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-2
+
+**Choosing games for offline play**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+Offline list in the app: games such as Ragdoll Archers with check boxes to choose which ones to keep on the device.
+
+![Choosing games for offline play](../../../docs/competitive-intelligence/images/crazygames-97144559ec90964c.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-3
+
+**Collage of games**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+Collage of scenes from three action games; no controls of the app itself are visible.
+
+![Collage of games](../../../docs/competitive-intelligence/images/crazygames-80e90adf6888982d.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-4
+
+**Tile matching puzzle**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+A tile matching puzzle in play on a phone, with a board of pictured tiles and a tray for collected ones.
+
+![Tile matching puzzle](../../../docs/competitive-intelligence/images/crazygames-825ffcc0d1db6a6b.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-5
+
+**Racing artwork**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+Racing car artwork without any interface of the app or a game.
+
+![Racing artwork](../../../docs/competitive-intelligence/images/crazygames-aa72d5b7ded92503.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-6
+
+**Friends online with Join buttons**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+Friends panel: people already in the player lobby at the top, then thirteen friends online with the game each one is playing and a Join or Play button.
+
+![Friends online with Join buttons](../../../docs/competitive-intelligence/images/crazygames-dd1c4b1711b61ef6.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-7
+
+**One game on two devices**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+The same game shown on a laptop and a phone to illustrate shared progress.
+
+![One game on two devices](../../../docs/competitive-intelligence/images/crazygames-65e5394eb4215655.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-8
+
+**App home**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+App home: a featured game with a Play button, a grid of titled games, friends and bell icons above and a bottom bar with Home, Search, My games and You.
+
+![App home](../../../docs/competitive-intelligence/images/crazygames-52d17905d69f2f1e.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### crazygames.store.1636658567.screen-9
+
+**Screw puzzle**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:51Z · [source](https://apps.apple.com/us/app/id1636658567)
+
+A screw puzzle at level 4, with coloured plates held by screws.
+
+![Screw puzzle](../../../docs/competitive-intelligence/images/crazygames-876ef401e15321e7.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### crazygames.two-player-desktop.two-player
 
 **Multiplayer mode chooser**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:41Z · [source](https://www.crazygames.com/multiplayer)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:09:18Z · [source](https://www.crazygames.com/multiplayer)
 
 A two-player link first asks which kind of multiplayer: online against random players, online with friends on separate devices, or local on one device.
 
-Image withheld (sha256 `5e4dd1dc96c8`)
+![Multiplayer mode chooser](../../../docs/competitive-intelligence/images/crazygames-bd7c2a76e3b00195.webp)
 
 #### crazygames.with-friends-desktop.list
 
 **Online with friends list**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:54Z · [source](https://www.crazygames.com/multiplayer)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:09:31Z · [source](https://www.crazygames.com/multiplayer)
 
 The friends tab lists games with player limits and genre, mode tabs on top and a how to play with friends link.
 
-Image withheld (sha256 `8a2cc2e63479`)
+![Online with friends list](../../../docs/competitive-intelligence/images/crazygames-4a731a2d9f8e912f.webp)

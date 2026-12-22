@@ -7,7 +7,10 @@ import {
   SUITS,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
-import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
+import {
+  cardsPerPass,
+  limitReached,
+} from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -113,10 +116,7 @@ export function tableSeats(
   const near = seatOfSide(board.orientation);
   const trick = currentTrick(position);
   const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
-  const points =
-    view.dealPoints && position.phase !== 'pass'
-      ? takenPoints(position)
-      : undefined;
+  const points = view.dealPoints ? takenPoints(position) : undefined;
   const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {
@@ -189,7 +189,9 @@ function finalResult(position: HeartsPosition, nameOf: GamePlayerName): string {
 function lastDeal(position: HeartsPosition, nameOf: GamePlayerName): string {
   if (position.last === null || position.plays.length > 0) return '';
   const added = namedScores(position.last, nameOf);
-  return t`Last deal added: ${added}.`;
+  return limitReached(position.scores, positionRules(position))
+    ? t`Tied for the lowest score, so play goes on. Last deal added: ${added}.`
+    : t`Last deal added: ${added}.`;
 }
 
 function playerName(side: GameSide, nameOf: GamePlayerName): string {

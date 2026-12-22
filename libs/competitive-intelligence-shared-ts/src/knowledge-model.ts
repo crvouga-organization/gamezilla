@@ -51,23 +51,15 @@ export const taxonomySchema = z.strictObject({
   features: z.array(featureSchema).min(1),
 });
 
-const imageSchema = z.discriminatedUnion('storage', [
-  z.strictObject({
-    storage: z.literal('repository'),
-    path: z
-      .string()
-      .regex(
-        /^docs\/(?:ui-inspo|competitive-intelligence\/images)\/[a-z0-9][a-z0-9.-]*$/
-      ),
-    sha256: digest,
-    dhash: visualHash.nullable(),
-  }),
-  z.strictObject({
-    storage: z.literal('withheld'),
-    sha256: digest,
-    dhash: visualHash,
-  }),
-]);
+const imageSchema = z.strictObject({
+  path: z
+    .string()
+    .regex(
+      /^docs\/competitive-intelligence\/images\/[a-z0-9-]+\.(?:webp|mp4)$/
+    ),
+  sha256: digest,
+  dhash: visualHash.nullable(),
+});
 
 const evidenceSchema = z.strictObject({
   id: dottedId,
@@ -187,7 +179,7 @@ const gapSchema = z.strictObject({
     'not-yet-explored',
   ]),
   detail: sentence,
-  features: z.array(slug).max(30),
+  features: z.array(slug).max(120),
   recordedAt: instant,
 });
 
@@ -216,9 +208,14 @@ export const competitorSchema = z.strictObject({
     innovation: rating,
     reason: sentence,
   }),
+  audience: z.strictObject({
+    storeRatings: z.number().int().min(0).nullable(),
+    androidDownloads: z.number().int().min(0).nullable(),
+    siteRank: z.number().int().positive().nullable(),
+    exception: sentence.nullable(),
+    measuredAt: instant,
+  }),
   access: z.strictObject({
-    images: z.enum(['repository', 'withheld']),
-    imageReason: sentence,
     automation: z.enum(['allowed', 'manual-only']),
     note: sentence,
   }),
@@ -277,6 +274,20 @@ export const opportunitiesSchema = z.strictObject({
   ),
 });
 
+const decisionSchema = z.strictObject({
+  feature: slug,
+  game: slug.nullable(),
+  choice: z.enum(['fix', 'fixed', 'leave']),
+  reason: sentence,
+  revisit: sentence.nullable(),
+  pullRequests: z.array(z.number().int().positive()).max(12),
+  decidedAt: instant,
+});
+
+export const decisionsSchema = z.strictObject({
+  decisions: z.array(decisionSchema),
+});
+
 export const procedureSchema = z.strictObject({
   purpose: sentence,
   rules: z.array(sentence).min(1),
@@ -295,6 +306,8 @@ export type Flow = z.infer<typeof flowSchema>;
 export type Competitor = z.infer<typeof competitorSchema>;
 export type Ours = z.infer<typeof oursSchema>;
 export type Opportunities = z.infer<typeof opportunitiesSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
+export type Decisions = z.infer<typeof decisionsSchema>;
 export type Procedure = z.infer<typeof procedureSchema>;
 
 export type Knowledge = {
@@ -304,6 +317,7 @@ export type Knowledge = {
   readonly competitors: readonly Competitor[];
   readonly ours: Ours;
   readonly opportunities: Opportunities;
+  readonly decisions: Decisions;
   readonly candidates: Candidates;
   readonly changes: Changes;
   readonly runs: readonly Run[];

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -49,6 +51,38 @@ function countdownFollowsDeadline() {
   flush();
   view.unmount();
   expect(clock.pendingOneShotCount()).toBe(0);
+}
+
+function countdownKeepsOneBoxForEveryWording() {
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <GameCountdown
+        label="Make your first move"
+        expiredLabel="Reconnect to check the result"
+        labelRoom={[
+          'Make your first move',
+          'Waiting for the first move',
+          'Reconnect to check the result',
+        ]}
+        deadline={2600}
+      />
+    </ClockProvider>
+  ));
+  const label = view.getByText('Make your first move');
+  const reserved = Array.from(
+    label.parentElement?.querySelectorAll('[data-reserve]') ?? []
+  );
+  expect(reserved.map((el) => el.getAttribute('data-reserve'))).toEqual([
+    'Make your first move',
+    'Waiting for the first move',
+    'Reconnect to check the result',
+  ]);
+  for (const el of [label, ...reserved]) {
+    expect(el.classList.contains('col-start-1')).toBe(true);
+    expect(el.classList.contains('row-start-1')).toBe(true);
+  }
+  view.unmount();
 }
 
 function exampleComposesRadioChoices() {
@@ -192,4 +226,50 @@ describe('game presentation contracts', () => {
     'a command is silent when the board answers it and tells its success in a toast otherwise',
     commandsSaySuccessOnlyWhenAsked
   );
+});
+
+// regression: first-move-countdown-resizes-between-wordings
+test(
+  'countdown wordings share one cell so the box never resizes',
+  countdownKeepsOneBoxForEveryWording
+);
+
+// regression: first-move-countdown-label-resizes-between-wordings
+test('the visible countdown wording fills its cell so its own box never resizes', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, '../../game-ui-client-ts/src/game-ui.module.css'),
+    'utf8'
+  );
+  expect(css).toMatch(/\.countdownLabel \{[^}]*justify-items: stretch;/);
+});
+
+// regression: first-move-countdown-text-mutates-in-place
+test('changing countdown wording replaces its element instead of shifting centered text in place', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  const [label, setLabel] = createSignal('Make your first move');
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <GameCountdown
+        label={label()}
+        expiredLabel="Checking result…"
+        labelRoom={[
+          'Make your first move',
+          'Waiting for the first move',
+          'Checking result…',
+        ]}
+        deadline={3100}
+      />
+    </ClockProvider>
+  ));
+  const initial = view.getByText('Make your first move');
+  clock.advance(1000);
+  flush();
+  expect(view.getByText('Make your first move')).toBe(initial);
+  setLabel('Waiting for the first move');
+  flush();
+  const switched = view.getByText('Waiting for the first move');
+  expect(switched).not.toBe(initial);
+  expect(switched.classList.contains('col-start-1')).toBe(true);
+  expect(switched.classList.contains('row-start-1')).toBe(true);
+  view.unmount();
 });

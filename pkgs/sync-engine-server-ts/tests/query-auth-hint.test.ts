@@ -2,8 +2,16 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
+import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
+import type { SyncSqlVariables } from '@pkgs/sync-engine-server-ts/resolve-request-sql';
+import { createSharedQueryCache } from '@pkgs/sync-engine-server-ts/run-query';
 import type { SyncAppAuth } from '@pkgs/sync-engine-server-ts/sync-app-auth';
+import {
+  mountQueryRoutes,
+  type QueryBatchDbWrapOptions,
+} from '@pkgs/sync-engine-server-ts/sync-app-query-routes';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
@@ -12,6 +20,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@pkgs/sync-engine-shared-ts/v2';
+import { Hono } from 'hono';
 import * as z from 'zod';
 import { openGamesDb } from './result-query-fixture';
 
@@ -157,6 +166,167 @@ test('POST /query discards mismatched or rejected speculative reads without leak
     const rejected = await post();
     expect(rejected.status).toBe(401);
     expect(truncated).toEqual([]);
+  } finally {
+    await rawDb.disconnect();
+  }
+});
+
+type OverlapHarnessState = {
+  allow: boolean;
+  groupedRuns: number;
+  singleReads: number;
+};
+
+function buildOverlapQueries(state: OverlapHarnessState) {
+  const gatedEntity = defineQuery({
+    name: 'gatedEntity',
+    limit: 1,
+    sharedCacheTopic: 'topic:shared-auth',
+    async authorize(ctx) {
+      await ctx.db.query(sql`SELECT id FROM games`);
+      return state.allow;
+    },
+    async run(ctx) {
+      state.singleReads += 1;
+      if (!state.allow)
+        throw new Error('denied speculative read must not leak');
+      return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+    },
+  });
+  const gatedGrouped = defineQuery({
+    name: 'gatedGrouped',
+    params: z.object({ tag: z.string() }),
+    async authorize(ctx) {
+      await ctx.db.query(sql`SELECT id FROM games`);
+      return state.allow;
+    },
+    async runMany(ctx, list) {
+      state.groupedRuns += 1;
+      if (!state.allow) throw new Error('denied grouped read must not leak');
+      const rows = await ctx.db.query(sql`SELECT id FROM games`);
+      return list.map(() => ({ games: rows }));
+    },
+    async run(ctx) {
+      return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+    },
+  });
+  const gatedResult = defineQuery({
+    name: 'gatedResult',
+    result: z.number(),
+    sources: ['games'],
+  });
+  const gatedResultRunner = implementQuery(gatedResult, {
+    singleStatement: true,
+    async authorize(ctx) {
+      await ctx.db.query(sql`SELECT id FROM games`);
+      return state.allow;
+    },
+    async run(ctx) {
+      if (!state.allow) throw new Error('denied result read must not leak');
+      const rows = await ctx.db.query(sql`SELECT id FROM games`);
+      return rows.length;
+    },
+  });
+  return {
+    queries: queryRegistry([gatedEntity, gatedGrouped, gatedResult]),
+    runners: resultRunnerRegistry([gatedResultRunner]),
+  };
+}
+
+async function openAuthorizedOverlapHarness() {
+  const rawDb = await openGamesDb();
+  await rawDb.run(sql`INSERT INTO games (id) VALUES (${'g-1'})`);
+  await rawDb.run(sql`
+    CREATE TABLE IF NOT EXISTS sync_engine_topic_seq (
+      id TEXT PRIMARY KEY,
+      n INTEGER NOT NULL,
+      deleted_at TEXT
+    )
+  `);
+  await rawDb.run(sql`
+    INSERT INTO sync_engine_topic_seq (id, n) VALUES (${'topic:shared-auth'}, ${1})
+  `);
+  const tracker = wrapWaveCounter(rawDb);
+  const cache = createSharedQueryCache();
+  const state: OverlapHarnessState = {
+    allow: true,
+    groupedRuns: 0,
+    singleReads: 0,
+  };
+  const truncated: string[] = [];
+  const { queries, runners } = buildOverlapQueries(state);
+  const wrapCalls: (QueryBatchDbWrapOptions | undefined)[] = [];
+  const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
+  const app = new Hono<{ Variables: SyncSqlVariables }>();
+  mountQueryRoutes(app, {
+    resolveAuth: async () => ALICE_AUTH,
+    resolveAuthHint: () => ALICE_AUTH,
+    getSql: () => tracker.db,
+    queries,
+    runners,
+    sharedQueryCache: cache,
+    onQueryTruncated: (clip) => truncated.push(clip.queryName),
+    wrapQueryBatchDb: (db, options) => {
+      wrapCalls.push(options);
+      return db;
+    },
+    now: time.clock.now,
+    nextCheckpoint: () => '1',
+  });
+  const postBatch = (items: readonly { name: string; params: unknown }[]) =>
+    app.request('http://test/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({ queries: items }),
+    });
+  return { rawDb, tracker, cache, state, truncated, wrapCalls, postBatch };
+}
+
+test('authorized entity, grouped, and singleStatement result queries overlap read-only SQL with authorize in 1 wave and stay silent on denial or warm cache', async () => {
+  const { rawDb, tracker, cache, state, truncated, wrapCalls, postBatch } =
+    await openAuthorizedOverlapHarness();
+  try {
+    tracker.resetWaves();
+    const okRes = await postBatch([
+      { name: 'gatedEntity', params: {} },
+      { name: 'gatedGrouped', params: { tag: 'a' } },
+      { name: 'gatedGrouped', params: { tag: 'b' } },
+      { name: 'gatedResult', params: {} },
+    ]);
+    expect(okRes.status).toBe(200);
+    expect(tracker.getWaves()).toBe(1);
+    expect(state.groupedRuns).toBe(1);
+    expect(state.singleReads).toBe(1);
+    expect(wrapCalls[0]).toEqual({ batchSize: 4 });
+
+    tracker.resetWaves();
+    const warmRes = await postBatch([{ name: 'gatedEntity', params: {} }]);
+    expect(warmRes.status).toBe(200);
+    expect(tracker.getWaves()).toBe(1);
+    expect(state.singleReads).toBe(1);
+
+    state.allow = false;
+    cache.clear();
+    truncated.length = 0;
+    const deniedRes = await postBatch([
+      { name: 'gatedEntity', params: {} },
+      { name: 'gatedGrouped', params: { tag: 'a' } },
+      { name: 'gatedResult', params: {} },
+    ]);
+    expect(deniedRes.status).toBe(200);
+    const deniedBody = z
+      .object({ responses: z.array(z.object({ status: z.string() })) })
+      .parse(await deniedRes.json());
+    expect(deniedBody.responses.map((r) => r.status)).toEqual([
+      'denied',
+      'denied',
+      'denied',
+    ]);
+    expect(truncated).toEqual([]);
+    expect(cache.get('default\0gatedEntity\0{}')).toBeUndefined();
   } finally {
     await rawDb.disconnect();
   }

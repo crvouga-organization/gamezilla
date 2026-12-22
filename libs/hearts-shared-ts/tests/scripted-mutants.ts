@@ -6,6 +6,7 @@ import {
 const cards = 'libs/hearts-shared-ts/src/hearts-cards.ts';
 const actions = 'libs/hearts-shared-ts/src/hearts-actions.ts';
 const tricks = 'libs/hearts-shared-ts/src/hearts-tricks.ts';
+const limits = 'libs/hearts-shared-ts/src/hearts-limits.ts';
 const test = 'tests/scoring-oracle.test.ts';
 const split = {
   test,
@@ -128,15 +129,15 @@ const mutants: readonly Mutant[] = [
   {
     ...moon,
     id: 'continue-single-deal',
-    find: "format === 'single' || scores.some",
-    replace: 'scores.some',
+    find: "if (rules.format === 'single') return true;",
+    replace: '',
   },
   {
     ...ending,
-    file: tricks,
+    file: limits,
     id: 'miss-exact-target',
-    find: 'score >= limit',
-    replace: 'score > limit',
+    find: 'score >= scoreLimit(rules)',
+    replace: 'score > scoreLimit(rules)',
   },
   {
     ...ending,

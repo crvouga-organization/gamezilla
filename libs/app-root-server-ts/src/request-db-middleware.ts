@@ -220,7 +220,19 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
 export const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
+const SMALL_QUERY_BATCH_DATABASE_CONNECTIONS = 2;
 const SMALL_QUERY_BATCH_MAX = 6;
+
+export function queryBatchConnectionCount(
+  batchSize: number | undefined
+): number {
+  if (batchSize === undefined) return QUERY_BATCH_DATABASE_CONNECTIONS;
+  if (batchSize <= 1) return 1;
+  if (batchSize <= SMALL_QUERY_BATCH_MAX) {
+    return SMALL_QUERY_BATCH_DATABASE_CONNECTIONS;
+  }
+  return QUERY_BATCH_DATABASE_CONNECTIONS;
+}
 const MUTATIONS_PATH = '/api/mutations';
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
@@ -290,7 +302,10 @@ async function requestConnections(
     return { connections: 1 };
   }
   if (expectedReads <= SMALL_QUERY_BATCH_MAX) {
-    return { connections: 2, expectedReads: 1 };
+    return {
+      connections: SMALL_QUERY_BATCH_DATABASE_CONNECTIONS,
+      expectedReads: 1,
+    };
   }
   return { connections: QUERY_BATCH_DATABASE_CONNECTIONS, expectedReads };
 }

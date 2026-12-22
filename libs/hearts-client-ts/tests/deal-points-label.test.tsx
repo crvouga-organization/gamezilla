@@ -27,3 +27,30 @@ test('the queen-bearing trick labels thirteen as this deal’s points beside the
   expect(west.textContent).toContain('This trick +13');
   expect(west.textContent).not.toContain('Taken 13');
 });
+
+// regression: hearts-deal-points-fact-appears-after-pass
+test('each seat already shows this deal’s points while passing so trick play adds no line', () => {
+  renderBoard(() => (
+    <HeartsBoard
+      position="hearts:1:pass:0,0,0,0:-::-"
+      orientation="white"
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      testId="hearts"
+      onAction={() => {
+        throw new Error('Reading a score must not play');
+      }}
+    />
+  ));
+  for (const side of ['white', 'black', 'red', 'blue']) {
+    const seat = byTestId(`hearts-seat-${side}`);
+    expect(seat.textContent).toContain('13 cards');
+    expect(seat.textContent).toContain('Score 0');
+    expect(seat.textContent).toContain('This deal +0');
+  }
+});
