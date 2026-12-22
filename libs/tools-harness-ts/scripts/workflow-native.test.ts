@@ -53,6 +53,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'numberlink-android.yml',
   'planetscale-insights.yml',
   'populate.yml',
+  'pr-checks.yml',
   'prod-sql.yml',
   'production-diagnostics.yml',
   'regression-testing.yml',

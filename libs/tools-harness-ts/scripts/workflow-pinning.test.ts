@@ -93,6 +93,11 @@ const METADATA_ONLY: Readonly<Record<string, MetadataOnlySpec>> = {
     job: 'ci-failure-issues',
     permissions: { issues: 'write', actions: 'read' },
   },
+  'pr-checks.yml': {
+    triggers: ['workflow_run'],
+    job: 'pr-checks',
+    permissions: { actions: 'read', statuses: 'write' },
+  },
   'factory-scope.yml': {
     triggers: ['pull_request_target', 'pull_request_review', 'merge_group'],
     job: 'factory-scope',

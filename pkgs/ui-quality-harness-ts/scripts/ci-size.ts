@@ -155,6 +155,7 @@ const KNOWN_WORKFLOW_SLOTS: ReadonlyMap<string, number> = new Map([
   ['.github/workflows/factory-scope.yml', 0],
   ['.github/workflows/ci-watchdog.yml', 0],
   ['.github/workflows/ci-failure-issues.yml', 0],
+  ['.github/workflows/pr-checks.yml', 0],
   ['.github/workflows/security-alerts.yml', 0],
   ['.github/workflows/slo-watch.yml', 0],
   ['.github/workflows/exploratory-testing.yml', 0],
