@@ -4,14 +4,22 @@ import { compareNames, compareSkipped } from './compare';
 import type { Config } from './config';
 import { assertWithinLimit, LIMITS } from './limits';
 import { ownedIndexName } from './naming';
+import {
+  compareNarrowestFirst,
+  type IndexKey,
+  prefixCovers,
+  sameKey,
+} from './redundancy';
 import { keyServes, predicateServes } from './schema-coverage';
 import type {
   Candidate,
   Eval,
   IndexColumn,
+  IndexInfo,
   SkippedItem,
   TableInfo,
 } from './types';
+import { asOwnedIndexName } from './types';
 
 function sameKeyColumn(actual: IndexColumn, target: IndexColumn): boolean {
   return (
@@ -160,7 +168,8 @@ function tryCoverOrKeep(
 function greedyByPrefix(
   filtered: readonly Candidate[],
   evalMap: ReadonlyMap<string, Eval>,
-  maxIncludeColumns: number
+  maxIncludeColumns: number,
+  existing: readonly IndexInfo[]
 ): Map<string, Candidate[]> {
   const sorted = [...filtered];
   sorted.sort((a, b) => {
@@ -184,9 +193,79 @@ function greedyByPrefix(
   }
   for (const [table, list] of byTable) {
     const sources = filtered.filter((c) => c.definition.table === table);
-    byTable.set(table, withoutUnnecessary(list, sources, evalMap));
+    const pool = withExisting(
+      list,
+      sources,
+      existing.filter((ix) => ix.table === table),
+      evalMap
+    );
+    byTable.set(table, withoutUnnecessary(pool, sources, evalMap));
   }
   return byTable;
+}
+
+function keyOf(cand: Candidate): IndexKey {
+  return {
+    table: cand.definition.table,
+    columns: cand.definition.columns.map((column) => column.name),
+    predicate: cand.definition.predicate,
+  };
+}
+
+function adoptIndex(
+  ix: IndexInfo,
+  sources: readonly Candidate[],
+  evalMap: ReadonlyMap<string, Eval>
+): Candidate | null {
+  const adopted: Candidate = {
+    adopted: true,
+    definition: {
+      table: ix.table,
+      columns: ix.columns.map((name) => ({ name, order: 'asc' })),
+      include: ix.include,
+      predicate: ix.predicate,
+    },
+    name: asOwnedIndexName(ix.name),
+    sourceQuery: '',
+    sourceStatementIndex: 0,
+    weight: 0,
+  };
+  const served = sources.filter((source) => hasKeyPrefix(adopted, source));
+  const first = served[0];
+  if (first === undefined) return null;
+  return {
+    ...adopted,
+    sourceQuery: first.sourceQuery,
+    sourceStatementIndex: first.sourceStatementIndex,
+    weight: Math.max(...served.map((source) => score(source, evalMap))),
+  };
+}
+
+function carriesInclude(ix: IndexInfo, planned: Candidate): boolean {
+  return planned.definition.include.every((column) =>
+    ix.include.includes(column)
+  );
+}
+
+function withExisting(
+  planned: readonly Candidate[],
+  sources: readonly Candidate[],
+  existing: readonly IndexInfo[],
+  evalMap: ReadonlyMap<string, Eval>
+): Candidate[] {
+  const names = new Set(existing.map((ix) => ix.name));
+  const pool = [...planned];
+  for (const ix of existing) {
+    if (!planned.some((cand) => prefixCovers(ix, keyOf(cand)))) continue;
+    const adopted = adoptIndex(ix, sources, evalMap);
+    if (adopted === null) continue;
+    const at = pool.findIndex((cand) => sameKey(keyOf(cand), ix));
+    const twin = pool[at];
+    if (twin === undefined) pool.push(adopted);
+    else if (!names.has(twin.name) && carriesInclude(ix, twin))
+      pool[at] = adopted;
+  }
+  return pool;
 }
 
 function withoutUnnecessary(
@@ -194,12 +273,16 @@ function withoutUnnecessary(
   sources: readonly Candidate[],
   evalMap: ReadonlyMap<string, Eval>
 ): Candidate[] {
-  const weakestFirst = [...kept].sort((a, b) => {
+  const narrowestFirst = [...kept].sort((a, b) => {
+    const narrower = compareNarrowestFirst(keyOf(a), keyOf(b));
+    if (narrower !== 0) return narrower;
+    const unbuilt = Number(a.adopted ?? false) - Number(b.adopted ?? false);
+    if (unbuilt !== 0) return unbuilt;
     const diff = score(a, evalMap) - score(b, evalMap);
     return diff !== 0 ? diff : compareNames(a.name, b.name);
   });
   let current = [...kept];
-  for (const index of weakestFirst) {
+  for (const index of narrowestFirst) {
     const others = current.filter((other) => other !== index);
     const replaceable = sources
       .filter((source) => hasKeyPrefix(index, source))
@@ -245,12 +328,14 @@ function applyTableBudgets(
   return { kept, skipped };
 }
 
-export function consolidateCandidates(
-  candidates: readonly Candidate[],
-  evals: readonly Eval[],
-  tables: readonly TableInfo[],
-  config: Config
-): ConsolidateResult {
+export function consolidateCandidates(args: {
+  readonly candidates: readonly Candidate[];
+  readonly evals: readonly Eval[];
+  readonly tables: readonly TableInfo[];
+  readonly config: Config;
+  readonly existing: readonly IndexInfo[];
+}): ConsolidateResult {
+  const { candidates, evals, tables, config, existing } = args;
   assert.ok(Array.isArray(candidates), 'candidates array');
   assert.ok(Array.isArray(evals), 'evals array');
   const evalMap = buildEvalMap(evals);
@@ -261,7 +346,12 @@ export function consolidateCandidates(
     rowMap,
     config
   );
-  const byTable = greedyByPrefix(filtered, evalMap, config.maxIncludeColumns);
+  const byTable = greedyByPrefix(
+    filtered,
+    evalMap,
+    config.maxIncludeColumns,
+    existing
+  );
   const { kept, skipped: budgetSkipped } = applyTableBudgets(
     byTable,
     evalMap,
@@ -273,7 +363,7 @@ export function consolidateCandidates(
     const c = present(kept[i], 'kept[i]');
     assert.ok(c.name.startsWith('autoidx_'), 'kept must be owned');
     assert.ok(
-      c.name === ownedIndexName(c.definition),
+      c.adopted === true || c.name === ownedIndexName(c.definition),
       'kept name matches definition'
     );
   }
