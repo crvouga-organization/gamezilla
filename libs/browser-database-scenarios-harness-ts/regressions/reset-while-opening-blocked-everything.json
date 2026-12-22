@@ -1,0 +1,43 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "reset-while-opening-blocked-everything",
+  "summary": "A reset that met the opening of the file kept the connection to an ended worker, and no request was ever answered again.",
+  "invariant": "browser-database.every-request-is-answered",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "63e5668430eb8c4a",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1341299539,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "resetDatabase",
+          "args": [0, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

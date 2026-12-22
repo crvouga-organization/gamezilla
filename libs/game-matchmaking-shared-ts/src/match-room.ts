@@ -237,7 +237,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     const game = command.payload.payload;
     const current = matchRoomGame(state);
     if (current !== null && isStaleUpdate(current, game))
-      return { ok: true, events: [] };
+      return { ok: true, events: [MultiplayerGameChanged(current)] };
     const published = current === null ? game : keepRoomFacts(current, game);
     return { ok: true, events: [MultiplayerGameChanged(published)] };
   },

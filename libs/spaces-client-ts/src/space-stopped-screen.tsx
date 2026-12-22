@@ -1,7 +1,8 @@
 import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
-import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { useGamesRegistry } from './games-registry-context';
+import { leaveForSpaces } from './space-routes';
 import { SpaceStoppedScreenView } from './space-stopped-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceFeed } from './use-space-feed';
@@ -29,7 +30,7 @@ export function lastChosenGame(items: readonly SpaceFeedItem[]): string | null {
 export function SpaceStoppedScreen(
   props: SpaceStoppedScreenProps
 ): JSX.Element {
-  const leave = useReturn('/');
+  const router = useRouter();
   const title = useSpaceDisplayTitle(() => props.spaceId);
   const host = useSpaceHostMembershipDisplay(() => props.spaceId);
   const hostPerson = useSpacePerson(() => {
@@ -51,7 +52,7 @@ export function SpaceStoppedScreen(
       lastGame={lastGame()}
       items={items()}
       describe={describe}
-      onBackToSpaces={leave}
+      onBackToSpaces={() => leaveForSpaces(router)}
     />
   );
 }

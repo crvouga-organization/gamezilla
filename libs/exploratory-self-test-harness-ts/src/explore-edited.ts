@@ -10,6 +10,7 @@ import type { Detection, DetectionBudget, Explored } from './detection-request';
 export type EditedExploration = {
   readonly targets: readonly ScenarioTarget[];
   readonly budget: DetectionBudget;
+  readonly known: readonly string[];
   readonly loaded: () => boolean;
   readonly sha: string;
   readonly at: string;
@@ -114,7 +115,7 @@ function detectionOf(
 }
 
 async function explore(
-  { targets, budget, loaded }: EditedExploration,
+  { targets, budget, known, loaded }: EditedExploration,
   surroundings: ExplorationSurroundings,
   watch: Watch
 ): Promise<void> {
@@ -134,7 +135,7 @@ async function explore(
     schedulesPerBase: SCENARIOS_PER_BATCH,
     corpus: [],
     coverage: new Map(),
-    known: new Set(),
+    known: new Set(known),
     budget: {
       now: clock.now,
       stopRequested: () =>

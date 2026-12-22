@@ -202,6 +202,7 @@ export class MultiplayerGameRepository {
     nowMs: number,
     write: {
       readonly server: boolean;
+      readonly decidedInRoom?: boolean;
       readonly turnTime?: string | undefined;
       readonly publish?: {
         readonly createId: () => string;
@@ -212,16 +213,14 @@ export class MultiplayerGameRepository {
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
+    const stopped =
+      ended && write.decidedInRoom !== true
+        ? stopMultiplayerClock(before, after, nowMs)
+        : after;
     const game =
       server && ended
-        ? await rateFinishedGame(
-            this.tx,
-            stopMultiplayerClock(before, after, nowMs),
-            nowMs
-          )
-        : ended
-          ? stopMultiplayerClock(before, after, nowMs)
-          : after;
+        ? await rateFinishedGame(this.tx, stopped, nowMs)
+        : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, after);
     const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {

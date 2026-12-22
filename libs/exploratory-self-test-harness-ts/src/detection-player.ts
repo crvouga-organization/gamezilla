@@ -28,7 +28,7 @@ test(
   async () => {
     refuseOutsideNetwork();
     const request = readDetectionRequest(await playerRequest());
-    const { group, edit, budget, sha, at } = request;
+    const { group, edit, known, budget, sha, at } = request;
     const all = await loadTargets(group);
     const targets = request.targets.map((wanted) =>
       present(
@@ -42,6 +42,7 @@ test(
         {
           targets,
           budget,
+          known,
           sha,
           at,
           source: edit.id,

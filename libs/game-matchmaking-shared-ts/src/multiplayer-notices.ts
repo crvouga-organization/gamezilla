@@ -149,7 +149,7 @@ async function scheduleTurnReminder(
 export async function scheduleMultiplayerNotices(
   tx: SqlTx,
   change: {
-    readonly before: NoticeFields | null;
+    readonly before: (NoticeFields & Pick<MultiplayerGame, 'revision'>) | null;
     readonly after: MultiplayerGame;
   },
   nowMs: number,
@@ -160,6 +160,7 @@ export async function scheduleMultiplayerNotices(
   if (
     before !== null &&
     before.turn === after.turn &&
+    (before.revision === after.revision || after.outcome !== 'ongoing') &&
     before.outcome === after.outcome &&
     before.setup_ready === after.setup_ready
   )

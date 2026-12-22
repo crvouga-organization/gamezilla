@@ -283,6 +283,16 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'specs/sync-engine/notes-offline.feature: everyone agrees on every note',
   },
   {
+    id: 'sync/a-hidden-app-forgets-fresh-reads',
+    kind: 'invalid convergence',
+    file: 'pkgs/sync-engine-client-ts/src/subscription-runtime.ts',
+    find: '    if (!this.running) return;\n    this.pending = mergePending(this.pending, scopes);',
+    replace:
+      '    if (!this.running || !this.foregrounded) return;\n    this.pending = mergePending(this.pending, scopes);',
+    breaks:
+      'specs/friends/relationships-after-time-away.feature: returning reveals friend requests sent while away',
+  },
+  {
     id: 'spaces/an-older-membership-change-wins',
     kind: 'invalid convergence',
     file: 'libs/spaces-shared-ts/src/space-service-command.ts',

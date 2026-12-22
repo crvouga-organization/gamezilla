@@ -98,6 +98,23 @@ function refused(results: readonly MutantResult[]): readonly string[] {
       ];
 }
 
+function failingAnyway(results: readonly MutantResult[]): readonly string[] {
+  const met = Map.groupBy(
+    results.flatMap(({ uneditedFailures }) => uneditedFailures),
+    ({ fingerprint }) => fingerprint
+  );
+  const lines = [...met.values()].flatMap(([one, ...more]) =>
+    one === undefined
+      ? []
+      : [
+          `- ${one.target}: ${one.invariant ?? one.failure}: ${one.message.replaceAll('\n', ' ').slice(0, DETAIL_SHOWN)} (in the way of ${count(more.length + 1)} planted defects)`,
+        ]
+  );
+  return lines.length === 0
+    ? []
+    : ['### Fails without any planted defect too', '', ...lines, ''];
+}
+
 function leftOut({
   results,
   others,
@@ -130,6 +147,7 @@ export function detectionSummary(report: DetectionReport): string {
     '',
     ...totals('Package', packages),
     '',
+    ...failingAnyway(results),
     ...missed(results),
     ...refused(results),
     ...leftOut(report),

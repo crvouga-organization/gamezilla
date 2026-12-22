@@ -52,8 +52,7 @@ async function measureMutant(
   surroundings: DetectionSurroundings
 ): Promise<Measured> {
   const searched = await searchMutant(next, plan, surroundings);
-  const result = await judgeMutant(searched, plan.folder);
-  return { result, detection: searched.detection };
+  return { result: judgeMutant(searched), detection: searched.detection };
 }
 
 async function measureAll(

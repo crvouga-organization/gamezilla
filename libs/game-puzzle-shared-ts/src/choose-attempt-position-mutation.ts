@@ -53,7 +53,7 @@ export const choosePuzzleContinuationMutation = defineMutation({
     })
     .strict(),
   readAhead(tx, args) {
-    void readContentAttempt(tx, args.attemptId);
+    void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     void readContinuationPositions(tx, args);
   },
   async run(ctx, args) {

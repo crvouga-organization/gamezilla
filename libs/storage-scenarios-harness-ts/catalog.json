@@ -68,7 +68,8 @@
         "placeOrder",
         "runRound",
         "sendAgain",
-        "statementFails"
+        "statementFails",
+        "workerStandsStill"
       ],
       "faults": [
         "commitAnswerIsLost",
@@ -76,7 +77,8 @@
         "connectionBreaks",
         "databaseRestarts",
         "sendAgain",
-        "statementFails"
+        "statementFails",
+        "workerStandsStill"
       ],
       "invariants": [
         "outbox.a-bad-event-stops-nobody",
@@ -666,6 +668,13 @@
       "boundary": "SQLite to the storage of the device",
       "level": "harsh",
       "contract": "SQLite reports SQLITE_IOERR when the storage of the device fails; the transaction can then be rolled back."
+    },
+    {
+      "action": "workerStandsStill",
+      "fault": "latency",
+      "boundary": "worker, between the lease of a delivery and its transaction",
+      "level": "harsh",
+      "contract": "A worker can be suspended or starved of processor time between any two statements for longer than its lease, and goes on without knowing that another worker took over."
     }
   ],
   "regressions": {

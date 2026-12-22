@@ -20,7 +20,9 @@ import {
   placeOrder,
   runRound,
   sendOrder,
+  standStill,
   startOutbox,
+  TAKEOVERS,
 } from './outbox-world';
 import { ENGINES } from './server-store';
 
@@ -120,6 +122,20 @@ const databaseRestarts = defineAction({
     }),
 });
 
+const workerStandsStill = defineAction({
+  name: 'workerStandsStill',
+  enabled: (world: OutboxWorld) =>
+    hasRoom(world) &&
+    [...world.orders.keys()].some((id) => !world.mailed.has(id)),
+  weight: 4,
+  sample: () => gen(fc.tuple(worker, fc.constantFrom(...TAKEOVERS))),
+  act: (
+    world: OutboxWorld,
+    index: number,
+    takeover: (typeof TAKEOVERS)[number]
+  ) => standStill(world, index, (index + 1) % WORKERS, takeover),
+});
+
 const ACTIONS = [
   place,
   round,
@@ -129,6 +145,7 @@ const ACTIONS = [
   connectionBreaks,
   statementFails,
   databaseRestarts,
+  workerStandsStill,
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
@@ -173,6 +190,13 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
     level: 'harsh',
     contract:
       'A database process or an app can stop at any moment; what was committed is still there when it starts again.',
+  },
+  workerStandsStill: {
+    fault: 'latency',
+    boundary: 'worker, between the lease of a delivery and its transaction',
+    level: 'harsh',
+    contract:
+      'A worker can be suspended or starved of processor time between any two statements for longer than its lease, and goes on without knowing that another worker took over.',
   },
 };
 
@@ -304,7 +328,7 @@ function observeOutbox(world: OutboxWorld): Observation {
   };
 }
 
-const WORDS: readonly unknown[] = [...KINDS, ...HOW];
+const WORDS: readonly unknown[] = [...KINDS, ...HOW, ...TAKEOVERS];
 
 function isOutboxStep({ args }: ScenarioStep): boolean {
   return args.every(
