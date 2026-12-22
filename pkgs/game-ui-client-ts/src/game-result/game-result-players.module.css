@@ -39,7 +39,7 @@
 }
 
 .offer {
-  margin: 0;
+  margin: var(--ui-space-2) 0 0;
   min-block-size: 2lh;
   text-align: center;
   overflow-wrap: anywhere;
