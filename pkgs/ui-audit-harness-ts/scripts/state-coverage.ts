@@ -56,7 +56,7 @@ product code that none of them drew. Exits 1 while any is left.
   process.exit(0);
 }
 const directory = resolve(values['storybook-dir']);
-const STORIES_PER_PAGE = 60;
+const STORIES_PER_BROWSER = 40;
 const paths = values.path ?? [];
 const inScope = (path: string) =>
   paths.length === 0 || paths.some((prefix) => path.startsWith(prefix));
@@ -163,16 +163,18 @@ async function coverBatch(
 }
 
 const batches = Array.from(
-  { length: Math.ceil(scenarios.length / STORIES_PER_PAGE) },
-  (_, at) => scenarios.slice(at * STORIES_PER_PAGE, (at + 1) * STORIES_PER_PAGE)
+  { length: Math.ceil(scenarios.length / STORIES_PER_BROWSER) },
+  (_, at) => scenarios.slice(at * STORIES_PER_BROWSER, (at + 1) * STORIES_PER_BROWSER)
 ).values();
 
 async function worker(): Promise<void> {
-  const browser = await launchChecksBrowser();
-  try {
-    for (const batch of batches) await coverBatch(browser, batch);
-  } finally {
-    await browser.close();
+  for (const batch of batches) {
+    const browser = await launchChecksBrowser();
+    try {
+      await coverBatch(browser, batch);
+    } finally {
+      await browser.close();
+    }
   }
 }
 
