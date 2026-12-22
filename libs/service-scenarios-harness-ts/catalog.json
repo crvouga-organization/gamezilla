@@ -149,7 +149,7 @@
       ],
       "fidelities": ["in-process"],
       "gaps": {},
-      "simulation": "Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers.",
+      "simulation": "Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. A second tab gets an id of its own, while all tabs of a browser share one in the app.",
       "networks": [],
       "actions": [
         "addPeerEngine",

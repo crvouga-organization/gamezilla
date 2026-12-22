@@ -148,6 +148,15 @@ const ON_DEVICES: Planted = [
     ),
   ],
   [
+    'a device stops showing what was written on it when it is hidden',
+    'sync.waiting-write-stays-visible',
+    whileDoing(
+      'background',
+      onTheDevice,
+      sql`UPDATE notes SET body = '' WHERE id LIKE 'shared-%'`
+    ),
+  ],
+  [
     'a device takes every later snapshot for an old one once it was hidden',
     'sync.healthy-devices-catch-up',
     whileDoing(

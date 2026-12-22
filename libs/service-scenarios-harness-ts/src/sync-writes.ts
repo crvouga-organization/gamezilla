@@ -2,7 +2,10 @@ import type { TimelineEntry } from '@pkgs/deterministic-scenario-shared-ts/outco
 import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { AbstractMemory } from '@pkgs/sync-engine-harness-ts/abstract-state';
+import type {
+  AbstractMemory,
+  AbstractState,
+} from '@pkgs/sync-engine-harness-ts/abstract-state';
 import {
   abstractStepViolations,
   emptyAbstractMemory,
@@ -18,16 +21,22 @@ import {
   isToleratedPoolError,
   oweRestart,
 } from '@pkgs/sync-engine-harness-ts/pool-support';
+import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
 import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
 import { clientIds } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import type { LedgerWrite } from '@pkgs/sync-engine-harness-ts/write-ledger';
 import fc from 'fast-check';
 
-export type WriteRule = 'kept' | 'counts-once' | 'verdict-is-final';
+export type WriteRule =
+  | 'kept'
+  | 'counts-once'
+  | 'verdict-is-final'
+  | 'shown-while-waiting';
 
 type WriteRecord = {
   readonly writes: LedgerWrite[];
   readonly forgotten: Set<string>;
+  readonly altered: Set<string>;
   readonly broken: Map<WriteRule, string>;
   readonly memory: AbstractMemory;
   asked: number;
@@ -45,6 +54,7 @@ export function openRecord(): WriteRecord {
   return {
     writes: [],
     forgotten: new Set(),
+    altered: new Set(),
     broken: new Map(),
     memory: emptyAbstractMemory(),
     asked: 0,
@@ -109,28 +119,77 @@ export const write = defineAction({
   },
 });
 
-function devicesThatForgot(
+type Damage = 'corruptQueuedArgs' | 'flipDomainRow';
+
+function devicesDamaged(
   world: SyncWorld,
-  { action, args }: TimelineEntry
+  { action, args }: TimelineEntry,
+  damage: Damage
 ): readonly string[] {
   const [device, how] = args;
-  if (typeof device !== 'string') return [];
-  if (action === 'restart') return [device];
-  return action === 'tamperLocalStorage' && how === 'corruptQueuedArgs'
+  return action === 'tamperLocalStorage' &&
+    how === damage &&
+    typeof device === 'string'
     ? [device, ...peerClientIdsSharingRawDb(world.clients, device)]
     : [];
 }
 
-function forgetWhatIsGone(
-  world: SyncWorld,
-  latest: readonly TimelineEntry[]
-): void {
-  const devices = new Set([
+function sharesItsDatabase({ clients }: SyncWorld, device: string): boolean {
+  return peerClientIdsSharingRawDb(clients, device).length > 0;
+}
+
+function devicesEmptied({ action, args }: TimelineEntry): readonly string[] {
+  const [device] = args;
+  return action === 'restart' && typeof device === 'string' ? [device] : [];
+}
+
+function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
+  const { writes, forgotten, altered } = world.record;
+  const emptied = new Set([
     ...world.runtime.owed.fresh,
-    ...latest.flatMap((entry) => devicesThatForgot(world, entry)),
+    ...latest.flatMap(devicesEmptied),
+    ...latest.flatMap((entry) =>
+      devicesDamaged(world, entry, 'corruptQueuedArgs')
+    ),
   ]);
-  for (const { clientId, mutationId } of world.record.writes)
-    if (devices.has(clientId)) world.record.forgotten.add(mutationId);
+  const damaged = new Set([
+    ...clientIds(world).filter((device) => sharesItsDatabase(world, device)),
+    ...latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow')),
+  ]);
+  for (const { clientId, mutationId } of writes) {
+    if (emptied.has(clientId)) forgotten.add(mutationId);
+    if (damaged.has(clientId)) altered.add(mutationId);
+  }
+}
+
+type NotesShown = ReadonlyMap<string, ReadonlyMap<string, string>>;
+
+async function notesShown({
+  run,
+  surface,
+}: ScenarioProbe<SyncWorld>): Promise<NotesShown> {
+  const shown = new Map<string, ReadonlyMap<string, string>>();
+  for (const device of clientIds(surface)) {
+    const notes = await run.read(liveNotes, device);
+    shown.set(device, new Map(notes.map(({ id, body }) => [id, body])));
+  }
+  return shown;
+}
+
+function hiddenWhileWaiting(
+  world: SyncWorld,
+  { pending }: AbstractState,
+  shown: NotesShown
+): string | null {
+  const hidden = writesToKeep(world).find(
+    ({ clientId, mutationId, noteId, piece }) =>
+      !world.record.altered.has(mutationId) &&
+      pending.get(clientId)?.has(mutationId) === true &&
+      shown.get(clientId)?.get(noteId)?.includes(piece) === false
+  );
+  if (hidden === undefined) return null;
+  const { clientId, noteId, piece } = hidden;
+  return `${clientId} shows ${noteId} as "${shown.get(clientId)?.get(noteId) ?? ''}" without ${piece}, which still waits there`;
 }
 
 const RULE_OF: Readonly<Record<string, WriteRule>> = {
@@ -148,15 +207,18 @@ export function writesToKeep({ record }: SyncWorld): readonly LedgerWrite[] {
   );
 }
 
-export async function judgeWrites({
-  run,
-  surface,
-  timeline,
-}: ScenarioProbe<SyncWorld>): Promise<void> {
+export async function judgeWrites(
+  probe: ScenarioProbe<SyncWorld>
+): Promise<void> {
+  const { run, surface, timeline } = probe;
   const { record } = surface;
-  forgetWhatIsGone(surface, timeline.slice(record.seen));
+  noteDamage(surface, timeline.slice(record.seen));
   record.seen = timeline.length;
+  const shown = await notesShown(probe);
   const state = await observeAbstractState(run, record.writes);
+  const hidden = hiddenWhileWaiting(surface, state, shown);
+  if (hidden !== null && !record.broken.has('shown-while-waiting'))
+    record.broken.set('shown-while-waiting', hidden);
   const kept = writesToKeep(surface);
   const gone = record.writes.filter((known) => !kept.includes(known));
   const judged = [

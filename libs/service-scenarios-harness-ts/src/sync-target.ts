@@ -172,6 +172,15 @@ const WRITES: readonly SystemInvariant<SyncWorld>[] = [
     evidence: 'the write, the earlier and the later decision',
     basis: PROOFS,
   }),
+  aboutWrites('shown-while-waiting', {
+    id: 'sync.waiting-write-stays-visible',
+    contract:
+      'A device shows what was written on it for as long as the write waits there to be sent.',
+    scope:
+      'every waiting write, except on devices whose sign-in ended, whose storage was deleted or damaged, or whose database a second simulated tab with an id of its own uses too',
+    evidence: 'the device, the note as it is shown and the missing text',
+    basis: `${SPECS}/notes-offline.feature`,
+  }),
 ];
 
 const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
@@ -490,7 +499,7 @@ export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:
-      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers.',
+      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. A second tab gets an id of its own, while all tabs of a browser share one in the app.',
     system,
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,
