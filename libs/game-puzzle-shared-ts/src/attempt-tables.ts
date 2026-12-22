@@ -68,8 +68,7 @@ const puzzleContentDailyResults = defineTable({
     finished_at: 'timestamp',
     solved_at: 'timestamp',
   },
-  indexes: [['owner_id', 'day']],
-  uniqueIndexes: [['owner_id', 'game_id', 'day']],
+  uniqueIndexes: [['owner_id', 'day', 'game_id']],
 });
 
 export const ATTEMPT_TABLES = [

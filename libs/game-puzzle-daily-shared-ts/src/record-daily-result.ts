@@ -37,7 +37,7 @@ export async function recordDailyResult(
     VALUES (${`${tried.ownerId}:${tried.gameId}:${day}`}, ${tried.ownerId}, ${tried.gameId}, ${day},
       ${tried.puzzleId}, ${tried.solved ? 'solved' : 'missed'}, ${tried.moves}, ${tried.durationMs},
       ${tried.hints}, ${tried.stars}, ${tried.startedAt}, ${finishedAt}, ${tried.solved ? finishedAt : null})
-    ON CONFLICT (owner_id, game_id, day) DO UPDATE SET
+    ON CONFLICT (owner_id, day, game_id) DO UPDATE SET
       outcome = CASE WHEN excluded.finished_at < puzzle_content_daily_results.finished_at THEN excluded.outcome ELSE puzzle_content_daily_results.outcome END,
       moves = CASE WHEN excluded.finished_at < puzzle_content_daily_results.finished_at THEN excluded.moves ELSE puzzle_content_daily_results.moves END,
       duration_ms = CASE WHEN excluded.finished_at < puzzle_content_daily_results.finished_at THEN excluded.duration_ms ELSE puzzle_content_daily_results.duration_ms END,
