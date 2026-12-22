@@ -50,6 +50,12 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [COMPONENTS],
   },
   {
+    name: 'browser-database',
+    home: 'libs/browser-database-scenarios-harness-ts',
+    targets: 'BROWSER_DATABASE_TARGETS',
+    preloads: [],
+  },
+  {
     name: 'infrastructure',
     home: 'libs/infrastructure-scenarios-harness-ts',
     targets: 'INFRASTRUCTURE_TARGETS',

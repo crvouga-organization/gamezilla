@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "slow-disk-repeated-a-save",
+  "summary": "A request that was not answered within 30 seconds was sent again, so the same save took effect twice.",
+  "invariant": "browser-database.work-happens-once",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 9,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "37d5bb81b9f00063",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [27]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [0, 7981]
+        },
+        {
+          "action": "save",
+          "args": [1, 0]
+        },
+        {
+          "action": "elapse",
+          "args": [6000]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [0, 9000]
+        },
+        {
+          "action": "elapse",
+          "args": [8000]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [0, 9000]
+        },
+        {
+          "action": "elapse",
+          "args": [8000]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [0, 9000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
