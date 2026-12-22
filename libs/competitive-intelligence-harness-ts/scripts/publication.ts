@@ -1,7 +1,6 @@
 // @io-wall-ok filesystem
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { brokenLinks } from '@libs/competitive-intelligence-shared-ts/document-links';
 import {
   manifestProblems,
   orphanedCaptures,
@@ -9,6 +8,7 @@ import {
 import { knowledgeProblems } from '@libs/competitive-intelligence-shared-ts/knowledge-checks';
 import type { Knowledge } from '@libs/competitive-intelligence-shared-ts/knowledge-model';
 import {
+  brokenLinks,
   DOCS,
   type Page,
 } from '@libs/competitive-intelligence-shared-ts/markdown-text';
