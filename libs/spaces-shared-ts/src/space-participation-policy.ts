@@ -19,6 +19,15 @@ function nonEmptyEqual(a: string, b: string): boolean {
   return a.length > 0 && b.length > 0 && a === b;
 }
 
+function anotherAccountHosts(args: {
+  readonly hostAccountId: string | null;
+  readonly accountId: string | null;
+}): boolean {
+  const host = args.hostAccountId ?? '';
+  const actor = args.accountId ?? '';
+  return host.length > 0 && actor.length > 0 && host !== actor;
+}
+
 export function isSpaceHostActor(args: {
   readonly hostId: string;
   readonly hostMemberId: string;
@@ -35,7 +44,10 @@ export function isSpaceHostActor(args: {
   ) {
     return true;
   }
-  if (nonEmptyEqual(args.hostId ?? '', args.deviceId ?? '')) {
+  if (
+    nonEmptyEqual(args.hostId ?? '', args.deviceId ?? '') &&
+    !anotherAccountHosts(args)
+  ) {
     return true;
   }
   return nonEmptyEqual(args.hostAccountId ?? '', args.accountId ?? '');
