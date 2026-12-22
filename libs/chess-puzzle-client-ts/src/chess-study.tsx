@@ -365,6 +365,7 @@ function StudyWorkspace(props: WorkspaceProps) {
   );
 }
 
+/** Guided chess study: the board, the lesson steps and the tools to browse and try lines. */
 export function ChessStudy(props: GameStudyProps): JSX.Element {
   const book = useStudyBook();
   const builtIn = tactics();

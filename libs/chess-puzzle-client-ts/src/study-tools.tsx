@@ -80,6 +80,7 @@ function Variations(props: { state: StudyState }) {
   );
 }
 
+/** The study tools: browse the moves, take one back and ask for a hint. */
 export function StudyTools(props: Tools) {
   const opening = createMemo(() => ecoAt(props.state.fen()));
   const [engine, toggleEngine] = createSignal(false);
