@@ -34,21 +34,38 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { countingRules } from './counting-rules';
+import { MULTISEAT_RULES } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const GAMES = createTurnGames([
   { rules: countingRules('count'), capabilities: {} },
+  { rules: MULTISEAT_RULES, capabilities: {} },
 ]);
 const GAME_ID = 'live-game';
 
-function matchRoom(started: MatchRoomGame) {
+type Live = Partial<MatchRoomGame> & {
+  readonly moves: number;
+  readonly answers?: 'nothing' | 'no resignation';
+};
+
+function refusal(code: string, reason: string) {
+  return {
+    ok: false,
+    error: { type: ROOM_ERROR_TYPE.conflict, code, reason },
+  } as const;
+}
+
+function matchRoom(started: MatchRoomGame, answers: Live['answers']) {
   let game = started;
   const state = () => ({ [MATCH_GAME_KEY]: game });
   const rooms: RoomServicePort = {
     read: async () => state(),
     send: async (_topic, _id, message) => {
+      if (answers === 'nothing') throw new Error('the room is out of reach');
       if (!DecideMultiplayerGame.is(message))
         return { ok: true, state: state() };
+      if (answers === 'no resignation' && message.payload.kind === 'resign')
+        return refusal('GAME_BUSY', 'try again');
       try {
         const live = multiplayerGameFromRoom(game);
         game = decideMatchIntent(live, message.payload, {
@@ -59,14 +76,7 @@ function matchRoom(started: MatchRoomGame) {
         return { ok: true, state: state() };
       } catch (error) {
         if (!(error instanceof MutationError)) throw error;
-        return {
-          ok: false,
-          error: {
-            type: ROOM_ERROR_TYPE.conflict,
-            code: error.code,
-            reason: error.message,
-          },
-        };
+        return refusal(error.code, error.message);
       }
     },
     disconnect: async () => undefined,
@@ -78,7 +88,7 @@ function matchRoom(started: MatchRoomGame) {
   return { rooms, outcome: () => game.outcome };
 }
 
-async function deleteAccountDuring(live: { readonly moves: number }) {
+async function deleteAccountDuring({ moves, answers, ...live }: Live) {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     matchmakingActivePartitions,
@@ -94,20 +104,26 @@ async function deleteAccountDuring(live: { readonly moves: number }) {
       id: GAME_ID,
       white_id: env.actorId,
       black_id: 'bob',
-      fen: 'count:0',
+      red_id: live.red_id ?? null,
+      blue_id: live.blue_id ?? null,
+      fen: live.fen ?? 'count:0',
       pgn: '',
       revision: 0,
       turn: env.actorId,
       outcome: 'ongoing',
     } as const;
     await seedMultiplayerGame(db, saved);
-    const room = matchRoom({
-      ...saved,
-      fen: 'count:1',
-      revision: live.moves,
-      reason: null,
-      paused_at_ms: null,
-    });
+    const room = matchRoom(
+      {
+        ...saved,
+        fen: 'count:1',
+        reason: null,
+        paused_at_ms: null,
+        ...live,
+        revision: moves,
+      },
+      answers
+    );
     await db.transaction((tx) =>
       withdrawMultiplayer({
         tx,
@@ -143,3 +159,39 @@ test('deleting an account before both people moved ends the live game without a 
   expect(ended.saved.outcome).toBe('aborted');
   expect(ended.room).toBe('aborted');
 });
+
+test('a live game that is already decided keeps its result when an account goes', async () => {
+  const ended = await deleteAccountDuring({
+    moves: 6,
+    outcome: 'white',
+    reason: 'finished counting',
+  });
+  expect(ended.saved).toEqual({
+    outcome: 'white',
+    reason: 'finished counting',
+    revision: 6,
+  });
+});
+
+test('leaving a live game of four ends it for everyone without a winner', async () => {
+  const ended = await deleteAccountDuring({
+    moves: 5,
+    fen: 'four-seat-reference:5',
+    red_id: 'carol',
+    blue_id: 'dave',
+  });
+  expect(ended.saved.outcome).toBe('draw');
+  expect(ended.room).toBe('draw');
+});
+
+test.each(['nothing', 'no resignation'] as const)(
+  'an account goes and its saved game ends although the room answers %s',
+  async (answers) => {
+    const ended = await deleteAccountDuring({ moves: 5, answers });
+    expect(ended.saved).toEqual({
+      outcome: 'aborted',
+      reason: 'account deletion',
+      revision: 0,
+    });
+  }
+);

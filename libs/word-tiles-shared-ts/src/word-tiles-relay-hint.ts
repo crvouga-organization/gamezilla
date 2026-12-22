@@ -29,6 +29,7 @@ export function playAction(
 
 const RELAY_HINT_BUDGET = 200_000;
 const RELAY_AHEAD_BUDGET = 50_000;
+const NO_PLAY = '';
 
 function rackPlays(
   puzzle: WordTilesPuzzle,
@@ -57,16 +58,13 @@ function reachesTarget(
   action: string
 ): boolean {
   const racks = 1 + (puzzle.nextRacks?.length ?? 0);
-  let at = state;
-  let play: string | undefined = action;
-  for (let turn = 0; turn < racks; turn += 1) {
-    if (play === undefined) return false;
-    const next = playRelay(puzzle, at, play);
-    const relay = next.accepted ? replayRelay(puzzle, next.state) : null;
-    if (!next.accepted || relay === null || !relay.valid) return false;
-    if (relay.value.finished) return relay.value.total >= puzzle.target;
-    at = next.state;
-    play = rackPlays(puzzle, relay.value, RELAY_AHEAD_BUDGET)[0];
+  let played = playRelay(puzzle, state, action);
+  for (let turn = 0; turn < racks && played.accepted; turn += 1) {
+    const relay = replayRelay(puzzle, played.state);
+    if (!relay.valid || relay.value.finished)
+      return relay.valid && relay.value.total >= puzzle.target;
+    const [best] = rackPlays(puzzle, relay.value, RELAY_AHEAD_BUDGET);
+    played = playRelay(puzzle, played.state, best ?? NO_PLAY);
   }
   return false;
 }
