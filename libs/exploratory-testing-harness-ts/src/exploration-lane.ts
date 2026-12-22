@@ -5,11 +5,11 @@ import type {
   ScenarioTarget,
 } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { confirm } from '@pkgs/exploratory-testing-shared-ts/confirm';
-import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
 import type { PlannedBatch } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
 import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
 import type {
   ExploratoryCampaignState,
+  StoredCoverage,
   TargetTally,
 } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign-state';
 import type { Provenance } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
@@ -63,7 +63,7 @@ function targetReport(tally: TargetTally): TargetReport {
 type Progress = {
   readonly assignment: LaneAssignment;
   readonly startedAt: number;
-  readonly carried: readonly ExplorationCorpusEntry[];
+  readonly carried: ReadonlySet<string>;
   readonly rechecked: readonly unknown[];
 };
 
@@ -104,7 +104,7 @@ function laneReport(
         targetReport(tally),
       ])
     ),
-    corpus: (state?.corpus ?? []).slice(carried.length),
+    corpus: (state?.corpus ?? []).filter(({ id }) => !carried.has(id)),
     findings: [...rechecked, ...findings],
     recurrences: { ...state?.recurrences },
     problem: problems.length === 0 ? null : problems.join('; '),
@@ -139,6 +139,15 @@ function fingerprintsOf(artifacts: readonly unknown[]): readonly string[] {
   );
 }
 
+function coverageOf({ coverage }: ExplorationInput): StoredCoverage {
+  return new Map(
+    Object.entries(coverage).map(([target, features]) => [
+      target,
+      new Map(Object.entries(features)),
+    ])
+  );
+}
+
 export async function exploreLane(
   assignment: LaneAssignment,
   surroundings: LaneSurroundings
@@ -151,7 +160,12 @@ export async function exploreLane(
   const limits = { timers: surroundings.timers, stallMs: profile.stallMs };
   const carried = usableCorpus(input.corpus, targets);
   const rechecked = await stillFailing(assignment, limits);
-  const progress: Progress = { assignment, startedAt, carried, rechecked };
+  const progress: Progress = {
+    assignment,
+    startedAt,
+    carried: new Set(carried.map(({ id }) => id)),
+    rechecked,
+  };
   const saved = { at: startedAt };
   const state = await runExploratoryCampaign({
     targets,
@@ -166,12 +180,7 @@ export async function exploreLane(
     auditShare: profile.auditShare,
     schedulesPerBase: profile.schedulesPerBase,
     corpus: carried,
-    coverage: new Map(
-      Object.entries(input.coverage).map(([target, features]) => [
-        target,
-        new Map(Object.entries(features)),
-      ])
-    ),
+    coverage: coverageOf(input),
     known: new Set([...input.known, ...fingerprintsOf(rechecked)]),
     budget: {
       now: clock.now,

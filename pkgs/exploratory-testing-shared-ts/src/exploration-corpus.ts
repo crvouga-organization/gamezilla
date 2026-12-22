@@ -30,26 +30,36 @@ export function explorationCorpusEntry(
   };
 }
 
-const FIXED_COST = 30;
+const FIXED_COST = 2_000;
+const KEPT_PER_TARGET = 30;
+const COMPACTED_ABOVE = 60;
 
-function cost({ scenario }: ExplorationCorpusEntry): number {
-  return scenario.steps.length + FIXED_COST;
+type WeighedEntry = {
+  readonly entry: ExplorationCorpusEntry;
+  readonly cost: number;
+};
+
+function weighed(entry: ExplorationCorpusEntry): WeighedEntry {
+  return { entry, cost: JSON.stringify(entry.scenario).length + FIXED_COST };
 }
 
 function mostUseful(
-  entries: readonly ExplorationCorpusEntry[],
+  candidates: readonly WeighedEntry[],
   covered: ReadonlySet<string>
 ): ExplorationCorpusEntry | null {
-  let best: ExplorationCorpusEntry | null = null;
+  let best: WeighedEntry | null = null;
   let bestGain = 0;
-  for (const entry of entries) {
-    const gain = entry.features.filter((name) => !covered.has(name)).length;
+  for (const candidate of candidates) {
+    const gain = candidate.entry.features.filter(
+      (name) => !covered.has(name)
+    ).length;
     if (gain === 0) continue;
-    if (best !== null && gain * cost(best) <= bestGain * cost(entry)) continue;
-    best = entry;
+    if (best !== null && gain * best.cost <= bestGain * candidate.cost)
+      continue;
+    best = candidate;
     bestGain = gain;
   }
-  return best;
+  return best?.entry ?? null;
 }
 
 export function compactExplorationCorpus(
@@ -58,7 +68,8 @@ export function compactExplorationCorpus(
 ): ExplorationCorpus {
   const byTarget = Map.groupBy(entries, ({ scenario }) => scenario.target);
   const kept: ExplorationCorpusEntry[] = [];
-  for (const candidates of byTarget.values()) {
+  for (const ofTarget of byTarget.values()) {
+    const candidates = ofTarget.map(weighed);
     const covered = new Set<string>();
     for (let picked = 0; picked < maxPerTarget; picked++) {
       const next = mostUseful(candidates, covered);
@@ -71,4 +82,17 @@ export function compactExplorationCorpus(
     version: EXPLORATION_CORPUS_VERSION,
     entries: kept.sort((left, right) => (left.id < right.id ? -1 : 1)),
   };
+}
+
+export function growExplorationCorpus(
+  corpus: ExplorationCorpusEntry[],
+  target: string,
+  added: readonly ExplorationCorpusEntry[]
+): void {
+  corpus.push(...added);
+  const own = corpus.filter(({ scenario }) => scenario.target === target);
+  if (own.length <= COMPACTED_ABOVE) return;
+  const others = corpus.filter(({ scenario }) => scenario.target !== target);
+  const { entries } = compactExplorationCorpus(own, KEPT_PER_TARGET);
+  corpus.splice(0, corpus.length, ...others, ...entries);
 }

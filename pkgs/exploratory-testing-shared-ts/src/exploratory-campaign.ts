@@ -8,7 +8,10 @@ import type {
 } from './exploration-batch';
 import { exploreBatch } from './exploration-batch';
 import type { ExplorationCorpusEntry } from './exploration-corpus';
-import { explorationCorpusEntry } from './exploration-corpus';
+import {
+  explorationCorpusEntry,
+  growExplorationCorpus,
+} from './exploration-corpus';
 import type {
   ExploratoryCampaignState,
   StoredCoverage,
@@ -268,8 +271,10 @@ async function runBatch(
     state.recurrences[fingerprint] =
       (state.recurrences[fingerprint] ?? 0) + count;
   if (target.actions.length > 0)
-    state.corpus.push(
-      ...report.novel.slice(0, CORPUS_PER_BATCH).map(explorationCorpusEntry)
+    growExplorationCorpus(
+      state.corpus,
+      target.id,
+      report.novel.slice(0, CORPUS_PER_BATCH).map(explorationCorpusEntry)
     );
   request.observe({ type: 'batch', report, novel }, state);
   for (const observed of report.discoveries)
