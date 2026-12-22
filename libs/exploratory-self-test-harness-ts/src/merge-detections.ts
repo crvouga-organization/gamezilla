@@ -11,7 +11,7 @@ import {
   unfinished,
 } from './detection-report';
 
-export type SavedDetection = {
+type SavedDetection = {
   readonly name: string;
   readonly report: DetectionReport;
 };

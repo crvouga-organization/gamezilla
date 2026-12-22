@@ -21,7 +21,7 @@ export type SearchBounds = {
   readonly folder: string;
 };
 
-export type Obstacle = {
+type Obstacle = {
   readonly outcome: 'refused at start' | 'stalled';
   readonly why: string;
 };

@@ -1,7 +1,7 @@
 import type { WordTilesPuzzle } from './word-tiles-puzzle';
 import { relayPlays, relayState, replayRelay } from './word-tiles-relay';
 
-export type RankedPlay = { readonly play: string; readonly score: number };
+type RankedPlay = { readonly play: string; readonly score: number };
 
 export type PlayLimits = {
   readonly most: number;

@@ -4,7 +4,7 @@ import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import * as z from 'zod';
 
-export const REPLAY_VERDICTS = [
+const REPLAY_VERDICTS = [
   'fails-as-recorded',
   'fails-differently',
   'passes',

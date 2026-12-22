@@ -15,7 +15,7 @@ export type Discovery = {
   readonly shrinks: number;
 };
 
-export type Minimization = {
+type Minimization = {
   readonly replays: number;
   readonly exhausted: boolean;
 };

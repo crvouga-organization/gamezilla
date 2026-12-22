@@ -9,7 +9,7 @@ import { readExplorationState } from '@libs/exploratory-testing-harness-ts/explo
 import { readJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
 import * as z from 'zod';
 
-export const STATE_ARTIFACT = 'exploration-state';
+const STATE_ARTIFACT = 'exploration-state';
 export const STATE_FILE = 'state.json';
 
 const ARTIFACTS = z.object({

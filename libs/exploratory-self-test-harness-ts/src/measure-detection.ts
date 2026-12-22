@@ -21,7 +21,7 @@ export type DetectionSurroundings = ProcessSurroundings & {
   readonly save: (report: DetectionReport) => void;
 };
 
-export type SyntheticFinding = Pick<Detection, 'fingerprint' | 'artifact'>;
+type SyntheticFinding = Pick<Detection, 'fingerprint' | 'artifact'>;
 
 export type MeasuredDetection = {
   readonly report: DetectionReport;

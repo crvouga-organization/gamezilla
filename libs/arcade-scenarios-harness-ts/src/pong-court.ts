@@ -44,11 +44,11 @@ export function other(side: PongSide): PongSide {
   return side === 'left' ? 'right' : 'left';
 }
 
-export function sideOf(player: string): PongSide {
+function sideOf(player: string): PongSide {
   return player === 'white' ? 'left' : 'right';
 }
 
-export function within(value: number, low: number, high: number): number {
+function within(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
 }
 

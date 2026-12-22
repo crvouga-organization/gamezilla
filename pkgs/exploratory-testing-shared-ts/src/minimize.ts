@@ -99,7 +99,7 @@ async function tryFirst(
   return false;
 }
 
-export function actorOf(step: ScenarioStep): string | null {
+function actorOf(step: ScenarioStep): string | null {
   const [first] = step.args;
   return typeof first === 'string' ? first : null;
 }

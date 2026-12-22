@@ -147,7 +147,7 @@ function branchStep(value: unknown): ScenarioStep {
   };
 }
 
-export function branchesOf(args: readonly unknown[]): readonly ScenarioStep[] {
+function branchesOf(args: readonly unknown[]): readonly ScenarioStep[] {
   const [branches] = args;
   if (!Array.isArray(branches))
     throw new TypeError('together takes a list of action steps');

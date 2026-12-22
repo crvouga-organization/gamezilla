@@ -5,7 +5,7 @@ import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 
-export const DEFECTS = [
+const DEFECTS = [
   'counts-duplicates',
   'wrong-sum',
   'forgets-acknowledged',
@@ -192,7 +192,7 @@ function present({ phones }: Tally): readonly string[] {
   );
 }
 
-export const add = defineAction<Tally, [string, number]>({
+const add = defineAction<Tally, [string, number]>({
   name: 'add',
   enabled: (tally) => present(tally).length > 0,
   weight: 4,
@@ -214,7 +214,7 @@ export const add = defineAction<Tally, [string, number]>({
   },
 });
 
-export const leave = defineAction<Tally, [string]>({
+const leave = defineAction<Tally, [string]>({
   name: 'leave',
   enabled: (tally) => present(tally).length > 1,
   weight: 0.3,
@@ -232,7 +232,7 @@ export const leave = defineAction<Tally, [string]>({
   },
 });
 
-export const restartServer = defineAction<Tally>({
+const restartServer = defineAction<Tally>({
   name: 'restartServer',
   weight: 0.5,
   act: ({ server, defect }) => {

@@ -7,7 +7,7 @@ import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import type { Play } from './play-each';
 import type { CorpusVerdict } from './regression-corpus';
 
-export const ATTEMPTS = 2;
+const ATTEMPTS = 2;
 const DETAIL_LIMIT = 900;
 
 export function awaitsEvidence(finding: TrackedFinding): boolean {

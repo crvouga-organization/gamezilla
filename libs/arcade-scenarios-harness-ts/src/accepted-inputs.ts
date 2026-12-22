@@ -10,7 +10,7 @@ export type Refusal = Extract<
   { readonly accepted: false }
 >['reason'];
 
-export type QueueLimits = {
+type QueueLimits = {
   readonly room: number;
   readonly lead: number;
 };

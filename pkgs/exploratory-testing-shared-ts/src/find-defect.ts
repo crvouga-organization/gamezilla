@@ -26,7 +26,7 @@ export const DEFECT_SEARCH: DefectSearch = {
 const FOUND = 1;
 const EVIDENCE = 160;
 
-export function brokenBy({ failure }: ExploratoryFinding): string {
+function brokenBy({ failure }: ExploratoryFinding): string {
   return failure.invariant ?? failure.kind;
 }
 

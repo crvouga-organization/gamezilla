@@ -2,7 +2,7 @@ import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/out
 import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 
-export const EXPLORATION_CORPUS_VERSION = 1;
+const EXPLORATION_CORPUS_VERSION = 1;
 
 export type ExplorationCorpusEntry = {
   readonly id: string;
@@ -13,11 +13,6 @@ export type ExplorationCorpusEntry = {
 export type ExplorationCorpus = {
   readonly version: typeof EXPLORATION_CORPUS_VERSION;
   readonly entries: readonly ExplorationCorpusEntry[];
-};
-
-export const EMPTY_EXPLORATION_CORPUS: ExplorationCorpus = {
-  version: EXPLORATION_CORPUS_VERSION,
-  entries: [],
 };
 
 export function explorationCorpusEntry(

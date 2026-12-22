@@ -25,7 +25,7 @@ export type QueueRule =
   | 'taken-inputs-count-once-in-order'
   | 'overtaken-inputs-free-their-room';
 
-export type Breach = { readonly claim: string; readonly evidence: string };
+type Breach = { readonly claim: string; readonly evidence: string };
 
 export type InputQueue = {
   readonly open: () => QueueServer;

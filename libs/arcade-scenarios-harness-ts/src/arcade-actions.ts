@@ -59,7 +59,7 @@ function stamped(match: ArcadeMatch, side: GameSide, lead: number): Stamped {
   return { playerId: side, sequence, tick };
 }
 
-export const run = defineAction<ArcadeMatch, [number]>({
+const run = defineAction<ArcadeMatch, [number]>({
   name: 'run',
   enabled: going,
   weight: 3,
@@ -70,10 +70,7 @@ export const run = defineAction<ArcadeMatch, [number]>({
   },
 });
 
-export const steer = defineAction<
-  ArcadeMatch,
-  [number, number, number, number]
->({
+const steer = defineAction<ArcadeMatch, [number, number, number, number]>({
   name: 'steer',
   enabled: going,
   weight: 4,
@@ -116,7 +113,7 @@ function mash(match: ArcadeMatch, pick: number): void {
   );
 }
 
-export const everyoneSteers = defineAction<ArcadeMatch, [number, number]>({
+const everyoneSteers = defineAction<ArcadeMatch, [number, number]>({
   name: 'everyoneSteers',
   enabled: going,
   weight: 2,
@@ -156,7 +153,7 @@ function botInput(match: ArcadeMatch, side: GameSide, level: number): void {
   submit(match, { ...stamped(match, side, 1), value: parsed }, tick % 7);
 }
 
-export const botsPlay = defineAction<ArcadeMatch, [number, number]>({
+const botsPlay = defineAction<ArcadeMatch, [number, number]>({
   name: 'botsPlay',
   enabled: (match) => going(match) && match.simulation.bots !== undefined,
   weight: 1.5,
@@ -177,7 +174,7 @@ export const botsPlay = defineAction<ArcadeMatch, [number, number]>({
   },
 });
 
-export const badInput = defineAction<ArcadeMatch, [number, number]>({
+const badInput = defineAction<ArcadeMatch, [number, number]>({
   name: 'badInput',
   enabled: going,
   weight: 1,
@@ -222,7 +219,7 @@ export const badInput = defineAction<ArcadeMatch, [number, number]>({
   },
 });
 
-export const resume = defineAction<ArcadeMatch>({
+const resume = defineAction<ArcadeMatch>({
   name: 'resume',
   enabled: going,
   weight: 0.7,
@@ -232,7 +229,7 @@ export const resume = defineAction<ArcadeMatch>({
   },
 });
 
-export const catchUp = defineAction<ArcadeMatch, [number]>({
+const catchUp = defineAction<ArcadeMatch, [number]>({
   name: 'catchUp',
   enabled: going,
   weight: 0.7,
@@ -245,7 +242,7 @@ export const catchUp = defineAction<ArcadeMatch, [number]>({
   },
 });
 
-export const leave = defineAction<ArcadeMatch, [number]>({
+const leave = defineAction<ArcadeMatch, [number]>({
   name: 'leave',
   enabled: (match) =>
     going(match) &&

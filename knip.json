@@ -1,6 +1,7 @@
 {
   "ignoreIssues": {
     "**/*.stories.{ts,tsx}": ["exports"],
+    "**/src/targets.ts": ["files", "exports"],
     "apps/review-harness-ts/types/*.d.ts": ["exports"],
     "apps/review-harness-ts/vite.config.mts": ["exports"]
   },
@@ -17,6 +18,7 @@
     "apps/product-ts": {
       "entry": [
         "scripts/isolated-browser-stack.ts",
+        "scripts/run-on-stack.ts",
         "tests/steps/index.ts",
         "tests/steps/release-index.ts"
       ]
@@ -54,6 +56,9 @@
     },
     "libs/runtime-server-ts": {
       "entry": ["tests/native-index-deadline.ts"]
+    },
+    "libs/scenario-player-harness-ts": {
+      "entry": ["tests/loud-player.ts"]
     },
     "libs/sokoban-harness-ts": {
       "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
