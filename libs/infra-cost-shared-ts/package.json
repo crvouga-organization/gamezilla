@@ -1,0 +1,28 @@
+{
+  "name": "@libs/infra-cost-shared-ts",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./infra-cost-benchmarks": "./src/infra-cost-benchmarks.ts",
+    "./infra-cost-floor": "./src/infra-cost-floor.ts",
+    "./infra-cost-forecast": "./src/infra-cost-forecast.ts",
+    "./infra-cost-model": "./src/infra-cost-model.ts",
+    "./infra-cost-slos": "./src/infra-cost-slos.ts",
+    "./infra-cost-usage": "./src/infra-cost-usage.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "isomorphic",
+  "language": "typescript"
+}

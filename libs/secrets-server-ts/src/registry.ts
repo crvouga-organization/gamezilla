@@ -30,6 +30,7 @@ import { TURBO_TOKEN } from '@libs/secrets-shared-ts/turbo-token';
 import { BILLING_VENDOR_SECRETS } from './billing-vendor-secrets';
 import { DATABASE_URL } from './db-url';
 import {
+  CLOUDFLARE_ANALYTICS_TOKEN,
   GRAFANA_CLOUD_API_TOKEN,
   OBS_LOKI_URL,
   OBS_LOKI_USER,
@@ -87,6 +88,7 @@ export const SECRETS: readonly Secret[] = [
       })
   ),
   CLOUDFLARE_API_TOKEN,
+  CLOUDFLARE_ANALYTICS_TOKEN,
   CLOUDFLARE_ACCOUNT_ID,
   DATABASE_URL,
   HYPERDRIVE_ID,

@@ -24,6 +24,10 @@ output "s3_token" {
   value = local.names.s3_token
 }
 
+output "usage_token" {
+  value = local.names.usage_token
+}
+
 output "traces_write_policy" {
   value = local.names.traces_write_policy
 }
