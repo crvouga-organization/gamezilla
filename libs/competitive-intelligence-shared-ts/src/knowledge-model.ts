@@ -274,6 +274,20 @@ export const opportunitiesSchema = z.strictObject({
   ),
 });
 
+const decisionSchema = z.strictObject({
+  feature: slug,
+  game: slug.nullable(),
+  choice: z.enum(['fix', 'fixed', 'leave']),
+  reason: sentence,
+  revisit: sentence.nullable(),
+  pullRequests: z.array(z.number().int().positive()).max(12),
+  decidedAt: instant,
+});
+
+export const decisionsSchema = z.strictObject({
+  decisions: z.array(decisionSchema),
+});
+
 export const procedureSchema = z.strictObject({
   purpose: sentence,
   rules: z.array(sentence).min(1),
@@ -292,6 +306,8 @@ export type Flow = z.infer<typeof flowSchema>;
 export type Competitor = z.infer<typeof competitorSchema>;
 export type Ours = z.infer<typeof oursSchema>;
 export type Opportunities = z.infer<typeof opportunitiesSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
+export type Decisions = z.infer<typeof decisionsSchema>;
 export type Procedure = z.infer<typeof procedureSchema>;
 
 export type Knowledge = {
@@ -301,6 +317,7 @@ export type Knowledge = {
   readonly competitors: readonly Competitor[];
   readonly ours: Ours;
   readonly opportunities: Opportunities;
+  readonly decisions: Decisions;
   readonly candidates: Candidates;
   readonly changes: Changes;
   readonly runs: readonly Run[];

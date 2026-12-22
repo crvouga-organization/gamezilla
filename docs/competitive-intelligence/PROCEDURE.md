@@ -27,6 +27,7 @@ Steps
 6. Edit knowledge/competitors/<competitor>.json. Add observations that cite evidence, flows with the steps really taken, strengths, weaknesses and gaps.
 7. Answer every feature the brief still lists. Record an observation, or name the feature in a gap whose reason says why it cannot be known. The status command reports rivals with open features.
 8. Run format and validate. Fix every reported problem before handing over.
+9. Decide every new gap in knowledge/decisions.json: fix it, or leave it with a reason and say when to look again. Mark it fixed with its pull request once the code has changed. Remove the entry when a new look at the running app closes the gap.
 
 Quality ratings
 - 1: Broken, misleading or so awkward that most players would give up.

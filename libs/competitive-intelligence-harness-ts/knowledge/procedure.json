@@ -20,7 +20,8 @@
     "Run accept to publish the staged captures as evidence. Repeating it confirms existing evidence and does not duplicate it.",
     "Edit knowledge/competitors/<competitor>.json. Add observations that cite evidence, flows with the steps really taken, strengths, weaknesses and gaps.",
     "Answer every feature the brief still lists. Record an observation, or name the feature in a gap whose reason says why it cannot be known. The status command reports rivals with open features.",
-    "Run format and validate. Fix every reported problem before handing over."
+    "Run format and validate. Fix every reported problem before handing over.",
+    "Decide every new gap in knowledge/decisions.json: fix it, or leave it with a reason and say when to look again. Mark it fixed with its pull request once the code has changed. Remove the entry when a new look at the running app closes the gap."
   ],
   "ratings": [
     {

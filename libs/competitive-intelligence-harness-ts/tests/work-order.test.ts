@@ -49,6 +49,16 @@ test('every rival has a standing and a work order for each feature behind', () =
   }
 });
 
+test('every gap shows what was decided about it', () => {
+  const [, , , ...lines] = standingLines(knowledge, {}, 1000);
+  const gaps = lines.slice(0, lines.indexOf(''));
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(gaps.filter((line) => !line.includes(', decided '))).toEqual([]);
+  const feature = gaps[0]?.match(/^\S+ \S+ ([a-z-]+)/)?.[1];
+  const order = workOrderLines(knowledge, { feature }, NOTHING_CHANGED);
+  expect(order.some((line) => line.startsWith('Decided '))).toBe(true);
+});
+
 test('a work order warns when our code changed after the audit', () => {
   const capability = knowledge.ours.capabilities.find((entry) =>
     entry.proof.some((proof) => proof.kind === 'source')
