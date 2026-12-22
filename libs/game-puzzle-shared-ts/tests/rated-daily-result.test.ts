@@ -4,7 +4,7 @@ import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzz
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import { dailyWorld, envAt, time } from './daily-world';
+import { dailyWorld, envAt, runStamped, time } from './daily-world';
 
 const { db, results } = dailyWorld();
 
@@ -38,9 +38,8 @@ const finish = (
   outcome: 'solved' | 'failed' | 'abandoned',
   at: number
 ) =>
-  ratePuzzleAttemptMutation.run(
-    { tx: db(), env: envAt(at) },
-    {
+  runStamped(db(), envAt(at), (ctx) =>
+    ratePuzzleAttemptMutation.run(ctx, {
       attemptKey,
       solveIdx: 2,
       ownerId: 'alice',
@@ -49,7 +48,7 @@ const finish = (
       puzzleRatingDeviation: 80,
       outcome,
       scorePermille: outcome === 'solved' ? 1000 : 0,
-    }
+    })
   );
 
 test('a miss is the score and a solve on a later try still keeps the day', async () => {
@@ -77,6 +76,7 @@ test('hints are kept and a skipped puzzle can still be played', async () => {
   expect(await results()).toEqual([]);
   await happened('started', start + 2000);
   await happened('used-hint', start + 3000);
+  await happened('moved', start + 3500);
   await happened('moved', start + 4000, 'take1');
   await finish('b', 'solved', start + 5000);
   expect((await results())[0]).toMatchObject({

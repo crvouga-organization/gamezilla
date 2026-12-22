@@ -56,6 +56,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await ui.get(Handles.gameChoice('puzzle-library')).tap();
     const daily = ui.get('content-daily-play');
     await daily.expect.text('Play daily puzzle');
+    await daily.wait('enabled');
     const card = await ui.get('content-daily-challenge').text();
     await daily.tap();
     const board = ui.get('content-attempt');

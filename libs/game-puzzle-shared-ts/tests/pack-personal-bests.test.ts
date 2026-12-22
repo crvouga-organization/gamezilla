@@ -9,6 +9,7 @@ import {
   dailyWorld,
   envAt,
   PERFECT,
+  runStamped,
   time,
 } from './daily-world';
 
@@ -68,14 +69,13 @@ test('an attempt begun before time was kept has moves and no time', async () => 
   await solve({ attempt: 'a', puzzle: 'none', from: start, steps: [] });
   await db().run(sql`UPDATE puzzle_content_attempts SET active_ms = ${null}`);
   for (const index of [0, 1])
-    await changePuzzleAttemptMutation(CATALOG).run(
-      { tx: db(), env: envAt(start + 1000 * (index + 1)) },
-      {
+    await runStamped(db(), envAt(start + 1000 * (index + 1)), (ctx) =>
+      changePuzzleAttemptMutation(CATALOG).run(ctx, {
         attemptId: 'a',
         parentId: `a-${index}`,
         positionId: `a-${index + 1}`,
         command: { kind: 'play', action: 'step' },
-      }
+      })
     );
   expect(await completion()).toMatchObject({
     best_moves: 2,
@@ -91,9 +91,12 @@ test('starting again counts time from nothing', async () => {
     from: start,
     steps: [{ action: 'step' }],
   });
-  await restartPuzzleAttemptMutation(CATALOG).run(
-    { tx: db(), env: envAt(start + 9000) },
-    { earlierAttemptId: 'a', attemptId: 'b', positionId: 'b-0' }
+  await runStamped(db(), envAt(start + 9000), (ctx) =>
+    restartPuzzleAttemptMutation(CATALOG).run(ctx, {
+      earlierAttemptId: 'a',
+      attemptId: 'b',
+      positionId: 'b-0',
+    })
   );
   const [again] = await db().query(
     sql<{

@@ -98,7 +98,7 @@ export function DailyPuzzleDaysScreen(props: {
       gameId: current.id,
       today: day,
       shown: shown(),
-      locale: i18n.locale,
+      locale: i18n().locale,
     });
   });
   const more = () => {

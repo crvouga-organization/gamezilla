@@ -89,7 +89,7 @@ test('a puzzle opened before midnight UTC counts when finished just after', asyn
   expect(countsForDay(present(row, 'row'))).toBe(true);
 });
 
-test('a playtest and an unfinished try leave no result', async () => {
+test('an unfinished try leaves no result', async () => {
   await solve({
     attempt: 'a',
     puzzle: 'one',

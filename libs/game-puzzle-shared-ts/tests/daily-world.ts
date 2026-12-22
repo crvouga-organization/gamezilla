@@ -12,7 +12,11 @@ import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type {
+  MutationCtx,
+  MutationEnv,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
@@ -28,7 +32,7 @@ const puzzle = (id: string) => ({
   witness: ['step', 'step'],
 });
 
-const walk: PuzzleContent = {
+export const WALK: PuzzleContent = {
   rulesVersion: 1,
   history: 'snapshots',
   daily: [{ firstNumber: 1, puzzleIds: ['one', 'two', 'three'] }],
@@ -59,10 +63,10 @@ const walk: PuzzleContent = {
   }),
 };
 export const CATALOG = createPuzzleContentCatalog([
-  { id: 'walk', puzzleContent: walk },
+  { id: 'walk', puzzleContent: WALK },
 ]);
-const EDITIONS = starterEditions('walk', walk).revisions;
-const revisionOf = (id: string) =>
+export const EDITIONS = starterEditions('walk', WALK).revisions;
+export const revisionOf = (id: string) =>
   present(
     EDITIONS.find((row) => row.document_id === bundledDocumentId('walk', id)),
     id
@@ -96,6 +100,16 @@ export function envAt(now: number, actorId = 'alice'): MutationEnv {
   };
 }
 
+export function runStamped<T>(
+  db: SqlClient,
+  env: MutationEnv,
+  change: (ctx: MutationCtx) => Promise<T>
+): Promise<T> {
+  return db.transaction((tx) =>
+    change({ tx: wrapMutationDb(tx, env).tx, env })
+  );
+}
+
 type Solve = {
   readonly attempt: string;
   readonly puzzle: string;
@@ -109,27 +123,25 @@ async function play(db: SqlClient, args: Solve): Promise<void> {
   let now = args.from;
   for (const [index, step] of args.steps.entries()) {
     now += args.everyMs ?? 1000;
-    await changePuzzleAttemptMutation(CATALOG).run(
-      { tx: db, env: envAt(now, args.actor) },
-      {
+    await runStamped(db, envAt(now, args.actor), (ctx) =>
+      changePuzzleAttemptMutation(CATALOG).run(ctx, {
         attemptId: args.attempt,
         parentId: `${args.attempt}-${index}`,
         positionId: `${args.attempt}-${index + 1}`,
         command: { kind: 'play', ...step },
-      }
+      })
     );
   }
 }
 
 async function solve(db: SqlClient, args: Solve): Promise<void> {
-  await startPuzzleAttemptMutation(CATALOG).run(
-    { tx: db, env: envAt(args.from, args.actor) },
-    {
+  await runStamped(db, envAt(args.from, args.actor), (ctx) =>
+    startPuzzleAttemptMutation(CATALOG).run(ctx, {
       attemptId: args.attempt,
       positionId: `${args.attempt}-0`,
       revisionId: revisionOf(args.puzzle),
       packRevisionId: revisionOf('pack'),
-    }
+    })
   );
   await play(db, args);
 }
