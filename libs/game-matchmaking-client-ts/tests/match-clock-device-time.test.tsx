@@ -35,6 +35,47 @@ const live: MultiplayerGame = {
   black_ms: 300_000,
 };
 
+type Seen = {
+  readonly requests: string[];
+  opponent: ReturnType<typeof useOpponentAway> | undefined;
+};
+
+function Clocks(props: {
+  readonly game: MultiplayerGame;
+  readonly seen: Seen;
+}) {
+  useDeadlineSettle({
+    game: () => props.game,
+    stored: () => props.game,
+    online: () => true,
+    settle: async (id) => {
+      props.seen.requests.push(id);
+    },
+    refresh: async () => {},
+  });
+  props.seen.opponent = useOpponentAway({
+    game: () => props.game,
+    myId: () => 'alice',
+    presence: () => ({
+      alice: { here: true, since: TURN_STARTED_MS },
+      bob: { here: false, since: TURN_STARTED_MS },
+    }),
+    online: () => true,
+  });
+  return (
+    <>
+      <MultiplayerClock side="white" game={props.game} />
+      <Show when={props.game.revision === 0}>
+        <FirstMoveCountdown
+          game={props.game}
+          viewer={VIEWER}
+          needsSetup={false}
+        />
+      </Show>
+    </>
+  );
+}
+
 function mount(args: {
   readonly game: MultiplayerGame;
   readonly sinceTurnStartedMs: number;
@@ -43,44 +84,11 @@ function mount(args: {
   const time = createHarnessClock({
     startMs: TURN_STARTED_MS + args.sinceTurnStartedMs - args.serverAheadMs,
   });
-  const requests: string[] = [];
+  const seen: Seen = { requests: [], opponent: undefined };
   const known: SyncEngineStatus = {
     ...INITIAL_SYNC_STATUS,
     serverAheadMs: args.serverAheadMs,
   };
-  function Clocks() {
-    useDeadlineSettle({
-      game: () => args.game,
-      stored: () => args.game,
-      online: () => true,
-      settle: async (id) => {
-        requests.push(id);
-      },
-      refresh: async () => {},
-    });
-    const opponent = useOpponentAway({
-      game: () => args.game,
-      myId: () => 'alice',
-      presence: () => ({
-        alice: { here: true, since: TURN_STARTED_MS },
-        bob: { here: false, since: TURN_STARTED_MS },
-      }),
-      online: () => true,
-    });
-    return (
-      <>
-        <output data-testid="opponent">{opponent()}</output>
-        <MultiplayerClock side="white" game={args.game} />
-        <Show when={args.game.revision === 0}>
-          <FirstMoveCountdown
-            game={args.game}
-            viewer={VIEWER}
-            needsSetup={false}
-          />
-        </Show>
-      </>
-    );
-  }
   renderMatchFrame(frameFixture(), () => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <SyncEngineProvider
@@ -92,13 +100,14 @@ function mount(args: {
           },
         }}
       >
-        <Clocks />
+        <Clocks game={args.game} seen={seen} />
       </SyncEngineProvider>
     </ClockProvider>
   ));
   flush();
   return {
-    requests,
+    requests: seen.requests,
+    opponent: () => seen.opponent?.(),
     advance(ms: number) {
       time.clock.advance(ms);
       flush();
@@ -155,15 +164,14 @@ test.each([
   'an opponent who left is shown away, then claimable, on time when the device is %s',
   (_, serverAheadMs) => {
     const view = mount({ game: live, sinceTurnStartedMs: 0, serverAheadMs });
-    const opponent = screen.getByTestId('opponent');
-    expect(opponent).toHaveTextContent('here');
+    expect(view.opponent()).toBe('here');
     view.advance(4_999);
-    expect(opponent).toHaveTextContent('here');
+    expect(view.opponent()).toBe('here');
     view.advance(1);
-    expect(opponent).toHaveTextContent('away');
+    expect(view.opponent()).toBe('away');
     view.advance(54_999);
-    expect(opponent).toHaveTextContent('away');
+    expect(view.opponent()).toBe('away');
     view.advance(1);
-    expect(opponent).toHaveTextContent('claimable');
+    expect(view.opponent()).toBe('claimable');
   }
 );
