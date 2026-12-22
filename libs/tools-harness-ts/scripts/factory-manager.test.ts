@@ -355,3 +355,17 @@ test('the manager starts monitors GitHub did not schedule (regression: slo-incid
   expect(dispatched(null)).toEqual(monitors);
   expect(dispatched(1700)).toEqual([]);
 });
+
+test('a worker learns from the repository, not from the issue, how to fix an exploratory finding', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const guidance = prompt
+    .split('\n')
+    .find((line) => line.includes('`source:exploratory-testing`'));
+  expect(guidance).toContain('docs/EXPLORATORY_AND_REGRESSION_TESTING.md');
+  expect(guidance).toContain('bun run exploratory replay --issue <N>');
+  expect(guidance).toContain('bun run regression promote --issue <N>');
+  expect(guidance).toContain(
+    'never make it pass by weakening an invariant, generator, fault or replay'
+  );
+});
