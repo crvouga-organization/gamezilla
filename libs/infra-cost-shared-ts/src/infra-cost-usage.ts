@@ -18,7 +18,7 @@ export const MEASURED_COST_LIMITS = {
   databaseBusyShare: 0.5,
 } as const;
 
-export const MEASURED_CPU_LIMITS = {
+const MEASURED_CPU_LIMITS = {
   player: {
     name: 'request',
     minInvocations: 1,
@@ -49,7 +49,7 @@ export type CpuPerInvocation = {
   readonly p99Ms: number;
 };
 
-export type MeasuredCpu = Readonly<
+type MeasuredCpu = Readonly<
   Record<keyof typeof MEASURED_CPU_LIMITS, CpuPerInvocation>
 >;
 
@@ -70,7 +70,7 @@ export type MeasuredUsage = {
   readonly cpu: MeasuredCpu;
 };
 
-export type MeasuredCostCheck = {
+type MeasuredCostCheck = {
   readonly name: string;
   readonly value: number;
   readonly limit: number;

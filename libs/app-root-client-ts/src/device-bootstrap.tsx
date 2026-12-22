@@ -49,7 +49,7 @@ async function writeEnsuredAt(
   }
 }
 
-export async function wasDeviceRecentlyEnsured(args: {
+async function wasDeviceRecentlyEnsured(args: {
   readonly store: SecureStorageStore;
   readonly accountId: string | null;
   readonly deviceId: string;
@@ -68,7 +68,7 @@ export async function wasDeviceRecentlyEnsured(args: {
   );
 }
 
-export async function markDeviceEnsured(args: {
+async function markDeviceEnsured(args: {
   readonly store: SecureStorageStore;
   readonly accountId: string | null;
   readonly deviceId: string;

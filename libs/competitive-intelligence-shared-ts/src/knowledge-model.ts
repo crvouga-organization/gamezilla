@@ -305,9 +305,9 @@ export type Observation = z.infer<typeof observationSchema>;
 export type Flow = z.infer<typeof flowSchema>;
 export type Competitor = z.infer<typeof competitorSchema>;
 export type Ours = z.infer<typeof oursSchema>;
-export type Opportunities = z.infer<typeof opportunitiesSchema>;
+type Opportunities = z.infer<typeof opportunitiesSchema>;
 export type Decision = z.infer<typeof decisionSchema>;
-export type Decisions = z.infer<typeof decisionsSchema>;
+type Decisions = z.infer<typeof decisionsSchema>;
 export type Procedure = z.infer<typeof procedureSchema>;
 
 export type Knowledge = {

@@ -11,12 +11,12 @@ import { join, relative } from 'node:path';
 import { threadId } from 'node:worker_threads';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 
-export const POSSIBLE_LINGUI_SOURCE =
+const POSSIBLE_LINGUI_SOURCE =
   /@lingui\/|@pkgs\/lingui-solid-client-ts|defineMessage|useLingui|\bi18n\s*\.\s*(?:_|t)\b|<Trans\b|\/\*i18n\*\//;
 
 const CACHE_VERSION = 'v1';
 
-export type LinguiExtractedMessage = {
+type LinguiExtractedMessage = {
   id: string;
   message?: string;
   context?: string;
@@ -36,7 +36,7 @@ export type LinguiExtractorContext = {
   readonly sourceMaps?: unknown;
 };
 
-export type LinguiMessageCallback = (message: LinguiExtractedMessage) => void;
+type LinguiMessageCallback = (message: LinguiExtractedMessage) => void;
 
 export type LinguiExtractor<
   TCtx extends LinguiExtractorContext = LinguiExtractorContext,
