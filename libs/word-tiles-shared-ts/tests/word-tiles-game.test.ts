@@ -344,7 +344,9 @@ test.each([2, 3, 4] as const)(
       expect(state.scores).toEqual(
         penalties.map((cost) => (final ? -cost : 0))
       );
-      expect(next.winner).toBe(final ? (seats === 2 ? 'black' : 'draw') : null);
+      expect(next.winner).toEqual(
+        final ? (seats === 2 ? 'black' : ['black', 'red']) : null
+      );
       expect(rules.replay(actions, ply)).toBe(position);
     }
     expect(rules.legal(position)).toEqual([]);
