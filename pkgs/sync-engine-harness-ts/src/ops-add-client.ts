@@ -1,6 +1,7 @@
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { HarnessClient } from './client';
 import { buildHarnessClient } from './client-factory';
+import type { HarnessAuthControl } from './client-factory-parts';
 import { HarnessProcessDied } from './harness-process-died';
 import { createHarnessHttpClient } from './http-bridge';
 import { fireCrashIfArmed, wireMutateCrashArm } from './lifecycle';
@@ -46,34 +47,54 @@ type StickySchemaArgs = Pick<
   | 'schemaEpoch'
 >;
 
+function tabOnDatabase(
+  ctx: BootedHarnessKernel,
+  existingDb: AddClientArgs['existingDb']
+): ClientMeta | undefined {
+  if (existingDb === undefined) return undefined;
+  const [tab] = [...ctx.clients].filter(
+    ([, { dbBundle }]) => dbBundle.serial === existingDb.serial
+  );
+  return tab === undefined ? undefined : ctx.metas.get(tab[0]);
+}
+
 function stickyFromSharedDb(
   ctx: BootedHarnessKernel,
   existingDb: AddClientArgs['existingDb']
 ): StickySchemaArgs {
-  if (existingDb === undefined) return {};
-  for (const [id, handle] of ctx.clients) {
-    if (handle.dbBundle.serial !== existingDb.serial) continue;
-    const meta = ctx.metas.get(id);
-    if (meta === undefined) return {};
-    return {
-      ...(meta.lastLocalSchema !== undefined
-        ? { localSchema: meta.lastLocalSchema }
-        : {}),
-      ...(meta.lastMutationRegistry !== undefined
-        ? { mutationRegistry: meta.lastMutationRegistry }
-        : {}),
-      ...(meta.lastQueryRegistry !== undefined
-        ? { queryRegistry: meta.lastQueryRegistry }
-        : {}),
-      ...(meta.lastSessionQuery !== undefined
-        ? { sessionQuery: meta.lastSessionQuery }
-        : {}),
-      ...(meta.lastSchemaEpoch !== undefined
-        ? { schemaEpoch: meta.lastSchemaEpoch }
-        : {}),
-    };
-  }
-  return {};
+  const meta = tabOnDatabase(ctx, existingDb);
+  if (meta === undefined) return {};
+  return {
+    ...(meta.lastLocalSchema !== undefined
+      ? { localSchema: meta.lastLocalSchema }
+      : {}),
+    ...(meta.lastMutationRegistry !== undefined
+      ? { mutationRegistry: meta.lastMutationRegistry }
+      : {}),
+    ...(meta.lastQueryRegistry !== undefined
+      ? { queryRegistry: meta.lastQueryRegistry }
+      : {}),
+    ...(meta.lastSessionQuery !== undefined
+      ? { sessionQuery: meta.lastSessionQuery }
+      : {}),
+    ...(meta.lastSchemaEpoch !== undefined
+      ? { schemaEpoch: meta.lastSchemaEpoch }
+      : {}),
+  };
+}
+
+function deviceIdOf(
+  ctx: BootedHarnessKernel,
+  { id, existingDb }: AddClientArgs
+): string {
+  const prior = ctx.metas.get(id);
+  const sameTab =
+    existingDb !== undefined &&
+    prior?.lastDbBundle?.serial === existingDb.serial
+      ? prior
+      : undefined;
+  const browser = tabOnDatabase(ctx, existingDb) ?? sameTab;
+  return browser?.deviceId ?? `device:${id}`;
 }
 
 function stickySchemaArgs(
@@ -120,7 +141,7 @@ function registerClientMeta(
   clientArgs: AddClientArgs
 ): { readonly actorId: string; readonly deviceId: string } {
   const actorId = clientArgs.actorId ?? clientArgs.id;
-  const deviceId = `device:${clientArgs.id}`;
+  const deviceId = deviceIdOf(ctx, clientArgs);
   const prior = ctx.metas.get(clientArgs.id);
   const schema = pickCarry(clientArgs.localSchema, prior?.lastLocalSchema);
   const mutations = pickCarry(
@@ -147,6 +168,7 @@ function registerClientMeta(
   };
   ctx.metas.set(clientArgs.id, meta);
   ctx.authByDevice.set(deviceId, meta);
+  ctx.authByDevice.set(`device:${clientArgs.id}`, meta);
   if (!ctx.authStatusByDevice.has(deviceId)) {
     ctx.authStatusByDevice.set(deviceId, 'valid');
   }
@@ -192,9 +214,16 @@ function clientHttp(ctx: BootedHarnessKernel, clientArgs: AddClientArgs) {
   });
 }
 
-function authControlFor(ctx: BootedHarnessKernel, deviceId: string) {
+function authControlFor(
+  ctx: BootedHarnessKernel,
+  tab: string,
+  deviceId: string
+): HarnessAuthControl {
   return {
-    getStatus: () => ctx.authStatusByDevice.get(deviceId) ?? 'valid',
+    getStatus: () =>
+      ctx.outdatedTabs.has(tab)
+        ? 'upgrade_required'
+        : (ctx.authStatusByDevice.get(deviceId) ?? 'valid'),
     refreshExpired: () => {
       if (ctx.authStatusByDevice.get(deviceId) === 'expired') {
         ctx.authStatusByDevice.set(deviceId, 'valid');
@@ -245,11 +274,15 @@ function harnessClientBuildArgs(
     ...pubsub,
     rowImageFanout: ctx.clientOpts.rowImageFanout !== false,
     bufferOutboundLive: ctx.clientOpts.bufferOutboundLive === true,
+    atAppPace: ctx.clientOpts.atAppPace === true,
     tableRegistry: clientArgs.localSchema ?? ctx.domain.localSchema,
     mutationRegistry:
       clientArgs.mutationRegistry ?? ctx.domain.mutationRegistry,
     queryRegistry: clientArgs.queryRegistry ?? ctx.domain.queryRegistry,
     sessionQuery: clientArgs.sessionQuery ?? ctx.domain.sessionQuery,
+    ...(ctx.domain.alsoOpen === undefined
+      ? {}
+      : { alsoOpen: ctx.domain.alsoOpen }),
     ...optionalDomainFields(ctx),
     faults: ctx.faults,
     ...(clientArgs.schemaEpoch !== undefined
@@ -258,7 +291,7 @@ function harnessClientBuildArgs(
     ...(clientArgs.existingDb !== undefined
       ? { existingDb: clientArgs.existingDb }
       : {}),
-    authControl: authControlFor(ctx, ids.deviceId),
+    authControl: authControlFor(ctx, clientArgs.id, ids.deviceId),
     storagePressure: ctx.storagePressure,
     durableCrashPoints: ctx.durableCrashPoints,
   };

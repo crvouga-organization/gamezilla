@@ -3,6 +3,8 @@ import type {
   ScenarioProbe,
   SystemInvariant,
 } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { insertCatalogNote } from '@pkgs/sync-engine-harness-ts/insert-catalog-note';
+import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import {
   oweRestart,
   resetClockSkews,
@@ -13,13 +15,14 @@ import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
 import { recoverAll } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import {
   clientIds,
+  clock,
   inSync,
   queuedEdits,
 } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { ledgerViolations } from '@pkgs/sync-engine-harness-ts/write-ledger';
 import { isDown, thePushService, theServer } from './device-actions';
 import type { SyncWorld } from './sync-writes';
-import { judgeWrites, save, writesToKeep } from './sync-writes';
+import { judgeWrites, writeNewNote, writesToKeep } from './sync-writes';
 
 const SPECS = 'specs/sync-engine';
 
@@ -39,7 +42,7 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
       'Once the network and the server work again, a running device sends what was written on it and shows what the server holds, although nobody restarts or reconnects it.',
     guarantee: 'eventual',
     scope:
-      'every device that kept running and connected with an undamaged database of its own, within 90 seconds after the last trouble',
+      'every device that kept running and connected with an undamaged database, within 90 seconds after the last trouble',
     severity: 'critical',
     evidence:
       'the device, and what it still has to send or how its notes differ',
@@ -104,6 +107,45 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
         throw new BrokenContract(
           'a healthy device did not catch up by itself',
           record.late
+        );
+    },
+  },
+  {
+    ...SETTLED,
+    id: 'sync.returning-shows-what-changed',
+    contract:
+      'Whoever comes back to the app sees within 15 seconds what changed while it was hidden.',
+    guarantee: 'eventual',
+    scope:
+      'one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one',
+    severity: 'high',
+    evidence: 'how the notes of the device differ from the server',
+    basis: 'specs/friends/relationships-after-time-away.feature',
+    check: ({ surface: { record } }) => {
+      if (record.outdated !== null)
+        throw new BrokenContract(
+          'a device that came back shows an old state',
+          record.outdated
+        );
+    },
+  },
+  {
+    ...SETTLED,
+    id: 'sync.lost-notice-is-made-up-for',
+    contract:
+      'When the notice about a change got lost, the next one brings every open device up to date within 3 seconds, with the change it missed.',
+    domain: 'realtime',
+    guarantee: 'eventual',
+    scope:
+      'every device, for two notes somebody else writes after recovery, the first of them without a notice',
+    severity: 'high',
+    evidence: 'how the notes of a device differ from the server',
+    basis: `${SPECS}/notes-across-devices.feature`,
+    check: ({ surface: { record } }) => {
+      if (record.missed !== null)
+        throw new BrokenContract(
+          'a device does not notice that it missed a change',
+          record.missed
         );
     },
   },
@@ -194,21 +236,75 @@ export async function devicesBehind(world: SyncWorld): Promise<number> {
   return onDevices.filter((notes) => JSON.stringify(notes) !== onServer).length;
 }
 
-const CATCH_UP_MS = 3_000;
+const PAUSES_AFTER_NEWS_MS = [250, 750, 2_000] as const;
 
 async function writeOnceMore(world: SyncWorld): Promise<void> {
   const [by] = clientIds(world);
   const { record } = world;
   if (by === undefined || record.unsettled !== null) return;
   const before = record.writes.length;
-  await save(world, { by, note: 0, refused: false });
+  await writeNewNote(world, by);
   if (record.writes.length === before) {
     record.late = `${by} could not save a note`;
     return;
   }
-  await world.advance(CATCH_UP_MS);
-  if (!(await inSync(world)))
-    record.late = `${String(await devicesBehind(world))} of ${String(world.clients.size)} devices`;
+  for (const pause of PAUSES_AFTER_NEWS_MS) {
+    await world.advance(pause);
+    if (await inSync(world)) return;
+  }
+  record.late = `${String(await devicesBehind(world))} of ${String(world.clients.size)} devices`;
+}
+
+const AWAY_MS = 3_000;
+
+const PAUSES_AFTER_RETURN_MS = [500, 1_500, 4_000, 9_000] as const;
+
+async function leaveAndReturn(world: SyncWorld): Promise<void> {
+  const { clients, record, server } = world;
+  const devices = clientIds(world);
+  const [by, away = by] = [devices[0], devices.at(-1)];
+  if (by === undefined || away === undefined) return;
+  if (record.unsettled !== null || record.late !== null) return;
+  clients.get(away)?.foreground(false);
+  await writeNewNote(world, by);
+  await insertCatalogNote(server, {
+    id: 'announced',
+    body: 'written while nobody looked',
+    notify: true,
+  });
+  await world.advance(AWAY_MS);
+  clients.get(away)?.foreground(true);
+  for (const pause of PAUSES_AFTER_RETURN_MS) {
+    await world.advance(pause);
+    record.outdated = await whatIsLeft(world, [away]);
+    if (record.outdated === null) return;
+  }
+}
+
+const WRITTEN_ELSEWHERE = ['missed', 'noticed'] as const;
+
+async function missOneNotice(world: SyncWorld): Promise<void> {
+  const { record, server } = world;
+  if (record.unsettled !== null || record.late !== null) return;
+  if (record.outdated !== null) return;
+  world.node('server').publishFault(1);
+  for (const [index, id] of WRITTEN_ELSEWHERE.entries())
+    await server.handlers.handleMutations([
+      {
+        id: `elsewhere-${id}`,
+        name: setNote.name,
+        args: JSON.stringify({ id, body: 'written elsewhere' }),
+        clientId: 'elsewhere',
+        seq: index + 1,
+        createdAt: new Date(clock(world)).toISOString(),
+        originTraceparent: null,
+      },
+    ]);
+  for (const pause of PAUSES_AFTER_NEWS_MS) {
+    await world.advance(pause);
+    record.missed = await whatIsLeft(world, clientIds(world));
+    if (record.missed === null) return;
+  }
 }
 
 export async function settleSync(
@@ -217,5 +313,7 @@ export async function settleSync(
   await recoverUnaided(probe.surface);
   await recover(probe);
   await writeOnceMore(probe.surface);
+  await leaveAndReturn(probe.surface);
+  await missOneNotice(probe.surface);
   await judgeWrites(probe);
 }

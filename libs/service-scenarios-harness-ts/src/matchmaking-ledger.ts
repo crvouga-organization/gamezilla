@@ -26,6 +26,8 @@ export type MatchmakingRule =
 export type Known = {
   wait: Wait;
   readonly turn: number;
+  readonly place: number;
+  rangePlace: number;
   earlier: Wait | null;
   end: 'stopped' | 'unavailable' | null;
   endedIn: number | null;
@@ -56,6 +58,7 @@ export type Ledger = {
   readonly waits: Map<string, Known>;
   readonly asked: Map<string, Asked>;
   readonly answers: Map<string, string>;
+  readonly accepted: Map<string, number>;
   readonly availability: Map<
     string,
     { readonly available: boolean; readonly turn: number }
@@ -78,6 +81,7 @@ export function openLedger(): Ledger {
     waits: new Map(),
     asked: new Map(),
     answers: new Map(),
+    accepted: new Map(),
     availability: new Map(),
     restricted: new Map(),
     lifted: new Set(),
@@ -103,12 +107,26 @@ export function openWaits({ waits }: Ledger): readonly Known[] {
   );
 }
 
+export function undecidedWaits({ waits, turn }: Ledger): readonly Known[] {
+  return [...waits.values()].filter(
+    ({ match, endedIn }) => match === null && (endedIn ?? turn) === turn
+  );
+}
+
 export function waitsOf({ waits }: Ledger, person: string): readonly Known[] {
-  return [...waits.values()].filter(({ wait }) => wait.person === person);
+  return [...waits.values()]
+    .filter(({ wait }) => wait.person === person)
+    .toSorted((one, other) => one.place - other.place);
 }
 
 export function isAvailable(ledger: Ledger, person: string): boolean {
   return ledger.availability.get(person)?.available ?? true;
+}
+
+export function noteAccepted({ accepted }: Ledger, requestId: string): number {
+  const place = accepted.get(requestId) ?? accepted.size + 1;
+  accepted.set(requestId, place);
+  return place;
 }
 
 function isRepeat(
@@ -147,9 +165,12 @@ export function noteBegin(
     report(ledger, 'ended-stays-ended', `${id} was started a second time`);
     return;
   }
+  const place = noteAccepted(ledger, requestId);
   ledger.waits.set(id, {
     wait: { ...wish, id, person, since },
     turn: ledger.turn,
+    place,
+    rangePlace: place,
     earlier: null,
     end: null,
     endedIn: null,
@@ -216,6 +237,9 @@ export function noteChange(
       'ended-stays-ended',
       `${asked.waitId} changed after its end`
     );
+  const place = noteAccepted(ledger, requestId);
+  if (place < known.rangePlace) return;
+  known.rangePlace = place;
   known.earlier = known.wait;
   known.wait = { ...known.wait, range: asked.range };
 }

@@ -69,9 +69,14 @@ const isLossy = ({ runtime }: SyncWorld, device: string): boolean =>
 const keepsItsDatabase = ({ runtime }: SyncWorld, device: string): boolean =>
   !runtime.owed.fresh.has(device);
 
-const signInOf = ({ clients, runtime }: SyncWorld, device: string): string =>
-  runtime.kernel.authStatusByDevice.get(clients.get(device)?.deviceId ?? '') ??
-  'valid';
+const signInOf = (
+  { clients, runtime: { kernel } }: SyncWorld,
+  device: string
+): string =>
+  kernel.outdatedTabs.has(device)
+    ? 'upgrade_required'
+    : (kernel.authStatusByDevice.get(clients.get(device)?.deviceId ?? '') ??
+      'valid');
 
 const onDevicesThat =
   (fits: (world: SyncWorld, device: string) => boolean): Refinement =>

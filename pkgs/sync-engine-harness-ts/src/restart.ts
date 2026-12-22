@@ -12,7 +12,10 @@ import type { RestartClientOpts } from './lifecycle';
 import { crashClientImpl, fireCrashIfArmed } from './lifecycle';
 import { addClientImpl } from './ops-add-client';
 import type { OpenHarnessServerClusterArgs } from './server-cluster';
-import { openHarnessServerCluster } from './server-cluster';
+import {
+  checkpointHighWater,
+  openHarnessServerCluster,
+} from './server-cluster';
 import { SERVER_HTTP } from './traffic';
 import type { AddClientArgs, BootedHarnessKernel, ClientMeta } from './types';
 
@@ -141,6 +144,7 @@ export async function restartClientImpl(
     throw new Error('harness: fail next open');
   }
   k.storagePressure.clear(id);
+  k.outdatedTabs.delete(id);
   k.authStatusByDevice.set(meta.deviceId, 'valid');
   const args = restartClientArgs(meta, existingDb, opts, preserve);
   const handle = await addClientImpl(k, args);
@@ -152,7 +156,7 @@ function restartCheckpointFloor(
   k: BootedHarnessKernel,
   opts: RestartServerOpts | undefined
 ): bigint {
-  const prevHw = k.server.checkpointHighWater();
+  const prevHw = checkpointHighWater(k.serverNodes);
   const explicit = opts?.checkpointFloor ?? 0n;
   return explicit > prevHw ? explicit : prevHw;
 }

@@ -73,10 +73,9 @@ const onTheServer: Place = ({ server }) => server.db;
 
 const OFTEN = 10;
 
-const whileDoing = (
+const rightAfter = (
   name: string,
-  place: Place,
-  damage: Sql<unknown>
+  change: (world: SyncWorld, args: readonly unknown[]) => unknown
 ): SyncParts => ({
   actions: SYNC_TARGET_ACTIONS.map((action) =>
     action.name === name
@@ -85,16 +84,62 @@ const whileDoing = (
           weight: async (world) => OFTEN * (await action.weight(world)),
           act: async (world, ...args) => {
             await action.act(world, ...args);
-            await place(world, args)?.run(damage);
+            await change(world, args);
           },
         }
       : action
   ),
 });
 
-const FAR_AHEAD = '9'.repeat(30);
+const whileDoing = (
+  name: string,
+  place: Place,
+  damage: Sql<unknown>
+): SyncParts =>
+  rightAfter(name, (world, args) => place(world, args)?.run(damage));
+
+const NOTHING_NEW = { status: 'not_modified' } as const;
+
+const takesItselfForCurrentOnReturn = rightAfter(
+  'background',
+  ({ clients }, [device]) => {
+    const client = clients.get(String(device));
+    if (client === undefined) return;
+    const { http, lifecycle } = client;
+    const { postQueries } = http;
+    const state = { hasJustReturned: false };
+    lifecycle.lifecycle.subscribe((event) => {
+      state.hasJustReturned = event === 'foreground';
+    });
+    const read: typeof postQueries = (requests) => {
+      const { hasJustReturned } = state;
+      state.hasJustReturned = false;
+      return hasJustReturned
+        ? Promise.resolve(requests.map(() => NOTHING_NEW))
+        : postQueries(requests);
+    };
+    Object.assign(http, { postQueries: read });
+  }
+);
 
 const LONG_AGO = '2000-01-01T00:00:00.000Z';
+
+const FAR_AHEAD = '9'.repeat(30);
+
+const takesItselfForAheadOfEverything = rightAfter(
+  'background',
+  async ({ clients }, [device]) => {
+    const client = clients.get(String(device));
+    if (client === undefined) return;
+    Object.assign(client.http, {
+      postQueries: (requests: readonly unknown[]) =>
+        Promise.resolve(requests.map(() => NOTHING_NEW)),
+    });
+    await client.db.run(
+      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${FAR_AHEAD} WHERE deleted_at IS NULL`
+    );
+  }
+);
 
 type Planted = readonly (readonly [string, string, SyncParts])[];
 
@@ -157,6 +202,15 @@ const ON_DEVICES: Planted = [
     ),
   ],
   [
+    'a device brings back an older text when it is hidden',
+    'sync.shown-text-never-goes-back',
+    whileDoing(
+      'background',
+      onTheDevice,
+      sql`UPDATE notes SET body = substr(body, 1, instr(body, '>')) WHERE id LIKE 'shared-%'`
+    ),
+  ],
+  [
     'a device files its waiting writes under another name when it is hidden, so nobody sends them',
     'sync.devices-recover-by-themselves',
     whileDoing(
@@ -166,12 +220,26 @@ const ON_DEVICES: Planted = [
     ),
   ],
   [
-    'a device takes every later snapshot for an old one once it was hidden',
+    'a device takes itself for ahead of every push once it was hidden, and its questions for answered',
     'sync.healthy-devices-catch-up',
+    takesItselfForAheadOfEverything,
+  ],
+  [
+    'a device forgets on its return what it was told while it was hidden',
+    'sync.returning-shows-what-changed',
+    takesItselfForCurrentOnReturn,
+  ],
+  [
+    'a device no longer remembers which notice came last once it was hidden',
+    'sync.lost-notice-is-made-up-for',
     whileDoing(
       'background',
       onTheDevice,
-      sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${FAR_AHEAD} WHERE deleted_at IS NULL`
+      sql`CREATE TRIGGER IF NOT EXISTS forget_the_last_notice
+        AFTER UPDATE ON sync_engine_push_applied
+        BEGIN
+          UPDATE sync_engine_push_applied SET deleted_at = '2000-01-01';
+        END`
     ),
   ],
 ];

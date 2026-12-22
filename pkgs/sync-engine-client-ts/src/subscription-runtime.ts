@@ -160,6 +160,7 @@ export class SubscriptionRuntime {
       retention: this.options.retention ?? DEFAULT_RETENTION_LIMITS,
       onScopeSettled: (scope) => this.options.onScopeSettled?.(scope),
       onAnswered: this.reconcileTick.answered,
+      askAgain: (scope) => this.enqueue([scope]),
       rereadIfReadBeforeAck: this.ackFence.rereadIfReadBeforeAck,
       ensureBusWatch: () => this.ensureBusWatch(),
       cleanScopes: this.cleanScopes,
