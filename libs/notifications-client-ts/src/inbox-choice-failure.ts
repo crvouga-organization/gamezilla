@@ -1,5 +1,4 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 
 export type InboxChoiceFailure = 'connection-missing' | 'refused' | 'failed';
 
@@ -26,19 +25,4 @@ export function inboxChoiceFailure(
       ? 'connection-missing'
       : 'refused';
   return online ? 'failed' : 'connection-missing';
-}
-
-export function inboxFailureOfOutcome(
-  outcome: OperationOutcome<unknown> | null | undefined,
-  online: boolean
-): InboxChoiceFailure | null {
-  if (outcome === null || outcome === undefined) return null;
-  if (outcome.phase === 'rejected')
-    return inboxChoiceFailure(
-      new InboxChoiceRefused(outcome.code, outcome.message),
-      online
-    );
-  if (outcome.phase === 'unresolved' || outcome.phase === 'expired')
-    return inboxChoiceFailure(new Error(outcome.phase), online);
-  return null;
 }

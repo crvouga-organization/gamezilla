@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { multiplayerResultShown } from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
+import { MultiplayerResultCard } from '@libs/game-matchmaking-client-ts/multiplayer-result-card';
 import { MultiplayerSeat } from '@libs/game-matchmaking-client-ts/multiplayer-seat';
 import { useMultiplayerViewer } from '@libs/game-matchmaking-client-ts/use-multiplayer-viewer';
 import { createSignal, flush } from 'solid-js';
@@ -91,4 +93,32 @@ test('the opponent name alone never determines whether a Bot badge appears', () 
   });
   expect(human.queryByTestId('account-automation-bob')).toBeNull();
   human.unmount();
+});
+
+// regression: deleted-opponent-nameless-on-result
+test.each([
+  ['bob', { alice: 'Alice', bob: null }],
+  ['deleted:match:black', { alice: 'Alice' }],
+])('the result names %s as a deleted account', (opponent, profiles) => {
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerResultCard
+        result={multiplayerResultShown(
+          {
+            ...MATCH,
+            black_id: opponent,
+            outcome: 'white',
+            reason: 'account deletion',
+          },
+          'alice'
+        )}
+      />
+    ),
+    profiles
+  );
+  const card = view.getByTestId('multiplayer-announcement').textContent;
+  expect(card).toContain('Alice');
+  expect(card).toContain('Deleted account');
+  view.unmount();
 });

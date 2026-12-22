@@ -128,6 +128,12 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
         module: deps.module,
         transport,
         clientId: args.clientId,
+        onStorageUnavailable: (cause) => {
+          deps.logger.warn('Space state could not be saved on this device', {
+            spaceId: session.spaceId,
+            cause,
+          });
+        },
         onError: (error) => {
           deps.logger.warn('The space room refused or failed a command', {
             spaceId: session.spaceId,

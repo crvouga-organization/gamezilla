@@ -33,6 +33,22 @@ export function resignGame(
   );
 }
 
+export function withdrawFromGame(
+  game: MultiplayerGame,
+  actorId: string,
+  started = bothHaveMoved(game)
+): MultiplayerGame {
+  if (game.outcome !== 'ongoing') return game;
+  if (multiplayerSides(game).length > 2)
+    return endMultiplayerGame(game, 'draw', 'participant withdrew');
+  if (!started) return endMultiplayerGame(game, 'aborted', 'account deletion');
+  return endMultiplayerGame(
+    game,
+    game.white_id === actorId ? 'black' : 'white',
+    'account deletion'
+  );
+}
+
 export function abortGame(
   game: MultiplayerGame,
   started = bothHaveMoved(game)

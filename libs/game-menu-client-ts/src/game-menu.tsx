@@ -334,6 +334,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   );
 }
 
+/** Shows one game and every way to start, learn or return to it. */
 export function GameMenu(props: GameMenuProps): JSX.Element {
   return (
     <GameScreenProvider game={props.game.shared.id}>

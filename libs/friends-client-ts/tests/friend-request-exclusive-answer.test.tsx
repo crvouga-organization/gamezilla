@@ -187,17 +187,23 @@ test('a failed decline offers retry inside the dialog without covering the choic
   await waitFor(() => expect(probe.closes()).toBe(1));
 });
 
-test('a request from a deleted account gives that reason inside the dialog', async () => {
-  const probe = renderAnswers('modal', async () => {
+// regression: gone-friend-request-offers-retry
+test('a request from a deleted account says so and offers no answer that cannot succeed', async () => {
+  const calls: string[] = [];
+  const probe = renderAnswers('modal', async (answer) => {
+    calls.push(answer);
     throw new InboxChoiceRefused('account_deleted', 'raw');
   });
-  expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
   const told = await screen.findByTestId(Handles.friendRequestRefusal);
   expect(told).toHaveTextContent(
     'This request is no longer available because the account was deleted.'
   );
   expect(screen.getByRole('dialog').contains(told)).toBe(true);
-  expect(screen.queryByTestId('toast')).toBeNull();
-  expect(probe.closes()).toBe(0);
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();
+  expect(calls).toEqual(['accept']);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(probe.closes()).toBe(1);
 });
