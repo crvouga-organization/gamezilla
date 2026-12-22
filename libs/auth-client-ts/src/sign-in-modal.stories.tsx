@@ -4,7 +4,7 @@ import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port'
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
-import { InteractionHost } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -42,22 +42,25 @@ function signedOutPort(): AuthClientPort {
 function SignInFromSignedOut(): JSX.Element {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   const [visible, setVisible] = createSignal(true);
+  const Router = createRouter({ routes: [], history: memoryHistory() });
   return (
-    <SecureStorageStoreProvider value={store}>
-      <AuthClientProvider port={signedOutPort()}>
-        <InteractionHost scope="embedded">
-          <SignInModal
-            visible={visible()}
-            onClose={() => setVisible(false)}
-            resumePending={false}
-            providers={['google', 'apple']}
-            signInUnavailableReason={null}
-            onSignIn={() => store.write(SESSION_TOKEN_KEY, 'story-session')}
-            onCreateSeparate={() => Promise.resolve()}
-          />
-        </InteractionHost>
-      </AuthClientProvider>
-    </SecureStorageStoreProvider>
+    <Router>
+      {() => (
+        <SecureStorageStoreProvider value={store}>
+          <AuthClientProvider port={signedOutPort()}>
+            <SignInModal
+              visible={visible()}
+              onClose={() => setVisible(false)}
+              resumePending={false}
+              providers={['google', 'apple']}
+              signInUnavailableReason={null}
+              onSignIn={() => store.write(SESSION_TOKEN_KEY, 'story-session')}
+              onCreateSeparate={() => Promise.resolve()}
+            />
+          </AuthClientProvider>
+        </SecureStorageStoreProvider>
+      )}
+    </Router>
   );
 }
 
