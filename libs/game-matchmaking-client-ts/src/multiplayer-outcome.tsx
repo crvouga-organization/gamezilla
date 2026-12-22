@@ -4,6 +4,10 @@ import type {
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/match-winners';
+import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
@@ -23,16 +27,15 @@ import { MultiplayerRatingChange } from './multiplayer-status-result';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 
 export function matchVerdict(
-  game: Pick<MultiplayerGame, 'outcome' | 'stand_ins'>,
-  ownSide: string | null
+  game: Pick<MultiplayerGame, 'outcome' | 'winners' | 'stand_ins'>,
+  ownSide: MultiplayerSide | null
 ): MultiplayerResultShown['verdict'] {
   if (game.outcome === 'aborted') return 'aborted';
   if (game.outcome === 'ongoing') return 'pending';
-  if (standInSides(game).some((side) => side === ownSide)) return 'lost';
-  if (game.outcome === 'draw')
-    return ownSide === null ? 'observedDraw' : 'drawn';
+  if (ownSide !== null && standInSides(game).includes(ownSide)) return 'lost';
+  if (matchDrawn(game)) return ownSide === null ? 'observedDraw' : 'drawn';
   if (ownSide === null) return 'observed';
-  return game.outcome === ownSide ? 'won' : 'lost';
+  return matchWinners(game).includes(ownSide) ? 'won' : 'lost';
 }
 
 type GameProps = { readonly game: MultiplayerGame; readonly myId: string };

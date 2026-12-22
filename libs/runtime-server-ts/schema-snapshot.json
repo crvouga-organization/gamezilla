@@ -142,7 +142,8 @@
         "white_id": "text",
         "white_ms": "integer",
         "white_rating": "text",
-        "white_rating_diff": "integer"
+        "white_rating_diff": "integer",
+        "winners": "text"
       },
       "chess_multiplayer_hands": {
         "game_id": "text",

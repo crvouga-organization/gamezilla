@@ -1,7 +1,7 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   bothHaveMoved,
   isFinished,
+  type MultiplayerGame,
   matchActions,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';

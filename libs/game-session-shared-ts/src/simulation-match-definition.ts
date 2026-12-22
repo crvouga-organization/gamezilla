@@ -87,6 +87,9 @@ function buildMoveApplied(
     ...(pgnMode === undefined ? {} : { pgnMode }),
     turn: after.turn,
     outcome: after.outcome,
+    ...(sameOptional(after.winners, before.winners)
+      ? {}
+      : { winners: after.winners }),
     reason: after.reason,
     ...(sameOptional(after.white_ms, before.white_ms)
       ? {}

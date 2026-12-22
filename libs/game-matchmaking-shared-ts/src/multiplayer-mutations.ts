@@ -16,7 +16,7 @@ import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from './multiplayer-rematch-mutations';
+} from './multiplayer-rematch';
 import { playMultiplayerMoveMutation } from './play-multiplayer-move-mutation';
 import { resignMultiplayerMutation } from './resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from './settle-multiplayer-clock-mutation';

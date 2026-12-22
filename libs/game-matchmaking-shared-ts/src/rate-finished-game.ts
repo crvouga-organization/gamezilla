@@ -1,10 +1,10 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
+import { isFinished, type MultiplayerGame } from './game-state';
 import { matchChoiceOf, stakesOf } from './match-choice';
 import { standInSides } from './match-turn-limit';
+import { matchWinners } from './match-winners';
 import { rateMultiplayerRound } from './multiplayer-rating';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import { MultiplayerRatingRepository } from './rating-repository';
@@ -12,24 +12,24 @@ import { MultiplayerRatingRepository } from './rating-repository';
 type Score = 0 | 0.5 | 1;
 
 function scoreOf(
-  outcome: MultiplayerGame['outcome'],
+  winners: readonly GameSide[],
   side: GameSide,
   opponent: GameSide
 ): Score {
-  if (outcome === 'draw') return 0.5;
-  if (outcome === side) return 1;
-  return outcome === opponent ? 0 : 0.5;
+  const won = winners.includes(side);
+  if (won === winners.includes(opponent)) return 0.5;
+  return won ? 1 : 0;
 }
 
 export function pairScore(
-  game: Pick<MultiplayerGame, 'outcome' | 'stand_ins'>,
+  game: Pick<MultiplayerGame, 'outcome' | 'winners' | 'stand_ins'>,
   side: GameSide,
   opponent: GameSide
 ): Score | null {
   const left = standInSides(game);
   if (left.includes(side)) return left.includes(opponent) ? null : 0;
   if (left.includes(opponent)) return 1;
-  return scoreOf(game.outcome, side, opponent);
+  return scoreOf(matchWinners(game), side, opponent);
 }
 
 export async function rateFinishedGame(

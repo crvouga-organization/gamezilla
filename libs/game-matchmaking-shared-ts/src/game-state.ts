@@ -21,6 +21,7 @@ export type MultiplayerGame = {
   readonly revision: number;
   readonly turn: string;
   readonly outcome: MultiplayerOutcome;
+  readonly winners?: string | null;
   readonly reason: string | null;
   readonly time_control: string | null;
   readonly white_ms: number | null;
@@ -61,6 +62,7 @@ export const MULTIPLAYER_GAME_COLUMNS = [
   'revision',
   'turn',
   'outcome',
+  'winners',
   'reason',
   'time_control',
   'white_ms',

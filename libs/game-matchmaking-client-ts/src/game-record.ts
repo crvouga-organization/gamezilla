@@ -1,5 +1,8 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  isFinished,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
 import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
 import {
   gameSides,
@@ -16,6 +19,7 @@ type RecordFields = Pick<
   | 'fen'
   | 'pgn'
   | 'outcome'
+  | 'winners'
   | 'reason'
   | 'time_control'
   | 'white_rating'
@@ -37,12 +41,13 @@ export function gameRecord(
     throw new Error(
       `${id}: a finished matched game's record needs history, yet the game offers matchmaking without it — define it with defineGame, which refuses that`
     );
+  const winners = matchWinners(game);
   return history.record(game.fen, game.pgn, {
     participants: gameSides(rules.forPosition(game.fen)).map((side) => ({
       name: names[side] ?? side,
       rating: game[`${side}_rating`] ?? null,
     })),
-    outcome: game.outcome,
+    outcome: winners.length > 1 ? winners : game.outcome,
     reason: game.reason,
     timeControl: timeControlOf(game.time_control),
   });

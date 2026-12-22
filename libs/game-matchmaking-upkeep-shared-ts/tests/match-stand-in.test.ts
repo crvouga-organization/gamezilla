@@ -13,6 +13,7 @@ import {
   TURN_GRACE_MS,
   turnDueMs,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
 import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import {
   multiplayerDeadlineMs,
@@ -272,7 +273,7 @@ test('the last person in a game under way wins it, and one that never got going 
   });
 });
 
-test('people who share the best score draw instead of losing the last card', () => {
+test('people who share the best score share the win, except whoever left', () => {
   const tied = cardGame({
     revision: 7,
     turn: 'dave',
@@ -289,9 +290,16 @@ test('people who share the best score draw instead of losing the last card', () 
         hidden: JSON.stringify([[], [], [], ['2']]),
       },
       CARD_TABLES
-    ).game.outcome;
-  expect(last(tied)).toBe('draw');
-  expect(last({ ...tied, stand_ins: 'white' })).toBe('blue');
+    ).game;
+  expect(matchWinners(last(tied))).toEqual(['white', 'blue']);
+  expect(matchWinners(last({ ...tied, stand_ins: 'black' }))).toEqual([
+    'white',
+    'blue',
+  ]);
+  expect(last({ ...tied, stand_ins: 'white' })).toMatchObject({
+    outcome: 'blue',
+    winners: null,
+  });
 });
 
 test('a game from before turn limits starts its time instead of losing a turn', async () => {

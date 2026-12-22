@@ -8,6 +8,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
@@ -15,6 +16,7 @@ import {
   requireTurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { rematchIdForGame } from './durable-names';
+import { gameCommandArgs } from './game-command';
 import { createMultiplayerGame } from './game-creation';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
@@ -246,3 +248,27 @@ export async function answerRematch(
     { server: true, publish: ctx.env }
   );
 }
+
+export const offerMultiplayerRematchMutation = defineMutation({
+  name: 'offerMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'offer' }),
+});
+
+export const acceptMultiplayerRematchMutation = defineMutation({
+  name: 'acceptMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'accept' }),
+});
+
+export const declineMultiplayerRematchMutation = defineMutation({
+  name: 'declineMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'decline' }),
+});

@@ -329,4 +329,13 @@ test('people who left lose to everyone who stayed and settle nothing between the
   expect(pairScore(game, 'black', 'white')).toBe(1);
   expect(pairScore(game, 'white', 'red')).toBeNull();
   expect(pairScore({ ...game, stand_ins: null }, 'white', 'black')).toBe(1);
+  const shared = {
+    outcome: 'draw',
+    winners: 'black,blue',
+    stand_ins: 'white',
+  } as const;
+  expect(pairScore(shared, 'black', 'blue')).toBe(0.5);
+  expect(pairScore(shared, 'black', 'red')).toBe(1);
+  expect(pairScore(shared, 'red', 'blue')).toBe(0);
+  expect(pairScore(shared, 'white', 'red')).toBe(0);
 });

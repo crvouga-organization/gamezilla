@@ -5,13 +5,12 @@ import {
   type GameWinner,
   gameSides,
   type PlayedPosition,
-  plainWinner,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
 import {
   awaitingSetups,
   endMultiplayerGame,
+  type MultiplayerGame,
   requireUnfinished,
 } from './game-state';
 import {
@@ -20,6 +19,7 @@ import {
   stayedSides,
   withTurnDue,
 } from './match-turn-limit';
+import { matchedResult } from './match-winners';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,
@@ -59,19 +59,18 @@ function recordedAction(
   return { action, hidden: null };
 }
 
-function matchedOutcome(
+function playedResult(
   game: MultiplayerGame,
   played: PlayedPosition,
   rules: TurnGames
-): MultiplayerGame['outcome'] {
-  if (played.winner === null) return 'ongoing';
+): Pick<MultiplayerGame, 'outcome' | 'winners'> {
+  const sides = gameSides(rules.forPosition(game.fen));
   const limit = matchTurnLimit(game, rules);
-  const winner: GameWinner =
-    limit === null || standInSides(game).length === 0
+  const winner: GameWinner | null =
+    played.winner === null || limit === null || standInSides(game).length === 0
       ? played.winner
       : limit.winners(played.position, stayedSides(game));
-  const plain = plainWinner(winner, gameSides(rules.forPosition(game.fen)));
-  return typeof plain === 'string' ? plain : 'draw';
+  return matchedResult(winner, sides);
 }
 
 export type MultiplayerMove = {
@@ -143,7 +142,7 @@ function movedGame(
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {
     ...spendMultiplayerClock(game, input.nowMs),
-    outcome: matchedOutcome(game, played, rules),
+    ...playedResult(game, played, rules),
     reason: played.reason,
     fen: played.position,
     pgn: played.history,
