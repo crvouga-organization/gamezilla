@@ -232,9 +232,7 @@ function DailyActions(props: {
         scope="item"
         purpose="alternative"
         task="play"
-        disabled={
-          props.slot.pick === null || props.player.starting() !== null
-        }
+        disabled={props.slot.pick === null || props.player.starting() !== null}
         label={label()}
         run={play}
         dataSet={{ testid: 'content-daily-play' }}

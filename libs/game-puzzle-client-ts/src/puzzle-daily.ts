@@ -66,4 +66,3 @@ export function useDailyPuzzleStanding(
   const source = useDailySource();
   return createMemo(() => dailyPuzzleStanding(source(), puzzleId()));
 }
-
