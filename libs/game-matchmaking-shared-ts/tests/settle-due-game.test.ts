@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { MATCH_GAME_KEY } from '@libs/game-matchmaking-shared-ts/match-room';
 import { changeMultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
 import {
   clockLeftMs,
@@ -11,6 +12,7 @@ import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game'
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -141,6 +143,50 @@ test.each([
     }
   }
 );
+
+function roomHolding(game: MultiplayerGame): RoomServicePort {
+  const state = { [MATCH_GAME_KEY]: game };
+  return {
+    read: async () => state,
+    send: async () => ({ ok: true, state }),
+    hasAuthority: async () => true,
+    setAvailability: async () => {},
+    disconnect: async () => {},
+    sendAndDisconnect: async () => ({ ok: true, state }),
+    eraseIdentity: async () => {},
+  };
+}
+
+test('a move the match room already accepted is saved before its clock is judged', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await reconcileOutbox(db);
+    await seedMultiplayerGame(db, DUE);
+    const played: MultiplayerGame = {
+      ...DUE,
+      fen: 'stub:after-three',
+      pgn: '3',
+      revision: 3,
+      turn: DUE.black_id,
+      clock_at_ms: 900,
+    };
+    let ids = 0;
+    const settle = (nowMs: number) =>
+      settleDueGame(
+        db,
+        { gameId: DUE.id, nowMs, createId: () => `id-${String((ids += 1))}` },
+        GAMES,
+        roomHolding(played)
+      );
+    const saved = () => new MultiplayerGameRepository(db).byId(DUE.id);
+    expect(await settle(1_000)).toEqual([DUE.white_id, DUE.black_id]);
+    expect(await saved()).toMatchObject({ revision: 3, outcome: 'ongoing' });
+    await settle(60_900);
+    expect(await saved()).toMatchObject({ outcome: 'white', pgn: '3' });
+  } finally {
+    await db.disconnect();
+  }
+});
 
 test('an unchanged availability transition notifies no players', async () => {
   const db = await openConformanceDb(TABLES);
