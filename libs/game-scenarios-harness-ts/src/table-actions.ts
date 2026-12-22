@@ -2,6 +2,9 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { DrawWord } from './draw-offer';
+import { expectedAnswerTo, NO_DRAW_TALK, talkedAboutDraw } from './draw-offer';
 import { anyOf, anyPick, chosen, drawsFrom, nextPick } from './draws';
 import type { Table } from './table';
 import {
@@ -11,6 +14,7 @@ import {
   PEOPLE,
   personAt,
   seatedSides,
+  WATCHER,
 } from './table';
 import type { Trick } from './table-attempts';
 import { mover, TRICKS, trial } from './table-attempts';
@@ -27,6 +31,7 @@ function running(table: Table): boolean {
 function clearNotes(table: Table): void {
   table.attempts.length = 0;
   table.undone.length = 0;
+  table.drawAnswers.length = 0;
 }
 
 const move = defineAction<Table, [number]>({
@@ -143,7 +148,10 @@ export function offersUndo(table: Table): boolean {
 const undo = defineAction<Table>({
   name: 'undo',
   enabled: (table) =>
-    running(table) && offersUndo(table) && table.plies.length > 0,
+    running(table) &&
+    offersUndo(table) &&
+    table.plies.length > 0 &&
+    table.drawTalk.from === null,
   weight: 0.7,
   act: (table) => {
     clearNotes(table);
@@ -187,20 +195,74 @@ const resign = defineAction<Table, [number]>({
   },
 });
 
+function mayOffer(table: Table): readonly GameSide[] {
+  return seatedSides(table).filter(
+    (side) => !table.drawTalk.declined.has(personAt(table, side))
+  );
+}
+
+function sayAboutDraw(table: Table, person: string, word: DrawWord): void {
+  const { latest, drawTalk } = table;
+  const said = tryOn(table, {
+    kind: 'draw',
+    person,
+    side: null,
+    input: { operation: word },
+    expected: expectedAnswerTo(
+      drawTalk,
+      { person, seated: person !== WATCHER },
+      word
+    ),
+  });
+  table.latest = latest;
+  if (!said) return;
+  table.drawTalk = talkedAboutDraw(drawTalk, person, word);
+  const { status, outcome, ...game } = currentGame(table.state);
+  const { agreed } = table.drawTalk;
+  const settled = seatedSides(table).every((side) =>
+    agreed.includes(game[side].person)
+  );
+  table.drawAnswers.push({
+    text: `${person} ${word}`,
+    expected: settled ? 'completed draw' : 'active',
+    shown: status === 'active' ? status : `${status} ${outcome}`,
+  });
+  table.note = word;
+}
+
+function anybodySays(table: Table, who: number, word: DrawWord): void {
+  clearNotes(table);
+  sayAboutDraw(table, chosen([...table.devices.keys()], who), word);
+}
+
 const agreeDraw = defineAction<Table>({
   name: 'agreeDraw',
-  enabled: running,
+  enabled: (table) => running(table) && mayOffer(table).length > 0,
   weight: 0.1,
   act: (table) => {
     clearNotes(table);
-    const [first, ...others] = seatedSides(table);
-    mustSend(table, personAt(table, present(first, 'a first seat')), {
-      operation: 'offer',
-    });
-    for (const side of others)
-      mustSend(table, personAt(table, side), { operation: 'agree' });
+    const first = present(mayOffer(table)[0], 'somebody who may offer a draw');
+    sayAboutDraw(table, personAt(table, first), 'offer');
+    for (const side of seatedSides(table).filter((seat) => seat !== first))
+      if (running(table)) sayAboutDraw(table, personAt(table, side), 'agree');
     table.note = 'agreed';
   },
+});
+
+const offerDraw = defineAction<Table, [number]>({
+  name: 'offerDraw',
+  enabled: running,
+  weight: 0.4,
+  sample: () => (rng) => [anyPick(rng)],
+  act: (table, who) => anybodySays(table, who, 'offer'),
+});
+
+const answerDraw = defineAction<Table, [number, DrawWord]>({
+  name: 'answerDraw',
+  enabled: running,
+  weight: 0.6,
+  sample: () => (rng) => [anyPick(rng), anyOf(['agree', 'reject'], rng)],
+  act: anybodySays,
 });
 
 const rematch = defineAction<Table, [number]>({
@@ -214,6 +276,7 @@ const rematch = defineAction<Table, [number]>({
     beginPlay(table, deal);
     table.plies.length = 0;
     table.latest = null;
+    table.drawTalk = NO_DRAW_TALK;
     table.tried = 0;
     table.note = 'rematch';
   },
@@ -228,5 +291,7 @@ export const TABLE_ACTIONS = [
   undo,
   resign,
   agreeDraw,
+  offerDraw,
+  answerDraw,
   rematch,
 ] as const;

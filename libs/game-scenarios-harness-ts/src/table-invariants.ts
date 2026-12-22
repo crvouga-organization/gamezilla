@@ -12,27 +12,16 @@ import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { nextPick } from './draws';
 import type { Attempt, Ply, Table } from './table';
 import { currentGame, deviceOf, seatedSides, WATCHER } from './table';
+import {
+  mustAccept,
+  mustRefuse,
+  PROVEN,
+  PROVISIONAL,
+  tableInvariant,
+  told,
+} from './table-claim';
+import { DRAW_INVARIANT } from './table-draws';
 import { offersTo, openTurns } from './table-play';
-
-type Claim = Pick<
-  SystemInvariant<Table>,
-  'id' | 'contract' | 'basis' | 'evidence' | 'severity' | 'guarantee' | 'trust'
-> & { readonly check: (table: Table) => void };
-
-function tableInvariant({ check, ...claim }: Claim): SystemInvariant<Table> {
-  return {
-    ...claim,
-    domain: 'gameplay',
-    scope: 'one game, everyone seated at it and one person watching',
-    timing: 'step',
-    needs: [],
-    check: ({ surface }) => check(surface),
-  };
-}
-
-function told(attempt: Attempt): string {
-  return `${attempt.kind}: ${attempt.text} was ${attempt.accepted ? 'accepted' : `refused (${attempt.reason})`}`;
-}
 
 const TURN_TRICKS: readonly string[] = [
   'watcher',
@@ -40,29 +29,6 @@ const TURN_TRICKS: readonly string[] = [
   'again',
   'early',
 ];
-
-function mustRefuse(table: Table, kinds: readonly string[]): void {
-  for (const attempt of table.attempts)
-    if (
-      kinds.includes(attempt.kind) &&
-      attempt.expected === 'refused' &&
-      attempt.accepted
-    )
-      throw new BrokenContract(
-        'an attempt the rules forbid was accepted',
-        told(attempt)
-      );
-}
-
-function mustAccept(table: Table, kinds: readonly string[]): void {
-  for (const attempt of table.attempts)
-    if (
-      kinds.includes(attempt.kind) &&
-      attempt.expected === 'accepted' &&
-      !attempt.accepted
-    )
-      throw new BrokenContract('an offered move was refused', told(attempt));
-}
 
 type Answer = Pick<Ply, 'after' | 'turn' | 'label' | 'finished'>;
 
@@ -241,6 +207,30 @@ function endedStays(table: Table): void {
     );
 }
 
+function recordShowsEveryMove(table: Table): void {
+  if (table.attempts.length > 0 && table.attempts.every(isWithoutMove)) return;
+  const actions = table.plies.map(({ action }) => action);
+  const { fen } = currentGame(table.state);
+  const record = table.room.rules
+    .moves(fen, '', actions)
+    .map(({ label, before, after }) => JSON.stringify([label, before, after]));
+  const played = table.plies.map(({ label, before, after }) =>
+    JSON.stringify([label, before, after])
+  );
+  const [longer, shorter] =
+    record.length < played.length ? [played, record] : [record, played];
+  const at = longer.findIndex((entry, ply) => entry !== shorter[ply]);
+  if (at !== -1)
+    throw new BrokenContract(
+      'the record of the game is not what was played',
+      `move ${String(at + 1)} is shown as ${record[at] ?? 'nothing'} instead of ${played[at] ?? 'nothing'}`
+    );
+}
+
+function isWithoutMove({ added }: Attempt): boolean {
+  return added === 0;
+}
+
 function movesAddUp(table: Table): void {
   for (const attempt of table.attempts)
     if (attempt.added > 1 || (attempt.added !== 0 && !attempt.accepted))
@@ -282,12 +272,6 @@ function oneOwner(table: Table): void {
   }
 }
 
-const PROVEN = {
-  severity: 'critical',
-  guarantee: 'safety',
-  trust: 'proven',
-} as const;
-const PROVISIONAL = { ...PROVEN, trust: 'provisional' } as const;
 const TURNS = 'specs/games/game-turns.feature';
 
 export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
@@ -406,6 +390,18 @@ export const TURN_INVARIANTS: readonly SystemInvariant<Table>[] = [
     evidence: 'the moves and both positions',
     check: rebuilt,
   }),
+  tableInvariant({
+    ...PROVEN,
+    severity: 'high',
+    id: 'game.the-record-shows-every-move',
+    contract:
+      'The record of a game shows each accepted move once, with its label, the position before it and the one after it.',
+    basis:
+      'libs/game-session-harness-ts/src/game-rules-laws.ts: the moves shown are the accepted actions, labelled as they were played',
+    evidence: 'the first entry that differs from what was played',
+    check: recordShowsEveryMove,
+  }),
+  DRAW_INVARIANT,
   tableInvariant({
     ...PROVISIONAL,
     id: 'game.same-history-same-answer',

@@ -187,10 +187,10 @@ export const badInput = defineAction<ArcadeMatch, [number, number]>({
     const { simulation, authority } = match;
     const now = authority.committedTick();
     const [value] = arcadeInputs(match.game, simulation, authority.current());
-    const known = match.stamps.get(side)?.sequence ?? 0;
+    const used = match.taken.get(side);
     const input = {
       playerId: side,
-      sequence: known + 1,
+      sequence: (match.stamps.get(side)?.sequence ?? 0) + 1,
       tick: now + 1,
       value: simulation.parseInput(value),
     };
@@ -199,7 +199,7 @@ export const badInput = defineAction<ArcadeMatch, [number, number]>({
       { ...input, tick: now + simulation.timing.maxInputLeadTicks + 1 },
       { ...input, tick: now + 0.5 },
       { ...input, sequence: 0 },
-      ...(known > 0 && now > 0 ? [{ ...input, sequence: known, tick: 0 }] : []),
+      ...(used === undefined ? [] : [{ ...input, sequence: used }]),
     ];
     const tried = chosen(refused, pick);
     match.note = submit(match, tried, 0);

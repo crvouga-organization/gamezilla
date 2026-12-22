@@ -11,6 +11,8 @@ import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { DrawTalk, Expected } from './draw-offer';
+import { NO_DRAW_TALK } from './draw-offer';
 import type { TableFault, TableRoom } from './table-room';
 import { openRoom } from './table-room';
 
@@ -32,7 +34,7 @@ export type Attempt = {
   readonly kind: string;
   readonly side: GameSide | null;
   readonly text: string;
-  readonly expected: 'accepted' | 'refused' | 'either';
+  readonly expected: Expected;
   readonly accepted: boolean;
   readonly reason: string;
   readonly finishedBefore: boolean;
@@ -48,6 +50,12 @@ export type Undo = {
   readonly moves: readonly string[];
 };
 
+export type DrawAnswer = {
+  readonly text: string;
+  readonly expected: string;
+  readonly shown: string;
+};
+
 export type Device = {
   readonly room: TableRoom;
   readonly state: RoomState;
@@ -61,12 +69,14 @@ export type Table = {
   readonly plies: Ply[];
   readonly attempts: Attempt[];
   readonly undone: Undo[];
+  readonly drawAnswers: DrawAnswer[];
   readonly seen: Set<string>;
   room: TableRoom;
   state: RoomState;
   sent: number;
   random: () => number;
   latest: { readonly person: string; readonly input: GameSessionInput } | null;
+  drawTalk: DrawTalk;
   configured: boolean;
   restarts: number;
   tried: number;
@@ -231,10 +241,12 @@ export function openTable(
     plies: [],
     attempts: [],
     undone: [],
+    drawAnswers: [],
     seen: new Set(),
     sent: 0,
     random: session.ports.random,
     latest: null,
+    drawTalk: NO_DRAW_TALK,
     configured: false,
     restarts: 0,
     tried: 0,

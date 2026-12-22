@@ -112,6 +112,23 @@ const SURPRISES_THE_DEVICE: TableFault = {
     ),
 };
 
+function isAgreement(command: Message): boolean {
+  return ChangeGameSession.is(command) && command.payload.operation === 'agree';
+}
+
+const ANYONE_AGREES: TableFault = {
+  decide: (decide) => (state, context, command) => {
+    if (!isAgreement(command)) return decide(state, context, command);
+    const { drawOfferedBy } = currentGame(state);
+    const identity = PEOPLE.find((person) => person !== drawOfferedBy);
+    return decide(
+      state,
+      { ...context, identity: identity ?? context.identity },
+      command
+    );
+  },
+};
+
 function rules(change: (rules: GameRules) => Partial<GameRules>): TableFault {
   return { rules: (correct) => ({ ...correct, ...change(correct) }) };
 }
@@ -199,6 +216,22 @@ const KNOWN: readonly Known[] = [
     'answers differently the third time',
     'game.same-history-same-answer',
     rules(forgetful),
+  ],
+  [
+    'lets anyone agree to a draw',
+    'game.draw-offers-follow-the-rules',
+    ANYONE_AGREES,
+  ],
+  [
+    'shows the position after a move as the one before it',
+    'game.the-record-shows-every-move',
+    rules(({ moves }) => ({
+      moves: (position, result, actions) =>
+        moves(position, result, actions).map((shown) => ({
+          ...shown,
+          before: shown.after,
+        })),
+    })),
   ],
   [
     'claims the positions of every other game',

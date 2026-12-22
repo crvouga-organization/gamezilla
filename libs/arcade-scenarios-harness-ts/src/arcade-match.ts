@@ -68,6 +68,7 @@ export type ArcadeMatch = {
     GameSide,
     { readonly sequence: number; readonly tick: number }
   >;
+  readonly taken: Map<string, number>;
   readonly random: () => number;
   readonly problems: Problem[];
   readonly rules: readonly TickRule[];
@@ -133,6 +134,7 @@ export function openMatch(
     kept: new Map([[0, start]]),
     pending: [],
     stamps: new Map(),
+    taken: new Map(),
     random: drawsFrom(choice.seed),
     problems: [],
     rules,
@@ -174,6 +176,7 @@ export function submit(
 ): string {
   const result = match.authority.enqueue(input);
   if (!result.accepted) return result.reason;
+  match.taken.set(input.playerId, input.sequence);
   match.twin.enqueue(input);
   match.pending.push(input);
   for (const device of match.devices) {

@@ -117,6 +117,37 @@ const HISTORY: readonly SystemInvariant<RaceWorld>[] = [
   },
 ];
 
+const TRAFFIC: readonly SystemInvariant<RaceWorld>[] = [
+  {
+    ...STEP,
+    id: 'live-games.each-moment-is-sent-once',
+    contract: 'The room sends every moment of a race once.',
+    domain: 'multiplayer',
+    guarantee: 'safety',
+    scope: 'every moment the room hands to its connections',
+    severity: 'medium',
+    evidence: 'the part of the game and the number of the moment',
+    basis: 'libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts',
+    ...keepsRule('moments-sent-once', 'the room sent one moment twice'),
+  },
+  {
+    ...STEP,
+    id: 'live-games.one-answer-per-question',
+    contract:
+      'A device gets a moment of its own only after asking for it, once for each question.',
+    domain: 'multiplayer',
+    guarantee: 'safety',
+    scope: 'every moment the room sends to one device alone',
+    severity: 'medium',
+    evidence: 'the device and the moment it did not ask for',
+    basis: 'libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts',
+    ...keepsRule(
+      'one-answer-each',
+      'a device got an answer without a question'
+    ),
+  },
+];
+
 function viewersBehind(world: RaceWorld): string {
   const race = raceIn(world);
   return RACE_VIEWERS.flatMap((viewer) => {
@@ -170,5 +201,6 @@ const ROOM: readonly SystemInvariant<RaceWorld>[] = [
 export const RACE_INVARIANTS: readonly SystemInvariant<RaceWorld>[] = [
   ...INPUTS,
   ...HISTORY,
+  ...TRAFFIC,
   ...ROOM,
 ];

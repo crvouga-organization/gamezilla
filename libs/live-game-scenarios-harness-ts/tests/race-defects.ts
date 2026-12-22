@@ -132,6 +132,28 @@ function revivedByAnything(module: RaceRoomModule): RaceRoomModule {
   };
 }
 
+function hearsTwice(module: RaceRoomModule): RaceRoomModule {
+  return withRuntime(module, (start) => (ports) => {
+    const runtime = passingOn(start(ports));
+    return {
+      ...runtime,
+      receiveSignal: async (signal, identity, actor) => {
+        await runtime.receiveSignal(signal, identity, actor);
+        return runtime.receiveSignal(signal, identity, actor);
+      },
+    };
+  });
+}
+
+function saysTwice(module: RaceRoomModule): RaceRoomModule {
+  return withPorts(module, ({ broadcast }) => ({
+    broadcast: (payload, audience) => {
+      broadcast(payload, audience);
+      broadcast(payload, audience);
+    },
+  }));
+}
+
 function forgetsOnce(module: RaceRoomModule): RaceRoomModule {
   const memory = { events: 0 };
   return {
@@ -189,6 +211,16 @@ const FAULTY_RACES: readonly FaultyRace[] = [
           clock: { ...clock, now: () => clock.now() - 25_000 },
         })),
     },
+  },
+  {
+    name: 'sends everything twice',
+    breaks: 'live-games.each-moment-is-sent-once',
+    parts: { module: saysTwice },
+  },
+  {
+    name: 'answers every question twice',
+    breaks: 'live-games.one-answer-per-question',
+    parts: { module: hearsTwice },
   },
   {
     name: 'overlooks an event now and then',

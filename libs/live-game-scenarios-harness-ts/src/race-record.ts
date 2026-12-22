@@ -17,7 +17,9 @@ export type RaceRule =
   | 'confirmed-is-kept'
   | 'never-backwards'
   | 'finished-stays'
-  | 'result-is-earned';
+  | 'result-is-earned'
+  | 'moments-sent-once'
+  | 'one-answer-each';
 
 type ConfirmedRace = { readonly tick: number; readonly state: string };
 type Report = (rule: RaceRule, evidence: string) => void;
@@ -37,12 +39,17 @@ type ScreenRecord = {
   readonly isRacing: (viewer: string) => boolean;
   readonly earlierEpochs: (viewer: string) => readonly string[];
 };
+type TrafficRecord = {
+  readonly asked: (viewer: string) => void;
+  readonly sent: (moment: string, only: readonly string[] | undefined) => void;
+};
 type ResultRecord = {
   readonly present: (people: readonly string[], at: number) => void;
   readonly committed: (state: RoomState, at: number) => void;
 };
 export type RaceRecord = ConfirmedRecord &
   ScreenRecord &
+  TrafficRecord &
   ResultRecord & {
     readonly choosing: (
       side: RaceSide,
@@ -151,6 +158,26 @@ function recordScreens(report: Report): ScreenRecord {
   };
 }
 
+function recordTraffic(report: Report): TrafficRecord {
+  const moments = new Set<string>();
+  const questions = new Map<string, number>();
+  return {
+    asked: (viewer) => {
+      questions.set(viewer, (questions.get(viewer) ?? 0) + 1);
+    },
+    sent: (moment, only = []) => {
+      if (moments.has(moment)) report('moments-sent-once', moment);
+      moments.add(moment);
+      for (const viewer of only) {
+        const open = questions.get(viewer) ?? 0;
+        if (open === 0 && only.length === 1)
+          report('one-answer-each', `${viewer} got ${moment}`);
+        questions.set(viewer, Math.max(0, open - 1));
+      }
+    },
+  };
+}
+
 function unearned(
   { outcome, status, fen }: GameSession,
   awayFor: (person: string) => number
@@ -214,6 +241,7 @@ export function createRaceRecord(): RaceRecord {
     ...recordConfirmed(report, chosen),
     ...recordScreens(report),
     ...recordResults(report),
+    ...recordTraffic(report),
     choosing: (side, value, act) => {
       const known = chosen[side].has(String(value));
       chosen[side].add(String(value));

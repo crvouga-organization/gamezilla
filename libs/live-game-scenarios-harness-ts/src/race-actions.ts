@@ -2,6 +2,8 @@ import {
   RACE_VIEWERS,
   submitRaceInput,
 } from '@libs/game-session-harness-ts/live-network-system';
+import { decode } from '@libs/game-session-harness-ts/network-race';
+import type { SimulationSnapshotPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { SpaceDeviceControlAttr } from '@libs/spaces-shared-ts/space-device-control';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
@@ -52,6 +54,17 @@ type Forgery = {
 };
 type ForgedInput = Forgery & { readonly value: number };
 
+function usedNumber(
+  { state }: SimulationSnapshotPayload,
+  side: RaceSide
+): number {
+  const numbers = (decode(state)?.inputs ?? []).map((input) => {
+    const [, player, sequence] = input.split(':');
+    return player === side ? Number(sequence) : 0;
+  });
+  return Math.max(0, ...numbers);
+}
+
 function forgeriesBy(
   { race, kit, record }: RaceWorld,
   by: string
@@ -60,13 +73,12 @@ function forgeriesBy(
   const snapshot = race.snapshots.get(by);
   if (state === undefined || snapshot === undefined) return [];
   if (SpaceDeviceControlAttr.controls.from(state)[by] === undefined) return [];
-  const used = snapshot.acknowledged;
   const possible: Readonly<
     Record<Forgery['kind'], (side: RaceSide) => boolean>
   > = {
     'another side': (side) => RACE_PLAYERS[side] !== by,
     'used sequence': (side) =>
-      RACE_PLAYERS[side] === by && (used[side] ?? 0) > 0,
+      RACE_PLAYERS[side] === by && usedNumber(snapshot, side) > 0,
     'earlier epoch': (side) =>
       RACE_PLAYERS[side] === by && record.earlierEpochs(by).length > 0,
   };
@@ -99,11 +111,12 @@ const forgeInput = defineAction<RaceWorld, [ForgedInput]>({
   act: (world, { by, side, kind, value }) => {
     if (!forgeriesBy(world, by).some((f) => f.side === side && f.kind === kind))
       return;
-    const { epoch, tick, acknowledged } = present(
+    const snapshot = present(
       world.race.snapshots.get(by),
       'a snapshot to forge from'
     );
-    const used = acknowledged[side] ?? 0;
+    const { epoch, tick } = snapshot;
+    const used = usedNumber(snapshot, side);
     submitRaceInput(world, by, {
       side,
       value,

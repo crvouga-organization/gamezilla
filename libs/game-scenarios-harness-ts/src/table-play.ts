@@ -3,6 +3,7 @@ import { gameSessionHand } from '@libs/game-session-shared-ts/game-session-hands
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { drawTalkAfterMove } from './draw-offer';
 import type { Attempt, Table } from './table';
 import { currentGame, deviceOf, personAt, send, tableText } from './table';
 
@@ -67,8 +68,13 @@ function follow(table: Table, before: GameSession): void {
   const after = currentGame(table.state);
   if (after.moves.length <= before.moves.length) return;
   const last = present(after.moves.at(-1), 'an added move');
+  const side = before.awaiting.length > 0 ? null : before.turn;
+  table.drawTalk = drawTalkAfterMove(
+    table.drawTalk,
+    side === null ? null : before[side].person
+  );
   table.plies.push({
-    side: before.awaiting.length > 0 ? null : before.turn,
+    side,
     action: last.uci,
     label: last.san,
     before: before.fen,

@@ -4,6 +4,7 @@ import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import type { ArcadeLaw } from './arcade-invariants';
 import { arcadeTarget } from './arcade-target';
+import { inputQueueTarget } from './input-queue-target';
 import { LIGHT_CYCLES_LAWS } from './light-cycles-rules';
 import { onlineTarget } from './online-target';
 import { PONG_LAWS } from './pong-rules';
@@ -30,7 +31,10 @@ export const ONLINE_TARGETS: readonly ScenarioTarget[] = REAL_TIME_GAMES.map(
   (game) => onlineTarget(game)
 );
 
+export const INPUT_QUEUE_TARGET: ScenarioTarget = inputQueueTarget();
+
 export const ARCADE_TARGETS: readonly ScenarioTarget[] = [
   ...MATCH_TARGETS,
   ...ONLINE_TARGETS,
+  INPUT_QUEUE_TARGET,
 ];

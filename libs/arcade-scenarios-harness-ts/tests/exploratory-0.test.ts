@@ -1,7 +1,7 @@
 import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { MATCH_TARGETS } from '../src/targets';
+import { INPUT_QUEUE_TARGET, MATCH_TARGETS } from '../src/targets';
 
-exploratorySuite(MATCH_TARGETS, {
+exploratorySuite([...MATCH_TARGETS, INPUT_QUEUE_TARGET], {
   seed: 'pull-request',
   batches: 10,
   scenariosPerBatch: 8,
