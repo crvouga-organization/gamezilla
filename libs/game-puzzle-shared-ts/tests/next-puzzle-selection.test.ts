@@ -258,7 +258,6 @@ describe('pickPuzzleIdFromPool', () => {
       )
     );
 
-  // regression: puzzle-feed-repeats-two-puzzles
   test('a few close puzzles do not crowd out the other matches', () => {
     expect([...picked(ratings, 20)].sort()).toEqual(
       ratings.filter((rating) => Math.abs(rating - 1490) <= 90)

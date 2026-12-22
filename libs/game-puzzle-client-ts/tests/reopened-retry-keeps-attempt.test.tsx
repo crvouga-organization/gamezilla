@@ -5,8 +5,10 @@ import type {
   PuzzleInteractionKind,
   PuzzleInteractionRow,
 } from '@libs/game-puzzle-shared-ts/interaction-entities';
-import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
-import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  LoggerProvider,
+  type LoggerProviderProps,
+} from '@pkgs/logger-client-ts/solid';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
@@ -16,6 +18,17 @@ import { cleanup, render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 afterEach(cleanup);
+function silentLogger(): LoggerProviderProps['value'] {
+  const logger: LoggerProviderProps['value'] = {
+    debug: () => undefined,
+    info: () => undefined,
+    warn: () => undefined,
+    error: () => undefined,
+    child: () => logger,
+  };
+  return logger;
+}
+
 const ALICE = '22222222-2222-4222-8222-222222222222';
 
 function played(...kinds: PuzzleInteractionKind[]): PuzzleInteractionRow[] {
@@ -53,7 +66,7 @@ async function startsWrittenOnOpening(room: {
     return null;
   }
   render(() => (
-    <LoggerProvider value={createNoopLogger()}>
+    <LoggerProvider value={silentLogger()}>
       <IdProvider createId={() => 'row-1'} random={() => 0.5}>
         <SecureStorageStoreProvider value={store}>
           <MutationClientContext

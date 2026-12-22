@@ -190,6 +190,24 @@ function useNextPuzzleLoading(args: {
   );
 }
 
+function useFeedFilter(): {
+  readonly filter: FeedFilter;
+  readonly profileLoading: Accessor<boolean>;
+} {
+  const myId = useMyId();
+  const [config] = usePuzzleFeedConfig();
+  const { profileRd, isLoading } = usePuzzleProfileRatings(myId);
+  return {
+    filter: {
+      myId,
+      historyFilter: () => config().historyFilter,
+      themes: () => config().themes,
+      halfWindow: createMemo(() => puzzleSelectionHalfWindow(profileRd())),
+    },
+    profileLoading: isLoading,
+  };
+}
+
 export function useNextPuzzleId(args: {
   currentPuzzleId: Accessor<string | null>;
   seed: Accessor<string>;
@@ -204,19 +222,9 @@ export function useNextPuzzleId(args: {
   fallbackCount: Accessor<number>;
   localPuzzleTotal: Accessor<number>;
 } {
-  const myId = useMyId();
   const { status } = useSyncEngine();
-  const [config] = usePuzzleFeedConfig();
+  const { filter, profileLoading } = useFeedFilter();
   const { rating, isLoading: ratingLoading } = useEffectivePuzzleRating();
-  const { profileRd, isLoading: profileLoading } =
-    usePuzzleProfileRatings(myId);
-  const halfWindow = createMemo(() => puzzleSelectionHalfWindow(profileRd()));
-  const filter: FeedFilter = {
-    myId,
-    historyFilter: () => config().historyFilter,
-    themes: () => config().themes,
-    halfWindow,
-  };
   const { pickOffset, localPuzzleTotal, countsLoading } = usePickOffset({
     ...filter,
     seed: args.seed,
@@ -231,14 +239,14 @@ export function useNextPuzzleId(args: {
   const pick = useNextPick({
     seed: args.seed,
     rating,
-    servesPlayed: () => config().historyFilter !== 'neverSeen',
+    servesPlayed: () => filter.historyFilter() !== 'neverSeen',
     queries: { banded, fallback, exhausted },
   });
   const puzzleId = createMemo(() => pick().puzzleId);
   const loading = useNextPuzzleLoading({
     waiting: () => ratingLoading() || profileLoading() || countsLoading(),
     queries: { banded, fallback, exhausted },
-    myId,
+    myId: filter.myId,
     puzzleId,
     localPuzzleTotal,
     poolReady: args.poolReady,
@@ -248,7 +256,7 @@ export function useNextPuzzleId(args: {
   return {
     puzzleId,
     rating,
-    halfWindow,
+    halfWindow: filter.halfWindow,
     source: createMemo(() => pick().source),
     loading,
     bandedCount: () => banded.rows().length,

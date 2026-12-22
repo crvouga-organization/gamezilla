@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
+  type ConnectFour,
   canStillConnect,
   dropDisc,
   legalColumns,
@@ -38,17 +39,26 @@ test('popping discs or playing a series always leaves both sides a chance', () =
   }
 });
 
+function randomGame(random: () => number): readonly ConnectFour[] {
+  const line = [newConnectFour()];
+  for (let turn = 0; turn < 42; turn++) {
+    const game = line.at(-1);
+    if (game === undefined || game.result !== 0) return line;
+    const columns = legalColumns(game);
+    const next = dropDisc(
+      game,
+      columns[Math.floor(random() * columns.length)] ?? 0
+    );
+    if (next === null) throw new Error('an open column refused a disc');
+    line.push(next);
+  }
+  return line;
+}
+
 test('whoever wins could still win at every earlier turn', () => {
-  const random = createSeededRng(20_261_222);
+  const { random } = createSeededRng(20_261_222);
   for (let round = 0; round < 200; round++) {
-    const line = [newConnectFour()];
-    for (let game = line[0]; game?.result === 0; game = line.at(-1)) {
-      const columns = legalColumns(game);
-      const column = columns[Math.floor(random.random() * columns.length)] ?? 0;
-      const next = dropDisc(game, column);
-      if (next === null) throw new Error('an open column refused a disc');
-      line.push(next);
-    }
+    const line = randomGame(random);
     const winner = line.at(-1)?.result;
     if (winner !== 1 && winner !== 2) continue;
     expect(line.every((game) => canStillConnect(game, winner))).toBe(true);

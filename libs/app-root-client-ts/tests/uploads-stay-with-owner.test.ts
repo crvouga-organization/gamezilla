@@ -13,9 +13,11 @@ const RENAME = {
   originTraceparent: null,
 };
 
+type Identity = { account: string; token: string | null };
+
 function phone(answer: (sent: number) => Response) {
   const { clock, timers } = createHarnessClock();
-  const identity = { account: 'alice', token: 'alice-token' as string | null };
+  const identity: Identity = { account: 'alice', token: 'alice-token' };
   const sent: (string | null)[] = [];
   const upload = () =>
     postMutationBatch({
@@ -38,7 +40,7 @@ function phone(answer: (sent: number) => Response) {
   return { identity, sent, upload };
 }
 
-function becomeGuest(identity: { account: string; token: string | null }) {
+function becomeGuest(identity: Identity) {
   identity.account = 'new-guest';
   identity.token = null;
 }

@@ -1,16 +1,13 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
 import { handleBackButton } from '@pkgs/device-capacitor-client-ts/wall-capacitor-navigation';
 import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
 
-const back = history.back;
-let wentBack = 0;
-history.back = () => {
-  wentBack += 1;
-};
+const back = spyOn(history, 'back').mockImplementation(() => undefined);
 afterEach(() => {
-  wentBack = 0;
+  back.mockClear();
   document.body.replaceChildren();
 });
+afterAll(() => back.mockRestore());
 
 function openOverlay(role: string): HTMLElement {
   const overlay = document.createElement('div');
@@ -31,20 +28,19 @@ test.each(['dialog', 'alertdialog', 'menu'])(
   (role) => {
     const overlay = openOverlay(role);
     overlay.querySelector('button')?.focus();
-    handleBackButton(true);
+    handleBackButton({ canGoBack: true });
     expect(overlay.isConnected).toBe(false);
-    expect(wentBack).toBe(0);
+    expect(back).not.toHaveBeenCalled();
   }
 );
 
 test('Android Back closes a dialog that does not hold the focus', () => {
   const overlay = openOverlay('dialog');
-  handleBackButton(true);
+  handleBackButton({ canGoBack: true });
   expect(overlay.isConnected).toBe(false);
 });
 
 test('Android Back leaves the page once nothing is open', () => {
-  handleBackButton(true);
-  expect(wentBack).toBe(1);
-  history.back = back;
+  handleBackButton({ canGoBack: true });
+  expect(back).toHaveBeenCalledTimes(1);
 });

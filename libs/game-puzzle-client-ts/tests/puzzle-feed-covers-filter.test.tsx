@@ -54,14 +54,13 @@ function failures(failed: readonly number[]) {
   }));
 }
 
-function nextPuzzleFeed(
-  config: PuzzleFeedConfig,
-  rows: {
-    readonly failed: readonly number[];
-    readonly themed: readonly number[];
-  }
-) {
-  const local = slowLocalEngine({
+type Played = {
+  readonly failed: readonly number[];
+  readonly themed: readonly number[];
+};
+
+function savedPuzzles(rows: Played) {
+  return slowLocalEngine({
     chess_puzzles: puzzles(rows.themed),
     chess_puzzle_interactions: failures(rows.failed),
     chess_puzzle_profiles: [
@@ -71,6 +70,10 @@ function nextPuzzleFeed(
       { id: 'x', owner_id: 'x', puzzle_id: 'x', deleted_at: null },
     ],
   });
+}
+
+function nextPuzzleFeed(config: PuzzleFeedConfig, rows: Played) {
+  const local = savedPuzzles(rows);
   const store = createSecureStorageStore(createInMemorySecureStorage());
   store.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, ME);
   const [current, setCurrent] = createSignal<string | null>(null);

@@ -283,7 +283,9 @@ function createPlacementControls(
   };
 }
 
-export function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
+export function usePuzzlePlacement(
+  args: PuzzlePlacementInput
+): PuzzlePlacement {
   const [activePuzzleId, setActivePuzzleId] = createSignal<string | null>(null);
   const [linked, setLinked] = createSignal<string | null>(null);
   const { alreadyRated, isLoading: ratingsLoading } = useAlreadyRatedPuzzle();

@@ -8,10 +8,10 @@ import {
 } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
 import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
 import { createEngineObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
+import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import { clearLocalCache } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
-import { withdrawPendingMutations } from './mutation-status';
 import type { MutationUploadQueue } from './mutation-upload-queue';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { createRecoveryObservation } from './recovery-observation';
