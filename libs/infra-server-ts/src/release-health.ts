@@ -96,7 +96,9 @@ export async function smokeCheck(
 
 export const MANIFEST_PATH = '/artifact-provenance.json';
 const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
-const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [400, 800, 1200, 800] as const;
+const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
+  400, 800, 1200, 800, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
+] as const;
 const MAX_MANIFEST_PROBE_ATTEMPTS =
   MANIFEST_PROPAGATION_RETRY_DELAYS_MS.length + 1;
 const MANIFEST_RETRY_MIN_REMAINING_MS = 250;
@@ -250,16 +252,24 @@ export function productTargets(
   };
 }
 
-export function candidateHealthUrls(candidate: {
+type HealthTargets = {
   readonly healthUrls: readonly string[];
   readonly manifest: string;
-}): readonly string[] {
+};
+
+export function candidateManifestUrl(candidate: HealthTargets): string {
   const [web] = candidate.healthUrls;
   if (!web || !/^[a-f0-9]{64}$/.test(candidate.manifest))
     throw new Error('Missing release health targets or asset digest');
   const manifest = new URL(MANIFEST_PATH, web);
   manifest.searchParams.set('sha256', candidate.manifest);
-  return [...candidate.healthUrls, manifest.href];
+  return manifest.href;
+}
+
+export function candidateHealthUrls(
+  candidate: HealthTargets
+): readonly string[] {
+  return [...candidate.healthUrls, candidateManifestUrl(candidate)];
 }
 
 export function trafficWindowMs(canary?: {
@@ -267,6 +277,7 @@ export function trafficWindowMs(canary?: {
   readonly probeTimeoutMs: number;
   readonly sampleIntervalMs: number;
   readonly settleMs: number;
+  readonly propagationTimeoutMs: number;
 }): number {
   const full =
     ROLLBACK_SWITCH_TIMEOUT_MS +
@@ -280,7 +291,8 @@ export function trafficWindowMs(canary?: {
     2 * ROLLBACK_READ_TIMEOUT_MS +
     canary.canarySamples * canary.probeTimeoutMs +
     (canary.canarySamples - 1) * canary.sampleIntervalMs +
-    canary.settleMs
+    canary.settleMs +
+    canary.propagationTimeoutMs
   );
 }
 

@@ -28,6 +28,91 @@
     "verifyApi": "bun run --filter @apps/product-api-ts verify:api",
     "runtimeScenarios": "cd libs/runtime-harness-ts && bun run test:spec"
   },
+  "minimumCd": {
+    "standard": "https://minimumcd.org/",
+    "definitions": [
+      "https://beyond.minimumcd.org/docs/reference/practices/",
+      "https://beyond.minimumcd.org/docs/agentic-cd/"
+    ],
+    "rule": "Every pull request goes to main and every merge releases. The Release verdict is final: fix the cause of a red release and never rerun it unchanged.",
+    "rollback": "gh workflow run deploy.yml -f rollback=true",
+    "measured": "100 push releases from 2026-12-21T12:40Z to 2026-12-22T04:47Z and the 60 most recently merged pull requests",
+    "practices": [
+      {
+        "practice": "Trunk-based development",
+        "status": "met",
+        "evidence": "Pull requests target main, branches are deleted on merge and no actor bypasses the rules."
+      },
+      {
+        "practice": "Integrate at least daily",
+        "status": "met",
+        "evidence": "The median pull request merges 61 minutes after it opens."
+      },
+      {
+        "practice": "Automated tests before merge",
+        "status": "met",
+        "evidence": "verify:end is required. The median first green is 4.2 minutes."
+      },
+      {
+        "practice": "Tested with other work on merge",
+        "status": "met",
+        "evidence": "Branches must be current with main, so merges run one at a time. The median wait after the first green is 51 minutes.",
+        "remediation": "Remove the wait without losing the tested-together guarantee."
+      },
+      {
+        "practice": "Pipeline is the only path to deploy",
+        "status": "met",
+        "evidence": "requireReleaseWorkflow refuses any other caller."
+      },
+      {
+        "practice": "Pipeline verdict is definitive",
+        "status": "gap",
+        "evidence": "51 of 100 releases failed their first attempt and 24 passed only on a rerun. 42 of the 51 ran out of a time window before touching traffic. Promotion now has its own clock.",
+        "remediation": "Confirm 20 consecutive first-attempt passes, then delete the watchdog promotion retry."
+      },
+      {
+        "practice": "Definition of deployable",
+        "status": "gap",
+        "evidence": "The pull request gate, release integrity, canary and smoke check always run. Checks over the time budget are deferred to Nightly, which is red.",
+        "remediation": "Get Nightly green and hold it to the stop rule."
+      },
+      {
+        "practice": "Immutable artifact",
+        "status": "met",
+        "evidence": "Built once per commit, signed and promoted by digest."
+      },
+      {
+        "practice": "Work stops when the pipeline is red",
+        "status": "gap",
+        "evidence": "Nothing stops feature merges while Release is red.",
+        "remediation": "Hold feature merges while Release is red, after first-attempt passes are proven, or a false alarm halts all work."
+      },
+      {
+        "practice": "Production-like test environment",
+        "status": "gap",
+        "evidence": "Only prd is declared. The artifact first meets real bindings as a 10% canary.",
+        "remediation": "Exercise the release artifact in a production-like environment before the canary."
+      },
+      {
+        "practice": "Rollback on demand",
+        "status": "gap",
+        "evidence": "One command, last exercised on 2026-12-09.",
+        "remediation": "Rehearse rollback on a schedule."
+      },
+      {
+        "practice": "Application configuration ships with the artifact",
+        "status": "gap",
+        "evidence": "Defaults live in source, but FEATURE_FLAG_OVERRIDES can change behavior outside the artifact.",
+        "remediation": "Report any live override as drift."
+      },
+      {
+        "practice": "Agents cannot promote their own changes",
+        "status": "gap",
+        "evidence": "Agents arm auto-merge on their own pull requests. FACTORY_ATTESTOR_APP_ID is unset, so releases skip the independent verifier.",
+        "remediation": "Provision the independent verifier."
+      }
+    ]
+  },
   "externalDependencies": {
     "FACTORY_REVIEWER_ID": "Optional while one person maintains the repository: with neither reviewer ID set, pull requests need no approval. Setting both restores the requirement. Separate qualified GitHub reviewer account. Supersedes the zero-approval workaround recorded in repository-ruleset-solo-approval. The last pusher and change contributors cannot supply the independent review.",
     "FACTORY_POLICY_REVIEWER_ID": "Separate policy reviewer user ID",
