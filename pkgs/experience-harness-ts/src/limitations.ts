@@ -38,14 +38,6 @@ export const limitations: Readonly<Record<string, Limitation>> = {
     'deployment',
     'Release preparation and notification delivery belong to the release pipeline.'
   ),
-  'runtime/find-a-game': needs(
-    'journey',
-    'No recorded walkthrough searches for a game by name yet. The rendered application scenarios cover it.'
-  ),
-  'runtime/play-from-lobby': needs(
-    'journey',
-    'No recorded walkthrough starts a game from the lobby yet. The rendered application scenarios and the press count cover it.'
-  ),
   'runtime/privacy-retention': needs(
     'service',
     'Verify deletion and retained progress by restoring an isolated backup.'

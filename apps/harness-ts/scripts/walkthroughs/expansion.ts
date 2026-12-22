@@ -20,6 +20,7 @@ import { monetizationPlans } from './monetization';
 import { chessRules } from './motifs';
 import { openings } from './openings';
 import { puzzles } from './puzzles';
+import { quickPlay } from './quick-play';
 import { recovery } from './recovery';
 import { reports } from './reports';
 import { signals } from './signals';
@@ -215,6 +216,7 @@ export const expansion = [
   ...endings,
   ...guidance,
   ...firstUse,
+  ...quickPlay,
   ...chessLessons,
   ...signals,
   ...recovery,
