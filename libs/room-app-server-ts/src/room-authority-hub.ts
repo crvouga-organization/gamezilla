@@ -5,12 +5,7 @@ import {
   ROOM_AUTHORITY_SET_PATH,
 } from './room-authority-paths';
 
-export {
-  isRoomAuthorityPath,
-  ROOM_AUTHORITY_HUB_NAME,
-  ROOM_AUTHORITY_QUERY_PATH,
-  ROOM_AUTHORITY_SET_PATH,
-} from './room-authority-paths';
+export { ROOM_AUTHORITY_HUB_NAME } from './room-authority-paths';
 
 const ROOM_AUTHORITY_KEY_PREFIX = 'room-authority:';
 const HUB_ORIGIN = 'https://pubsub-hub';

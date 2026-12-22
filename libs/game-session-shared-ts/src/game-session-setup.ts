@@ -115,14 +115,6 @@ export function gameSessionSetups(
         };
 }
 
-export function gameSessionSetupSides(
-  state: RoomState,
-  game: GameSession
-): readonly GameSessionSide[] {
-  const setup = GameSessionSetupsAttr.from(state)[game.id] ?? {};
-  return game.sides.filter((side) => setup[side] !== undefined);
-}
-
 export function ownGameSessionSetup(
   state: RoomState,
   game: GameSession,

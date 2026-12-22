@@ -19,9 +19,7 @@ export type GameCostException = {
   readonly reviewBy: string;
 };
 
-export type GameCostClassification =
-  | 'zero-cost-default'
-  | 'hidden-state-exception';
+type GameCostClassification = 'zero-cost-default' | 'hidden-state-exception';
 
 export type GameCostProfile = {
   readonly gameId: string;

@@ -1,7 +1,7 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { isLayoutGoverned } from './layout-stability-tracker';
 
-export type BrowserConsoleEntry = {
+type BrowserConsoleEntry = {
   readonly kind: 'error' | 'warning' | 'pageerror';
   readonly url: string;
   readonly message: string;
