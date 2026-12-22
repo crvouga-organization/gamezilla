@@ -125,7 +125,7 @@ export function isInert(element: Element): boolean {
   return element.closest('[inert]') !== null;
 }
 
-export function isAriaHidden(element: Element): boolean {
+function isAriaHidden(element: Element): boolean {
   for (const node of selfAndAncestors(element)) {
     if (node.getAttribute('aria-hidden') === 'true') return true;
   }

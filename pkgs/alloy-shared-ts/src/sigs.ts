@@ -1,8 +1,8 @@
 import type { FieldInfo, ReceiptSig } from './receipt';
 
-export type Multiplicity = 'set' | 'one' | 'lone' | 'some';
+type Multiplicity = 'set' | 'one' | 'lone' | 'some';
 
-export type SigDeclaration = {
+type SigDeclaration = {
   readonly name: string;
   readonly parent: string | null;
   readonly subsetOf: readonly string[];
@@ -66,7 +66,7 @@ function headerDeclarations(
     }));
 }
 
-export function sigDeclarations(source: string): readonly SigDeclaration[] {
+function sigDeclarations(source: string): readonly SigDeclaration[] {
   const text = stripAlloyComments(source);
   const found: { at: number; declarations: SigDeclaration[] }[] = [];
   for (const match of text.matchAll(SIG_HEADER)) {

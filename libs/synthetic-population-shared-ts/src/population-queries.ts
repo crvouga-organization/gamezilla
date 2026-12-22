@@ -10,7 +10,7 @@ import {
 } from './population-views';
 import { SYNTHETIC_POPULATION_TOPIC } from './synthetic-population-topic';
 
-export const POPULATION_STALE_AFTER_MS = 15_000;
+const POPULATION_STALE_AFTER_MS = 15_000;
 
 const entryChannel = (): Topic[] => [SYNTHETIC_POPULATION_TOPIC];
 

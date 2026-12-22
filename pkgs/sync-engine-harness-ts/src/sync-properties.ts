@@ -7,7 +7,7 @@ import {
   quiet,
 } from './sync-observations';
 
-export const invariantsHold = defineProperty({
+const invariantsHold = defineProperty({
   name: 'invariants',
   check: async (s: SyncHarness) => {
     const violations = await invariantViolations(s);
@@ -17,7 +17,7 @@ export const invariantsHold = defineProperty({
   },
 });
 
-export const staysInSync = defineProperty({
+const staysInSync = defineProperty({
   name: 'staysInSync',
   check: async (s: SyncHarness) => {
     if (!quiet(s) || partitioned(s).length > 0) return;

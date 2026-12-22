@@ -8,7 +8,6 @@ import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
 
 export type StepKind = 'Given' | 'When' | 'Then' | 'Step';
 
-export type StepBody<W> = (world: W, ...args: never[]) => unknown;
 type AnyStepBody = {
   run(world: unknown, ...args: unknown[]): unknown;
 }['run'];
@@ -101,13 +100,6 @@ function registry(): Registry {
 
 const PENDING = Symbol.for('gherkin.pending');
 
-export function pending(reason: string): StepBody<unknown> {
-  const body = () => {
-    throw new Error(`pending step: ${reason}`);
-  };
-  return Object.assign(body, { [PENDING]: true });
-}
-
 function isPending(body: unknown): boolean {
   return typeof body === 'function' && PENDING in body;
 }
@@ -184,7 +176,7 @@ function define(kind: StepKind, text: string, body: AnyStepBody): void {
   });
 }
 
-export type StepDefiner<W> = <A extends unknown[]>(
+type StepDefiner<W> = <A extends unknown[]>(
   text: string,
   body: (world: W, ...args: A) => unknown
 ) => void;
@@ -245,14 +237,6 @@ export function worldLifecycle(ctx: ScenarioContext): WorldLifecycle<unknown> {
 
 export function stepDefinitions(): readonly StepDefinition[] {
   return registry().definitions;
-}
-
-export function parameterTypeRegistry(): ParameterTypeRegistry {
-  return registry().parameterTypes;
-}
-
-export function parameterTypeSpecs(): readonly ParameterTypeSpec[] {
-  return registry().parameterSpecs;
 }
 
 export function matchStep(

@@ -28,13 +28,6 @@ export function clientForHop(
   return classifyEndpoint(from) ?? classifyEndpoint(to);
 }
 
-export function matchesTraffic(
-  held: HarnessTraffic,
-  actual: ClientTraffic
-): boolean {
-  return held === 'all' || held === actual;
-}
-
 export function syncEndpoint(nodeId: string): string {
   return `${HTTP_PREFIX}${nodeId}`;
 }

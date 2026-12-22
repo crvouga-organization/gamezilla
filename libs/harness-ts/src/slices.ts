@@ -48,7 +48,7 @@ export type HarnessSlice = {
   readonly actions?: readonly CatalogAction<ProductHarness>[];
 };
 
-export const SLICE_ORDER = [
+const SLICE_ORDER = [
   'auth',
   'profile',
   'account-privacy',
@@ -67,31 +67,29 @@ export const SLICE_ORDER = [
   'observatory',
 ] as const;
 
-export type GameSliceName = `game:${string}`;
+type GameSliceName = `game:${string}`;
 
-export type SliceName =
-  | Exclude<(typeof SLICE_ORDER)[number], 'games'>
-  | GameSliceName;
+type SliceName = Exclude<(typeof SLICE_ORDER)[number], 'games'> | GameSliceName;
 
 const isGameSlice = (name: SliceName): name is GameSliceName =>
   name.startsWith('game:');
 
-export const AUTH_HARNESS_SLICE: HarnessSlice = {
+const AUTH_HARNESS_SLICE: HarnessSlice = {
   name: 'auth',
   sub: AUTH_SUB,
 };
 
-export const CLIENT_CONFIG_HARNESS_SLICE: HarnessSlice = {
+const CLIENT_CONFIG_HARNESS_SLICE: HarnessSlice = {
   name: 'client-config',
   sub: CLIENT_CONFIG_SUB,
 };
 
-export const PERMISSIONS_HARNESS_SLICE: HarnessSlice = {
+const PERMISSIONS_HARNESS_SLICE: HarnessSlice = {
   name: 'permissions',
   sub: PERMISSIONS_SUB,
 };
 
-export const SYNTHETIC_POPULATION_DIRECTORY_HARNESS_SLICE: HarnessSlice = {
+const SYNTHETIC_POPULATION_DIRECTORY_HARNESS_SLICE: HarnessSlice = {
   name: 'synthetic-population',
   sub: SYNTHETIC_POPULATION_SUB,
   server: () => SYNTHETIC_POPULATION_ADMIN_SERVER,

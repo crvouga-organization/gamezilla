@@ -121,15 +121,15 @@ export const TallyChanged = evt(
   'tally-changed',
   (p): p is { by: number } => isPlainRecord(p) && isInt(p['by'])
 );
-export const RoomClaimed = evt(
+const RoomClaimed = evt(
   'claimed',
   (p): p is { owner: string } => isPlainRecord(p) && isPerson(p['owner'])
 );
-export const TurnedAway = evt(
+const TurnedAway = evt(
   'turned-away',
   (p): p is { person: string } => isPlainRecord(p) && isPerson(p['person'])
 );
-export const MatchStarted = evt(
+const MatchStarted = evt(
   'match-started',
   (p): p is { whiteMs: number; blackMs: number; turnStartedAt: number } =>
     isPlainRecord(p) &&
@@ -137,7 +137,7 @@ export const MatchStarted = evt(
     isNonNegInt(p['blackMs']) &&
     isNonNegInt(p['turnStartedAt'])
 );
-export const Moved = evt(
+const Moved = evt(
   'moved',
   (
     p
@@ -153,7 +153,7 @@ export const Moved = evt(
     isNonNegInt(p['blackMs']) &&
     isNonNegInt(p['turnStartedAt'])
 );
-export const RanOutOfTime = evt(
+const RanOutOfTime = evt(
   'ran-out-of-time',
   (p): p is { winner: Player } => isPlainRecord(p) && isPlayer(p['winner'])
 );

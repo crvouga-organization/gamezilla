@@ -56,7 +56,7 @@ function renderAnswers(
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext
         scope="content"
-        viewport={{ width: 390, height: 844 }}
+        viewport={{ width: 390, height: 480 }}
         destination={trackedRouter}
       >
         <ModerationProvider rules={shippedModerationRules()}>
@@ -106,7 +106,11 @@ for (const kind of ['pills', 'modal'] as const) {
       expect(calls).toEqual([first.toLowerCase()]);
       pending.reject(new Error('Connection unavailable'));
       await waitFor(() => expect(other.hasAttribute('disabled')).toBe(false));
-      const told = (await screen.findByTestId('toast')).textContent;
+      const told = (
+        kind === 'pills'
+          ? await screen.findByTestId('toast')
+          : await screen.findByText(`Couldn't ${first.toLowerCase()}`)
+      ).textContent;
       expect(told).toContain(`Couldn't ${first.toLowerCase()}`);
       expect(told).not.toContain('Connection unavailable');
       fireEvent.click(other);
@@ -156,4 +160,27 @@ test('the modal respects a disabled published answer', () => {
   });
   expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+});
+
+test('a failed decline offers retry inside the dialog without covering the choices', async () => {
+  const calls: string[] = [];
+  const retry = Promise.withResolvers<void>();
+  const probe = renderAnswers('modal', async (answer) => {
+    calls.push(answer);
+    if (calls.length === 1) throw new Error('offline');
+    await retry.promise;
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+  const again = await screen.findByRole('button', { name: 'Try again' });
+  expect(screen.queryByTestId('toast')).toBeNull();
+  expect(screen.getByRole('dialog').contains(again)).toBe(true);
+  for (const name of ['Accept', 'Decline', 'View profile']) {
+    expect(screen.getByRole('button', { name })).toBeEnabled();
+  }
+  fireEvent.click(again);
+  expect(calls).toEqual(['decline', 'decline']);
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'View profile' })).toBeDisabled();
+  retry.resolve();
+  await waitFor(() => expect(probe.closes()).toBe(1));
 });

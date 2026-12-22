@@ -114,4 +114,3 @@ export function createWorkerTelemetry(
 }
 
 export { createWorkerMetrics } from '@pkgs/observability-runtime-shared-ts/signals';
-export { createDeltaJsonMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';

@@ -5,7 +5,7 @@ import {
 import { dmnStubFileName, dmnStubSource } from '@pkgs/dmn-shared-ts/stubs';
 import { sloStubFileName, sloStubSource } from '@pkgs/openslo-shared-ts/stubs';
 
-export type VerifyStubInput = {
+type VerifyStubInput = {
   readonly packageName: string;
   readonly specPath: string;
   readonly specUri: string;
@@ -54,7 +54,7 @@ export const VERIFY_KINDS: readonly VerifyKind[] = [
   },
 ];
 
-export function verifyKindOf(path: string): VerifyKind | undefined {
+function verifyKindOf(path: string): VerifyKind | undefined {
   return VERIFY_KINDS.find((kind) => path.endsWith(kind.suffix));
 }
 

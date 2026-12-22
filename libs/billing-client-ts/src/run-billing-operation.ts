@@ -14,9 +14,9 @@ import {
   billingFailureOfRejection,
 } from './billing-request-error';
 
-export const BILLING_OPERATION_WAIT_MS = 30_000;
+const BILLING_OPERATION_WAIT_MS = 30_000;
 
-export type HandoffLedger = {
+type HandoffLedger = {
   readonly has: (mutationId: string) => boolean;
   readonly set: (mutationId: string, handed: true) => void;
 };
@@ -32,7 +32,7 @@ export type BillingOperationDeps = {
   readonly waitMs?: number;
 };
 
-export type SettledOperation<R> = {
+type SettledOperation<R> = {
   readonly mutationId: string;
   readonly outcome: OperationOutcome<R>;
 };
@@ -73,7 +73,7 @@ function untilSettled<R>(
   });
 }
 
-export async function runBillingOperation(
+async function runBillingOperation(
   deps: BillingOperationDeps,
   def: AnyServerMutation,
   args: unknown

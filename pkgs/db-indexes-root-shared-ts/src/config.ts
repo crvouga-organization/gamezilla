@@ -88,8 +88,3 @@ export function resolveConfig(partial?: Partial<Config>): Config {
   }
   return Object.freeze(merged);
 }
-
-export function deprecationWindowMs(config: Config): number {
-  assert.ok(config.deprecationWindowDays >= 0, 'deprecationWindowDays >= 0');
-  return config.deprecationWindowDays * 24 * 60 * 60 * 1000;
-}

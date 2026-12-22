@@ -129,7 +129,7 @@ export async function rememberScreen(
   w.memo.set(`screen-before:${actor}`, await w.s.read(gameSessionView, actor));
 }
 
-export function screenBefore(w: HarnessWorld, actor: string): GameSessionProbe {
+function screenBefore(w: HarnessWorld, actor: string): GameSessionProbe {
   const remembered: unknown = w.memo.get(`screen-before:${actor}`);
   if (!isGameSessionProbe(remembered))
     throw new Error(`${actor}'s screen was not remembered`);

@@ -102,16 +102,3 @@ export function useCurrentSpaceIds(): {
 
   return { entries, isLoading: loading };
 }
-
-export function useReplicationIdentityIds(): Accessor<readonly string[]> {
-  const myId = useMyId();
-  return createMemo(() => (myId().length > 0 ? [myId()] : []));
-}
-
-export function isReplicationHost(
-  hostId: string | null,
-  identityIds: readonly string[]
-): boolean {
-  if (hostId === null || hostId.length === 0) return false;
-  return identityIds.includes(hostId);
-}

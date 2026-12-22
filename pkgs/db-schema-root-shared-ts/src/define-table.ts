@@ -100,7 +100,7 @@ function normalizeRetiredColumns(
   return out;
 }
 
-export type PartialIndexInput = {
+type PartialIndexInput = {
   readonly columns: string | readonly string[];
   readonly whereNull: readonly string[];
 };
@@ -183,7 +183,7 @@ export type TableDefInput = {
   readonly retiredColumns?: readonly RetiredColumn[];
 };
 
-export type TableDefSlice = {
+type TableDefSlice = {
   readonly domain: string;
   readonly name: string;
   readonly columns: Record<string, DeclaredColumn>;

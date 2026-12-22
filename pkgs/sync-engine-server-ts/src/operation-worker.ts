@@ -42,7 +42,7 @@ const DEFAULT_OPERATION_BACKOFF_MS: readonly number[] = [
   1_000, 5_000, 15_000, 60_000, 300_000,
 ];
 
-export type OperationNotice = {
+type OperationNotice = {
   readonly actorId: string;
   readonly mutationId: string;
 };

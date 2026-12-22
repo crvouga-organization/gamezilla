@@ -1,6 +1,6 @@
 import { isRecord } from './records';
 
-export const SPEC_KINDS = [
+const SPEC_KINDS = [
   'behavior',
   'dynamics',
   'decisions',
@@ -9,7 +9,7 @@ export const SPEC_KINDS = [
 ] as const;
 export type SpecKind = (typeof SPEC_KINDS)[number];
 
-export const LAYERS = [
+const LAYERS = [
   'specification',
   'implementation',
   'system',
@@ -18,7 +18,7 @@ export const LAYERS = [
 ] as const;
 export type Layer = (typeof LAYERS)[number];
 
-export type ObligationStatus = 'pass' | 'fail';
+type ObligationStatus = 'pass' | 'fail';
 
 export type Obligation = {
   readonly id: string;

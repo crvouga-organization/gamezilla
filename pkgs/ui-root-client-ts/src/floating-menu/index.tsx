@@ -48,7 +48,7 @@ const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
 
 const NO_INSETS: FloatingMenuInsets = { top: 0, bottom: 0 };
 
-export type FloatingMenuAnchor = LayoutRect | HTMLElement | null;
+type FloatingMenuAnchor = LayoutRect | HTMLElement | null;
 
 export type FloatingMenuProps = {
   open: boolean;

@@ -268,7 +268,7 @@ export type SpaceShellChrome = {
   testIds?: SpaceShellTestIds | undefined;
 };
 
-export type SpaceBarProps = SpaceShellChrome & {
+type SpaceBarProps = SpaceShellChrome & {
   /** See `SpaceShellProps.nameAs`. */
   nameAs?: 'heading' | 'context' | undefined;
 };
@@ -603,17 +603,7 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
   );
 }
 
-/**
- * `SpaceBar` -- an open space's bar. It replaces the `AppBar` while the
- * space is open (the two never stack, so the board keeps its height). In
- * order: back and the notifications bell (an invitation is never invisible
- * mid-game), the app's status, where you are, then People with how many are
- * here, Activity and Minimize, and last, set apart, the way out that affects
- * others: Stop for a host, Leave for a guest. No control moves as screens
- * change. Every control is one press: harnesses and people find each one
- * where it always is.
- */
-export function SpaceBar(props: SpaceBarProps): JSX.Element {
+function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
   const mode = useLayoutMode();
@@ -639,7 +629,9 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
           testId={props.testIds?.back}
         />
         {notifications()}
-        <span class={styles['statusPlace']}>{globalStatus()}</span>
+        <span class={styles['statusPlace']} data-space-status="">
+          {globalStatus()}
+        </span>
         <Where {...props} />
         <Show when={mode() !== 'wide'}>
           <SpaceNameSettings {...props} />

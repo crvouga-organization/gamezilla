@@ -1,4 +1,4 @@
-export type CpuProfileNode = {
+type CpuProfileNode = {
   readonly id: number;
   readonly callFrame: {
     readonly functionName: string;

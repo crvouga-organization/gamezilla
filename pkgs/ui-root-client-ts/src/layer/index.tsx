@@ -6,9 +6,9 @@ import type { Responsive } from '../responsive';
 import type { SpacingProps } from '../space-classes';
 import { spacingClass } from '../space-classes';
 
-export type LayerInset = 'parent' | 'viewport';
+type LayerInset = 'parent' | 'viewport';
 
-export type LayerZ = 'base' | 'raised';
+type LayerZ = 'base' | 'raised';
 
 export type LayerProps = SpacingProps & {
   inset: LayerInset;

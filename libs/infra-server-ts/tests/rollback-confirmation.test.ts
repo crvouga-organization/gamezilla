@@ -171,8 +171,8 @@ test('a persistent stale manifest exhausts bounded retries and logs its observed
   });
 
   expect(ok).toBe(false);
-  expect(calls).toBe(4);
-  expect(delays).toEqual([400, 800, 1200]);
+  expect(calls).toBe(5);
+  expect(delays).toEqual([400, 800, 1200, 800]);
   expect(lines).toEqual([
     `Probe failed (manifest, status 200, observed sha256:${sha256(PRIOR_MANIFEST)})`,
   ]);
@@ -221,4 +221,52 @@ test('a manifest probe with insufficient remaining timeout never sleeps past its
   expect(ok).toBe(false);
   expect(calls).toBe(1);
   expect(delays).toEqual([]);
+});
+
+test('a pinned canary can catch up after four stale reads inside five seconds', async () => {
+  let clock = 0;
+  let calls = 0;
+  const delays: number[] = [];
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async () => {
+      calls++;
+      clock += 250;
+      return new Response(clock < 4000 ? PRIOR_MANIFEST : CANDIDATE_MANIFEST);
+    },
+    report: () => undefined,
+  });
+  expect(ok).toBe(true);
+  expect(calls).toBe(5);
+  expect(delays).toEqual([400, 800, 1200, 800]);
+  expect(clock).toBeLessThan(5000);
+});
+
+test('time spent reading a manifest body counts against the probe deadline', async () => {
+  for (const manifest of [PRIOR_MANIFEST, CANDIDATE_MANIFEST]) {
+    let clock = 0;
+    const delays: number[] = [];
+    const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+      now: () => clock,
+      sleep: async (ms) => {
+        delays.push(ms);
+      },
+      send: async () => {
+        const response = new Response(manifest);
+        const read = response.arrayBuffer.bind(response);
+        response.arrayBuffer = async () => {
+          clock += 5001;
+          return read();
+        };
+        return response;
+      },
+      report: () => undefined,
+    });
+    expect(delays).toEqual([]);
+    expect(ok).toBe(false);
+  }
 });

@@ -19,7 +19,7 @@ export function lifecyclePuzzle(s: ContentHarness, index: number): string {
   return id;
 }
 
-export const setupPackPublication = defineAction({
+const setupPackPublication = defineAction({
   name: 'setupPackPublication',
   act: async (s: ContentHarness) => {
     await createDraftFor(s, 'alice:phone', { title: 'River', valid: true });
@@ -32,7 +32,7 @@ export const setupPackPublication = defineAction({
   },
 });
 
-export const savePackPublicationDraft = defineAction({
+const savePackPublicationDraft = defineAction({
   name: 'savePackPublicationDraft',
   act: async (s: ContentHarness, order: readonly number[]) => {
     await selectPackEditor(s, 'alice:phone');
@@ -57,7 +57,7 @@ export const savePackPublicationDraft = defineAction({
   },
 });
 
-export const publishPackPuzzleEdition = defineAction({
+const publishPackPuzzleEdition = defineAction({
   name: 'publishPackPuzzleEdition',
   act: async (s: ContentHarness, index: number) => {
     await selectContentDocument(s, 'alice:phone', lifecyclePuzzle(s, index));
@@ -72,7 +72,7 @@ export const publishPackPuzzleEdition = defineAction({
   },
 });
 
-export const withdrawPackPuzzleEdition = defineAction({
+const withdrawPackPuzzleEdition = defineAction({
   name: 'withdrawPackPuzzleEdition',
   act: async (s: ContentHarness, index: number) => {
     await sendContentMutation(s, 'alice:phone', 'withdrawPuzzleContent', {

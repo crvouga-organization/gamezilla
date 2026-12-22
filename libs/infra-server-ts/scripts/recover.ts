@@ -79,20 +79,22 @@ export async function recover(options: RecoveryOptions): Promise<Recovery> {
   const history = deploymentsOf(await options.call('GET', path));
   const newest = latestDeployment(history);
   const interrupted = ownsInterruptedCanary(newest, options);
+  if (!newest || (!interrupted && newest.versions.length !== 1))
+    throw new Error(
+      'Cannot establish production traffic from an empty history or an unattributed split. Refusing automatic rollback.'
+    );
   if (!interrupted) {
+    const owned = ownsFullDeployment(newest, options);
     const unhealthy = await smokeCheck(
       options.ports,
-      newest && ownsFullDeployment(newest, options)
-        ? candidateHealthUrls(options)
-        : options.healthUrls,
+      owned ? candidateHealthUrls(options) : options.healthUrls,
       PROMOTION_SMOKE_POLICY
     );
     if (unhealthy.length === 0) return { action: 'none' };
-  }
-  if (!newest || (!interrupted && !ownsFullDeployment(newest, options))) {
-    throw new Error(
-      'Cannot attribute unhealthy production to this release. Refusing automatic rollback.'
-    );
+    if (!owned)
+      throw new Error(
+        'Cannot attribute unhealthy production to this release. Refusing automatic rollback.'
+      );
   }
   const result = await rollback({
     call: options.call,

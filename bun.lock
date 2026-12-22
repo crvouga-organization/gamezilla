@@ -596,7 +596,6 @@
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
-        "@pkgs/secret-store-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
         "@pkgs/sql-root-shared-ts": "workspace:*",
         "@pkgs/sync-engine-shared-ts": "workspace:*",
@@ -3972,7 +3971,6 @@
       "devDependencies": {
         "@libs/spaces-harness-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
-        "@pkgs/quint-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -7212,7 +7210,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
-        "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@xmldom/xmldom": "catalog:",
       },

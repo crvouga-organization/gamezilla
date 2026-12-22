@@ -9,7 +9,7 @@ export type ImageFit = 'cover' | 'contain';
 
 export type ImageSize = 'sm' | 'md' | 'lg' | 'full';
 
-export type ImageLoadState = 'loading' | 'loaded' | 'error';
+type ImageLoadState = 'loading' | 'loaded' | 'error';
 
 export type ImageProps = {
   src: string;

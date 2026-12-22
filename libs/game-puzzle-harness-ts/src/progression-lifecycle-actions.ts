@@ -10,7 +10,7 @@ import {
 } from './pack-play-actions';
 import { lifecyclePuzzle } from './pack-publication-lifecycle-actions';
 
-export const setupPackProgression = defineAction({
+const setupPackProgression = defineAction({
   name: 'setupPackProgression',
   act: async (s: ContentHarness) => {
     await arrangePackFor(s, {
@@ -27,7 +27,7 @@ export const setupPackProgression = defineAction({
   },
 });
 
-export const startProgressionPuzzle = defineAction({
+const startProgressionPuzzle = defineAction({
   name: 'startProgressionPuzzle',
   act: async (s: ContentHarness, index: number) => {
     const puzzleId = lifecyclePuzzle(s, index);
@@ -39,17 +39,17 @@ export const startProgressionPuzzle = defineAction({
   },
 });
 
-export const completeProgressionPuzzle = defineAction({
+const completeProgressionPuzzle = defineAction({
   name: 'completeProgressionPuzzle',
   act: (s: ContentHarness) => completeExampleAttempt(s, 'bob:phone'),
 });
 
-export const restartProgressionPuzzle = defineAction({
+const restartProgressionPuzzle = defineAction({
   name: 'restartProgressionPuzzle',
   act: (s: ContentHarness) => restartAttemptFor(s, 'bob:phone'),
 });
 
-export const continueProgressionPack = defineAction({
+const continueProgressionPack = defineAction({
   name: 'continueProgressionPack',
   act: (s: ContentHarness) => continuePackFor(s, 'bob:phone', 'Rivers'),
 });

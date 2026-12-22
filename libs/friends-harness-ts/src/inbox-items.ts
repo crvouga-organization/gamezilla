@@ -1,6 +1,5 @@
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { visible } from '@libs/harness-ts/observations';
 import { actorUsername } from '@libs/harness-ts/run-scope';
 import { focusActor } from '@libs/harness-ts/shell-actions';
 import { openInbox } from '@libs/notifications-harness-ts/notifications-actions';
@@ -92,11 +91,4 @@ export async function inboxItemState(
   );
   if (!(await card.isVisible())) return null;
   return card.attribute('data-inbox-state');
-}
-
-export async function connectionMissingShown(
-  s: ProductHarness,
-  actorId: string
-): Promise<boolean> {
-  return visible(s, actorId, [Handles.notificationsConnectionMissing]);
 }

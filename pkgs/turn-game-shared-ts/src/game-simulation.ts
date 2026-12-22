@@ -90,7 +90,7 @@ export type RegisteredSimulation = {
   readonly disconnection?: SimulationDisconnection<unknown>;
 };
 
-export const HELD_SIMULATION_INPUT: SimulationInputPolicy = { mode: 'held' };
+const HELD_SIMULATION_INPUT: SimulationInputPolicy = { mode: 'held' };
 
 export function simulationInputPolicy(
   simulation: Pick<RegisteredSimulation, 'input'>

@@ -5,7 +5,7 @@ export type Expansion<N, R> =
       readonly combine: (results: readonly R[]) => R;
     };
 
-export const MAX_FOLD_NODES = 10_000_000;
+const MAX_FOLD_NODES = 10_000_000;
 
 type Pending<N> = { readonly node: N };
 

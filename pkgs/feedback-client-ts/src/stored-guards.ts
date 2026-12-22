@@ -44,7 +44,7 @@ export function listOf(check: Check): Check {
   return (value) => Array.isArray(value) && value.every((item) => check(item));
 }
 
-export function oneOf(options: readonly unknown[]): Check {
+function oneOf(options: readonly unknown[]): Check {
   return (value) => options.includes(value);
 }
 
@@ -97,7 +97,7 @@ export function isDebugEventList(
   return listOf(isDebugEvent)(value);
 }
 
-export function isDiagnostic(value: unknown): value is Diagnostic {
+function isDiagnostic(value: unknown): value is Diagnostic {
   if (!hasFields(value, { name: isText })) return false;
   return (
     value['status'] === 'available' ||

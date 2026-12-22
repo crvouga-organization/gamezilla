@@ -330,10 +330,6 @@ export function stayedOnlineToFinish(s: ProductHarness, name: string): boolean {
   return run !== undefined && run.finishedOnline && !run.leftMidGame;
 }
 
-export function syntheticUserClosed(s: ProductHarness, name: string): boolean {
-  return population(s).running.get(name.toLowerCase())?.closed === true;
-}
-
 const SETTLE_MS = 5 * 60_000;
 
 async function onlineCount(s: ProductHarness): Promise<number> {

@@ -46,7 +46,7 @@ import { hasDrops, salvoProposal, salvoShotCount } from './battleship-salvo';
 import { isNoTouch, radarContacts } from './battleship-spacing';
 import { blockedTargetCells, clearedHaloForShots } from './position-helpers';
 
-export const BATTLESHIP_ID = 'battleship';
+const BATTLESHIP_ID = 'battleship';
 
 function proposedCells(
   battle: BattleshipPosition,

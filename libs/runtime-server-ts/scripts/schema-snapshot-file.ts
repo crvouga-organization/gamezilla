@@ -18,7 +18,7 @@ export const SNAPSHOT_PATH = resolve(
   'schema-snapshot.json'
 );
 
-export const SNAPSHOT_REPO_PATH = 'libs/runtime-server-ts/schema-snapshot.json';
+const SNAPSHOT_REPO_PATH = 'libs/runtime-server-ts/schema-snapshot.json';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

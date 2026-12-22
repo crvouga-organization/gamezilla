@@ -238,7 +238,7 @@ export function stringifyForCopy(value: unknown): string {
   return formatLeafPreview(value, kind);
 }
 
-export type JsonExpansionBaseline = 'depth' | 'all' | 'none';
+type JsonExpansionBaseline = 'depth' | 'all' | 'none';
 
 export type JsonExpansionState = {
   readonly baseline: JsonExpansionBaseline;

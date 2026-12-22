@@ -1,6 +1,6 @@
-export type ConnectFourMode = 'classic' | 'pop-out';
+type ConnectFourMode = 'classic' | 'pop-out';
 export type ConnectFourBoardPreset = '7x6' | '8x7' | '9x7-5';
-export type ConnectFourTargetWins = 1 | 2 | 3;
+type ConnectFourTargetWins = 1 | 2 | 3;
 
 export type ConnectFourConfig = {
   readonly mode: ConnectFourMode;

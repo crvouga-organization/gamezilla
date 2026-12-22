@@ -42,8 +42,6 @@ import {
   tableSteps,
 } from './locked-table-phase';
 
-export { BACKFILL_BATCH_ROWS };
-
 export type PostgresDriverOptions = {
   readonly skipAdvisoryLock?: boolean;
   readonly alreadyInTransaction?: boolean;
@@ -132,7 +130,7 @@ async function runIndexOp(
   await runServerSql(client, emitServerOperation(op, { concurrently }));
 }
 
-export async function executeTablePlan(
+async function executeTablePlan(
   tx: SqlClient,
   plan: SealedPlan
 ): Promise<void> {
@@ -158,7 +156,7 @@ export async function executeTablePlan(
   });
 }
 
-export async function executeIndexPlan(
+async function executeIndexPlan(
   client: SqlClient,
   plan: SealedPlan,
   concurrently: boolean

@@ -7,7 +7,7 @@ import type { EmailLinkDelivery } from './email-link-delivery';
 import type { OauthProviders, OauthProvidersConfig } from './registry';
 import type { SyntheticMonitorConfig } from './synthetic-monitor';
 
-export type CreateAuthAppProviders = OauthProvidersConfig;
+type CreateAuthAppProviders = OauthProvidersConfig;
 
 export type CreateAuthAppDeps = {
   readonly getSql: () => SqlClient;

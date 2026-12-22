@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const notifications = defineTable({
+const notifications = defineTable({
   domain: 'notifications',
   name: 'notifications',
   columns: {

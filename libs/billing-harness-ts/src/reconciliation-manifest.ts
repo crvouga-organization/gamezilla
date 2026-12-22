@@ -95,7 +95,7 @@ function isConformance(
   );
 }
 
-export function isReconciliationManifest(
+function isReconciliationManifest(
   value: unknown
 ): value is ReconciliationManifest {
   return (

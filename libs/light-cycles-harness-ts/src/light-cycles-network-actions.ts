@@ -73,7 +73,7 @@ export const dropConnection = defineAction({
   },
 });
 
-export async function restorePeer(
+async function restorePeer(
   world: LightCyclesWorld,
   id: LightCyclesPeerId
 ): Promise<void> {

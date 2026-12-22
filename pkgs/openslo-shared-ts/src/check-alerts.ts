@@ -38,7 +38,7 @@ export type AlertResult = {
   };
 };
 
-export function alertId(slo: string, policy: string): string {
+function alertId(slo: string, policy: string): string {
   return `alert:${slo}:${policy}`;
 }
 

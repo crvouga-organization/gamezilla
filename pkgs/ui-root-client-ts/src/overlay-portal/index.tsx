@@ -10,7 +10,7 @@ import {
 import type { PortalHostFrame } from '../portal-host-frame';
 import { createHostFrame, ZERO_PORTAL_HOST_FRAME } from '../portal-host-frame';
 
-export type OverlayPortalApi = {
+type OverlayPortalApi = {
   readonly host: Accessor<HTMLElement | undefined>;
   readonly frame: Accessor<PortalHostFrame>;
   readonly containFixedPortals: boolean;
@@ -68,7 +68,7 @@ export function OverlayPortalProvider(
   );
 }
 
-export function useOverlayPortal(): OverlayPortalApi | null {
+function useOverlayPortal(): OverlayPortalApi | null {
   return useContext(OverlayPortalContext);
 }
 

@@ -76,16 +76,10 @@ export const CHESS_PUZZLE_THEMES = [
 
 export type ChessPuzzleTheme = (typeof CHESS_PUZZLE_THEMES)[number];
 
-export const CHESS_PUZZLE_THEME_SET: ReadonlySet<ChessPuzzleTheme> = new Set(
+const CHESS_PUZZLE_THEME_SET: ReadonlySet<ChessPuzzleTheme> = new Set(
   CHESS_PUZZLE_THEMES
 );
 
 export function isChessPuzzleTheme(s: string): s is ChessPuzzleTheme {
   return CHESS_PUZZLE_THEME_SET.has(s);
-}
-
-export function chessPuzzleThemesOf(
-  themes: readonly string[]
-): readonly ChessPuzzleTheme[] {
-  return themes.filter(isChessPuzzleTheme);
 }

@@ -44,7 +44,7 @@ const PADDING_LEFT = 12;
 const ICON_GAP = 10;
 const PADDING_RIGHT = 12;
 
-export const SOCIAL_BUTTON_HEIGHT = 40;
+const SOCIAL_BUTTON_HEIGHT = 40;
 const ICON_SIZE = 20;
 const PROVIDERS_ROOM_PX = 96;
 const STROKE_WIDTH = 1;

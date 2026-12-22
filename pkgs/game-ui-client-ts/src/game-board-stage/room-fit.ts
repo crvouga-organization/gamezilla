@@ -236,7 +236,7 @@ function pixels(length: string): number {
   return Number.parseFloat(length) || 0;
 }
 
-export function stageChrome(stage: HTMLElement, box: HTMLElement): number {
+function stageChrome(stage: HTMLElement, box: HTMLElement): number {
   const style = getComputedStyle(stage);
   const gap = pixels(style.rowGap);
   const board = box.getBoundingClientRect();

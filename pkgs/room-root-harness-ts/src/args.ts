@@ -8,7 +8,7 @@ export type RoomArgs = {
 
 export const ROOM_ARGS: RoomArgs = { clientCount: 0, mildFaults: false };
 
-export function arbRoomArgs(): fc.Arbitrary<RoomArgs> {
+function arbRoomArgs(): fc.Arbitrary<RoomArgs> {
   return fc.record({
     clientCount: fc.integer({ min: 2, max: 3 }),
     mildFaults: fc.boolean(),
@@ -16,6 +16,3 @@ export function arbRoomArgs(): fc.Arbitrary<RoomArgs> {
 }
 
 export const ROOM_DRAW = () => gen(arbRoomArgs());
-
-export const arbSeed = (): fc.Arbitrary<number> =>
-  fc.integer({ min: 1, max: 1_000_000 });

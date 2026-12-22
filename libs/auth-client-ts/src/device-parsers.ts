@@ -2,12 +2,6 @@ import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 
 const EM_DASH = '\u2014';
 
-export function parseTrimmedStringAttr(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const t = raw.trim();
-  return t.length > 0 ? t : null;
-}
-
 export function formatTimestamp(value: string | null): string {
   if (value === null) return EM_DASH;
   const ms = Date.parse(value);
@@ -50,18 +44,6 @@ export function formatModelLine(
   );
   if (parts.length === 0) return EM_DASH;
   return parts.join(' ');
-}
-
-export function formatAppLine(
-  appVersion: string | null,
-  appBuildNumber: string | null
-): string {
-  if (appVersion !== null && appBuildNumber !== null) {
-    return `${appVersion} (build ${appBuildNumber})`;
-  }
-  if (appVersion !== null) return appVersion;
-  if (appBuildNumber !== null) return `Build ${appBuildNumber}`;
-  return EM_DASH;
 }
 
 export function formatDay(value: string | null): string | null {

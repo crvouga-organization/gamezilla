@@ -4,7 +4,6 @@ import {
 } from '@pkgs/sounds-shared-ts/semantic-sound';
 import type { UiCue, UiCuePort } from '@pkgs/ui-root-client-ts/theme-context';
 
-export const REPEAT_QUIET_MS = 30;
 export const TICK_QUIET_MS = 45;
 export const OUTCOME_QUIET_MS = 250;
 

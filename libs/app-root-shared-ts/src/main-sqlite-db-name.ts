@@ -4,7 +4,7 @@ function shortId(id: string): string {
   return id.replace(/-/g, '').slice(0, 12);
 }
 
-export function resolveSqliteDbName(args: { readonly userId: string }): string {
+function resolveSqliteDbName(args: { readonly userId: string }): string {
   const name = `user_${shortId(args.userId)}`;
   assertDatabaseName(name);
   return name;

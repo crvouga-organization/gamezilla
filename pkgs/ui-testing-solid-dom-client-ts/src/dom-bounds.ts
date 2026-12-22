@@ -1,6 +1,6 @@
-export const MAX_DOM_WALK_STEPS = 100_000;
+const MAX_DOM_WALK_STEPS = 100_000;
 
-export const MAX_DOM_DEPTH = 10_000;
+const MAX_DOM_DEPTH = 10_000;
 
 export function drainBounded<T>(
   roots: readonly T[],

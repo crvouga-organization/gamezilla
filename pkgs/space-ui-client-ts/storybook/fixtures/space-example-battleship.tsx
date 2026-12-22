@@ -20,7 +20,7 @@ import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 
-export type SpaceExampleBattleshipMoment = 'aimed' | 'theirShot';
+type SpaceExampleBattleshipMoment = 'aimed' | 'theirShot';
 
 export type SpaceExampleBattleshipOptions = {
   moment?: SpaceExampleBattleshipMoment | undefined;

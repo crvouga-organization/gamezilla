@@ -28,7 +28,7 @@ const IGNORED_SELECTOR =
 
 type TimersApi = ReturnType<typeof useOptionalTimers>;
 
-export type SwipeEdgeZone = {
+type SwipeEdgeZone = {
   readonly edge: 'left' | 'right';
   readonly sizePx: number;
 };
@@ -45,7 +45,7 @@ export type SwipeDismissOptions = {
   readonly config?: Omit<SwipeDismissConfig, 'directions'> | undefined;
 };
 
-export type SwipeDismissAttrs = {
+type SwipeDismissAttrs = {
   readonly 'data-swiping'?: '' | undefined;
   readonly 'data-swipe-settling'?: '' | undefined;
   readonly 'data-swipe-engaged'?: '' | undefined;

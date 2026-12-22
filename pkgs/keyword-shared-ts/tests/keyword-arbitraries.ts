@@ -55,7 +55,7 @@ export const arbNearMissString = (): fc.Arbitrary<string> =>
     .array(fc.constantFrom(...NEAR_MISS_CHARS), { maxLength: 14 })
     .map((chars) => chars.join(''));
 
-export const arbMutatedKeyword = (): fc.Arbitrary<string> =>
+const arbMutatedKeyword = (): fc.Arbitrary<string> =>
   fc
     .tuple(
       arbNamespacedKeyword(),
@@ -98,7 +98,7 @@ const arbKeywordFrom = (
     )
     .map(([ns, local]) => `${ns.join('.')}/${local}`);
 
-export const arbBoundaryKeyword = (): fc.Arbitrary<string> =>
+const arbBoundaryKeyword = (): fc.Arbitrary<string> =>
   fc.oneof(
     arbKeywordFrom([1, 2, 3, 4], [2, 63, 64]),
     arbKeywordFrom([15, 16, 17], [2, 3])

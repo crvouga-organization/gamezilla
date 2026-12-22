@@ -53,7 +53,7 @@ export type SqlWorkersOptions = {
   minify?: boolean;
 };
 
-export type SqliteWasmOptions = {
+type SqliteWasmOptions = {
   repoRoot: string;
   outDir: string;
 };
@@ -285,7 +285,7 @@ export async function buildSqlWorkers(
   return ALL_WORKER_OUTPUTS.length;
 }
 
-export function copySqliteWasmDist(options: SqliteWasmOptions): number {
+function copySqliteWasmDist(options: SqliteWasmOptions): number {
   const { repoRoot, outDir } = options;
   const dist = join(
     dirname(

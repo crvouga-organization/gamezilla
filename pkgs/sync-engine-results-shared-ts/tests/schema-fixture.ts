@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-export function schema<T>(
+function schema<T>(
   accepts: (value: unknown) => value is T
 ): StandardSchemaV1<unknown, T> {
   return {

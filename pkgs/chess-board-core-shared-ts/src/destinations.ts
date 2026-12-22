@@ -87,16 +87,6 @@ export function destinationsFromPublicApi(
   );
 }
 
-export function destinationsFrom(
-  chess: Chess,
-  from: Square
-): readonly Destination[] {
-  return (
-    destinationsFromInternals(chess, from) ??
-    destinationsFromPublicApi(chess, from)
-  );
-}
-
 export function allDestinationsFrom(
   chess: Chess
 ): ReadonlyMap<Square, readonly Destination[]> {

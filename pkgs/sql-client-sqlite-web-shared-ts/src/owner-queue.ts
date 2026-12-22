@@ -13,7 +13,7 @@ const WRITE_KEYWORD_RE = /\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
 const SYNC_BOOKKEEPING_RE =
   /^\s*UPDATE\s+sync_engine_(?:scope_meta|query_snapshots)\b/i;
 
-export function isReadOnlySql(sqlText: string): boolean {
+function isReadOnlySql(sqlText: string): boolean {
   if (LEADING_SELECT_RE.test(sqlText)) return true;
   return LEADING_WITH_RE.test(sqlText) && !WRITE_KEYWORD_RE.test(sqlText);
 }

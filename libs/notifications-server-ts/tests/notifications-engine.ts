@@ -20,15 +20,15 @@ import type { ServerMutation } from '@pkgs/sync-engine-shared-ts/mutations-types
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import { openNotificationsDb } from './notifications-db';
 
-export const NOW_MS = 1_800_000_000_000;
+const NOW_MS = 1_800_000_000_000;
 
-export type Submitted = {
+type Submitted = {
   readonly mutationId: string;
   readonly applied: boolean;
   readonly refused: { readonly code: string; readonly message: string } | null;
 };
 
-export type SubmitOptions = {
+type SubmitOptions = {
   readonly actorId?: string;
   readonly mutationId?: string;
 };

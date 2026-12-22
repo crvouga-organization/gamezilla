@@ -65,10 +65,20 @@ function changeEndpoints(base: string | undefined, head: string | undefined) {
   return { base, head };
 }
 
+function gitDescends(ancestor: string, commit: string): boolean {
+  try {
+    git('merge-base', '--is-ancestor', ancestor, commit);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function coverageRange(
   env: Readonly<Record<string, string | undefined>>,
   checkout: string,
-  parents: string
+  parents: string,
+  descends: (ancestor: string, commit: string) => boolean = gitDescends
 ): string {
   const event = env['GITHUB_EVENT_NAME'];
   const required = ['pull_request', 'merge_group'].includes(event ?? '');
@@ -77,7 +87,7 @@ export function coverageRange(
   const { base, head } = changeEndpoints(env['PR_BASE'], env['PR_HEAD']);
   if (required && checkout !== env['GITHUB_SHA'])
     throw new Error('Checked-out revision changed');
-  return candidateRange({ event, parents, checkout, base, head });
+  return candidateRange({ event, parents, checkout, base, head, descends });
 }
 
 function candidateRange({
@@ -86,20 +96,50 @@ function candidateRange({
   checkout,
   base,
   head,
+  descends,
 }: {
   event: string | undefined;
   parents: string;
   checkout: string;
   base: string;
   head: string;
+  descends: (ancestor: string, commit: string) => boolean;
 }) {
-  if (event === 'pull_request') {
-    if (parents !== base + ' ' + head)
-      throw new Error('PR merge parents changed');
-    return base + '..' + checkout;
-  }
+  if (event === 'pull_request')
+    return rangeFromCheckedOutMerge({
+      parents,
+      checkout,
+      base,
+      head,
+      descends,
+    });
   if (checkout !== head) throw new Error('Unexpected checkout for coverage');
   return base + '...' + head;
+}
+
+function rangeFromCheckedOutMerge({
+  parents,
+  checkout,
+  base,
+  head,
+  descends,
+}: {
+  parents: string;
+  checkout: string;
+  base: string;
+  head: string;
+  descends: (ancestor: string, commit: string) => boolean;
+}) {
+  const [first, second, ...extra] = parents.split(' ');
+  if (
+    first === undefined ||
+    second !== head ||
+    extra.length > 0 ||
+    !/^[a-f0-9]{40}$/.test(first) ||
+    (first !== base && !descends(base, first))
+  )
+    throw new Error('PR merge parents changed');
+  return first + '..' + checkout;
 }
 
 function changedFiles(snapshot: ReturnType<typeof criticalInputs>) {

@@ -7,7 +7,7 @@ export type SpacePerson = {
   readonly bot: boolean;
 };
 
-export type SpaceCardBadge = 'current' | 'live' | 'none';
+type SpaceCardBadge = 'current' | 'live' | 'none';
 
 export type SpaceCardData = {
   readonly spaceId: string;

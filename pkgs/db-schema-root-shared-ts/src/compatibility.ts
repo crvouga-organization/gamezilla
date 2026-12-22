@@ -18,9 +18,9 @@ import {
   MANAGED_IMPLICIT_COLUMNS,
 } from './types';
 
-export type DeltaKind = 'additive' | 'expand' | 'forbidden' | 'repair';
+type DeltaKind = 'additive' | 'expand' | 'forbidden' | 'repair';
 
-export type ClassifiedColumnDelta = {
+type ClassifiedColumnDelta = {
   readonly table: string;
   readonly column: string;
   readonly kind: DeltaKind;
@@ -84,7 +84,7 @@ export function findColumn(
   return table.columns.find((c) => c.name === name);
 }
 
-export function expectedPhysicalOf(
+function expectedPhysicalOf(
   expected: ColumnType,
   mode: 'postgres' | 'sqlite',
   declared?: DeclaredColumn
@@ -97,7 +97,7 @@ export function expectedPhysicalOf(
   );
 }
 
-export function isLosslessIntegerWiden(
+function isLosslessIntegerWiden(
   expected: DeclaredColumn,
   physical: string,
   mode: 'postgres' | 'sqlite'
@@ -126,7 +126,7 @@ function pgPhysicalOf(token: ColumnType): string {
   return PG_TYPE_SQL[token];
 }
 
-export function nullabilityOk(col: IntrospectedColumn): boolean {
+function nullabilityOk(col: IntrospectedColumn): boolean {
   if (col.isPrimaryKey || col.name === 'id') {
     return !col.nullable;
   }

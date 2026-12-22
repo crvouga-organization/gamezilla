@@ -1,31 +1,11 @@
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { spaceBarShown } from '@libs/harness-ts/driver-gestures';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql, deviceMemberIdOf } from '@libs/harness-ts/identity';
+import { actorLocalSql } from '@libs/harness-ts/identity';
 import { actorHtml, bringToFront } from '@libs/harness-ts/observations';
 import { otherDevice } from '@libs/harness-ts/other-device';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
-
-export async function openSpaceHosts(
-  s: ProductHarness,
-  people: readonly string[]
-): Promise<Set<string>> {
-  const checked = await mapSqlPerTable(people, async (person) => {
-    if (!s.actors.has(person)) return null;
-    const db = actorLocalSql(s, person);
-    const member = await deviceMemberIdOf(s, person);
-    if (db === null || member === null) return null;
-    const rows = await db.query(sql<{ readonly id: string }>`
-      SELECT id FROM spaces
-      WHERE COALESCE(host_account_id, host_member_id) = ${member}
-        AND (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL
-    `);
-    return rows.length > 0 ? person : null;
-  });
-  return new Set(checked.filter((person): person is string => person !== null));
-}
 
 async function frontUi(s: ProductHarness, actorId: string) {
   await bringToFront(s, actorId);
@@ -81,19 +61,6 @@ export async function activeSpaceVisible(
   }
 }
 
-export async function spaceMemberVisible(
-  s: ProductHarness,
-  actorId: string,
-  memberId: string
-): Promise<boolean> {
-  try {
-    const ui = await frontUi(s, actorId);
-    return await ui.get(Handles.spaceMemberRow(memberId)).isVisible();
-  } catch {
-    return false;
-  }
-}
-
 export function spaceMemberRowText(
   s: ProductHarness,
   actorId: string,
@@ -108,20 +75,6 @@ export function spaceMemberName(
   memberId: string
 ): Promise<string | null> {
   return textOf(s, actorId, Handles.spaceMemberName(memberId));
-}
-
-export async function spacePresenceCount(
-  s: ProductHarness,
-  actorId: string
-): Promise<number> {
-  try {
-    const ui = await frontUi(s, actorId);
-    const raw = (await ui.get(Handles.spacePresenceCount).text()) ?? '';
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) ? n : 0;
-  } catch {
-    return 0;
-  }
 }
 
 export async function readSpaceLink(
@@ -311,14 +264,6 @@ export function spaceNameShown(
   actorId: string
 ): Promise<string | null> {
   return textOf(s, actorId, Handles.spaceName);
-}
-
-export function lobbyCardText(
-  s: ProductHarness,
-  actorId: string,
-  hostUsername: string
-): Promise<string | null> {
-  return textOf(s, actorId, Handles.spaceCard(hostUsername));
 }
 
 export function spaceNameRefusalShown(

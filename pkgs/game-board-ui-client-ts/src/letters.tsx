@@ -29,7 +29,7 @@ export {
 export type { TileBagLetter, TileBagWord };
 
 export type LetterCell = WordTileBoardCell;
-export type LetterCursor = WordTileCursor;
+type LetterCursor = WordTileCursor;
 export type HeldLetter = TileRackTile;
 export type Bonus = WordTileSquare;
 const files = 'abcdefghijklmnopqrstu'.split('');

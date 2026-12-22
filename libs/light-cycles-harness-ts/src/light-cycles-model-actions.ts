@@ -93,7 +93,7 @@ async function sendRefused(
     );
 }
 
-export const steerModelRider = defineAction({
+const steerModelRider = defineAction({
   name: 'steerModelRider',
   act: async (
     arena: ModelArena,
@@ -123,7 +123,7 @@ export const steerModelRider = defineAction({
   },
 });
 
-export const sendLateTurn = defineAction({
+const sendLateTurn = defineAction({
   name: 'sendLateTurn',
   act: async (
     arena: ModelArena,
@@ -144,7 +144,7 @@ async function tickUntil(arena: ModelArena, ticks: number): Promise<void> {
   await refreshModelArena(arena);
 }
 
-export const endCountdown = defineAction({
+const endCountdown = defineAction({
   name: 'endCountdown',
   act: (arena: ModelArena) =>
     tickUntil(
@@ -153,7 +153,7 @@ export const endCountdown = defineAction({
     ),
 });
 
-export const takeRidersStep = defineAction({
+const takeRidersStep = defineAction({
   name: 'takeRidersStep',
   act: (arena: ModelArena) =>
     tickUntil(
@@ -162,7 +162,7 @@ export const takeRidersStep = defineAction({
     ),
 });
 
-export const endRoundResult = defineAction({
+const endRoundResult = defineAction({
   name: 'endRoundResult',
   act: (arena: ModelArena) =>
     tickUntil(
@@ -171,7 +171,7 @@ export const endRoundResult = defineAction({
     ),
 });
 
-export const passSeconds = defineAction({
+const passSeconds = defineAction({
   name: 'passSeconds',
   act: async (arena: ModelArena, seconds: number) => {
     await arena.kit.runFor(seconds * 1000);
@@ -179,7 +179,7 @@ export const passSeconds = defineAction({
   },
 });
 
-export const modelArenaKeepsTime = defineProperty({
+const modelArenaKeepsTime = defineProperty({
   name: 'model-arena-keeps-time',
   check: (arena: ModelArena) => {
     if (arena.problems.length > 0) throw new Error(arena.problems.join('\n'));

@@ -23,10 +23,7 @@ import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
 import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
 
-export {
-  GameBoardPreviewContext,
-  useGameBoardPreview,
-} from './board-presentation';
+export { GameBoardPreviewContext } from './board-presentation';
 
 export type BoardRefusalProps = {
   /** Why the last press changed nothing, in words. */

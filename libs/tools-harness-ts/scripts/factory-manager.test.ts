@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -189,6 +191,18 @@ test('only the merge lane updates PRs that are behind main (regression: factory-
   if (config === null) return;
   const { managerPrompt } = config;
   expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
+  const inputDigest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-lane-input.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${inputDigest}  $d/factory-lane-input.ts" | shasum -a 256 -c - >/dev/null;`
+  );
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-merge-lane.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${digest}  $d/lane.ts" | shasum -a 256 -c - >/dev/null; bun "$d/lane.ts" "$REPO"`
+  );
   expect(managerPrompt).toContain(
     'run this fixed command exactly once per sweep'
   );
@@ -287,4 +301,55 @@ test('both issue and PR workers leave SLO closure to verified recovery', () => {
     expect(message).toContain('Refs #<N>');
     expect(message).not.toContain('close it if not');
   }
+});
+
+test('factory pause discovery is independent of the bounded work list', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const pause = prompt.indexOf(
+    'gh issue list --repo "$REPO" --state open --label factory-paused --limit 1 --json number'
+  );
+  expect(pause).toBeGreaterThan(0);
+  expect(pause).toBeLessThan(prompt.indexOf('gh pr list'));
+  expect(prompt).toContain('successful empty array');
+});
+
+test('the manager starts monitors GitHub did not schedule (regression: slo-incidents-wait-a-day-for-health)', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const command = /`(for w in ci-watchdog\.yml slo-watch\.yml;[^`]+)`/.exec(
+    prompt
+  )?.[1];
+  expect(command).toBeDefined();
+  const nowMs = Date.parse('2026-12-21T23:00:00Z');
+  const dispatched = (startedSecondsAgo: number | null) => {
+    const runs =
+      startedSecondsAgo === null
+        ? []
+        : [
+            {
+              created_at: `${new Date(nowMs - startedSecondsAgo * 1000)
+                .toISOString()
+                .slice(0, 19)}Z`,
+            },
+          ];
+    const gh = `gh() { if [ "$1" = api ]; then printf '%s' "$RUNS" | jq -r "\${4/now/$NOW}"; else echo "$*"; fi; }`;
+    const result = spawnSync('bash', ['-c', `${gh}\n${command ?? 'false'}`], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        REPO: 'o/r',
+        NOW: String(nowMs / 1000),
+        RUNS: JSON.stringify({ workflow_runs: runs }),
+      },
+    });
+    return result.stdout.trim().split('\n').filter(Boolean);
+  };
+  const both = [
+    'workflow run ci-watchdog.yml --repo o/r --ref main',
+    'workflow run slo-watch.yml --repo o/r --ref main',
+  ];
+  expect(dispatched(1900)).toEqual(both);
+  expect(dispatched(null)).toEqual(both);
+  expect(dispatched(1700)).toEqual([]);
 });

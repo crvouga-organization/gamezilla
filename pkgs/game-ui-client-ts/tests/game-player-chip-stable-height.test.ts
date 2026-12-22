@@ -53,3 +53,12 @@ test('single-row compact timed chipFrame keeps chipFacts and chipTrailing on row
 test('timed compact player chips keep chipName on one line without 2lh expansion', () => {
   expect(read(SHEET)).not.toContain('block-size: 2lh');
 });
+
+test('short landscape rails leave space for the gap between each pair of seats', () => {
+  const compact = read(SHEET).split(
+    '@container game-column (550px <= width < 880px) and (height < 440px)'
+  )[1];
+  expect(compact?.split('@container')[0]).toMatch(
+    /\.playerRail\[data-seats-4plus="true"\] \{\s*padding-inline: 0;/
+  );
+});

@@ -10,7 +10,7 @@ import type {
 import { BLOCKING_OPERATION_STATUSES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
-export type OperationIdentity = {
+type OperationIdentity = {
   readonly actorId: string;
   readonly accountId: string | null;
   readonly deviceId: string;

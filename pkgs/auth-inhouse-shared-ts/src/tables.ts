@@ -92,7 +92,7 @@ export const idpPendingLinks = defineTable({
   uniqueIndexes: ['token_hash'],
 });
 
-export const idpProviderEvents = defineTable({
+const idpProviderEvents = defineTable({
   domain: 'idp',
   name: 'idp_provider_events',
   columns: {
@@ -118,13 +118,13 @@ export const idpEmailLinks = defineTable({
   uniqueIndexes: ['token_hash'],
 });
 
-export const idpEmailLinkAttempts = defineTable({
+const idpEmailLinkAttempts = defineTable({
   domain: 'idp',
   name: 'idp_email_link_attempts',
   columns: { window_started_at: 'timestamp', attempts: 'integer' },
 });
 
-export const IDP_TABLES = [
+const IDP_TABLES = [
   idpEmailLinks,
   idpEmailLinkAttempts,
   idpUsers,

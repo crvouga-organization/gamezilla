@@ -24,7 +24,7 @@ export type BrokerPort = {
   close?: () => void;
 };
 
-export type DbSlot = {
+type DbSlot = {
   ownerPortId: string | null;
   refCount: number;
   readonly portIds: Set<string>;

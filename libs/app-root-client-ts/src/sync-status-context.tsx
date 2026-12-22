@@ -22,11 +22,11 @@ const SyncStatusPublisherContext = defineContext<SyncStatusPublisher>(
   'SyncStatusPublisher'
 );
 
-export const SyncStatusProvider = SyncStatusContext.Provider;
+const SyncStatusProvider = SyncStatusContext.Provider;
 
 export const useSyncStatus = SyncStatusContext.use;
 
-export function useSyncStatusPublisher(): SyncStatusPublisher {
+function useSyncStatusPublisher(): SyncStatusPublisher {
   return SyncStatusPublisherContext.use();
 }
 

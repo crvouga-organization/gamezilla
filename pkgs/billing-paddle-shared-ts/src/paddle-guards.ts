@@ -241,7 +241,7 @@ export function isRefundAdjustment(
   );
 }
 
-export function isRefundLineItem(value: unknown): value is RefundLineItem {
+function isRefundLineItem(value: unknown): value is RefundLineItem {
   return (
     isRecord(value) &&
     isString(value['id']) &&

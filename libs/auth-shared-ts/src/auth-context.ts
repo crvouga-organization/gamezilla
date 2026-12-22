@@ -15,7 +15,7 @@ function readBool(v: unknown): boolean {
   return v === true || v === 1 || v === '1' || v === 'true';
 }
 
-export const AuthClaimAttr = {
+const AuthClaimAttr = {
   telemetryPopulation: authNs.text('telemetry-population', (value) =>
     value === 'real' || value === 'synthetic' ? value : 'unknown'
   ),

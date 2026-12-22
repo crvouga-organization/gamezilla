@@ -5,7 +5,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { SqlClientWebState } from './types';
 
-export const VERSION_STRIDE = 1_000;
+const VERSION_STRIDE = 1_000;
 
 const toyKvTable = defineTable({
   domain: 'toy_kv',
@@ -19,7 +19,7 @@ const toyKvTable = defineTable({
 
 const toyKvSchema = registerTables([toyKvTable]);
 
-export async function readUserVersion(client: SqlClient): Promise<number> {
+async function readUserVersion(client: SqlClient): Promise<number> {
   const rows = await client.query(
     raw<{ user_version: number }>('PRAGMA user_version')
   );

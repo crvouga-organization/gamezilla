@@ -35,9 +35,9 @@ export type RunFeatureOptions = {
   readonly layer?: Layer | undefined;
 };
 
-export type Slice = { readonly index: number; readonly count: number };
+type Slice = { readonly index: number; readonly count: number };
 
-export function slug(text: string): string {
+function slug(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

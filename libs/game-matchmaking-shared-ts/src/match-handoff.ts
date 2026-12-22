@@ -28,7 +28,7 @@ import { offeredMatchChoices } from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
 import { projectFormedOpponentSearches } from './search-projection';
 
-export type ColourTieBreak = () => boolean;
+type ColourTieBreak = () => boolean;
 
 export function matchIdForSearch(searchId: string): string {
   return `match-${sha256Hex(searchId).slice(0, 32)}`;
@@ -45,7 +45,7 @@ function matchIdFor(participants: readonly FormedParticipant[]): string {
   return matchIdForSearch(first.id);
 }
 
-export function coinFromId(id: string): boolean {
+function coinFromId(id: string): boolean {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
   return (hash & 1) === 0;

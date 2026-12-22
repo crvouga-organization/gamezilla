@@ -6,7 +6,7 @@ import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
 import type { RestartClientOpts } from './lifecycle';
 import type { BootedHarnessKernel } from './types';
 
-export type SkewEffect = Disposable & { restore(): void };
+type SkewEffect = Disposable & { restore(): void };
 
 export type HarnessNode = {
   crash(): Promise<void>;

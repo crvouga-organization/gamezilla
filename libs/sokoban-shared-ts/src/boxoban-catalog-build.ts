@@ -14,7 +14,7 @@ import {
 import { validateSokobanDefinition } from './sokoban-definition';
 import { sokobanSymmetryKey } from './sokoban-rows';
 
-export type BoxobanCatalogPack = {
+type BoxobanCatalogPack = {
   readonly id: string;
   readonly title: string;
   readonly description: string;

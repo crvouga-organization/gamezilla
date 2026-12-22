@@ -21,7 +21,7 @@ export type Puzzle = {
   readonly positionKey: string;
 };
 
-export const PUZZLE_REJECTION_REASONS = [
+const PUZZLE_REJECTION_REASONS = [
   'missingField',
   'invalidFen',
   'malformedMove',
@@ -71,7 +71,7 @@ function reject(
   return { ok: false, id, reason, detail };
 }
 
-export function solverColorOfFen(sideToMove: Color): Color {
+function solverColorOfFen(sideToMove: Color): Color {
   return sideToMove === 'w' ? 'b' : 'w';
 }
 

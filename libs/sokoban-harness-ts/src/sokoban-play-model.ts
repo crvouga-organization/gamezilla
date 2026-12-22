@@ -3,8 +3,7 @@ import {
   arrangePublishedSokoban,
   startAttemptByMutation,
 } from './sokoban-fixtures';
-import { playedPosition, shownPlay } from './sokoban-play';
-import { devicePlay, openAttemptOnScreen } from './sokoban-screen';
+import { openAttemptOnScreen } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 
 const BOB = 'bob:phone';
@@ -14,7 +13,7 @@ const STARTS = {
 } as const;
 const EDITION = new WeakMap<SokobanHarness, string>();
 
-export const setupSokobanPlay = defineAction({
+const setupSokobanPlay = defineAction({
   name: 'setupSokobanPlay',
   act: async (s: SokobanHarness, start: keyof typeof STARTS) => {
     const revisionId = await arrangePublishedSokoban(s, {
@@ -29,22 +28,5 @@ export const setupSokobanPlay = defineAction({
     await openAttemptOnScreen(s, BOB, attemptId);
   },
 });
-
-export async function sokobanPlayState(s: SokobanHarness) {
-  const played = await playedPosition(s, BOB);
-  if (played === null) throw new Error('Bob is not playing the row');
-  const shown = shownPlay(s, BOB);
-  const completions = (await devicePlay(s, BOB)).completions.filter(
-    (entry) => entry.puzzle_revision_id === EDITION.get(s)
-  ).length;
-  return {
-    worker: played.position.worker.x,
-    crates: new Set(played.position.crates.map((crate) => crate.x)),
-    moves: shown.moves,
-    pushes: shown.pushes,
-    complete: shown.complete,
-    completions,
-  };
-}
 
 export const SOKOBAN_PLAY_MODEL_ACTIONS = [setupSokobanPlay] as const;

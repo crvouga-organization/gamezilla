@@ -39,7 +39,7 @@ export function exportDeadlineOf(row: PrivacyRow | null): number | null {
   return requestedAt === null ? null : requestedAt + EXPORT_READY_WITHIN_MS;
 }
 
-export function brokenAtDeadline(
+function brokenAtDeadline(
   row: PrivacyRow | null,
   due: PrivacyRequestDue
 ): boolean {

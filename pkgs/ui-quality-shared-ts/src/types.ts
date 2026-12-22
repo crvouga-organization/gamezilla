@@ -179,21 +179,6 @@ export type HighlightedElement = DomElementBox & {
   readonly topTag: string;
 };
 
-export type VisualMetrics = {
-  readonly score: number;
-  readonly rawScore: number;
-  readonly poorScore: number;
-  readonly margin: number;
-  readonly crops: number;
-  readonly nonBgInkRatio: number;
-  readonly feedbackWords: readonly DefectFeedbackItem[];
-  readonly highlightedElements: readonly HighlightedElement[];
-  readonly hotspots: readonly PatchHotspot[];
-  readonly baselineScore?: number;
-  readonly delta?: number;
-  readonly rawDelta?: number;
-};
-
 export type VlmCritiqueIssue = {
   readonly severity: 'critical' | 'major' | 'minor';
   readonly category: string;

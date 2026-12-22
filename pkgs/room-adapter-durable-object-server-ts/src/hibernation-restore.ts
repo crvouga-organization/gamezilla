@@ -42,7 +42,7 @@ type RestoreDeps<
   sendJson: (ws: WebSocket, payload: unknown) => void;
 };
 
-export async function restoreOneSocket<
+async function restoreOneSocket<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,

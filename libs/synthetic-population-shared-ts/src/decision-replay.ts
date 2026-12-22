@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { chooseActivity } from './decision-policy';
 
-export const decisionReplaySchema = z.object({
+const decisionReplaySchema = z.object({
   hasActiveMatch: z.boolean(),
   hasQueueEntry: z.boolean(),
   availableSpaces: z.array(z.string().max(128)).max(32),

@@ -7,7 +7,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export const MULTIPLAYER_SCREEN = 'multiplayer-screen';
 
-export type MultiplayerSheet = 'commands' | 'moves';
+type MultiplayerSheet = 'commands' | 'moves';
 
 export type MultiplayerOpenedPlace = 'home' | MultiplayerSheet;
 
@@ -101,13 +101,6 @@ async function sheetShown(
   return null;
 }
 
-export async function multiplayerPlaceShown(
-  s: ProductHarness,
-  actor: string
-): Promise<string | null> {
-  return (await sheetShown(s, actor)) ?? (await stageShown(s, actor));
-}
-
 export async function returnToMultiplayerHome(
   s: ProductHarness,
   actor: string
@@ -141,7 +134,7 @@ async function follow(
   return true;
 }
 
-export async function describeMatchedGame(
+async function describeMatchedGame(
   s: ProductHarness,
   actor: string
 ): Promise<string> {

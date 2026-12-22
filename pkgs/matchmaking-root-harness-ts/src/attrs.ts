@@ -2,7 +2,7 @@ import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
 import type { DistanceFormula } from '@pkgs/matchmaking-root-shared-ts/types';
 
-export const exampleNs = createAttrNamespace('example');
+const exampleNs = createAttrNamespace('example');
 
 export const RatingAttr = exampleNs.number('rating', (v): number => {
   if (typeof v !== 'number' || !Number.isFinite(v)) {

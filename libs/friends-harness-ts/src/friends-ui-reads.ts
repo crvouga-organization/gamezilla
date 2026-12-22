@@ -89,7 +89,7 @@ export async function readFriendsCount(
   }
 }
 
-export async function handleVisible(
+async function handleVisible(
   s: ProductHarness,
   actorId: string,
   handle: string
@@ -103,7 +103,7 @@ export async function handleVisible(
   }
 }
 
-export async function handleText(
+async function handleText(
   s: ProductHarness,
   actorId: string,
   handle: string
@@ -135,7 +135,7 @@ export async function personProfileShown(
   return await handleText(s, actorId, Handles.friendUserUsername);
 }
 
-export function isRequestCooldown(text: string | null): boolean {
+function isRequestCooldown(text: string | null): boolean {
   return (
     text?.includes('Please wait before sending another friend request.') ===
     true

@@ -1,12 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ElementNotFoundError } from '@pkgs/ui-testing-root-shared-ts/element-not-found-error';
-import type { Actor } from '@pkgs/ui-testing-root-shared-ts/observations';
 import type { ProductHarness } from './harness';
 import { nodeAt, type UiNodeHarness } from './ui-nodes';
-
-export function actor(id: string): Actor<ProductHarness> {
-  return (s) => s.actors.get(id)?.ui ?? null;
-}
 
 export function caps(s: ProductHarness): string[] {
   return [...s.session.caps];
@@ -20,10 +15,6 @@ export function clientIds(s: ProductHarness): string[] {
 
 export function serverIds(s: ProductHarness): string[] {
   return [...s.harness.serverIds()];
-}
-
-export function loadBalancer(s: ProductHarness) {
-  return s.harness.loadBalancer.inspect();
 }
 
 export function actorIds(s: ProductHarness): string[] {

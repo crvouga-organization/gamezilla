@@ -29,7 +29,7 @@ const FLUSH_EDGE_VARS: JSX.CSSProperties = {
   '--ui-flush-edge-b': '16px',
 };
 
-export type OpeningNavItem = {
+type OpeningNavItem = {
   readonly id: string;
   readonly label: string;
   readonly icon: IconComponent;

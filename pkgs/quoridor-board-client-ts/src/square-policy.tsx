@@ -3,7 +3,7 @@ import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board
 
 type Mode = 'classic' | 'four' | 'hill';
 export type Boundary = 'top' | 'right' | 'bottom' | 'left';
-export type GoalDirection = 'north' | 'south' | 'east' | 'west' | 'center';
+type GoalDirection = 'north' | 'south' | 'east' | 'west' | 'center';
 
 export type Square = {
   readonly id: string;

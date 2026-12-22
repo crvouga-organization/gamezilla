@@ -34,7 +34,7 @@ export function encodeSpaceActionKey(gameId: string, screen: string): string {
   return `${gameId}:${screen}`;
 }
 
-export function decodeSpaceActionKey(
+function decodeSpaceActionKey(
   raw: string
 ): { readonly gameId: string; readonly screen: string } | null {
   const split = raw.indexOf(':');

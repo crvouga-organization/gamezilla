@@ -5,7 +5,7 @@ export type RoomNamespace = {
   get(id: object): { fetch: (request: Request) => Promise<Response> };
 };
 
-export type HyperdriveBinding = {
+type HyperdriveBinding = {
   readonly connectionString: string;
 };
 
@@ -13,7 +13,7 @@ export type ServiceBinding = {
   readonly fetch: (request: Request) => Promise<Response>;
 };
 
-export type WorkerAssets = ServiceBinding;
+type WorkerAssets = ServiceBinding;
 
 export type ApiWorkerEnv = {
   SECRETS_ENV?: string;
@@ -92,7 +92,7 @@ export function readDeploymentProtection(
   );
 }
 
-export function readSecretsEnvBinding(env: ApiWorkerEnv): string | null {
+function readSecretsEnvBinding(env: ApiWorkerEnv): string | null {
   return readOptionalBinding(env.SECRETS_ENV);
 }
 

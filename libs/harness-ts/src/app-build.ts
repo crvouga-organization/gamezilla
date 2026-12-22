@@ -6,7 +6,7 @@ import {
 
 export type HarnessAppBuild = 'current' | 'outdated';
 
-export const OUTDATED_SYNC_PROTOCOL = String(SYNC_PROTOCOL_VERSION - 1);
+const OUTDATED_SYNC_PROTOCOL = String(SYNC_PROTOCOL_VERSION - 1);
 
 export function syncProtocolHeaders(): Record<string, string> {
   return { [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION) };

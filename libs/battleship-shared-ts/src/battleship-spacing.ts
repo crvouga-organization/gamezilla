@@ -1,7 +1,5 @@
 import { boardFor, offsetCell } from './battleship-board';
 
-export type ShipSpacing = 'touching' | 'no-touch';
-
 const SURROUNDING = [
   { dc: -1, dr: -1 },
   { dc: 0, dr: -1 },

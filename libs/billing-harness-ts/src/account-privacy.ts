@@ -85,19 +85,6 @@ export const paymentAfterDeletion = scenarioAction({
   },
 });
 
-export async function paymentRefund(
-  s: ProductHarness,
-  providerId: string,
-  paymentId: string
-) {
-  const provider = billingProviders(s)
-    .all()
-    .find((candidate) => candidate.id === providerId);
-  if (provider === undefined) throw new Error('Payment provider missing');
-  const payment = await provider.stripe.charges.retrieve(paymentId);
-  return { paid: payment.amount_captured, refunded: payment.amount_refunded };
-}
-
 export const resumeCancellation = scenarioAction({
   name: 'resumeCancellation',
   act: async (s) => {

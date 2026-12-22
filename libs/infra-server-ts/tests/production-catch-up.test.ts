@@ -259,3 +259,74 @@ test('holds automated catch-up releases while factory-paused is active', async (
   expect(outcome.decision.kind).toBe('hold');
   expect(world.dispatched()).toBe(0);
 });
+
+test('catch-up refuses an unresolved split even when the leading version has a known commit', async () => {
+  const split = {
+    created_on: '2026-12-01T06:01:00Z',
+    versions: [
+      { version_id: VERSION_LIVE, percentage: 90 },
+      { version_id: VERSION_HEAD, percentage: 10 },
+    ],
+  };
+  const active = ports({
+    deployments: async () => [...liveBehind, split],
+    releaseRuns: async () => [run({ status: 'in_progress', headSha: HEAD })],
+  });
+  expect((await reconcileProduction(active.ports)).decision.kind).toBe('hold');
+  expect(active.dispatched()).toBe(0);
+  const world = ports({ deployments: async () => [...liveBehind, split] });
+  expect((await reconcileProduction(world.ports)).decision.kind).toBe('refuse');
+  expect(world.dispatched()).toBe(0);
+});
+
+test('invalid GitHub evidence cannot bypass rollback or duplicate release protection', async () => {
+  for (const overrides of [
+    { mainHead: async () => ({ sha: 'main', committedAt: HEAD_LANDED }) },
+    { mainHead: async () => ({ sha: HEAD, committedAt: '' }) },
+    {
+      releaseRuns: async () => [run({ rollback: true, createdAt: 'unknown' })],
+    },
+    { releaseRuns: async () => [run({ headSha: HEAD, createdAt: '' })] },
+    { nowMs: Number.NaN },
+  ]) {
+    const world = ports(overrides);
+    expect((await reconcileProduction(world.ports)).decision.kind).toBe(
+      'refuse'
+    );
+    expect(world.dispatched()).toBe(0);
+  }
+});
+
+test('catch-up quarantines an unchanged head after three completed attempts', async () => {
+  const runs = [6, 7, 8].map((hour) =>
+    run({ headSha: HEAD, createdAt: `2026-12-01T0${hour}:01:00Z` })
+  );
+  const world = ports({ releaseRuns: async () => runs });
+  expect((await reconcileProduction(world.ports)).decision.kind).toBe('refuse');
+  expect(world.dispatched()).toBe(0);
+  expect(decideCatchUp(observe({ runs: runs.slice(1) })).kind).toBe('dispatch');
+  expect(
+    decideCatchUp(
+      observe({ runs, head: { sha: 'c'.repeat(40), committedAt: HEAD_LANDED } })
+    ).kind
+  ).toBe('dispatch');
+});
+
+test('catch-up rechecks the pause and target after the comparison', async () => {
+  for (const moved of [true, false]) {
+    let compared = false;
+    const world = ports({
+      mainHead: async () => ({
+        sha: compared && moved ? 'c'.repeat(40) : HEAD,
+        committedAt: HEAD_LANDED,
+      }),
+      factoryPaused: async () => compared && !moved,
+      relation: async () => {
+        compared = true;
+        return 'ahead';
+      },
+    });
+    expect((await reconcileProduction(world.ports)).decision.kind).toBe('hold');
+    expect(world.dispatched()).toBe(0);
+  }
+});

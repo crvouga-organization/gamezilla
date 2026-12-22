@@ -2,7 +2,7 @@ export const FriendsProfileRoute = {
   Friends: 0,
 } as const;
 
-export type FriendsProfileRouteKey = keyof typeof FriendsProfileRoute;
+type FriendsProfileRouteKey = keyof typeof FriendsProfileRoute;
 
 export type FriendsProfileRouteValue =
   (typeof FriendsProfileRoute)[FriendsProfileRouteKey];

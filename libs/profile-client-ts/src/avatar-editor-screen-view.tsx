@@ -30,7 +30,7 @@ import { avatarStyle, avatarStyleSettled } from './avatar-style';
 import { selectedVariantForField } from './option-helpers';
 import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';
 
-export type AvatarEditorStatus = 'loading' | 'ready';
+type AvatarEditorStatus = 'loading' | 'ready';
 
 export type AvatarEditorScreenViewProps = {
   readonly status: AvatarEditorStatus;

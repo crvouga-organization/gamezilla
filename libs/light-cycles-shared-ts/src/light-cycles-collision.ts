@@ -22,7 +22,7 @@ export type LightCyclesProposal = {
   readonly heading?: LightCyclesHeading | undefined;
 };
 
-export type LightCyclesMoveCrash = Exclude<LightCyclesCrashCause, 'retired'>;
+type LightCyclesMoveCrash = Exclude<LightCyclesCrashCause, 'retired'>;
 
 export type LightCyclesMoveOutcome = LightCyclesProposal & {
   readonly crash: LightCyclesMoveCrash | null;

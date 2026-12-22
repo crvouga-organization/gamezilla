@@ -12,7 +12,7 @@ import {
 
 export const OWN_BLACK_SEAT = 'game-session-black-you';
 
-export async function expectBlackAccepted(ui: Driver): Promise<void> {
+async function expectBlackAccepted(ui: Driver): Promise<void> {
   try {
     await expectVisible(ui, OWN_BLACK_SEAT);
   } catch (cause) {

@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const clientConfig = defineTable({
+const clientConfig = defineTable({
   domain: 'client_config',
   name: 'client_config',
   columns: {

@@ -5,12 +5,12 @@ export type PieceAnimatorArgs = {
   readonly paintedTransform: (element: HTMLElement) => string;
 };
 
-export type Arrival = {
+type Arrival = {
   readonly rows: unknown;
   readonly replacement: boolean;
 };
 
-export type PlaceOptions = {
+type PlaceOptions = {
   readonly slide: boolean;
   readonly durationMs: number;
   readonly arrival?: Arrival;

@@ -6,7 +6,6 @@ import type { RoomHarness } from './harness';
 import {
   clientHash,
   clientState,
-  connected,
   lastRejection,
   serverHash,
   serverState,
@@ -26,7 +25,7 @@ export async function readClient(
   return requireRoomState(present(all[id], 'all[id]'), `client ${id} state`);
 }
 
-export async function readClientHash(
+async function readClientHash(
   s: Run<RoomHarness>,
   id: string
 ): Promise<string> {
@@ -52,12 +51,4 @@ export async function readRejection(
     throw new TypeError(`client ${id} rejection is not an error view`);
   }
   return raw;
-}
-
-export async function isConnected(
-  s: Run<RoomHarness>,
-  id: string
-): Promise<boolean> {
-  const ids = await s.read(connected);
-  return ids.includes(id);
 }

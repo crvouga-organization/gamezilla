@@ -13,9 +13,7 @@ function requireNonEmpty(value: string, label: string): void {
   }
 }
 
-export async function validatePaddleApiKeyValue(
-  input: ValidateInput
-): Promise<void> {
+async function validatePaddleApiKeyValue(input: ValidateInput): Promise<void> {
   const v = input.secretValue.trim();
   requireNonEmpty(v, PaddleSecretKeys.apiKey);
   if (!API_KEY.test(v)) {
@@ -41,9 +39,7 @@ export async function validatePaddleApiKeyValue(
   }
 }
 
-export function validatePaddleWebhookSecretValue(
-  input: ValidateInput
-): Promise<void> {
+function validatePaddleWebhookSecretValue(input: ValidateInput): Promise<void> {
   const v = input.secretValue.trim();
   requireNonEmpty(v, PaddleSecretKeys.webhookSecret);
   if (!v.startsWith('pdl_ntfset_')) {
@@ -52,9 +48,7 @@ export function validatePaddleWebhookSecretValue(
   return Promise.resolve();
 }
 
-export function validatePaddleCheckoutUrlValue(
-  input: ValidateInput
-): Promise<void> {
+function validatePaddleCheckoutUrlValue(input: ValidateInput): Promise<void> {
   const v = input.secretValue.trim();
   requireNonEmpty(v, PaddleSecretKeys.checkoutUrl);
   let url: URL;

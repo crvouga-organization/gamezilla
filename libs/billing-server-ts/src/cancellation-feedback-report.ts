@@ -2,13 +2,13 @@ import type { CancellationFeedbackRow } from '@libs/billing-shared-ts/cancellati
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-export type FeedbackReportWindow = {
+type FeedbackReportWindow = {
   readonly from: string;
   readonly until: string;
   readonly afterId?: string | undefined;
 };
 
-export async function cancellationFeedbackReport(
+async function cancellationFeedbackReport(
   tx: SqlTx,
   window: FeedbackReportWindow
 ): Promise<readonly CancellationFeedbackRow[]> {

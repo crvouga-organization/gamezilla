@@ -23,7 +23,7 @@ import { reconcileServerProfilesFromClients } from './snapshot-sync';
 import { openFreshHarnessClientSql } from './sql';
 import type { HarnessSql } from './sql-types';
 
-export type CheckpointSessionMaps = {
+type CheckpointSessionMaps = {
   readonly clients: {
     readonly keys: () => IterableIterator<string>;
     readonly values: () => IterableIterator<{ readonly id: string }>;

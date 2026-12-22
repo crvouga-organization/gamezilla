@@ -239,7 +239,7 @@ function findNextWallCandidate(
   return { total: reached.size, unused, bestIndex };
 }
 
-export function tightenSolvedSokobanBoard(
+function tightenSolvedSokobanBoard(
   board: SokobanBoard,
   moves: string,
   maxUnusedRatio = 0.12

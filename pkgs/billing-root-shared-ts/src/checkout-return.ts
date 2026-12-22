@@ -1,11 +1,11 @@
 export const CHECKOUT_RETURN_PARAM = 'checkout';
-export const CHECKOUT_RETURN_PAID = 'paid';
+const CHECKOUT_RETURN_PAID = 'paid';
 
 export const CHECKOUT_SESSION_PARAM = 'session_id';
 
 const STRIPE_SESSION_TOKEN = '{CHECKOUT_SESSION_ID}';
 
-export function paidCheckoutReturnUrl(returnUrl: string): string {
+function paidCheckoutReturnUrl(returnUrl: string): string {
   const url = new URL(returnUrl);
   url.searchParams.set(CHECKOUT_RETURN_PARAM, CHECKOUT_RETURN_PAID);
   return url.toString();

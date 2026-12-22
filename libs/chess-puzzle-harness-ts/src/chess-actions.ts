@@ -41,7 +41,7 @@ export const playPuzzleMove = scenarioAction({
   act: (s, actorId: string, uci: string) => dragPuzzleUci(s, actorId, uci),
 });
 
-export const tapPuzzleMove = scenarioAction({
+const tapPuzzleMove = scenarioAction({
   name: 'tapPuzzleMove',
   act: (s, actorId: string, uci: string) => tapPuzzleUci(s, actorId, uci),
 });
@@ -58,7 +58,7 @@ export const choosePuzzlePromotion = scenarioAction({
     pickPuzzlePromotion(s, actorId, piece),
 });
 
-export const suggestPuzzleMove = scenarioAction({
+const suggestPuzzleMove = scenarioAction({
   name: 'suggestPuzzleMove',
   act: dragSuggestedMove,
 });
@@ -137,7 +137,7 @@ export const playNextSolutionMove = scenarioAction({
   },
 });
 
-export const suggestNonSolutionMove = scenarioAction({
+const suggestNonSolutionMove = scenarioAction({
   name: 'suggestNonSolutionMove',
   act: async (s, actorId: string) => {
     const solution = (await readPuzzleProbe(s, actorId))?.next ?? '';

@@ -31,10 +31,8 @@ import type { CompanionMood } from './speech-choreography';
 
 export type {
   SpeakingAvatarSpeaker,
-  SpeakingAvatarSpeech,
   SpeakingAvatarSpeechArgs,
 } from '../companion-voice';
-export { useCompanionMuted } from '../companion-voice';
 export type { CompanionMood };
 
 function turn(count: number): 'first' | 'even' | 'odd' {

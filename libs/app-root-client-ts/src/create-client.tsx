@@ -30,7 +30,7 @@ import { buildAppRoutes } from './routes';
 
 export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 
-export type EmbeddedHistory = Pick<
+type EmbeddedHistory = Pick<
   MemoryHistoryAdapter,
   'get' | 'set' | 'go' | 'listen'
 >;
@@ -48,7 +48,7 @@ export type Client = {
   close(): Promise<void>;
 };
 
-export type CreateClientOptions = {
+type CreateClientOptions = {
   readonly poolGlobalKey?: string | undefined;
   readonly offlineController?: OfflineNetworkController | undefined;
 };

@@ -9,7 +9,7 @@ import { For, Show } from 'solid-js';
 import styles from './puzzle-grid.module.css';
 import { StarRow } from './stars';
 
-export type PuzzleGridTileState = 'solved' | 'current' | 'started' | 'open';
+type PuzzleGridTileState = 'solved' | 'current' | 'started' | 'open';
 
 export type PuzzleGridTile = {
   readonly key: string;

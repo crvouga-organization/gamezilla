@@ -10,7 +10,7 @@ export const MODAL_CONTENT_MARGIN_STEP = 4;
 
 const MIN_MODAL_WIDTH_PX = 200;
 
-export const SMALL_MODAL_INSET_PX = 20;
+const SMALL_MODAL_INSET_PX = 20;
 
 function availableWidth(layoutWidth: number, marginPx: number): number {
   const gutter = marginPx * 2;

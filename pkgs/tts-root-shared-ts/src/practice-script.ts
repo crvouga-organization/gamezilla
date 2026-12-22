@@ -1,4 +1,4 @@
-export const puzzleStarts = {
+const puzzleStarts = {
   puzzleStart: [
     'Take a calm look. What has to happen first?',
     'Look for the move that forces their hand.',
@@ -39,7 +39,7 @@ export const puzzleStarts = {
   ],
 } as const;
 
-export const puzzleProgressLines = {
+const puzzleProgressLines = {
   puzzleProgress: [
     'Right so far. Keep that line going.',
     "That's the idea. Now find the follow-up.",
@@ -47,7 +47,7 @@ export const puzzleProgressLines = {
   ],
 } as const;
 
-export const puzzleSetbacks = {
+const puzzleSetbacks = {
   struggle: [
     'Tricky puzzle. Taking a few tries is normal.',
     'Step back for a second and look fresh.',
@@ -67,7 +67,7 @@ export const puzzleSetbacks = {
   ],
 } as const;
 
-export const puzzleHelp = {
+const puzzleHelp = {
   puzzleHint: [
     'Start with the highlighted piece on the board.',
     'Here is a small clue to get moving.',
@@ -80,7 +80,7 @@ export const puzzleHelp = {
   ],
 } as const;
 
-export const puzzleSolves = {
+const puzzleSolves = {
   puzzle: [
     'Solved. Well played.',
     "That's it. You saw the whole line.",
@@ -140,7 +140,7 @@ export const puzzleSolves = {
   ],
 } as const;
 
-export const lessonLines = {
+const lessonLines = {
   lessonStart: [
     "Let's walk through this idea together.",
     'Check the goal and try your first move.',

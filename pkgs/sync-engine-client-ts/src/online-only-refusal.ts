@@ -12,10 +12,7 @@ export const OFFLINE_REFUSAL = {
   message: 'This action needs a connection.',
 } as const;
 
-export async function lastQueuedSeq(
-  db: SqlClient,
-  clientId: string
-): Promise<number> {
+async function lastQueuedSeq(db: SqlClient, clientId: string): Promise<number> {
   const rows = await db.query(sql<{ seq: number }>`
     SELECT COALESCE(MAX(seq), 0) AS seq FROM sync_engine_mutations
     WHERE client_id = ${clientId}

@@ -96,7 +96,7 @@ const SHAPES: Readonly<
   },
 };
 
-export function spaceStoryCan(seat: SpaceStorySeat): SpaceViewerCan {
+function spaceStoryCan(seat: SpaceStorySeat): SpaceViewerCan {
   const leads = seat === 'host';
   return { chooseGame: leads, setUpGame: leads, managePeople: leads };
 }

@@ -4,7 +4,7 @@ import {
 } from '@libs/product-identity-shared-ts/product-identity';
 import { identityArtwork } from '@pkgs/ui-evidence-shared-ts/documents';
 
-export function productDescription(name: string): string {
+function productDescription(name: string): string {
   return `${name} is a place to play board and puzzle games with friends, including chess, in the browser.`;
 }
 

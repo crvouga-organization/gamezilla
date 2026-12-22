@@ -92,7 +92,7 @@ export function playedBy(position: HeartsPosition, seat: Seat): Card[] {
   return position.plays.filter((_, index) => seats[index] === seat);
 }
 
-export function tricksWonBySeat(position: HeartsPosition): number[] {
+function tricksWonBySeat(position: HeartsPosition): number[] {
   const won = [0, 0, 0, 0];
   for (const trick of tricksOf(position))
     if (trick.cards.length === 4) {
@@ -117,7 +117,7 @@ export function penaltyPointsTaken(position: HeartsPosition): number[] {
   return taken;
 }
 
-export function jackOfDiamondsWinner(position: HeartsPosition): Seat | null {
+function jackOfDiamondsWinner(position: HeartsPosition): Seat | null {
   if (!positionRules(position).jackOfDiamonds) return null;
   for (const trick of tricksOf(position))
     if (trick.cards.length === 4 && trick.cards.includes(JACK_OF_DIAMONDS))

@@ -22,7 +22,7 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
 
-export type AuthBridgeLogger = {
+type AuthBridgeLogger = {
   info: (msg: string, meta?: Record<string, unknown>) => void;
   warn: (msg: string, meta?: Record<string, unknown>) => void;
   error: (msg: string, meta?: Record<string, unknown>) => void;

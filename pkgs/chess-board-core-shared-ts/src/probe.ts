@@ -46,14 +46,6 @@ export type ChessBoardLayer =
   | 'arrows'
   | 'feedback';
 
-export const CHESS_BOARD_LAYERS: readonly ChessBoardLayer[] = [
-  'squares',
-  'pieces',
-  'shapes',
-  'arrows',
-  'feedback',
-];
-
 export function chessBoardLayerTestId(
   boardTestId: string,
   layer: ChessBoardLayer
@@ -117,7 +109,7 @@ export type ChessBoardProbeStatus =
   | 'stalemate'
   | 'draw';
 
-export type ChessBoardProbeMove = {
+type ChessBoardProbeMove = {
   readonly from: Square;
   readonly to: Square;
 };

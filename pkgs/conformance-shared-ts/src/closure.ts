@@ -30,7 +30,7 @@ export type ClosureWorld = {
   readonly gatingTasks: ReadonlySet<string>;
 };
 
-export function contextProblems(
+function contextProblems(
   contexts: readonly string[],
   directories: readonly string[]
 ): readonly string[] {
@@ -117,7 +117,7 @@ function decisionCapabilityProblems(
   return out;
 }
 
-export function capabilityProblems(
+function capabilityProblems(
   manifest: ConformanceManifest,
   decisions: readonly DecisionFacts[]
 ): readonly string[] {
@@ -127,7 +127,7 @@ export function capabilityProblems(
   ];
 }
 
-export function specKindProblems(
+function specKindProblems(
   world: Pick<ClosureWorld, 'manifest' | 'specs' | 'evidence'>
 ): readonly string[] {
   const specs = new Map(world.specs.map((spec) => [spec.path, spec]));
@@ -153,7 +153,7 @@ export function specKindProblems(
   return out;
 }
 
-export function objectiveProblems(
+function objectiveProblems(
   contexts: readonly string[],
   objectives: readonly ObjectiveFacts[]
 ): readonly string[] {
@@ -177,7 +177,7 @@ function manifestIds(
   return manifest['production readiness'].require;
 }
 
-export function mappingProblems(
+function mappingProblems(
   manifest: ConformanceManifest,
   evidence: EvidenceMap
 ): readonly string[] {

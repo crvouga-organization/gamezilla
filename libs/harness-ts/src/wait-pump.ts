@@ -6,7 +6,7 @@ import type { WaitPump } from '@pkgs/ui-testing-root-shared-ts/wait';
 
 type UnderlyingScheduler = Session['scheduler']['underlying'];
 
-export const HARNESS_WAIT_STEP_MS = 500;
+const HARNESS_WAIT_STEP_MS = 500;
 
 const SETTLE_STEP_LIMIT = 1_000_000;
 

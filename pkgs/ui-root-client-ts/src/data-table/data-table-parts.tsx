@@ -21,7 +21,7 @@ export type DataTableSearch = {
   readonly testId?: string | undefined;
 };
 
-export type DataTableFilterOption<K extends string> = {
+type DataTableFilterOption<K extends string> = {
   readonly key: K;
   readonly label: string;
   readonly testId?: string | undefined;

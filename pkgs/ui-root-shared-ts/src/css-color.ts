@@ -1,5 +1,5 @@
-import { hslaToRgba, rgbaToHsla } from '@pkgs/colors-shared-ts/convert';
-import type { Hsla, Rgba } from '@pkgs/colors-shared-ts/types';
+import { hslaToRgba } from '@pkgs/colors-shared-ts/convert';
+import type { Rgba } from '@pkgs/colors-shared-ts/types';
 import { clamp01, rgba } from '@pkgs/colors-shared-ts/types';
 
 function expandShortHex(hex: string): string {
@@ -62,21 +62,6 @@ function parseHsl(input: string): Rgba | null {
 export function parseCssColor(input: string): Rgba | null {
   const trimmed = input.trim();
   return parseHex(trimmed) ?? parseRgb(trimmed) ?? parseHsl(trimmed);
-}
-
-function formatNumber(n: number, digits: number): string {
-  const rounded = Number(n.toFixed(digits));
-  return String(rounded);
-}
-
-export function formatCssHsla(color: Rgba | Hsla): string {
-  const hsla =
-    'r' in color ? rgbaToHsla(color) : { ...color, a: clamp01(color.a) };
-  const h = formatNumber(hsla.h, 2);
-  const s = formatNumber(hsla.s * 100, 2);
-  const l = formatNumber(hsla.l * 100, 2);
-  const a = formatNumber(hsla.a, 4);
-  return `hsla(${h}, ${s}%, ${l}%, ${a})`;
 }
 
 export type CssRgb8 = { r: number; g: number; b: number };

@@ -17,7 +17,7 @@ const MONITOR_NAMESPACE = 'synthetic-monitor:';
 export function isSyntheticMonitor(id: string): boolean {
   return id.startsWith(MONITOR_NAMESPACE);
 }
-export const SYNTHETIC_MONITOR_PROVIDER = 'synthetic-monitor';
+const SYNTHETIC_MONITOR_PROVIDER = 'synthetic-monitor';
 
 function digestsEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;

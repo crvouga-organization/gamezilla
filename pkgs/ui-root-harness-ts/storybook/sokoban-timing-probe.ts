@@ -19,7 +19,7 @@ type TimingScope = Window & {
   stopSokobanTiming?: (() => void) | undefined;
 };
 
-export function startSokobanTiming() {
+function startSokobanTiming() {
   const counts = document.querySelector('[data-testid="sokoban-counts"]');
   if (!counts) throw new Error('Missing move count');
   const scope: TimingScope = window;
@@ -80,7 +80,7 @@ export function startSokobanTiming() {
   };
 }
 
-export function stopSokobanTiming() {
+function stopSokobanTiming() {
   const scope: TimingScope = window;
   scope.stopSokobanTiming?.();
 }

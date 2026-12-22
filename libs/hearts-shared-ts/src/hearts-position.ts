@@ -10,27 +10,19 @@ import {
   encodeHeartsRules,
   type HeartsFormat,
   type HeartsRulesConfig,
-  isHeartsFormat,
-  MATCH_TARGET,
   parseHeartsRules,
   rulesEqual,
   targetScore,
 } from './hearts-variants';
 
-export {
-  type HeartsFormat,
-  type HeartsRulesConfig,
-  isHeartsFormat,
-  MATCH_TARGET,
-  targetScore,
-};
+export { type HeartsFormat, type HeartsRulesConfig, targetScore };
 
 export const HEARTS_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type HeartsSide = (typeof HEARTS_SIDES)[number];
 export type Seat = 0 | 1 | 2 | 3;
 export const SEATS: readonly Seat[] = [0, 1, 2, 3];
 
-export type HeartsPhase = 'pass' | 'play' | 'moon' | 'done';
+type HeartsPhase = 'pass' | 'play' | 'moon' | 'done';
 
 export type HeartsPosition = {
   readonly format?: HeartsFormat | undefined;

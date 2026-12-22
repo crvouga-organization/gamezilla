@@ -30,7 +30,7 @@ export type MigrateHarnessPostgres = (args: {
   readonly now: () => number;
 }) => Promise<void>;
 
-export type HarnessRoomInspect = {
+type HarnessRoomInspect = {
   readonly topic: string;
   readonly committedState: RoomState;
   readonly roster: readonly RoomActor[];

@@ -3,7 +3,7 @@ import { LIMITS } from './limits';
 
 export type OwnedIndexName = string & { readonly __brand: 'OwnedIndexName' };
 
-export type ColumnOrder = 'asc' | 'desc';
+type ColumnOrder = 'asc' | 'desc';
 
 export type IndexColumn = {
   readonly name: string;
@@ -38,7 +38,7 @@ export type WorkloadManifest = {
   readonly queries: readonly WorkloadQuery[];
 };
 
-export type SkipReason =
+type SkipReason =
   | 'parse_failed'
   | 'missing_table'
   | 'low_improvement'
@@ -107,7 +107,7 @@ export type OwnedMeta = {
   readonly payload: string;
 };
 
-export type PlanActionKind =
+type PlanActionKind =
   | 'repair_invalid'
   | 'create'
   | 'deprecate'
@@ -131,7 +131,7 @@ export type IndexPlan = {
   readonly kept: readonly OwnedIndexName[];
 };
 
-export type ActionResultStatus = 'ok' | 'deferred' | 'failed' | 'crashed';
+type ActionResultStatus = 'ok' | 'deferred' | 'failed' | 'crashed';
 
 export type ActionResult = {
   readonly status: ActionResultStatus;
@@ -209,9 +209,7 @@ export type ParsedStatement = {
   readonly antiPatterns?: readonly SqlAntiPattern[];
 };
 
-export function assertOwnedIndexName(
-  name: string
-): asserts name is OwnedIndexName {
+function assertOwnedIndexName(name: string): asserts name is OwnedIndexName {
   assert.ok(typeof name === 'string', 'owned index name must be a string');
   assert.ok(name.length > 0, 'owned index name must be non-empty');
   assert.ok(

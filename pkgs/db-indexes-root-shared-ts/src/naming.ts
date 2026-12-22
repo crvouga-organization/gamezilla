@@ -27,7 +27,7 @@ export function assertIsOwnedName(
   );
 }
 
-export function canonicalDefinition(def: IndexDefinition): string {
+function canonicalDefinition(def: IndexDefinition): string {
   assert.ok(def.table.length > 0, 'definition.table required');
   assert.ok(def.columns.length > 0, 'definition.columns required');
   assertWithinLimit(

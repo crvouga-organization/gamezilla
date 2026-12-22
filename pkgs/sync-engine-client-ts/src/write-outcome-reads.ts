@@ -46,7 +46,7 @@ function isNameList(
   return Array.isArray(value);
 }
 
-export function watchUnheardRefusals(
+function watchUnheardRefusals(
   watch: Watch,
   clientId: string,
   registry: MutationRegistry | readonly string[]
@@ -138,7 +138,7 @@ function paired<A, B, T>(
   };
 }
 
-export function operationSources(args: {
+function operationSources(args: {
   readonly watch: Watch;
   readonly mutationFeedback: SyncEngine['mutationFeedback'];
   readonly outcomeScope: OperationObserverDeps['outcomeScope'];

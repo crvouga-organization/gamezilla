@@ -20,7 +20,7 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 
-export type SpaceExampleWordTilesMoment = 'tilesPlaced' | 'waiting';
+type SpaceExampleWordTilesMoment = 'tilesPlaced' | 'waiting';
 
 export type SpaceExampleWordTilesOptions = {
   moment?: SpaceExampleWordTilesMoment | undefined;

@@ -114,7 +114,7 @@ export const actionArbitrary: fc.Arbitrary<Action> = fc.oneof(
 
 const RESERVED = ['room:scheduler', 'room:presence', ROOM_SERVICE_IDENTITY];
 
-export function replayableIds(world: AdversarialWorld): readonly string[] {
+function replayableIds(world: AdversarialWorld): readonly string[] {
   return [...world.submissions.keys()].filter(
     (id) => !HOSTILE_IDS.includes(id)
   );

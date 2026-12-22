@@ -22,7 +22,7 @@ export type RestartClientOpts = {
   };
 };
 
-export function otherClientsShareRawDb(
+function otherClientsShareRawDb(
   clients: ReadonlyMap<string, HarnessClient>,
   id: string
 ): boolean {

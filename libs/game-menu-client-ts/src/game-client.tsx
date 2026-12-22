@@ -33,13 +33,13 @@ const PuzzleSessionEffects = deferredComponent(
 
 export type GameClientPresentation = Omit<GamePresentation<JSX.Element>, 'id'>;
 
-export type GameClientPuzzles<C> = 'puzzles' extends keyof C
+type GameClientPuzzles<C> = 'puzzles' extends keyof C
   ? undefined extends C['puzzles' & keyof C]
     ? { readonly puzzles?: GamePuzzlesClient }
     : { readonly puzzles: GamePuzzlesClient }
   : { readonly puzzles?: never };
 
-export type GameClientContent<G extends AnyGameRegistration> =
+type GameClientContent<G extends AnyGameRegistration> =
   NonNullable<G['puzzleContent']> extends never
     ? { readonly puzzleContent?: never }
     : undefined extends G['puzzleContent']

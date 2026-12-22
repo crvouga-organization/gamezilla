@@ -1,11 +1,11 @@
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 
-export type ServerPubSubSlot = {
+type ServerPubSubSlot = {
   readonly set: (pubsub: PubSub | undefined) => void;
   readonly get: () => PubSub | undefined;
 };
 
-export function createServerPubSubSlot(): ServerPubSubSlot {
+function createServerPubSubSlot(): ServerPubSubSlot {
   let current: PubSub | undefined;
   return {
     set: (pubsub) => {

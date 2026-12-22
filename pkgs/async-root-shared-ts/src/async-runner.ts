@@ -48,12 +48,12 @@ type StateUpdate<TResult> =
   | AsyncState<TResult>
   | ((prev: AsyncState<TResult>) => AsyncState<TResult>);
 
-export function toError(err: unknown): Error {
+function toError(err: unknown): Error {
   if (err instanceof Error) return err;
   return new Error(typeof err === 'string' ? err : String(err));
 }
 
-export function isAbortError(err: unknown): boolean {
+function isAbortError(err: unknown): boolean {
   return err instanceof DOMException
     ? err.name === 'AbortError'
     : err instanceof Error && err.name === 'AbortError';

@@ -9,7 +9,7 @@ import type { TurnGameCapabilities } from '@pkgs/turn-game-shared-ts/game-rules'
 import { countRules, otherSide } from './count-rules';
 import { probeAutomation, probePresentation } from './probe-parts';
 
-export const MISERE_TALLY_RULES = countRules({
+const MISERE_TALLY_RULES = countRules({
   id: 'misere-tally',
   steps: { one: 1, two: 2 },
   finish: 7,

@@ -19,7 +19,7 @@ import {
 
 export const CHECKOUT_SETTLEMENT_CONSUMER = 'billing-checkout-settlement';
 
-export async function settlePendingCheckout(
+async function settlePendingCheckout(
   ctx: OutboxConsumerCtx,
   provider: MembershipBilling,
   checkout: PendingCheckout

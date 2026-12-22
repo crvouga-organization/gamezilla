@@ -1,8 +1,8 @@
-export function isRowObject(value: unknown): value is Record<string, unknown> {
+function isRowObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-export function isRowList<T extends Record<string, unknown>>(
+function isRowList<T extends Record<string, unknown>>(
   rows: readonly unknown[]
 ): rows is T[] {
   return rows.every(isRowObject);

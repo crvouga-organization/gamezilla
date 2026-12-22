@@ -74,7 +74,7 @@ export function PackPuzzleGrid(props: {
   );
 }
 
-export type ContentNextPack = {
+type ContentNextPack = {
   readonly title: string;
   readonly onOpen: () => void;
 };

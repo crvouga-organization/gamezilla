@@ -6,9 +6,9 @@ import {
 } from '@libs/battleship-shared-ts/battleship-board';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
-export type BattleshipMark = 'open' | 'ship' | 'miss' | 'hit' | 'sunk';
+type BattleshipMark = 'open' | 'ship' | 'miss' | 'hit' | 'sunk';
 
-export type BattleshipCellShown = {
+type BattleshipCellShown = {
   readonly mark: BattleshipMark;
   readonly ship: ShipId | null;
   readonly label: string;

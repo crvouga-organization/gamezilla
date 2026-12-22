@@ -1,7 +1,8 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { BoardWorld } from './board-world';
 import type { Side } from './interaction-fixtures';
-export const BLACK_PROMOTION_MATRIX = '6k1/8/8/8/8/8/p7/1N4K1 b - - 0 1';
+
+const BLACK_PROMOTION_MATRIX = '6k1/8/8/8/8/8/p7/1N4K1 b - - 0 1';
 export const prepareBlackPromotion = defineAction({
   name: 'prepareBlackPromotion',
   act(

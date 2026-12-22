@@ -44,7 +44,7 @@ export type ActionBarControllerInput = {
   holdPinned?: boolean | undefined;
 };
 
-export type ResolvedActionBarProps = {
+type ResolvedActionBarProps = {
   buttonSize: number;
   gap: number;
   slotWidth: number;
@@ -53,7 +53,7 @@ export type ResolvedActionBarProps = {
   textActions: readonly ActionBarTextAction[];
 };
 
-export function resolveActionBarProps(
+function resolveActionBarProps(
   input: ActionBarControllerInput
 ): ResolvedActionBarProps {
   const buttonSize = input.buttonSize ?? DEFAULT_BUTTON_SIZE;
@@ -69,7 +69,7 @@ export function resolveActionBarProps(
   };
 }
 
-export type ActionBarLayout = {
+type ActionBarLayout = {
   partition: ActionBarPartition;
   inlineText: ActionBarTextAction[];
   overflowActions: OverflowMenuAction[];

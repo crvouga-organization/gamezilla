@@ -2,7 +2,6 @@ import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 import type { Gen } from './gen';
 import type { Rng } from './rng';
-import { createRng } from './rng';
 
 type RandomGenOver = {
   clone(): RandomGenOver;
@@ -13,7 +12,7 @@ type RandomGenOver = {
   jump(): RandomGenOver;
 };
 
-export function randomGeneratorOver(rng: Rng): RandomGenOver {
+function randomGeneratorOver(rng: Rng): RandomGenOver {
   const self: RandomGenOver = {
     clone() {
       return self;
@@ -40,8 +39,4 @@ export function gen<T>(arbitrary: Arbitrary<T>): Gen<T> {
     const random = new fc.Random(randomGeneratorOver(rng));
     return arbitrary.generate(random, undefined).value;
   };
-}
-
-export function arbitrary<T>(g: Gen<T>): Arbitrary<T> {
-  return fc.noShrink(fc.maxSafeInteger().map((seed) => g(createRng(seed))));
 }

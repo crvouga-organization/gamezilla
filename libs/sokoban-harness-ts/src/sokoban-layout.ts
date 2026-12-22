@@ -3,7 +3,6 @@ import {
   encodeSokobanBoard,
   sokobanBoardRows,
 } from '@libs/sokoban-shared-ts/sokoban-definition';
-import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
 
 export type LayoutTable = readonly (readonly string[])[];
 
@@ -36,12 +35,6 @@ export function layoutDefinition(table: LayoutTable): string {
   if (!board.valid)
     throw new Error(`Unreadable layout: ${JSON.stringify(board.issues)}`);
   return encodeSokobanBoard(board.value);
-}
-
-export function layoutBoard(table: LayoutTable): SokobanBoard {
-  const board = decodeSokobanBoard(layoutDefinition(table));
-  if (!board.valid) throw new Error('Unreadable layout');
-  return board.value;
 }
 
 export function boardWords(definition: string): readonly (readonly string[])[] {

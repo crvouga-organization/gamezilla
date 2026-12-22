@@ -9,10 +9,9 @@ import type {
   AccountPrivacyGuard,
 } from './account-privacy';
 
-export type TableNamesOf<Tables extends readonly TableDef[]> =
-  Tables[number]['name'];
+type TableNamesOf<Tables extends readonly TableDef[]> = Tables[number]['name'];
 
-export type TopicMapFor<TableName extends string> = {
+type TopicMapFor<TableName extends string> = {
   readonly [K in TableName]?: TopicMapEntry;
 };
 
@@ -23,7 +22,7 @@ export type ForeignTopicMapEntry = Pick<
 
 export type ForeignTopicMap = Readonly<Record<string, ForeignTopicMapEntry>>;
 
-export type LoadMutations = () => Promise<readonly Mutation<unknown>[]>;
+type LoadMutations = () => Promise<readonly Mutation<unknown>[]>;
 
 export type SubManifest<
   Name extends string = string,

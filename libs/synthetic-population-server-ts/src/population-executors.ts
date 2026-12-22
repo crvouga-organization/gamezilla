@@ -22,7 +22,7 @@ const repeatable = (): Promise<{ readonly found: false }> =>
 
 const applied = z.object({ accepted: z.literal(true) });
 
-export function applyUserCommand(
+function applyUserCommand(
   run: PopulationRun,
   userId: string,
   command: SyntheticPopulationCommand['command']

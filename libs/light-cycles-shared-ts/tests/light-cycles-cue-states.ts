@@ -11,7 +11,7 @@ import { playFrom, runningLightCycles } from './light-cycles-fixture';
 
 export type StatePair = readonly [LightCyclesState, LightCyclesState];
 
-export const config = lightCyclesConfig();
+const config = lightCyclesConfig();
 export const codec = lightCyclesPositionCodec(2);
 export const running = runningLightCycles(config, LIGHT_CYCLES_SEATS[2]);
 

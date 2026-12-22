@@ -9,7 +9,7 @@ export type ArrowGeometry = {
   readonly thickness: number;
 };
 
-export const ARROW_DEFAULT_THICKNESS_FRACTION = 0.14;
+const ARROW_DEFAULT_THICKNESS_FRACTION = 0.14;
 export const ARROW_DEFAULT_OPACITY = 0.85;
 const ARROW_MIN_THICKNESS_PX = 3;
 

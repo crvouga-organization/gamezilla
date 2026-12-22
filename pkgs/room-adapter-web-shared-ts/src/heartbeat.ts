@@ -30,7 +30,7 @@ export function isPongWire(raw: unknown): boolean {
   return raw['v'] === WIRE_VERSION && raw['kind'] === ROOM_WIRE_KIND.pong;
 }
 
-export function sendPing(socket: WebSocket): void {
+function sendPing(socket: WebSocket): void {
   socket.send(PING_FRAME_TEXT);
 }
 

@@ -6,11 +6,7 @@ export {
   registerUiAgentTools,
   renderApplication,
 } from '@pkgs/ui-root-client-ts/render-application';
-export {
-  AfterReveal,
-  type AfterRevealProps,
-  ApplicationRewards,
-} from './opening';
+export { ApplicationRewards } from './opening';
 
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import {

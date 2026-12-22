@@ -2,7 +2,7 @@ import type { NotificationCategory } from './notification';
 import type { NotificationAction } from './notification-action';
 import type { NotificationSource } from './notification-id';
 
-export type NotificationPresentation = {
+type NotificationPresentation = {
   readonly title: string;
   readonly subtitle?: string;
   readonly body?: string;
@@ -29,8 +29,6 @@ export type PublishNotificationInput = {
   readonly expiresAt?: string;
   readonly resurface?: boolean;
 };
-
-export type UpdateNotificationInput = PublishNotificationInput;
 
 export type DeactivateNotificationInput = {
   readonly userId: string;

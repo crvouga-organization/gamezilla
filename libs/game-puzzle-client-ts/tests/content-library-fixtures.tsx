@@ -5,7 +5,7 @@ import { screen } from '@solidjs/testing-library';
 import { mergeProps } from '@solidjs/web';
 import { libraryView } from './puzzle-fixture-views';
 
-export const none = (): void => undefined;
+const none = (): void => undefined;
 
 export const PUBLISHED_PUZZLE = {
   id: 'revision-1',

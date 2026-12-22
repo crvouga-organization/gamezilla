@@ -18,7 +18,7 @@ import { useThemeTokens } from '../theme-context/index';
 
 const mark = svgToDataUri(APP_ICON_SVG);
 
-export type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
+type AppLogoSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const LOGO_PX: Readonly<Record<AppLogoSize, number>> = {
   sm: 20,

@@ -9,12 +9,9 @@ import { assertValidTopic } from './topic';
 
 type Handler = (data: unknown) => void;
 
-export const IN_MEMORY_PUBSUB_MAX_BUFFER = 256;
+const IN_MEMORY_PUBSUB_MAX_BUFFER = 256;
 
-export type InMemoryBusPublishListener = (
-  topic: Topic,
-  encoded: string
-) => void;
+type InMemoryBusPublishListener = (topic: Topic, encoded: string) => void;
 
 export type InMemoryBus = {
   publish(topic: Topic, encoded: string, source: InMemoryPubSub): void;

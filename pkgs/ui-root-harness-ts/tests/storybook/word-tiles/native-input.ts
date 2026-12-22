@@ -5,10 +5,7 @@ import { markEvidencePhase } from './evidence';
 
 export type WordTilesInput = 'mouse' | 'touch' | 'keyboard';
 
-export async function activate(
-  target: Locator,
-  input: WordTilesInput
-): Promise<void> {
+async function activate(target: Locator, input: WordTilesInput): Promise<void> {
   if (input === 'keyboard') {
     await target.focus();
     await target.press('Enter');

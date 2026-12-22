@@ -207,7 +207,7 @@ function checkedLine(
   return line;
 }
 
-export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
+function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
   const initial = encodePosition(newPosition(seats, DEFAULT_LEXICON_KEY));
   const match = (text: string) => {
     const game = decodePosition(text);

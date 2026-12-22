@@ -38,7 +38,3 @@ export function pushRecentRef(session: SessionState, ref: string): void {
   const next = [...session.recentRefs.filter((r) => r !== ref), ref];
   session.recentRefs = next.slice(-RECENT_CAP);
 }
-
-export function getMaxBudget(): number {
-  return MAX_BUDGET;
-}

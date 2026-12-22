@@ -29,7 +29,7 @@ export async function openSokoban(
 
 const MINIMUM_DRAWN_BOARD = 120;
 
-export async function expectBoardsDrawn(page: Page) {
+async function expectBoardsDrawn(page: Page) {
   const boards = await page.getByTestId('sokoban-board').all();
   for (const board of boards) {
     await expect

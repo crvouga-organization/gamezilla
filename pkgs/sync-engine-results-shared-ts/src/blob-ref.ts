@@ -60,7 +60,7 @@ export function isBlobRef(value: unknown): value is BlobRef {
   );
 }
 
-export function blobBoundsRefusal(
+function blobBoundsRefusal(
   ref: BlobRef,
   bounds: BlobBounds
 ): BlobRefusalCode | null {

@@ -11,7 +11,7 @@ const TOLERANCE_S = 60;
 const MAX_FUTURE_IAT_S = 300;
 const ID_TOKEN_LIFETIME_S = 3600;
 
-export function clientIdOf(provider: OauthProviderId): string {
+function clientIdOf(provider: OauthProviderId): string {
   return provider === 'apple' ? APPLE_CLIENT_ID : GOOGLE_CLIENT_ID;
 }
 

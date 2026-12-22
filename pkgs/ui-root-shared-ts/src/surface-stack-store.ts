@@ -1,6 +1,6 @@
 import { SURFACE_STACK_BASE, SURFACE_STACK_STEP } from './layers';
 
-export type SurfaceStackEntry = {
+type SurfaceStackEntry = {
   readonly id: string;
   readonly zIndex: number;
 };

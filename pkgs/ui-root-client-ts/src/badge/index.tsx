@@ -17,7 +17,7 @@ export type BadgeIntent =
   | 'destructive'
   | 'info';
 
-export type BadgeTone = 'subtle' | 'solid';
+type BadgeTone = 'subtle' | 'solid';
 
 export type BadgeSize = 'sm' | 'md';
 

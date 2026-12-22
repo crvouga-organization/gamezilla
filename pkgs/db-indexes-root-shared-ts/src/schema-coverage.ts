@@ -83,10 +83,7 @@ export function isPkOnlyPath(path: AccessPath): boolean {
   return isPkServed(path);
 }
 
-export function schemaCoversPath(
-  index: SchemaIndex,
-  path: AccessPath
-): boolean {
+function schemaCoversPath(index: SchemaIndex, path: AccessPath): boolean {
   assert.ok(index !== undefined, 'index required');
   assert.ok(path !== undefined, 'path required');
   if (index.table !== path.table) return false;

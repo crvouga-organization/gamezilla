@@ -38,8 +38,6 @@ export async function insertGame(
   );
 }
 
-export type ResultApp = ReturnType<typeof openResultApp>;
-
 export function openResultApp(args: {
   readonly db: SqlClient;
   readonly contracts: readonly QueryContract[];

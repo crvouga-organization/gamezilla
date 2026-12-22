@@ -4,7 +4,7 @@ import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 export const MOUSE_DRAG_THRESHOLD_PX = 4;
 export const TOUCH_DRAG_THRESHOLD_PX = 8;
 
-export type PointerSessionState =
+type PointerSessionState =
   | { readonly kind: 'idle' }
   | {
       readonly kind: 'drag';

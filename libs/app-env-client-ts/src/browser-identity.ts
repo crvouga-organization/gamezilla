@@ -43,7 +43,7 @@ export async function trackBrowserStartup<T>(
   }
 }
 
-export function pendingBrowserStartup(): readonly BrowserStartupStage[] {
+function pendingBrowserStartup(): readonly BrowserStartupStage[] {
   return [...pendingStartup.keys()];
 }
 

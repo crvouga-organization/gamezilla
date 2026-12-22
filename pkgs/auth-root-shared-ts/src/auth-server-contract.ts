@@ -4,14 +4,14 @@ import type { AuthProvider, AuthProviderModule } from './auth-provider-module';
 import type { OauthProviderId } from './sign-in-method';
 import { isSignInMethodId } from './sign-in-method';
 
-export type ContractPerson = {
+type ContractPerson = {
   readonly provider: OauthProviderId;
   readonly subject: string;
   readonly email: string;
   readonly name: string;
 };
 
-export type ContractSession = {
+type ContractSession = {
   readonly token: string;
   readonly externalUserId: string;
 };

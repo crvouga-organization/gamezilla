@@ -5,13 +5,12 @@ import {
   PONG_MATCH_BOARD,
   pongBoardId,
   pongControlledPaddles,
-  pongMoveListOffered,
 } from './pong-controls-view';
 import type { PongPaddle } from './pong-view';
 
 export type PongPlace = 'middle' | 'upper edge' | 'lower edge';
 
-export async function pongPaddlePlace(
+async function pongPaddlePlace(
   s: ProductHarness,
   actor: string,
   paddle: PongPaddle,
@@ -57,19 +56,4 @@ export async function pongSharedView(s: ProductHarness, actor = 'alice') {
     owners,
     controlledPaddles: await pongControlledPaddles(s, actor, board),
   };
-}
-
-export async function pongSharedCourts(s: ProductHarness) {
-  const paddlePlace = new Map<string, Map<string, string>>();
-  const controlledPaddles = new Map<string, Set<string>>();
-  const gameShown = new Map<string, boolean>();
-  const moveListOffered = new Map<string, boolean>();
-  for (const person of ['alice', 'bob', 'carol']) {
-    const view = await pongSharedView(s, person);
-    paddlePlace.set(person, view.paddlePlace);
-    controlledPaddles.set(person, new Set(view.controlledPaddles));
-    gameShown.set(person, view.gameShown);
-    moveListOffered.set(person, await pongMoveListOffered(s, person));
-  }
-  return { paddlePlace, controlledPaddles, gameShown, moveListOffered };
 }

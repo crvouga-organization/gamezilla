@@ -25,7 +25,7 @@ export function resolveBootDomain(
   };
 }
 
-export type BootRuntimeDeps = SyncBootDeps;
+type BootRuntimeDeps = SyncBootDeps;
 
 export type CreateBootRuntimeArgs = {
   readonly deps: BootRuntimeDeps;

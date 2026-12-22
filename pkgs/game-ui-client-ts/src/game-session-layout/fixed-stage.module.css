@@ -340,6 +340,12 @@
 @container game-column ((width >= 550px) and (height < 440px)) or (
   (width >= 880px) and (height < 540px)
 ) {
+  .stage [data-game-tools] {
+    overflow: auto;
+    & [data-component="GameActionBar"] > button {
+      padding-inline: var(--ui-space-1);
+    }
+  }
   .fixed[data-puzzle-attempt] > .commands {
     block-size: fit-content;
   }

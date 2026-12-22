@@ -13,8 +13,6 @@ export type ComboboxOption<T extends ComboboxValue = string> = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type ComboboxSelectionMode = 'single' | 'multiple';
-
 export type ComboboxRenderOption<T extends ComboboxValue> = (
   option: ComboboxOption<T>,
   selected: boolean,
@@ -83,7 +81,7 @@ type ComboboxSharedProps<T extends ComboboxValue> = {
   doneDataSet?: ComponentDataSet | undefined;
 };
 
-export type ComboboxSingleProps<T extends ComboboxValue = string> =
+type ComboboxSingleProps<T extends ComboboxValue = string> =
   ComboboxSharedProps<T> & {
     selectionMode?: 'single' | undefined;
     value?: T | null | undefined;

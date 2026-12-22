@@ -6,7 +6,7 @@ import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-export const PAYMENT_ACCESS_WITHIN_MS = 30_000;
+const PAYMENT_ACCESS_WITHIN_MS = 30_000;
 
 const ACCESS_STATUSES = ['active', 'trialing'] as const;
 

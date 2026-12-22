@@ -1,6 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { bulk, ident } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -64,18 +63,6 @@ export function buildOptimisticOwnRowStatements(
     }
   }
   return statements;
-}
-
-export async function recordOptimisticOwnRows(
-  tx: SqlClient,
-  mutationId: string,
-  capture: WriteCaptureSnapshot,
-  nowIso: string
-): Promise<void> {
-  await runSqlStatements(
-    tx,
-    buildOptimisticOwnRowStatements(tx, mutationId, capture, nowIso)
-  );
 }
 
 export async function clearOptimisticRowsForMutation(

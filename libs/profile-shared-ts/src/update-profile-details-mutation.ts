@@ -12,7 +12,7 @@ const optionalPlace = userTextArg('placeName', z.string().trim().max(80))
   .optional()
   .transform(emptyAsNull);
 
-export const updateProfileDetailsArgs = z.object({
+const updateProfileDetailsArgs = z.object({
   city: optionalPlace,
   region: optionalPlace,
   country: optionalPlace,

@@ -10,7 +10,7 @@ import {
 } from './connect-four';
 import { bitboardFromGame, bitMoveWins } from './connect-four-bitboard';
 
-export type ThreatSquare = {
+type ThreatSquare = {
   readonly column: number;
   readonly row: number;
   readonly cell: number;

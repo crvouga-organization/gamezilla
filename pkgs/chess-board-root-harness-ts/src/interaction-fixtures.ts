@@ -17,10 +17,6 @@ export const MOVABLE: Readonly<Record<PieceName, string>> = {
   queen: '4k3/8/8/8/8/8/8/3QK3 w - - 0 1',
   king: '4k3/7p/8/8/8/8/P7/4K3 w - - 0 1',
 };
-export const AFTER_WHITE_MOVE =
-  'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
-export const AFTER_BLACK_REPLY =
-  'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 export const PINNED_KNIGHT = 'k3r3/8/8/8/8/8/4N3/4K3 w - - 0 1';
 export const ROOK_CHECK = 'k3r3/8/8/8/8/8/R7/4K3 w - - 0 1';
 export const VERIFY_IN_ONE = '4k3/8/8/8/8/8/R7/K7 w - - 0 1';

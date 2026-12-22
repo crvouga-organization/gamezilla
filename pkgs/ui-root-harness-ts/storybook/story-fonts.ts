@@ -3,7 +3,7 @@ export type StoryFontSet = Iterable<Pick<FontFace, 'family' | 'weight'>> & {
   ready: PromiseLike<unknown>;
 };
 
-export const STORY_FONTS = [
+const STORY_FONTS = [
   { family: 'Fredoka Variable', weight: '600' },
   { family: 'Nunito Sans Variable', weight: '400' },
   { family: 'Nunito Sans Variable', weight: '600' },

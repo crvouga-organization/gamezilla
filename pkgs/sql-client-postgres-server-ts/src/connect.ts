@@ -29,7 +29,7 @@ import { createPgClientSession } from './pg-client-session';
 import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 import { withReadLanes } from './read-lanes';
 
-export type PgClientOptions = {
+type PgClientOptions = {
   readonly connectionTimeoutMillis?: number;
   readonly query_timeout?: number;
   readonly keepAlive?: boolean;

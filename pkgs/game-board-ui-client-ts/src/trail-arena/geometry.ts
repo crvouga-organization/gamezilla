@@ -23,7 +23,7 @@ export function headTransform(rider: Glided, scale: number): string {
   return `translate(${at.x + 0.5} ${at.y + 0.5}) scale(${scale})`;
 }
 
-export function glideFrom(rider: Glided) {
+function glideFrom(rider: Glided) {
   const drawn = rider.drawn;
   if (drawn === undefined) return undefined;
   return {

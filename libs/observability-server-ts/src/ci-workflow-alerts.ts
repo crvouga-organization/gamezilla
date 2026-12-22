@@ -9,7 +9,7 @@ import { REPOSITORY_URL } from './slo-alerts';
 
 const ENVIRONMENT = '__ENVIRONMENT__';
 
-export const CI_RESULT_LOOKBACK = '26h';
+const CI_RESULT_LOOKBACK = '26h';
 
 function resultSeries(): string {
   const { series } = emittedMetric(CI_WORKFLOW_METRIC.name);

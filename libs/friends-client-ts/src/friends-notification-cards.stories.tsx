@@ -176,7 +176,7 @@ export const AnswerPending: Story = {
   },
 };
 
-/** A failed answer keeps the decision open and says so in a toast with Try again. */
+/** A failed answer keeps the decision open with Try again inside the dialog. */
 export const AnswerFailed: Story = {
   args: {
     actions: {

@@ -4,8 +4,7 @@ import type { Scheduler as VirtualScheduler } from '@pkgs/harness-root-shared-ts
 
 import type { HarnessPollablePromise } from './decorate-harness-client';
 
-export type WaitUntilOptions = { readonly withinMs?: number };
-export type NeverOptions = { readonly forMs: number };
+type WaitUntilOptions = { readonly withinMs?: number };
 
 export type UntilTarget =
   | (() => boolean | Promise<boolean>)
@@ -121,58 +120,4 @@ export async function waitUntil(
       `withinMs=${withinMs} pendingEvents=${scheduler.pendingTaskCount()} ` +
       `held=${held.length > 0 ? held.join(',') : 'none'}`
   );
-}
-
-export async function waitNever(
-  surface: WaitKit,
-  target: UntilTarget,
-  opts: NeverOptions
-): Promise<void> {
-  const forMs = opts.forMs;
-  const stepMs = 25;
-  const { scheduler } = surface;
-  const harnessClock = scheduler.clock;
-  const start = harnessClock.now();
-  const watch = watchTarget(target);
-
-  if (await watch.ready()) {
-    await watch.settle();
-    throw new Error(
-      `waitNever violated seed=${surface.seed.toString(16)} now=${harnessClock.now()} ` +
-        `forMs=${forMs} (target true before window)`
-    );
-  }
-
-  const steps = Math.max(1, Math.ceil(forMs / stepMs));
-  for (let i = 0; i < steps; i += 1) {
-    await scheduler.runFor(stepMs);
-    if (await watch.ready()) {
-      await watch.settle();
-      const held = heldSummary(surface);
-      throw new Error(
-        `waitNever violated seed=${surface.seed.toString(16)} now=${harnessClock.now()} ` +
-          `forMs=${forMs} pendingEvents=${scheduler.pendingTaskCount()} ` +
-          `held=${held.length > 0 ? held.join(',') : 'none'}`
-      );
-    }
-    if (harnessClock.now() - start >= forMs) return;
-  }
-}
-
-export function untilAll(...targets: UntilTarget[]): () => Promise<boolean> {
-  return async () => {
-    for (const t of targets) {
-      if (!(await targetReady(t))) return false;
-    }
-    return true;
-  };
-}
-
-export function untilAny(...targets: UntilTarget[]): () => Promise<boolean> {
-  return async () => {
-    for (const t of targets) {
-      if (await targetReady(t)) return true;
-    }
-    return false;
-  };
 }

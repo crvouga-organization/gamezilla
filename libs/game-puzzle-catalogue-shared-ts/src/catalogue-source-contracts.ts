@@ -11,7 +11,7 @@ import {
   savedCatalogueSourceSchema,
 } from './catalogue-load';
 
-export const CATALOGUE_SOURCE_STALE_MS = 5 * 60 * 1000;
+const CATALOGUE_SOURCE_STALE_MS = 5 * 60 * 1000;
 
 export const catalogueSource = defineQuery({
   name: 'puzzleCatalogueSource',

@@ -186,7 +186,7 @@ export function wallWebUserAgent(): string | null {
     : null;
 }
 
-export type WebShareLinkDetails = {
+type WebShareLinkDetails = {
   readonly title?: string | undefined;
   readonly text?: string | undefined;
 };

@@ -134,7 +134,7 @@ function addIndex(
   });
 }
 
-export function applyMutation(
+function applyMutation(
   tables: readonly TableState[],
   mutation: Mutation,
   counter: number

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const DEV_VARS_PATH = join(REPO_ROOT, 'apps/product-api-ts/.dev.vars');
 
-export function decodeDevVarValue(raw: string): string {
+function decodeDevVarValue(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed.startsWith('"') || !trimmed.endsWith('"')) {
     return trimmed;
@@ -25,7 +25,7 @@ export function encodeDevVarValue(value: string): string {
     .replaceAll('\n', '\\n')}"`;
 }
 
-export function readDevVar(name: string): string | null {
+function readDevVar(name: string): string | null {
   let content: string;
   try {
     content = readFileSync(DEV_VARS_PATH, 'utf8');

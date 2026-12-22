@@ -95,7 +95,7 @@ function piecesStandApart(
   return true;
 }
 
-export function validateSokobanPosition(
+function validateSokobanPosition(
   board: SokobanBoard,
   input: unknown
 ): Validation<SokobanPosition> {
