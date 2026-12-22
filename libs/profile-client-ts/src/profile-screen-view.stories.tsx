@@ -14,6 +14,7 @@ import { ProfileScreenView } from './profile-screen-view';
 import {
   STORY_NEW_PROFILE_VIEW,
   STORY_PROFILE_VIEW,
+  StoryActivityFacesPending,
   type StoryFeed,
   type StoryFriendsTab,
   StorySocialTabs,
@@ -376,6 +377,26 @@ export const SocialLoading: Story = {
   render: (args) => (
     <SocialProfile args={args} view={null} feed={{ loading: true }} />
   ),
+};
+
+/** The activity is here before a new friend's profile: a stand-in portrait holds the place of their face. */
+export const SocialFacesPending: Story = {
+  args: SOCIAL_ARGS,
+  render: (args) => (
+    <ProfileExample
+      account={args}
+      profileView={STORY_PROFILE_VIEW}
+      friendsCount={<StoryFriendsCount count={STORY_FRIEND_COUNT} />}
+      friendsStats={<StoryFriendsStats count={STORY_FRIEND_COUNT} />}
+      friendsActions={<StoryFriendsActions />}
+      tabsContent={<StoryActivityFacesPending />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(/priya_k/)
+    ).toBeVisible();
+  },
 };
 
 /** A private account says so in its badges; its owner still sees everything. */

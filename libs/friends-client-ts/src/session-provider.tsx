@@ -13,7 +13,6 @@ import { FriendRequestDecisionProvider } from './friend-request-decision-state';
 import { createFriendsNotificationProvider } from './friends-notification-provider';
 import { FriendsProfileRoute } from './friends-profile-routes';
 import { NoFriendRequests } from './no-friend-requests';
-import type { ProfileFriendsActions as ProfileFriendsActionsType } from './profile-friends-actions-view';
 import type { RecommendedFriendsSection as RecommendedFriendsSectionType } from './recommended-friends-section';
 import { useFriendsProfileNavigation } from './use-friends-profile-chrome';
 
@@ -29,20 +28,9 @@ const FriendRequestsEntry = deferredComponent(
   'FriendRequestsEntry',
   { fallback: () => <NoFriendRequests /> }
 );
-const ProfileFriendsActions: typeof ProfileFriendsActionsType =
-  deferredComponent(
-    () => import('./profile-friends-actions-view'),
-    'ProfileFriendsActions',
-    SILENT_FALLBACK
-  );
 const ProfileFriendsPlaying = deferredComponent(
   () => import('./profile-friends-playing'),
   'ProfileFriendsPlaying',
-  SILENT_FALLBACK
-);
-const ProfileFriendsStats = deferredComponent(
-  () => import('./profile-friends-stats-view'),
-  'ProfileFriendsStats',
   SILENT_FALLBACK
 );
 const RecommendedFriendsSection: typeof RecommendedFriendsSectionType =
@@ -58,9 +46,7 @@ const SearchFriendResultRow = deferredComponent(
 );
 
 const PROFILE_SLOTS = {
-  stats: () => <ProfileFriendsStats />,
   count: () => <DeferredFriendsCount />,
-  actions: () => <ProfileFriendsActions />,
   playing: () => <ProfileFriendsPlaying />,
   recommendedFriends: () => <RecommendedFriendsSection />,
   socialEnabled: true,
