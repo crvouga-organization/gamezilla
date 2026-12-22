@@ -41,4 +41,18 @@ describe('host identity drift', () => {
       })
     ).toBe(true);
   });
+
+  // regression: shared-device-takes-over-space
+  test('someone else signing in on the device that started the space does not host it', () => {
+    expect(
+      isSpaceHostActor({
+        hostId: 'family-tablet',
+        hostMemberId: 'alice',
+        hostAccountId: 'alice',
+        memberId: 'bob',
+        accountId: 'bob',
+        deviceId: 'family-tablet',
+      })
+    ).toBe(false);
+  });
 });

@@ -47,6 +47,7 @@ export type MultiplayerGame = {
   readonly turn_due_revision?: number | null;
   readonly stand_ins?: string | null;
   readonly stakes?: string | null;
+  readonly turn_times?: string | null | undefined;
 };
 
 export const MULTIPLAYER_GAME_COLUMNS = [

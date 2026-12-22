@@ -1,0 +1,4 @@
+{
+  "summary": "After the browser's own Back returned to the first screen opened, the app's Back button did nothing or left the site, because the app still counted the screen that was already closed.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/back-after-browser-back.test.tsx"
+}

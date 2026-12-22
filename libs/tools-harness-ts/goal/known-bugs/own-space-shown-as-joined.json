@@ -1,0 +1,4 @@
+{
+  "summary": "A profile said \"Joined a space\" about a space its owner had started, because the feed compared the space's first device with the person.",
+  "regressionTest": "libs/friends-server-ts/tests/comprehensive-activity-feed.test.ts"
+}

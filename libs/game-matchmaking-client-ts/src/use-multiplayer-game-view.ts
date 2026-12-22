@@ -15,14 +15,11 @@ import {
   multiplayerPeople,
   multiplayerSideOf,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useClipboard } from '@pkgs/device-client-ts/solid';
-import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 import {
   useGamePresentation,
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
 import { gameRecord } from './game-record';
 import type {
@@ -63,15 +60,13 @@ function useGameRecord(
   });
 }
 
-function movesOf(
-  view: OwnBoard,
-  participantOf: (ply: number) => Participant | undefined
-): MultiplayerMovesShown {
+function movesOf(view: OwnBoard, gameId: string): MultiplayerMovesShown {
   const earlier = view.earlier();
   return {
-    moves: view
-      .moves()
-      .map((move) => ({ ...move, participant: participantOf(move.ply) })),
+    moves: view.moves().map(({ side, ...move }) => ({
+      ...move,
+      participant: side === undefined ? undefined : { gameId, side },
+    })),
     shownPly: view.shownPly(),
     reviewing: earlier === null ? null : { after: earlier.move?.name ?? null },
   };
@@ -160,32 +155,16 @@ function flipOf(
     : null;
 }
 
-function participantAt(
-  game: MultiplayerGame,
-  { rules, presentation }: GameViewDeps
-): (ply: number) => Participant | undefined {
-  return (ply) => {
-    const sides = gameSides(rules.forPosition(game.fen));
-    assert.positiveInteger(
-      sides.length,
-      'multiplayer game must have at least one side'
-    );
-    const side = sides[(ply - 1) % sides.length];
-    return side === undefined
-      ? undefined
-      : { gameId: presentation(game.fen).id, side };
-  };
-}
-
 function movesViewOf(
   game: MultiplayerGame,
   hasTurns: boolean,
   deps: GameViewDeps
 ): MultiplayerGameView['moves'] {
   if (!hasTurns) return null;
+  const presentation = deps.presentation(game.fen);
   return {
-    ...movesOf(deps.view, participantAt(game, deps)),
-    heading: deps.presentation(game.fen).moveHeading?.() || undefined,
+    ...movesOf(deps.view, presentation.id),
+    heading: presentation.moveHeading?.() || undefined,
   };
 }
 

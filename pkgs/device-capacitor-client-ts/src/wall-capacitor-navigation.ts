@@ -1,5 +1,5 @@
 // @io-wall-ok timers
-import { App } from '@capacitor/app';
+import { App, type BackButtonListenerEvent } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Share } from '@capacitor/share';
@@ -28,12 +28,13 @@ function presentRoute(path: string): void {
   }
 }
 
-function handleBackButton(canGoBack: boolean): void {
-  const openOverlay = document.querySelector(
-    '[role="dialog"], [role="alertdialog"], [data-modal-open="true"]'
-  );
-  if (openOverlay !== null) {
-    window.dispatchEvent(
+const OPEN_OVERLAY =
+  '[role="dialog"], [role="alertdialog"], [role="menu"][data-open], [data-modal-open="true"]';
+
+export function handleBackButton(press: BackButtonListenerEvent): void {
+  if (document.querySelector(OPEN_OVERLAY) !== null) {
+    const focused = document.activeElement ?? document.body;
+    focused.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'Escape',
         bubbles: true,
@@ -42,7 +43,7 @@ function handleBackButton(canGoBack: boolean): void {
     );
     return;
   }
-  if (canGoBack || (location.pathname !== '/' && history.length > 1)) {
+  if (press.canGoBack || (location.pathname !== '/' && history.length > 1)) {
     history.back();
     return;
   }
@@ -202,9 +203,7 @@ export async function capacitorNavigation(policy: LinkPolicy) {
   );
   const [, , , launch] = await Promise.all([
     App.addListener('appUrlOpen', onLink),
-    App.addListener('backButton', ({ canGoBack }) =>
-      handleBackButton(canGoBack)
-    ),
+    App.addListener('backButton', handleBackButton),
     Browser.addListener('browserFinished', onBrowserFinished),
     App.getLaunchUrl(),
   ]);

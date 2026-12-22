@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import {
+  acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
@@ -213,6 +214,61 @@ test('a rematch offer advances the finished game revision for room delivery', as
       spaceControl: OLD_CONTROL,
     });
     expect((await f.game())?.revision).toBe(29);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+async function finishedFourPersonGame() {
+  const f = await deviceControlFixture();
+  await f.db.run(
+    sql`UPDATE chess_multiplayer_games SET outcome = 'white', revision = 28`
+  );
+  await f.db.run(
+    sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id) VALUES ('p2','bob','four-people'), ('p3','carol','four-people'), ('p4','dave','four-people')`
+  );
+  return {
+    ...f,
+    block: (blocker: string, blocked: string) =>
+      f.db.run(
+        sql`INSERT INTO friends_blocks (id, blocker_id, blocked_id) VALUES (${`${blocker}:${blocked}`}, ${blocker}, ${blocked})`
+      ),
+  };
+}
+
+// regression: rematch-after-block
+test('nobody can offer a rematch to someone who has blocked them', async () => {
+  const f = await finishedFourPersonGame();
+  try {
+    await f.block('bob', f.env.actorId);
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...MOVE,
+        spaceControl: OLD_CONTROL,
+      })
+    ).rejects.toThrow('The multiplayer rematch offer has ended.');
+    expect((await f.game())?.rematch_offer_by).toBeNull();
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('a rematch offered before a block can no longer be accepted, only declined', async () => {
+  const f = await finishedFourPersonGame();
+  try {
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_games SET rematch_offer_by = 'bob'`
+    );
+    await f.block('bob', f.env.actorId);
+    const answer = { ...MOVE, spaceControl: OLD_CONTROL };
+    await expect(
+      f.run(acceptMultiplayerRematchMutation, answer)
+    ).rejects.toThrow('The multiplayer rematch offer has ended.');
+    await f.run(declineMultiplayerRematchMutation, {
+      ...answer,
+      requestId: 'decline-after-block',
+    });
+    expect((await f.game())?.rematch_offer_by).toBe('');
   } finally {
     await f.db.disconnect();
   }

@@ -6,7 +6,10 @@ import {
   pubsubUrlHolderFor,
   releasePubSubUrlForDatabase,
 } from '@libs/app-root-shared-ts/pubsub-url-holder';
-import type { SyncLeasePort } from '@libs/app-root-shared-ts/sync-lease-port';
+import type {
+  SyncLeasePort,
+  SyncOwnerLease,
+} from '@libs/app-root-shared-ts/sync-lease-port';
 import { tryAcquireSyncOwnerLease } from '@libs/app-root-shared-ts/sync-owner-lock';
 import { localSyncActor } from '@libs/auth-shared-ts/auth-context';
 import type { ConfigService } from '@libs/auth-shared-ts/config-service-types';
@@ -227,9 +230,10 @@ function buildEngine(params: {
   readonly app: ComposedSubs;
   readonly db: SqlClient;
   readonly isOwner: boolean;
-  readonly lifecycle: DisposableAppLifecycle;
+  readonly handedOver?: Promise<void> | undefined;
+  readonly lifecycle: EngineLifecycle;
 }): Promise<SyncEngine> {
-  const { args, app, db, isOwner, lifecycle } = params;
+  const { args, app, db, isOwner, handedOver, lifecycle } = params;
   const pushCtx = createMembershipChannels({
     auth: args.auth,
     userId: args.userId,
@@ -262,11 +266,21 @@ function buildEngine(params: {
     timers: args.timers,
     createId: args.createId,
     enableMutationUpload: isOwner,
+    ...(handedOver === undefined
+      ? {}
+      : {
+          uploadsHandedOver: handedOver.then(async () => {
+            lifecycle.warmWrites(true);
+            pubsubUrlHolder.url = await readPubSubUrl(db);
+          }),
+        }),
     ...(args.waitUntilAvailable !== undefined
       ? { waitUntilAvailable: args.waitUntilAvailable }
       : {}),
     ...webChangeBridge(db),
-    ...(isOwner ? pushOptions(args, app, pushCtx, pubsubUrlHolder) : {}),
+    ...(isOwner || handedOver !== undefined
+      ? pushOptions(args, app, pushCtx, pubsubUrlHolder)
+      : {}),
   });
 }
 
@@ -350,7 +364,7 @@ function engineLifecycle(args: CreateAppLocalSyncEngineArgs): EngineLifecycle {
 type DurableOpen = {
   readonly result: PromiseSettledResult<SqlClient>;
   readonly held: { db?: SqlClient | undefined };
-  readonly isOwner: boolean;
+  readonly lease: SyncOwnerLease;
 };
 
 async function buildOnUsableDb(
@@ -371,7 +385,8 @@ async function buildOnUsableDb(
             args,
             app,
             db,
-            isOwner: durable.isOwner,
+            isOwner: durable.lease.isOwner,
+            handedOver: durable.lease.handedOver,
             lifecycle,
           }),
         () =>
@@ -447,7 +462,7 @@ export async function createAppLocalSyncEngine(
     const { engine, db } = await buildOnUsableDb(
       args,
       appResult.value,
-      { result: dbResult, held, isOwner: syncLease.isOwner },
+      { result: dbResult, held, lease: syncLease },
       lifecycle
     );
     pubsubUrlHolderFor(args.databaseName).url = await traceBrowserStartup(

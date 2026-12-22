@@ -76,6 +76,16 @@ function turnLimitColumns(game: MultiplayerGame) {
   };
 }
 
+function unsavedTurnTimes(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): string | undefined {
+  const unsaved = (after.turn_times ?? '')
+    .split(';')
+    .filter((entry) => Number.parseInt(entry, 10) > before.revision);
+  return unsaved.length === 0 ? undefined : `${unsaved.join(';')};`;
+}
+
 function updateGameRow(
   game: MultiplayerGame,
   nowMs: number,
@@ -227,7 +237,8 @@ export class MultiplayerGameRepository {
         : ended
           ? stopMultiplayerClock(before, decided, nowMs)
           : decided;
-    const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
+    const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
+    const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {
       await written;
       return game;

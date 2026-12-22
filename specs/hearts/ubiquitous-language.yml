@@ -191,7 +191,8 @@ terms:
   - term: winner
     definition: >-
       A player with the lowest cumulative score once the Hearts game is
-      over. Players tied for the lowest score share the victory.
+      over. Players tied for the lowest score share the victory. When the game
+      paired people up, they play another deal until one player alone has it.
     forms: [winners, wins, won]
 
   - term: watcher

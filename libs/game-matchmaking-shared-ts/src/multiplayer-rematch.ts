@@ -7,7 +7,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
@@ -67,6 +67,18 @@ function requireWaitingOffer(game: MultiplayerGame, actorId: string): void {
     !game.rematch_offer_by ||
     !multiplayerPeople(game).includes(game.rematch_offer_by)
   )
+    refuse('CHESS_REMATCH_ENDED', 'The multiplayer rematch offer has ended.');
+}
+
+async function requireNobodyBlocked(
+  tx: SqlTx,
+  game: MultiplayerGame
+): Promise<void> {
+  const people = join([...multiplayerPeople(game)]);
+  const blocks = await tx.query(sql<{ blocker_id: string }>`
+    SELECT blocker_id FROM friends_blocks WHERE deleted_at IS NULL
+      AND blocker_id IN (${people}) AND blocked_id IN (${people})`);
+  if (blocks.length > 0)
     refuse('CHESS_REMATCH_ENDED', 'The multiplayer rematch offer has ended.');
 }
 
@@ -173,6 +185,7 @@ async function decideRematch(
   else requireWaitingOffer(game, actorId);
   if (answer === 'decline')
     return { ...game, rematch_offer_by: '', rematch_votes: null };
+  await requireNobodyBlocked(ctx.tx, game);
   await requireBothFree(ctx.tx, game, { actorId, nowMs });
   await requireMatchedGamesLeft(ctx, game, nowMs);
   if (multiplayerSides(game).length > 2) {
