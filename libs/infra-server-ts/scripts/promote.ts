@@ -34,6 +34,7 @@ import {
 } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
+  canaryDeployments,
   candidateHealthUrls,
   confirmationDeployments,
   type HealthPorts,
@@ -263,7 +264,7 @@ async function runCanaryStage(
 
   const split = requireCanaryTraffic(
     latestDeployment(
-      deploymentsOf(await ports.call('GET', deploymentsPath(request)))
+      await canaryDeployments(ports, deploymentsPath(request), expected)
     ),
     request,
     previousVersionId,

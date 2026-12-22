@@ -1,0 +1,4 @@
+{
+  "summary": "The release refused a healthy canary as 'Production moved during the canary' because the deployment read right after the 10% traffic write still returned the previous deployment.",
+  "regressionTest": "libs/infra-server-ts/tests/canary-visibility.test.ts"
+}
