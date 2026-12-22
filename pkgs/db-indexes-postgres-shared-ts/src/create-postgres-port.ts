@@ -190,16 +190,18 @@ const INTROSPECT_INDEXES_SQL = `
     ) AS include_columns,
     ix.indisunique,
     ix.indisprimary,
-    ix.indisvalid
+    ix.indisvalid,
+    am.amname AS method
   FROM pg_index ix
   JOIN pg_class i ON i.oid = ix.indexrelid
+  JOIN pg_am am ON am.oid = i.relam
   JOIN pg_class t ON t.oid = ix.indrelid
   JOIN pg_namespace n ON n.oid = t.relnamespace
   CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
   LEFT JOIN pg_attribute a ON a.attrelid = ix.indrelid AND a.attnum = k.attnum
   WHERE n.nspname = current_schema()
     AND t.relkind = 'r'
-  GROUP BY ix.indexrelid, i.relname, t.relname, ix.indisunique, ix.indisprimary, ix.indisvalid, ix.indpred, ix.indrelid
+  GROUP BY ix.indexrelid, i.relname, t.relname, ix.indisunique, ix.indisprimary, ix.indisvalid, ix.indpred, ix.indrelid, am.amname
   ORDER BY i.relname
 `;
 
@@ -212,7 +214,15 @@ type IntrospectedIndexRow = {
   indisunique: boolean;
   indisprimary: boolean;
   indisvalid: boolean;
+  method: string;
 };
+
+function keyColumns(row: IntrospectedIndexRow): string[] {
+  const columns = parseColumnArray(row.key_columns);
+  return row.method === 'btree'
+    ? columns
+    : columns.map((column) => `${row.method}:${column}`);
+}
 
 async function introspectIndexes(client: SqlClient): Promise<IndexInfo[]> {
   const rows = await client.query(
@@ -222,7 +232,7 @@ async function introspectIndexes(client: SqlClient): Promise<IndexInfo[]> {
     rows.map((r) => ({
       name: r.indexname,
       table: r.tablename,
-      columns: parseColumnArray(r.key_columns),
+      columns: keyColumns(r),
       include: parseColumnArray(r.include_columns),
       predicate: r.predicate === null ? null : stripOuterParens(r.predicate),
       isUnique: r.indisunique,

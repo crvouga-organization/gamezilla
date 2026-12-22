@@ -1,4 +1,5 @@
 import indexproofs.model
+import indexproofs.settle
 
 open indexproofs
 
@@ -42,6 +43,32 @@ def servesRow (cols : List Nat) (ip : Option Nat) (s : Shape) : String :=
 def servesRows : List String :=
   shapes.flatMap fun s => indexCols.flatMap fun c => [none, some 1].map fun ip => servesRow c ip s
 
+def wideIndexes : List Index :=
+  ((lists [0, 1, 2] 3).filter (· ≠ [])).flatMap fun c => preds.map fun p => ⟨0, c, p⟩
+
+def narrowIndexes : List Index :=
+  ((lists [0, 1, 2] 2).filter (· ≠ [])).flatMap fun c => [none, some 1].map fun p => ⟨0, c, p⟩
+
+def jsonIndex (x : Index) : String :=
+  "{\"cols\":" ++ jsonNats x.cols ++ ",\"pred\":" ++ jsonPred x.pred ++ "}"
+
+def pairRow (a b : Index) : String :=
+  "{\"a\":" ++ jsonIndex a ++ ",\"b\":" ++ jsonIndex b ++ ",\"covers\":" ++ toString (covers a b)
+    ++ ",\"shadows\":" ++ toString (shadows [b] a) ++ ",\"narrower\":"
+    ++ toString (narrowerFirst a b) ++ "}"
+
+def pairRows : List String := wideIndexes.flatMap fun a => wideIndexes.map (pairRow a)
+
+def cataloguedRow (x keeper other : Index) (name : Nat) : String :=
+  "{\"x\":" ++ jsonIndex x ++ ",\"keeper\":" ++ jsonIndex keeper ++ ",\"other\":" ++ jsonIndex other
+    ++ ",\"name\":" ++ toString name ++ ",\"redundant\":"
+    ++ toString (redundant [pkIndex 0, keeper] [⟨1, x⟩, ⟨name, other⟩] ⟨1, x⟩) ++ "}"
+
+def cataloguedRows : List String :=
+  narrowIndexes.flatMap fun x => narrowIndexes.flatMap fun k => narrowIndexes.flatMap fun o =>
+    [0, 2].map (cataloguedRow x k o)
+
 def main : IO Unit := do
   IO.println ("{\"paths\":[" ++ ",".intercalate (paths.map pathRow) ++ "],\"serves\":["
-    ++ ",".intercalate servesRows ++ "]}")
+    ++ ",".intercalate servesRows ++ "],\"pairs\":[" ++ ",".intercalate pairRows
+    ++ "],\"catalogues\":[" ++ ",".intercalate cataloguedRows ++ "]}")
