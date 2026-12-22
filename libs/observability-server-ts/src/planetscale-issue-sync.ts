@@ -7,6 +7,7 @@ import {
   type ClosedPlanetscaleIssue,
   type LiveIndex,
   PLANETSCALE_LABEL,
+  type PlanetscaleReading,
   planPlanetscaleIssues,
   type Recommendation,
   recommendationFromApi,
@@ -175,6 +176,16 @@ function openIssue(
   );
 }
 
+function agentReading(
+  runs: readonly AgentFailure[] | 'unknown'
+): Pick<PlanetscaleReading, 'agent' | 'agentFailures'> {
+  if (runs === 'unknown') return { agent: 'unknown', agentFailures: [] };
+  return {
+    agent: runs.length > 0 ? 'failing' : 'healthy',
+    agentFailures: runs,
+  };
+}
+
 export async function syncPlanetscaleIssues(
   env: Env,
   io: PlanetscaleIo
@@ -189,17 +200,7 @@ export async function syncPlanetscaleIssues(
     io.readLiveIndexes(env),
   ]);
   const plan = planPlanetscaleIssues({
-    reading: {
-      recommendations,
-      agent:
-        agentRuns === 'unknown'
-          ? 'unknown'
-          : agentRuns.length > 0
-            ? 'failing'
-            : 'healthy',
-      agentFailures: agentRuns === 'unknown' ? [] : agentRuns,
-      indexes,
-    },
+    reading: { recommendations, ...agentReading(agentRuns), indexes },
     open: listIssues(gh, repository, 'open'),
     closed: listIssues(gh, repository, 'closed'),
     nowMs: io.nowMs(),
