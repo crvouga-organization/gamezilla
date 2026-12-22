@@ -2,7 +2,7 @@
   "id": "geoguessr",
   "name": "GeoGuessr",
   "url": "https://www.geoguessr.com/",
-  "summary": "A geography game with ranked duels, parties and daily challenges.",
+  "summary": "A geography guessing game with a free daily challenge, ranked duels, clubs and parties; almost everything else needs a subscription.",
   "category": "single-game",
   "games": [],
   "platforms": ["web", "ios", "android"],
@@ -13,21 +13,585 @@
     "innovation": 4,
     "reason": "Outstanding party and duel presentation outside our games."
   },
+  "audience": {
+    "storeRatings": 32145,
+    "androidDownloads": null,
+    "siteRank": 11772,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
-    "A code field on the first screen gives invited players a direct way in.",
-    "Presentation of modes is energetic and clearly separated: explore, party, compete."
+    "Rounds end on a map that explains the score at a glance, and duels turn distance into health lost.",
+    "A shared daily challenge with streaks and an earned freeze gives a reason to return.",
+    "Weekly divisions of about sixty people keep a ladder meaningful for average players.",
+    "A code field on the first screen gives invited players a direct way in, and one paying host carries the group.",
+    "Help pages admit current faults and offer rating back after a broken round."
   ],
   "weaknesses": [
-    "The main game cannot be tried without an account.",
-    "Hosting a party is a paid feature according to the home page."
+    "The advertised game cannot be tried without an account, and guest accounts were ended.",
+    "Only five rounds a day are free; duels, maps and party hosting are paid.",
+    "Phone and web levels are separate and features differ.",
+    "Heavy scenes bring loading trouble that the help pages have to explain."
   ],
   "evidence": [
+    {
+      "id": "geoguessr.continent-quiz.finished",
+      "title": "Quiz finished",
+      "description": "The finished card of the seven-part quiz gives the share of right answers, the time, the mode and the date with play again, review and a brighter save your score button; three further quizzes are suggested beside it. The map behind is coloured by how many tries each answer took.",
+      "url": "https://www.geoguessr.com/vgp/3004",
+      "capturedAt": "2026-12-22T07:33:39Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-result",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "continent-quiz.finished",
+      "landmarks": [
+        "Africa",
+        "All",
+        "Asia",
+        "December # # at # AM",
+        "Europe",
+        "Explore",
+        "Log in",
+        "More quizzes!",
+        "North America",
+        "Oceania",
+        "Pin",
+        "Play again",
+        "Printables",
+        "Reset zoom",
+        "Review",
+        "Save your score",
+        "South America",
+        "The U.S.",
+        "World",
+        "World: Continents",
+        "Zoom in",
+        "Zoom out",
+        "heading: About",
+        "heading: Flag Games",
+        "heading: Games",
+        "heading: Map Games",
+        "heading: Printables",
+        "heading: The game is available in the following # languages",
+        "heading: Your high score (Pin)"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-53c0e86aa4d5c183.webp",
+        "sha256": "53c0e86aa4d5c183020c31ff0a6cc6be8f38760fffd1fd5cc807e74b97bdb5de",
+        "dhash": "0169696a6a686913"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.continent-quiz.review",
+      "title": "Review asks only the missed answers",
+      "description": "Review starts a fresh round at once with only the places that were not found at the first try, here four of seven; the ones already known are drawn in a darker green and are not asked again.",
+      "url": "https://www.geoguessr.com/vgp/3004",
+      "capturedAt": "2026-12-22T07:33:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "review",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "continent-quiz.review",
+      "landmarks": [
+        "Africa",
+        "All",
+        "Antarctica",
+        "Asia",
+        "Europe",
+        "Log in",
+        "North America",
+        "Oceania",
+        "Printables",
+        "Reset zoom",
+        "South America",
+        "The U.S.",
+        "World",
+        "Zoom in",
+        "Zoom out",
+        "heading: About",
+        "heading: Flag Games",
+        "heading: Games",
+        "heading: Map Games",
+        "heading: Printables",
+        "heading: The game is available in the following # languages",
+        "heading: Your high score (Pin)"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-0b67e689306664cd.webp",
+        "sha256": "0b67e689306664cdf90d46328257bcb40377f7a0515d11bcb02f1c755ea9abb2",
+        "dhash": "214f6f4f1f671911"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.continent-quiz.start",
+      "title": "Quiz start card",
+      "description": "The start card of a map quiz over a dimmed map names the quiz, offers pin, type and further modes and one start button, with learn and create challenge in the bar above. No account is asked for.",
+      "url": "https://www.geoguessr.com/vgp/3004",
+      "capturedAt": "2026-12-22T07:32:53Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-select",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "continent-quiz.start",
+      "landmarks": [
+        "Africa",
+        "All",
+        "Asia",
+        "Australia",
+        "Europe",
+        "Game mode",
+        "Learn",
+        "Log in",
+        "More",
+        "North America",
+        "Oceania",
+        "Pin",
+        "Printables",
+        "Reset zoom",
+        "South America",
+        "Start quiz",
+        "The U.S.",
+        "Type",
+        "World",
+        "Zoom in",
+        "Zoom out",
+        "heading: About",
+        "heading: Flag Games",
+        "heading: Games",
+        "heading: Map Games",
+        "heading: Printables",
+        "heading: The game is available in the following # languages",
+        "heading: World: Continents",
+        "heading: Your high score (Pin)"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-210daba0da8a4744.webp",
+        "sha256": "210daba0da8a4744eb8c22b1ca6c768b8217dd7646ee6af1bbbefb3e5ae7cb70",
+        "dhash": "215d6d6d4d6d4d4d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-avatar",
+      "title": "Help article on avatars",
+      "description": "Looks are bought with coins in a shop and combined into an avatar.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056665-where-can-i-edit-my-avatar-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-chrome",
+      "title": "Help article on a browser fault",
+      "description": "The article admits black screens in two recent browser versions and explains what to change until a fix arrives.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000077468-black-screens-and-loading-problems-in-chrome-148",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-club",
+      "title": "Help article on club missions",
+      "description": "Missions for a whole club replaced the daily missions of single players.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000090685-update-daily-missions-retired-new-feature-is-clu",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-daily",
+      "title": "Help article on the daily challenge",
+      "description": "Everybody gets the same five places each day with three minutes for each.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056710-what-is-the-daily-challenge-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-decay",
+      "title": "Help article on rating decay",
+      "description": "A high rating starts to fall after a few days without play.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000089695-update-elo-rating-decay",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-elite",
+      "title": "Help article on the top plan",
+      "description": "The top plan includes a monthly coin sum, exclusive avatar looks and emotes for use in games.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000066989-elite-subscription-what-s-included-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-freeze",
+      "title": "Help article on streak protection",
+      "description": "A streak freeze is earned for each seven days played and protects one missed day; more are paid for with coins.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000090799-daily-challenge-streak-freeze",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-friends",
+      "title": "Help article on friends",
+      "description": "Friends are found by search or from suggestions based on recent opponents, and requests arrive in the notifications at the top right.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056692-how-do-i-send-or-accept-friend-requests-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-issue",
+      "title": "Help article on faults during a game",
+      "description": "A player can report a broken round up to three times a month and may get lost rating back.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000077465-how-to-report-an-in-game-issue",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-levels",
+      "title": "Help article on levels",
+      "description": "Points for playing raise a player level, which unlocks borders around the picture.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056745-how-do-i-gain-xp-and-what-player-levels-are-ther",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-live",
+      "title": "Help article on live challenges",
+      "description": "One paying host can run a challenge for as many as a hundred people at once.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056757-what-are-live-challenges-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-login",
+      "title": "Help article on email codes",
+      "description": "A six digit code sent by email replaces passwords and is valid for ten minutes; guest accounts were ended with the same change.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000072611-important-update-otp-login-method-to-replace-ema",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-maps",
+      "title": "Help article on finding maps",
+      "description": "Maps are found on a page with search, official and community maps.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056754-where-can-i-find-maps-to-play-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-multiplayer",
+      "title": "Help article on divisions",
+      "description": "Ten divisions hold weekly groups of up to sixty players, with promotion and relegation at the end of the week.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056746-what-is-multiplayer-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-ongoing",
+      "title": "Help article on unfinished games",
+      "description": "A page lists all unfinished games, where they can be continued or deleted.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056768-how-can-i-delete-all-my-ongoing-games-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-platforms",
+      "title": "Help article on platform differences",
+      "description": "The phone apps and the web version differ in features and keep separate levels.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000054662-differences-between-the-mobile-app-and-web-versi",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-ranked",
+      "title": "Help article on ranked play",
+      "description": "Ranked duels give one overall rating and, from the gold division, separate ratings for three movement rules that only serve as statistics.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056733-a-guide-to-geoguessr-s-ranked-play",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-report",
+      "title": "Help article on reporting",
+      "description": "A player is reported from the profile or from the replay of a game.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056694-how-do-i-report-a-player-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-reset",
+      "title": "Help article on the daily reset",
+      "description": "The challenge changes at midnight Central European Time for everyone.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000090800-daily-challenge-reset-time-streak",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-steam",
+      "title": "Help article on the Steam edition",
+      "description": "Without paying, people on Steam get quick duels and the daily challenge; games mix with other platforms and an account is needed.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000054356-steam-edition-faq",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-team",
+      "title": "Help article on team duels",
+      "description": "A friend with a subscription is needed to form a team. Rules follow duels without a healing round, and damage doubles from the fourth round.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056765-what-is-team-duels-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.help-trouble",
+      "title": "Help article on common problems",
+      "description": "Settings can turn animations off, Escape opens the settings during a game, a choice of map drawing helps slow devices, and finished games are linked under Activities.",
+      "url": "https://www.geoguessr.support/support/solutions/articles/206000056714-troubleshooting-for-common-issues-on-geoguessr-w",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
     {
       "id": "geoguessr.doc.home",
       "title": "Home page statement on parties and Pro",
@@ -47,11 +611,47 @@
       "limitations": []
     },
     {
+      "id": "geoguessr.doc.rules",
+      "title": "Community rules",
+      "description": "The rules describe reports, chat limits, suspensions and an appeal.",
+      "url": "https://www.geoguessr.com/community-rules",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.doc.store",
+      "title": "App Store page",
+      "description": "Version 4.9.2 with a 4.5 rating from about 32,000 people, twelve languages, chat, and notes on location analysis after duels and a weekly report.",
+      "url": "https://apps.apple.com/us/app/geoguessr/id1049876497",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
       "id": "geoguessr.guest-landing.landing",
       "title": "Signed-out landing",
       "description": "The first screen is a sign-up card with Google, Apple, Facebook and email buttons headed as required to play; a five-box code field sits in the top bar.",
       "url": "https://www.geoguessr.com/",
-      "capturedAt": "2026-12-22T00:25:54Z",
+      "capturedAt": "2026-12-22T03:54:40Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -97,9 +697,9 @@
         "heading: World Championship #"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "bb3b0e9c6f25410aa99a292ec181eed3d1099b07ae818cf83e5af87205050820",
-        "dhash": "4f330a8e12197e78"
+        "path": "docs/competitive-intelligence/images/geoguessr-af8415ec3ee57458.webp",
+        "sha256": "af8415ec3ee57458dbac0563e3f01d4196ebd5733cea4bfcf0939019cc98ba1d",
+        "dhash": "9dc70a8e93097ee4"
       },
       "limitations": []
     },
@@ -108,7 +708,7 @@
       "title": "Mode pitch below the fold",
       "description": "Further down, large alternating sections pitch exploring, private parties with friends and ranked competition.",
       "url": "https://www.geoguessr.com/",
-      "capturedAt": "2026-12-22T00:25:58Z",
+      "capturedAt": "2026-12-22T03:54:44Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -154,7 +754,7 @@
         "heading: World Championship #"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/geoguessr-f8ad7343b2d1fb4a.webp",
         "sha256": "f8ad7343b2d1fb4a35bdee4b09a93bf3b38f70476325bd61b061142a48bc68e9",
         "dhash": "0070495239c98892"
       },
@@ -165,7 +765,7 @@
       "title": "Separate map quiz hub",
       "description": "The map quiz side of the site is browsable signed out, with region tabs, pin or type game modes and a long quiz list.",
       "url": "https://www.geoguessr.com/quiz/seterra",
-      "capturedAt": "2026-12-22T00:26:05Z",
+      "capturedAt": "2026-12-22T03:54:52Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -203,9 +803,91 @@
         "heading: World"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "fb89be6715452c297c035df11345e29f9ceadd98284261c84c330a38d587fdc0",
+        "path": "docs/competitive-intelligence/images/geoguessr-87d7780711fd83e4.webp",
+        "sha256": "87d7780711fd83e42518b06c4cd0dbd15b784f1091ae5b3eee2d81878463c3d9",
         "dhash": "2138236337272727"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.map-quiz.answer",
+      "title": "After an answer",
+      "description": "With the pointer over the map a state is highlighted and a label follows it, repeating the name and flag to find; the count stays at 0 of 50 while the clock runs on.",
+      "url": "https://www.geoguessr.com/quiz/try-seterra",
+      "capturedAt": "2026-12-22T04:47:51Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "map-quiz.answer",
+      "landmarks": [
+        "Community",
+        "Connecticut",
+        "Featured quizzes",
+        "GeoGuessr",
+        "My quizzes",
+        "Or",
+        "Reset zoom",
+        "Seterra",
+        "Sign in",
+        "Sign up",
+        "Zoom in",
+        "Zoom out",
+        "heading: GeoGuessr",
+        "heading: Learn geography the easy way!",
+        "heading: Quiz"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-598cf96f54e48bb4.webp",
+        "sha256": "598cf96f54e48bb44172feb2ce101594c872a0f0ef1ba6181281e8bd1d8d146d",
+        "dhash": "078108dcdede5c01"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.map-quiz.start",
+      "title": "Map quiz under way",
+      "description": "A map of the United States quiz is already running on arrival, signed out: a bar shows the state to find with its flag, 0 of 50, the share of right answers, a running clock and a skip arrow. A note explains how to zoom.",
+      "url": "https://www.geoguessr.com/quiz/try-seterra",
+      "capturedAt": "2026-12-22T04:47:48Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "map-quiz.start",
+      "landmarks": [
+        "Community",
+        "Connecticut",
+        "Featured quizzes",
+        "GeoGuessr",
+        "My quizzes",
+        "Or",
+        "Reset zoom",
+        "Seterra",
+        "Sign in",
+        "Sign up",
+        "Zoom in",
+        "Zoom out",
+        "heading: GeoGuessr",
+        "heading: Learn geography the easy way!",
+        "heading: Quiz"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-660c278a550951ce.webp",
+        "sha256": "660c278a550951ceeeca4807aa2970ec4fa0b58a6dbb9ceefac14d612851c5b9",
+        "dhash": "078108dcdade5c01"
       },
       "limitations": []
     },
@@ -214,7 +896,7 @@
       "title": "Phone landing",
       "description": "The phone landing shows the pitch, platform badges and store rating with one large play now button pinned to the bottom and the code boxes in the top bar.",
       "url": "https://www.geoguessr.com/",
-      "capturedAt": "2026-12-22T00:26:14Z",
+      "capturedAt": "2026-12-22T03:55:02Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -240,7 +922,6 @@
         "Pause background video",
         "Play now",
         "Press/company",
-        "Sign in with GoogleSign in with Google. Opens in new tab",
         "What is GeoGuessr?",
         "What is Seterra?",
         "What languages is GeoGuessr available in?",
@@ -263,11 +944,358 @@
         "heading: World Championship #"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "43caebb556610eb6aacf40fd7b73ce376e7e2bd4b38897072aa3940960627662",
-        "dhash": "4429f2e0b6e41884"
+        "path": "docs/competitive-intelligence/images/geoguessr-d08657c1b9e86948.webp",
+        "sha256": "d08657c1b9e8694812b536c45984067d02b4b5140f7e977cfa43e48ee831331b",
+        "dhash": "1f0fd2f0beecc080"
       },
       "limitations": []
+    },
+    {
+      "id": "geoguessr.plans.clubs",
+      "title": "Clubs page",
+      "description": "Opening the clubs address signed out leads to a sign-in form with an email field for a one-time code, a human check, and Google, Apple and Facebook buttons.",
+      "url": "https://www.geoguessr.com/signin",
+      "capturedAt": "2026-12-22T04:16:09Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "social",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "plans.clubs",
+      "landmarks": [
+        "Continue with Apple",
+        "Continue with Facebook",
+        "Email",
+        "GeoGuessr",
+        "Send code",
+        "heading: GeoGuessr",
+        "heading: Or continue with",
+        "heading: Provide your email"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-bd7dc18462ab4f18.webp",
+        "sha256": "bd7dc18462ab4f181a031b25513f7b8d03cba0889e71f98e79752a1b18ab82e0",
+        "dhash": "c001213333b3b311"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.plans.faq",
+      "title": "Questions and answers",
+      "description": "The help site opens with a large search field above four groups: about the game, common questions and updates, account management, and payments.",
+      "url": "https://www.geoguessr.support/support/home",
+      "capturedAt": "2026-12-22T04:16:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "plans.faq",
+      "landmarks": [
+        "Cookie policy",
+        "Home",
+        "Knowledge base",
+        "Login",
+        "Search",
+        "Skip to main content",
+        "Submit a ticket",
+        "heading: Hi, how can we help you?",
+        "heading: Most popular articles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-d2587982250f3955.webp",
+        "sha256": "d2587982250f395517f942c2fa3df65b50b042029a7fd50d84c93bbf5de66f2e",
+        "dhash": "9acceaf9bd988899"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.plans.free",
+      "title": "Free play page",
+      "description": "The free play page shows a row of cards. The daily challenge of five locations has a sign-up button, and every other card, from exploring maps to duels, carries a label that a subscription is needed.",
+      "url": "https://www.geoguessr.com/free",
+      "capturedAt": "2026-12-22T04:15:53Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "plans.free",
+      "landmarks": [
+        "Go to slide #",
+        "Next slide",
+        "heading: Challenge family, friends and colleagues",
+        "heading: Create and contribute",
+        "heading: Daily Challenge",
+        "heading: Explore the globe",
+        "heading: Express yourself",
+        "heading: Play GeoGuessr for free!",
+        "heading: Play anywhere",
+        "heading: Prove your skills",
+        "heading: Start exploring the world right away. No subscription needed."
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-aa569123c286fcc5.webp",
+        "sha256": "aa569123c286fcc5f9eff5b12fffb21110eae1b5451aaa36995136065565489c",
+        "dhash": "f0e0ec94d4d4d432"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.plans.pricing",
+      "title": "Plan comparison",
+      "description": "Three plans stand side by side over seven rows of ticks and crosses: a free one with only the daily challenge, a middle one that adds unlimited play without advertising, reviews and hosting parties, and a top one with shared map building, avatar looks and monthly coins. A yearly switch is on by default and prices sit under each column.",
+      "url": "https://www.geoguessr.com/pricing",
+      "capturedAt": "2026-12-22T04:15:43Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "plans.pricing",
+      "landmarks": [
+        "Create maps together",
+        "Elite rewards",
+        "Exclusive avatar styles",
+        "Get Elite",
+        "Get Unlimited",
+        "Host parties",
+        "Improve your game",
+        "Limited",
+        "Make it yours",
+        "Play for free",
+        "Play the Daily challenge",
+        "Play the world",
+        "Play without limits",
+        "Unlimited, ad-free play",
+        "Yearly discount (up to #% off)"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-828cd7764ed19b58.webp",
+        "sha256": "828cd7764ed19b58ca0c6aa6d15cc64b010439ac27e99af51f2b3b40a7824356",
+        "dhash": "f0ea6a383a36aaaa"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.sign-up.missing",
+      "title": "Unknown address",
+      "description": "An unknown address shows a compass shaped like a map pin and says the page seems to be missing, under the normal header with sign up and sign in; no other way on is offered.",
+      "url": "https://www.geoguessr.com/no-such-page-here",
+      "capturedAt": "2026-12-22T07:23:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "error",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "sign-up.missing",
+      "landmarks": [
+        "GeoGuessr",
+        "Or",
+        "Sign in",
+        "Sign up",
+        "heading: GeoGuessr",
+        "heading: Page not found"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-f382868f27cdc627.webp",
+        "sha256": "f382868f27cdc627309e6aeb168a72eafd079b97d071f603bee165fd4a095117",
+        "dhash": "4701011133330101"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.sign-up.signup",
+      "title": "Sign-up methods",
+      "description": "The sign-up page asks only for a method: Google, Apple, Facebook or email, with a link for existing accounts and a line about terms. Nothing was chosen.",
+      "url": "https://www.geoguessr.com/signup",
+      "capturedAt": "2026-12-22T07:23:47Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "sign-up.signup",
+      "landmarks": [
+        "Continue with Apple",
+        "Continue with Email",
+        "Continue with Facebook",
+        "GeoGuessr",
+        "heading: Choose sign-up method",
+        "heading: GeoGuessr",
+        "heading: Get started"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-8a158e75f71fb085.webp",
+        "sha256": "8a158e75f71fb085141fa2acff033ff98151c709b18ab916acfc1cd3b3429feb",
+        "dhash": "c001313133331161"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.store.1049876497.screen-1",
+      "title": "GeoGuessr, store screenshot 1",
+      "description": "A promotional composition of a street scene, a compass and a world map, standing in for the game screen in which a player looks around and places a marker.",
+      "url": "https://apps.apple.com/us/app/id1049876497",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1299
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-14d7ddbc4a7feea0.webp",
+        "sha256": "14d7ddbc4a7feea0b7cecb49912083eb23f1eac358ecd8957721c2a5cc45f510",
+        "dhash": "ec90c6c6c6fae4e6"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "geoguessr.store.1049876497.screen-2",
+      "title": "GeoGuessr, store screenshot 2",
+      "description": "The daily challenge page shows the days of the week as a strip of medals, one of them frozen instead of broken, with a count of 23 days in a row above the play button.",
+      "url": "https://apps.apple.com/us/app/id1049876497",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1299
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-27115c7ffd2c8492.webp",
+        "sha256": "27115c7ffd2c8492e9fef07f5b1c3a15d6423bea6a327dba70c4bf6c5865f2fe",
+        "dhash": "ba82feec84d8cce8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "geoguessr.store.1049876497.screen-3",
+      "title": "GeoGuessr, store screenshot 3",
+      "description": "The result of a duel round: a map with both guesses joined to the true place, distances of 248 and 322 kilometres, two health bars and a division badge for each player. A small note says a subscription is needed.",
+      "url": "https://apps.apple.com/us/app/id1049876497",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1299
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-b532c406dcfe0973.webp",
+        "sha256": "b532c406dcfe097347bcf90c9b904ab48b39cd1371c7f8b7fd236e31e2c616ba",
+        "dhash": "84d0e0e4ccb623e6"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "geoguessr.store.1049876497.screen-4",
+      "title": "GeoGuessr, store screenshot 4",
+      "description": "The party tab offers create or join above a bottom bar of home, games, party and profile. Next to it are boxes for the code and a party screen with a button to invite players; a note says creating needs a subscription.",
+      "url": "https://apps.apple.com/us/app/id1049876497",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1299
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "room",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-698ab6bffc26588e.webp",
+        "sha256": "698ab6bffc26588e7225b0966265bde18221af937558aeb8bcb6ae81d48887af",
+        "dhash": "e9d8f0f0e8c886e4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "geoguessr.store.1049876497.screen-5",
+      "title": "GeoGuessr, store screenshot 5",
+      "description": "Street photographs with labels over the useful clues, such as a house number style from Korea and striped kerbs from the Emirates, as a lesson in reading a scene.",
+      "url": "https://apps.apple.com/us/app/id1049876497",
+      "capturedAt": "2026-12-22T03:52:49Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1299
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "learn",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/geoguessr-834907e3e0bf96d9.webp",
+        "sha256": "834907e3e0bf96d9298020b6a445b641d77538e134643901f31e354f4b10aa02",
+        "dhash": "82006659efe9c4ca"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
     }
   ],
   "observations": [
@@ -277,15 +1305,20 @@
       "game": null,
       "kind": "fact",
       "availability": "account-required",
-      "statement": "The signed-out landing page is headed Sign up to play with Google, Apple, Facebook and email buttons; no guest way into the core geography game was seen on it.",
+      "statement": "The daily challenge and every map need an account; guest accounts were ended in 2026. The related map quiz is the exception and runs without signing in.",
       "quality": {
         "rating": 2,
-        "reason": "The first screen asks for an account before showing any play."
+        "reason": "Visitors can try a labelled map quiz but not the game that is advertised."
       },
       "verification": "verified",
-      "evidence": ["geoguessr.guest-landing.landing"],
+      "evidence": [
+        "geoguessr.plans.free",
+        "geoguessr.guest-landing.landing",
+        "geoguessr.doc.help-login",
+        "geoguessr.map-quiz.start"
+      ],
       "observedAt": "2026-12-22",
-      "limitations": ["The phone Play Now button was not pressed."],
+      "limitations": [],
       "history": []
     },
     {
@@ -294,13 +1327,13 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Sign-up offers Google, Apple, Facebook and email, with a separate log in link.",
+      "statement": "Sign-in offers Google, Apple, Facebook or a six digit code by email that is valid for ten minutes. Passwords are being replaced, and the email form also shows a human check.",
       "quality": {
         "rating": 4,
-        "reason": "Four familiar choices inside the hero card."
+        "reason": "Four short ways in and no password to remember."
       },
       "verification": "verified",
-      "evidence": ["geoguessr.guest-landing.landing"],
+      "evidence": ["geoguessr.plans.clubs", "geoguessr.doc.help-login"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -344,14 +1377,16 @@
       "game": null,
       "kind": "claim",
       "availability": "paid",
-      "statement": "The home page says a Pro subscriber can create a private party and invite people without subscriptions to play in it or in a challenge.",
+      "statement": "A paying host creates a party with a code and invites people who do not pay. One party can hold a hundred people, all of whom can be brought into the same live challenge.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["geoguessr.doc.home"],
-      "observedAt": "2026-12-21",
-      "limitations": [
-        "Party pages are disallowed to automated visits and were not used."
+      "evidence": [
+        "geoguessr.store.1049876497.screen-4",
+        "geoguessr.doc.help-live",
+        "geoguessr.doc.home"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
@@ -396,10 +1431,396 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "The landing runs a moving scenic background with a pause button and large character art for the party and competition sections.",
+      "statement": "A round ends on a map that joins each guess to the true place with its distance, and in duels the difference is taken from a health bar.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.store.1049876497.screen-3",
+        "geoguessr.guest-landing.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "A newcomer must choose a sign-in method and, by email, fetch a six digit code before the first scene loads. The map quiz on the side page starts by itself.",
+      "quality": {
+        "rating": 2,
+        "reason": "An account stands before the first look at a street scene."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.plans.clubs",
+        "geoguessr.plans.free",
+        "geoguessr.map-quiz.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Two plans: Unlimited at $6.99 a month or $47.88 a year, and Elite at $10.99 or $71.88. Unlimited removes adverts and opens all play, reviews and party hosting; Elite adds shared map making, looks and coins.",
+      "quality": {
+        "rating": 4,
+        "reason": "One compact table with prices for every plan and no hidden rows."
+      },
+      "verification": "verified",
+      "evidence": ["geoguessr.plans.pricing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Only the daily challenge is free. The free page says so on each card before a visitor signs up, and store pictures repeat the note under duels and party creation.",
       "quality": {
         "rating": 3,
-        "reason": "A pause control sits beside the moving landing background; only the landing page was seen, not play."
+        "reason": "Honest labels, but the free part is five rounds a day."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.plans.free",
+        "geoguessr.plans.pricing",
+        "geoguessr.store.1049876497.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Play without advertising is listed as a benefit of the paid plans, so free players see adverts. None appeared on the signed-out pages captured.",
+      "quality": {
+        "rating": 3,
+        "reason": "The game pages stayed free of ads, while the map quizzes are framed by them."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.plans.pricing",
+        "geoguessr.guest-landing.landing",
+        "geoguessr.continent-quiz.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Everybody gets the same five places a day with three minutes each. It resets at midnight Central European Time and is the one part that stays free.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.plans.free",
+        "geoguessr.doc.help-daily",
+        "geoguessr.doc.help-reset"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The daily page counts days in a row over a week of medals. One freeze is earned for every seven days and covers a missed day; more cost coins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.store.1049876497.screen-2",
+        "geoguessr.doc.help-freeze"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Ranked duels give an overall rating and three more for different movement rules from the gold division. High ratings begin to fall after some days without play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-ranked", "geoguessr.doc.help-decay"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Ten divisions run in weekly groups of up to sixty people who are promoted or relegated, which gives most players a small table in which they can win.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.doc.help-multiplayer",
+        "geoguessr.store.1049876497.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.quick-pairing",
+      "feature": "quick-pairing",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Duels against a stranger are part of the paid plans on the web, while people on Steam get quick duels without paying.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.plans.free", "geoguessr.doc.help-steam"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.unrated-choice",
+      "feature": "unrated-choice",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "Ranked duels are a separate mode; challenges, parties and quick duels on Steam do not move the division.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["geoguessr.doc.help-ranked", "geoguessr.doc.help-steam"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Play earns points toward a level, levels unlock borders, and divisions and daily medals mark progress. Clubs complete missions together.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.doc.help-levels",
+        "geoguessr.doc.help-club",
+        "geoguessr.store.1049876497.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Friends are found by name or among recent opponents, and requests are answered in the notifications at the top right.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-friends"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Clubs have shared missions that replaced the personal daily missions. Their page leads a signed-out visitor to the sign-in form.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-club", "geoguessr.plans.clubs"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "An Activities page lists the player's own finished games with links to them. A feed about friends was not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-trouble"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Players are reported from a profile or from a replay. The rules describe chat limits, suspensions and an appeal.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-report", "geoguessr.doc.rules"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A profile carries the avatar, a level border, the division and a report button; the name and flag can be changed once in thirty days.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-levels", "geoguessr.doc.help-report"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Finished games are linked under Activities, and a separate page lists unfinished ones to continue or delete.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-trouble", "geoguessr.doc.help-ongoing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Unfinished single player games are kept and listed on a page of their own. Whether the home page reminds the player was not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-ongoing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Statistics, reviews and learning tools are one row of the paid plans; app notes add a weekly report about duels.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.plans.pricing", "geoguessr.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.game-analysis",
+      "feature": "game-analysis",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "After a duel the player can study each location again, added in version 4.8.1, and game reviews are part of the paid plans.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.store", "geoguessr.plans.pricing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.replay-viewer",
+      "feature": "replay-viewer",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Duels have a replay, which is also the place from which an opponent can be reported.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-report"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The premise is told in one line and a store picture shows how to read clues by labelling them in the scene. A playable introduction was not reachable without an account.",
+      "quality": {
+        "rating": 3,
+        "reason": "The labelled clues teach well, but only in a picture."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.landing",
+        "geoguessr.store.1049876497.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Learning tools are listed under the paid plans, and the app picture teaches clues country by country through labelled photographs.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.plans.pricing",
+        "geoguessr.store.1049876497.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A visitor sees three kinds of play explained with big pictures and one button. No question about skill comes before the sign-up form.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear pitch, no guided first round."
       },
       "verification": "verified",
       "evidence": [
@@ -407,7 +1828,354 @@
         "geoguessr.guest-landing.modes"
       ],
       "observedAt": "2026-12-22",
-      "limitations": ["In-game result animation was not seen."],
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The app keeps four places in a bottom bar: home, games, party and profile. The signed-out web page has almost no menu, only the code boxes, log in and sign up.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.store.1049876497.screen-4",
+        "geoguessr.guest-landing.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Search exists per area: players for friend requests, maps on the maps page and articles in the help site. One field for everything was not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.plans.faq",
+        "geoguessr.doc.help-friends",
+        "geoguessr.doc.help-maps"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Hosts and solo players choose a map, a time per round and whether moving, turning or zooming is allowed; ranked play uses three fixed combinations of these.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-ranked", "geoguessr.doc.help-maps"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The same map can be played moving freely, without moving, or with no movement at all, as duels, team duels, daily rounds, country streaks or live challenges.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.doc.help-ranked",
+        "geoguessr.doc.help-team",
+        "geoguessr.doc.help-live"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Play ranges from one person and one against one to teams of friends in team duels, and a live challenge for up to a hundred people with one paying host.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-team", "geoguessr.doc.help-live"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The store listing names messages and chat, and emotes for use in games are part of the top plan.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.store", "geoguessr.doc.help-elite"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Avatars and their borders are the main thing to personalise. Looks are bought with coins, some only with the top plan; the map can be drawn in two technical styles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-avatar", "geoguessr.doc.help-trouble"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The store lists twelve app languages. The related map quiz has its own language choice and offers questions in more than forty.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.store", "geoguessr.guest-landing.seterra"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A setting turns animations off, offered as a remedy for slow devices. The moving landing page has its own pause button.",
+      "quality": {
+        "rating": 3,
+        "reason": "Both controls exist, though nothing says the system preference is followed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.doc.help-trouble",
+        "geoguessr.guest-landing.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Escape opens the settings during a game. Further keys for moving and guessing were not described in the articles read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-trouble"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "One account works on web, Steam and phones and players meet across them, but the phone apps keep separate levels and miss some features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-platforms", "geoguessr.doc.help-steam"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Guest accounts were ended with the change to email codes, so there is no guest progress to keep.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-login"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A wrong address shows a compass and says the page is missing, with only sign up and sign in to go on. Help articles name current faults openly, and a player can report a broken round to win back lost rating.",
+      "quality": {
+        "rating": 3,
+        "reason": "Honest help pages, but the missing page offers a visitor no way back except the logo."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.doc.help-chrome",
+        "geoguessr.doc.help-issue",
+        "geoguessr.sign-up.missing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "Help articles name current faults openly, such as black screens in two browser versions with a workaround, and a player can report a broken round to win back lost rating.",
+          "reason": "An unknown address was opened."
+        }
+      ]
+    },
+    {
+      "id": "geoguessr.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Unfinished single games can be continued from a list. For duels the help offers a report and a possible rating refund after a fault, not a way back in.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-ongoing", "geoguessr.doc.help-issue"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Street scenes and maps are heavy: the help explains lighter map drawing and turning off animation for slow devices, and lists black screens in recent browsers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.help-trouble", "geoguessr.doc.help-chrome"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Wide pages use full-screen art with large type. The plan table fits its ticks and prices in one view, and the help site uses two columns.",
+      "quality": {
+        "rating": 4,
+        "reason": "Strong art direction without losing the main action."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.modes",
+        "geoguessr.plans.pricing",
+        "geoguessr.plans.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "In duels the first guess starts a fifteen second limit for the other player, so a pin can be placed and moved before it is confirmed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["geoguessr.doc.help-trouble"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A challenge link lets others play the same five places and compare scores. A picture or text made for sharing a result was not described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["geoguessr.doc.home", "geoguessr.doc.help-daily"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.live-spectating",
+      "feature": "live-spectating",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the articles on duels, parties, live challenges and ranked play; none describes watching a game without taking part.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.doc.help-live",
+        "geoguessr.doc.help-ranked",
+        "geoguessr.doc.help-team"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Single play is a score against the map, and every duel described is against people.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "geoguessr.doc.help-multiplayer",
+        "geoguessr.doc.help-ranked"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.puzzle-completion-feedback",
+      "feature": "puzzle-completion-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A finished map quiz gives share right, time, mode and date. Play again and Review follow; Review asks only for the places missed at the first try. The map is coloured by number of tries.",
+      "quality": {
+        "rating": 5,
+        "reason": "The best next step after mistakes seen in this base: one press turns them into a fitting short round."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.continent-quiz.finished",
+        "geoguessr.continent-quiz.review"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Seen in the map quiz side of the site, not in the main game."
+      ],
       "history": []
     }
   ],
@@ -454,30 +2222,191 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": []
+    },
+    {
+      "id": "geoguessr.flow.see-the-price",
+      "journey": "first-game-as-guest",
+      "title": "Find out what can be played for free",
+      "objective": "Decide whether to sign up.",
+      "game": null,
+      "features": ["guest-play", "paywall-timing", "paid-tier"],
+      "preconditions": [],
+      "entryPoints": ["The landing page or the free play address."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open the landing page",
+          "result": "A pitch, a sign-up button and code boxes appear",
+          "evidence": ["geoguessr.guest-landing.landing"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the free play page",
+          "result": "One card can be played after signing up, the others need a subscription",
+          "evidence": ["geoguessr.plans.free"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the plans",
+          "result": "Three plans are compared row by row with prices",
+          "evidence": ["geoguessr.plans.pricing"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the clubs page",
+          "result": "The sign-in form appears",
+          "evidence": ["geoguessr.plans.clubs"]
+        }
+      ],
+      "branches": [],
+      "completion": "The visitor knows that the free part is one daily challenge and needs an account.",
+      "recovery": [],
+      "strengths": ["Labels tell what is paid before sign-up."],
+      "friction": ["No street scene can be tried first."],
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.landing",
+        "geoguessr.plans.free",
+        "geoguessr.plans.pricing",
+        "geoguessr.plans.clubs"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.flow.continent-quiz",
+      "journey": "solve-a-puzzle",
+      "title": "Finish a short map quiz without an account",
+      "objective": "Choose, solve and move on from a quiz.",
+      "game": null,
+      "features": ["guest-play", "puzzle-completion-feedback"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the quiz of the seven continents.",
+          "result": "A card over the map offers pin or type mode and one start button.",
+          "evidence": ["geoguessr.continent-quiz.start"]
+        },
+        {
+          "actor": "guest",
+          "action": "Answers all seven, some after several tries.",
+          "result": "A card gives share right, time, mode and date with play again, review and save, beside three further quizzes.",
+          "evidence": ["geoguessr.continent-quiz.finished"]
+        }
+      ],
+      "branches": [],
+      "completion": "The quiz is finished and scored without an account.",
+      "recovery": [],
+      "strengths": [
+        "Seven questions take under half a minute, and the next quizzes are one press away."
+      ],
+      "friction": [
+        "Saving the score is the brightest button and needs an account.",
+        "Ads frame the map."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.continent-quiz.start",
+        "geoguessr.continent-quiz.finished"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.flow.review-missed",
+      "journey": "review-a-game",
+      "title": "Repeat only what was missed",
+      "objective": "Learn from the mistakes of a finished quiz.",
+      "game": null,
+      "features": ["puzzle-completion-feedback", "game-analysis"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Presses Review on the finished card.",
+          "result": "A new round starts at once with only the places not found at the first try; known ones are darker.",
+          "evidence": ["geoguessr.continent-quiz.review"]
+        }
+      ],
+      "branches": [],
+      "completion": "The player practises only the gaps.",
+      "recovery": [],
+      "strengths": [
+        "Turns a poor score straight into fitting practice, free and without an account."
+      ],
+      "friction": ["The button is pale and does not say what it does."],
+      "verification": "verified",
+      "evidence": ["geoguessr.continent-quiz.review"],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.flow.sign-up-entry",
+      "journey": "create-account",
+      "title": "Reach the sign-up choices",
+      "objective": "Move from visitor to a kept identity.",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the sign-up page.",
+          "result": "A page with Google, Apple, Facebook and email and a link for existing accounts.",
+          "evidence": ["geoguessr.sign-up.signup"]
+        }
+      ],
+      "branches": [],
+      "completion": "The methods are visible; none was used.",
+      "recovery": [],
+      "strengths": ["Four choices on one calm page."],
+      "friction": [
+        "The page does not repeat what an account gives, or what stays free."
+      ],
+      "verification": "verified",
+      "evidence": ["geoguessr.sign-up.signup"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No method was chosen."]
     }
   ],
   "gaps": [
     {
       "id": "geoguessr.gap.party-pages",
-      "subject": "Party lobby, party join, duels, challenges and in-game presentation were not captured",
+      "subject": "Party, duel, challenge and game pages",
       "reason": "robots-disallowed",
-      "detail": "The site disallows automated visits to party, duel, challenge, game and play paths, so the flows that make this product notable stay unobserved.",
+      "detail": "The site disallows automated visits to party, duel, challenge, results and game paths, so the live behaviour of the modes that make this product notable stays unseen.",
       "features": [
-        "shared-room",
         "room-presence",
         "waiting-experience",
-        "motion-and-feedback",
-        "setup-presets"
+        "setup-presets",
+        "board-direct-manipulation",
+        "legal-move-guidance",
+        "rematch",
+        "disconnect-handling"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     },
     {
       "id": "geoguessr.gap.account-play",
-      "subject": "Daily challenge, plans and ranked play need an account or checkout",
+      "subject": "Signed-in screens and settings",
       "reason": "account-required",
-      "detail": "The main game is behind sign-up and plan selection is under a disallowed checkout path.",
-      "features": ["daily-puzzle", "streaks", "paid-tier", "quick-pairing"],
-      "recordedAt": "2026-12-21"
+      "detail": "The main game needs an account, and none was created. Help pages do not describe these points.",
+      "features": [
+        "move-help-in-play",
+        "sound-and-haptics",
+        "dark-appearance",
+        "turn-notifications",
+        "screen-reader-play",
+        "colour-independence",
+        "offline-play",
+        "voice-or-video",
+        "in-game-assistant"
+      ],
+      "recordedAt": "2026-12-22"
     }
   ]
 }

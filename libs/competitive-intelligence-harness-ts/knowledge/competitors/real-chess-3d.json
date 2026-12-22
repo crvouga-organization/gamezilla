@@ -1,0 +1,1067 @@
+{
+  "id": "real-chess-3d",
+  "name": "Real Chess 3D",
+  "url": "https://www.eivaagames.com",
+  "summary": "A chess app with a three dimensional board on a detailed table, four engine levels, tutorials and pass and play on one device. It has no online play.",
+  "category": "native-app",
+  "games": ["chess"],
+  "platforms": ["ios", "android", "macos"],
+  "priority": {
+    "relevance": 3,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "A widely used three dimensional chess board, with over 160,000 App Store ratings and 10 million Android downloads."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Check is explained by a red line from the attacking piece to the king.",
+    "Board, pieces, border, table and even the objects on the table can be changed one by one with an instant view.",
+    "Continue Game comes first on the start screen, with three save slots behind it.",
+    "One payment of 3.99 dollars removes ads; everything else is free.",
+    "The camera turns freely and can be locked."
+  ],
+  "weaknesses": [
+    "No online play of any kind.",
+    "Low camera angles hide squares behind tall pieces on a phone screen.",
+    "The clock on the table is not a usable time control.",
+    "The step from easy to normal is large, reviewers say.",
+    "Icons on the start screen have no labels."
+  ],
+  "evidence": [
+    {
+      "id": "real-chess-3d.store.1351939098.screen-1",
+      "title": "Game with the last move outlined",
+      "description": "A game seen from above on a wooden board with letters and numbers on the frame. Orange outlines mark the start and end square of the last move, and captured pieces stand on the table. Undo, camera and pause are round buttons at the lower left.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-4bca1db53df40944.webp",
+        "sha256": "4bca1db53df40944c4c4408a11fc003804302b34c8b5098ac7a4f80b5fb06c2a",
+        "dhash": "81cdccacc4ac84c0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-2",
+      "title": "Check shown by a red line",
+      "description": "The camera looks at the board from a corner. A red line and a pulsing red ring link the queen to the king it attacks. A chess clock on the table shows zeros.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-693dc3acc07a928a.webp",
+        "sha256": "693dc3acc07a928a7d16d2e37da5589f469d6dc5ba58c22ddca254a2033a5d0f",
+        "dhash": "c89078b44da999c9"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-3",
+      "title": "Start screen",
+      "description": "The start screen lies over a slow view of a table: Continue Game, Start New Game and Customize at the right, settings at the left, and small icons for information, a link, a bar chart and a trophy.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-4cf03f0a3b3572ae.webp",
+        "sha256": "4cf03f0a3b3572ae969ce9ff4fba49d026f6fa795b73f5d65a37e530fbdee7ba",
+        "dhash": "008083896705c9f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-4",
+      "title": "Selected piece",
+      "description": "The start position with light and black pieces seen from a corner. A blue outline marks the selected bishop, which has no free square. Only camera and pause are shown because no move can be undone yet.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-36be7ba1e3e1319d.webp",
+        "sha256": "36be7ba1e3e1319d25c581fd533b6485783d7ca922d78a5d964ea38611289d4c",
+        "dhash": "2866e3783898d8e1"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-5",
+      "title": "Another board and piece set",
+      "description": "A middle game close to the board, with a different dark frame and rust coloured pieces. The last move is outlined in orange and the captured pieces stand beside the board.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-dfb5473a90e0983d.webp",
+        "sha256": "dfb5473a90e0983dd8a1e8ea42a0e4de691bd1c121f9849f9382c863e9314c66",
+        "dhash": "80c00a68693993c5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-6",
+      "title": "Customise the table",
+      "description": "The customise screen shows the entire table. Buttons change pieces, checkers, border and table; two ticks switch board numbering and the objects on the table on or off.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-cc7688e275cbfc9c.webp",
+        "sha256": "cc7688e275cbfc9c9eacc2eacbafc33769cc8507e55f8d783e724271f35980ed",
+        "dhash": "c5c494c4bcb6ae36"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-7",
+      "title": "Possible squares in green",
+      "description": "A low close view along the board with yellow wooden pieces. Green squares mark where the selected piece may go and a blue outline marks the piece.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-e65231b7ed009dfc.webp",
+        "sha256": "e65231b7ed009dfc8be11679e35bb780cf2b25ef73a41ca178e7b7a4a68db300",
+        "dhash": "84802134b55412a2"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.store.1351939098.screen-8",
+      "title": "View from the dark side",
+      "description": "The board turned to the dark side with grey pieces in front. A blue outline marks a selected piece and the chess clock on the table reads zero.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/real-chess-3d-05aea4508bb355f1.webp",
+        "sha256": "05aea4508bb355f1bff623d04dab435fbc22698b1764de308bf79658a4d62128",
+        "dhash": "c0f86e7878791396"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "real-chess-3d.doc.app-store",
+      "title": "App Store listing and version history",
+      "description": "Description, price of removing ads and release notes up to version 1.38 of October 2026.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "real-chess-3d.doc.reviews",
+      "title": "App Store reviews",
+      "description": "Featured user reviews about the board, engine levels, music and ads.",
+      "url": "https://apps.apple.com/us/app/id1351939098",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Featured reviews are chosen by the store and are individual opinions."
+      ]
+    },
+    {
+      "id": "real-chess-3d.doc.google-play",
+      "title": "Google Play listing and reviews",
+      "description": "Android listing with more than 10 million downloads and user reviews on camera, undo and a flat view.",
+      "url": "https://play.google.com/store/apps/details?id=com.eivaagames.RealChess3DFree&hl=en_US&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "real-chess-3d.doc.website",
+      "title": "Product page",
+      "description": "Company page with features, platforms and release date.",
+      "url": "https://www.eivaagames.com/games/real-chess-3d/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "real-chess-3d.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Covers all games of the company: no account needed, progress kept on the device, optional leaderboards in some games, and advertising.",
+      "url": "https://www.eivaagames.com/company/privacy-policy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "real-chess-3d.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One person can play a full game against the engine, called CPU in the listing, without any connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.store.1351939098.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "There are four levels. Reviewers name easy, normal, medium and hard and describe a sharp step after easy, where the engine starts to look ahead.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store", "real-chess-3d.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.pass-and-play.chess",
+      "feature": "pass-and-play",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Pass n Play lets two people share the device. The same rotating camera serves both sides of the board.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.store.1351939098.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.quick-pairing.chess",
+      "feature": "quick-pairing",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing offers two modes only: against the engine and passing the device. No online play is described on any store or on the company page.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.doc.google-play",
+        "real-chess-3d.doc.website"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "A friend can only join on the same device, since Pass n Play is the only mode for two people.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "An undo button appears once a move has been made. No hint is offered, and a reviewer asked for an assistant that suggests moves.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-1",
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Continue Game is the first button on the start screen and opens the last game. Three save slots keep separate games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-3",
+        "real-chess-3d.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Three large buttons cover playing and customising, a gear opens the settings and four small unlabelled icons hold the rest. During a game a pause button leads back.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-3",
+        "real-chess-3d.store.1351939098.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Start New Game is one press from the opening screen, but the choice between the engine, a friend and four levels follows and is not pictured.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.store.1351939098.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Pieces, squares, border and table are chosen separately, and board numbering and table objects can be switched off. The result is seen at once on the real table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-6",
+        "real-chess-3d.store.1351939098.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Touching a piece outlines it in blue and paints the squares it can reach in green. A piece without a move gets only the blue outline.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-7",
+        "real-chess-3d.store.1351939098.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The last move is outlined in orange on both squares, a check is drawn as a red line from attacker to king, and captured pieces line up beside the board. The speed of moving pieces has a slider.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-1",
+        "real-chess-3d.store.1351939098.screen-2",
+        "real-chess-3d.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Moves are made by tapping a piece and then its target. The camera turns freely by hand and can be locked, which release notes added after players moved it by accident. Dragging a piece is not mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A Learn Chess section teaches the moves in several interactive tutorials. It was added together with the save slots.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The tutorials are described as covering moves and strategies, but no course, levels or progress are mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Relaxing background music is part of the feature list and can be switched on or off according to reviewers, who praise it often.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store", "real-chess-3d.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A trophy icon and a bar chart icon stand on the start screen. What they open is not shown or described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.store.1351939098.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The meaning of the two icons is inferred from their shape."
+      ],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The privacy policy says the games work without an account or personal details, so play starts at once.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The company's games are designed to run without creating an account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Progress and preferences are kept to run the game and are not sent to the company's servers, apart from optional leaderboards in some of its games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The policy covers all games of the company and does not single out this one."
+      ],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Both modes run on the device: the engine and the shared board need no connection according to the described features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store", "real-chess-3d.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The listing does not use the word offline; it follows from local modes and local storage."
+      ],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Three save slots and Continue Game bring a player back to an interrupted game. Whether every move is saved by itself is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.store.1351939098.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Apps exist for iPhone and iPad, Android with over 10 million downloads, and a Mac version for 3.99 dollars. The Android listing also names Windows.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.doc.google-play",
+        "real-chess-3d.doc.website"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "English is the only language given by the App Store, and all pictured buttons are in English.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.store.1351939098.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The free version contains ads. An Android reviewer says that they never disturb a game, while a reviewer on iPhone met ads that would not close.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "real-chess-3d.doc.google-play",
+        "real-chess-3d.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "One payment of 3.99 dollars removes the ads. No other purchase is listed: pieces, boards and levels are not sold.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Levels, tutorials and custom boards are part of the free feature list, so the only paid step is removing ads.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The board can be viewed again after the end of a game since an update. Stepping through the moves is not mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The game is played with the phone held sideways. Three small round buttons sit at the edge; in low camera angles front pieces hide squares behind them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-1",
+        "real-chess-3d.store.1351939098.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "A digital clock lies on the table but shows zeros in every picture, and the listing names no time setting. It seems to be decoration.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-2",
+        "real-chess-3d.store.1351939098.screen-8",
+        "real-chess-3d.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The role of the clock is an inference."],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A flat board is available besides the three dimensional one according to two reviewers, which helps to recognise pieces by shape. Selected, possible and last squares differ mainly by colour.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "real-chess-3d.doc.reviews",
+        "real-chess-3d.doc.google-play",
+        "real-chess-3d.store.1351939098.screen-1",
+        "real-chess-3d.store.1351939098.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The feature list and release notes name undo, saving and viewing the final board, but no review or evaluation of a finished game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "real-chess-3d.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Only standard chess is described on the stores and the product page.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["real-chess-3d.doc.app-store", "real-chess-3d.doc.website"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "real-chess-3d.flow.customize",
+      "journey": "customize-board",
+      "title": "Change pieces, board and table",
+      "objective": "Build a set that looks right.",
+      "game": "chess",
+      "features": ["board-appearance"],
+      "preconditions": [],
+      "entryPoints": ["Customize on the start screen."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press Customize on the start screen.",
+          "result": "The whole table is shown with buttons around it.",
+          "evidence": [
+            "real-chess-3d.store.1351939098.screen-3",
+            "real-chess-3d.store.1351939098.screen-6"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press the button for pieces, squares, border or table.",
+          "result": "That part changes on the table in view.",
+          "evidence": ["real-chess-3d.store.1351939098.screen-6"]
+        },
+        {
+          "actor": "player",
+          "action": "Tick or clear board numbering and table objects.",
+          "result": "Letters, numbers and objects appear or vanish.",
+          "evidence": ["real-chess-3d.store.1351939098.screen-6"]
+        },
+        {
+          "actor": "player",
+          "action": "Return and play.",
+          "result": "Games use the chosen set, as pictures with other pieces and frames show.",
+          "evidence": ["real-chess-3d.store.1351939098.screen-5"]
+        }
+      ],
+      "branches": [
+        "During a game a camera button changes the view, and settings hold the speed of the pieces."
+      ],
+      "completion": "The set is used in the next game.",
+      "recovery": [],
+      "strengths": [
+        "Four parts are changed on one screen on the real table, so there is no guessing from small samples."
+      ],
+      "friction": [
+        "Whether the look can be changed during a game is not shown."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.store.1351939098.screen-3",
+        "real-chess-3d.store.1351939098.screen-5",
+        "real-chess-3d.store.1351939098.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "real-chess-3d.flow.continue",
+      "journey": "resume-unfinished",
+      "title": "Continue a saved game",
+      "objective": "Return to a game after closing the app.",
+      "game": "chess",
+      "features": ["resume-prompt", "reconnect-recovery"],
+      "preconditions": ["A game that was left unfinished."],
+      "entryPoints": ["Start screen."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the app again.",
+          "result": "Continue Game is the first of three large buttons.",
+          "evidence": ["real-chess-3d.store.1351939098.screen-3"]
+        },
+        {
+          "actor": "player",
+          "action": "Press it.",
+          "result": "The last game opens again; three slots can hold separate games.",
+          "evidence": [
+            "real-chess-3d.store.1351939098.screen-3",
+            "real-chess-3d.doc.app-store"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "Play goes on from the saved position.",
+      "recovery": [],
+      "strengths": ["Resuming stands above starting anew."],
+      "friction": ["Whether each move is saved by itself is not stated."],
+      "verification": "documented",
+      "evidence": [
+        "real-chess-3d.doc.app-store",
+        "real-chess-3d.store.1351939098.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "real-chess-3d.gap.people",
+      "subject": "Contact with other people",
+      "reason": "native-app-only",
+      "detail": "All public pages describe local play. The installed app would have to be checked to rule these out.",
+      "features": [
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "disconnect-handling",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "leaderboards",
+        "skill-rating",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "in-game-chat",
+        "turn-notifications",
+        "premove-or-queue",
+        "shareable-result"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "real-chess-3d.gap.inside-app",
+      "subject": "Details only visible in the installed app",
+      "reason": "native-app-only",
+      "detail": "The eight pictures and public texts do not show these points.",
+      "features": [
+        "onboarding-guidance",
+        "guest-to-account-carryover",
+        "global-search",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "computer-personalities",
+        "rematch",
+        "draw-resign-abort",
+        "game-history",
+        "personal-statistics",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "dark-appearance",
+        "keyboard-play",
+        "screen-reader-play",
+        "reduced-motion",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "move-confirmation",
+        "board-annotation",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "real-chess-3d.gap.computer-setup",
+      "subject": "Choosing the opponent and level after Start New Game",
+      "reason": "native-app-only",
+      "detail": "No picture or text shows the screens between the start button and the board, so a flow for playing the computer could not be described.",
+      "features": [],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 164932,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

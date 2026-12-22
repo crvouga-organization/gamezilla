@@ -151,6 +151,14 @@ export const OBS_PROMETHEUS_USER = new Secret({
   validate: (i) => validateNonEmpty(i, Name.prometheusUser),
 });
 
+export const CLOUDFLARE_ANALYTICS_TOKEN = new Secret({
+  name: Name.cloudflareAnalyticsToken,
+  hint: `Read-only Cloudflare usage token for the measured cost check. ${PROVISIONED}`,
+  optional: true,
+  managedBy: 'tofu',
+  validate: (i) => validateNonEmpty(i, Name.cloudflareAnalyticsToken),
+});
+
 export const OBS_TEMPO_TOKEN = new Secret({
   name: Name.tempoToken,
   hint: `Read-only token (traces, logs and metrics) for agent and health queries. ${PROVISIONED}`,

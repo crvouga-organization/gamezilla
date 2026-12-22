@@ -108,6 +108,7 @@
   }
   & :global([data-phase="rematch-available"])::after {
     content: "";
+    order: -1;
     padding-inline: var(--ui-space-1);
     border-inline: 1px solid transparent;
     flex: 1 1 0;
@@ -186,6 +187,14 @@
     .row {
     & :global(.btn[data-kind="board-tool"]) {
       flex: 0 0 4rem;
+    }
+    &
+      :global([data-phase])
+      > :global(
+        .btn:not([data-kind="board-tool"]):not([data-bar-overflow="true"])
+      ) {
+      order: -1;
+      flex: 1 1 0;
     }
     &:has(:global(.btn[data-has-icon="true"]))
       :global(.btn:not([data-has-icon="true"])) {

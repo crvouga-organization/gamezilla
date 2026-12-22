@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test';
+import { DEFAULT_CANARY_POLICY } from '@libs/infra-server-ts/canary';
+import { sha256 } from '@libs/infra-server-ts/cloudflare-wire';
 import { type PromotePorts, promote } from '@libs/infra-server-ts/promote';
-import { CANARY_VISIBILITY_DELAYS_MS } from '@libs/infra-server-ts/release-health';
+import {
+  CANARY_VISIBILITY_DELAYS_MS,
+  MANIFEST_PATH,
+} from '@libs/infra-server-ts/release-health';
+import { healthy } from '@libs/infra-server-ts/rollback';
 import { REQUEST, world } from './promotion-world.ts';
 
 for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {
@@ -45,5 +51,70 @@ for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {
           : 1
     );
     expect(w.posts).toHaveLength(mode === 'transient' ? 2 : 1);
+  });
+}
+
+const releaseManifest = (commit: string) =>
+  JSON.stringify({
+    schemaVersion: 1,
+    scope: 'release',
+    commit,
+    algorithm: 'sha256',
+    files: [],
+  });
+
+function propagation(
+  respond: (elapsedMs: number) => Response,
+  canary = DEFAULT_CANARY_POLICY
+) {
+  const w = world({ relation: 'ahead' });
+  let clock = 0;
+  let splitAt = 0;
+  const sleep = async (ms: number) => {
+    clock += ms;
+  };
+  const ports: PromotePorts = {
+    ...w.ports,
+    sleep,
+    now: () => clock,
+    probe: async (url, timeoutMs, headers) => {
+      if (w.posts.length === 0) splitAt = clock;
+      if (!headers || !url.includes(MANIFEST_PATH)) return true;
+      return healthy(url, timeoutMs, headers, {
+        send: async () => respond(clock - splitAt),
+        report: () => undefined,
+        now: () => clock,
+        sleep,
+      });
+    },
+  };
+  const manifest = sha256(releaseManifest(REQUEST.commit));
+  return { w, run: () => promote(ports, { ...REQUEST, manifest, canary }) };
+}
+
+// regression: canary-judged-before-version-propagated
+test('a version that takes 14 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 14_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
+for (const [fault, response] of [
+  [
+    'keeps serving the old release',
+    () => new Response(releaseManifest('c'.repeat(40))),
+  ],
+  ['answers with an error', () => new Response('', { status: 500 })],
+] as const) {
+  test(`a candidate that ${fault} is rolled back before any full switch`, async () => {
+    const { w, run } = propagation(response);
+    await expect(run()).rejects.toThrow('failed canary');
+    expect(w.posts).toHaveLength(2);
+    expect(w.live()).toBe(REQUEST.previous);
   });
 }

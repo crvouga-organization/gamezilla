@@ -1,0 +1,1071 @@
+{
+  "id": "hearts-plus",
+  "name": "Hearts+",
+  "url": "http://astarsoftware.com",
+  "summary": "A long-running hearts app with solo play against computer opponents and online ranked or casual games, plus achievements, statistics and chat, supported by advertising.",
+  "category": "native-app",
+  "games": ["hearts"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "One of the few popular hearts apps with both solo and rated online play; about 96,000 iOS ratings at 4.8 stars."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Solo and online play sit side by side as two large buttons on one home screen.",
+    "Three card slots and a dimmed Pass button make the passing step unmistakable.",
+    "The rating method and its penalties are explained in plain help text.",
+    "Achievements are grouped with progress shown for each medal and each set.",
+    "Chat offers six one-press replies and can be turned off in place."
+  ],
+  "weaknesses": [
+    "Reviews tie advertisements that cannot be closed to being removed from rated games.",
+    "Ad removal is rented by the day, week or month, up to 99.99 US dollars a year for VIP.",
+    "Rule options seem to be limited to solo play.",
+    "English is the only language.",
+    "No accessibility support is declared on the App Store."
+  ],
+  "evidence": [
+    {
+      "id": "hearts-plus.store.398890666.screen-1",
+      "title": "Hearts+, store screenshot 1",
+      "description": "A wide table drawn in perspective: three played cards in the middle, name plates with avatar and point count around it, and a fanned hand in which only the spades that follow suit stay white.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-plus-9bda7baf56e57158.webp",
+        "sha256": "9bda7baf56e571587bb5e2112020eede8507812a357e4b31eca2900145e0524f",
+        "dhash": "b0f0d0f0e8ecf8b8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-plus.store.398890666.screen-2",
+      "title": "Hearts+, store screenshot 2",
+      "description": "The home screen offers two large picture buttons, Single Player and Multi Player, flanked by Statistics, Achievements, Help and Options.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-plus-401bbe6ab4861744.webp",
+        "sha256": "401bbe6ab4861744fb72535e17a7e07df419ab94f4d9d9fd745c649b6f4cf19a",
+        "dhash": "90f1e4e8ccccc894"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-plus.store.398890666.screen-3",
+      "title": "Hearts+, store screenshot 3",
+      "description": "Passing: three large slots over the table, two already filled, a line saying to pick three cards for the left, and a Pass button that is still faint. A chat icon sits in the corner.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-plus-9c921cb3e3a14b3a.webp",
+        "sha256": "9c921cb3e3a14b3a52903ad7c56124518148fb167434c74c2d06ce847b58e867",
+        "dhash": "b1e8d0f2f2f2e0d6"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-plus.store.398890666.screen-4",
+      "title": "Hearts+, store screenshot 4",
+      "description": "An achievements page grouped into Mastery and Elite, each with a percentage complete; medals have progress bars and some show a padlock.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "profile",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-plus-40351c479e597f03.webp",
+        "sha256": "40351c479e597f03082f091b7a7343ee0fab2f752dbe4e5fc5c7d8862a9fb1f4",
+        "dhash": "939a9aa620200aaa"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-plus.store.398890666.screen-5",
+      "title": "Hearts+, store screenshot 5",
+      "description": "A chat overlay during an online hand with a message box, six ready-made replies down the side and a Turn Off Chat button; a small hand and the dimmed table remain visible behind.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-plus-0bbb928ea07b8110.webp",
+        "sha256": "0bbb928ea07b81107920397bc3a5841a55b01ac882080f235531f026502a8c4f",
+        "dhash": "919b839bacead8f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-plus.doc.app-store",
+      "title": "App Store listing",
+      "description": "The App Store page for version 2026.20: online and solo play, achievements, tutorial, autosave, Game Center, release notes and recent player reviews.",
+      "url": "https://apps.apple.com/us/app/id398890666",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Feature text is the publisher speaking; the reviews are individual opinions."
+      ]
+    },
+    {
+      "id": "hearts-plus.doc.google-play",
+      "title": "Google Play listing",
+      "description": "The Google Play page: ranked and casual online games, offline computer players, statistics, achievements, rule and deck options, and reviews with developer replies about advertising.",
+      "url": "https://play.google.com/store/apps/details?id=com.astarsoftware.hearts&hl=en&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-plus.doc.help",
+      "title": "In-app help text on the support site",
+      "description": "The help content of the app: rules, moon scoring variants, answers on random deals, rating calculation, leaving early and disconnection, community rules, and achievement names in the credits.",
+      "url": "https://astarsoftware.com/supportdetail.php?package=com.astarsoftware.heartslite&group=hearts&platform=ios",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The rules text says it is largely taken from a public encyclopedia, so it does not prove which variants the app offers."
+      ]
+    },
+    {
+      "id": "hearts-plus.doc.community",
+      "title": "Community policy",
+      "description": "Rules for player names and conduct, the penalties for breaking them, and the in-game Report Abuse feature.",
+      "url": "https://astarsoftware.com/community",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-plus.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Covers multiplayer accounts, deleting one from inside the app, retained tokens and rating, and friend data from a linked social account.",
+      "url": "https://astarsoftware.com/privacy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "hearts-plus.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Solo play against computer opponents works offline and needs no account; an account is created only for multiplayer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play", "hearts-plus.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A simple tutorial is offered to bring beginners into a game quickly.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Multiplayer uses its own account with a user profile, and friends can be found by linking a social media account. The account is deleted from an Account page inside multiplayer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.privacy", "hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Tokens and rating are stored with the multiplayer account and come back when an account is recreated; nothing is said about solo statistics or preferences following a player.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One home screen holds everything: two large buttons for single and multiplayer, with Statistics, Achievements, Help and Options at the sides.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games are saved automatically so a phone call does not lose a hand; how the game is offered back is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Solo games save themselves. Online, the help text tells a disconnected player to wait for the system to remove them, which carries no penalty or ban, while leaving by hand may.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.computer-opponent.hearts",
+      "feature": "computer-opponent",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Offline play against three computer opponents is one of the two main modes; the help text says each plays only for itself.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.google-play",
+        "hearts-plus.store.398890666.screen-2",
+        "hearts-plus.doc.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.computer-personalities.hearts",
+      "feature": "computer-personalities",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Computer opponents have names and picture avatars such as Shark, Watson and Queenpin; no dialogue or styles are shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.invite-by-link.hearts",
+      "feature": "invite-by-link",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Playing online with friends is advertised and friends can be found through a linked social account; no link or code invitation is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.invite-without-account.hearts",
+      "feature": "invite-without-account",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Online play, including with friends, happens under a multiplayer account that the player creates on opening multiplayer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.private-game.hearts",
+      "feature": "private-game",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Relaxed casual games with friends are listed beside ranked games, but whether a table can be closed to strangers is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.quick-pairing.hearts",
+      "feature": "quick-pairing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Online play against real people in ranked or casual games is a main mode, reached by the Multi Player button on the home screen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.google-play",
+        "hearts-plus.store.398890666.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.skill-based-pairing.hearts",
+      "feature": "skill-based-pairing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The publisher says its rating system makes for fair competition and forbids manipulating matching; it does not say how close ratings must be.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play", "hearts-plus.doc.community"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.disconnect-handling.hearts",
+      "feature": "disconnect-handling",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A computer player replaces someone who leaves. Leaving early never earns points and can cost more than an ordinary loss; being removed after a lost connection does not lead to a ban.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Several 2026 reviews say advertisements that will not close cause removals and rating loss."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.draw-resign-abort.hearts",
+      "feature": "draw-resign-abort",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A player can leave a rated game, forfeits any win its replacement earns, and may lose extra points; no resign or draw option is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Friends come from a linked social account and can be played online; Game Center is supported on iOS.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.privacy", "hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Players make their own multiplayer profile, free of charge, with a name and avatar shown at the table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.google-play",
+        "hearts-plus.store.398890666.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A Report Abuse feature in the help menu, name and conduct rules, and penalties from warnings to account closure protect players; chat can be switched off at the table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.community",
+        "hearts-plus.store.398890666.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Rated games use a modified Elo system: beating a stronger player pays slightly more, and changes are rounded on screen. Leaving early never gains points.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Android listing speaks of ranks to climb toward first place, and the iOS app supports Game Center; no leaderboard screen was seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play", "hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.unrated-choice.hearts",
+      "feature": "unrated-choice",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Ranked matches and casual low-stakes games are offered as separate kinds of online play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Statistics has its own button on the home screen and is advertised as advanced and free.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.store.398890666.screen-2",
+        "hearts-plus.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Medals are sorted into Mastery and Elite sets with a percentage for each set and a progress bar for each medal; names in the credits include Moon Shooter, Ace Hater and Night Owl.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.store.398890666.screen-4",
+        "hearts-plus.doc.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A How to Play page in the help menu covers passing, following suit, broken hearts and two ways to score the moon, and a tutorial teaches the first game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help", "hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Card decks can be changed among many options and settings, according to the Android listing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Online tables have typed chat plus six one-press replies, and a Turn Off Chat button in the same panel.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.legal-move-guidance.hearts",
+      "feature": "legal-move-guidance",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Cards that do not follow suit are greyed in the fan while playable ones stay white.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.card-passing.hearts",
+      "feature": "card-passing",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Chosen cards move into three large slots over the table, a sentence names the direction, and the Pass button stays faint until all three are filled.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.trick-visibility.hearts",
+      "feature": "trick-visibility",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Played cards lie in front of their seats and each name plate shows one point counter; no last-trick view appears in the store images.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.store.398890666.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.hearts-rule-options.hearts",
+      "feature": "hearts-rule-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Options include the jack of diamonds rule and other classic rule settings. The help text explains adding 26 to others or subtracting it from yourself, and a shooter's choice.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Reviews say subtracting 26 and the jack rule are missing online, so the choices seem to apply to solo games."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.player-counts.hearts",
+      "feature": "player-counts",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Hearts is played with four seats; no three-player, larger or team game is listed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.google-play",
+        "hearts-plus.store.398890666.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The App Store lists English as the only language.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Solo games need no connection, a point one reviewer recommends as a way around the advertising.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.google-play", "hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free on iPhone and iPad since 2010 (iOS 16 or later) and on Android and Windows through Google Play; updated almost monthly, with 4.8 stars from about 96,000 iOS ratings.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The store images show a sideways table drawn in perspective, with the lower part of the hand cut off by the screen edge and ranks at the top corner of each card.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.store.398890666.screen-1",
+        "hearts-plus.store.398890666.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither store page nor the help text names any accessibility feature.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Many 2026 reviews report one to four full-screen advertisements between hands; when one will not close, online players are removed for being slow and lose rating. The developer answers by asking for screenshots.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Rests on individual public store reviews and was not reproduced here."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The App Store lists VIP membership at 2.99 US dollars a week, 9.99 a month or 99.99 a year; time-limited ad removal at 1.99 for a day, 3.99 for seven days or 9.99 for thirty; and tokens at 25 for 0.99, 100 for 2.99 or 500 for 9.99.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "What VIP adds beyond removing advertising is not described on the page. A reviewer says an earlier one-time removal purchase is no longer honoured."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The help text tells a player who suspects a lost connection to wait and let the system disconnect them, because leaving by hand can be punished.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.clock-options.hearts",
+      "feature": "clock-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Online games remove players who take too long, as several reviews describe; no length of turn and no choice of clock is published.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Rests on individual public store reviews and was not reproduced here."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-plus.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Solo and online play are advertised as free. Tokens are sold and reviewers speak of losing tokens when removed from an online game, so competitive entry appears to be metered.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["hearts-plus.doc.app-store", "hearts-plus.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The token rules are not published; this rests on the price list and reviews."
+      ],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "hearts-plus.flow.solo-hand",
+      "journey": "play-computer",
+      "title": "Play a solo hand",
+      "objective": "Play Hearts against three computer players.",
+      "game": "hearts",
+      "features": ["computer-opponent", "card-passing", "legal-move-guidance"],
+      "preconditions": [],
+      "entryPoints": ["Home screen."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press Single Player on the home screen.",
+          "result": "It is one of two large picture buttons.",
+          "evidence": ["hearts-plus.store.398890666.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Pick three cards.",
+          "result": "They move into three slots over the table and a line names the direction.",
+          "evidence": ["hearts-plus.store.398890666.screen-3"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Pass.",
+          "result": "The button is faint until three cards are chosen.",
+          "evidence": ["hearts-plus.store.398890666.screen-3"]
+        },
+        {
+          "actor": "player",
+          "action": "Play a card in turn.",
+          "result": "Cards that follow suit stay white and the others are grey; name plates count the points.",
+          "evidence": ["hearts-plus.store.398890666.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Repeat until the hand is over.",
+          "result": "Passing turns left, right and across, and is skipped in the fourth hand in the common form.",
+          "evidence": ["hearts-plus.doc.help"]
+        }
+      ],
+      "branches": [],
+      "completion": "The player with the fewest points at the end wins. The result screen is not pictured.",
+      "recovery": ["Games are saved by themselves."],
+      "strengths": [
+        "No account or connection is needed.",
+        "The slots make plain how many cards are missing."
+      ],
+      "friction": [],
+      "verification": "documented",
+      "evidence": [
+        "hearts-plus.doc.help",
+        "hearts-plus.store.398890666.screen-1",
+        "hearts-plus.store.398890666.screen-2",
+        "hearts-plus.store.398890666.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "hearts-plus.flow.lost-connection",
+      "journey": "resume-unfinished",
+      "title": "Lose the connection online",
+      "objective": "Leave a rated game without a penalty.",
+      "game": "hearts",
+      "features": ["disconnect-handling", "reconnect-recovery", "skill-rating"],
+      "preconditions": ["A multiplayer account."],
+      "entryPoints": ["An online game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Notice that an online game has stopped.",
+          "result": "The help text asks for patience.",
+          "evidence": ["hearts-plus.doc.help"]
+        },
+        {
+          "actor": "player",
+          "action": "Wait instead of leaving.",
+          "result": "The system removes the player by itself, without a ban.",
+          "evidence": ["hearts-plus.doc.help"]
+        },
+        {
+          "actor": "system",
+          "action": "Seat a computer player in the empty place.",
+          "result": "The others can finish the game.",
+          "evidence": ["hearts-plus.doc.help"]
+        }
+      ],
+      "branches": [
+        "Leaving by hand earns no points even when the replacement wins, and may cost more than a loss."
+      ],
+      "completion": "The game is over for the absent player. A way back into the same game is not described.",
+      "recovery": [],
+      "strengths": ["The table goes on for the other three."],
+      "friction": [
+        "The right reaction has to be known from a help page, because leaving by hand can be penalised."
+      ],
+      "verification": "documented",
+      "evidence": ["hearts-plus.doc.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Steps come from the help pages of the publisher; the app was not run."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "hearts-plus.gap.app-screens",
+      "subject": "First launch, options, statistics, results and other states inside the app.",
+      "reason": "native-app-only",
+      "detail": "The product exists only as an app. Store images show the home screen, passing, play, chat and achievements; the remaining screens are neither pictured nor described in the help text.",
+      "features": [
+        "time-to-first-move",
+        "guest-to-account-carryover",
+        "global-search",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "computer-difficulty",
+        "pass-and-play",
+        "move-help-in-play",
+        "correspondence-play",
+        "replay-viewer",
+        "shareable-result",
+        "game-history",
+        "structured-lessons",
+        "game-analysis",
+        "plain-language-review",
+        "in-game-assistant",
+        "daily-puzzle",
+        "streaks",
+        "sound-and-haptics",
+        "dark-appearance",
+        "turn-notifications",
+        "keyboard-play",
+        "colour-independence",
+        "reduced-motion",
+        "perceived-load-speed",
+        "wide-layout",
+        "board-direct-manipulation",
+        "move-confirmation",
+        "motion-and-feedback",
+        "premove-or-queue",
+        "rule-variants"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "hearts-plus.gap.online-tables",
+      "subject": "Lobbies, waiting, watching and events in multiplayer.",
+      "reason": "account-required",
+      "detail": "Multiplayer opens only inside the app with an account and seats strangers, which the research rules exclude. The public pages do not describe these parts.",
+      "features": [
+        "public-open-games",
+        "rematch",
+        "waiting-experience",
+        "low-population-fallback",
+        "clubs-or-groups",
+        "activity-feed",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "scheduled-tournaments",
+        "player-made-tournaments"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 96170,
+    "androidDownloads": null,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

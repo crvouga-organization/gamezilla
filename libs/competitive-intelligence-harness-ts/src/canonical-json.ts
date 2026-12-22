@@ -13,7 +13,8 @@ function isScalar(value: unknown): boolean {
 function inlineArray(value: readonly unknown[], frame: Frame): string | null {
   if (!value.every(isScalar)) return null;
   const text = `[${value.map((entry) => JSON.stringify(entry)).join(', ')}]`;
-  return frame.depth * 2 + frame.prefix + text.length + 1 <= LINE_WIDTH
+  return frame.depth * 2 + frame.prefix + Bun.stringWidth(text) + 1 <=
+    LINE_WIDTH
     ? text
     : null;
 }

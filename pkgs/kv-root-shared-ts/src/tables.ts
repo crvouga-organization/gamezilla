@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const KV_TABLE = 'kv';
 
@@ -13,4 +13,4 @@ const kvTable = defineTable({
   uniqueIndexes: ['key'],
 });
 
-export const kvSchema = registerTables([kvTable]);
+export const kvSchema = registerTablesOnFirstUse([kvTable]);

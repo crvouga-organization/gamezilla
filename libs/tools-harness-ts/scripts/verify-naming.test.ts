@@ -54,7 +54,7 @@ describe('naming rules', () => {
     ['src/Foo.ts', false],
     ['src/foo.TS', false],
     // regression: competitor-research-uppercase-extensions
-    ['docs/ui-inspo/barricade-clip.PNG', false],
+    ['docs/captures/barricade-clip.PNG', false],
     ['src/_internal/a.ts', false],
     ['docs/goal.md', false],
     ['docs/Low-End.md', false],

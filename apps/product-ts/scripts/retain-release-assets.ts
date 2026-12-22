@@ -2,14 +2,15 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { retainedAssetKey } from '../src/retained-assets';
+import { archiveKey, retainedAssetKey } from '../src/retained-assets';
 
 const UPLOAD_CONCURRENCY = 32;
 export const RELEASE_STORE_ATTEMPTS = 5;
 
 export async function retainReleaseAssets(
   dist: string,
-  store: Pick<ObjectStore, 'head' | 'put'>
+  store: Pick<ObjectStore, 'head' | 'put'>,
+  nowMs: number
 ): Promise<void> {
   const directory = join(dist, 'assets');
   const files = await readdir(directory, { withFileTypes: true });
@@ -25,10 +26,11 @@ export async function retainReleaseAssets(
     try {
       for (const key of pending) {
         if (failed) return;
-        if (await store.head(key)) continue;
+        const copy = archiveKey(key, nowMs);
+        if (await store.head(copy)) continue;
         const file = Bun.file(join(directory, key));
         await store.put(
-          key,
+          copy,
           new Uint8Array(await file.arrayBuffer()),
           file.type
         );

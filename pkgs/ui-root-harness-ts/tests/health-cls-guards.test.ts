@@ -21,3 +21,37 @@ test('compact SpaceBar reserves inline room for the session sync indicator so Sp
     /\.shell\[data-layout="compact"\]\s+\.sessionStatus\[data-has-session="true"\]\s*\{[^}]*min-inline-size:\s*var\(--ui-space-4\)/s
   );
 });
+
+test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses it under 22rem', () => {
+  const css = readPkgCss(
+    'space-ui-client-ts/src/space-shell/space-shell.module.css'
+  );
+  const collapseRule =
+    /\.shell\[data-layout="compact"\]\s+\.statusPlace:not\(:has\(\[role="status"\]\)\)\s*\{\s*display:\s*none;\s*\}/g;
+  const matches = [...css.matchAll(collapseRule)];
+  expect(matches).toHaveLength(1);
+  const narrowBlock = css.indexOf('@container space-bar (width < 22rem)');
+  expect(narrowBlock).toBeGreaterThan(-1);
+  expect(matches[0]?.index ?? -1).toBeGreaterThan(narrowBlock);
+});
+
+test('seat GameClockValue keeps one box across active and inactive turns', () => {
+  const css = readPkgCss(
+    'game-ui-client-ts/src/game-player-rail/game-player-rail.module.css'
+  );
+  expect(css).toMatch(
+    /\.chipTrailing \[data-component="GameClock"\] \{[^}]*& \[data-component="GameClockValue"\] \{[^}]*min-inline-size:\s*3\.5rem;[^}]*min-block-size:\s*calc\(var\(--ui-space-6\) \+ var\(--ui-space-1\)\);/s
+  );
+});
+
+test('compact PuzzleScreen bounds PuzzleTimeline and PuzzleInfo to independent flex tracks', () => {
+  const css = readPkgCss(
+    'game-ui-client-ts/src/puzzle-screen/puzzle-screen.module.css'
+  );
+  expect(css).toMatch(
+    /& > \[data-component="PuzzleTimeline"\] \{[^}]*flex:\s*1 1 0;[^}]*min-width:\s*0;/s
+  );
+  expect(css).toMatch(
+    /& > \[data-component="PuzzleInfo"\] \{[^}]*flex:\s*1 1 0;[^}]*min-width:\s*0;/s
+  );
+});

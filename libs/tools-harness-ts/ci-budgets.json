@@ -89,7 +89,7 @@
           ]
         }
       ],
-      "recoveryJobs": ["Recover production"]
+      "recoveryJobs": ["Promote release", "Recover production"]
     },
     "recovery": {
       "targetSeconds": {

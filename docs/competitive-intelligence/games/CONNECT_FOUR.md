@@ -2,117 +2,122 @@
 
 # Connect Four
 
-[Index](../INDEX.md) · rivals: [Board Game Arena](../rivals/BOARD_GAME_ARENA.md), [BuddyBoardGames](../rivals/BUDDY_BOARD_GAMES.md), [Connect 4 Solver](../rivals/CONNECT_FOUR_SOLVER.md), [CrazyGames](../rivals/CRAZYGAMES.md), [papergames.io](../rivals/PAPERGAMES.md), [Plato](../rivals/PLATO.md), [PlayStrategy](../rivals/PLAYSTRATEGY.md), [Poki](../rivals/POKI.md)
+[Index](../INDEX.md) · rivals: [Board Game Arena](../rivals/BOARD_GAME_ARENA.md), [CrazyGames](../rivals/CRAZYGAMES.md), [Plato](../rivals/PLATO.md), [Poki](../rivals/POKI.md), [Four In A Row - Classic Games](../rivals/FOUR_IN_A_ROW_CLASSIC.md), [GamePigeon](../rivals/GAME_PIGEON.md), [papergames.io](../rivals/PAPERGAMES.md)
 
 ## Largest gaps
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [connect-four-solver.time-to-first-move](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvertime-to-first-move) 5/5 | 5 |
-| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) | 1 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 3 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 4 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
-| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 2 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 5 |
-| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 3 |
-| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 2 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 2 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) | 1 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [playstrategy.leaderboards](../rivals/PLAYSTRATEGY.md#playstrategyleaderboards) 3/5 | 3 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 6 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
+| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
+| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
+| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 7 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [papergames.guest-play](../rivals/PAPERGAMES.md#papergamesguest-play) 5/5 | 7 |
+| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 4 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 6 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [connect-four-solver.guest-play](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverguest-play) 4/5 | 7 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [connect-four-solver.time-to-first-move](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvertime-to-first-move) 5/5 | 5 |
-| First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | incomplete | [partial 3/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 2 |
-| Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
-| Same state on every device | unmatched | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
-| Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [board-game-arena.primary-navigation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaprimary-navigation) | 2 |
-| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
-| Return to unfinished play | unmatched | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 5 |
-| Configurable game setup | level | [present 4/5](../OURS.md#oursgame-setup-optionsconnect-four) | [papergames.game-setup-options](../rivals/PAPERGAMES.md#papergamesgame-setup-options) 4/5 | 3 |
-| One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) | 1 |
-| Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [connect-four-solver.computer-opponent.connect-four](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvercomputer-opponentconnect-four) 3/5 | 3 |
-| Graded computer difficulty | unrated | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) | 2 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 1 |
-| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 3 |
-| Hints and take-back | behind | [present 3/5](../OURS.md#oursmove-help-in-playconnect-four) | [connect-four-solver.move-help-in-play](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvermove-help-in-play) 5/5 | 1 |
-| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 3 |
-| Guests can accept an invitation | behind | [present 3/5](../OURS.md#oursinvite-without-account) | [papergames.invite-without-account.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-without-accountconnect-four) 4/5 | 2 |
-| Private game | unrated | [present 3/5](../OURS.md#oursprivate-game) | [papergames.private-game.connect-four](../rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) | 1 |
-| Open games to join | unmatched | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 0 |
-| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 2 |
-| Rematch | behind | [present 2/5](../OURS.md#oursrematch) | [papergames.rematch.connect-four](../rivals/PAPERGAMES.md#papergamesrematchconnect-four) 4/5 | 1 |
-| Ending early | level | [present 4/5](../OURS.md#oursdraw-resign-abort) | [papergames.draw-resign-abort.connect-four](../rivals/PAPERGAMES.md#papergamesdraw-resign-abortconnect-four) 4/5 | 2 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 2 |
-| Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [papergames.quick-pairing.connect-four](../rivals/PAPERGAMES.md#papergamesquick-pairingconnect-four) | 2 |
-| Pairing by skill | unmatched | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 0 |
-| Waiting for an opponent | unmatched | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
-| Fallback when nobody is there | unmatched | [partial 3/5](../OURS.md#ourslow-population-fallback) |  | 0 |
-| Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) | 3 |
-| Player profile | unmatched | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
-| Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 2 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 1 |
-| Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [board-game-arena.safety-controls](../rivals/BOARD_GAME_ARENA.md#board-game-arenasafety-controls) | 2 |
-| Shared room | unmatched | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unrated | [present 3/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 1 |
-| Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 1 |
-| Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [playstrategy.live-spectating](../rivals/PLAYSTRATEGY.md#playstrategylive-spectating) 4/5 | 2 |
-| Replay a finished game | unrated | [present 3/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 1 |
-| Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) | 2 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [playstrategy.leaderboards](../rivals/PLAYSTRATEGY.md#playstrategyleaderboards) 3/5 | 3 |
-| Casual or rated choice | unmatched | [partial 2/5](../OURS.md#oursunrated-choice) |  | 0 |
-| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 2 |
-| Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](../rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 2 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) | 1 |
-| Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [board-game-arena.personal-statistics](../rivals/BOARD_GAME_ARENA.md#board-game-arenapersonal-statistics) | 2 |
-| Teaching the rules | ahead | [present 4/5](../OURS.md#oursrules-teachingconnect-four) | [connect-four-solver.rules-teaching](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverrules-teaching) 3/5 | 3 |
-| Lessons | unmatched | [present 4/5](../OURS.md#oursstructured-lessonsconnect-four) |  | 0 |
-| Computer analysis | unmatched | [present 4/5](../OURS.md#oursgame-analysisconnect-four) |  | 0 |
-| Explained review | unmatched | [present 4/5](../OURS.md#oursplain-language-reviewconnect-four) |  | 0 |
-| Guide during play | behind | [present 3/5](../OURS.md#oursin-game-assistantconnect-four) | [connect-four-solver.in-game-assistant](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverin-game-assistant) 5/5 | 1 |
-| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) | 1 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [crazygames.streaks](../rivals/CRAZYGAMES.md#crazygamesstreaks) | 2 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [papergames.achievements](../rivals/PAPERGAMES.md#papergamesachievements) 3/5 | 1 |
-| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [playstrategy.board-appearance](../rivals/PLAYSTRATEGY.md#playstrategyboard-appearance) 3/5 | 2 |
-| Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [playstrategy.sound-and-haptics](../rivals/PLAYSTRATEGY.md#playstrategysound-and-haptics) 3/5 | 1 |
-| Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [playstrategy.dark-appearance](../rivals/PLAYSTRATEGY.md#playstrategydark-appearance) 4/5 | 1 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 4 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 3 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
-| Keyboard play | ahead | [present 4/5](../OURS.md#ourskeyboard-play) | [playstrategy.keyboard-play](../rivals/PLAYSTRATEGY.md#playstrategykeyboard-play) 3/5 | 1 |
-| Screen reader play | incomplete | [partial 3/5](../OURS.md#oursscreen-reader-play) | [playstrategy.screen-reader-play](../rivals/PLAYSTRATEGY.md#playstrategyscreen-reader-play) 3/5 | 1 |
-| Colour independence | ahead | [present 4/5](../OURS.md#ourscolour-independenceconnect-four) | [papergames.colour-independence](../rivals/PAPERGAMES.md#papergamescolour-independence) 3/5 | 1 |
-| Reduced motion | unmatched | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 2 |
-| Recovery after interruption | level | [present 4/5](../OURS.md#oursreconnect-recovery) | [playstrategy.reconnect-recovery](../rivals/PLAYSTRATEGY.md#playstrategyreconnect-recovery) 4/5 | 1 |
-| Perceived load speed | unmatched | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
-| Clear errors | ahead | [present 4/5](../OURS.md#ourserror-clarity) | [playstrategy.error-clarity](../rivals/PLAYSTRATEGY.md#playstrategyerror-clarity) 1/5 | 1 |
-| Phone layout | level | [present 4/5](../OURS.md#oursphone-layout) | [board-game-arena.phone-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphone-layout) 4/5 | 5 |
-| Desktop use of space | unmatched | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
-| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 3 |
-| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [poki.ad-interruption](../rivals/POKI.md#pokiad-interruption) 3/5 | 5 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 3 |
-| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [papergames.paywall-timing](../rivals/PAPERGAMES.md#papergamespaywall-timing) 3/5 | 1 |
-| Direct manipulation | ahead | [present 4/5](../OURS.md#oursboard-direct-manipulationconnect-four) | [playstrategy.board-direct-manipulation](../rivals/PLAYSTRATEGY.md#playstrategyboard-direct-manipulation) 3/5 | 2 |
-| Legal move guidance | behind | [present 3/5](../OURS.md#ourslegal-move-guidanceconnect-four) | [playstrategy.legal-move-guidance](../rivals/PLAYSTRATEGY.md#playstrategylegal-move-guidance) 4/5 | 2 |
-| Slip prevention | level | [present 3/5](../OURS.md#oursmove-confirmationconnect-four) | [connect-four-solver.move-confirmation](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvermove-confirmation) 3/5 | 1 |
-| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackconnect-four) | [papergames.motion-and-feedback](../rivals/PAPERGAMES.md#papergamesmotion-and-feedback) 4/5 | 2 |
-| Moving ahead of the turn | unknown | [absent](../OURS.md#ourspremove-or-queueconnect-four) |  | 0 |
-| Clock choices | unrated | [present 4/5](../OURS.md#oursclock-optionsconnect-four) | [papergames.clock-options](../rivals/PAPERGAMES.md#papergamesclock-options) | 1 |
-| Rule variants | unrated | [present 4/5](../OURS.md#oursrule-variantsconnect-four) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) | 1 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [papergames.guest-play](../rivals/PAPERGAMES.md#papergamesguest-play) 5/5 | 7 |
+| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
+| First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 4 |
+| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 5 |
+| Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 4 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
+| Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 7 |
+| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 4 |
+| Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 5 |
+| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 7 |
+| Configurable game setup | level | [present 4/5](../OURS.md#oursgame-setup-optionsconnect-four) | [papergames.game-setup-options](../rivals/PAPERGAMES.md#papergamesgame-setup-options) 4/5 | 5 |
+| One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
+| Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [papergames.computer-opponent.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-opponentconnect-four) 3/5 | 7 |
+| Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) 3/5 | 3 |
+| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
+| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 5 |
+| Hints and take-back | unrated | [present 3/5](../OURS.md#oursmove-help-in-playconnect-four) | [board-game-arena.move-help-in-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-help-in-play) | 3 |
+| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 4 |
+| Guests can accept an invitation | behind | [present 3/5](../OURS.md#oursinvite-without-account) | [papergames.invite-without-account.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-without-accountconnect-four) 4/5 | 4 |
+| Private game | behind | [present 2/5](../OURS.md#oursprivate-game) | [papergames.private-game.connect-four](../rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 6 |
+| Open games to join | incomplete | [partial 2/5](../OURS.md#ourspublic-open-games) | [board-game-arena.public-open-games](../rivals/BOARD_GAME_ARENA.md#board-game-arenapublic-open-games) | 5 |
+| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
+| Rematch | behind | [present 2/5](../OURS.md#oursrematch) | [papergames.rematch.connect-four](../rivals/PAPERGAMES.md#papergamesrematchconnect-four) 4/5 | 2 |
+| Ending early | ahead | [present 4/5](../OURS.md#oursdraw-resign-abort) | [papergames.draw-resign-abort.connect-four](../rivals/PAPERGAMES.md#papergamesdraw-resign-abortconnect-four) 3/5 | 3 |
+| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
+| Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 5 |
+| Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [board-game-arena.skill-based-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-based-pairing) | 3 |
+| Waiting for an opponent | ahead | [present 4/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 3 |
+| Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 3 |
+| Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 5 |
+| Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [crazygames.player-profile](../rivals/CRAZYGAMES.md#crazygamesplayer-profile) | 3 |
+| Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 5 |
+| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 5 |
+| Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [board-game-arena.safety-controls](../rivals/BOARD_GAME_ARENA.md#board-game-arenasafety-controls) | 6 |
+| Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [papergames.shared-room.connect-four](../rivals/PAPERGAMES.md#papergamesshared-roomconnect-four) 3/5 | 3 |
+| Presence | ahead | [present 3/5](../OURS.md#oursroom-presence) | [papergames.room-presence.connect-four](../rivals/PAPERGAMES.md#papergamesroom-presenceconnect-four) 2/5 | 5 |
+| Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 5 |
+| Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [papergames.live-spectating](../rivals/PAPERGAMES.md#papergameslive-spectating) 3/5 | 3 |
+| Replay a finished game | unrated | [present 3/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 3 |
+| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 3 |
+| Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 4 |
+| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 6 |
+| Casual or rated choice | behind | [partial 2/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 3 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
+| Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](../rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 4 |
+| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 3 |
+| Personal statistics | ahead | [present 4/5](../OURS.md#ourspersonal-statistics) | [papergames.personal-statistics](../rivals/PAPERGAMES.md#papergamespersonal-statistics) 2/5 | 5 |
+| Teaching the rules | ahead | [present 4/5](../OURS.md#oursrules-teachingconnect-four) | [plato.rules-teaching](../rivals/PLATO.md#platorules-teaching) 3/5 | 6 |
+| Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonsconnect-four) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 4 |
+| Computer analysis | unrated | [present 4/5](../OURS.md#oursgame-analysisconnect-four) | [game-pigeon.game-analysis](../rivals/GAME_PIGEON.md#game-pigeongame-analysis) | 2 |
+| Explained review | unknown | [present 4/5](../OURS.md#oursplain-language-reviewconnect-four) |  | 0 |
+| Guide during play | unmatched | [present 3/5](../OURS.md#oursin-game-assistantconnect-four) |  | 1 |
+| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
+| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 3 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 6 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [papergames.board-appearance](../rivals/PAPERGAMES.md#papergamesboard-appearance) 3/5 | 3 |
+| Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 7 |
+| Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 6 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 6 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
+| Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [crazygames.keyboard-play](../rivals/CRAZYGAMES.md#crazygameskeyboard-play) | 3 |
+| Screen reader play | unrated | [partial 3/5](../OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 5 |
+| Colour independence | ahead | [present 4/5](../OURS.md#ourscolour-independenceconnect-four) | [papergames.colour-independence.connect-four](../rivals/PAPERGAMES.md#papergamescolour-independenceconnect-four) 3/5 | 4 |
+| Reduced motion | unrated | [present 4/5](../OURS.md#oursreduced-motion) | [board-game-arena.reduced-motion](../rivals/BOARD_GAME_ARENA.md#board-game-arenareduced-motion) | 4 |
+| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 4 |
+| Recovery after interruption | level | [present 4/5](../OURS.md#oursreconnect-recovery) | [papergames.reconnect-recovery.connect-four](../rivals/PAPERGAMES.md#papergamesreconnect-recoveryconnect-four) 4/5 | 3 |
+| Perceived load speed | unrated | [present](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 4 |
+| Clear errors | level | [present 4/5](../OURS.md#ourserror-clarity) | [papergames.error-clarity](../rivals/PAPERGAMES.md#papergameserror-clarity) 4/5 | 6 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 7 |
+| Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [board-game-arena.wide-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenawide-layout) 3/5 | 5 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 7 |
+| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [poki.ad-interruption](../rivals/POKI.md#pokiad-interruption) 3/5 | 7 |
+| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 7 |
+| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 5 |
+| Direct manipulation | level | [present 4/5](../OURS.md#oursboard-direct-manipulationconnect-four) | [papergames.board-direct-manipulation](../rivals/PAPERGAMES.md#papergamesboard-direct-manipulation) 4/5 | 5 |
+| Legal move guidance | level | [present 3/5](../OURS.md#ourslegal-move-guidanceconnect-four) | [papergames.legal-move-guidance](../rivals/PAPERGAMES.md#papergameslegal-move-guidance) 3/5 | 2 |
+| Slip prevention | level | [present 3/5](../OURS.md#oursmove-confirmationconnect-four) | [papergames.move-confirmation.connect-four](../rivals/PAPERGAMES.md#papergamesmove-confirmationconnect-four) 3/5 | 4 |
+| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackconnect-four) | [papergames.motion-and-feedback](../rivals/PAPERGAMES.md#papergamesmotion-and-feedback) 4/5 | 6 |
+| Moving ahead of the turn | unknown | [absent](../OURS.md#ourspremove-or-queueconnect-four) |  | 1 |
+| Clock choices | level | [present 4/5](../OURS.md#oursclock-optionsconnect-four) | [papergames.clock-options](../rivals/PAPERGAMES.md#papergamesclock-options) 4/5 | 3 |
+| Rule variants | behind | [present 4/5](../OURS.md#oursrule-variantsconnect-four) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 4 |
 
 ## Flows
 
 - [ours.flow.friend-link](../OURS.md#oursflowfriend-link) Play Connect Four with a friend by link (9 steps)
 - [ours.flow.friend-rematch](../OURS.md#oursflowfriend-rematch) Finish a private game and rematch (3 steps)
-- [connect-four-solver.flow.analyse](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverflowanalyse) Play, inspect values and take back (5 steps)
-- [connect-four-solver.flow.finish](../rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverflowfinish) Finish a game (2 steps)
+- [ours.flow.space-tournament](../OURS.md#oursflowspace-tournament) Run and finish a small tournament among friends (7 steps)
+- [ours.flow.look-back](../OURS.md#oursflowlook-back) Find a finished computer game and replay it (6 steps)
+- [four-in-a-row-classic.flow.computer](../rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicflowcomputer) Beat a computer level and see progress (3 steps)
 - [papergames.flow.guest-robot](../rivals/PAPERGAMES.md#papergamesflowguest-robot) Guest plays Connect 4 against the robot (4 steps)
 - [papergames.flow.friend-link](../rivals/PAPERGAMES.md#papergamesflowfriend-link) Two guests play by link to a result and rematch (6 steps)
+- [papergames.flow.friend-match](../rivals/PAPERGAMES.md#papergamesflowfriend-match) Two guests play a friend game and a rematch (6 steps)
+- [papergames.flow.friend-recovery](../rivals/PAPERGAMES.md#papergamesflowfriend-recovery) Reload and leave during a friend game (5 steps)
+- [papergames.flow.watch-by-link](../rivals/PAPERGAMES.md#papergamesflowwatch-by-link) A third person watches a friend game (3 steps)
+- [papergames.flow.dark-mode-in-game](../rivals/PAPERGAMES.md#papergamesflowdark-mode-in-game) Change the look during a game (2 steps)

@@ -1,0 +1,4 @@
+{
+  "summary": "A healthy release was rolled back because Cloudflare still answered the version-pinned manifest request from the previous release more than nine seconds after the split. The canary now waits up to 20 seconds for the new version to answer before it starts measuring. Errors and stale answers inside the measured window still roll back.",
+  "regressionTest": "libs/infra-server-ts/tests/canary-visibility.test.ts"
+}

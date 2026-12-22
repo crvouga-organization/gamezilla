@@ -1,0 +1,1096 @@
+{
+  "id": "two-player-games",
+  "name": "2 Player Games : Offline Games",
+  "url": "https://www.jindoblu.com/",
+  "summary": "A collection of more than 80 small games for two people at the two ends of one phone, or one person against the computer. It includes table tennis, sea battle, snakes and chess.",
+  "category": "native-app",
+  "games": ["chess", "battleship", "pong"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 5,
+    "innovation": 2,
+    "reason": "The most used product for sharing one screen, which ours also offers: over 440,000 App Store ratings and 100 million Android downloads."
+  },
+  "access": {
+    "automation": "manual-only",
+    "note": "The company website shuts out the crawler used here in its robots rules and is not opened. Only store listings and their reviews are read."
+  },
+  "strengths": [
+    "Each person has an end of the phone and a colour, so play for two needs no passing or explanation.",
+    "Scores run on between different games, which turns short rounds into a contest.",
+    "New games arrive with almost every update, about once or twice a month at the end of 2026.",
+    "The same games work alone against a computer with three levels.",
+    "Pictures without text make the games readable for children and in any language."
+  ],
+  "weaknesses": [
+    "Tiles without names and no visible rules leave some games unexplained.",
+    "Popular games moved behind a crown that asks for a video each round or a payment.",
+    "Two hands on a small phone get in each other's way in real time games.",
+    "Chess has no visible clock, move list or help.",
+    "Playing together from two devices is not described."
+  ],
+  "evidence": [
+    {
+      "id": "two-player-games.store.1465731199.screen-1",
+      "title": "Grid of games",
+      "description": "A grid of square game tiles, three to a row, without names: spinners, hippos, racing, painting, football, noughts and crosses, air hockey, cards, swords, ships, pool, sumo, snakes, a safe and chess. Every picture sets red against blue. The caption counts more than 80 games.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-6ffa859f6be373a3.webp",
+        "sha256": "6ffa859f6be373a3f13bafdfb90bbc519563ddb317fea9c0e0777b158c92fe1d",
+        "dhash": "c189299164652d94"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-2",
+      "title": "Table tennis",
+      "description": "Table tennis seen from above on an upright table. A blue bat plays at the top and a red bat at the bottom; the white ball leaves a fading trail and black dashes mark the hit.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-877b1bdc3435542e.webp",
+        "sha256": "877b1bdc3435542e4d676930a391fa854f13ce6e8847f500c0750021b56ed59d",
+        "dhash": "1b715161715545b1"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-3",
+      "title": "Popping game",
+      "description": "A rainbow coloured popping toy with six rows of six bubbles, some of them already pressed.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-2e412a8f3414cc40.webp",
+        "sha256": "2e412a8f3414cc40db7113ecd43fca41c043aaec6e0bb842d83c44a77e699865",
+        "dhash": "11ccc2a6b6ba61f4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-4",
+      "title": "Hippo game",
+      "description": "Two hippo heads, blue at the top and red at the bottom, snap at red and blue balls that float between them.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-c20ae7e62b502c2b.webp",
+        "sha256": "c20ae7e62b502c2bd807e29a404c16f3e3379f9f08ff0543f77aae22e6f4b30b",
+        "dhash": "5473b30695556850"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-5",
+      "title": "Pool",
+      "description": "A pool table held upright with red and blue balls, a black eight and a green wedge that shows the direction of the shot.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-a613176789b4bafb.webp",
+        "sha256": "a613176789b4bafb9164def25f388372799cbb6cc546bd925c0791e186e06368",
+        "dhash": "69754d6971616123"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-6",
+      "title": "Hand slapping",
+      "description": "A hand slapping game: a blue sleeve reaches from the top, a red one from the bottom, and a red burst marks a hit.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-bf2f2098b274c879.webp",
+        "sha256": "bf2f2098b274c8796d62299a45bcd63a7a8db61d06ecd8a40c8416d2bd8feadb",
+        "dhash": "0bf9ac63621fde9e"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-7",
+      "title": "Penalty kicks",
+      "description": "A penalty shot: a keeper stands in the goal at the top and a football with a fading trail flies from the spot.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-9be52f3787eae1ff.webp",
+        "sha256": "9be52f3787eae1ff21740c8a1885eb54670eb7fecbdc390d3c8fba539cf5ed1e",
+        "dhash": "0b49f4182cf2d551"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-8",
+      "title": "Sea battle",
+      "description": "Sea battle on two seven by nine grids, one above the other. The upper blue grid shows ships, a burning hit, a cross for a miss and a round target; the lower red one is dimmed. A cannon fires a ball, and small ship icons count each fleet.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-8d85506264142c82.webp",
+        "sha256": "8d85506264142c825d5c83a31227649ccc3e02ad1f1dc19b4292f3a95c893ff8",
+        "dhash": "4d6b654d0b4d0f84"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.store.1465731199.screen-9",
+      "title": "Chess",
+      "description": "Chess on a brown board with thick outlined pieces. Two green squares mark the last bishop move. No names, clocks or buttons are in the picture.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/two-player-games-ce23f897d5986e0a.webp",
+        "sha256": "ce23f897d5986e0af0d55cb64ff817e0241d8874ccdbd96405d4a07fb6695c9e",
+        "dhash": "224cd89ea6d2c871"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "two-player-games.doc.app-store",
+      "title": "App Store listing and version history",
+      "description": "Description, price of removing ads and a year of release notes naming each new game, up to version 7.22.3 of December 2026.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "two-player-games.doc.reviews",
+      "title": "App Store reviews",
+      "description": "Featured user reviews about bots, premium games, tournament mode and small screens.",
+      "url": "https://apps.apple.com/us/app/id1465731199",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Featured reviews are chosen by the store and are individual opinions."
+      ]
+    },
+    {
+      "id": "two-player-games.doc.google-play",
+      "title": "Google Play listing and reviews",
+      "description": "Android listing with more than 100 million downloads and an editors choice mark, plus user reviews.",
+      "url": "https://play.google.com/store/apps/details?id=com.JindoBlu.TwoPlayerGamesChallenge&hl=en_US&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "two-player-games.pass-and-play",
+      "feature": "pass-and-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Two people play on one device at the same time or in turns. Each owns one end of the upright phone and one colour, red at the bottom and blue at the top, so nobody has to pass it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.store.1465731199.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.pass-and-play.pong",
+      "feature": "pass-and-play",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The real time games split the phone across the middle: the blue bat belongs to the person at the top edge and the red bat to the one at the bottom.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.pass-and-play.battleship",
+      "feature": "pass-and-play",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Both fleets share the screen on two grids, with the grid that is not in play dimmed. How the ships of the other person stay hidden on one phone is not shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-8"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.pass-and-play.chess",
+      "feature": "pass-and-play",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Chess is one of the games for two on one phone. The black pieces stand upright for the person at the bottom and are not turned toward a player at the top.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-9"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing promises that every two player game can also be played alone against the computer. A few games are for one person only.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.computer-difficulty",
+      "feature": "computer-difficulty",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The computer has three levels, easy, medium and hard, chosen before a game according to several reviewers.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.reviews",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.computer-personalities",
+      "feature": "computer-personalities",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The pictures and texts speak of an AI or bot without a name, face or style.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.store.1465731199.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "No account is mentioned on either store; the app opens on games that two people can start at once.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Absence of an account is concluded from the listings."],
+      "history": []
+    },
+    {
+      "id": "two-player-games.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "All games lie in one scrolling grid of picture tiles, three to a row and without names. More than 80 are counted, and one to five new ones arrive with almost every update.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-1",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The app exists for iPhone and iPad from iOS 13 and for Android, where it has passed 100 million downloads and carries an editors choice mark. There is no web version on the stores.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The name itself promises offline games and all matches run on the device. A reviewer notes that ads now also appear without a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "One purchase named Remove Ads costs 6.99 dollars. According to reviewers it also opens the premium games for good.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The effect on premium games comes from reviews."],
+      "history": []
+    },
+    {
+      "id": "two-player-games.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Some games carry a crown. Touching one offers two ways in: watch a video for a single round or pay to open it for good. Players who knew the older version dislike that familiar games moved behind it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["two-player-games.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The stores mark the app as containing ads. One reviewer met them only before premium games, others see them more often and also when offline.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.scheduled-tournaments",
+      "feature": "scheduled-tournaments",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The tournament is only a local series between the two people present, not an event with other players and a start time.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.reviews",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.player-made-tournaments",
+      "feature": "player-made-tournaments",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Scores are kept between games so that two people can play for a cup across several of them. A reviewer describes a tournament mode of seven games won by whoever takes most.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.rematch",
+      "feature": "rematch",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The score carries on from game to game, which makes the next round the natural step. The result screen is not pictured.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.quick-pairing",
+      "feature": "quick-pairing",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing describes one device only. Two reviewers mention playing against others or the world, while another asks for an online mode because it is missing.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The reviews contradict each other; nothing official describes online play."
+      ],
+      "history": []
+    },
+    {
+      "id": "two-player-games.invite-by-link",
+      "feature": "invite-by-link",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Both people have to be at the same phone in every description. A reviewer asks for play between two phones on one network so that each has a screen.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Everything is drawn upright with thick outlines, two strong colours and no text in play. Two hands at once are crowded on a phone, as a reviewer says who prefers a tablet.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.store.1465731199.screen-4",
+        "two-player-games.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.arcade-controls.pong",
+      "feature": "arcade-controls",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each person steers with a finger: the bat follows it directly. No on-screen stick or button is visible in the table tennis picture.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The games are for exactly one or two people. The company offers a separate app for four players on one device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The app for four was seen as a link to the developer's other products on the same page."
+      ],
+      "history": []
+    },
+    {
+      "id": "two-player-games.realtime-responsiveness.pong",
+      "feature": "realtime-responsiveness",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Both players act on the same device, so no network delay exists. A reviewer reports a fault after an update in which touches were ignored while the bot had its turn.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Moving things leave a fading trail and cast a shadow, hits get black dashes or a red burst, and a shot in sea battle is a flying cannon ball.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.store.1465731199.screen-6",
+        "two-player-games.store.1465731199.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.motion-and-feedback.chess",
+      "feature": "motion-and-feedback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The start and end square of the last move are tinted green. A check or a capture is not pictured.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-9"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Red and blue separate the players in nearly every game, supported by position at the top or bottom. In pool the two groups of balls differ by colour alone.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-4",
+        "two-player-games.store.1465731199.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The player touches the thing itself: bats and paddles are dragged, bubbles pressed and a target placed on the sea grid.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.store.1465731199.screen-3",
+        "two-player-games.store.1465731199.screen-8",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "All pictures use the same flat style with a fixed colour for each game. No themes, skins or piece sets are described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-1",
+        "two-player-games.store.1465731199.screen-9",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Tiles carry no names and the pictures show no rules. A reviewer had no idea how one of the games is played.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-1",
+        "two-player-games.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The App Store lists English only. Since play uses pictures and almost no words, language matters little during a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.store.1465731199.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Variety comes from many separate games and not from variants: next to noughts and crosses there is an ultimate version, and some games gained new arenas or a solo mode.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No clock or time setting is visible in the chess picture or named in the texts.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-9",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.legal-move-guidance.chess",
+      "feature": "legal-move-guidance",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess picture shows only the last move. Whether possible squares are marked is not visible.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-9"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.arcade-power-ups.pong",
+      "feature": "arcade-power-ups",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The table tennis picture has only bats and a ball. New arenas are named for another game, not for this one.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The picture shows a hit, a miss and a new target on the same grid. Whether a hit gives another shot cannot be told from it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-8"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "two-player-games.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The pictured fleets of five ships are already in place. How they are set and hidden from the other person is not shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["two-player-games.store.1465731199.screen-8"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "two-player-games.flow.pick-and-play",
+      "journey": "first-game-as-guest",
+      "title": "Pick a tile and play side by side",
+      "objective": "Get two people into a game on one phone.",
+      "game": null,
+      "features": [
+        "pass-and-play",
+        "game-catalog",
+        "arcade-controls",
+        "computer-opponent",
+        "computer-difficulty"
+      ],
+      "preconditions": [
+        "Two people at one phone, or one against the computer."
+      ],
+      "entryPoints": ["Start of the app."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the app.",
+          "result": "A grid of picture tiles appears, three to a row, with red against blue in each.",
+          "evidence": ["two-player-games.store.1465731199.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Tap a game.",
+          "result": "A free game can be played; one marked with a crown offers a video for one round or a purchase.",
+          "evidence": [
+            "two-player-games.doc.reviews",
+            "two-player-games.store.1465731199.screen-1"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Alone, choose a computer level.",
+          "result": "Reviewers name easy, medium and hard before the game.",
+          "evidence": ["two-player-games.doc.reviews"]
+        },
+        {
+          "actor": "player",
+          "action": "Take one end of the phone each.",
+          "result": "Red plays at the bottom and blue at the top, both at the same time in the quick games.",
+          "evidence": [
+            "two-player-games.store.1465731199.screen-2",
+            "two-player-games.store.1465731199.screen-4"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Finish the round.",
+          "result": "The score is kept, so the next game adds to a series.",
+          "evidence": ["two-player-games.doc.app-store"]
+        }
+      ],
+      "branches": [
+        "A tournament mode runs over several games between the same two people."
+      ],
+      "completion": "The series continues with another round or another game.",
+      "recovery": [],
+      "strengths": [
+        "No account, name or invitation stands before the first round.",
+        "The same two colours mark the sides in all games."
+      ],
+      "friction": [
+        "Tiles have no names, so an unknown game has to be opened to be understood."
+      ],
+      "verification": "reported",
+      "evidence": [
+        "two-player-games.doc.app-store",
+        "two-player-games.doc.reviews",
+        "two-player-games.store.1465731199.screen-1",
+        "two-player-games.store.1465731199.screen-2",
+        "two-player-games.store.1465731199.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed.",
+        "Level choice, crowned games and tournament mode rest on user reviews."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "two-player-games.gap.website",
+      "subject": "Company website",
+      "reason": "robots-disallowed",
+      "detail": "The robots rules of the company website shut out the crawler used here, so its pages and help were not opened.",
+      "features": ["sign-in-methods", "error-clarity"],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "two-player-games.gap.inside-app",
+      "subject": "Details only visible in the installed app",
+      "reason": "native-app-only",
+      "detail": "The nine pictures, release notes and reviews do not show these points.",
+      "features": [
+        "time-to-first-move",
+        "onboarding-guidance",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "primary-navigation",
+        "global-search",
+        "resume-prompt",
+        "game-setup-options",
+        "setup-presets",
+        "move-help-in-play",
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "draw-resign-abort",
+        "disconnect-handling",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "replay-viewer",
+        "shareable-result",
+        "skill-rating",
+        "leaderboards",
+        "unrated-choice",
+        "game-history",
+        "personal-statistics",
+        "structured-lessons",
+        "game-analysis",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "achievements",
+        "sound-and-haptics",
+        "dark-appearance",
+        "in-game-chat",
+        "turn-notifications",
+        "keyboard-play",
+        "screen-reader-play",
+        "reduced-motion",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "wide-layout",
+        "move-confirmation",
+        "board-annotation",
+        "premove-or-queue",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 447125,
+    "androidDownloads": 100000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "On the published-edition panel the withdraw button sat below 'View published edition'. When a publication became current the lead took over the view action and the one in the panel left, so withdraw jumped up 52 px. Production Health counts that as a layout shift and failed the Numberlink and Sokoban pack journeys. Withdraw now comes before the view action, so the view action leaving moves nothing at or above withdraw.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-publication-pending-shift.test.tsx"
+}

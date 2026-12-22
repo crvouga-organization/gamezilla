@@ -2,102 +2,95 @@
 
 # Sokoban
 
-[Index](../INDEX.md) · rivals: [sokoban.info](../rivals/SOKOBAN_INFO.md), [Sokoban Online](../rivals/SOKOBAN_ONLINE.md), [Unblock Me](../rivals/UNBLOCK_ME.md)
+[Index](../INDEX.md) · rivals: [Unblock Me](../rivals/UNBLOCK_ME.md)
 
 ## Largest gaps
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [sokoban-online.puzzle-modes.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-modessokoban) 4/5 | 2 |
-| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [sokoban-online.puzzle-library.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-librarysokoban) 5/5 | 3 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [sokoban-online.time-to-first-move](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinetime-to-first-move) 4/5 | 1 |
-| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [sokoban-online.guest-play](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineguest-play) 5/5 | 2 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [sokoban-info.game-history](../rivals/SOKOBAN_INFO.md#sokoban-infogame-history) 4/5 | 1 |
-| Hints and solutions | incomplete | [partial 3/5](../OURS.md#ourspuzzle-hintssokoban) | [unblock-me.puzzle-hints.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-hintssokoban) | 1 |
-| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [sokoban-online.board-appearance](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineboard-appearance) | 2 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [sokoban-online.leaderboards](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineleaderboards) 5/5 | 2 |
-| Completion feedback | behind | [present 4/5](../OURS.md#ourspuzzle-completion-feedbacksokoban) | [sokoban-online.puzzle-completion-feedback.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-completion-feedbacksokoban) 5/5 | 2 |
-| Teaching the rules | behind | [present 3/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 2 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [sokoban-online.achievements](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineachievements) 4/5 | 1 |
-| Daily puzzle | behind | [present 2/5](../OURS.md#oursdaily-puzzlesokoban) | [sokoban-online.daily-puzzle](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinedaily-puzzle) 4/5 | 1 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
+| Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
+| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [unblock-me.achievements](../rivals/UNBLOCK_ME.md#unblock-meachievements) | 1 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [unblock-me.board-appearance](../rivals/UNBLOCK_ME.md#unblock-meboard-appearance) | 1 |
+| Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [unblock-me.move-help-in-play](../rivals/UNBLOCK_ME.md#unblock-memove-help-in-play) | 1 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [unblock-me.native-app](../rivals/UNBLOCK_ME.md#unblock-menative-app) | 1 |
+| Teaching the rules | behind | [present 3/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [sokoban-online.guest-play](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineguest-play) 5/5 | 2 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [sokoban-online.time-to-first-move](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinetime-to-first-move) 4/5 | 1 |
-| First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unmatched | [partial 3/5](../OURS.md#ourssign-in-methods) |  | 0 |
-| Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
-| Same state on every device | unmatched | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
-| Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [sokoban-online.primary-navigation](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineprimary-navigation) 4/5 | 1 |
-| Search | unmatched | [partial 2/5](../OURS.md#oursglobal-search) |  | 0 |
-| Return to unfinished play | unmatched | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
-| Game catalog | unmatched | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
-| Configurable game setup | unmatched | [present 4/5](../OURS.md#oursgame-setup-options) |  | 0 |
-| One-press presets | unmatched | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
+| Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [unblock-me.guest-play](../rivals/UNBLOCK_ME.md#unblock-meguest-play) | 1 |
+| Short path to the first move | unmatched | [partial 2/5](../OURS.md#ourstime-to-first-move) |  | 1 |
+| First-run guidance | unrated | [partial 3/5](../OURS.md#oursonboarding-guidance) | [unblock-me.onboarding-guidance](../rivals/UNBLOCK_ME.md#unblock-meonboarding-guidance) | 1 |
+| Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [unblock-me.sign-in-methods](../rivals/UNBLOCK_ME.md#unblock-mesign-in-methods) | 1 |
+| Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
+| Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [unblock-me.cross-device-sync](../rivals/UNBLOCK_ME.md#unblock-mecross-device-sync) | 1 |
+| Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
+| Search | unknown | [partial 2/5](../OURS.md#oursglobal-search) |  | 0 |
+| Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
+| Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
+| Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-options) |  | 0 |
+| One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [unblock-me.move-help-in-play](../rivals/UNBLOCK_ME.md#unblock-memove-help-in-play) | 1 |
-| Friends list | unmatched | [present 4/5](../OURS.md#oursfriends-list) |  | 0 |
-| Player profile | unmatched | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
+| Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [unblock-me.friends-list](../rivals/UNBLOCK_ME.md#unblock-mefriends-list) | 1 |
+| Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
-| Block, report and moderation | unmatched | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
-| Shared room | unmatched | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unmatched | [present 3/5](../OURS.md#oursroom-presence) |  | 0 |
+| Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
+| Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
+| Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
+| Presence | unknown | [present 3/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
-| Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [sokoban-online.shareable-result](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineshareable-result) | 1 |
-| Skill rating | unmatched | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [sokoban-online.leaderboards](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineleaderboards) 5/5 | 2 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [sokoban-info.game-history](../rivals/SOKOBAN_INFO.md#sokoban-infogame-history) 4/5 | 1 |
-| Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
-| Teaching the rules | behind | [present 3/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 2 |
-| Lessons | unmatched | [partial 2/5](../OURS.md#oursstructured-lessonssokoban) |  | 0 |
-| Guide during play | unmatched | [present 4/5](../OURS.md#oursin-game-assistantsokoban) |  | 0 |
-| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [sokoban-online.puzzle-library.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-librarysokoban) 5/5 | 3 |
+| Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
+| Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
+| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
+| Teaching the rules | behind | [present 3/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
+| Lessons | unknown | [partial 2/5](../OURS.md#oursstructured-lessonssokoban) |  | 0 |
+| Guide during play | unknown | [present 4/5](../OURS.md#oursin-game-assistantsokoban) |  | 0 |
+| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Adaptive puzzle difficulty | unknown | [absent](../OURS.md#ourspuzzle-adaptive-difficultysokoban) |  | 0 |
-| Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [sokoban-online.puzzle-modes.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-modessokoban) 4/5 | 2 |
-| Daily puzzle | behind | [present 2/5](../OURS.md#oursdaily-puzzlesokoban) | [sokoban-online.daily-puzzle](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinedaily-puzzle) 4/5 | 1 |
-| Hints and solutions | incomplete | [partial 3/5](../OURS.md#ourspuzzle-hintssokoban) | [unblock-me.puzzle-hints.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-hintssokoban) | 1 |
-| Completion feedback | behind | [present 4/5](../OURS.md#ourspuzzle-completion-feedbacksokoban) | [sokoban-online.puzzle-completion-feedback.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-completion-feedbacksokoban) 5/5 | 2 |
-| Make and share puzzles | unrated | [present 4/5](../OURS.md#ourspuzzle-creationsokoban) | [sokoban-online.puzzle-creation.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinepuzzle-creationsokoban) | 1 |
-| Streaks | unmatched | [partial 2/5](../OURS.md#oursstreaks) |  | 0 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [sokoban-online.achievements](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineachievements) 4/5 | 1 |
-| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [sokoban-online.board-appearance](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineboard-appearance) | 2 |
-| Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [sokoban-online.sound-and-haptics](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinesound-and-haptics) 4/5 | 1 |
-| Dark appearance | unmatched | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
+| Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
+| Daily puzzle | unrated | [present 2/5](../OURS.md#oursdaily-puzzlesokoban) | [unblock-me.daily-puzzle](../rivals/UNBLOCK_ME.md#unblock-medaily-puzzle) | 1 |
+| Hints and solutions | unrated | [partial 3/5](../OURS.md#ourspuzzle-hintssokoban) | [unblock-me.puzzle-hints.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-hintssokoban) | 1 |
+| Completion feedback | unknown | [present 4/5](../OURS.md#ourspuzzle-completion-feedbacksokoban) |  | 0 |
+| Make and share puzzles | unknown | [present 4/5](../OURS.md#ourspuzzle-creationsokoban) |  | 0 |
+| Streaks | unrated | [partial 2/5](../OURS.md#oursstreaks) | [unblock-me.streaks](../rivals/UNBLOCK_ME.md#unblock-mestreaks) | 1 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [unblock-me.achievements](../rivals/UNBLOCK_ME.md#unblock-meachievements) | 1 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [unblock-me.board-appearance](../rivals/UNBLOCK_ME.md#unblock-meboard-appearance) | 1 |
+| Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [unblock-me.sound-and-haptics](../rivals/UNBLOCK_ME.md#unblock-mesound-and-haptics) | 1 |
+| Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
-| Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
-| Keyboard play | ahead | [present 4/5](../OURS.md#ourskeyboard-play) | [sokoban-info.keyboard-play](../rivals/SOKOBAN_INFO.md#sokoban-infokeyboard-play) 3/5 | 2 |
-| Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 0 |
-| Colour independence | unmatched | [present 4/5](../OURS.md#ourscolour-independence) |  | 0 |
-| Reduced motion | unrated | [present 4/5](../OURS.md#oursreduced-motion) | [sokoban-online.reduced-motion](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinereduced-motion) | 1 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
+| Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
+| Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 1 |
+| Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [unblock-me.colour-independence](../rivals/UNBLOCK_ME.md#unblock-mecolour-independence) | 1 |
+| Reduced motion | unknown | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
 | Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [unblock-me.offline-play](../rivals/UNBLOCK_ME.md#unblock-meoffline-play) | 1 |
-| Recovery after interruption | unmatched | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unmatched | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
-| Clear errors | unmatched | [present 4/5](../OURS.md#ourserror-clarity) |  | 0 |
-| Phone layout | level | [present 4/5](../OURS.md#oursphone-layout) | [sokoban-online.phone-layout](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinephone-layout) 4/5 | 2 |
-| Desktop use of space | level | [present 4/5](../OURS.md#ourswide-layout) | [sokoban-online.wide-layout](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinewide-layout) 4/5 | 1 |
-| Installable or native app | unmatched | [partial 3/5](../OURS.md#oursnative-app) |  | 0 |
-| Advertising load | level | [present 5/5](../OURS.md#oursad-interruption) | [sokoban-online.ad-interruption](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinead-interruption) 5/5 | 3 |
+| Recovery after interruption | unknown | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
+| Perceived load speed | unknown | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
+| Clear errors | unrated | [present 4/5](../OURS.md#ourserror-clarity) | [unblock-me.error-clarity](../rivals/UNBLOCK_ME.md#unblock-meerror-clarity) | 1 |
+| Phone layout | unrated | [present 3/5](../OURS.md#oursphone-layout) | [unblock-me.phone-layout](../rivals/UNBLOCK_ME.md#unblock-mephone-layout) | 1 |
+| Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [unblock-me.native-app](../rivals/UNBLOCK_ME.md#unblock-menative-app) | 1 |
+| Advertising load | unrated | [present 5/5](../OURS.md#oursad-interruption) | [unblock-me.ad-interruption](../rivals/UNBLOCK_ME.md#unblock-mead-interruption) | 1 |
 | Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [unblock-me.paid-tier](../rivals/UNBLOCK_ME.md#unblock-mepaid-tier) | 1 |
-| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 0 |
-| Direct manipulation | level | [present 4/5](../OURS.md#oursboard-direct-manipulationsokoban) | [sokoban-online.board-direct-manipulation](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineboard-direct-manipulation) 4/5 | 2 |
-| Legal move guidance | unmatched | [present 4/5](../OURS.md#ourslegal-move-guidancesokoban) |  | 0 |
-| Slip prevention | level | [present 4/5](../OURS.md#oursmove-confirmationsokoban) | [sokoban-online.move-confirmation](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinemove-confirmation) 4/5 | 1 |
-| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbacksokoban) | [sokoban-online.motion-and-feedback](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinemotion-and-feedback) 3/5 | 2 |
-| Rule variants | level | [present 4/5](../OURS.md#oursrule-variantssokoban) | [sokoban-online.rule-variants](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinerule-variants) 4/5 | 1 |
-| Unlimited undo and restart | level | [present 4/5](../OURS.md#ourssokoban-undosokoban) | [sokoban-online.sokoban-undo.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinesokoban-undosokoban) 4/5 | 2 |
-| Tap to walk or push | level | [present 5/5](../OURS.md#ourssokoban-tap-to-movesokoban) | [sokoban-online.sokoban-tap-to-move.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinesokoban-tap-to-movesokoban) 5/5 | 2 |
-| Moves and best solution | behind | [present 3/5](../OURS.md#ourssolution-scoringsokoban) | [sokoban-online.solution-scoring.sokoban](../rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolution-scoringsokoban) 4/5 | 3 |
+| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 1 |
+| Direct manipulation | unknown | [present 4/5](../OURS.md#oursboard-direct-manipulationsokoban) |  | 0 |
+| Legal move guidance | unknown | [present 4/5](../OURS.md#ourslegal-move-guidancesokoban) |  | 0 |
+| Slip prevention | unknown | [present 4/5](../OURS.md#oursmove-confirmationsokoban) |  | 0 |
+| Motion and feedback | unknown | [present](../OURS.md#oursmotion-and-feedbacksokoban) |  | 0 |
+| Rule variants | unrated | [present 4/5](../OURS.md#oursrule-variantssokoban) | [unblock-me.rule-variants](../rivals/UNBLOCK_ME.md#unblock-merule-variants) | 1 |
+| Unlimited undo and restart | unknown | [present 4/5](../OURS.md#ourssokoban-undosokoban) |  | 0 |
+| Tap to walk or push | unknown | [present 5/5](../OURS.md#ourssokoban-tap-to-movesokoban) |  | 0 |
+| Moves and best solution | unrated | [present 3/5](../OURS.md#ourssolution-scoringsokoban) | [unblock-me.solution-scoring.sokoban](../rivals/UNBLOCK_ME.md#unblock-mesolution-scoringsokoban) | 1 |
 
 ## Flows
 
-- [sokoban-info.flow.solve-level](../rivals/SOKOBAN_INFO.md#sokoban-infoflowsolve-level) Solve a Microban level with the keyboard (4 steps)
-- [sokoban-info.flow.watch-record](../rivals/SOKOBAN_INFO.md#sokoban-infoflowwatch-record) Replay a record solution (3 steps)
-- [sokoban-online.flow.first-solve](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineflowfirst-solve) Solve, compare and move on (5 steps)
-- [sokoban-online.flow.phone-tap](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineflowphone-tap) Play on a phone by tapping (3 steps)
-- [sokoban-online.flow.event-door](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineflowevent-door) Play an event door (2 steps)
-- [sokoban-online.flow.retry](../rivals/SOKOBAN_ONLINE.md#sokoban-onlineflowretry) Recover from a bad position (2 steps)
+- [ours.flow.sokoban-puzzle](../OURS.md#oursflowsokoban-puzzle) Solve a first Sokoban puzzle (1 steps)
 - [unblock-me.flow.tutorial](../rivals/UNBLOCK_ME.md#unblock-meflowtutorial) Learn on a guided board (1 steps)
+- [unblock-me.flow.beat-the-target](../rivals/UNBLOCK_ME.md#unblock-meflowbeat-the-target) Solve a Challenge puzzle to the target (2 steps)

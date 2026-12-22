@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TableDef } from '@pkgs/db-schema-root-shared-ts/define-table';
 import {
   domainsFromTables,
-  registerTables,
+  registerTablesOnFirstUse,
 } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import type { Schema } from '@pkgs/db-schema-root-shared-ts/types';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
@@ -200,7 +200,7 @@ async function loadMutations(
 export function composeSubs(roots: readonly SubManifest[]): ComposedSubs {
   const subs = flattenSubs(roots, 'composeSubs');
   const { tables, ownerOfTable } = collectTables(subs);
-  const schema = registerTables(tables);
+  const schema = registerTablesOnFirstUse(tables);
   let pending: Promise<MutationRegistry> | null = null;
   const accountPrivacy = subs.flatMap((sub) =>
     sub.accountPrivacy === undefined ? [] : [sub.accountPrivacy]
@@ -221,7 +221,7 @@ export function composeSubs(roots: readonly SubManifest[]): ComposedSubs {
       for (const guard of guards) await guard(ctx);
     },
     tables,
-    tableNames: Object.keys(schema.snapshot().tables).sort(),
+    tableNames: tables.map((table) => table.name).sort(),
     domains: domainsFromTables(tables),
     ownerOfTable,
     schema,

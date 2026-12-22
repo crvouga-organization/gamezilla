@@ -6,6 +6,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/match-room';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
 import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
+import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { computeOptimisticMove } from './optimistic-matchmaking';
 import type {
@@ -22,12 +23,20 @@ export {
   runOptimisticStop,
 } from './optimistic-search-coordinator';
 
+function liveMatchRoom(
+  commands: OptimisticCommandPort,
+  game: MultiplayerGame
+): MatchRoomMovePort | null {
+  if (isDailyTimeControl(game.time_control)) return null;
+  return commands.room?.() ?? null;
+}
+
 function readyAuthoritativeRoom(
   commands: OptimisticCommandPort,
   game: MultiplayerGame,
   rules: TurnGames
 ): MatchRoomMovePort | null {
-  const room = commands.room?.() ?? null;
+  const room = liveMatchRoom(commands, game);
   if (room === null) return null;
   const status = room.status.read();
   if (!status.isConnected || !status.isSynced || status.closed) return null;

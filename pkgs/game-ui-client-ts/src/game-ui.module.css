@@ -345,7 +345,7 @@
 .countdownLabel {
   display: grid;
   grid-template-columns: minmax(0, max-content);
-  justify-items: start;
+  justify-items: stretch;
 }
 .stat {
   display: flex;

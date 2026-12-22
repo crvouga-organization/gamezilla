@@ -7,12 +7,15 @@ import {
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
 import {
+  mightAllowDefaultGrant,
   type ScopedDecider,
   scopedDeciderForActor,
 } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
-import { getRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  hasCachedAccess,
+  readAccess,
+} from '@libs/permissions-shared-ts/read-access';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
@@ -276,12 +279,21 @@ export const recommendedFriendsRunner = implementQuery(recommendedFriends, {
   singleStatement: true,
   async authorize({ db, env }) {
     if (env.actorId.length === 0) return false;
-    await readAccess(db, env, env.now().getTime());
+    if (!hasCachedAccess(db, env)) {
+      await readAccess(db, env, env.now().getTime());
+    }
     return true;
   },
   async run({ db, env }, { limit }) {
     const nowMs = env.now().getTime();
-    if (getRequestReadScope(db) !== undefined) {
+    if (
+      !mightAllowDefaultGrant({
+        identity: env,
+        key: PERMISSION.friendsSendRequest,
+        nowMs,
+        scope: MAX_REQUESTABLE_SCOPE,
+      })
+    ) {
       const decide = await scopedDeciderForActor(db, {
         identity: env,
         nowMs,
@@ -299,6 +311,9 @@ export const recommendedFriendsRunner = implementQuery(recommendedFriends, {
       readCandidates(db, env.actorId, nowMs),
       scopedDeciderForActor(db, { identity: env, nowMs, clientAtMs: nowMs }),
     ]);
+    if (!decide(PERMISSION.friendsSendRequest, MAX_REQUESTABLE_SCOPE).allowed) {
+      return { recommendations: [] };
+    }
     return scoreRecommendations(candidates, decide, limit);
   },
 });

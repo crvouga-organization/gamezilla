@@ -48,7 +48,7 @@ export function evidence(over: Partial<Evidence> = {}): Evidence {
     manifestStep: 'play.board',
     landmarks: [],
     image: {
-      storage: 'withheld',
+      path: 'docs/competitive-intelligence/images/rival-aaaaaaaaaaaaaaaa.webp',
       sha256: 'a'.repeat(64),
       dhash: '00000000000000ff',
     },
@@ -91,9 +91,14 @@ export function competitor(over: Partial<Competitor> = {}): Competitor {
       innovation: 3,
       reason: SENTENCE,
     },
+    audience: {
+      storeRatings: 5000,
+      androidDownloads: null,
+      siteRank: null,
+      exception: null,
+      measuredAt: '2026-01-10',
+    },
     access: {
-      images: 'withheld',
-      imageReason: SENTENCE,
       automation: 'allowed',
       note: SENTENCE,
     },
@@ -126,7 +131,13 @@ const POLICY: Knowledge['policy'] = {
   priorityMultiplier: { leading: 0.5, standard: 1, minor: 2 },
   minimumStoreRatings: 1000,
   reviewStoreRatings: 50_000,
+  audience: {
+    minimumStoreRatings: 1000,
+    minimumAndroidDownloads: 1000,
+    maximumSiteRank: 1000,
+  },
   minimumCompetitorsPerGame: 1,
+  minimumCompetitorsPerJourney: 1,
   capture: {
     concurrentCompetitors: 2,
     attempts: 2,

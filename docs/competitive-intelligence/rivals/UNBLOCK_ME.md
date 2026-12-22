@@ -6,39 +6,56 @@
 
 A sliding block puzzle app with a very large numbered library, an on board tutorial, and hints and advertisement removal for sale.
 
-Relevance 2, quality 3, popularity 4, innovation 2 (1 to 5). Close to Sokoban in pack selection and move scoring.
+Relevance 2, quality 3, popularity 5, innovation 2 (1 to 5). Close to Sokoban in pack selection and move scoring.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
 - Thumbnails in the puzzle list show each starting layout before opening it.
 - The tutorial outlines the next move directly on the real board.
+- Relax hides the move count and Challenge shows the target, so the same puzzles serve two moods.
+- Seasonal themes restyle the pieces themselves, not only the background.
+- Undo and restart are never metered.
 
 ## Weaknesses
 
-- Hints are metered and sold, and the free app carries advertising.
+- Hints are metered and sold, and the free app shows a pop-up ad every five puzzles by its own account.
 - The captured puzzle list shows only numbers and thumbnails, with no difficulty or progress mark.
+- Progress cannot move between Apple and Android or from the free to the premium app.
+- The daily calendar rewards opening the app rather than solving.
 
 ## Not known
 
 #### unblock-me.gap.completion
 
-**Completion screen, scoring and paywall moments** native-app-only
+**What happens on finishing a puzzle** native-app-only
 
-The product ships as store apps, so nothing beyond the two owner captures could be used.
+No capture, screenshot or document shows the moment of finishing; only the stamp and stars on already solved puzzles are visible.
+
+#### unblock-me.gap.social
+
+**Multiplayer room, profiles, rankings and conduct** native-app-only
+
+Multiplayer runs through Google Play or Game Center inside the app and would mean meeting strangers; the documents describe only its rules.
+
+#### unblock-me.gap.inside-app
+
+**Other behaviour inside the app** native-app-only
+
+The product ships only as store apps, and the question page, version notes and screenshots do not cover these points.
 
 ## Observations
 
 #### unblock-me.puzzle-library.sokoban
 
-available · fact, verified · 4/5 · observed 2026-12-21 · review by 2027-12-16
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-12-17
 
-Puzzles are numbered rows with a thumbnail of each starting position, split over pages; the publisher states more than 18,000 puzzles.
+More than 18,000 puzzles are claimed, split into Starter, Beginner, Intermediate, Advanced, Expert and Original sets. Lists show a thumbnail of each starting position, and solved ones are stamped or starred in the header.
 
-**Why.** The thumbnail lets a player recognise and judge a puzzle before opening it.
+**Why.** Thumbnails and named difficulty make a huge list usable, though the captured list itself shows no progress marks.
 
-Evidence: [unblock-me.owner.choose-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerchoose-puzzle-1), [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+Evidence: [unblock-me.owner.choose-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerchoose-puzzle-1), [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting), [unblock-me.store.315019111.screen-9](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-9), [unblock-me.store.315019111.screen-5](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-5)
 
 #### unblock-me.rules-teaching
 
@@ -52,29 +69,27 @@ Evidence: [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meown
 
 #### unblock-me.move-help-in-play
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-06-19
+available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
 
-Undo and restart buttons sit beside pause and hint under the board and are dimmed until a move exists.
+Undo and restart sit beside pause and hint under the board on every screenshot and are dimmed until a move exists. Neither carries a limit.
 
-Evidence: [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1)
+Evidence: [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1), [unblock-me.store.315019111.screen-5](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-5), [unblock-me.store.315019111.screen-3](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-3)
 
 #### unblock-me.puzzle-hints.sokoban
 
-partial · fact, verified · not rated · observed 2026-12-21 · review by 2027-06-19
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
 
-A hint button is on the board. Daily rewards give free hints and more are sold in bundles from 0.99 to 18.99 US dollars.
+Tapping the bulb shows an arrow for which block to move and where. Three hints come with the first game; more are earned by daily login, three star solves and videos, or bought from 0.99 to 18.99 US dollars.
 
-**Limits.** What a hint reveals was not observed.
-
-Evidence: [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1), [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases), [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases), [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2)
 
 #### unblock-me.puzzle-modes.sokoban
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-06-19
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
 
-The publisher states relax and challenge modes.
+Four modes are described: Relax without a move count, Challenge with a target and stars, a Daily Puzzle with bolted blocks, and a five minute multiplayer race over five puzzles.
 
-Evidence: [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2), [unblock-me.store.315019111.screen-3](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-3), [unblock-me.store.315019111.screen-6](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-6)
 
 #### unblock-me.offline-play
 
@@ -86,37 +101,195 @@ Evidence: [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelist
 
 #### unblock-me.board-appearance
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-06-19
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
 
-Free seasonal and festive themes are stated.
+Close to 15 themes are offered in settings, many seasonal. They restyle the background, the blocks and the target, which becomes a present, a treasure chest or a lacquered tile.
 
-Evidence: [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2), [unblock-me.store.315019111.screen-9](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-9), [unblock-me.store.315019111.screen-10](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-10)
 
 #### unblock-me.paid-tier
 
-paid · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Removing advertising costs 0.99 US dollars, hints are sold in bundles, and a separate premium app is offered at 0.99.
+Removing ads costs 0.99 US dollars and, since September 2026, also doubles the daily hint reward. Hint bundles run from 30 to 1,000 hints. A separate premium app at 0.99 has no ads but does not share progress.
 
-Evidence: [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases), [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+Evidence: [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases), [unblock-me.store.version-notes](../rivals/UNBLOCK_ME.md#unblock-mestoreversion-notes), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
 
 #### unblock-me.ad-interruption
 
-partial · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The store page declares advertising. Neither owner capture shows an advertisement.
+The publisher says pop-up ads appear after every five completed puzzles in the free app. Watching an ad by choice earns or doubles hints. No screenshot shows an advertisement.
 
-**Limits.** Placement and frequency were not observed.
-
-Evidence: [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases), [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1)
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.version-notes](../rivals/UNBLOCK_ME.md#unblock-mestoreversion-notes), [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases)
 
 #### unblock-me.solution-scoring.sokoban
 
-not-observed · interpretation, reported · not rated · observed 2026-12-21 · review by 2027-12-16
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-12-17
 
-Neither capture shows stars, a move count or a best score, so how solutions are compared is not established.
+Challenge mode counts moves against a target shown from the start: the panel reads record --/23 before a solve and 32/32 after a perfect one, with up to three stars under the puzzle number.
 
-Evidence: [unblock-me.owner.choose-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerchoose-puzzle-1), [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1)
+Evidence: [unblock-me.store.315019111.screen-3](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-3), [unblock-me.store.315019111.screen-5](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-5), [unblock-me.store.315019111.screen-10](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-10), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.daily-puzzle
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+The daily puzzle has its own numbered set and star score, and since late 2023 differs from the main game by having some blocks fixed in place.
+
+Evidence: [unblock-me.store.315019111.screen-6](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-6), [unblock-me.store.version-notes](../rivals/UNBLOCK_ME.md#unblock-mestoreversion-notes)
+
+#### unblock-me.streaks
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A five day login calendar gives hints that grow on the fifth day (2, 2, 2, 2 and 4 during a double offer). It rewards opening the app, not solving; no solving streak was seen.
+
+Evidence: [unblock-me.store.315019111.screen-8](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-8), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.rule-variants
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The daily puzzle bolts single square blocks to the board so they never slide, which adds obstacles to an otherwise unchanged rule set.
+
+Evidence: [unblock-me.store.315019111.screen-6](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-6), [unblock-me.store.version-notes](../rivals/UNBLOCK_ME.md#unblock-mestoreversion-notes)
+
+#### unblock-me.primary-navigation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The main menu has four plank buttons: play, puzzles, settings and store, with a gift, language, Facebook and a crown as small icons. On a board, arrows beside the number move between puzzles.
+
+Evidence: [unblock-me.store.315019111.screen-1](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-1), [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2)
+
+#### unblock-me.time-to-first-move
+
+available · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Play is the first button of the main menu and is separate from choosing in Puzzles, so a player who does not want to browse has a direct route.
+
+Evidence: [unblock-me.store.315019111.screen-1](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-1)
+
+#### unblock-me.onboarding-guidance
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A tutorial board comes first, and three free hints are given with the first game. Nothing asks about skill; difficulty is picked later from puzzle packs.
+
+Evidence: [unblock-me.owner.play-puzzle-1](../rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.language-support
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+The game language is changed from a globe icon at the top right of the main menu. The App Store page lists English only, so which languages are inside is not documented there.
+
+Evidence: [unblock-me.store.315019111.screen-1](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-1), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.details](../rivals/UNBLOCK_ME.md#unblock-mestoredetails)
+
+#### unblock-me.sound-and-haptics
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+Sound can be switched off in settings.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.turn-notifications
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+Notifications can be turned on or off in the game settings. What they announce is not stated.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.sign-in-methods
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+No account of its own is described. Google Play sign-in is needed only for multiplayer and saving; on Apple devices iCloud and Game Center take that role.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.details](../rivals/UNBLOCK_ME.md#unblock-mestoredetails)
+
+#### unblock-me.guest-play
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Relax, Challenge and Daily Puzzle can be played without logging in to Google Play Games; only multiplayer needs it.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.cross-device-sync
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+Progress saves to iCloud or Google Play and syncs when back online, but cannot move between Apple and Android or between the free and premium apps. Unsynced progress cannot be recovered.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.listing](../rivals/UNBLOCK_ME.md#unblock-mestorelisting)
+
+#### unblock-me.friends-list
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+Multiplayer borrows friends from Google Play Games: automatic pairing, nearby players or friends. No list inside the game itself is described.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.achievements
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Game Center achievements are supported, and three star solves pay a hint each up to a limit of five.
+
+Evidence: [unblock-me.store.details](../rivals/UNBLOCK_ME.md#unblock-mestoredetails), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.phone-layout
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The square board fills the phone width with a large number header above and one row of four wide buttons below, leaving the decoration to the edges.
+
+Evidence: [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2), [unblock-me.store.315019111.screen-7](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-7)
+
+#### unblock-me.native-app
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+Free and premium builds exist for iPhone, iPad and Android; the free one also runs on Apple silicon Macs and Windows. No web version is offered on the publisher site.
+
+Evidence: [unblock-me.play.listing](../rivals/UNBLOCK_ME.md#unblock-meplaylisting), [unblock-me.store.details](../rivals/UNBLOCK_ME.md#unblock-mestoredetails), [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq)
+
+#### unblock-me.paywall-timing
+
+partial · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No puzzle is locked behind payment in the documents. Money is asked for through hint bundles and a 0.99 US dollar ad removal in the store, which is one of four main menu buttons.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.315019111.screen-1](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-1), [unblock-me.store.purchases](../rivals/UNBLOCK_ME.md#unblock-mestorepurchases)
+
+#### unblock-me.error-clarity
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A public question page answers loading, syncing, purchase and notification problems, and support has been reachable inside the game since 2022. Messages in the game itself were not seen.
+
+Evidence: [unblock-me.site.faq](../rivals/UNBLOCK_ME.md#unblock-mesitefaq), [unblock-me.store.version-notes](../rivals/UNBLOCK_ME.md#unblock-mestoreversion-notes)
+
+#### unblock-me.screen-reader-play
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-12-17
+
+The accessibility section of the App Store page says the developer has not stated which features are supported.
+
+Evidence: [unblock-me.store.details](../rivals/UNBLOCK_ME.md#unblock-mestoredetails)
+
+#### unblock-me.colour-independence
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-12-17
+
+The block to free is marked by more than its red colour: it sits level with the exit arrows, and in themes it carries a ribbon, a snowflake or a chest shape.
+
+Evidence: [unblock-me.store.315019111.screen-2](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2), [unblock-me.store.315019111.screen-4](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-4), [unblock-me.store.315019111.screen-9](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-9)
 
 ## Flows
 
@@ -142,6 +315,33 @@ Understand sliding to free the red block
 
 - Derived from one owner screenshot.
 
+### unblock-me.flow.beat-the-target
+
+**Solve a Challenge puzzle to the target**
+
+solve-a-puzzle · sokoban · documented · 2 steps · 2026-12-22
+
+Free the red block in the fewest moves
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Open an unsolved puzzle in Challenge | The header shows moves 0 and a target of 23 | [unblock-me.store.315019111.screen-5](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-5) |
+| 2 | guest | Return to a puzzle solved perfectly | Three stars and a record equal to the target are shown | [unblock-me.store.315019111.screen-3](../rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-3) |
+
+**Complete when.** Best result and stars stay on the puzzle.
+
+**What works**
+
+- The target is known before the first move.
+
+**Friction**
+
+- Nothing seen explains how many moves cost a star.
+
+**Limits**
+
+- Read from store screenshots; the app was not operated.
+
 ## Evidence
 
 #### unblock-me.owner.choose-puzzle-1
@@ -152,7 +352,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-27 · add
 
 Numbered puzzle list on an iPhone, eleven rows from 1201 to 1211, each with a miniature of the starting layout showing the red block, with four page dots and a back button. No completion or rating marks appear on these rows.
 
-![choose puzzle 1](../../../docs/ui-inspo/unblockme-choose-puzzle-1.png)
+![choose puzzle 1](../../../docs/competitive-intelligence/images/unblock-me-c1a64f4fecf717b0.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -164,9 +364,129 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-27 · add
 
 Tutorial board: wooden blocks with one red block, exit arrows on the right wall, a bracket outlining where to slide next, and pause, hint, undo and restart buttons; undo and restart are dimmed before the first move.
 
-![play puzzle 1](../../../docs/ui-inspo/unblockme-play-puzzle-1.png)
+![play puzzle 1](../../../docs/competitive-intelligence/images/unblock-me-291ad274675a207a.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
+
+#### unblock-me.store.315019111.screen-1
+
+**Main menu in winter dress, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+A snow covered wooden sign carries the title above four plank buttons: play, puzzles, settings and store. A gift is at the top left, a language globe at the top right, and Facebook and crown icons at the bottom.
+
+![Main menu in winter dress, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-9c0d22c7121e1aaa.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-10
+
+**Bamboo theme, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 19, Advanced, with pale tiles on a gridded wooden board, moves 0 and record --/27. Pause, hint with a count, undo and restart form one row under the board.
+
+![Bamboo theme, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-4f85edc5cce9803f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-2
+
+**Relax mode board, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 756, Advanced, in a Christmas theme where the red block is a wrapped present. The header shows only number, arrows and difficulty, with no move counter. Pause, hint with a count, undo and restart form one row under the board.
+
+![Relax mode board, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-a3f7b826ec76beb7.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-3
+
+**Challenge mode board, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 32, Expert, already solved with three gold stars. A separate panel reads moves 0 and record 32/32, the best result over the target. Pause, hint with a count, undo and restart form one row under the board.
+
+![Challenge mode board, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-4f5b6c79d16607a8.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-4
+
+**Beginner puzzle in a cabin theme, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 616, Beginner, with a night landscape in the header and dark planks. No move counter is shown. Pause, hint with a count, undo and restart form one row under the board.
+
+![Beginner puzzle in a cabin theme, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-48c6e6f21b6a3f25.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-5
+
+**Unsolved Challenge puzzle, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 3543, Intermediate, with moves 0 and a record of --/23, so the target is visible before the first attempt. Pause, hint with a count, undo and restart form one row under the board.
+
+![Unsolved Challenge puzzle, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-2b74fe0b8388e94e.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-6
+
+**Daily puzzle with fixed blocks, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 86 labelled Daily Puzzle with three stars and record 20/20. Three single square blocks are bolted down with screws and cannot slide. Pause, hint with a count, undo and restart form one row under the board.
+
+![Daily puzzle with fixed blocks, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-5c5fdae63503f9f3.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-7
+
+**Original Free puzzle, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 415 from the Original Free set in the plain wood theme, moves 0 and record --/24. Pause, hint with a count, undo and restart form one row under the board.
+
+![Original Free puzzle, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-6ef7203a4e2a4141.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-8
+
+**Daily reward dialog, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Five light bulbs for days 1 to 5 show 2, 2, 2, 2 and 4 hints during a double holiday offer, with one claim button. It covers the main menu.
+
+![Daily reward dialog, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-de97301906fd956c.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### unblock-me.store.315019111.screen-9
+
+**Solved Starter puzzle in an ocean theme, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:48Z · [source](https://apps.apple.com/us/app/id315019111)
+
+Puzzle 68, Starter, stamped as cleared across its number. The target block is a treasure chest and the board is under water. Pause, hint with a count, undo and restart form one row under the board.
+
+![Solved Starter puzzle in an ocean theme, store screenshot](../../../docs/competitive-intelligence/images/unblock-me-7058bdfe1fdb7aa0.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### unblock-me.store.listing
 
@@ -183,3 +503,37 @@ The publisher lists more than 18,000 puzzles, relax and challenge modes, tutoria
 document · anonymous · player · public-document · 2026-12-21 · [source](https://apps.apple.com/us/app/unblock-me/id315019111)
 
 The store page lists advertising and in app purchases: remove ads at 0.99 and hint bundles from 0.99 to 18.99 US dollars.
+
+#### unblock-me.site.faq
+
+**Publisher questions and answers**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://kiragames.com/faq.html)
+
+The page covers four modes, how hints work and are earned, cloud saves per platform, offline play, themes, sound, notifications, language and how often pop-up ads appear.
+
+**Limits.** Undated page that still mentions old system versions and Google+.
+
+#### unblock-me.store.version-notes
+
+**App Store version history**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/unblock-me/id315019111)
+
+Notes from 2021 to December 2026 list seasonal themes, a daily puzzle change to fixed blocks (2.4.0), in-game support, tooltips, doubled daily hints for watching an ad (3.0.3) or owning the ad removal (3.0.8).
+
+#### unblock-me.store.details
+
+**App Store details**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/unblock-me/id315019111)
+
+English is the only language listed, Game Center is supported, the app runs on iPad, Apple silicon Macs and Vision, and the developer has not stated any accessibility features.
+
+#### unblock-me.play.listing
+
+**Google Play listing**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://play.google.com/store/apps/details?id=com.kiragames.unblockmefree)
+
+The listing shows more than 50 million downloads, a 4.9 rating, ads and purchases, an offline tag, and Android and Windows availability.

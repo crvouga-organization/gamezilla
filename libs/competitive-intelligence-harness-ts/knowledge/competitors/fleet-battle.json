@@ -1,0 +1,3602 @@
+{
+  "id": "fleet-battle",
+  "name": "Fleet Battle",
+  "url": "https://www.smuttlewerk.de/",
+  "summary": "A 3D sea battle game for browser, phones and Windows with quick matches, five shot rules, a computer opponent with levels, campaign, daily battles, events, tournaments and a deep set of ranks and ship looks.",
+  "category": "native-app",
+  "games": ["battleship"],
+  "platforms": ["web", "ios", "android", "windows"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 4,
+    "innovation": 4,
+    "reason": "The most complete Battleship seen: widest rules choice, strong safety options and long-term goals, playable free in a browser and across systems."
+  },
+  "audience": {
+    "storeRatings": 14247,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Five shot rules, three fleets and a no-touch option on one setup screen, each explained when opened.",
+    "Tutorial is optional and taught on the real placement grid.",
+    "Chat safety is taken seriously: word filter, phrases only, password lock, and names hidden until six ships are sunk.",
+    "The computer’s levels say how it plays and pay more experience when harder.",
+    "Anonymous players get the full identity plate, statistics and rewards.",
+    "Leaving is treated differently from giving up, which protects the player who stays."
+  ],
+  "weaknesses": [
+    "Seven screens and long loads lie between a browser visitor and the first shot.",
+    "The browser version does not fit a phone: the first buttons are cut off.",
+    "Game modes hide in a carousel that shows one at a time.",
+    "Aiming and firing need different presses and the board does not say so.",
+    "Ranks follow experience, so they say little about an opponent’s strength.",
+    "Many small purchases, up to $11.99, beside a high $8.99 for removing adverts."
+  ],
+  "evidence": [
+    {
+      "id": "fleet-battle.doc.app-store",
+      "title": "App Store listing",
+      "description": "Rating, languages, price list, version and description of the iPhone and iPad app.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.doc.faq",
+      "title": "Frequently asked questions",
+      "description": "Official answers on accounts, chat safety, tournaments, events, fair play, purchases, leaving a game and score calculation.",
+      "url": "https://fleetbattle.online/faq/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Rating, downloads, platforms and description of the Android and Windows app.",
+      "url": "https://play.google.com/store/apps/details?id=de.smuttlewerk.fleetbattle",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.doc.how-to-play",
+      "title": "How to play page",
+      "description": "Rules, three fleet types, five shot rules, game modes and advice for new players on the product site.",
+      "url": "https://fleetbattle.online/how-to-play/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.doc.site-home",
+      "title": "Product home page text",
+      "description": "The full home page: modes, ways to play locally or online, languages, voice packs, ranks and links to stores.",
+      "url": "https://fleetbattle.online/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.doc.updates",
+      "title": "Release news",
+      "description": "Version notes on reconnecting, rematches, Bluetooth, chat translation, achievements and display options.",
+      "url": "https://fleetbattle.online/updates/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.first-visit-desktop.offer",
+      "title": "Tutorial offer",
+      "description": "Right after the anonymous choice a dialog asks whether to play the tutorial, with Yes and No, and a loading tip about tooltips shows behind it.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:13:24Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "learn",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "first-visit-desktop.offer",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-56edb061e0830c63.webp",
+        "sha256": "56edb061e0830c637eb01aa23edd7687cbfe235fb9d27917dd5631c1da3da705",
+        "dhash": "338171e0f0706031"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.first-visit-desktop.sign-in",
+      "title": "Register or stay anonymous",
+      "description": "The first game screen asks to safeguard an account: Login and Register by email in one row, and a full width Continue button for anonymous play in the next, with a cartoon promising the data only identifies the account.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:13:15Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "first-visit-desktop.sign-in",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-d09e56b5d8438d51.webp",
+        "sha256": "d09e56b5d8438d51c7abd5789777af98f2338ad468ecdaa6a57e7754d4d2cd3e",
+        "dhash": "33c0c0c4c0c48ca3"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.first-visit-desktop.tutorial",
+      "title": "Tutorial step one",
+      "description": "The tutorial starts on an empty placement grid with six ships docked along the bottom edge; a side panel tells the player to drag and drop the battleship and an orange arrow points at it.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:13:47Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "learn",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "first-visit-desktop.tutorial",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-17a9531cbb96d1a6.webp",
+        "sha256": "17a9531cbb96d1a6828bca595cab52072e995169221bb3a17a386641a1820533",
+        "dhash": "33a0e860b0e86060"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.open-phone.play",
+      "title": "Play page on a phone",
+      "description": "On a 390 pixel phone the page keeps the game at desktop size: under the site text only the left part of the sign-in screen is visible, its words and the Login button are cut off at the right edge, and nothing suggests turning the phone or using the app.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:14:15Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "open-phone.play",
+      "landmarks": [
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "Norsk",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Toggle navigation",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-8ded501256aee123.webp",
+        "sha256": "8ded501256aee12364f705ca967e1ca951fff431b7335b190ebe6c2b389c522e",
+        "dhash": "c8d094b83e5ede38"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.audio",
+      "title": "Audio and graphics options",
+      "description": "Audio and graphics options give separate switches for music, sounds and voice over and a picker for sound packs, with graphics settings further down the scrolling panel.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.audio",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-fa0ceeff22505630.webp",
+        "sha256": "fa0ceeff225056302b5db640e2db65570f035409327c15d77a2a03d3894a9be7",
+        "dhash": "23c8242431333111"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.chat",
+      "title": "Chat options",
+      "description": "Chat options open with a warning to parents that a word filter cannot guarantee safety, then a word filter switch and a button to chat settings.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:34Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.chat",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-66959c1b1ed7ef16.webp",
+        "sha256": "66959c1b1ed7ef162cbc102470fbf0142494b56037063e909f184ae2ad7cf720",
+        "dhash": "23c83b2b3b1a3b38"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.daily",
+      "title": "Daily Battles",
+      "description": "The Daily Battles dialog explains the deal: finish three games in a day to earn a historical battleship, with three empty progress dots, a clock counting down 2 h 44 m, an empty shelf for completed days and a sideways list of ships that can be won.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:35:38Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "puzzle-select",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.daily",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-f88af167c6f597bb.webp",
+        "sha256": "f88af167c6f597bb08b563ea5643e82d24056621611564b278eb3046cf3fb747",
+        "dhash": "3368e8c4c4d0f030"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.menu",
+      "title": "Menu",
+      "description": "The menu holds four large buttons over a festive tree and gifts: Game Options, Account Settings, Instructions and News with a badge of three unread items. The page headline pushes the lower part of the game out of view.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:19Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "menu",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.menu",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-25f393d2e5c35957.webp",
+        "sha256": "25f393d2e5c35957e4b70da61b93f06159a801deadc0ee694f7c3dd44a0b2144",
+        "dhash": "23c8302818182812"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.more",
+      "title": "More options",
+      "description": "More options hold the language picker, a your-turn alarm that is off by default, a switch for red notification badges and a fleet setup warning.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:39Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.more",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-61b53c028a94b8ce.webp",
+        "sha256": "61b53c028a94b8ce5bd3792148ef15b695179a91bc3bef91dcca96e4949ad5fc",
+        "dhash": "23c8322a38113838"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.profile",
+      "title": "Profile",
+      "description": "The profile page shows the nameplate with rank and totals, portrait, name and flag to change, an Adornments button, and links to the hall of champions, statistics and leaderboards.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:51Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "profile",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.profile",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-ba92b050e5efe75a.webp",
+        "sha256": "ba92b050e5efe75a6a0c150d2cc7e17b19188ea77ff2d7af89dc4e7f46951bf7",
+        "dhash": "2330383825212424"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.options-desktop.statistics",
+      "title": "Statistics",
+      "description": "Statistics start with the current rank and a points bar to the next one, a button to progress and rewards, then total games played and wins; dots show this is one of seven pages.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:36:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "stats",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "options-desktop.statistics",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-1276170e6d292937.webp",
+        "sha256": "1276170e6d2929375b9e0b093f5cfc8230eceb0aa21da527dae2be81fa7f0102",
+        "dhash": "3320909a3a332525"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.battle",
+      "title": "Battle against the computer",
+      "description": "The battle shows both nameplates, the own fleet small on the left and the large enemy grid on the right, an enemy fleet tally with one block column per ship shape, a turn counter and a white flag button.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:19:01Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.battle",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-b61799dea1dd1b50.webp",
+        "sha256": "b61799dea1dd1b5027531dd1406ae10b0bf193a22612075c1ca10899fcdc047d",
+        "dhash": "33cccc988888c8c8"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.difficulty",
+      "title": "Difficulty choice",
+      "description": "Difficulty is a dialog with easy, normal and hard; the selected level is orange and one line below says how the computer behaves and how much extra experience it pays.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:18:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.difficulty",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-d985a1b467ccdd88.webp",
+        "sha256": "d985a1b467ccdd88fc0ed71053e02fd3f8175d5696b8b443ef2b5a442ad99536",
+        "dhash": "33327070706006c6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.home",
+      "title": "Home with quick match",
+      "description": "Home is a carousel: left and right arrows change the mode, here Quick Match against random players with a big orange Start Game button, over a 3D fleet. A left rail holds menu, profile, home, blueprints and fleet setup, a banner tracks a community goal and Daily Battles sits below.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:17:45Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "home",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.home",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-8caffd16cc1f46bc.webp",
+        "sha256": "8caffd16cc1f46bc8760ef81f9c277fbcbfbfaa8b0ca4a2fcb11fc1958c0d2bf",
+        "dhash": "232442b091981a1b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.placement",
+      "title": "Fleet placed by Auto",
+      "description": "Fleet setup on a ten by ten grid: Auto has scattered the six 3D ships, including an offset carrier and an L-shaped submarine. Save, saved fleets, ship looks, a help button, Back and a large Start sit around the grid.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:18:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.placement",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-8dbb030efb6b7866.webp",
+        "sha256": "8dbb030efb6b7866bc6407ff0099579cd0b56520698cb63a5265901c3038cde3",
+        "dhash": "33e8c8a86ae9e966"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.retreat",
+      "title": "Retreat question",
+      "description": "The white flag opens a dialog asking whether the player really wants to cancel the game, with Retreat and a close button, while the battle stays dimmed behind it.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:20:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.retreat",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-3e69d9f123b9f6d5.webp",
+        "sha256": "3e69d9f123b9f6d51a61f5d9c2f361be5c113d88faa330a39f258528327807c8",
+        "dhash": "33ccf060f0f0c8c8"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.rules",
+      "title": "Rules for a computer game",
+      "description": "Before a computer game one screen sets difficulty, fleet formation and shot rule, each a button showing its current value (normal, standard, hitting streak), plus an option that ships may not touch. Continue is preset and ready.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:18:06Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.rules",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-3f27127dfe8601cd.webp",
+        "sha256": "3f27127dfe8601cd0b2f7549137af48f8d2cf300b5293ce4262733923489038a",
+        "dhash": "33b2a2b8a69c96ce"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.shot-rules",
+      "title": "Shot rule choice",
+      "description": "The shot rule dialog lists hitting streak, chainfire, salvo, one shot and multi shot from two to six, with a one line explanation of the selected rule.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:18:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.shot-rules",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-16af9400977b64a5.webp",
+        "sha256": "16af9400977b64a52f792213fd30969c7a8f6f8fb7a451cf145e1828dc964cf4",
+        "dhash": "337171f069606066"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.shots",
+      "title": "After several shots",
+      "description": "Turn five: two ringed red dots mark hits and four grey crosses misses on the large enemy grid, while the small own grid shows two hits on one cruiser and four misses of the computer. The enemy fleet tally is still complete, and no hint, clock or chat is on screen.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:20:35Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.shots",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-02db30b2d94c5f3c.webp",
+        "sha256": "02db30b2d94c5f3cc4e2d2e76424d8a06a21db5e28fe80d39398f116abbcf43f",
+        "dhash": "33cccc988c88c8c8"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.play-computer-desktop.welcome",
+      "title": "Name, flag and portrait",
+      "description": "A new anonymous player is greeted as a seaman recruit with a generated number for a name, and may change name, flag and portrait beside a live nameplate or just press Continue.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T04:17:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "profile",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.welcome",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-ab2cf9dacb596341.webp",
+        "sha256": "ab2cf9dacb5963416a284637f7128636577297ca9a80231f6f3b01fe77ae6a00",
+        "dhash": "33f092939292b2b2"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.portrait-desktop.changed",
+      "title": "Profile with the new portrait",
+      "description": "The chosen portrait now stands on the nameplate and in the profile, without an account or a payment. Flag, name and an Adornments button beside it can be changed on the same page.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T07:19:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "profile",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "portrait-desktop.changed",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-b992e34dc30eb42f.webp",
+        "sha256": "b992e34dc30eb42f7735de949d6e4c8240e5dffa798b5229e2b58ff9d0b0c4e7",
+        "dhash": "2330383825212424"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.portrait-desktop.picker",
+      "title": "Portrait picker",
+      "description": "Pressing the portrait on the profile page opens a scrolling choice of painted historical seafarers, free for an anonymous player, with an information button that warns it leads out of the game and an OK button.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T07:19:27Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "portrait-desktop.picker",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-a0ee4304ed59a4d3.webp",
+        "sha256": "a0ee4304ed59a4d3cf6d95e2559b06f1a0286611d4c703fc00c656606f6da421",
+        "dhash": "3371616969697120"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.retreat-desktop.after",
+      "title": "After retreating",
+      "description": "Confirming the retreat goes straight back to the home carousel at the single-player card. No result, summary or offer of a new game with the same rules appears in between.",
+      "url": "https://fleetbattle.online/play",
+      "capturedAt": "2026-12-22T07:32:38Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "home",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "retreat-desktop.after",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle - Sea Battle",
+        "heading: Languages",
+        "heading: Play Battleship Online — Real #-Player Multiplayer PvP",
+        "heading: Social Media",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-c7bc88eac5e372a7.webp",
+        "sha256": "c7bc88eac5e372a72ef91764411b9702b0b1c6664ac022031841847c059965ed",
+        "dhash": "373029b8901a1c1b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.site-desktop.home",
+      "title": "Product home page",
+      "description": "The web home page leads with a large Play button for the browser version, a download count and store rating, a wire model of one of six ship classes with its shape, a notice of the latest patch and a top menu for how to play, ships, personalization, seafarers, FAQ, about and news.",
+      "url": "https://fleetbattle.online/",
+      "capturedAt": "2026-12-22T04:20:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "site-desktop.home",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Battleship",
+        "Carrier",
+        "Cruiser",
+        "Destroyer",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Patrol Boat",
+        "Personalization",
+        "Play",
+        "Play video: Fleet Battle Trailer",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Submarine",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: About Fleet Battle",
+        "heading: And more...",
+        "heading: Chat: Parental Control",
+        "heading: Collect + Color Battleships",
+        "heading: Collect Battleship Blueprints",
+        "heading: Customize Your Game",
+        "heading: Customize Your Play Experience",
+        "heading: Download on Mobile",
+        "heading: Fleet Formations",
+        "heading: Game Features",
+        "heading: How to Play",
+        "heading: Journeys",
+        "heading: Languages",
+        "heading: Leaderboards and Medals",
+        "heading: Lots of Battleships",
+        "heading: Lots of Languages",
+        "heading: Lots of Voice Overs",
+        "heading: More Optional Rules",
+        "heading: Multiple Shot Rules",
+        "heading: Naval Battle Rules",
+        "heading: Offline Single-Player",
+        "heading: Online PvP Quick Match",
+        "heading: Play Battleship Online Free — Fleet Battle Sea Battle Game",
+        "heading: Play Sea Battle with Friends",
+        "heading: Play the World"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-cada743c84cf4d6a.webp",
+        "sha256": "cada743c84cf4d6aee83a65b34a22789d0c9571f797716a0b4b56888327f261a",
+        "dhash": "230c8ecc88848080"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.site-desktop.rules",
+      "title": "How to play",
+      "description": "The how to play page explains the basic rules in short paragraphs under a permanent site menu, before sections on fleet types, shot rules and game modes.",
+      "url": "https://fleetbattle.online/how-to-play",
+      "capturedAt": "2026-12-22T04:21:01Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "site-desktop.rules",
+      "landmarks": [
+        "About",
+        "Bahasa Indonesia",
+        "Deutsch",
+        "English",
+        "Español",
+        "Español (Latinoamérica)",
+        "FAQ",
+        "Fleet Battle home",
+        "Français",
+        "Français (Canada)",
+        "How to Play",
+        "Italiano",
+        "Magyar",
+        "Nederlands",
+        "News",
+        "Norsk",
+        "Personalization",
+        "Play",
+        "Polski",
+        "Português",
+        "Português (Brasil)",
+        "Română",
+        "Seafarers",
+        "Ships",
+        "Slovenčina",
+        "Svenska",
+        "Tiếng Việt",
+        "Türkçe",
+        "heading: Basic Rules",
+        "heading: Fleet Types",
+        "heading: Game Modes",
+        "heading: How to Play Fleet Battle",
+        "heading: Languages",
+        "heading: Shot Rules",
+        "heading: Social Media",
+        "heading: Tips for New Players",
+        "Čeština"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-fd3ec2f5d212a620.webp",
+        "sha256": "fd3ec2f5d212a6200f60ac492fb072f6372efcffc9fd842c935b934a49c3e3b0",
+        "dhash": "23e4c08000808000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-1",
+      "title": "Battle board",
+      "description": "Battle board: the opponent’s nameplate with rank, 3,456 wins and 243 losses, a tally of the enemy fleet, turn 2, a button that switches the view and the own 3D ships.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-ae7c8a5b433f9ebc.webp",
+        "sha256": "ae7c8a5b433f9ebcfcd3ed4108654f60f052d6b5d01e1bf2320f8c5a8c94d6e8",
+        "dhash": "0f4c86b36b941836"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-2",
+      "title": "Home carousel",
+      "description": "Home carousel at Quick Match with a large Start Game button, side arrows for other modes, and buttons that offer ten blueprints through a booster or the removal of adverts.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-b892eaeed1bd4e7e.webp",
+        "sha256": "b892eaeed1bd4e7e7f4929189680785284bc8ef4580b6421c68cea754076f6c1",
+        "dhash": "4316830d7be84d6d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-3",
+      "title": "Versus the hard computer",
+      "description": "Versus screen before a game: the player against the hard computer, with the record against that level, 8 won and 7 lost.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-5ccb64ebbe4e4b0a.webp",
+        "sha256": "5ccb64ebbe4e4b0a51aa0ed19460b035f7855652b62dc8c29016118edcd81e6c",
+        "dhash": "277b36e171d177ef"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-4",
+      "title": "Ship skin picker",
+      "description": "Skin picker for one battleship: views from the side and from above, and 28 colour swatches.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "store",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-a8303e2d9e054363.webp",
+        "sha256": "a8303e2d9e054363a8e859cd2dc9fb35a14738aa151a7b9131e544f77bb86f68",
+        "dhash": "726ae9e8b2d0efcd"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-5",
+      "title": "Sinking close-up",
+      "description": "Close camera on a sinking, burning ship; on the grid behind, red dots mark hits and crosses mark misses.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-0e68971e204e734e.webp",
+        "sha256": "0e68971e204e734ec9b5283bee5eae9255bf7b9a486e4c303e026af522518260",
+        "dhash": "ceaea667ccf00058"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-6",
+      "title": "Victory result",
+      "description": "Victory result: hit bonus 24 times 20, turn bonus 180, a difficulty factor and 660 points in all, medals, an experience bar at 14,517 of 17,500 and dots for more pages.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-ac047f53624c0408.webp",
+        "sha256": "ac047f53624c040895bd53f55d629909ccba32813814a1ef4be6302893b2a0ad",
+        "dhash": "92928f8b8475e7c5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "fleet-battle.store.904275738.screen-7",
+      "title": "Game options",
+      "description": "Game options: vibration, sound packs, 3D graphics, action camera, ocean, screen orientation, and the colours of the dots for hit and sunk.",
+      "url": "https://apps.apple.com/us/app/id904275738",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "settings",
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/fleet-battle-9999fc6954e6819c.webp",
+        "sha256": "9999fc6954e6819c57b6657dcacd2a61e2d69ea3f6b54ba5cef05cae9866f2eb",
+        "dhash": "49a9ab92821e2232"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "fleet-battle.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The browser version runs without an install, and a full-width Continue button starts anonymous play beside email login and registration. A generated player number serves as name.",
+      "quality": {
+        "rating": 4,
+        "reason": "Free entry in a browser, though the account question comes before any play."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.play-computer-desktop.welcome"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A new browser player passes a loading screen, an account choice, a tutorial question, a welcome card with name and flag, the home carousel, the rules screen and fleet setup before the first shot at the computer.",
+      "quality": {
+        "rating": 2,
+        "reason": "Seven screens and several long loads for a game whose rules most people know."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.first-visit-desktop.offer",
+        "fleet-battle.play-computer-desktop.welcome",
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.placement"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The browser version shows a loading screen for many seconds before its first question; the captures needed waits of around 25 seconds to be safe, and mode changes fade slowly.",
+      "quality": {
+        "rating": 2,
+        "reason": "A curious visitor waits longer than some rivals need for a whole first game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.first-visit-desktop.offer"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Measured loosely in a test browser without graphics hardware; a normal computer may be faster."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "After the anonymous choice a dialog offers a tutorial. It teaches on the real placement grid, one instruction at a time, with an arrow to the ship to drag. Saying No goes straight on.",
+      "quality": {
+        "rating": 4,
+        "reason": "Optional, short sentences, and learned by doing on the real board."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.offer",
+        "fleet-battle.first-visit-desktop.tutorial"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only the first tutorial step was played."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Email login and registration are offered in the browser. The official answers also name Google and Game Center in the apps, or staying anonymous.",
+      "quality": {
+        "rating": 3,
+        "reason": "Reasonable range, and the reason for signing in is given in two short lines."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Google and Game Center are stated in the documents, not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The first screen calls registration a way to safeguard the account, and the account settings let an anonymous player add a sign-in later.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Registering was not tried, so the transfer itself is only stated."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "The same account can be used on several devices and carries statistics with it, according to the sign-in screen and the official answers; anonymous progress stays on one device.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Stated in the product; no account was created."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A left rail with menu, profile, home, blueprints and fleet setup stays on every screen, while the game modes are hidden in a carousel that shows one at a time.",
+      "quality": {
+        "rating": 3,
+        "reason": "The rail is steady, but the modes have to be discovered by paging through arrows."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.options-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the rail, the menu nor the home carousel holds a search field.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.options-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "After returning to the page, home offers Quick Match, Daily Battles and other modes, and no unfinished game was mentioned.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["fleet-battle.play-computer-desktop.home"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Only a computer game that had been given up was tested."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "One game in many modes: quick match, a weekly salvo event, a lobby for friends, single player and a journey campaign, each a page of the home carousel with a picture and a start button.",
+      "quality": {
+        "rating": 3,
+        "reason": "Large and clear one at a time, but there is no overview of all modes."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.doc.how-to-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A computer game sets difficulty, fleet formation, shot rule and whether ships may touch on one screen where each button shows its present value.",
+      "quality": {
+        "rating": 5,
+        "reason": "All rule choices on one screen with sensible presets, each explained when opened."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.difficulty",
+        "fleet-battle.play-computer-desktop.shot-rules"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The rules screen opens with normal difficulty, the standard fleet and the hitting streak already chosen and Continue ready. Fleets can be saved and loaded on the placement screen.",
+      "quality": {
+        "rating": 4,
+        "reason": "A beginner can press Continue and an expert can store a favourite fleet."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.placement"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Fleets of 6 ships (standard), 5 (classic) or 10 (Russian, with a one-cell distance), five shot rules, and a no-touch option can be combined freely.",
+      "quality": {
+        "rating": 5,
+        "reason": "The widest rule choice seen for Battleship, still kept to one screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.shot-rules",
+        "fleet-battle.doc.how-to-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ships are dragged onto a ten by ten grid; Auto scatters them, Save and Fleets keep layouts, and each ship can be given another look. Two ships of the standard fleet have bent or offset shapes.",
+      "quality": {
+        "rating": 4,
+        "reason": "One press places everything, and saved layouts reward regular players."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.placement",
+        "fleet-battle.first-visit-desktop.tutorial"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Quick match uses the hitting streak: a hit shoots again and a miss passes the turn. Other choices are one shot, multi shot of two to six, salvo with both sides firing together, and chainfire.",
+      "quality": {
+        "rating": 4,
+        "reason": "Each rule has a one-line explanation at the moment of choosing."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.shot-rules",
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.doc.how-to-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.computer-opponent.battleship",
+      "feature": "computer-opponent",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Single player against the computer is a page of the home carousel. The rival appears with its own nameplate, named after the level, and takes its turns with visible waiting messages.",
+      "quality": {
+        "rating": 4,
+        "reason": "A complete game with every rule choice and no other person needed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.computer-difficulty.battleship",
+      "feature": "computer-difficulty",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Easy, normal and hard. Under the choice one line says how the computer shoots and how much extra experience the level pays, 50 percent more at normal.",
+      "quality": {
+        "rating": 4,
+        "reason": "Says what the level does and rewards trying a harder one."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.difficulty",
+        "fleet-battle.store.904275738.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.computer-personalities.battleship",
+      "feature": "computer-personalities",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The computer is called by its level, such as Normal AI, with a generic plate and no lines of dialogue.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.store.904275738.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.pass-and-play.battleship",
+      "feature": "pass-and-play",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The product site lists hotseat play for two people on one device among the ways to play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.site-home"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Not found on the first home page of the browser version and not played."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No hint or undo control stands on the battle screen. The tally of enemy ships by shape is the only aid to deduction.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.invite-by-link.battleship",
+      "feature": "invite-by-link",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Private matches are created or joined in the Play with Friends mode, online, over WiFi or Bluetooth. No shareable link for a game is described in the official texts.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "fleet-battle.doc.how-to-play",
+        "fleet-battle.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.private-game.battleship",
+      "feature": "private-game",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Private matches with free choice of fleet and shot rule can be created or joined under Play with Friends.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "fleet-battle.doc.how-to-play",
+        "fleet-battle.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.quick-pairing.battleship",
+      "feature": "quick-pairing",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Quick Match with a Start Game button is the first thing on home and pairs with random players under one fixed rule set.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.doc.how-to-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The button was not pressed, because it would have paired a real person."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.low-population-fallback.battleship",
+      "feature": "low-population-fallback",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Quick match has one fixed rule set so that players are not split and waits stay short, and the official answers rule out hidden computer opponents. Computer games are a separate mode; no switch to one while waiting is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq", "fleet-battle.doc.how-to-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The official answers and how-to-play page describe friends, lobby and tournaments, but no lasting clubs or fleets of players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq", "fleet-battle.doc.how-to-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Play with Friends lobby has global and language chats with private whispers for meeting people. No lasting list of friends is described in the site texts or the store listing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "fleet-battle.doc.app-store",
+        "fleet-battle.doc.updates",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The profile holds a nameplate with rank, wins and losses, a portrait, a flag, a name and adornments; opponents see the same plate in battle.",
+      "quality": {
+        "rating": 4,
+        "reason": "Portrait, flag and name can be changed for free and without an account, and opponents see them on the plate."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.profile",
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.portrait-desktop.changed"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A warning to parents opens the chat options, above a word filter switch and chat settings. Official answers add reporting of insults, preset phrases only, a password lock, and a radio silence mode that hides names and blocks chat until six ships are sunk.",
+      "quality": {
+        "rating": 5,
+        "reason": "Honest about its limits, and gives parents several levels to choose from."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.options-desktop.chat", "fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Chat runs during online games with a word filter and a translator, may be turned off or limited to ready-made phrases, and stays closed at first under radio silence. Chat in the public lobby is a $1.99 purchase.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.chat",
+        "fleet-battle.doc.faq",
+        "fleet-battle.doc.updates",
+        "fleet-battle.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No online game was played, so chat itself was not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.disconnect-handling.battleship",
+      "feature": "disconnect-handling",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Reconnecting was made more reliable in recent versions. A player who leaves loses medals, streak and chat rights for a while, and the one who stays keeps the streak.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.updates", "fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.draw-resign-abort.battleship",
+      "feature": "draw-resign-abort",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A white flag in the corner opens a question whether to retreat. Against the computer, confirming returns to home with no result screen. Online the flag counts as a defeat without the penalty for leaving.",
+      "quality": {
+        "rating": 4,
+        "reason": "Always in view, asks once, and is treated more kindly than leaving."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.retreat",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.rematch.battleship",
+      "feature": "rematch",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players can go straight into another game with the same opponent, but such rematches do not count for the leaderboards, and no advert interrupts them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.updates"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.public-open-games.battleship",
+      "feature": "public-open-games",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Play with Friends mode also holds other people willing to play with custom rules, and public tournaments with random rules can be joined there.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": ["How open games are listed was not seen."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Version notes say that reconnecting to a running game has been made more reliable.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.updates"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Not tried, since it needs an online game."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.correspondence-play.battleship",
+      "feature": "correspondence-play",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The how-to-play page and official answers describe live games only, with a your-turn alarm for people who look away.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.how-to-play", "fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Ranks rise with experience points and are not a measure of strength. Only the salvo event keeps a strength rating, used to choose opponents and shown on a seasonal table.",
+      "quality": {
+        "rating": 3,
+        "reason": "Ranks motivate, but tell little about how strong an opponent is."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.statistics",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.skill-based-pairing.battleship",
+      "feature": "skill-based-pairing",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "In the weekly salvo event opponents are matched by a strength rating. Quick match is not said to match by strength; only players with a bad honor status are kept apart from the rest.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Weekly tables of best scores exist for quick match and for single player, open after a number of qualification games, and feed a championship every four weeks. The salvo event has its own table for groups of fifty and a seasonal one.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.doc.faq",
+        "fleet-battle.options-desktop.profile"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The tables were not opened."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.scheduled-tournaments.battleship",
+      "feature": "scheduled-tournaments",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A salvo event runs every week for several days, with three shots per turn and groups of fifty, for players who have reached a certain rank.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The official pages differ on whether it ends on Thursday or Saturday."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.player-made-tournaments.battleship",
+      "feature": "player-made-tournaments",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Players can open elimination tournaments for four or eight people with any fleet and shot rule, or join public ones with random rules.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq", "fleet-battle.doc.how-to-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.unrated-choice.battleship",
+      "feature": "unrated-choice",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The mode decides it: quick match and single player feed weekly tables, rematches are left out, and there is no switch that makes one game not count.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq", "fleet-battle.doc.updates"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Medals, ranks, blueprints and ships to unlock, and a set of 45 achievements added in a recent version.",
+      "quality": {
+        "rating": 4,
+        "reason": "Something is earned by every game, including losses against the computer."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.doc.updates",
+        "fleet-battle.options-desktop.daily",
+        "fleet-battle.options-desktop.statistics"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Daily Battles asks for three games in a day and pays with a historical ship. It is a quota with a countdown, not a shared puzzle.",
+      "quality": {
+        "rating": 3,
+        "reason": "A clear daily goal with a visible prize, but the task is only to play more."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.options-desktop.daily"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A row of wins is counted as a streak and is lost by leaving a game; the shelf for completed Daily Battles counts days on the way to a ship.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.daily",
+        "fleet-battle.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Statistics fill seven pages, starting with rank, a bar towards the next, games played and wins.",
+      "quality": {
+        "rating": 4,
+        "reason": "Unusually deep for a casual game and open to anonymous players."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.options-desktop.statistics"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only the first page was captured."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Profile and statistics list totals and awards; no list of single past games was found on the screens opened.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.profile",
+        "fleet-battle.options-desktop.statistics"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.replay-viewer.battleship",
+      "feature": "replay-viewer",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Neither the result pages in the store screenshots nor the profile offers a way to step through a finished game.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.profile",
+        "fleet-battle.store.904275738.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.game-analysis.battleship",
+      "feature": "game-analysis",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The result page breaks down the score into hit bonus, turn bonus and difficulty, and does not judge the shots.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.store.904275738.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.plain-language-review.battleship",
+      "feature": "plain-language-review",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The result page shows numbers and medals, with no comment on how the game was played.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.store.904275738.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The visible first result page has points, medals and experience but no share button; sharing in the options concerns the app itself.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.store.904275738.screen-6",
+        "fleet-battle.options-desktop.audio"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The site has a long page on rules, fleets and shot rules with advice for beginners. In the game there is a tutorial, an Instructions entry in the menu and a question mark on setup screens.",
+      "quality": {
+        "rating": 4,
+        "reason": "Taught by doing, by reading and at the point of choice."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.site-desktop.rules",
+        "fleet-battle.first-visit-desktop.tutorial",
+        "fleet-battle.options-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The how-to-play page ends with a few tips for new players; no course or exercises were found there or in the menu.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.doc.how-to-play",
+        "fleet-battle.options-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No adviser appears on the battle screen; text messages there only tell whose turn it is.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each ship class has skins, 28 colours are shown for one battleship, and the ocean, the plates and the colours of hit and sunk dots can be changed.",
+      "quality": {
+        "rating": 4,
+        "reason": "Very wide choice, mostly earned through play or bought."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.store.904275738.screen-4",
+        "fleet-battle.store.904275738.screen-7",
+        "fleet-battle.play-computer-desktop.placement"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The skin picker was seen in store screenshots only."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The whole game is drawn in dark blue, and no light or system-following choice was found in the options.",
+      "quality": {
+        "rating": 3,
+        "reason": "Comfortable at night, but not adjustable."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.audio",
+        "fleet-battle.options-desktop.more"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Music, sounds and voice over have separate switches, there are national voice packs to choose from, and the app adds vibration.",
+      "quality": {
+        "rating": 4,
+        "reason": "Fine control, and the voices give the game character."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.audio",
+        "fleet-battle.store.904275738.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The sound was not listened to."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Misses are crosses and hits are dots, so they differ in shape, and the colours of the dots for hit and sunk can be chosen in the options.",
+      "quality": {
+        "rating": 4,
+        "reason": "Shape first, and the one colour distinction that remains is adjustable."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.shots",
+        "fleet-battle.store.904275738.screen-5",
+        "fleet-battle.store.904275738.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The site names 25 languages and 13 voice packs. A language picker sits in the options.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.options-desktop.more",
+        "fleet-battle.site-desktop.home",
+        "fleet-battle.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The list was not opened."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A your-turn alarm can be switched on in the options and is off by default; red badges mark news.",
+      "quality": {
+        "rating": 3,
+        "reason": "Useful for people who look away, but few will find it."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.options-desktop.more"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The options shown in the store let players turn off the action camera and 3D graphics. No setting named for reduced motion was seen.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.store.904275738.screen-7",
+        "fleet-battle.options-desktop.audio"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The browser game is one drawing surface operated by pointer: tap to aim and tap to fire. No keyboard help was found in the options or on the how-to-play page.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.options-desktop.more",
+        "fleet-battle.doc.how-to-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Keys were not tried systematically."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The browser version draws everything into one canvas, so the page has no text or labels for the board. The menus have no accessibility entry.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.battle",
+        "fleet-battle.options-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The official answers say that single player works without a connection once the app has been started online for the first time.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No error came up in a computer game, options or profile, so the wording of failures was not seen.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["fleet-battle.play-computer-desktop.battle"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Apps for iPhone, iPad, Android and Windows, plus a browser version on the product site. Android counts more than 10 million downloads and 4.5 stars, iOS 4.7 stars; games cross between systems.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.doc.app-store",
+        "fleet-battle.doc.google-play",
+        "fleet-battle.site-desktop.home"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The free app has adverts that a purchase removes; the news say none is shown in the middle of a battle after a rematch. In the browser version no advert appeared during these visits.",
+      "quality": {
+        "rating": 4,
+        "reason": "Setup, battle and menus in the browser were free of adverts."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.doc.app-store",
+        "fleet-battle.doc.updates",
+        "fleet-battle.play-computer-desktop.battle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Removing adverts costs $8.99, chat in the public lobby $1.99, and tickets, blueprints, boosters and packs between $0.99 and $11.99. The official answers call purchases cosmetic, though event tickets buy extra matches in the weekly event.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["fleet-battle.doc.app-store", "fleet-battle.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every mode visible to a new browser player can be started free of charge; offers sit on home as buttons for boosters and advert removal in the app.",
+      "quality": {
+        "rating": 4,
+        "reason": "No payment was asked for on the way into a game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.store.904275738.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ships are dragged on the setup grid and shots are aimed by pointing at the enemy grid; a press that only touches a cell aims, and holding or a slight drag fires.",
+      "quality": {
+        "rating": 3,
+        "reason": "Direct, but the difference between aiming and firing is not explained on the board."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.tutorial",
+        "fleet-battle.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Observed with a mouse in the browser."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "While aiming, the cell lights up with its whole row and column, which makes the coordinate easy to read, and marked cells stay marked. A tally of enemy ship shapes shows what is still to be found.",
+      "quality": {
+        "rating": 4,
+        "reason": "Helps against slips on a hundred equal cells."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.play-computer-desktop.shots"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The crosshair was used in a probe and is not visible in the stored capture."
+      ],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A light press only moves the crosshair and a second action fires, so a slip can be corrected; a fired shot cannot be taken back.",
+      "quality": {
+        "rating": 3,
+        "reason": "Real protection, though the player has to discover how it works."
+      },
+      "verification": "verified",
+      "evidence": ["fleet-battle.play-computer-desktop.shots"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Hits are ringed red dots, misses grey crosses, and a small tally draws every enemy ship shape beside a turn counter. In the app a close camera follows a sinking ship.",
+      "quality": {
+        "rating": 4,
+        "reason": "Rich and legible; the camera makes sinking an event."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.shots",
+        "fleet-battle.store.904275738.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.premove-or-queue.battleship",
+      "feature": "premove-or-queue",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "While the computer is shooting the board only shows a waiting message; no way to prepare the next shot was found, except that the multi-shot rules let several be placed in one turn.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.shots",
+        "fleet-battle.play-computer-desktop.shot-rules"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.clock-options.battleship",
+      "feature": "clock-options",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The rules screen for a custom game has no time setting and no clock was visible against the computer.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.battle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Online games may have a limit that was not seen."],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "In a desktop browser the game sits in a fixed landscape frame under the site header. On an 800 pixel high window the lower part of the frame falls below the edge.",
+      "quality": {
+        "rating": 3,
+        "reason": "Good proportions once scrolled, but the site text pushes the game down."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.options-desktop.audio"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "fleet-battle.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The apps are made for landscape and portrait. The browser version does not adapt: on a 390 pixel phone the frame keeps its desktop size and the sign-in screen is cut off at the right.",
+      "quality": {
+        "rating": 1,
+        "reason": "A phone visitor from a link cannot read or reach the first buttons."
+      },
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.open-phone.play",
+        "fleet-battle.store.904275738.screen-1",
+        "fleet-battle.store.904275738.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "fleet-battle.flow.first-visit",
+      "journey": "first-game-as-guest",
+      "title": "From the site to the first battle",
+      "objective": "Play a first game without an account.",
+      "game": "battleship",
+      "features": ["guest-play", "onboarding-guidance", "time-to-first-move"],
+      "preconditions": ["A new browser with no stored data."],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the browser version.",
+          "result": "After a long load, a choice between email account and anonymous play.",
+          "evidence": ["fleet-battle.first-visit-desktop.sign-in"]
+        },
+        {
+          "actor": "guest",
+          "action": "Continues anonymously.",
+          "result": "A question whether to play the tutorial.",
+          "evidence": ["fleet-battle.first-visit-desktop.offer"]
+        },
+        {
+          "actor": "guest",
+          "action": "Declines and reads the welcome card.",
+          "result": "A generated name, flag and portrait that can be changed.",
+          "evidence": ["fleet-battle.play-computer-desktop.welcome"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses Continue.",
+          "result": "Home with Quick Match in the centre.",
+          "evidence": ["fleet-battle.play-computer-desktop.home"]
+        },
+        {
+          "actor": "guest",
+          "action": "Pages to single player and starts.",
+          "result": "Rules screen with presets.",
+          "evidence": ["fleet-battle.play-computer-desktop.rules"]
+        },
+        {
+          "actor": "guest",
+          "action": "Continues and presses Auto and Start.",
+          "result": "The battle opens.",
+          "evidence": [
+            "fleet-battle.play-computer-desktop.placement",
+            "fleet-battle.play-computer-desktop.battle"
+          ]
+        }
+      ],
+      "branches": [
+        "Yes to the tutorial opens a guided placement on the real grid."
+      ],
+      "completion": "The first shot can be fired at the computer.",
+      "recovery": [],
+      "strengths": ["Every screen has a default that can simply be confirmed."],
+      "friction": [
+        "Seven screens and long loads before the first shot.",
+        "Single player is hidden behind three presses of an arrow."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.sign-in",
+        "fleet-battle.first-visit-desktop.offer",
+        "fleet-battle.play-computer-desktop.welcome",
+        "fleet-battle.play-computer-desktop.home",
+        "fleet-battle.play-computer-desktop.rules",
+        "fleet-battle.play-computer-desktop.placement",
+        "fleet-battle.play-computer-desktop.battle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.flow.computer",
+      "journey": "play-computer",
+      "title": "Custom game against the computer",
+      "objective": "Choose rules, shoot and give up.",
+      "game": "battleship",
+      "features": [
+        "computer-opponent",
+        "game-setup-options",
+        "draw-resign-abort"
+      ],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the difficulty.",
+          "result": "Three levels with a line on behaviour and extra experience.",
+          "evidence": ["fleet-battle.play-computer-desktop.difficulty"]
+        },
+        {
+          "actor": "guest",
+          "action": "Opens the shot rule.",
+          "result": "Five rules, each explained when selected.",
+          "evidence": ["fleet-battle.play-computer-desktop.shot-rules"]
+        },
+        {
+          "actor": "guest",
+          "action": "Fires several shots.",
+          "result": "Marks appear on the enemy grid and turns alternate.",
+          "evidence": ["fleet-battle.play-computer-desktop.shots"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses the white flag.",
+          "result": "A question asks for confirmation.",
+          "evidence": ["fleet-battle.play-computer-desktop.retreat"]
+        }
+      ],
+      "branches": [],
+      "completion": "Retreat returns to home without a result.",
+      "recovery": [],
+      "strengths": ["Rule choices are explained at the moment of choosing."],
+      "friction": [
+        "Aiming and firing are different presses, which nothing on the board says."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.difficulty",
+        "fleet-battle.play-computer-desktop.shot-rules",
+        "fleet-battle.play-computer-desktop.shots",
+        "fleet-battle.play-computer-desktop.retreat"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The game was not played to the end."]
+    },
+    {
+      "id": "fleet-battle.flow.change-portrait",
+      "journey": "customize-board",
+      "title": "Change portrait and sound",
+      "objective": "Make the own plate and the sound fit.",
+      "game": "battleship",
+      "features": ["board-appearance", "player-profile", "sound-and-haptics"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the profile and presses the portrait.",
+          "result": "A scrolling choice of painted seafarers with an OK button.",
+          "evidence": ["fleet-battle.portrait-desktop.picker"]
+        },
+        {
+          "actor": "guest",
+          "action": "Chooses one and confirms.",
+          "result": "The new portrait stands on the nameplate and in the profile.",
+          "evidence": ["fleet-battle.portrait-desktop.changed"]
+        },
+        {
+          "actor": "guest",
+          "action": "Opens game options in the menu.",
+          "result": "Music, sounds and voice over have own switches beside a choice of sound packs.",
+          "evidence": ["fleet-battle.options-desktop.audio"]
+        }
+      ],
+      "branches": [],
+      "completion": "The portrait is changed without an account or a payment.",
+      "recovery": [],
+      "strengths": [
+        "A large free choice that opponents will see on the plate.",
+        "Sound is split into three switches."
+      ],
+      "friction": [
+        "Looks are spread over profile, fleet setup and options.",
+        "Skins for ships were not reached here."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.portrait-desktop.picker",
+        "fleet-battle.portrait-desktop.changed",
+        "fleet-battle.options-desktop.audio"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Ship skins and ocean were seen only in store pictures."]
+    },
+    {
+      "id": "fleet-battle.flow.tutorial",
+      "journey": "learn-the-rules",
+      "title": "Take the offered tutorial",
+      "objective": "Understand how to play before the first game.",
+      "game": "battleship",
+      "features": ["onboarding-guidance", "rules-teaching"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Chooses anonymous play.",
+          "result": "A dialog asks whether to play the tutorial, with Yes and No.",
+          "evidence": ["fleet-battle.first-visit-desktop.offer"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses Yes.",
+          "result": "The real placement grid opens; a panel and an arrow say which ship to drag first.",
+          "evidence": ["fleet-battle.first-visit-desktop.tutorial"]
+        },
+        {
+          "actor": "guest",
+          "action": "Reads the how to play page of the site instead.",
+          "result": "Short paragraphs explain rules, fleets and shot rules.",
+          "evidence": ["fleet-battle.site-desktop.rules"]
+        }
+      ],
+      "branches": [],
+      "completion": "The first tutorial step waits for the player; it was not finished.",
+      "recovery": [],
+      "strengths": [
+        "Offered at the right moment and easy to refuse.",
+        "Taught on the real board, one action at a time."
+      ],
+      "friction": [
+        "It comes before the player has chosen a name or seen the home screen."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.first-visit-desktop.offer",
+        "fleet-battle.first-visit-desktop.tutorial",
+        "fleet-battle.site-desktop.rules"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only the first step was seen."]
+    },
+    {
+      "id": "fleet-battle.flow.daily-battles",
+      "journey": "return-daily",
+      "title": "Read the Daily Battles offer",
+      "objective": "Have a daily goal with a reward.",
+      "game": "battleship",
+      "features": ["daily-puzzle", "streaks", "achievements"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Presses Daily Battles on home.",
+          "result": "A dialog explains three games a day for a historical ship, with dots, a countdown and the ships to win.",
+          "evidence": ["fleet-battle.options-desktop.daily"]
+        }
+      ],
+      "branches": [],
+      "completion": "The goal is clear; no game was played for it.",
+      "recovery": [],
+      "strengths": ["The reward and the time left are visible at a glance."],
+      "friction": [
+        "It asks for quantity, not for a special task, and needs three whole games in a day."
+      ],
+      "verification": "verified",
+      "evidence": ["fleet-battle.options-desktop.daily"],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "fleet-battle.flow.retreat",
+      "journey": "finish-and-rematch",
+      "title": "Give up a computer game",
+      "objective": "End a game and start the next one.",
+      "game": "battleship",
+      "features": ["draw-resign-abort", "rematch"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Presses the white flag during a battle.",
+          "result": "A dialog asks whether to cancel the game, with Retreat and a close button.",
+          "evidence": ["fleet-battle.play-computer-desktop.retreat"]
+        },
+        {
+          "actor": "guest",
+          "action": "Confirms.",
+          "result": "Home appears with the single-player card; no result or summary comes in between.",
+          "evidence": ["fleet-battle.retreat-desktop.after"]
+        }
+      ],
+      "branches": [],
+      "completion": "The player is back at home and has to set up the next game again.",
+      "recovery": [],
+      "strengths": ["Leaving is quick and asked only once."],
+      "friction": [
+        "No look at the hidden fleet, no result and no repeat with the same rules."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "fleet-battle.play-computer-desktop.retreat",
+        "fleet-battle.retreat-desktop.after"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["A game played to the end was not reached."]
+    },
+    {
+      "id": "fleet-battle.flow.register-entry",
+      "journey": "create-account",
+      "title": "Meet the account question",
+      "objective": "Choose between an account and anonymous play.",
+      "game": "battleship",
+      "features": ["sign-in-methods", "guest-to-account-carryover"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opens the browser game.",
+          "result": "Before anything else a screen offers login, register by email or going on anonymously and says why an account helps.",
+          "evidence": ["fleet-battle.first-visit-desktop.sign-in"]
+        }
+      ],
+      "branches": [],
+      "completion": "The choice is visible; anonymous play was taken.",
+      "recovery": [],
+      "strengths": [
+        "The benefit is stated: statistics are safe and the account works on other devices.",
+        "Anonymous play has a button as large as the others."
+      ],
+      "friction": ["The question comes before the visitor has seen the game."],
+      "verification": "verified",
+      "evidence": ["fleet-battle.first-visit-desktop.sign-in"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The register form was not opened."]
+    },
+    {
+      "id": "fleet-battle.flow.quick-match-entry",
+      "journey": "find-opponent",
+      "title": "Up to the quick match button",
+      "objective": "Be paired with a stranger.",
+      "game": "battleship",
+      "features": ["quick-pairing"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Reaches home after choosing name, flag and portrait.",
+          "result": "Quick Match against random players is the first card, with one large Start Game button.",
+          "evidence": ["fleet-battle.play-computer-desktop.home"]
+        }
+      ],
+      "branches": [],
+      "completion": "Stops at the button, since pressing it would call a stranger.",
+      "recovery": [],
+      "strengths": ["The main action is one press from home."],
+      "friction": ["Rules are fixed and not named on the card."],
+      "verification": "verified",
+      "evidence": ["fleet-battle.play-computer-desktop.home"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No stranger was met, so waiting was not seen."]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "fleet-battle.gap.online-game",
+      "subject": "Behaviour inside online games and the lobby",
+      "reason": "opponent-required",
+      "detail": "Quick match and lobby would bring in real strangers, so waiting, reconnecting, spectating and presence were not seen, and the public texts do not describe them.",
+      "features": [
+        "invite-without-account",
+        "waiting-experience",
+        "activity-feed",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "fleet-battle.gap.phone-browser",
+      "subject": "A game in progress on a phone browser",
+      "reason": "site-unavailable",
+      "detail": "The browser version keeps its 1320 pixel frame on a 390 pixel phone and the page does not scroll sideways, so the buttons that lead into a game cannot be reached.",
+      "features": [],
+      "recordedAt": "2026-12-22"
+    }
+  ]
+}

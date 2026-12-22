@@ -171,9 +171,6 @@
 .shell[data-layout="compact"] .spaceBarContext {
   gap: var(--ui-space-none);
 }
-.shell[data-layout="compact"] .statusPlace:not(:has([role="status"])) {
-  display: none;
-}
 
 .place {
   display: flex;
@@ -226,6 +223,9 @@
   min-inline-size: var(--ui-space-4);
 }
 @container space-bar (width < 22rem) {
+  .shell[data-layout="compact"] .statusPlace:not(:has([role="status"])) {
+    display: none;
+  }
   .shell[data-layout="compact"]
     [data-space-row="actions"]:has(.statusPlace [role="status"]) {
     flex-wrap: wrap;

@@ -40,10 +40,10 @@ export function PuzzleStageScreenView(
         positionNotice={<EarlierPosition attempt={props} />}
         info={
           <Show when={!props.spectator}>
+            <PuzzleAllowance label={props.allowanceLabel} />
             <Show when={puzzleShowsResult(props)}>
               <PuzzleResultInfo attempt={props} />
             </Show>
-            <PuzzleAllowance label={props.allowanceLabel} />
           </Show>
         }
         actions={

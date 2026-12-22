@@ -8,6 +8,7 @@ export const ObservabilitySecretName = {
   tempoUrl: 'OBS_TEMPO_URL',
   tempoUser: 'OBS_TEMPO_USER',
   tempoToken: 'OBS_TEMPO_TOKEN',
+  cloudflareAnalyticsToken: 'CLOUDFLARE_ANALYTICS_TOKEN',
   lokiUrl: 'OBS_LOKI_URL',
   lokiUser: 'OBS_LOKI_USER',
   prometheusUrl: 'OBS_PROMETHEUS_URL',

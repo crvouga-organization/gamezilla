@@ -1,0 +1,4 @@
+{
+  "summary": "On read-only and watching devices on a phone, ReadOnlyTurn rendered a bare Narrative without [data-turn-pill] inside GameStageStatus, whose :not(:has([data-turn-pill])) rule had auto width. When the turn passed from a longer player name to 'Bot (medium)', the status shrank and pulled GameStageStrip left, failing both Quoridor King of the Hill Health journeys. ReadOnlyTurn now uses TurnUpdate (matching the fixed 50% turn-pill band and end-of-game FrameStatusView) and non-pill status lines also hold a fixed width.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-end-places.test.tsx"
+}

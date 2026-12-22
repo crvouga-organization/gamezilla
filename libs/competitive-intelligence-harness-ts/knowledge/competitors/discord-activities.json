@@ -1,0 +1,1797 @@
+{
+  "id": "discord-activities",
+  "name": "Discord Activities",
+  "url": "https://discord.com/",
+  "summary": "Games that a group launches together inside a Discord call or channel, with voice, chat and presence around them; includes a first-party chess game.",
+  "category": "social-play",
+  "games": ["chess"],
+  "platforms": ["web", "ios", "android", "windows", "macos", "linux"],
+  "priority": {
+    "relevance": 4,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 5,
+    "reason": "The reference for shared rooms where people already talk and then start a game."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "The room exists before the game: friends are already talking and a game is one button away.",
+    "A running game is visible to friends as a card with a join button, so presence doubles as an invitation.",
+    "Voice, video and text surround every game without any work by its maker.",
+    "People can watch, wait for the next round or drop out without ending the session.",
+    "Turn messages and activity links open the exact game that needs attention."
+  ],
+  "weaknesses": [
+    "An account and a shared channel are needed before anything can be played.",
+    "Phone support, languages, rules and accessibility differ from game to game because each maker decides.",
+    "The games have no place of their own in the navigation; they hide behind a launcher icon.",
+    "No rating, history or pairing across games is described on the public pages.",
+    "Help articles cannot be opened by automated readers."
+  ],
+  "evidence": [
+    {
+      "id": "discord-activities.activity-pages.activities",
+      "title": "Activities address signed out",
+      "description": "Opening the address for activities while signed out leads to the same sign-in card, so the list of games cannot be browsed by a visitor.",
+      "url": "https://discord.com/login",
+      "capturedAt": "2026-12-22T04:13:53Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "catalog",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "activity-pages.activities",
+      "landmarks": [
+        "Email or Phone Number*",
+        "Forgot your password?",
+        "Log In",
+        "Or sign in with a passkey",
+        "Password*",
+        "Register",
+        "View Password",
+        "heading: Log in with QR Code",
+        "heading: Welcome back!"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-19cc86b6938a1ac5.webp",
+        "sha256": "19cc86b6938a1ac5976a8444ff2067ad599745cfb24b071bc64b22281573b0b8",
+        "dhash": "7fef2dcdcde7ffff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.accessibility",
+      "title": "Company accessibility page",
+      "description": "The page promises full keyboard navigation, accessible drag and drop and a list of shortcuts for the host app.",
+      "url": "https://discord.com/accessibility",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.accessibility-tab",
+      "title": "Help page for accessibility settings",
+      "description": "The extract lists a saturation slider on desktop, choices for role colours and a reduced motion setting in one accessibility tab.",
+      "url": "https://support.discord.com/hc/hi-in/articles/1500010454681-Accessibility-Settings-Tab",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site refuses automated visits, so only a public search extract of the page was read."
+      ]
+    },
+    {
+      "id": "discord-activities.doc.activities-intro",
+      "title": "Company article on games in voice channels",
+      "description": "The article explains the rocket button in a voice call, the Join Activity button for people who come later, several activities running in one channel, the devices supported and the games on offer, including a chess game, checkers, a word tile game, mini golf and poker.",
+      "url": "https://discord.com/blog/server-activities-games-voice-watch-together",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.appearance",
+      "title": "Company article on desktop appearance",
+      "description": "The April 2026 article lists colour saturation, role colour dots, underlined links, three density levels, text size, light theme and wide-range colour as reader settings.",
+      "url": "https://discord.com/blog/making-discord-on-desktop-look-just-right-display-settings-to-ease-the-eyes",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.checkers-help",
+      "title": "Help page for the checkers activity",
+      "description": "The extract says two people play and any number can watch.",
+      "url": "https://support-apps.discord.com/hc/en-us/articles/26502010779415-Checkers-In-The-Park-FAQ",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site refuses automated visits, so only a public search extract of the page was read."
+      ]
+    },
+    {
+      "id": "discord-activities.doc.chess-help",
+      "title": "Help page for the chess activity",
+      "description": "The extract says the host company made the game for chess with friends, that rules are under the gear in the top right, that it starts from the launcher in a voice channel, and that progress is stored and can be deleted.",
+      "url": "https://support-apps.discord.com/hc/en-us/articles/26502048134551-Discord-Chess-in-the-Park-FAQ",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site refuses automated visits, so only a public search extract of the page was read."
+      ]
+    },
+    {
+      "id": "discord-activities.doc.design-patterns",
+      "title": "Design guidance for activities",
+      "description": "Guidance on group sizes, drop-in and watching, playing alone first, sharing a picture of a moment such as a chess win, teaching newcomers, load time, languages and avoiding login or payment walls.",
+      "url": "https://docs.discord.com/developers/activities/design-patterns.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.growth",
+      "title": "Guide to links and turn messages",
+      "description": "Activity links open a game directly and can carry a referral; the example is a direct message saying it is your turn that opens the right game.",
+      "url": "https://docs.discord.com/developers/activities/development-guides/growth-and-referrals.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.how-it-works",
+      "title": "Technical overview",
+      "description": "An activity is a web page in a frame inside the desktop, mobile and web client. It can close itself with an error message that the client shows.",
+      "url": "https://docs.discord.com/developers/activities/how-activities-work.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.invite-api",
+      "title": "Invite reference",
+      "description": "The reference describes invitations to a channel, an invite that targets one activity in a voice channel, and a flag for guest invitations to a voice channel.",
+      "url": "https://docs.discord.com/developers/resources/invite.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.launch-help",
+      "title": "Help page on starting activities",
+      "description": "The extract places the launcher at the bottom of a call or beside the message field and says an activity is left through its exit icon.",
+      "url": "https://support-apps.discord.com/hc/articles/26593412574359",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site refuses automated visits, so only a public search extract of the page was read."
+      ]
+    },
+    {
+      "id": "discord-activities.doc.layout",
+      "title": "Guide to layouts",
+      "description": "An activity can lock orientation on phones, and can be shown focused, as a small floating window or as a tile in the call grid.",
+      "url": "https://docs.discord.com/developers/activities/development-guides/layout.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.mobile",
+      "title": "Guide to phones",
+      "description": "Activities are offered on the web and desktop by default, and each developer chooses whether to support iOS and Android; the guide covers safe areas around the screen edge.",
+      "url": "https://docs.discord.com/developers/activities/development-guides/mobile.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.monetization",
+      "title": "Monetization overview",
+      "description": "Developers may sell subscriptions and one-time items inside their apps, with payment handled by the host.",
+      "url": "https://docs.discord.com/developers/monetization/overview.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.multiplayer",
+      "title": "Guide to shared sessions",
+      "description": "Everybody who joins the same launched activity receives the same instance identifier; the instance ends when the last person leaves.",
+      "url": "https://docs.discord.com/developers/activities/development-guides/multiplayer-experience.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.open-platform",
+      "title": "Company article on opening the platform",
+      "description": "The article says any developer can publish an activity, that a launcher holds them in text and voice, that a channel message shows who is playing with a join button, and that in-app purchases are limited to some regions and desktop.",
+      "url": "https://discord.com/blog/build-where-the-world-plays",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.store",
+      "title": "App Store page",
+      "description": "The listing covers the chat app that hosts the games: iOS 16 or later, a 4.7 rating, English as the only named language, subscriptions at $2.99 and $9.99 a month and server boosts at $4.99.",
+      "url": "https://apps.apple.com/us/app/discord-talk-play-hang-out/id985746746",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.doc.user-actions",
+      "title": "Guide to invitations and sharing",
+      "description": "An activity can open an invite dialog for a channel, a friend or a copied link, open a dialog to share an image, and must ask before opening an outside link.",
+      "url": "https://docs.discord.com/developers/activities/development-guides/user-actions.md",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.phone.landing",
+      "title": "Phone landing",
+      "description": "On a phone the front page stacks the picture, the pitch, a download button and an open in browser button in one column behind a menu icon.",
+      "url": "https://discord.com/",
+      "capturedAt": "2026-12-22T04:14:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone.landing",
+      "landmarks": [
+        "About",
+        "Acknowledgements",
+        "App Directory",
+        "Blog",
+        "Brand",
+        "Community",
+        "Company",
+        "Company Information",
+        "Cookie Settings",
+        "Creators",
+        "Developers",
+        "Download",
+        "Download for Linux",
+        "English",
+        "Feedback",
+        "Gift Cards",
+        "Guidelines",
+        "Jobs",
+        "Licenses",
+        "Menu",
+        "Newsroom",
+        "Nitro",
+        "Official #rd Party Merch",
+        "Open Discord in your browser",
+        "Policies",
+        "Privacy",
+        "Product",
+        "Quests",
+        "Resources",
+        "Safety",
+        "Skip to main content",
+        "Status",
+        "Support",
+        "Terms",
+        "heading: Group chat that’s all fun & games",
+        "heading: Hop in when you're free, no need to call",
+        "heading: MAKE YOUR GROUP CHATS MORE FUN",
+        "heading: See who's around to chill",
+        "heading: YOU CAN'T SCROLL ANYMORE.BETTER GO CHAT.",
+        "heading: always have something to do together",
+        "heading: stream like you’re in the same room",
+        "heading: wherever YOU GAME, HANG OUT HERE"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-449aeff847c4b610.webp",
+        "sha256": "449aeff847c4b6105e1c56abe75ecccd657a62898769c68086c25fc36514d1be",
+        "dhash": "cacdd6f0b0ccc498"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.site.accessibility",
+      "title": "Accessibility page",
+      "description": "The accessibility page introduces features for people who use assistive technology, followed by a section on navigating with the keyboard.",
+      "url": "https://discord.com/accessibility",
+      "capturedAt": "2026-12-22T04:46:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.accessibility",
+      "landmarks": [
+        "About",
+        "Acknowledgements",
+        "App Directory",
+        "Blog",
+        "Blog # of #",
+        "Brand",
+        "Careers# of #",
+        "Community",
+        "Company Information",
+        "Cookie Settings",
+        "Creators",
+        "Developers",
+        "Developers# of #",
+        "Discover # of #",
+        "Download",
+        "Download# of #",
+        "English",
+        "Feedback",
+        "Gift Cards",
+        "Guidelines",
+        "Jobs",
+        "Licenses",
+        "Log In",
+        "Newsroom",
+        "Nitro",
+        "Nitro# of #",
+        "Official #rd Party Merch",
+        "Privacy",
+        "Quests",
+        "Quests # of #",
+        "Safety",
+        "Safety # of #",
+        "Skip to main content",
+        "Status",
+        "Support",
+        "Support # of #",
+        "Terms",
+        "heading: ACCESSIBILITY FEATURES USED BY MILLIONS",
+        "heading: Adjust How Discord Moves",
+        "heading: Company",
+        "heading: Navigate with only a keyboard",
+        "heading: Policies",
+        "heading: Product",
+        "heading: Resources",
+        "heading: We're Committed to Accessibility",
+        "heading: adjust looks and sounds",
+        "heading: where everyone can hang out"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-2f744f7375ff8a81.webp",
+        "sha256": "2f744f7375ff8a81db4a467139dfca6042b902aa2d8ea09408a20a397139da51",
+        "dhash": "d0e4f40068687018"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.site.landing",
+      "title": "Signed-out landing",
+      "description": "The signed-out front page of the host app has a short pitch, a download button for the visitor's system, a button to open the app in the browser, Log In at the top right and no mention of the games.",
+      "url": "https://discord.com/",
+      "capturedAt": "2026-12-22T04:46:16Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.landing",
+      "landmarks": [
+        "About",
+        "Acknowledgements",
+        "App Directory",
+        "Blog",
+        "Blog # of #",
+        "Brand",
+        "Careers# of #",
+        "Community",
+        "Company Information",
+        "Cookie Settings",
+        "Creators",
+        "Developers",
+        "Developers# of #",
+        "Discover # of #",
+        "Download",
+        "Download for Linux",
+        "Download# of #",
+        "English",
+        "Feedback",
+        "Gift Cards",
+        "Guidelines",
+        "Jobs",
+        "Licenses",
+        "Log In",
+        "Newsroom",
+        "Nitro",
+        "Nitro# of #",
+        "Official #rd Party Merch",
+        "Open Discord in your browser",
+        "Privacy",
+        "Quests",
+        "Quests # of #",
+        "Safety",
+        "Safety # of #",
+        "Skip to main content",
+        "Status",
+        "Support",
+        "Support # of #",
+        "Terms",
+        "heading: Company",
+        "heading: Group chat that’s all fun & games",
+        "heading: Hop in when you're free, no need to call",
+        "heading: MAKE YOUR GROUP CHATS MORE FUN",
+        "heading: Policies",
+        "heading: Product",
+        "heading: Resources",
+        "heading: See who's around to chill",
+        "heading: YOU CAN'T SCROLL ANYMORE.BETTER GO CHAT.",
+        "heading: always have something to do together",
+        "heading: stream like you’re in the same room",
+        "heading: wherever YOU GAME, HANG OUT HERE"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-654f25fa9e939a0a.webp",
+        "sha256": "654f25fa9e939a0ae94694ae5ba0ce38e1b53a9ece5a73d69d27b5fd7702d2ef",
+        "dhash": "3fef8bcbf2f9e1e3"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.site.login",
+      "title": "Sign in",
+      "description": "The sign-in card asks for an email or phone number and a password, offers a QR code to scan with the phone app and a passkey link, and has Register as a small link below.",
+      "url": "https://discord.com/login",
+      "capturedAt": "2026-12-22T04:46:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.login",
+      "landmarks": [
+        "Email or Phone Number*",
+        "Forgot your password?",
+        "Log In",
+        "Or sign in with a passkey",
+        "Password*",
+        "Register",
+        "View Password",
+        "heading: Log in with QR Code",
+        "heading: Welcome back!"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-7e10256a96a277db.webp",
+        "sha256": "7e10256a96a277dbcde34978a68d7f50c313d4ce952ec28425a2a918bd60685b",
+        "dhash": "7fef2dcdcde7ffff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.site.nitro",
+      "title": "Nitro plans",
+      "description": "Two paid plans stand side by side as cards with check lists, the cheaper with emoji, larger uploads and app icons, the dearer adding a game subscription in some regions, profiles, video quality and colour themes. No price is shown on the cards, and nothing in the lists is about the games in calls.",
+      "url": "https://discord.com/nitro",
+      "capturedAt": "2026-12-22T04:46:35Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.nitro",
+      "landmarks": [
+        "About",
+        "Acknowledgements",
+        "App Directory",
+        "Blog",
+        "Blog # of #",
+        "Brand",
+        "Careers# of #",
+        "Community",
+        "Company Information",
+        "Cookie Settings",
+        "Creators",
+        "Developers",
+        "Developers# of #",
+        "Discover # of #",
+        "Does Discord Nitro include Xbox Game Pass?",
+        "Download",
+        "Download# of #",
+        "English",
+        "Feedback",
+        "General",
+        "Gift Cards",
+        "Gifting and Promotions",
+        "Guidelines",
+        "How does Nitro work?",
+        "How much does Nitro cost?",
+        "Jobs",
+        "Licenses",
+        "Log In",
+        "Newsroom",
+        "Nitro",
+        "Nitro# of #",
+        "Official #rd Party Merch",
+        "Other",
+        "Payments",
+        "Privacy",
+        "Quests",
+        "Quests # of #",
+        "Safety",
+        "Safety # of #",
+        "Skip to main content",
+        "Status",
+        "Support",
+        "Support # of #",
+        "Terms",
+        "What are Nitro Rewards?",
+        "What’s Nitro?",
+        "What’s the difference between Nitro and Nitro Basic?",
+        "Where can I buy Nitro?",
+        "heading: Company",
+        "heading: EXPLORE THEBEST OF NITRO",
+        "heading: HYPE AND MEME WITH BETTER EMOJIS",
+        "heading: LIVE LIFE WITHOUT LIMITS",
+        "heading: Make this place your space",
+        "heading: NITRO-",
+        "heading: NITROBASIC",
+        "heading: Policies",
+        "heading: Product",
+        "heading: Questions?",
+        "heading: Resources",
+        "heading: TURN HEADS IN EVERY CHAT"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-8b95b80199ca285a.webp",
+        "sha256": "8b95b80199ca285a464a09ad9a1cc089f0eb7817d97a6ae5b2a77a5cc981a0db",
+        "dhash": "c9c8ccc8c8c8ce86"
+      },
+      "limitations": []
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-1",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 1",
+      "description": "A server text channel with the online count under its name, a run of messages and, below the composer, an emoji, GIF and sticker picker with a button to upload an own emoji.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-60d5c81d442b0ad2.webp",
+        "sha256": "60d5c81d442b0ad2570736f5e4b12c945181fdc8527d7c10e31a91abb7a8a443",
+        "dhash": "c8e40c4b0707032b"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-2",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 2",
+      "description": "A voice call laid out as a grid of video tiles, one of them a shared screen with a Watch Stream button, above a row of call controls that includes the activity and sound clip buttons.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "room",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-e53da8fa9817f3cf.webp",
+        "sha256": "e53da8fa9817f3cf5071f589295f6bdbe7370dd2f75a4fb358d88524ef00dee1",
+        "dhash": "f8e11a485a593d1d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-3",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 3",
+      "description": "The Messages tab has a rail of server icons, a search field, Add Friends and a list of conversations. A floating card shows a friend and four others in a word tile activity with a rocket icon, and a status menu offers online, idle, do not disturb and invisible.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-7eed94e2229f8ca0.webp",
+        "sha256": "7eed94e2229f8ca085dc9918dbae0bb06453641600ca5e1b37443536622d1da8",
+        "dhash": "d8d8078303032b07"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-4",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 4",
+      "description": "A server home lists its member and online counts, a search field and its text channels; a voice channel shows the people inside it with microphone and video icons and a Join Voice button.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-5ab3db21e3244d44.webp",
+        "sha256": "5ab3db21e3244d443cfe78973853ddb08b88867c214cca4045b237036c033d55",
+        "dhash": "e0f1646503133323"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-5",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 5",
+      "description": "A voice channel with a large tile for the running activity and a Join Activity button, placed above the tiles of the people in the call.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "room",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-05e77075cd2b4f46.webp",
+        "sha256": "05e77075cd2b4f46e364b49c25710f800a0e02f76354e83bce5324797800be35",
+        "dhash": "e8e81ab14541591f"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "discord-activities.store.985746746.screen-6",
+      "title": "Discord - Talk, Play, Hang Out, store screenshot 6",
+      "description": "The same group call side by side on a desktop window and a phone, with the participant tiles rearranged for each shape.",
+      "url": "https://apps.apple.com/us/app/id985746746",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "room",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/discord-activities-499e776644f364e2.webp",
+        "sha256": "499e776644f364e23c56af58cc3ccc76b89dfb6cd465b0d079eaf3eb16093371",
+        "dhash": "e0e842212c2c1d1f"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "discord-activities.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A voice or text channel is the room. Its people stay together while an activity starts, ends or is swapped for another, and several activities can run in one channel at once.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-5",
+        "discord-activities.doc.activities-intro",
+        "discord-activities.doc.open-platform"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Channels show who is inside with microphone and video state before anyone joins, and a running game is announced with the people in it. The activity tile sits above the participant tiles in the call.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-4",
+        "discord-activities.store.985746746.screen-5",
+        "discord-activities.store.985746746.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Voice, camera and screen sharing are the frame around the game: the call grid holds video tiles and a shared stream, and the activity opens as a larger tile in the same call.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-2",
+        "discord-activities.store.985746746.screen-5",
+        "discord-activities.doc.activities-intro"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The host runs on the web and as apps for desktop computers and phones, with the same call shown on both. Activities reach phones only where their developer has opted in.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-6",
+        "discord-activities.doc.mobile",
+        "discord-activities.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.invite-by-link",
+      "feature": "invite-by-link",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "An activity can offer a dialog that sends an invitation to a channel or a friend or copies a link, and activity links can open a given game directly.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.user-actions",
+        "discord-activities.doc.growth"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The chess activity starts from the launcher in a voice channel, so people already in the call join from a button; a link is only needed for someone outside it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.chess-help",
+        "discord-activities.doc.activities-intro"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The invite reference has a flag for guest invitations to a voice channel. Whether such a guest can enter an activity without an account is not stated on the pages read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.invite-api"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A game is as private as its channel: it is open to people who can enter that channel and invisible to others, with direct and group messages also usable as the place to play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.multiplayer",
+        "discord-activities.doc.open-platform"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.public-open-games",
+      "feature": "public-open-games",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "There is no public table list. Instead a running game shows as a joinable card to people who share the channel, and friends see the activity on a profile card.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.store.985746746.screen-5",
+        "discord-activities.doc.open-platform"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.quick-pairing",
+      "feature": "quick-pairing",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the launch articles and the design guide: groups form from channels, and pairing with strangers is left to each developer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.activities-intro",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No page read mentions a computer opponent for the chess activity. The design guide only advises that a game should be useful to one person who starts it before friends arrive.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.chess-help",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A launcher at the bottom of a call or beside the message field lists activities to browse. Since September 2024 any developer can publish there, so it mixes the company's own games with outside ones.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.open-platform",
+        "discord-activities.doc.launch-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a phone a vertical rail of server icons sits beside the current server or message list, with channels, search and Add Friends in the main column. Games have no entry of their own; they are reached from inside a call or a message field.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.store.985746746.screen-4",
+        "discord-activities.doc.launch-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A search field heads both the message list and each server. It finds people and conversations; games are found in the separate launcher.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.store.985746746.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["What the search returns was not tested."],
+      "history": []
+    },
+    {
+      "id": "discord-activities.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "For people already in a call the path is the rocket button, one game and Join. For everyone else it includes an account, an app or browser session and a channel to meet in.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.activities-intro",
+        "discord-activities.store.985746746.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The platform tells developers to explain the game to first-time players inside the activity, so teaching quality depends on each game; the chess activity keeps its explanation behind a gear.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.design-patterns",
+        "discord-activities.doc.chess-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.rules-teaching.chess",
+      "feature": "rules-teaching",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The chess activity has a How to page under the gear at the top right, according to its help article.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["discord-activities.doc.chess-help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.live-spectating",
+      "feature": "live-spectating",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Dropping in to watch is a stated pattern: checkers takes two players and any number of watchers, and mini golf lets extra people watch until the next round.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.checkers-help",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Limits belong to each game, for example two for checkers and one to eight for mini golf. The platform itself only caps the size of the call and says groups of three to eight are the most engaged.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.checkers-help",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.waiting-experience",
+      "feature": "waiting-experience",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "People wait in the call, not in a queue. The design guide tells developers to let watchers queue for the next round and to offer something to do alone until others join.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.design-patterns"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.disconnect-handling",
+      "feature": "disconnect-handling",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A session lives until the last participant leaves, so one departure does not end it; what happens to an unfinished board is up to each game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.multiplayer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Friends, their presence and what they are playing are core to the host: the message list has Add Friends, and a card shows a friend with four others in a word tile game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A running activity appears on a friend's card and as a channel message listing who plays, with a join button, which turns presence into an invitation.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.doc.open-platform"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Servers are lasting groups with members, channels and an online count, and any channel in them can become a place to play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-4",
+        "discord-activities.store.985746746.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The channel stays open around the game, with text, emoji, GIF and sticker pickers, plus voice. Games do not need to build their own chat.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-1",
+        "discord-activities.store.985746746.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Developers can open a dialog that posts an image of a moment to a chat; the guide uses a win in the chess activity as its example.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.user-actions",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "For turn based games the platform documents a direct message that says it is your turn and opens the right game from its link.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.growth"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Each activity has to build this; it was not confirmed for the chess activity."
+      ],
+      "history": []
+    },
+    {
+      "id": "discord-activities.correspondence-play",
+      "feature": "correspondence-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The platform supports games that continue through turn messages, but the chess activity is described only as a game launched in a voice channel.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.doc.growth",
+        "discord-activities.doc.chess-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The host passes on the player's language and leaves translation of each game to its developer; the store page names only English for the app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.design-patterns",
+        "discord-activities.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A dark interface is the look used in every store picture, and the appearance article names a light theme, text size and three density levels as choices.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-3",
+        "discord-activities.doc.appearance"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The host lets people reduce colour saturation, including the colours of member roles, show roles as a dot and always underline links. Nothing similar is promised for the boards of individual games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.appearance"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The host app promises full keyboard navigation, accessible drag and drop and a shortcut list. Moves inside an activity are drawn by its own page and are not covered by that promise.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.accessibility"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A reduced motion setting for the host is described in a help extract; whether each embedded game follows it is not stated.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["discord-activities.doc.accessibility-tab"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The setting itself was read about in a search extract, not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "discord-activities.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Activities can lock orientation and must respect the safe areas of the screen, but phone support is an opt-in by each developer, so a game started on a computer may not open for a friend on a phone.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.mobile",
+        "discord-activities.doc.layout"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "On a computer an activity can fill the focus area with participants below it, shrink to a floating window while the person reads another channel, or sit as a tile in the call grid.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.layout",
+        "discord-activities.store.985746746.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "An activity that cannot continue can close itself with a message that the host then shows to the player. The wording is left to the developer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.how-it-works"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The design guide warns developers that people leave during long loading and asks for a quick first screen; no measured time is given and none was taken here.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["discord-activities.doc.design-patterns"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The pages read about launching, designing and selling in activities do not describe advertising inside a game. The surrounding app was not used signed in.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.activities-intro",
+        "discord-activities.doc.monetization"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "The host sells two monthly plans at $2.99 and $9.99 and server boosts at $4.99. Developers may also sell items or subscriptions inside their games, at first for desktop buyers in the United States, United Kingdom and European Union.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.store",
+        "discord-activities.doc.open-platform",
+        "discord-activities.doc.monetization"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Starting and joining the listed games is presented as free, and the design guide asks developers not to put a login or payment step in front of the first play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.activities-intro",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-offered",
+      "statement": "Games run on the host account and are told who the player is, so there is no separate guest progress to move.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.doc.how-it-works",
+        "discord-activities.doc.design-patterns"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The account, friends and channels are the same on web, desktop and phone, and the chess help page says progress is kept on the account. Moving a running game between devices was not described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "discord-activities.store.985746746.screen-6",
+        "discord-activities.doc.chess-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "The address for activities leads a signed-out visitor to the sign-in card, and the front page does not mention the games at all, so nothing can be tried first.",
+      "quality": {
+        "rating": 1,
+        "reason": "A visitor cannot even see the list of games."
+      },
+      "verification": "verified",
+      "evidence": [
+        "discord-activities.activity-pages.activities",
+        "discord-activities.site.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "discord-activities.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Sign-in takes an email address or phone number with a password, a QR code scanned with the phone app, or a passkey. Registration is a small link below; no other company's account is offered.",
+      "quality": {
+        "rating": 4,
+        "reason": "The QR code signs a computer in without typing."
+      },
+      "verification": "verified",
+      "evidence": ["discord-activities.site.login"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "discord-activities.flow.join-running-activity",
+      "journey": "play-friend-by-link",
+      "title": "Start a game in a call and let others join",
+      "objective": "Play together without leaving the conversation.",
+      "game": null,
+      "features": [
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating"
+      ],
+      "preconditions": [],
+      "entryPoints": ["The rocket button in a voice call."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Enter a voice channel",
+          "result": "The people inside and their microphone state are visible before and after joining",
+          "evidence": ["discord-activities.store.985746746.screen-4"]
+        },
+        {
+          "actor": "host",
+          "action": "Press the rocket button and choose a game",
+          "result": "The game opens as the large tile in the call",
+          "evidence": [
+            "discord-activities.doc.activities-intro",
+            "discord-activities.store.985746746.screen-5"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Press Join Activity on the channel or tile",
+          "result": "The friend enters the same session",
+          "evidence": [
+            "discord-activities.store.985746746.screen-5",
+            "discord-activities.doc.multiplayer"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Leave through the exit icon",
+          "result": "The call goes on and the session lasts until the last person leaves",
+          "evidence": [
+            "discord-activities.doc.launch-help",
+            "discord-activities.doc.multiplayer"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The group is back in the call and can pick another game.",
+      "recovery": [],
+      "strengths": [
+        "The group never has to be gathered twice.",
+        "Late arrivals see a join button, not an error."
+      ],
+      "friction": [
+        "Everybody needs an account.",
+        "Phone support differs per game."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "discord-activities.store.985746746.screen-4",
+        "discord-activities.doc.activities-intro",
+        "discord-activities.store.985746746.screen-5",
+        "discord-activities.doc.multiplayer",
+        "discord-activities.doc.launch-help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Reconstructed from store pictures and company pages, not performed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "discord-activities.gap.signed-in",
+      "subject": "Everything inside a running activity",
+      "reason": "account-required",
+      "detail": "The host asks for an account before any channel or launcher can be opened, so boards, results and settings inside the games were not used.",
+      "features": [
+        "resume-prompt",
+        "game-setup-options",
+        "setup-presets",
+        "computer-difficulty",
+        "computer-personalities",
+        "pass-and-play",
+        "move-help-in-play",
+        "rematch",
+        "draw-resign-abort",
+        "skill-based-pairing",
+        "low-population-fallback",
+        "replay-viewer",
+        "skill-rating",
+        "leaderboards",
+        "unrated-choice",
+        "game-history",
+        "personal-statistics",
+        "board-appearance",
+        "sound-and-haptics",
+        "board-direct-manipulation",
+        "legal-move-guidance",
+        "move-confirmation",
+        "motion-and-feedback",
+        "board-annotation",
+        "premove-or-queue",
+        "clock-options",
+        "rule-variants",
+        "reconnect-recovery",
+        "screen-reader-play",
+        "offline-play"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "discord-activities.gap.help-site",
+      "subject": "Help centre articles",
+      "reason": "automation-refused",
+      "detail": "Both help sites answer automated visits with a challenge page. It was not worked around, so account, moderation and game rules pages were read only as search extracts.",
+      "features": [
+        "safety-controls",
+        "player-profile",
+        "achievements",
+        "streaks"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "discord-activities.gap.not-documented",
+      "subject": "Study, puzzle and event features",
+      "reason": "account-required",
+      "detail": "None of the public articles or developer pages mentions these for the listed games, and confirming their absence needs a signed-in session.",
+      "features": [
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "structured-lessons",
+        "game-analysis",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 3620785,
+    "androidDownloads": null,
+    "siteRank": 184,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

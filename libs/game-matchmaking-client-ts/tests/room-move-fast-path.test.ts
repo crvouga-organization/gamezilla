@@ -294,3 +294,22 @@ test('falls back to playMultiplayerMoveMutation when room is disconnected or gam
     h2.dispose();
   }
 });
+
+// regression: daily-move-tells-nobody-it-is-their-turn
+test('a daily move is saved as it is made, so the other person is told it is their turn', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const daily = makeGame({ time_control: 'fixture/1d' });
+  const ready = stubRoom({
+    game: daily,
+    onCommand: () => ({ kind: 'committed', entries: [], throughSeq: 1 }),
+  });
+  const h = createHarness({ game: daily, room: ready.room });
+  try {
+    const outcome = await runOptimisticMove(h.reads, h.commands, rules, 'step');
+    expect(outcome.ok).toBe(true);
+    expect(ready.commands).toEqual([]);
+    expect(h.sent.map((entry) => entry.name)).toEqual(['playMultiplayerMove']);
+  } finally {
+    h.dispose();
+  }
+});

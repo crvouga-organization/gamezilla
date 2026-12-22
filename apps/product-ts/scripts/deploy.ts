@@ -28,6 +28,7 @@ import {
   workerSecrets,
 } from '@libs/secrets-server-ts/worker-secrets';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
@@ -236,7 +237,7 @@ async function buildAndUploadVersion(buildWeb: boolean) {
     throw new Error('Release asset storage requires S3 credentials');
   const release = releaseConfig(rawSecrets, before, handover);
   const [retained, uploaded] = await Promise.allSettled([
-    retainReleaseAssets(join(productDir, 'dist'), assets),
+    retainReleaseAssets(join(productDir, 'dist'), assets, wallClock.now()),
     uploadAppWorker({ ...release, manifest, prebuiltConfig, previousVersion }),
   ]);
   if (retained.status === 'rejected') throw retained.reason;

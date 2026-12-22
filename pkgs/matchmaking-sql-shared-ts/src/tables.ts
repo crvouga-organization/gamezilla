@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const MATCHMAKING_SCHEMA_STATE_ID = '0';
 
@@ -85,7 +85,7 @@ export const matchmakingRestrictions = defineTable({
   uniqueIndexes: [['owner_a', 'owner_b']],
 });
 
-export const matchmakingSchema = registerTables([
+export const matchmakingSchema = registerTablesOnFirstUse([
   matchmakingSchemaState,
   matchmakingActivePartitions,
   matchmakingMatched,

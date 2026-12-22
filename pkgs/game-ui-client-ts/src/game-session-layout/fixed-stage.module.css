@@ -214,6 +214,7 @@
     }
     & > .status:not(:has([data-turn-pill])) {
       max-width: max(64%, 14rem);
+      width: max(64%, 14rem);
     }
     & > .strip {
       flex: 1 1 0;

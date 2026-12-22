@@ -1,0 +1,4 @@
+{
+  "summary": "Every minute the scheduled round ran three sweeps, and each sweep ran a full delivery pass for the foreground and the background consumers even when nothing was due. An idle app paid for those statements, and the CPU around them, all day. A sweep now asks once whether any delivery is due or missing, and runs the passes only when one is.",
+  "regressionTest": "libs/app-root-server-ts/tests/idle-scheduled-round-postgres.test.ts"
+}

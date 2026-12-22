@@ -4,27 +4,72 @@
 
 [Index](INDEX.md)
 
+## Features answered by rival
+
+A feature is answered by an observation, or explained by a gap that says why it is not known. Anything else is open research.
+
+| Rival | Applicable | Observed | Explained by a gap | Open | Images |
+| --- | --- | --- | --- | --- | --- |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 97 | 69 | 28 | 0 | 26 |
+| [CardGames.io](rivals/CARDGAMES_IO.md) | 96 | 96 | 0 | 0 | 55 |
+| [Chess.com](rivals/CHESS_COM.md) | 90 | 85 | 5 | 0 | 71 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 96 | 93 | 3 | 0 | 36 |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 90 | 42 | 48 | 0 | 12 |
+| [Flow Free](rivals/FLOW_FREE.md) | 65 | 35 | 30 | 0 | 13 |
+| [GeoGuessr](rivals/GEOGUESSR.md) | 57 | 44 | 13 | 0 | 20 |
+| [Lichess](rivals/LICHESS.md) | 90 | 86 | 4 | 0 | 8 |
+| [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 65 | 28 | 37 | 0 | 2 |
+| [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 87 | 80 | 7 | 0 | 8 |
+| [NYT Games](rivals/NYT_GAMES.md) | 57 | 53 | 4 | 0 | 8 |
+| [Plato](rivals/PLATO.md) | 96 | 61 | 35 | 0 | 20 |
+| [PlayOK](rivals/PLAYOK.md) | 94 | 84 | 10 | 0 | 20 |
+| [Poki](rivals/POKI.md) | 96 | 93 | 3 | 0 | 35 |
+| [Scrabble GO](rivals/SCRABBLE_GO.md) | 87 | 86 | 1 | 0 | 37 |
+| [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 84 | 37 | 47 | 0 | 7 |
+| [skribbl.io](rivals/SKRIBBL.md) | 57 | 57 | 0 | 0 | 20 |
+| [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 96 | 32 | 64 | 0 | 9 |
+| [Unblock Me](rivals/UNBLOCK_ME.md) | 66 | 30 | 36 | 0 | 12 |
+| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | 87 | 87 | 0 | 0 | 7 |
+| [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 90 | 35 | 55 | 0 | 7 |
+| [Chess Universe](rivals/CHESS_UNIVERSE.md) | 90 | 41 | 49 | 0 | 8 |
+| [Classic Words](rivals/CLASSIC_WORDS.md) | 87 | 86 | 1 | 0 | 4 |
+| [Colonist](rivals/COLONIST.md) | 57 | 49 | 8 | 0 | 20 |
+| [Connect Balls](rivals/CONNECT_BALLS.md) | 65 | 19 | 46 | 0 | 6 |
+| [Dot Knot](rivals/DOT_KNOT.md) | 65 | 31 | 34 | 0 | 6 |
+| [Dot Link](rivals/DOT_LINK.md) | 65 | 23 | 42 | 0 | 7 |
+| [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md) | 90 | 32 | 58 | 0 | 7 |
+| [Fleet Battle](rivals/FLEET_BATTLE.md) | 84 | 77 | 7 | 0 | 32 |
+| [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md) | 82 | 34 | 48 | 0 | 9 |
+| [GamePigeon](rivals/GAME_PIGEON.md) | 92 | 37 | 55 | 0 | 11 |
+| [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md) | 86 | 28 | 58 | 0 | 5 |
+| [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md) | 86 | 36 | 50 | 0 | 6 |
+| [Hearts+](rivals/HEARTS_PLUS.md) | 86 | 42 | 44 | 0 | 5 |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 81 | 46 | 35 | 0 | 7 |
+| [Real Chess 3D](rivals/REAL_CHESS_3D.md) | 90 | 33 | 57 | 0 | 8 |
+| [Wordfeud](rivals/WORDFEUD.md) | 87 | 86 | 1 | 0 | 4 |
+| [papergames.io](rivals/PAPERGAMES.md) | 92 | 91 | 1 | 0 | 66 |
+
 ## Verification
 
 A record that is not verified is not proof of anything about the rival.
 
 | Status | Observations |
 | --- | --- |
-| verified | 654 |
-| documented | 172 |
-| reported | 46 |
-| conflicting | 3 |
+| documented | 1314 |
+| verified | 633 |
+| reported | 219 |
+| conflicting | 8 |
 
 ## Availability
 
 | Availability | Observations |
 | --- | --- |
-| available | 683 |
-| partial | 79 |
-| account-required | 62 |
-| not-observed | 26 |
-| paid | 17 |
-| not-offered | 8 |
+| available | 988 |
+| partial | 559 |
+| not-observed | 314 |
+| not-offered | 188 |
+| account-required | 83 |
+| paid | 42 |
 
 ## Records due for review
 
@@ -33,27 +78,22 @@ Dates follow the freshness policy. `bun run competitive status` lists what is du
 | Month | Records |
 | --- | --- |
 | 2026-12 | 1 |
-| 2027-01 | 90 |
-| 2027-02 | 207 |
-| 2027-03 | 365 |
-| 2027-06 | 190 |
-| 2027-12 | 22 |
+| 2027-01 | 184 |
+| 2027-02 | 592 |
+| 2027-03 | 859 |
+| 2027-06 | 518 |
+| 2027-12 | 20 |
 
 ## Not accessible or not explored
 
 | Rival | Subject | Reason | Detail |
 | --- | --- | --- | --- |
-| [Armagetron Advanced](rivals/ARMAGETRON.md#armagetrongapplay) | Actual play feel, menus on screen and online servers. | not-yet-explored | The desktop program was not installed or run; behaviour comes from the public source and site. |
-| [Barricade](rivals/BARRICADE.md#barricadegapweb-play) | Live web play, wall drag, previews, illegal walls, guest entry and friend links. | automation-refused | The site refuses automated browsers and is studied only through owner captures and the store listing; wall placement feedback needs more owner captures. |
-| [Battleship (battleship-game.org)](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orggapresult) | Result screen, rematch, disconnect behaviour and tournaments. | not-yet-explored | The captured game was not played to the end and no tournament was created. |
-| [Battleship Online](rivals/BATTLESHIP_ONLINE.md#battleship-onlinegapresult) | Sunk-ship presentation, turn rule after a hit, result screen and Advanced weapons. | not-yet-explored | A full game on 196 cells was not completed. |
-| [Battleships.io](rivals/BATTLESHIPS_IO.md#battleships-iogaplive) | Simultaneous-fire match play, placement, abilities and results. | opponent-required | Matchmaking would pair a real stranger, and the friend room path is disallowed to robots so no second browser was brought in. |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagaptables) | Actual table play, tutorials, lobby, rematch, spectating and replay | robots-disallowed | Game tables, play and player paths are excluded by robots rules and also need an account, so no board was seen. |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagapaccount) | Friends, profiles, turn-based inbox, ratings and arena screens | account-required | No account was created, so signed-in social and ranking screens are unknown. |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagaptables) | Boards and tables | robots-disallowed | Table, play, player and report paths are excluded by robots rules and also need an account, so no board, result or invitation was seen. |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagapaccount) | Signed-in home, people and progress | account-required | No account was created, so social, ranking and settings screens are unknown. |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagappurchase) | Premium checkout and premium-only features | payment-required | Premium features were read from the comparison page only. |
-| [BuddyBoardGames](rivals/BUDDY_BOARD_GAMES.md#buddy-board-gamesgaprobots) | Room codes, private play and recovery on BuddyBoardGames. | robots-disallowed | The robots file excludes agents operated by Anthropic. A person can study the product by hand and add owner captures. |
-| [CardGames.io](rivals/CARDGAMES_IO.md#cardgames-iogapmultiplayer) | What the multiplayer lobby, private table link and in-game chat look like between two people. | opponent-required | Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page text were used. |
-| [CardGames.io](rivals/CARDGAMES_IO.md#cardgames-iogapshoot-moon-screen) | How a shot moon and a finished 100-point game are presented. | not-yet-explored | No explored hand produced a shot moon or reached the game end; only the page text about moon scoring was read. |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md#board-game-arenagapcomputer-and-puzzles) | Computer strength, teaching and puzzles | account-required | The public help has no page about these and the catalog has no such section; confirming that they are absent would need a signed-in visit. |
+| [CardGames.io](rivals/CARDGAMES_IO.md#cardgames-iogapmultiplayer) | What the multiplayer lobby, private table link and in-game chat look like between two people. | opponent-required | Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page texts were used. |
+| [CardGames.io](rivals/CARDGAMES_IO.md#cardgames-iogapsea-battle-phone-result) | Sea Battle result on a phone | not-yet-explored | Setup and battle were captured on a phone; the easy opponent needs more turns than one recorded run allows. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapaccessibility) | Assistive technology and system settings in the app | native-app-only | Screen reader labels, large text, reduced motion and touch feedback need testing on a device. Public pages found describe only voice moves and animation switches. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapchallenge-link) | What an invited friend sees after opening a challenge link | opponent-required | The link was not sent. Whether the friend can play without an account, on the web or only in the app, decides how well this journey works. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapfree-learning-limits) | Free daily limits for puzzles, lessons and reviews | payment-required | No capture shows a limit or a plan page. Only the offer for advanced statistics was seen, so where free learning stops cannot be described. |
@@ -63,115 +103,124 @@ Dates follow the freshness policy. `bun run competitive status` lists what is du
 | [Chess.com](rivals/CHESS_COM.md#chess-comgaplocked-content) | The screens behind locked bots and the guided game limit | payment-required | No capture shows the offer that follows a locked bot or a used monthly allowance, so its clarity and price presentation are not judged. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapmistakes-in-learning) | Responses to wrong moves in lessons and puzzles | account-required | Every captured answer is correct. How the product reacts to a wrong move, a failed puzzle, a completed lesson or a rating change is unknown. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapnewcomer) | The first visit, guest play and moving a guest into an account | not-yet-explored | Every app capture is from an existing account. A newcomer's first screens, the guest skill question and whether guest progress is kept are unknown. |
-| [Chess.com](rivals/CHESS_COM.md#chess-comgappuzzle-modes-and-daily) | Puzzle Rush, Puzzle Battle, themed practice, the daily puzzle and streaks | account-required | Rush is only mentioned in a teacher line and in the store listing. No capture in this set shows a daily puzzle, a streak counter or a mode in play. |
+| [Chess.com](rivals/CHESS_COM.md#chess-comgappuzzle-modes-and-daily) | Puzzle Rush, Puzzle Battle, themed practice and the screens of the daily puzzle | account-required | Help pages describe the rules of the daily puzzle and its streaks. No capture shows that puzzle, a streak counter or a timed mode in play, and Rush is only mentioned in a teacher line and in the store listing. |
 | [Chess.com](rivals/CHESS_COM.md#chess-comgapwebsite) | The website layout on a wide screen | automation-refused | All full screen captures are from the iPhone app. The use of side panels, keyboard input, arrows and the web play page needs owner captures from a desktop browser. |
-| [ChessTempo](rivals/CHESSTEMPO.md#chesstempogapwebsite) | The website and its puzzle solving, feedback and play screens were not observed. | automation-refused | The site answers automated browsers with a refusal page, so no page was requested; only the App Store listing was read. Owner captures are needed. |
-| [Colonist](rivals/COLONIST.md#colonistgapin-game) | Lobby, invite link, in-game board, timers, trading, results and reload recovery were not reached | automation-refused | Starting or creating a game loads a bot-check challenge that automated visits did not pass; nothing was worked around. |
-| [Connect 4 Solver](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solvergapnew-solver) | The linked beta of a new solver on another domain | not-yet-explored | The page advertises a newer version on a separate site that is outside this record. |
-| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapinvite) | The Invite friends and Play with friends flows from a game page. | not-yet-explored | The invite button could not be pressed by the automated run and no link was seen. |
-| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapaccount) | Friends, saved progress and challenges. | account-required | These need a CrazyGames account. |
-| [Curve Fever Pro](rivals/CURVE_FEVER.md#curve-fevergapinvite-link) | What the Invite control shares and whether a guest can join by it. | not-yet-explored | The control showed only a tooltip under automation and the room is absent from the address bar. |
-| [Curve Fever Pro](rivals/CURVE_FEVER.md#curve-fevergappublic-play) | Quickplay, ranked rooms and spectating a live room. | opponent-required | They involve strangers; no public match was entered and no room was spectated. |
-| [Curve Fever Pro](rivals/CURVE_FEVER.md#curve-fevergapaccount) | Profile, friends, saved settings, ratings, battle pass, shop and tournaments. | account-required | Persistent progress and social features were not opened, since no account may be created. |
-| [Curve Fever Pro](rivals/CURVE_FEVER.md#curve-fevergaplatency) | Netcode behaviour and any latency compensation claims. | not-yet-explored | No in-product ping display or latency statement was found on the screens visited; public wiki pages were not read. |
-| [Flow Free](rivals/FLOW_FREE.md#flow-freegapdrawing-behaviour) | How crossing cuts, backtracking, gaps and the daily and Time Trial screens behave | native-app-only | Only store apps exist and no web build was found, so drawing tolerance is known from the publisher statement alone. |
-| [GeoGuessr](rivals/GEOGUESSR.md#geoguessrgapparty-pages) | Party lobby, party join, duels, challenges and in-game presentation were not captured | robots-disallowed | The site disallows automated visits to party, duel, challenge, game and play paths, so the flows that make this product notable stay unobserved. |
-| [GeoGuessr](rivals/GEOGUESSR.md#geoguessrgapaccount-play) | Daily challenge, plans and ranked play need an account or checkout | account-required | The main game is behind sign-up and plan selection is under a disallowed checkout path. |
-| [247 Hearts](rivals/HEARTS_247.md#hearts-247gaphand-end) | The end-of-hand and end-of-game screens and how a shot moon is shown. | not-yet-explored | Automated taps did not finish all thirteen tricks within one journey. |
-| [Internet Scrabble Club](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubgapaccount-only) | Lobby, seeking, computer games, move entry, challenge, results, history and native apps in use. | account-required | The client requires a name and password or Google before connecting, and no account was made. |
-| [Lexulous](rivals/LEXULOUS.md#lexulousgapaccount-only) | Games with people, email and Facebook play, live mode, analyser, history and settings. | account-required | Everything but practice asks for sign-up or login, and no account was made. |
-| [Lexulous](rivals/LEXULOUS.md#lexulousgappractice-moves) | Placing and submitting tiles, validation messages and the robot reply in practice mode. | not-yet-explored | Automated clicks on board squares timed out in the practice widget, so no move was made. |
+| [Chess.com](rivals/CHESS_COM.md#chess-comgapsync) | Continuing on another device | account-required | No public page read says how games, preferences and lesson progress follow a member between phone and web. Checking needs one account on two devices. |
+| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapinvite) | The invitation itself | not-yet-explored | The Invite friends button under the game was seen but no link was opened by a second visitor. |
+| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapaccount) | Friends and profile | account-required | Friends, activity, lobby and cloud saves need an account; store pictures and help pages were used instead. |
+| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapstrangers) | Online matches | opponent-required | Online chess pairs with strangers, so it was not started. |
+| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapbattleship) | Battleship game area | site-unavailable | The game stayed black for up to forty seconds in the recorded browser. |
+| [CrazyGames](rivals/CRAZYGAMES.md#crazygamesgapchess-phone-result) | Chess result on a phone | automation-refused | The bottom row with home and resign did not react to automated presses at phone width, so the game could not be ended. |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md#discord-activitiesgapsigned-in) | Everything inside a running activity | account-required | The host asks for an account before any channel or launcher can be opened, so boards, results and settings inside the games were not used. |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md#discord-activitiesgaphelp-site) | Help centre articles | automation-refused | Both help sites answer automated visits with a challenge page. It was not worked around, so account, moderation and game rules pages were read only as search extracts. |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md#discord-activitiesgapnot-documented) | Study, puzzle and event features | account-required | None of the public articles or developer pages mentions these for the listed games, and confirming their absence needs a signed-in session. |
+| [Flow Free](rivals/FLOW_FREE.md#flow-freegapdrawing-behaviour) | How drawing feels in use and what the daily and Time Trial screens look like | native-app-only | Cutting, linking and labels are known from version notes and the store text; backtracking, near misses and the Time Trial screen were not seen. |
+| [Flow Free](rivals/FLOW_FREE.md#flow-freegapsocial) | Friends, profiles, chat and other social features | native-app-only | The main menu screenshot shows no social entry and the documents name only Game Center achievements, but the app itself was not opened, so absence is not established. |
+| [Flow Free](rivals/FLOW_FREE.md#flow-freegapinside-app) | First launch, teaching, records and robustness inside the app | native-app-only | No web build exists and neither the owner captures, the store screenshots, version notes nor Google Play page show these moments. |
+| [Flow Free](rivals/FLOW_FREE.md#flow-freegapdaily-rules) | Rules of the daily set: reset time, missed days, calendar and reminders | native-app-only | The listing only promises new puzzles every day, and no official help page explains the streak. Player reviews mention lost days but not the rule. |
+| [GeoGuessr](rivals/GEOGUESSR.md#geoguessrgapparty-pages) | Party, duel, challenge and game pages | robots-disallowed | The site disallows automated visits to party, duel, challenge, results and game paths, so the live behaviour of the modes that make this product notable stays unseen. |
+| [GeoGuessr](rivals/GEOGUESSR.md#geoguessrgapaccount-play) | Signed-in screens and settings | account-required | The main game needs an account, and none was created. Help pages do not describe these points. |
 | [Lichess](rivals/LICHESS.md#lichessgaplive-product) | The running website, its layout, speed and visual quality were never observed. | automation-refused | The site serves a challenge page to automated browsers, so no page was requested; all behaviour comes from published source and the store listing and carries no quality rating. |
 | [Lichess](rivals/LICHESS.md#lichessgapnative-app) | The mobile apps were read only as source and were not installed or used. | native-app-only | An owner capture on a device would be needed for first-run, haptics, offline and layout behaviour. |
-| [Lichess](rivals/LICHESS.md#lichessgapaccounts) | Account creation, sign-in methods, statistics and insights were not traced. | not-yet-explored | Sign-up, profile, history, insights, clubs, feed, streaks, achievements, leaderboards and guest carryover code was not read. |
-| [Lidraughts](rivals/LIDRAUGHTS.md#lidraughtsgaplearn) | The interactive learning section was not examined. | not-yet-explored | The address /learn answered with the missing-page card and the menu route was not followed. |
-| [Lidraughts](rivals/LIDRAUGHTS.md#lidraughtsgapmatchmaking) | Quick pairing and lobby seeks were not exercised. | opponent-required | They would pair the researcher with real strangers. |
-| [Lidraughts](rivals/LIDRAUGHTS.md#lidraughtsgapaccount) | Account features were not examined. | account-required | Profiles, history and statistics need registration. |
-| [LinkedIn Games](rivals/LINKEDIN_GAMES.md#linkedin-gamesgapplay) | Guest play of Zip and the other games: intro, drawing, completion, sharing and sign in prompts | robots-disallowed | The main site robots rules disallow every automated user agent not on its list and its notice forbids automated access without permission. |
-| [WebRTC Pong (mitxela)](rivals/MITXELA_PONG.md#mitxela-ponggapmatch) | A connected two-player match. | not-yet-explored | Two automated browsers on one machine exchanged offers but never connected, and the capture tool cannot type a remembered ID into a field. |
-| [netgames.io](rivals/NETGAMES.md#netgamesgapresult) | The end of a round, voting, scoring and playing again were not reached | not-yet-explored | The three minute discussion timer was not waited out, so the result moment and the replay action are unrecorded. |
-| [NYT Games](rivals/NYT_GAMES.md#nyt-gamesgapplay) | Guest play of Wordle and Connections: onboarding, keyboard, completion, sharing, archive paywall and settings | robots-disallowed | The site robots rules disallow the whole site to anthropic-ai, ClaudeBot, Claude-User and related agents, so nothing there was loaded. |
-| [papergames.io](rivals/PAPERGAMES.md#papergamesgaprandom-pairing) | Random-opponent matchmaking and spectating | opponent-required | Pairing would put a real stranger into a game, so Play online was not pressed and no waiting screen was seen. |
-| [papergames.io](rivals/PAPERGAMES.md#papergamesgappurchases) | Paid Plus and coin purchases | payment-required | No checkout was opened; prices beyond the advertised monthly starting price are unknown. |
-| [papergames.io](rivals/PAPERGAMES.md#papergamesgaphistory-social) | History, friends, messaging and accounts | not-yet-explored | Navigation entries exist for guests but were not opened; login methods were not inspected. |
-| [Plato](rivals/PLATO.md#platogapnative) | All in-app play, chat, groups, invites and purchases | native-app-only | The installed apps were not used, so board interaction, results, rematch and group features rest on the company text. |
+| [Lichess](rivals/LICHESS.md#lichessgapaccounts) | Signed-in screens were not seen. | account-required | Statements about accounts, saved games and ratings come from published source. How those screens look and feel needs registration. |
+| [LinkedIn Games](rivals/LINKEDIN_GAMES.md#linkedin-gamesgapplay) | What Zip and the other games look and feel like in use today | robots-disallowed | The main site robots rules shut out automated agents that are not on its list. The newsroom, which has no such rule, publishes a few pictures of Zip from March 2025; the running games, their other states and the current version were not seen. |
+| [LinkedIn Games](rivals/LINKEDIN_GAMES.md#linkedin-gamesgapnetwork) | Sign-in, profile, achievements, history and people features behind an account | account-required | These belong to the member area of the network, which needs an account and is also closed to automation. |
+| [NYT Crossplay](rivals/NYT_CROSSPLAY.md#nyt-crossplaygapsite-and-help) | Settings and other details that the publisher explains on its own site | robots-disallowed | The robots rules of the publisher exclude our agents from the whole site, so its game page and help pages were not opened; neither stores, press nor search extracts answer these points. |
+| [NYT Crossplay](rivals/NYT_CROSSPLAY.md#nyt-crossplaygapnative-app) | Speed and handling in the running app | native-app-only | The game exists only as an app that needs an account, and it was not run. |
+| [NYT Games](rivals/NYT_GAMES.md#nyt-gamesgapplay) | Guest play of Wordle and Connections: onboarding, completion, screen reader use and motion settings | robots-disallowed | The site robots rules disallow the whole site to anthropic-ai, ClaudeBot, Claude-User and related agents, so nothing there was loaded. |
+| [Plato](rivals/PLATO.md#platogapnative) | Screens inside the installed apps | native-app-only | The iOS and Android apps were not installed, so results, history, settings and the behaviour of a live table rest on store pictures and company text. |
 | [Plato](rivals/PLATO.md#platogapbrowser-ocho) | Browser Ocho game | automation-refused | A Cloudflare verification widget appeared after Play now; it was not attempted or bypassed. |
-| [PlayingCards.io](rivals/PLAYING_CARDS_IO.md#playing-cards-iogapdeeper) | Host lock and hand controls, spectator view, room editor and premium tier were not tried | not-yet-explored | Only the default Hearts room was used with two anonymous participants. |
-| [PlayOK](rivals/PLAYOK.md#playokgapplay) | Actual play, results, rematch, disconnects and ratings. | opponent-required | Playing would mean a real stranger at the table, which the rules forbid. |
-| [Quoridor Online (playquoridor.online)](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlinegapmatchmaking) | Pairing with other people, four-player play and disconnect handling. | opponent-required | Queues would seat real strangers, which the rules forbid; a four-seat room was not filled. |
-| [PlayStrategy](rivals/PLAYSTRATEGY.md#playstrategygapinvite-pages) | Friend invitation, two-sided play, disconnect and human rematch were not examined. | robots-disallowed | The invitation page lives under /challenge, which robots.txt disallows. One invitation was created while probing and the flow was abandoned there without using the page. |
-| [PlayStrategy](rivals/PLAYSTRATEGY.md#playstrategygapmatchmaking) | Quick pairing, lobby seeks and waiting states were not exercised. | opponent-required | Entering them would pair the researcher with a real stranger. |
-| [PlayStrategy](rivals/PLAYSTRATEGY.md#playstrategygapaccount) | Sign-in methods, saved history, statistics and social features were not examined. | account-required | They sit behind registration, and the account paths are excluded by robots rules. |
-| [PlayStrategy](rivals/PLAYSTRATEGY.md#playstrategygapconnect-four) | Connect Four style games on this server were not played. | not-yet-explored | Five in a Row and related boards are listed in setup but only chess and draughts boards were seen. |
-| [Poki](rivals/POKI.md#pokigaponline) | Online and friend play inside embedded chess. | opponent-required | The online tab pairs strangers and the friend path was not opened. |
-| [Poki](rivals/POKI.md#pokigapconnect-battle-pong) | Connect four, battleship and pong style entries. | not-yet-explored | Only chess and the category and search pages were opened. |
-| [Powerline.io](rivals/POWERLINE.md#powerlinegaparena) | Spawning, steering, boosting, dying and replaying. | opponent-required | The arena is a public free-for-all against strangers; it was only spectated. |
-| [PyChess](rivals/PYCHESS.md#pychessgapwatch-tournaments) | Live TV, tournaments and player rankings were not examined. | robots-disallowed | robots.txt disallows the tv, tournament, tournaments, games, players and calendar paths. |
-| [PyChess](rivals/PYCHESS.md#pychessgapmatchmaking) | Seeks and pairing were not exercised. | opponent-required | Joining or posting a seek would involve real strangers. |
-| [PyChess](rivals/PYCHESS.md#pychessgapaccount) | Account features were not examined. | account-required | Rated puzzles, profiles and history need sign-in. |
-| [Quoridor AI (gorisanson)](rivals/QUORIDOR_AI.md#quoridor-aigapstrong-levels) | Playing strength and thinking time of the Good and Strong levels. | not-yet-explored | Only Novice and Average were played, to keep capture runs short. |
-| [skribbl.io](rivals/SKRIBBL.md#skribblgappublic) | Public matchmaking was not entered | not-yet-explored | The public Play button joins strangers, which the research rules exclude. |
-| [sokoban.info](rivals/SOKOBAN_INFO.md#sokoban-infogapaccount-scores) | What a registered player sees for own scores, saved records and progress marks | account-required | My scores and saving records need registration, which research does not do. |
-| [Sokoban Online](rivals/SOKOBAN_ONLINE.md#sokoban-onlinegapaccount-features) | Recording solves, profile, stats, building and publishing puzzles | account-required | These need an account, which research does not create. |
-| [Sokoban Online](rivals/SOKOBAN_ONLINE.md#sokoban-onlinegapsocial-talk) | The social section, puzzle discussion and shop | not-yet-explored | Discussion holds other people's messages and was not opened; the shop was not reviewed. |
-| [Sokoban Online](rivals/SOKOBAN_ONLINE.md#sokoban-onlinegapreplay-solutions) | Whether other players' solutions can be replayed and what Share produces | not-yet-explored | No playback control was seen in the rankings view, and share was not pressed. |
-| [Tabletopia](rivals/TABLETOPIA.md#tabletopiagapsandbox) | The 3D table sandbox, seats, movement, undo and presence were not used | account-required | Play requires sign-up for the visitor path tried, and the playground path is also disallowed by the site robots rules. |
-| [Trickster Cards](rivals/TRICKSTER_CARDS.md#trickster-cardsgaptable-play) | How passing, illegal cards, bots, hints, last-deal review, scoring and the end of a hand look on a Trickster table. | account-required | Any game, practice included, requires a player name and accepting age, terms and privacy conditions on the user behalf, which research does not do. |
-| [Trickster Cards](rivals/TRICKSTER_CARDS.md#trickster-cardsgapfriends-video) | How friends games, video chat and spectating behave with two people. | opponent-required | These sit behind the same guest acceptance and need a second participant; only public feature pages were read. |
-| [Unblock Me](rivals/UNBLOCK_ME.md#unblock-megapcompletion) | Completion screen, scoring and paywall moments | native-app-only | The product ships as store apps, so nothing beyond the two owner captures could be used. |
-| [Woogles](rivals/WOOGLES.md#wooglesgapaccount-play) | Playing a bot, a friend or a stranger, the seek form, result, rematch, puzzle solving, hints and account settings. | account-required | The guest lobby has no start control and puzzle and settings screens ask for a log in; behaviour is recorded from source only. |
-| [Woogles](rivals/WOOGLES.md#wooglesgapgame-viewer) | The viewer of finished and live games with its examiner and comments. | robots-disallowed | The robots file disallows /game/ and /anno/ for all crawlers, so no game page was opened. |
-| [Woogles](rivals/WOOGLES.md#wooglesgapstudy-tools) | Linked word study sites, broadcasts, the board editor for annotation, clubs and profiles. | not-yet-explored | Study links lead to separate products and adding an annotated game needs an account. |
-| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsgapnative-app) | Move entry, word validation, hints, swap, results, settings, onboarding and puzzles in the running app. | native-app-only | Only two owner screenshots and the store listing were available; the app was not run. |
-| [World of Card Games](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesgappeople-tables) | How joining, hosting by link, chat, spectating and disconnects behave with real players. | opponent-required | Public and ranked tables seat strangers, which the research rules exclude; only the menu was opened. |
-| [World of Card Games](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesgaplast-trick) | Whether a finished trick can be reviewed or a move undone. | not-yet-explored | No control for either was noticed during one bot hand; settings and the info panel were not opened. |
+| [Plato](rivals/PLATO.md#platogapnot-described) | Computer play, study and puzzle features | native-app-only | The help page, store listing, news and game pages do not mention these; their absence could only be confirmed in the installed app. |
+| [Plato](rivals/PLATO.md#platogapphone-play) | Setup, board and result on a phone | native-app-only | The phone pages lead to the stores; the only browser game stops at a human check, so setup, board and result on a phone are known from store pictures only. |
+| [PlayOK](rivals/PLAYOK.md#playokgapplay) | Actual play and results | opponent-required | Playing would mean a real stranger at the table; a second own guest from the same network replaced the first. |
+| [PlayOK](rivals/PLAYOK.md#playokgaptournament-hosting) | Who can create tournaments | robots-disallowed | The pages of single tournaments are closed to automated readers. |
+| [PlayOK](rivals/PLAYOK.md#playokgapown-result) | Result of a finished table | opponent-required | Tables need a second person and offer no computer player, so no result screen was seen. |
+| [Poki](rivals/POKI.md#pokigaponline) | Playing other people online | opponent-required | The online tab of the chess game may seat a stranger at once, so it was not opened. Pairing, waiting, fallback to bots, and strength matching are therefore unknown. |
+| [Scrabble GO](rivals/SCRABBLE_GO.md#scrabble-gogapapp-speed) | Loading speed and animation settings of the running app | native-app-only | The app was not run, and replayed captures of the browser version are staged with fixed waits, so no honest load time was measured. |
+| [Scrabble GO](rivals/SCRABBLE_GO.md#scrabble-gogapdaily-result) | Closing screen of the daily challenge | not-yet-explored | The challenge has no resign or skip before a word is laid and needs five valid words, so its end was not reached. |
+| [Sea Battle 2](rivals/SEA_BATTLE_2.md#sea-battle-2gapapp-screens) | Screens inside the app that the listings do not show | native-app-only | The game runs only as an installed app, which was not used. Neither listing nor screenshots show how these parts work. |
+| [Sea Battle 2](rivals/SEA_BATTLE_2.md#sea-battle-2gaponline-behaviour) | What happens around an online battle | native-app-only | Waiting, leaving, rematch, friends and records can only be seen in the installed app, against other people. |
+| [skribbl.io](rivals/SKRIBBL.md#skribblgappublic) | Public games | opponent-required | The Play button seats a visitor with strangers, which the research rules exclude, so pairing and behaviour in public rooms are not recorded. |
+| [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md#two-player-gamesgapwebsite) | Company website | robots-disallowed | The robots rules of the company website shut out the crawler used here, so its pages and help were not opened. |
+| [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md#two-player-gamesgapinside-app) | Details only visible in the installed app | native-app-only | The nine pictures, release notes and reviews do not show these points. |
+| [Unblock Me](rivals/UNBLOCK_ME.md#unblock-megapcompletion) | What happens on finishing a puzzle | native-app-only | No capture, screenshot or document shows the moment of finishing; only the stamp and stars on already solved puzzles are visible. |
+| [Unblock Me](rivals/UNBLOCK_ME.md#unblock-megapsocial) | Multiplayer room, profiles, rankings and conduct | native-app-only | Multiplayer runs through Google Play or Game Center inside the app and would mean meeting strangers; the documents describe only its rules. |
+| [Unblock Me](rivals/UNBLOCK_ME.md#unblock-megapinside-app) | Other behaviour inside the app | native-app-only | The product ships only as store apps, and the question page, version notes and screenshots do not cover these points. |
+| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsgapnative-app) | Behaviour of the running app | native-app-only | The browser version has closed and the app was not run. Help articles, store pictures and two owner captures answer the listed features only in part. |
+| [Chess (Optime Software)](rivals/CHESS_OPTIME.md#chess-optimegapno-online) | Features that need other people online | native-app-only | The pictured menus contain no online area. These features most likely do not exist, but the pictures are not the complete app. |
+| [Chess (Optime Software)](rivals/CHESS_OPTIME.md#chess-optimegapinside-app) | Details only visible in the installed app | native-app-only | The seven pictures and the listing leave these points open. |
+| [Chess Universe](rivals/CHESS_UNIVERSE.md#chess-universegapinside-app) | Details only visible in the installed app | native-app-only | Store pictures, terms and reviews leave these points open. |
+| [Classic Words](rivals/CLASSIC_WORDS.md#classic-wordsgaprunning-app) | Launch speed, refused word message, sound and gestures in the running app | native-app-only | The product exists only as an app and was not run. |
+| [Colonist](rivals/COLONIST.md#colonistgapin-game) | A running table | automation-refused | Starting or creating a game loads a check against automated players that the visit did not pass; nothing was worked around, so sound, keys and recovery were not tested. Rows in the watch list did not open either. |
+| [Connect Balls](rivals/CONNECT_BALLS.md#connect-ballsgapsocial) | Accounts, friends and competition | native-app-only | Neither the screenshots nor the store text mention any of these, but the app itself was not opened. |
+| [Connect Balls](rivals/CONNECT_BALLS.md#connect-ballsgapinside-app) | Finishing, settings, modes and robustness inside the app | native-app-only | The product exists only as phone apps. Six screenshots show levels and skins, and the store text covers only the rules. |
+| [Dot Knot](rivals/DOT_KNOT.md#dot-knotgapsocial) | Clubs, chat, activity and safety | native-app-only | The store text covers Facebook friends, gifts and rankings only, and reaching these features would need a Facebook login inside the app. |
+| [Dot Knot](rivals/DOT_KNOT.md#dot-knotgapinside-app) | Drawing rules, finishing, records and robustness inside the app | native-app-only | The product exists only as store apps. Six screenshots show boards and home, and no document covers these points. |
+| [Dot Link](rivals/DOT_LINK.md#dot-linkgapsocial) | Accounts, friends and competition | native-app-only | The home screenshot and the store text mention none of these, but settings and profile areas were not seen. |
+| [Dot Link](rivals/DOT_LINK.md#dot-linkgapinside-app) | Drawing rules, first launch, records and robustness inside the app | native-app-only | The product exists only as store apps, and its publisher site names our kind of agent among the clients it disallows, so only store pages were read. |
+| [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md#dr-wolfgaponline-people) | Play with other people | native-app-only | The listings describe a single learner and a teacher. Whether any menu inside the app leads to people cannot be confirmed without installing it. |
+| [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md#dr-wolfgapinside-app) | Screens only visible in the installed app | native-app-only | Store pictures and public pages do not show these screens or settings. |
+| [Fleet Battle](rivals/FLEET_BATTLE.md#fleet-battlegaponline-game) | Behaviour inside online games and the lobby | opponent-required | Quick match and lobby would bring in real strangers, so waiting, reconnecting, spectating and presence were not seen, and the public texts do not describe them. |
+| [Fleet Battle](rivals/FLEET_BATTLE.md#fleet-battlegapphone-browser) | A game in progress on a phone browser | site-unavailable | The browser version keeps its 1320 pixel frame on a 390 pixel phone and the page does not scroll sideways, so the buttons that lead into a game cannot be reached. |
+| [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicgapapp-screens) | Screens inside the app that the listings do not show | native-app-only | The game runs only as an installed app, which was not used; neither text nor screenshots show how these parts work. |
+| [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicgaponline-behaviour) | What happens around an online game | native-app-only | Inviting, waiting, leaving and records of online games can only be seen in the installed app, against other people. |
+| [GamePigeon](rivals/GAME_PIGEON.md#game-pigeongapnative) | Screens inside the installed extension | native-app-only | The product runs only inside iMessage on an iPhone or iPad. Store pictures and walkthroughs show boards and the drawer but not these states, and no such device was available. |
+| [GamePigeon](rivals/GAME_PIGEON.md#game-pigeongapno-public-side) | Features that need accounts, strangers or a puzzle section | native-app-only | Nothing in the listing, site, drawer picture or walkthroughs mentions these, but Settings and in-game menus could only be checked inside iMessage on a device. |
+| [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniagapapp-screens) | First launch, passing, settings, statistics and result screens inside the app. | native-app-only | The product exists only as a phone and tablet app. Store images show a trick, a sweep, themes and an end-of-hand table; passing, first launch, settings and the end of a game are not pictured or documented. |
+| [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniagappeople-features) | Whether anything connects one player with another. | native-app-only | Both listings describe solo play only and name no multiplayer, friends, accounts or rankings, so these are probably absent; the app menus could not be opened to confirm it. |
+| [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywaregapapp-screens) | First launch, passing, settings, statistics pages and other states inside the app. | native-app-only | The product is a phone and tablet app with no web edition. The store images and help centre do not show or describe these parts. |
+| [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywaregappeople-features) | Accounts, friends, rankings and other links between players. | native-app-only | The publisher describes only computer opponents, so these are probably absent; the help centre has no article on accounts, friends or leaderboards, and the menus could not be opened. |
+| [Hearts+](rivals/HEARTS_PLUS.md#hearts-plusgapapp-screens) | First launch, options, statistics, results and other states inside the app. | native-app-only | The product exists only as an app. Store images show the home screen, passing, play, chat and achievements; the remaining screens are neither pictured nor described in the help text. |
+| [Hearts+](rivals/HEARTS_PLUS.md#hearts-plusgaponline-tables) | Lobbies, waiting, watching and events in multiplayer. | account-required | Multiplayer opens only inside the app with an account and seats strangers, which the research rules exclude. The public pages do not describe these parts. |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md#ping-pong-furygapapp) | Menus, settings, waiting, result and error screens inside the app. | native-app-only | The app was not installed. Store pages, the site, two reviews, an editorial story and help extracts were read and none shows these screens. |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md#ping-pong-furygaponline) | Behaviour of live matches with another person. | opponent-required | Needs a live stranger or a second installed app; the help centre refuses automated visitors, so its answers on matches could not be read. |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md#ping-pong-furygapcommunity) | Groups and player-run events. | automation-refused | Store pages do not mention them and the official help centre shows a challenge page to automated visitors. |
+| [Real Chess 3D](rivals/REAL_CHESS_3D.md#real-chess-3dgappeople) | Contact with other people | native-app-only | All public pages describe local play. The installed app would have to be checked to rule these out. |
+| [Real Chess 3D](rivals/REAL_CHESS_3D.md#real-chess-3dgapinside-app) | Details only visible in the installed app | native-app-only | The eight pictures and public texts do not show these points. |
+| [Real Chess 3D](rivals/REAL_CHESS_3D.md#real-chess-3dgapcomputer-setup) | Choosing the opponent and level after Start New Game | native-app-only | No picture or text shows the screens between the start button and the board, so a flow for playing the computer could not be described. |
+| [Wordfeud](rivals/WORDFEUD.md#wordfeudgaprunning-app) | Launch speed, refused word message, tablet layout and sound in the running app | native-app-only | The game exists only as an app that needs an account, and it was not run. |
+| [papergames.io](rivals/PAPERGAMES.md#papergamesgaprandom-pairing) | Pairing with a stranger | opponent-required | Pairing would put a real stranger into a game, so Play online was not pressed: no waiting screen, matching rule or fallback was seen. |
+| [papergames.io](rivals/PAPERGAMES.md#papergamesgappurchases) | Checkout and what they need | payment-required | No checkout was opened. Prices come from the plan page and the store listing. |
+| [papergames.io](rivals/PAPERGAMES.md#papergamesgaphistory-social) | Replays and shared friends | account-required | Replay controls, friend requests and the inbox need a second registered member; only the empty guest pages were opened. |
+| [papergames.io](rivals/PAPERGAMES.md#papergamesgapbattleship-phone-result) | Battleship result on a phone | not-yet-explored | The phone battle was opened and the first shots were made, but it was not played to the end. |
 
 ## Features without a rival record
 
-- Guest progress carries over
 - Teaching the rules
-- Teaching the rules
-- Computer analysis
-- Computer analysis
-- Computer analysis
-- Explained review
-- Explained review
-- Explained review
 - Explained review
 - Explained review
 - Puzzle library
 - Adaptive puzzle difficulty
 - Adaptive puzzle difficulty
-- Adaptive puzzle difficulty
 - Timed and streak modes
-- Daily puzzle
 - Daily puzzle
 - Daily puzzle
 - Hints and solutions
 - Completion feedback
+- Completion feedback
 - Make and share puzzles
 - Make and share puzzles
+- Make and share puzzles
 - Direct manipulation
 - Direct manipulation
-- Direct manipulation
 - Legal move guidance
 - Legal move guidance
 - Legal move guidance
 - Legal move guidance
-- Legal move guidance
-- Slip prevention
-- Slip prevention
 - Slip prevention
 - Slip prevention
 - Slip prevention
 - Motion and feedback
+- Motion and feedback
 - Marking the board
-- Moving ahead of the turn
-- Moving ahead of the turn
 - Moving ahead of the turn
 - Rule variants
 - More than two players
-- More than two players
+- Unlimited undo and restart
+- Tap to walk or push
+- Live responsiveness
+- Touch, key and pointer control
+- Power-ups and arenas
 
 ## Research runs
 

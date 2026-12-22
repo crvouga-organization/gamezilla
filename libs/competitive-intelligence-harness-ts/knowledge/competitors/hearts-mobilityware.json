@@ -1,0 +1,1211 @@
+{
+  "id": "hearts-mobilityware",
+  "name": "Hearts: Card Game (MobilityWare)",
+  "url": "http://www.mobilityware.com",
+  "summary": "A solo hearts app from a large card game studio with adaptive computer players, unlimited free hints and undo, levels with titles, and an optional subscription that removes advertising.",
+  "category": "native-app",
+  "games": ["hearts"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 4,
+    "popularity": 4,
+    "innovation": 3,
+    "reason": "Shows how a specialist studio teaches and retains solo hearts players; about 105,000 iOS ratings at 4.7 stars."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Hint and Undo sit under the table at all times and are free without limit.",
+    "Only legal cards stay white, and only the winning card of the trick stays bright.",
+    "Four suit colours separate clubs from spades and diamonds from hearts.",
+    "The round panel splits queen points from hearts, so a bad score explains itself.",
+    "Opponents react with emoji when points land, which gives a solo game some company.",
+    "Six languages, more than other solo hearts apps reviewed here."
+  ],
+  "weaknesses": [
+    "Reviews describe a full-screen advertisement after every hand.",
+    "The rule choices found are only a 50 or 100 point end and a Hard Mode.",
+    "Reviews criticise the passing hints for always suggesting the three highest cards.",
+    "Goals and titles are documented, yet a reviewer reports the daily goals vanished.",
+    "No accessibility support is declared on the App Store."
+  ],
+  "evidence": [
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-1",
+      "title": "Hearts: Card Game, store screenshot 1",
+      "description": "A Round 2 panel lists the four seats by avatar with the points of this round split into a queen-of-spades badge and a heart count, then the total. It states that the first to 50 loses and offers Next Round; the bottom bar reads Games, Info, Play, Hint, Undo.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-e7ec25a106955c2f.webp",
+        "sha256": "e7ec25a106955c2ffc9bb213e20e74372a240e22b1c70b0ab4b2bfe0cd0e204d",
+        "dhash": "f0e8b296b2f0f0f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-2",
+      "title": "Hearts: Card Game, store screenshot 2",
+      "description": "A trick in progress: only the winning card so far is bright, the others are dimmed. In the fanned hand the two playable spades are white and the rest greyed, with clubs in green and diamonds in blue. Hint and Undo sit in the bottom bar.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-dc17dcc4a58e8e18.webp",
+        "sha256": "dc17dcc4a58e8e18a4e56a2a65cce347068ba89a0181c914ceac10696f82f153",
+        "dhash": "f0e8e8ecdcf8f8f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-3",
+      "title": "Hearts: Card Game, store screenshot 3",
+      "description": "The queen of spades lands with a burst of small spades and a 13 on the card, while two opponents show emoji reactions in speech bubbles. The winning ace stays bright and the rest of the trick is dimmed.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-147421e0eda7a509.webp",
+        "sha256": "147421e0eda7a509d33bb4e575a37e89307033a3cad91cf3aaeff16a3d4ca949",
+        "dhash": "e0e8cc9cd8c4e4b0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-4",
+      "title": "Hearts: Card Game, store screenshot 4",
+      "description": "A hearts trick late in a hand with the Undo button enlarged and highlighted by the publisher. A one-point badge sits under the seat that has taken a heart, and one opponent shows a worried emoji.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-ef6151193680b457.webp",
+        "sha256": "ef6151193680b457250486cb614001079816a867b1ec6c1f9e4b43e4bb861d2c",
+        "dhash": "f0e8f0fcc8e4ccfa"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-5",
+      "title": "Hearts: Card Game, store screenshot 5",
+      "description": "A celebration in which playing cards assemble into a biplane that flies over the table.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-8b6825399ac1fce8.webp",
+        "sha256": "8b6825399ac1fce8dfd299051a62b5249ba9b93c8f780215cb90275ae3aa4925",
+        "dhash": "d4e8e8e2f6ccf8f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.store.1466297045.screen-6",
+      "title": "Hearts: Card Game, store screenshot 6",
+      "description": "Final Results: a three-step podium with scores on heart ribbons, the fourth seat named in a line below, and Close and New Game buttons. Above it a title, Heart Breaker, and a level bar at 200 of 400 points.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22T03:52:40Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-mobilityware-2e58d3181a69ee00.webp",
+        "sha256": "2e58d3181a69ee00ece176f584b49fffb0991abd33881341ff4e910f053623d8",
+        "dhash": "f0f061e9f0b29261"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.doc.app-store",
+      "title": "App Store listing",
+      "description": "The App Store page for version 2.5.2: adaptive computer players, free hints and undo, start guide, subscription prices, six languages, accessibility section and player reviews.",
+      "url": "https://apps.apple.com/us/app/id1466297045",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Feature text is the publisher speaking; the reviews are individual opinions."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.doc.google-play",
+      "title": "Google Play listing",
+      "description": "The Google Play page: the same solo features, Play Pass membership, over one million downloads, and reviews mentioning suit colours and an advertisement after each round.",
+      "url": "https://play.google.com/store/apps/details?id=com.mobilityware.Hearts&hl=en&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq",
+      "title": "Help centre index",
+      "description": "The help centre for this app groups articles under troubleshooting, terminology, how to play and settings, level progression, privacy and Hearts Premium.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-levels",
+      "title": "Help: levels, XP and titles",
+      "description": "Two articles explain that finished games earn experience, levels appear in the main menu, and a title arrives every three levels along a Queen or King branch.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/3035-what-are-levels-what-is-xp/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-moon",
+      "title": "Help: shooting the moon",
+      "description": "Explains the scoring of a shot moon and says opponents try it actively when the in-game Hard Mode setting is on.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/2632-what-is-shooting-the-moon-1574717874/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-game",
+      "title": "Help: what is a game",
+      "description": "A game is the sum of its rounds and ends when someone reaches the Score To End, which is 50 or 100 points.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/2619-what-is-a-game/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-strategy",
+      "title": "Help: advanced strategy",
+      "description": "Written advice on which cards to pass and lead, including the two and ace of clubs, low hearts and the queen of spades.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/2629-advanced-strategy/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-premium",
+      "title": "Help: Hearts Premium",
+      "description": "Lists the subscription benefits: no advertising, 50 extra experience per win, luxury themes, a fourth goal, and additional avatars and emotes.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/4874-what-is-hearts-premium/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-chat",
+      "title": "Help: chat and reactions",
+      "description": "Says the player taps their own avatar to pick a text or image reaction, and that settings switch both kinds on or off.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/5139-how-do-i-chat-or-respond-to-other-players/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-privacy",
+      "title": "Help: privacy controls",
+      "description": "Says the settings hold a data panel where a player can request or delete their data or opt out.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/2666-how-to-manage-privacy-and-tracking/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-mobilityware.doc.faq-computer",
+      "title": "Help: playing on a computer",
+      "description": "Says no Mac or Windows version of the game is offered.",
+      "url": "https://mobilityware.helpshift.com/hc/en/42-hearts-card-game/faq/2653-can-i-download-this-game-on-my-computer/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "hearts-mobilityware.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "No account is asked for in the listings or the help centre; a player installs the app and plays computer opponents, with progress kept as levels and titles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A short start guide and automatic advice accompany new players, and the advice can be turned off.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A fixed bar under the table holds Games, Info, Play, Hint and Undo, with settings and statistics as icons in the upper corners.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.store.1466297045.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.game-setup-options.hearts",
+      "feature": "game-setup-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The Score To End can be 50 or 100 points, and a Hard Mode setting makes opponents attempt the moon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-game",
+        "hearts-mobilityware.doc.faq-moon"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.computer-opponent.hearts",
+      "feature": "computer-opponent",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Every opponent is a computer player; the listing presents that as the advantage over waiting for real people or suffering abandoned games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.store.1466297045.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.computer-difficulty.hearts",
+      "feature": "computer-difficulty",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Opponents are said to adapt to how the visitor plays, and a separate Hard Mode setting makes them actively try to shoot the moon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.faq-moon"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Only one named mode is documented; other levels were not found in the help centre."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.computer-personalities.hearts",
+      "feature": "computer-personalities",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Opponents are picture avatars (owl, robot, stone head, snake, eagle) that react with emoji bubbles when points land on them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-3",
+        "hearts-mobilityware.store.1466297045.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Hint and Undo are permanent buttons under the table and both are advertised as free and unlimited.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "One review of version 2.5.1 says the undo button was missing for that player."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.player-counts.hearts",
+      "feature": "player-counts",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A game is always four seats; the help centre describes one deck dealt thirteen cards each.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-1",
+        "hearts-mobilityware.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.rematch.hearts",
+      "feature": "rematch",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The final podium offers New Game beside Close, so another game against computer seats starts from the result.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.store.1466297045.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Tapping your own avatar opens a wheel of text and image reactions; settings switch text and image reactions on or off separately. There is no typed chat because opponents are computers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-chat",
+        "hearts-mobilityware.store.1466297045.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The player has an avatar, a level and a title such as Heart Breaker, shown above the result; extra avatar options come with the subscription.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-6",
+        "hearts-mobilityware.doc.faq-premium"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Finished games earn experience toward levels shown in the main menu, and every third level grants a title from a Queen or King branch that can be switched at any time. Levels do not change difficulty.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-levels",
+        "hearts-mobilityware.store.1466297045.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Goals exist as a feature, with a fourth goal for subscribers worth extra experience. One 2.5.1 review says three daily goals disappeared from their app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-premium",
+        "hearts-mobilityware.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No page describes a daily deal shared by all players, and the state of goals in version 2.5.2 is unclear."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A bar-chart icon in the upper right corner of the table opens statistics or scores; the store images do not show the page behind it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.store.1466297045.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "An older help article for the subscription edition says a top-right button shows the current game score."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Help comes in three layers: a start guide with automatic advice in play, an Info button under the table, and help centre articles on tricks, rounds, broken hearts and the moon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "There is no course, but two help articles give strategy: what to pass, when to lead an ace, and how to build a moon attempt.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-strategy",
+        "hearts-mobilityware.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Automated advice speaks up during play for learners and can be switched off, separate from the hint button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "One player could not find the switch and was sent to support, and another review calls the passing hints misleading."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.legal-move-guidance.hearts",
+      "feature": "legal-move-guidance",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Playable cards stay white while all others in the fan are greyed; the leading card of the trick is also the only bright one on the table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.store.1466297045.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.trick-visibility.hearts",
+      "feature": "trick-visibility",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The winning card of the trick stays bright and the others dim; badges under avatars count points, and each round ends with a panel that separates queen points from hearts and shows totals.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.store.1466297045.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.hearts-rule-options.hearts",
+      "feature": "hearts-rule-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A game can end at 50 or 100 points; the help centre describes one fixed pass rotation and standard moon scoring, with no jack of diamonds rule mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-game",
+        "hearts-mobilityware.doc.faq-moon"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Themes with other backgrounds and card backs exist, with the luxury set limited to subscribers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-premium",
+        "hearts-mobilityware.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The queen of spades lands with a burst of spades and the number 13, and a win is celebrated by cards folding into a flying biplane.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-3",
+        "hearts-mobilityware.store.1466297045.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Suits are drawn in four colours by the images, clubs green and diamonds blue, in addition to the suit shapes, so no two suits share a colour.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.store.1466297045.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Six languages are listed: English, French, German, Italian, Portuguese and Spanish.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Play without a connection is a headline feature on both stores, since opponents run on the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free apps for iPhone and iPad (iOS 15, 424 MB) and Android; the iOS app holds 4.7 stars from about 105,000 ratings. The help centre says no Mac or Windows edition is made.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.google-play",
+        "hearts-mobilityware.doc.faq-computer"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Google Play currently offers the Android app on Windows, which the help article does not mention."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The upright table keeps opponents as small avatars at the edges, a fanned hand along the bottom and five labelled buttons within thumb reach.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.store.1466297045.screen-2",
+        "hearts-mobilityware.store.1466297045.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The App Store accessibility section says the developer has not indicated any supported features, and the help centre has no accessibility article.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Banner and full-screen advertising are both present, as the subscription page confirms by removing them. Reviews from 2025 and 2026 describe a full-screen advertisement after each hand.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-premium",
+        "hearts-mobilityware.doc.google-play",
+        "hearts-mobilityware.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The frequency comes from reviews and was not measured here."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A subscription at 4.99 US dollars a month, 9.99 for six months or 24.99 a year removes advertising and adds 50 experience per win, luxury themes, a fourth goal, avatars and emotes. New subscribers get a free week.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.faq-premium"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Hints, undo and every rule stay free; payment is for no advertising, cosmetics and faster levels. The Android edition is also part of Google Play Pass.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.quick-pairing.hearts",
+      "feature": "quick-pairing",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The publisher states there are no real people to wait for: all opponents are computer players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.disconnect-handling.hearts",
+      "feature": "disconnect-handling",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing uses the absence of human opponents as its answer to people who stall or abandon a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "One reviewer of version 2.5.1 says it is quick to get into the action; nothing published states how many screens come first.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["hearts-mobilityware.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": ["A single opinion; first launch was not seen."],
+      "history": []
+    },
+    {
+      "id": "hearts-mobilityware.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The help centre has step lists for crashes, missing sound and a stuck advertisement, each ending in an in-app contact form that attaches device details.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-mobilityware.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "hearts-mobilityware.flow.solo-round",
+      "journey": "play-computer",
+      "title": "Play a round against computer players",
+      "objective": "Play Hearts with help at hand.",
+      "game": "hearts",
+      "features": [
+        "computer-opponent",
+        "legal-move-guidance",
+        "move-help-in-play",
+        "trick-visibility"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Play in the lower bar."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Start a game with Play in the bar under the table.",
+          "result": "Three animal and robot avatars take the other seats.",
+          "evidence": [
+            "hearts-mobilityware.store.1466297045.screen-1",
+            "hearts-mobilityware.store.1466297045.screen-2"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play a card.",
+          "result": "Playable cards are white, suits have four colours and only the winning card of the trick stays bright.",
+          "evidence": ["hearts-mobilityware.store.1466297045.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Hint or Undo when unsure.",
+          "result": "Both are free and without a limit.",
+          "evidence": [
+            "hearts-mobilityware.store.1466297045.screen-2",
+            "hearts-mobilityware.doc.app-store"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Finish thirteen tricks.",
+          "result": "A round panel splits the points of each seat into queen and hearts, shows totals and repeats the losing limit.",
+          "evidence": ["hearts-mobilityware.store.1466297045.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Next Round.",
+          "result": "The next deal follows until someone reaches 50 or 100 points.",
+          "evidence": [
+            "hearts-mobilityware.store.1466297045.screen-1",
+            "hearts-mobilityware.doc.faq-game"
+          ]
+        }
+      ],
+      "branches": [
+        "A hard mode makes opponents try to take all points.",
+        "Automatic advice for beginners can be switched off."
+      ],
+      "completion": "The final podium appears.",
+      "recovery": ["Undo takes back a card."],
+      "strengths": [
+        "Each round ends with the reason for the score and the rule that ends the game."
+      ],
+      "friction": [],
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.app-store",
+        "hearts-mobilityware.doc.faq-game",
+        "hearts-mobilityware.store.1466297045.screen-1",
+        "hearts-mobilityware.store.1466297045.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed.",
+        "What the Play button opens, and passing, are not pictured."
+      ]
+    },
+    {
+      "id": "hearts-mobilityware.flow.podium",
+      "journey": "finish-and-rematch",
+      "title": "See the podium and play again",
+      "objective": "Understand the result and start over.",
+      "game": "hearts",
+      "features": ["rematch", "achievements", "motion-and-feedback"],
+      "preconditions": [],
+      "entryPoints": ["End of a game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Reach the end of the last round.",
+          "result": "A celebration can play over the table.",
+          "evidence": ["hearts-mobilityware.store.1466297045.screen-5"]
+        },
+        {
+          "actor": "player",
+          "action": "Read the final results.",
+          "result": "Three steps show places with scores and a line names the fourth seat. The title and level bar are above.",
+          "evidence": ["hearts-mobilityware.store.1466297045.screen-6"]
+        },
+        {
+          "actor": "player",
+          "action": "Press New Game or Close.",
+          "result": "Another game starts, or the table returns.",
+          "evidence": [
+            "hearts-mobilityware.store.1466297045.screen-6",
+            "hearts-mobilityware.doc.faq-levels"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "Experience is added to the level, and every third level brings a title.",
+      "recovery": [],
+      "strengths": [
+        "The next game is one press away on the result itself.",
+        "Progress and result share one screen."
+      ],
+      "friction": [
+        "An advertisement after each round is reported by reviewers."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "hearts-mobilityware.doc.faq-levels",
+        "hearts-mobilityware.doc.google-play",
+        "hearts-mobilityware.store.1466297045.screen-5",
+        "hearts-mobilityware.store.1466297045.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "hearts-mobilityware.gap.app-screens",
+      "subject": "First launch, passing, settings, statistics pages and other states inside the app.",
+      "reason": "native-app-only",
+      "detail": "The product is a phone and tablet app with no web edition. The store images and help centre do not show or describe these parts.",
+      "features": [
+        "resume-prompt",
+        "reconnect-recovery",
+        "game-catalog",
+        "global-search",
+        "setup-presets",
+        "draw-resign-abort",
+        "game-history",
+        "streaks",
+        "shareable-result",
+        "sound-and-haptics",
+        "dark-appearance",
+        "turn-notifications",
+        "keyboard-play",
+        "reduced-motion",
+        "perceived-load-speed",
+        "wide-layout",
+        "board-direct-manipulation",
+        "move-confirmation",
+        "premove-or-queue",
+        "clock-options",
+        "rule-variants",
+        "card-passing",
+        "replay-viewer",
+        "game-analysis",
+        "plain-language-review"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "hearts-mobilityware.gap.people-features",
+      "subject": "Accounts, friends, rankings and other links between players.",
+      "reason": "native-app-only",
+      "detail": "The publisher describes only computer opponents, so these are probably absent; the help centre has no article on accounts, friends or leaderboards, and the menus could not be opened.",
+      "features": [
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "pass-and-play",
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "skill-rating",
+        "leaderboards",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 105371,
+    "androidDownloads": 1000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

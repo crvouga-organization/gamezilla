@@ -1,0 +1,1249 @@
+{
+  "id": "chess-universe",
+  "name": "Chess Universe",
+  "url": "https://apps.apple.com/us/app/chess-universe-play-online/id1487204900",
+  "summary": "A chess app dressed as a character game: islands of computer opponents that become pets, lesson towers, items to collect, online games with ratings and a graded game review.",
+  "category": "native-app",
+  "games": ["chess"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 3,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 4,
+    "reason": "The clearest attempt to turn chess into a game of characters, collecting and adventure."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Beaten computer opponents become pets, so each win leaves something to keep.",
+    "New island opponents every 24 hours give a reason to return without a streak.",
+    "The review turns move quality into five faces and lets the player continue from the position or see a better move.",
+    "More than 1,000 lessons are split into towers with levels.",
+    "Odd armies such as queens against knights make the computer mode playful."
+  ],
+  "weaknesses": [
+    "Reviewers describe frequent forced ads, some with sound and some before tournaments.",
+    "Unlocking items by cards and chests is slow without paying.",
+    "No protection against a wrong tap; the developer only promised to consider it.",
+    "Players who leave let the clock run, and players who think long receive warnings.",
+    "The character scenes take much of a phone screen."
+  ],
+  "evidence": [
+    {
+      "id": "chess-universe.store.1487204900.screen-1",
+      "title": "Online game, left half",
+      "description": "A tilted phone shows a live game: a flat brown board in the middle, a drawn knight character with pets in a scene at each end, and a clock at 14:57. Portraits of players with country flags surround it.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-83f57cdace9c62ce.webp",
+        "sha256": "83f57cdace9c62cebe8af760be1fabb4748ffcab0acd8533a9b8d49ab6176a28",
+        "dhash": "371b997b7f761199"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-2",
+      "title": "Online game, right half",
+      "description": "The other half of the same game: the opponent's king character with pets, a rating of 638 next to the name line and a plus 1 minute button.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-ba9b37d6654045de.webp",
+        "sha256": "ba9b37d6654045decff067d5c5c92d106b4ef860a3270d0efe4eac81c5598b75",
+        "dhash": "0f0d7c0903f56626"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-3",
+      "title": "Tower lesson with hint",
+      "description": "A lesson from the Opening Tricks Spire, level 4. The task names the opening, asks White to find the best moves and offers a Use Hint button marked free. Purple arrows show the idea on the board and a king character stands below.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-6ea9d0d2937cb491.webp",
+        "sha256": "6ea9d0d2937cb491f1b96bf4196ddebec06e73452ab517ba679ab7aa03cf15f7",
+        "dhash": "170705451d0e4b73"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-4",
+      "title": "Game review",
+      "description": "Game review: a board with an arrow for the played move and one for a better move, an evaluation bar, coloured moves in the list, accuracy of 42 and 40 percent and counts of five move grades shown as faces. Buttons read Play this position and Show a better move.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-f78e89f3afaf9779.webp",
+        "sha256": "f78e89f3afaf97798b2cf1d6e109aca8d0cecdfc7919b81a5f0d8b4eee62ccc1",
+        "dhash": "3313496969176953"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-5",
+      "title": "Island map",
+      "description": "The map for games against the computer has islands named Chess Quests, Crazy Chess, Openings, ABC Chess, Create Your Game and Starting Positions. New opponents arrive after almost 24 hours, or at once for 20 gems, and a reward row is at the bottom.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-4424d8f642a669fc.webp",
+        "sha256": "4424d8f642a669fc7da3ad80469032268a5e1b68e7a1b6ac679da4925a0c21c0",
+        "dhash": "130b17f311335359"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-6",
+      "title": "Tournament win",
+      "description": "The end of a tournament game: a large gold number two over a ribbon with You Win covers the board, both characters stay visible and the winner's clock shows 16 seconds.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-685d91522dbbb057.webp",
+        "sha256": "685d91522dbbb057f4d09181a14f2938f36920ac8f483af58ee082b9119ad0ae",
+        "dhash": "0e13417d8c217975"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-7",
+      "title": "Collection of items",
+      "description": "The collection screen shows a character, a pet and a board on top and a grid of boards, piece sets, crowns and heads below. Items are marked Equipped, Equip or Unlock, one with a counter of 0 out of 15 cards.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "store",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-c09c757406cd09f4.webp",
+        "sha256": "c09c757406cd09f464f797abab67d94c5ea9726abe5fcfc7e1930fcf81fce2db",
+        "dhash": "17175d597b0f4b4d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.store.1487204900.screen-8",
+      "title": "Timed game against the computer",
+      "description": "A game against the computer with the goal to win in ten minutes with five seconds added for each move. Cards for undo, evaluate and hint lie above and repeat as buttons below the board.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 599,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-universe-58a0bb013269b821.webp",
+        "sha256": "58a0bb013269b8215bd6c739697168b36c5b69cb1cafbe363ff00dbe8e57559b",
+        "dhash": "1633e9474d9c5f71"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-universe.doc.app-store",
+      "title": "App Store listing and version history",
+      "description": "Description, languages, in-app prices and release notes up to version 1.27.7 of October 2026.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-universe.doc.reviews",
+      "title": "App Store reviews with developer replies",
+      "description": "Featured user reviews about ads, chests, move entry, warnings and towers, with replies from the developer.",
+      "url": "https://apps.apple.com/us/app/id1487204900",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Featured reviews are chosen by the store and are individual opinions."
+      ]
+    },
+    {
+      "id": "chess-universe.doc.google-play",
+      "title": "Google Play listing and reviews",
+      "description": "Android listing with more than 10 million downloads, a longer feature text and user reviews.",
+      "url": "https://play.google.com/store/apps/details?id=com.kingsofgames.chessuniverse&hl=en_US&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-universe.doc.terms",
+      "title": "Terms of service",
+      "description": "Rules for accounts, conduct, purchases and deletion of inactive accounts.",
+      "url": "https://kingsofgames.net/terms",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-universe.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Describes identifiers, notification tokens and advertising used by the app.",
+      "url": "https://kingsofgames.net/privacy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-universe.doc.delete-account",
+      "title": "Account deletion page",
+      "description": "Page that lists the sign-in choices before an account is deleted.",
+      "url": "https://chess-universe.net/delete-account/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-universe.doc.collect-site",
+      "title": "Site about collectible guardians",
+      "description": "Public home page that sells digital guardians and describes quests and relics.",
+      "url": "https://chess-universe.io/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "chess-universe.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Games against the computer are laid out as islands with their own opponents and goals, and Create Your Game offers a free match. The caption says that this mode works offline.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-5",
+        "chess-universe.store.1487204900.screen-8",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Create Your Game has nine levels. On the islands the strength adapts each time an opponent returns, so that it matches the player.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "There are 120 island opponents, drawn as small creatures. A beaten opponent becomes a pet of the player, and beating all of them brings a special pet.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.store.1487204900.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Undo, evaluate and hint are three buttons below the board against the computer. Hints without limit belong to VIP or cost 3.99 dollars for 20 days.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-8",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.quick-pairing.chess",
+      "feature": "quick-pairing",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Blitz, bullet, rapid and an easy mode are played online against strangers. The developer advises three and five minute games because most players are there.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.skill-based-pairing.chess",
+      "feature": "skill-based-pairing",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Ratings stand beside both names, and a reviewer says that opponents match the player's present strength.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "chess-universe.doc.reviews",
+        "chess-universe.store.1487204900.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.low-population-fallback.chess",
+      "feature": "low-population-fallback",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The developer told a waiting player to choose the three or five minute modes, where more people are online. No automatic offer is described; the computer islands are always open.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Bullet, blitz and rapid are offered online. An easy mode gives up to one minute for each move and shows a plus 1 minute button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.google-play",
+        "chess-universe.store.1487204900.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Friends can be invited to an online game from the app. The texts do not say whether the invitation is a link, a name search or a list.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.scheduled-tournaments.chess",
+      "feature": "scheduled-tournaments",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A win screen shows a tournament place, and reviewers speak of entering tournaments. Their size, times and rules are not published.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-6",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "There is a leaderboard for the player's own country; the Android text speaks of its top 100.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A number is shown beside each player during the game. A reviewer once saw it stay the same after several wins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-2",
+        "chess-universe.store.1487204900.screen-6",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.disconnect-handling.chess",
+      "feature": "disconnect-handling",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A player who leaves loses when the clock runs out, so the other has to wait, as reviewers complain. The app also warns people who think for minutes that they may be banned.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "chess-universe.doc.google-play",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The terms forbid harassment and allow accounts to be closed without appeal. Whether a player can be blocked or reported from a game is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.terms"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The shop sells a pack of all emoji and ammo for 3.99 dollars, which are signs and objects sent at the opponent. No typed chat is mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The use of ammo is inferred from the name and from a review."
+      ],
+      "history": []
+    },
+    {
+      "id": "chess-universe.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "More than 1,000 lessons are arranged as towers with numbered levels, from piece moves to openings and famous games. Reviewers like them and ask for more explanation.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-3",
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Lessons for beginners cover how pieces move, basic tactics, combinations and opening tricks. An ABC Chess island offers a simple start against the computer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.google-play",
+        "chess-universe.store.1487204900.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Lessons are solved as positions: the task names the side to move and the opening, and the player looks for the best moves. They number more than 1,000 and are grouped in towers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-3",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.puzzle-hints.chess",
+      "feature": "puzzle-hints",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A Use Hint button stands above each lesson; the pictured one is free. Hints are limited for people without VIP.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-3",
+        "chess-universe.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "There is no shared daily puzzle, but the islands bring new opponents every 24 hours and pay a bonus for beating all three in a round. The wait can be skipped for 20 gems.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-5",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The review gives both players an accuracy figure, sorts each move into five grades and keeps an evaluation bar and arrows on the board. The studied position can be played on, and a better move shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-4",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.plain-language-review.chess",
+      "feature": "plain-language-review",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Grades are shown as coloured faces and move colours, easy to read without chess knowledge. No sentence explains why a move is good or bad.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.store.1487204900.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Four buttons step to the start, back, forward and to the end of a finished game, with a coloured move list above.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.store.1487204900.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Players collect keys, chests, cards, pets and items. Pets come from beaten opponents, and experience earned in online games can be raised at the end of a match.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-7",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Boards, piece sets, crowns, heads, effects and pets are equipped one by one and shown in play to both sides. Much must first be unlocked by cards; a reviewer calls the progress very slow without paying.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-7",
+        "chess-universe.store.1487204900.screen-1",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Characters, effects and a large win animation surround the board. One reviewer gave checkmate and still lost on time because the animation ran first.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-6",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The lost game is a single report."],
+      "history": []
+    },
+    {
+      "id": "chess-universe.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "A reviewer lost pieces by touching the wrong square and asked for a second tap to confirm. The developer answered that such a setting may come later.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["chess-universe.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Google, Apple or an own account with email and password can be used.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.delete-account",
+        "chess-universe.doc.terms"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Accounts that were never registered exist, since the terms delete them after eleven months without activity. So people can play before signing in.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.terms"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Progress is saved once a person registers through Google, Apple or the company. Without that or a purchase it is deleted after eleven inactive months.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.terms"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The store lists English, French, German, Portuguese, Russian, Spanish and Turkish.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Apps exist for iPhone and iPad and for Android with over 10 million downloads; Windows is also named there. A separate version is part of Apple Arcade.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "VIP costs 5.99 dollars a week, 11.99 a month or 59.99 a year. It opens all islands, items and lessons, gives unlimited hints and undo and 40 gems a week and removes ads. Gems, a starter pack and removal of ads are sold separately.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Online games are free without limit. The pressure comes from waiting times, locked islands, chests and cards, which reviewers describe as slow unless one pays.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Reviewers tell of forced ads before tournaments and in menus, sound that cannot be avoided and, for a time, jumps to the store during a game. The developer says that those jumps were removed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["chess-universe.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Upright play puts the board in the middle with a character scene above and below it, so buttons and clocks sit close to the edges. The scenes take almost half of the screen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-1",
+        "chess-universe.store.1487204900.screen-3",
+        "chess-universe.store.1487204900.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Games against the computer are promoted for offline use. Online games and tournaments need a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.google-play",
+        "chess-universe.store.1487204900.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Crazy Chess sets unusual armies against each other, such as 5 queens against 15 knights. Other islands start from given openings or positions. These exist only against the computer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.store.1487204900.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The privacy policy lists a token for push messages. What the messages say is not published.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-universe.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Finished games can be opened in the review screen. A list of older games is neither pictured nor described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-4",
+        "chess-universe.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-universe.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Arrows appear in lessons and reviews. No picture of a normal game shows a selected piece with its possible squares.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.store.1487204900.screen-1",
+        "chess-universe.store.1487204900.screen-3",
+        "chess-universe.store.1487204900.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "chess-universe.flow.game-review",
+      "journey": "review-a-game",
+      "title": "Review a finished game",
+      "objective": "See where the game was won or lost.",
+      "game": "chess",
+      "features": ["game-analysis", "replay-viewer"],
+      "preconditions": [],
+      "entryPoints": ["After a game; the exact button is not pictured."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the review of a finished game.",
+          "result": "Accuracy of both players and counts of five move grades, drawn as faces, stand below the board.",
+          "evidence": ["chess-universe.store.1487204900.screen-4"]
+        },
+        {
+          "actor": "player",
+          "action": "Step through the moves with four arrow buttons.",
+          "result": "The list is coloured by grade and a bar shows who stands better.",
+          "evidence": ["chess-universe.store.1487204900.screen-4"]
+        },
+        {
+          "actor": "player",
+          "action": "Stop at a weak move and press the button for a better one.",
+          "result": "Arrows compare the played move with the better one.",
+          "evidence": ["chess-universe.store.1487204900.screen-4"]
+        },
+        {
+          "actor": "player",
+          "action": "Press the button to play the position.",
+          "result": "The game can be continued from there.",
+          "evidence": [
+            "chess-universe.store.1487204900.screen-4",
+            "chess-universe.doc.app-store"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The player leaves with the back arrow or plays on from the position.",
+      "recovery": [],
+      "strengths": [
+        "Verdict, move list and board fit one screen.",
+        "A mistake can be replayed at once instead of only read about."
+      ],
+      "friction": [
+        "No sentence explains why a move was weak; faces and percentages carry the message."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.store.1487204900.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "chess-universe.flow.island-opponent",
+      "journey": "play-computer",
+      "title": "Beat an island opponent",
+      "objective": "Play the computer for a goal and a reward.",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "move-help-in-play",
+        "achievements"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Island map for computer games."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the map for games against the computer.",
+          "result": "Six islands with their own kinds of play are shown, with a timer until new opponents arrive.",
+          "evidence": ["chess-universe.store.1487204900.screen-5"]
+        },
+        {
+          "actor": "player",
+          "action": "Choose an island and opponent.",
+          "result": "Islands start from unusual armies, openings or set positions; one lets the player create a free game.",
+          "evidence": [
+            "chess-universe.store.1487204900.screen-5",
+            "chess-universe.doc.app-store"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play toward the stated goal.",
+          "result": "The pictured one is to win in ten minutes with five seconds added for each move.",
+          "evidence": ["chess-universe.store.1487204900.screen-8"]
+        },
+        {
+          "actor": "player",
+          "action": "Use undo, evaluate or hint.",
+          "result": "Three buttons under the board; use is limited without a paid plan.",
+          "evidence": [
+            "chess-universe.store.1487204900.screen-8",
+            "chess-universe.doc.google-play"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Win.",
+          "result": "A reward is picked, and beating all three opponents adds a bonus the next day.",
+          "evidence": ["chess-universe.store.1487204900.screen-5"]
+        }
+      ],
+      "branches": ["The wait for new opponents can be skipped for gems."],
+      "completion": "A reward is collected and the next opponents come after a day.",
+      "recovery": [],
+      "strengths": ["Every game has a named goal and a reason to return."],
+      "friction": [
+        "Waiting times and gems stand between the player and the next opponent."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "chess-universe.doc.app-store",
+        "chess-universe.doc.google-play",
+        "chess-universe.store.1487204900.screen-5",
+        "chess-universe.store.1487204900.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "chess-universe.gap.inside-app",
+      "subject": "Details only visible in the installed app",
+      "reason": "native-app-only",
+      "detail": "Store pictures, terms and reviews leave these points open.",
+      "features": [
+        "time-to-first-move",
+        "onboarding-guidance",
+        "cross-device-sync",
+        "primary-navigation",
+        "global-search",
+        "resume-prompt",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "pass-and-play",
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "rematch",
+        "draw-resign-abort",
+        "waiting-experience",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "shareable-result",
+        "unrated-choice",
+        "player-made-tournaments",
+        "personal-statistics",
+        "in-game-assistant",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "sound-and-haptics",
+        "dark-appearance",
+        "keyboard-play",
+        "screen-reader-play",
+        "colour-independence",
+        "reduced-motion",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "board-direct-manipulation",
+        "board-annotation",
+        "premove-or-queue",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 6904,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

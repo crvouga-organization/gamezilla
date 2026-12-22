@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const idpUsers = defineTable({
   domain: 'idp',
@@ -136,4 +136,4 @@ const IDP_TABLES = [
   idpProviderEvents,
 ] as const;
 
-export const idpSchema = registerTables(IDP_TABLES);
+export const idpSchema = registerTablesOnFirstUse(IDP_TABLES);
