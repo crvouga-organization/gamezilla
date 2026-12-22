@@ -92,6 +92,9 @@ export async function startBotGameJourney(
     }
     await tap(ui, Handles.gameMenu(game.id));
     await tap(ui, Handles.gameChoice('vs-bot'));
+    await ui
+      .get('game-session-start')
+      .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
     await tap(ui, 'game-session-start');
   });
 }

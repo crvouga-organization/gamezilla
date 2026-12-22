@@ -373,6 +373,13 @@ export function ContentLibraryScreen(
   );
 }
 
+export function libraryPacksWithRoom(
+  starters: readonly ContentLibraryEdition[],
+  room: RoomPuzzlePack | undefined
+): readonly ContentLibraryEdition[] {
+  return room === undefined ? starters : [...starters, roomEdition(room)];
+}
+
 function useLibraryHome(props: ContentLibraryScreenProps) {
   const game = useContentGame();
   const nav = useContentPlace();
@@ -389,13 +396,9 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
   });
   const preview = game.client.Preview;
   const Preview = dynamicComponent(() => preview);
-  const openedWithRoom = untrack(() => props.room !== undefined);
-  const packs = createMemo(() => {
-    const starters = lists.bundled();
-    if (!props.room) return starters;
-    const shared = roomEdition(props.room);
-    return openedWithRoom ? [shared, ...starters] : [...starters, shared];
-  });
+  const packs = createMemo(() =>
+    libraryPacksWithRoom(lists.bundled(), props.room)
+  );
   const { openEdition, player, resume } = usePackActions(props, lists);
   useQuickPuzzle({
     first: () => lists.bundled()[0]?.id,

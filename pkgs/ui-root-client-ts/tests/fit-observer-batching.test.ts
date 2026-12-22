@@ -112,3 +112,74 @@ test('scheduleFitSettle coalesces repeated resizes into one pass and drains self
     panel.remove();
   }
 });
+
+function mountMixedFitReaders() {
+  const { view, runFrames } = manualFrames();
+  const stage = document.createElement('div');
+  const content = document.createElement('div');
+  document.body.append(stage, content);
+  const state = {
+    roomReads: 0,
+    compositeReads: 0,
+    zoomResetPending: false,
+    scale: 1,
+  };
+  const roomObserver = createFitObserver(view, () => {
+    state.roomReads += 1;
+    return undefined;
+  });
+  const compositeObserver = createFitObserver(view, () => {
+    state.compositeReads += 1;
+    if (state.zoomResetPending) {
+      state.zoomResetPending = false;
+      state.scale = 0.85;
+      return undefined;
+    }
+    return state.scale;
+  });
+  roomObserver?.observe(stage);
+  compositeObserver?.observe(content, { mutations: false });
+  return {
+    view,
+    runFrames,
+    state,
+    resetCounts: () => {
+      state.roomReads = 0;
+      state.compositeReads = 0;
+    },
+    dispose: () => {
+      roomObserver?.disconnect();
+      compositeObserver?.disconnect();
+      stage.remove();
+      content.remove();
+    },
+  };
+}
+
+test('scheduleFitSettle stays single-pass when a sibling fit remains stably undefined, but still settles zoom resets', () => {
+  const harness = mountMixedFitReaders();
+  try {
+    scheduleFitSettle(harness.view);
+    harness.runFrames();
+    harness.resetCounts();
+
+    scheduleFitSettle(harness.view);
+    harness.runFrames();
+    expect(harness.state.roomReads).toBe(1);
+    expect(harness.state.compositeReads).toBe(1);
+
+    scheduleFitSettle(harness.view);
+    harness.runFrames();
+    expect(harness.state.roomReads).toBe(2);
+    expect(harness.state.compositeReads).toBe(2);
+
+    harness.resetCounts();
+    harness.state.zoomResetPending = true;
+    scheduleFitSettle(harness.view);
+    harness.runFrames();
+    expect(harness.state.compositeReads).toBeGreaterThan(1);
+    expect(harness.state.scale).toBe(0.85);
+  } finally {
+    harness.dispose();
+  }
+});
