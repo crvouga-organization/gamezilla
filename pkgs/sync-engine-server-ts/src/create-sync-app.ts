@@ -68,6 +68,7 @@ export type CreateSyncAppDeps = MutationLifecycle & {
     db: SqlClient,
     options?: QueryBatchDbWrapOptions
   ) => SqlClient;
+  readonly wrapMutationBatchDb?: (db: SqlClient) => SqlClient;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly authorizeMutation?: MutationAuthorize;
   readonly turnGames?: TurnGames;
@@ -151,6 +152,9 @@ function mutationsDomainDeps(deps: CreateSyncAppDeps) {
     ...(deps.wrapMutationTx === undefined
       ? {}
       : { wrapMutationTx: deps.wrapMutationTx }),
+    ...(deps.wrapMutationBatchDb === undefined
+      ? {}
+      : { wrapMutationBatchDb: deps.wrapMutationBatchDb }),
     ...(deps.onCommittedMutations === undefined
       ? {}
       : { onCommittedMutations: deps.onCommittedMutations }),

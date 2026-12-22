@@ -8,6 +8,7 @@ import {
 } from '@libs/app-root-server-ts/health-route';
 import {
   READINESS_HEDGE_AFTER_MS,
+  READINESS_PUBSUB_HEDGE_AFTER_MS,
   readinessWithDatabase,
 } from '@libs/app-root-server-ts/readiness';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
@@ -306,5 +307,161 @@ describe('readinessWithDatabase hedging', () => {
     expect(body.checks['postgres:responseTime']?.[0]?.output).toBe(
       'postgres connection failed'
     );
+  });
+});
+
+function createDbWithQuery(
+  real: SqlClient,
+  query: SqlClient['query']
+): SqlClient {
+  return {
+    connect: () => real.connect(),
+    disconnect: () => real.disconnect(),
+    query,
+    run: (statement) => real.run(statement),
+    transaction: (fn) => real.transaction(fn),
+    prepare: (statement) => real.prepare(statement),
+  };
+}
+
+async function withMemoryDb(work: (db: SqlClient) => Promise<void>) {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await work(db);
+  } finally {
+    await db.disconnect();
+  }
+}
+
+test('readinessWithDatabase hedges end-to-end when open succeeds quickly but SELECT 1 stalls', () =>
+  withMemoryDb(async (db) => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const stalledQuery = Promise.withResolvers<void>();
+    const released: string[] = [];
+    let opens = 0;
+    const stalledDb = createDbWithQuery(db, async (statement) => {
+      const rows = await db.query(statement);
+      await stalledQuery.promise;
+      return rows;
+    });
+    const pending = readinessWithDatabase({ clock, timers }, () => {
+      opens += 1;
+      return opens === 1
+        ? Promise.resolve({
+            db: stalledDb,
+            release: () => released.push('stalled-query'),
+          })
+        : Promise.resolve({ db, release: () => released.push('hedge') });
+    });
+    await settleMicrotasks();
+    expect(opens).toBe(1);
+    clock.set(1_000_000 + READINESS_HEDGE_AFTER_MS);
+    const body = await pending;
+    expect(opens).toBe(2);
+    expect(body.status).toBe('pass');
+    expect(body.checks['postgres:responseTime']?.[0]?.observedValue).toBe(
+      READINESS_HEDGE_AFTER_MS
+    );
+    expect(released).toEqual(['hedge']);
+    stalledQuery.resolve();
+    await settleMicrotasks();
+    expect(released).toEqual(['hedge', 'stalled-query']);
+  }));
+
+test('readinessWithDatabase retries immediately on a fresh connection when SELECT 1 fails on a closed socket', () =>
+  withMemoryDb(async (db) => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const released: string[] = [];
+    let opens = 0;
+    const closedDb = createDbWithQuery(db, () =>
+      Promise.reject(new Error('This socket has been closed'))
+    );
+    const body = await readinessWithDatabase({ clock, timers }, () => {
+      opens += 1;
+      return opens === 1
+        ? Promise.resolve({
+            db: closedDb,
+            release: () => released.push('closed'),
+          })
+        : Promise.resolve({ db, release: () => released.push('retry') });
+    });
+    expect(opens).toBe(2);
+    expect(body.status).toBe('pass');
+    expect(released).toEqual(['closed', 'retry']);
+    expect(clock.nextDueAt()).toBeNull();
+  }));
+
+test('readinessWithDatabase reports postgres query failed without leaking driver text when both SELECT 1 attempts fail', () =>
+  withMemoryDb(async (db) => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const released: number[] = [];
+    let opens = 0;
+    const brokenDb = createDbWithQuery(db, () =>
+      Promise.reject(new Error('socket reset by peer'))
+    );
+    const body = await readinessWithDatabase({ clock, timers }, () => {
+      const attempt = ++opens;
+      return Promise.resolve({
+        db: brokenDb,
+        release: () => released.push(attempt),
+      });
+    });
+    expect(opens).toBe(2);
+    expect(body.status).toBe('fail');
+    expect(body.checks['postgres:responseTime']?.[0]?.output).toBe(
+      'postgres query failed'
+    );
+    expect(JSON.stringify(body)).not.toContain('socket reset by peer');
+    expect(released).toEqual([1, 2]);
+  }));
+
+describe('probePubSub hedging', () => {
+  const basePubSub = {
+    subscribe: () => () => undefined,
+    status: () => 'connected' as const,
+    onStatus: () => () => undefined,
+    close: () => undefined,
+  };
+
+  test('hedges stalled PubSub publishes and retries once on immediate publish failure', async () => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const stalled = Promise.withResolvers<void>();
+    let publishes = 0;
+    const pending = probePubSub(
+      { clock, timers },
+      {
+        ...basePubSub,
+        publish: () => {
+          publishes += 1;
+          return publishes === 1 ? stalled.promise : Promise.resolve();
+        },
+      }
+    );
+    await settleMicrotasks();
+    expect(publishes).toBe(1);
+    clock.set(1_000_000 + READINESS_PUBSUB_HEDGE_AFTER_MS);
+    const hedged = await pending;
+    expect(publishes).toBe(2);
+    expect(hedged.status).toBe('pass');
+    expect(hedged.observedValue).toBe(READINESS_PUBSUB_HEDGE_AFTER_MS);
+    stalled.resolve();
+
+    let flakyPublishes = 0;
+    const retried = await probePubSub(
+      { clock, timers },
+      {
+        ...basePubSub,
+        publish: () => {
+          flakyPublishes += 1;
+          return flakyPublishes === 1
+            ? Promise.reject(new Error('transient hub reset'))
+            : Promise.resolve();
+        },
+      }
+    );
+    expect(flakyPublishes).toBe(2);
+    expect(retried.status).toBe('pass');
+    expect(clock.nextDueAt()).toBeNull();
   });
 });

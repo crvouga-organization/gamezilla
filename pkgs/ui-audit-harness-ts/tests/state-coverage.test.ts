@@ -55,3 +55,47 @@ test('an exclusion covers a missing place and is stale once it is drawn', () => 
   });
   expect(coverage(true, exclusions).staleExclusions).toEqual([path]);
 });
+
+test('an exclusion can name one component and leave the rest of its file counted', () => {
+  const reason = 'no screen turns it on';
+  expect(coverage(false, { [`${path}#Screen`]: reason })).toMatchObject({
+    missing: [],
+    excluded: [{ owner: 'Screen' }],
+    staleExclusions: [],
+  });
+  expect(coverage(false, { [`${path}#Other`]: reason })).toMatchObject({
+    missing: [{ owner: 'Screen' }],
+    excluded: [],
+    staleExclusions: [`${path}#Other`],
+  });
+});
+
+const translated = `import { Hint } from '@pkgs/ui-semantic-client-ts/semantic-state';
+export function Screen() {
+  return ready() ? <Trans>Go <b><Hint>now</Hint></b></Trans> : <p>{() => <Hint />}</p>;
+}
+`;
+
+test('an element inside translated text is drawn when that text is', () => {
+  const [inText, onItsOwn] = renderSites(path, translated);
+  expect(inText).toMatchObject({
+    column: 33,
+    translation: { line: 3, column: 20 },
+  });
+  expect(onItsOwn).not.toHaveProperty('translation');
+  const marks = new Uint8Array(code.length).fill(1);
+  const chunk = {
+    path: '/repo/libs/demo-client-ts/build/chunk.js',
+    code,
+    map: { mappings: 'kCAEmB', sources: map.sources },
+    marks,
+  };
+  expect(
+    stateCoverage({
+      root: '/repo',
+      sites: renderSites(path, translated),
+      chunks: [chunk],
+      exclusions: {},
+    })
+  ).toMatchObject({ sites: 2, drawn: 1, missing: [{ column: 74 }] });
+});

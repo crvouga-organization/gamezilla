@@ -6,7 +6,9 @@ import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;
 
-export const READINESS_HEDGE_AFTER_MS = 150;
+export const READINESS_HEDGE_AFTER_MS = 50;
+
+export const READINESS_PUBSUB_HEDGE_AFTER_MS = 100;
 
 export const HEALTH_HEADERS = {
   'content-type': 'application/health+json',
@@ -40,10 +42,10 @@ export type ReadinessDatabaseHandle = {
   readonly release: () => void;
 };
 
-class ReadinessTimeout extends Error {}
+class ReadinessFailure extends Error {}
 
 function failureOutput(error: unknown, fallback: string): string {
-  return error instanceof ReadinessTimeout ? error.message : fallback;
+  return error instanceof ReadinessFailure ? error.message : fallback;
 }
 
 async function withDeadline<T>(
@@ -56,7 +58,7 @@ async function withDeadline<T>(
     timer = timers.setTimeout(
       () =>
         reject(
-          new ReadinessTimeout(
+          new ReadinessFailure(
             `${label} timed out after ${String(READINESS_CHECK_TIMEOUT_MS)}ms`
           )
         ),
@@ -109,12 +111,12 @@ export async function probePubSub(
   const started = deps.clock.now();
   let status: HealthStatus = 'pass';
   let output: string | undefined;
+  const probed = runHedged(deps.timers, READINESS_PUBSUB_HEDGE_AFTER_MS, () =>
+    pubsub.publish(PUBSUB_HEALTH_TOPIC, { ok: true })
+  );
+  void probed.catch(() => undefined);
   try {
-    await withDeadline(
-      deps.timers,
-      pubsub.publish(PUBSUB_HEALTH_TOPIC, { ok: true }),
-      'pubsub'
-    );
+    await withDeadline(deps.timers, probed, 'pubsub');
   } catch (error) {
     status = 'fail';
     output = failureOutput(error, 'pubsub publish failed');
@@ -160,29 +162,20 @@ export async function readiness(
 
 type OpenDatabase = () => Promise<ReadinessDatabaseHandle>;
 
-function launchOpen(
-  openDb: OpenDatabase,
-  onOpened: (opened: ReadinessDatabaseHandle) => void,
-  onFailed: (error: unknown) => void
-): void {
-  openDb().then(onOpened, onFailed);
-}
-
-export function openHedged(
-  deps: Pick<HealthAppDeps, 'timers'>,
-  openDb: OpenDatabase
-): Promise<ReadinessDatabaseHandle> {
-  return new Promise<ReadinessDatabaseHandle>((resolve, reject) => {
+function runHedged<T>(
+  timers: Timers,
+  hedgeAfterMs: number,
+  attempt: (isSettled: () => boolean) => Promise<T>
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
     const race = { settled: false, started: 0, failures: 0 };
+    const isSettled = (): boolean => race.settled;
     let hedge: unknown;
-    const onOpened = (opened: ReadinessDatabaseHandle): void => {
-      if (race.settled) {
-        opened.release();
-        return;
-      }
+    const onSucceeded = (value: T): void => {
+      if (race.settled) return;
       race.settled = true;
-      deps.timers.clearTimeout(hedge);
-      resolve(opened);
+      timers.clearTimeout(hedge);
+      resolve(value);
     };
     const rejectWhenAllFailed = (error: unknown): void => {
       race.failures += 1;
@@ -192,7 +185,7 @@ export function openHedged(
     };
     const startSecond = (): void => {
       race.started = 2;
-      launchOpen(openDb, onOpened, rejectWhenAllFailed);
+      attempt(isSettled).then(onSucceeded, rejectWhenAllFailed);
     };
     const onFirstFailed = (error: unknown): void => {
       if (race.settled || race.started >= 2) {
@@ -200,48 +193,69 @@ export function openHedged(
         return;
       }
       race.failures += 1;
-      deps.timers.clearTimeout(hedge);
+      timers.clearTimeout(hedge);
       startSecond();
     };
     race.started = 1;
-    launchOpen(openDb, onOpened, onFirstFailed);
-    hedge = deps.timers.setTimeout(() => {
+    attempt(isSettled).then(onSucceeded, onFirstFailed);
+    hedge = timers.setTimeout(() => {
       if (!race.settled && race.started < 2) startSecond();
-    }, READINESS_HEDGE_AFTER_MS);
+    }, hedgeAfterMs);
   });
+}
+
+async function probePostgresAttempt(
+  openDb: OpenDatabase,
+  isSettled: () => boolean
+): Promise<void> {
+  let handle: ReadinessDatabaseHandle;
+  try {
+    handle = await openDb();
+  } catch {
+    throw new ReadinessFailure('postgres connection failed');
+  }
+  try {
+    if (isSettled()) return;
+    const rows = await handle.db.query(sql<{ ok: number }>`SELECT 1 AS ok`);
+    if (Number(rows[0]?.ok) !== 1) {
+      throw new ReadinessFailure('SELECT 1 returned no row');
+    }
+  } catch (error) {
+    if (error instanceof ReadinessFailure) throw error;
+    throw new ReadinessFailure('postgres query failed');
+  } finally {
+    handle.release();
+  }
 }
 
 async function probePostgresFromOpener(
   deps: HealthAppDeps,
-  openDb: () => Promise<ReadinessDatabaseHandle>
+  openDb: OpenDatabase
 ): Promise<HealthCheckResult> {
   const started = deps.clock.now();
   let timedOut = false;
-  const opening = openHedged(deps, openDb).then((opened) => {
-    if (timedOut) opened.release();
-    return opened;
-  });
-  let handle: ReadinessDatabaseHandle;
+  let status: HealthStatus = 'pass';
+  let output: string | undefined;
+  const probed = runHedged(deps.timers, READINESS_HEDGE_AFTER_MS, (settled) =>
+    probePostgresAttempt(openDb, () => timedOut || settled())
+  );
+  void probed.catch(() => undefined);
   try {
-    handle = await withDeadline(deps.timers, opening, 'postgres');
+    await withDeadline(deps.timers, probed, 'postgres');
   } catch (error) {
     timedOut = true;
-    void opening.catch(() => undefined);
-    const finished = deps.clock.now();
-    return {
-      componentType: 'datastore',
-      observedValue: finished - started,
-      observedUnit: 'ms',
-      status: 'fail',
-      time: new Date(finished).toISOString(),
-      output: failureOutput(error, 'postgres connection failed'),
-    };
+    status = 'fail';
+    output = failureOutput(error, 'postgres connection failed');
   }
-  try {
-    return await probePostgres(deps, handle.db);
-  } finally {
-    handle.release();
-  }
+  const finished = deps.clock.now();
+  return {
+    componentType: 'datastore',
+    observedValue: finished - started,
+    observedUnit: 'ms',
+    status,
+    time: new Date(finished).toISOString(),
+    ...(output === undefined ? {} : { output }),
+  };
 }
 
 export async function readinessWithDatabase(

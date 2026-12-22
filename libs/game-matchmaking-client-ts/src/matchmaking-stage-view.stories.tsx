@@ -8,6 +8,7 @@ import {
   storyArgs,
   storyMoves,
 } from './matchmaking-screen-view.example';
+import { MultiplayerCommandsView } from './multiplayer-commands-view';
 
 const meta = {
   id: 'screens-matchmaking-stage',
@@ -197,4 +198,35 @@ export const OpponentDisconnected: Story = {
         actor: 'opponent',
       },
     })(args),
+};
+
+/** The game menu a phone too narrow for every command opens while a draw waits for an answer. */
+export const NarrowPhoneMenu: Story = {
+  render: (args) => (
+    <>
+      {renderStory({
+        announcement: { title: 'Bob offered you a draw.', answer: true },
+      })(args)}
+      <MultiplayerCommandsView
+        stage="playing"
+        game={{ ...STORY_GAME, draw: 'answer', flip: { flipped: false } }}
+        commands={args.commands}
+        onMoves={args.onLeave}
+        onClose={args.onLeave}
+        canCommand={args.online}
+      />
+    </>
+  ),
+  args: {
+    game: { ...STORY_GAME, draw: 'answer', flip: { flipped: false } },
+  },
+  play: async ({ args, canvasElement }) => {
+    const menu = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(menu.getByTestId('multiplayer-flip-board')).toBeVisible();
+    await expect(menu.getByTestId('multiplayer-open-moves')).toBeVisible();
+    await userEvent.click(menu.getByTestId('multiplayer-resign'));
+    await expect(args.commands.ask).toHaveBeenCalledWith('resign');
+  },
 };

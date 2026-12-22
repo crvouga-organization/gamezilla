@@ -142,6 +142,7 @@ test('pack progress totals stars separately from puzzle completions', () => {
       loading={false}
       failure={null}
       onRetry={() => undefined}
+      onReturnToLibrary={() => undefined}
       onOpen={() => undefined}
     />
   ));

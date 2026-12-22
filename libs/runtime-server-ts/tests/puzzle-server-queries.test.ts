@@ -6,6 +6,7 @@ import {
   puzzleContentAttemptsOwned,
   puzzleContentPackProgress,
 } from '@libs/game-puzzle-shared-ts/attempt-query';
+import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import {
   packProgressBundleSql,
@@ -52,8 +53,10 @@ function createMockWaveCtx(
   return { ctx, getWaves: () => waves };
 }
 
-test('serverPuzzleContentOwned reads documents, publications, drafts and revisions in 1 wave', async () => {
+test('serverPuzzleContentOwned reads documents, publications, drafts and revisions in 1 single statement', async () => {
+  let statementCount = 0;
   const tracker = createMockWaveCtx((q) => {
+    statementCount += 1;
     if (q.sql.includes('FROM puzzle_content_documents')) {
       return [
         {
@@ -70,6 +73,30 @@ test('serverPuzzleContentOwned reads documents, publications, drafts and revisio
     afterId: '',
   });
   expect(tracker.getWaves()).toBe(1);
+  expect(statementCount).toBe(1);
+});
+
+test('serverPuzzleContentAttemptsOwned.runMany overlaps pack and non-pack reads in 1 wave', async () => {
+  const tracker = createMockWaveCtx(() => []);
+  const res = await serverPuzzleContentAttemptsOwned.runMany?.(tracker.ctx, [
+    {
+      gameId: 'game',
+      beforeOrder: Number.MAX_SAFE_INTEGER,
+      beforeAt: '9999-12-31T23:59:59.999Z',
+      beforeId: '',
+      packRevisionId: 'pack-1',
+      unfinishedOnly: true,
+    },
+    {
+      gameId: 'game',
+      beforeOrder: Number.MAX_SAFE_INTEGER,
+      beforeAt: '9999-12-31T23:59:59.999Z',
+      beforeId: '',
+      unfinishedOnly: false,
+    },
+  ]);
+  expect(tracker.getWaves()).toBe(1);
+  expect(res).toHaveLength(2);
 });
 
 test('serverPuzzleContentAttemptsOwned reads attempts and all detail tables in 1 wave', async () => {
@@ -200,6 +227,40 @@ function sortedIds(rows: readonly Record<string, unknown>[] | undefined) {
   return (rows ?? []).map((r) => String(r['id'])).sort();
 }
 
+async function assertOwnedContentOnPostgres(
+  db: Awaited<ReturnType<typeof openPgClient>>['sqlClient'],
+  ctx: QueryCtx,
+  now: string
+): Promise<void> {
+  await db.run(sql`
+    INSERT INTO puzzle_content_documents (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status, created_at, updated_at)
+    VALUES
+      ('doc-own-pub', 'alice', 'sokoban', 'puzzle', 'draft-own-pub', 'rev-own-pub', 1, 'published', ${now}, ${now}),
+      ('doc-own-draft', 'alice', 'sokoban', 'puzzle', 'draft-own-only', ${null}, 0, 'draft', ${now}, ${now})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_drafts (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted, validation_status, created_at, updated_at)
+    VALUES
+      ('draft-own-pub', 'doc-own-pub', 'alice', ${null}, 'Pub', '', 'easy', '{}', ${false}, 'valid', ${now}, ${now}),
+      ('draft-own-only', 'doc-own-draft', 'alice', ${null}, 'Draft', '', 'easy', '{}', ${false}, 'valid', ${now}, ${now})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_revisions (id, owner_id, document_id, game_id, kind, edition, title, description, difficulty, definition, rules_version, created_at, updated_at)
+    VALUES
+      ('rev-own-pub', 'alice', 'doc-own-pub', 'sokoban', 'puzzle', 1, 'Pub', '', 'easy', '{}', 1, ${now}, ${now})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_publications (id, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, created_at, updated_at)
+    VALUES
+      ('doc-own-pub', 'alice', 'sokoban', 'puzzle', 'rev-own-pub', 1, 'published', ${now}, ${now}, ${now})
+  `);
+  expect(
+    await serverPuzzleContentOwned.run(ctx, { gameId: 'sokoban', afterId: '' })
+  ).toEqual(
+    await puzzleContentOwned.run(ctx, { gameId: 'sokoban', afterId: '' })
+  );
+}
+
 async function assertPackProgressOnPostgres(
   db: Awaited<ReturnType<typeof openPgClient>>['sqlClient'],
   now: string
@@ -249,6 +310,7 @@ async function assertPackProgressOnPostgres(
     await puzzleContentAttemptsOwned.run(ctx, ownedParams)
   );
   await assertTimeIsRead(queryDb);
+  await assertOwnedContentOnPostgres(db, ctx, now);
 }
 
 async function assertTimeIsRead(queryDb: QueryCtx['db']): Promise<void> {

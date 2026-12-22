@@ -49,6 +49,14 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@libs/app-config-shared-ts": "workspace:*",
+    "@libs/app-root-client-ts": "workspace:*",
+    "@libs/auth-shared-ts": "workspace:*",
+    "@libs/billing-shared-ts": "workspace:*",
+    "@libs/friends-shared-ts": "workspace:*",
+    "@libs/profile-client-ts": "workspace:*",
+    "@libs/profile-shared-ts": "workspace:*",
+    "@libs/sub-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/ui-evidence-client-ts": "workspace:*",
