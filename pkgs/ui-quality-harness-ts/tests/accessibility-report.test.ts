@@ -75,6 +75,29 @@ test('the report covers the prepared inventory even if assignments and scores ag
   }
 });
 
+test('the report names a screen that could not be captured', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ui-uncaptured-'));
+  try {
+    const home = fixtureScore({ key: 'home', storyId: 'home' });
+    const lost = fixtureScore({ key: 'game', storyId: 'game' });
+    const shard = {
+      ...fixtureShard('1/1', 1000, home),
+      assignedKeys: ['home', 'game'],
+      errors: [{ key: 'game', message: 'Two matches\nlong page dump' }],
+    };
+    writeFileSync(join(root, 'shard-1.json'), JSON.stringify(shard));
+    expect(() =>
+      generateUiQualityReport({
+        shardsDir: root,
+        outDir: join(root, 'report'),
+        expectedInventory: scenarioInventory(shard, [home, lost]),
+      })
+    ).toThrow(/scenario inventory\ngame was not captured: Two matches$/);
+  } finally {
+    removeTree(root);
+  }
+});
+
 test('a failed audit blocks a report after preserving its findings', () => {
   const root = mkdtempSync(join(tmpdir(), 'ui-audit-'));
   try {
