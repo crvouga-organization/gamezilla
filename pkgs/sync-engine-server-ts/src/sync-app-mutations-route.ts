@@ -118,6 +118,7 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
     mutationNames?: readonly string[]
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
+  readonly wrapMutationBatchDb?: (db: SqlClient) => SqlClient;
   readonly getSql: () => SqlClient;
   readonly mutations: MutationRegistry;
   readonly now: () => number;
@@ -222,11 +223,12 @@ async function replayMutationsOnce(input: {
       tx,
       attempt === 1 ? getRequestReadScope(db) : undefined
     );
+    const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
     const authHint =
       attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
     const mutationNames = parsed.mutations.map((row) => row.name);
     const authP = deps
-      .resolveAuth(c.req.raw, scoped, mutationNames)
+      .resolveAuth(c.req.raw, batched, mutationNames)
       .then((auth) => {
         if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
         return auth;
@@ -236,7 +238,7 @@ async function replayMutationsOnce(input: {
       auth: authP,
       authHint,
       mutationRows: parsed.mutations,
-      tx: scoped,
+      tx: batched,
     });
     rememberAuth(await authP);
     return notified;

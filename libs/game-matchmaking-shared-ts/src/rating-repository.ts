@@ -54,11 +54,35 @@ export class MultiplayerRatingRepository {
     rating: MultiplayerRating,
     nowMs: number
   ): Promise<void> {
+    await this.writeMany([{ ownerId, speed, rating }], nowMs);
+  }
+
+  async writeMany(
+    entries: readonly {
+      readonly ownerId: string;
+      readonly speed: MultiplayerRatingPool;
+      readonly rating: MultiplayerRating;
+    }[],
+    nowMs: number
+  ): Promise<void> {
+    if (entries.length === 0) return;
     const iso = new Date(nowMs).toISOString();
+    const sorted = [...entries]
+      .map((entry) => ({
+        ...entry,
+        id: multiplayerRatingId(entry.ownerId, entry.speed),
+      }))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     await this.tx.run(sql`INSERT INTO chess_multiplayer_ratings
       (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at, deleted_at)
-      VALUES (${multiplayerRatingId(ownerId, speed)}, ${ownerId}, ${speed}, ${rating.rating},
-        ${rating.ratingDeviation}, ${rating.volatilityMicros}, ${rating.games}, ${iso}, ${iso}, ${null})
+      VALUES ${join(
+        sorted.map(
+          (entry) => sql`(${entry.id}, ${entry.ownerId}, ${entry.speed},
+            ${entry.rating.rating}, ${entry.rating.ratingDeviation},
+            ${entry.rating.volatilityMicros}, ${entry.rating.games},
+            ${iso}, ${iso}, ${null})`
+        )
+      )}
       ON CONFLICT (id) DO UPDATE SET rating = excluded.rating,
         rating_deviation = excluded.rating_deviation, volatility_micros = excluded.volatility_micros,
         games = excluded.games, updated_at = excluded.updated_at, deleted_at = excluded.deleted_at`);

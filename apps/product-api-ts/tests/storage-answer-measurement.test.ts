@@ -10,6 +10,9 @@ import {
   type Meter,
   type MetricAttributes,
   metrics,
+  type Span,
+  type Tracer,
+  trace,
 } from '@opentelemetry/api';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
@@ -190,4 +193,85 @@ test('a connection that cannot open is a read or write that failed', async () =>
     openTaking(0, 1, `postgres://postgres:postgres@127.0.0.1:${unused}/none`)
   ).rejects.toThrow();
   expect(measured.outcomes).toEqual(['bad']);
+});
+
+function recordingTracer(events: string[]): Tracer {
+  const noopSpan: Span = {
+    spanContext: () => ({
+      traceId: '00000000000000000000000000000000',
+      spanId: '0000000000000000',
+      traceFlags: 0,
+    }),
+    setAttribute: () => noopSpan,
+    setAttributes: () => noopSpan,
+    addEvent: () => noopSpan,
+    addLink: () => noopSpan,
+    addLinks: () => noopSpan,
+    setStatus: () => noopSpan,
+    updateName: () => noopSpan,
+    end: () => undefined,
+    isRecording: () => true,
+    recordException: () => undefined,
+  };
+  function startActiveSpan<F extends (span: Span) => unknown>(
+    name: string,
+    fn: F
+  ): ReturnType<F>;
+  function startActiveSpan<F extends (span: Span) => unknown>(
+    name: string,
+    options: unknown,
+    fn: F
+  ): ReturnType<F>;
+  function startActiveSpan<F extends (span: Span) => unknown>(
+    name: string,
+    options: unknown,
+    context: unknown,
+    fn: F
+  ): ReturnType<F>;
+  function startActiveSpan(
+    name: string,
+    a: unknown,
+    b?: unknown,
+    c?: unknown
+  ): unknown {
+    const fn = typeof c === 'function' ? c : typeof b === 'function' ? b : a;
+    if (typeof fn !== 'function') throw new Error('expected span callback');
+    events.push(`start:${name}`);
+    const span: Span = {
+      ...noopSpan,
+      end: () => {
+        events.push(`end:${name}`);
+      },
+    };
+    return fn(span);
+  }
+  return { startSpan: () => noopSpan, startActiveSpan };
+}
+
+test('a scheduled round records db.open before db.query instead of charging connection setup to the first query span', async () => {
+  const events: string[] = [];
+  const tracer = recordingTracer(events);
+  trace.setGlobalTracerProvider({ getTracer: () => tracer });
+  try {
+    await withRoundConnection(
+      {
+        open: (onStatement) =>
+          openRoundDb(pg.url, { now: () => measured.clockMs }, onStatement),
+        dbScope,
+        now: () => measured.clockMs,
+        wait: async () => undefined,
+      },
+      async (db) => {
+        await db.query(sql<{ one: number }>`SELECT 1 AS one`);
+      }
+    );
+  } finally {
+    trace.disable();
+  }
+  const openStart = events.indexOf('start:db.open');
+  const openEnd = events.indexOf('end:db.open');
+  const queryStart = events.indexOf('start:db.query');
+  expect(openStart).toBeGreaterThanOrEqual(0);
+  expect(openEnd).toBeGreaterThan(openStart);
+  expect(queryStart).toBeGreaterThan(openEnd);
 });

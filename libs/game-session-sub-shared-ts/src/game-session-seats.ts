@@ -53,6 +53,14 @@ export const noteGameSessionSeatsArgs = z.object({
 
 export type NoteGameSessionSeats = z.infer<typeof noteGameSessionSeatsArgs>;
 
+export function gameSessionSeatNoteReporter(
+  games: GameSessions
+): string | null {
+  const game = games.current ?? games.history.at(-1) ?? null;
+  if (game === null) return null;
+  return gameSessionSeatedPeople(game)[0] ?? null;
+}
+
 export function gameSessionSeatsNote(
   spaceId: string,
   games: GameSessions
@@ -104,7 +112,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
     const clearOthers = ctx.tx.run(
       sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
     );
-    const people = [...new Set(args.people)];
+    const people = [...new Set(args.people)].sort();
     if (people.length === 0) {
       await finishWriteWave(ctx.tx, clearOthers);
       return;

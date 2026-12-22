@@ -273,6 +273,12 @@ function syncEngineRequestSettings(
         timestampColumns,
         lanes: options?.lanes ?? queryBatchConnectionCount(options?.batchSize),
       }),
+    wrapMutationBatchDb: (db) =>
+      withPostgresReadBatching(db, {
+        timestampColumns,
+        lanes: 1,
+        fallbackIndividually: false,
+      }),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
       createLogger({ name: 'sync:query', now: deps.now })

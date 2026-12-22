@@ -31,16 +31,25 @@ const FINISHED: MultiplayerGame = {
   setup_ready: null,
 };
 
-test('rating a finished game writes both players in one round trip', async () => {
+test('rating a finished game reads and writes both players in single canonically ordered statements', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
     let inFlight = 0;
     let waves = 0;
-    const writeWaves: number[] = [];
-    const track = async <T>(text: string, work: () => Promise<T>) => {
+    const readSql: string[] = [];
+    const writeSql: {
+      readonly wave: number;
+      readonly values: readonly unknown[];
+    }[] = [];
+    const track = async <T>(
+      text: string,
+      values: readonly unknown[],
+      work: () => Promise<T>
+    ) => {
       if (inFlight === 0) waves += 1;
+      if (text.includes('FROM chess_multiplayer_ratings')) readSql.push(text);
       if (text.includes('INSERT INTO chess_multiplayer_ratings'))
-        writeWaves.push(waves);
+        writeSql.push({ wave: waves, values });
       inFlight += 1;
       await Promise.resolve();
       await Promise.resolve();
@@ -51,14 +60,23 @@ test('rating a finished game writes both players in one round trip', async () =>
       }
     };
     const tx: SqlTx = {
-      query: (q) => track(q.sql, () => db.query(q)),
-      run: (q) => track(q.sql, () => db.run(q)),
+      query: (q) => track(q.sql, q.values, () => db.query(q)),
+      run: (q) => track(q.sql, q.values, () => db.run(q)),
     };
 
-    const rated = await rateFinishedGame(tx, FINISHED, 1_000);
+    const reversed: MultiplayerGame = {
+      ...FINISHED,
+      white_id: 'zoe',
+      black_id: 'amy',
+    };
+    const rated = await rateFinishedGame(tx, reversed, 1_000);
 
-    expect(writeWaves).toHaveLength(2);
-    expect(new Set(writeWaves).size).toBe(1);
+    expect(readSql).toHaveLength(1);
+    expect(writeSql).toHaveLength(1);
+    const writtenValues = writeSql[0]?.values ?? [];
+    expect(writtenValues.indexOf('amy')).toBeLessThan(
+      writtenValues.indexOf('zoe')
+    );
     expect(rated.white_rating_diff).toBeGreaterThan(0);
     expect(rated.black_rating_diff).toBeLessThan(0);
     const stored = await db.query(
@@ -66,7 +84,7 @@ test('rating a finished game writes both players in one round trip', async () =>
         owner_id: string;
       }>`SELECT owner_id FROM chess_multiplayer_ratings ORDER BY owner_id`
     );
-    expect(stored.map((row) => row.owner_id)).toEqual(['alice', 'bob']);
+    expect(stored.map((row) => row.owner_id)).toEqual(['amy', 'zoe']);
   } finally {
     await db.disconnect();
   }
