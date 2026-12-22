@@ -27,6 +27,7 @@ import type {
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { HintStep } from '@pkgs/turn-game-shared-ts/hint-area';
 import {
   type Accessor,
   createEffect,
@@ -40,7 +41,7 @@ import type { FrameCompanion } from './game-frame-view-types';
 import { sessionCompanionFacts } from './session-companion-facts';
 import { useCompanionMemory } from './use-companion-memory';
 import { readAfter, readInTurns } from './use-companion-reading';
-import type { GameSessionFrameModel } from './use-game-session-screen';
+import type { GameSessionScreenModel } from './use-game-session-screen';
 
 const SETTLE_MS = 400;
 const THINK_EVERY_MS = 1;
@@ -343,8 +344,8 @@ function outlookLine({ game, side, guide }: Guided): Line {
   };
 }
 
-type AccompaniedModel = Pick<GameSessionFrameModel, 'current' | 'mySide'> &
-  Partial<Pick<GameSessionFrameModel, 'ownHand'>>;
+type AccompaniedModel = Pick<GameSessionScreenModel, 'current' | 'mySide'> &
+  Partial<Pick<GameSessionScreenModel, 'ownHand'>>;
 
 const NO_HAND = (): null => null;
 
