@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { MultiplayerClock } from '@libs/game-matchmaking-client-ts/multiplayer-clocks';
 import { FirstMoveCountdown } from '@libs/game-matchmaking-client-ts/multiplayer-time-left';
 import { useDeadlineSettle } from '@libs/game-matchmaking-client-ts/use-deadline-settle';
+import { useOpponentAway } from '@libs/game-matchmaking-client-ts/use-opponent-away';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -57,8 +58,18 @@ function mount(args: {
       },
       refresh: async () => {},
     });
+    const opponent = useOpponentAway({
+      game: () => args.game,
+      myId: () => 'alice',
+      presence: () => ({
+        alice: { here: true, since: TURN_STARTED_MS },
+        bob: { here: false, since: TURN_STARTED_MS },
+      }),
+      online: () => true,
+    });
     return (
       <>
+        <output data-testid="opponent">{opponent()}</output>
         <MultiplayerClock side="white" game={args.game} />
         <Show when={args.game.revision === 0}>
           <FirstMoveCountdown
@@ -135,3 +146,24 @@ test.each([
     screen.getByTestId('multiplayer-first-move-countdown')
   ).toHaveTextContent('Make your first move20');
 });
+
+test.each([
+  ['half a minute slow', 30_000],
+  ['right', 0],
+  ['half a minute fast', -30_000],
+])(
+  'an opponent who left is shown away, then claimable, on time when the device is %s',
+  (_, serverAheadMs) => {
+    const view = mount({ game: live, sinceTurnStartedMs: 0, serverAheadMs });
+    const opponent = screen.getByTestId('opponent');
+    expect(opponent).toHaveTextContent('here');
+    view.advance(4_999);
+    expect(opponent).toHaveTextContent('here');
+    view.advance(1);
+    expect(opponent).toHaveTextContent('away');
+    view.advance(54_999);
+    expect(opponent).toHaveTextContent('away');
+    view.advance(1);
+    expect(opponent).toHaveTextContent('claimable');
+  }
+);

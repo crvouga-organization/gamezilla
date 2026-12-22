@@ -69,7 +69,7 @@ function TurnClock(
     turnDueMs(props.game) !== null &&
     multiplayerOwner(props.game, props.side) === props.game.turn &&
     !standInSides(props.game).includes(props.side);
-  const left = createTimedValue(
+  const left = createServerTimedValue(
     (now) =>
       turnLeftMs(props.game, props.side, {
         limit: props.limit,

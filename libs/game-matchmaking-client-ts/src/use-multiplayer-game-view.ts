@@ -186,7 +186,7 @@ function gameViewOf(
     target: presentation(game.fen).frame.target?.(game.fen),
     players: multiplayerPeople(game).length,
     ...commandsOf(game, deps, hasTurns),
-    seat: seatOf(game, data.myId(), rules),
+    seat: seatOf(game, deps.data.myId(), rules),
     opponent: deps.opponent(),
     stakes: stakesOf(game),
     flip: flipOf(game, hasTurns, deps),

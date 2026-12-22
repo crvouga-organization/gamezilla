@@ -4,7 +4,7 @@ import {
   type MatchPresence,
   opponentAwaySince,
 } from '@libs/game-matchmaking-shared-ts/match-presence';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import type { Accessor } from 'solid-js';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 
@@ -28,7 +28,7 @@ export function useOpponentAway(args: {
       ? null
       : awayClaimAtMs(game, args.myId(), args.presence());
   };
-  return createTimedValue(
+  return createServerTimedValue(
     (now): MultiplayerGameView['opponent'] => {
       const claim = claimAt();
       if (claim !== null && now >= claim) return 'claimable';
