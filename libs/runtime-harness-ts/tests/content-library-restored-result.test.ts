@@ -104,3 +104,73 @@ test('a reopened space restored on a solved attempt closes the result before goi
     true
   );
 });
+
+function waitingForHostDevice() {
+  const screens: Record<string, readonly string[]> = {
+    waiting: ['content-waiting-for-host', 'space-use-this-device'],
+    history: ['content-library', 'content-library-history', Handles.navBack],
+  };
+  let screen = 'waiting';
+  const taps: string[] = [];
+  const unused = (): never => {
+    throw new Error('Unexpected driver operation');
+  };
+  const shown = (id: string): boolean =>
+    requirePresent(screens[screen], `the ${screen} screen`).includes(id);
+  const ui: Driver = {
+    kind: 'script',
+    launch: unused,
+    close: unused,
+    key: unused,
+    snapshotHtml: unused,
+    get: (id): DriverNode => ({
+      get: unused,
+      attribute: unused,
+      tapAt: unused,
+      drag: unused,
+      layout: unused,
+      selectFile: unused,
+      input: unused,
+      clear: unused,
+      key: unused,
+      scroll: unused,
+      text: unused,
+      isVisible: async () => shown(id),
+      wait: async (state, options) => {
+        if (state === 'hidden') {
+          if (!shown(id)) return;
+          throw new Error(`${id} is still visible on ${screen}`);
+        }
+        if (shown(id) || options?.visibleOr?.some(shown)) return;
+        throw new Error(`${id} is not on ${screen}`);
+      },
+      tap: async () => {
+        taps.push(id);
+        if (id === 'space-use-this-device' && screen === 'waiting') {
+          screen = 'history';
+          return;
+        }
+        throw new Error(`Unexpected tap ${id} on ${screen}`);
+      },
+      expect: {
+        visible: async () => {
+          if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
+        },
+        hidden: async () => {
+          if (shown(id)) throw new Error(`${id} is still on ${screen}`);
+        },
+        text: unused,
+      },
+    }),
+  };
+  return { ui, taps };
+}
+
+test('opening a content library on a following device waits for control takeover when content-waiting-for-host is shown', async () => {
+  const fixture = waitingForHostDevice();
+  await openContentLibrary(fixture.ui, 'sokoban', 'history');
+  expect(fixture.taps).toEqual(['space-use-this-device']);
+  expect(await fixture.ui.get('content-library-history').isVisible()).toBe(
+    true
+  );
+});

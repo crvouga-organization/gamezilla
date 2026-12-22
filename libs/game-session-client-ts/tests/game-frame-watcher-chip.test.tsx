@@ -140,5 +140,8 @@ test('a spectator hears the next round without leaving the board', () => {
   change('Round 2 · first to 3');
   flush();
   expect(screen.queryByText('Round 1 · first to 3')).toBeNull();
-  expect(screen.getByText('Round 2 · first to 3')).toBe(announcement);
+  expect(screen.getByTestId('game-session-watching')).toBe(announcement);
+  expect(announcement.contains(screen.getByText('Round 2 · first to 3'))).toBe(
+    true
+  );
 });

@@ -225,7 +225,10 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
         </>
       }
     >
-      <Match when={reviewing(props.board)}>{null}</Match>
+      <Match when={reviewing(props.board)}>
+        <TurnChoice game={props} />
+        <QuoridorInteraction task="access">{null}</QuoridorInteraction>
+      </Match>
       <Match when={props.board.state.mustPass()}>
         <QuoridorBoardTools
           testId={props.board.testId}

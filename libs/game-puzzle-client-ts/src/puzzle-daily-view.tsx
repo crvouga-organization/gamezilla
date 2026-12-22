@@ -71,7 +71,7 @@ export function DailyAction(
         run={() => props.onStart(props.id)}
         dataSet={{ testid: 'chess-puzzle-daily' }}
       />
-      <Narrative purpose="guidance">
+      <Narrative purpose="guidance" liveValue>
         {blocked() ? (
           <Trans>Finish your current puzzle first.</Trans>
         ) : !props.available ? (
