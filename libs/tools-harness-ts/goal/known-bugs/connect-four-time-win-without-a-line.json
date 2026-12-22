@@ -1,0 +1,4 @@
+{
+  "summary": "A Connect Four player whose opponent had no possible line of four left still lost, with a rating change, when their time ran out; it is now a draw, as the rules say.",
+  "regressionTest": "libs/connect-four-shared-ts/tests/connect-four-cannot-win.test.ts"
+}

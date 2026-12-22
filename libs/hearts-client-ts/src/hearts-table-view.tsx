@@ -7,7 +7,10 @@ import {
   SUITS,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
-import { cardsPerPass } from '@libs/hearts-shared-ts/hearts-limits';
+import {
+  cardsPerPass,
+  limitReached,
+} from '@libs/hearts-shared-ts/hearts-limits';
 import {
   decodeHearts,
   type HeartsPosition,
@@ -186,7 +189,9 @@ function finalResult(position: HeartsPosition, nameOf: GamePlayerName): string {
 function lastDeal(position: HeartsPosition, nameOf: GamePlayerName): string {
   if (position.last === null || position.plays.length > 0) return '';
   const added = namedScores(position.last, nameOf);
-  return t`Last deal added: ${added}.`;
+  return limitReached(position.scores, positionRules(position))
+    ? t`Tied for the lowest score, so play goes on. Last deal added: ${added}.`
+    : t`Last deal added: ${added}.`;
 }
 
 function playerName(side: GameSide, nameOf: GamePlayerName): string {

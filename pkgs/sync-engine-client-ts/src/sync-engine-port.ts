@@ -64,6 +64,12 @@ export type WatchSubscription<T> = {
   readonly subscribe: (listener: () => void) => () => void;
 };
 
+export type ClearLocalDataReason =
+  | 'cache'
+  | 'signed-out'
+  | 'revoked'
+  | 'replaced';
+
 export type SyncEngine = {
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
@@ -76,7 +82,7 @@ export type SyncEngine = {
   connect(): Promise<void>;
   disconnect(): Promise<void>;
   clearLocalData(options?: {
-    readonly reason?: 'cache' | 'revoked' | 'replaced';
+    readonly reason?: ClearLocalDataReason;
   }): Promise<void>;
   waitForFirstSync(): Promise<void>;
   refreshQueries(): Promise<void>;

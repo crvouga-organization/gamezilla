@@ -7,7 +7,10 @@ import type {
   SyncClientAuth,
   SyncHttpFetch,
 } from '@pkgs/sync-engine-client-ts/sync-http-client';
-import { createSyncHttpClient } from '@pkgs/sync-engine-client-ts/sync-http-client';
+import {
+  createSyncHttpClient,
+  SyncApiAuthError,
+} from '@pkgs/sync-engine-client-ts/sync-http-client';
 import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 export type SyncApiFetch = SyncHttpFetch;
@@ -42,16 +45,30 @@ export async function postAppQueries(args: {
   return httpClient(args).postQueries(args.requests);
 }
 
+function sentOnlyByOwner(args: {
+  readonly fetchFn: SyncApiFetch;
+  readonly auth: SyncClientAuth;
+  readonly userId: string;
+}): SyncApiFetch {
+  return (input, init) =>
+    args.auth.getAccountId() === args.userId
+      ? args.fetchFn(input, init)
+      : Promise.reject(new SyncApiAuthError('expired'));
+}
+
 export async function postMutationBatch(args: {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
   readonly auth: SyncClientAuth;
+  readonly userId: string;
   readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
   readonly clock: Clock;
   readonly timers: Timers;
   readonly mutations: readonly MutationUploadRow[];
 }): Promise<unknown> {
-  return httpClient(args).postMutations(args.mutations);
+  return httpClient({ ...args, fetchFn: sentOnlyByOwner(args) }).postMutations(
+    args.mutations
+  );
 }
 
 type PrimeArgs = {

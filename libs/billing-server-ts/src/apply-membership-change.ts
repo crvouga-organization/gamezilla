@@ -80,7 +80,9 @@ export async function projectMembershipChange(args: {
     periodEndMs: change.membership.periodEndMs,
     endsAtPeriodEnd: change.membership.endsAtPeriodEnd,
     creditCents: change.creditCents ?? null,
-    disputedAtMs: change.disputedAtMs ?? null,
+    ...(change.disputedAtMs === undefined
+      ? {}
+      : { disputedAtMs: change.disputedAtMs }),
     readAtMs: args.readAtMs,
   });
   if (applied) {

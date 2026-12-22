@@ -1,0 +1,4 @@
+{
+  "summary": "Reloading while retrying a puzzle after a wrong move started a second attempt, so finishing it showed the puzzle as solved or unrated instead of failed.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/reopened-retry-keeps-attempt.test.tsx"
+}

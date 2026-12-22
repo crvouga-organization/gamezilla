@@ -10,7 +10,7 @@ import {
   rankOf,
   suitOf,
 } from './hearts-cards';
-import { scoreLimit } from './hearts-limits';
+import { limitReached, playsOnTied } from './hearts-limits';
 import {
   type HeartsFormat,
   type HeartsPosition,
@@ -19,9 +19,11 @@ import {
   type Seat,
   seatAfter,
   seatAt,
-  targetScore,
 } from './hearts-position';
-import { JACK_OF_DIAMONDS_BONUS } from './hearts-variants';
+import {
+  DEFAULT_HEARTS_RULES,
+  JACK_OF_DIAMONDS_BONUS,
+} from './hearts-variants';
 
 export type Trick = {
   readonly leader: Seat;
@@ -230,15 +232,12 @@ export function matchOver(
   scores: readonly number[],
   rulesOrFormat?: HeartsFormat | HeartsRulesConfig
 ): boolean {
-  const format =
-    typeof rulesOrFormat === 'string'
-      ? rulesOrFormat
-      : (rulesOrFormat?.format ?? 'classic');
-  const limit =
+  const rules =
     typeof rulesOrFormat === 'object'
-      ? scoreLimit(rulesOrFormat)
-      : targetScore(format);
-  return format === 'single' || scores.some((score) => score >= limit);
+      ? rulesOrFormat
+      : { ...DEFAULT_HEARTS_RULES, format: rulesOrFormat ?? 'classic' };
+  if (rules.format === 'single') return true;
+  return limitReached(scores, rules) && !playsOnTied(scores, rules);
 }
 
 export function lowestSeats(scores: readonly number[]): readonly Seat[] {

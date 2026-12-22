@@ -6220,6 +6220,7 @@
         "capacitor-secure-storage-plugin": "0.15.0",
       },
       "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",

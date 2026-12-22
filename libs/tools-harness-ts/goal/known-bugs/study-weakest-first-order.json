@@ -1,0 +1,4 @@
+{
+  "summary": "Tactic results headed \"weakest first\" were sorted by the number of clean solves, so a tactic solved every time could be listed above one failed most times.",
+  "regressionTest": "libs/chess-puzzle-client-ts/tests/study-weakest-first.test.tsx"
+}

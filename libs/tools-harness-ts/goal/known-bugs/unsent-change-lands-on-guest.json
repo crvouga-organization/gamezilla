@@ -1,0 +1,4 @@
+{
+  "summary": "When a person was signed out from another device while this one had changes it hadn't sent yet, the app said those changes were not kept, but it then sent them for the new guest account on this device. A new username ended up belonging to that guest, so the person couldn't take it after signing back in. Uploads now only go out while the device still belongs to the account that made them, and changes named as not kept are removed.",
+  "regressionTest": "libs/profile-harness-ts/tests/ended-sign-in-unsent-changes.test.ts"
+}

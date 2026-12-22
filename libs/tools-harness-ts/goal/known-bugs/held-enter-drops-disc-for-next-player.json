@@ -1,0 +1,4 @@
+{
+  "summary": "Holding Enter on a Connect Four column kept dropping discs, so on a shared device it also played the other person's turn.",
+  "regressionTest": "pkgs/game-board-ui-client-ts/tests/disc-drop-held-enter.test.tsx"
+}

@@ -1,6 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
+  type GameSide,
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -64,6 +65,7 @@ export function dailyClockStepMs(ms: number): number {
 
 export type MultiplayerMove = {
   readonly action?: string | undefined;
+  readonly side?: GameSide | undefined;
   readonly ply: number;
   readonly san: string;
   readonly numbering: string;
@@ -76,8 +78,8 @@ export function multiplayerMoves(
   game: Pick<MultiplayerGame, 'fen' | 'pgn'>,
   rules: TurnGames
 ): readonly MultiplayerMove[] {
-  const gameRules = rules.forPosition(game.fen);
-  const seats = gameSides(gameRules).length;
+  const sides = gameSides(rules.forPosition(game.fen));
+  const seats = sides.length;
   const turns = rules.turnsForPosition(game.fen);
   return (turns?.moves(game.fen, game.pgn, []) ?? []).map((move, index) => {
     assert.positiveInteger(
@@ -92,6 +94,7 @@ export function multiplayerMoves(
         : `${round}.${seat + 1}.`;
     return {
       action: move.action,
+      side: move.side ?? sides[seat],
       ply: index + 1,
       san: move.label,
       numbering: seats === 2 && seat !== 0 ? '' : ordinal,
