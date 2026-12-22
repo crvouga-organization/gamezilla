@@ -40,13 +40,16 @@ export function createPuzzleLinkClient(source: PuzzleLinkGames) {
       default: () => createComponent(loaded.PuzzleLinkScreen, { turnGames }),
     };
   });
+  const DailyPuzzlesScreen = daily('today');
+  const DailyPuzzleDaysScreen = daily('days');
+  const DailyPuzzleLinkScreen = daily('day');
   return defineSubClient({
     name: 'puzzle-link',
     routes: [
       { path: PUZZLE_LINK_ROUTE, component: Screen },
-      { path: DAILY_PUZZLES_PATH, component: daily('today') },
-      { path: DAILY_PUZZLE_DAYS_ROUTE, component: daily('days') },
-      { path: DAILY_PUZZLE_ROUTE, component: daily('day') },
+      { path: DAILY_PUZZLES_PATH, component: DailyPuzzlesScreen },
+      { path: DAILY_PUZZLE_DAYS_ROUTE, component: DailyPuzzleDaysScreen },
+      { path: DAILY_PUZZLE_ROUTE, component: DailyPuzzleLinkScreen },
     ],
   });
 }
