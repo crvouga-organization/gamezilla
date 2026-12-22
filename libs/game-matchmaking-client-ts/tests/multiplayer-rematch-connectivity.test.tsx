@@ -73,9 +73,11 @@ test('accepting a rematch keeps its visible label concise and holds the rematch 
   view.set({ game: { ...FINISHED, rematch: 'answer' } });
   const accept = within(dialog).getByTestId('multiplayer-accept-rematch');
   expect(accept.textContent).toBe('Accept the multiplayer rematch');
-  expect(accept.querySelector('.sr-only')?.textContent).toContain(
-    'the multiplayer'
-  );
+  const hidden = accept.querySelector('.sr-only')?.textContent ?? '';
+  expect(hidden).toContain('the multiplayer rematch');
+  const visible = accept.textContent.replace(hidden, '').trim();
+  expect(accept.textContent).toContain(visible);
+  expect(visible).toBe('Accept');
   expect(
     within(dialog).getByRole('group', { name: 'What next' })
   ).toHaveAttribute('data-phase', 'answer');
