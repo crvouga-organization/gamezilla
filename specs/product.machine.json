@@ -3919,7 +3919,7 @@
                         "confidence": "assumed",
                         "source": [
                           "specs/friends/offline-friend-request.feature",
-                          "specs/friends/people-search.feature#rule-people-search-finds-other-people-by-the-start-of-their-username-regardless-of-letter-case"
+                          "specs/friends/people-search.feature#rule-people-search-finds-other-people-forgivingly-by-username-or-public-profile-information-regardless-of-letter-case"
                         ],
                         "events": [],
                         "hints": [
