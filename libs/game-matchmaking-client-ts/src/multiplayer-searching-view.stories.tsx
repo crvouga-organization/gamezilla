@@ -1,4 +1,3 @@
-import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -191,13 +190,8 @@ export const WhileYouWait: Story = {
 
 /** A practice game on the search's own board, while the search goes on. */
 export const Practicing: Story = {
-  args: {
-    waitingHelp: { practice: { ...PRACTICE, standing: 'mine' } },
-    searchBoard: {
-      board: <ConnectFourStoryBoard moves={[3, 3]} interactive />,
-      live: true,
-    },
-  },
+  render: (args) => renderStory({ practiced: [3, 3] })(args),
+  args: { waitingHelp: { practice: { ...PRACTICE, standing: 'mine' } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

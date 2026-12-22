@@ -1,4 +1,3 @@
-import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
 import { SpacePersonAvatar } from '@libs/spaces-client-ts/space-person-view';
 import { AVERY, JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
@@ -38,6 +37,7 @@ import type {
 } from './multiplayer-game-view';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import { SetupReadiness } from './multiplayer-seat';
+import { useStoryFind } from './story-find.example';
 
 const resolved = () => fn(() => Promise.resolve());
 
@@ -385,26 +385,6 @@ type PlayChanges = Pick<
   MatchmakingScreenViewProps,
   'you' | 'searchBoard' | 'board' | 'status' | 'result' | 'setup'
 >;
-function useStoryFind(match: MatchmakingScreenViewProps) {
-  const [chosen, setChosen] = createSignal<string | null>(null);
-  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
-  return {
-    find: () => ({
-      ...match.find,
-      timeControl: chosen() ?? match.find.timeControl,
-      stakes: stakes() ?? match.find.stakes,
-    }),
-    chooseTimeControl: (timeControl: string) => {
-      match.onChooseTimeControl(timeControl);
-      setChosen(timeControl);
-    },
-    chooseStakes: (next: PlayStakes) => {
-      match.onChooseStakes(next);
-      setStakes(next);
-    },
-  };
-}
-
 export function StoryPlaces(
   input: { match: MatchmakingScreenViewProps } & (PairingChanges | PlayChanges)
 ): JSX.Element {
@@ -466,6 +446,7 @@ export type StorySlots = {
   readonly shown?: number;
   readonly ownName?: string;
   readonly watching?: boolean;
+  readonly practiced?: readonly number[];
   readonly offline?: boolean;
   readonly announcement?: {
     readonly title: string;
@@ -489,7 +470,13 @@ export function renderStory(slots: StorySlots = {}) {
         }}
         searchBoard={
           args.searchBoard ?? {
-            board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
+            board: (
+              <ConnectFourStoryBoard
+                moves={slots.practiced ?? []}
+                interactive={slots.practiced !== undefined}
+              />
+            ),
+            live: slots.practiced !== undefined,
           }
         }
         board={(stage) => (

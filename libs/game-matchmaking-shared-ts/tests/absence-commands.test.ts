@@ -1,0 +1,330 @@
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
+import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
+import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  EVERYONE_LEFT,
+  MATCH_AWAY_CLAIM_MS,
+  MATCH_PRESENCE_KEY,
+  type MatchPresence,
+  STAYED_AWAY,
+} from '@libs/game-matchmaking-shared-ts/match-presence';
+import { matchRoomTopic } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  STAND_IN_PLAY_MS,
+  TURN_GRACE_MS,
+} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
+import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
+import { pairScore } from '@libs/game-matchmaking-shared-ts/rate-finished-game';
+import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
+import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
+import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
+import {
+  mutationEnvFor,
+  openConformanceDb,
+} from '@libs/permissions-shared-ts/world';
+import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  matchmakingMatched,
+  matchmakingOwners,
+  matchmakingRequests,
+  matchmakingWaiting,
+} from '@pkgs/matchmaking-sql-shared-ts/tables';
+import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { countingRules } from './counting-rules';
+import { billing } from './find-local-fixture';
+import { MULTISEAT_RULES } from './multiseat-fixture';
+
+const TURN_SECONDS = 30;
+const TURN_MS = TURN_SECONDS * 1_000 + TURN_GRACE_MS;
+const START_MS = CASE_NOW_MS;
+const ME = mutationEnvFor('free account', START_MS).actorId;
+
+const GAMES = createTurnGames([
+  {
+    rules: MULTISEAT_RULES,
+    capabilities: {
+      'vs-bot': {
+        bots: { difficulties: ['medium'], choose: () => 'step' },
+      },
+      matchmaking: {
+        namespace: 'four-seat-reference/',
+        notice: { side: String, ending: String },
+        turnLimit: {
+          seconds: TURN_SECONDS,
+          winners: (_position, stayed) => stayed,
+        },
+      },
+      history: { record: () => '' },
+    },
+  },
+  {
+    rules: countingRules('counting'),
+    capabilities: {
+      matchmaking: {
+        clockChoices: true,
+        namespace: 'counting/',
+        notice: { side: String, ending: String, timeoutDraw: String },
+      },
+      history: { record: () => '' },
+    },
+  },
+]);
+
+const held: { db?: Awaited<ReturnType<typeof openConformanceDb>> } = {};
+const db = () => present(held.db, 'the database of this test');
+
+beforeEach(async () => {
+  held.db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    billing,
+    matchmakingMatched,
+    matchmakingOwners,
+    matchmakingRequests,
+    matchmakingWaiting,
+  ]);
+  await reconcileOutbox(db());
+  const { accountId } = mutationEnvFor('free account', START_MS);
+  const iso = new Date(START_MS).toISOString();
+  await db().run(sql`INSERT INTO spaces
+    (id, host_id, host_member_id, host_account_id, created_at, updated_at, deleted_at, ended_at)
+    VALUES (${'space-1'}, ${ME}, ${ME}, ${accountId}, ${iso}, ${iso}, ${null}, ${null})`);
+});
+afterEach(() => held.db?.disconnect());
+
+async function startGame(
+  id: string,
+  people: {
+    readonly whiteId: string;
+    readonly blackId: string;
+    readonly redId?: string;
+    readonly blueId?: string;
+  },
+  timeControl: string
+) {
+  let ids = 0;
+  await createMultiplayerGame(
+    db(),
+    {
+      id,
+      ...people,
+      timeControl,
+      rematchOf: null,
+      nowMs: START_MS,
+      createId: () => `${id}-${String((ids += 1))}`,
+    },
+    GAMES
+  );
+}
+
+const startTable = () =>
+  startGame(
+    'table',
+    { whiteId: ME, blackId: 'bob', redId: 'carol', blueId: 'dave' },
+    'four-seat-reference/play'
+  );
+
+function at(nowMs: number, rooms?: RoomServicePort) {
+  return {
+    tx: db(),
+    env: {
+      ...mutationEnvFor('free account', nowMs),
+      turnGames: GAMES,
+      ...(rooms === undefined ? {} : { rooms }),
+    },
+  };
+}
+
+function asked(requestId: string, gameId = 'table') {
+  return { spaceId: 'space-1', gameId, requestId };
+}
+
+const saved = async (gameId = 'table'): Promise<MultiplayerGame> =>
+  present(
+    await new MultiplayerGameRepository(db()).byId(gameId),
+    'the saved game'
+  );
+
+async function free(person: string): Promise<boolean> {
+  const rows = await db().query(sql<{ available: boolean | number }>`
+    SELECT available FROM matchmaking_owners WHERE id = ${person}`);
+  return Boolean(rows[0]?.available);
+}
+
+async function roundPlayed(): Promise<void> {
+  await db().run(sql`UPDATE chess_multiplayer_games
+    SET revision = ${4}, fen = ${'four-seat-reference:4'}, turn_due_revision = ${4}
+    WHERE id = ${'table'}`);
+}
+
+test('someone who resigns a game for four is free to go, and the others play on', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  expect(await saved()).toMatchObject({
+    outcome: 'ongoing',
+    stand_ins: 'white',
+    turn_due_ms: START_MS + 5_000 + STAND_IN_PLAY_MS,
+  });
+  expect([await free(ME), await free('bob')]).toEqual([true, false]);
+  await expect(
+    abortMultiplayerMutation.run(at(START_MS + 6_000), asked('abort'))
+  ).rejects.toThrow('A computer player is already playing your side.');
+});
+
+test('someone who resigned can take their seat back with a whole turn', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await takeSeatBackMutation.run(at(START_MS + 5_500), asked('return'));
+  expect(await saved()).toMatchObject({
+    stand_ins: null,
+    turn_due_ms: START_MS + 5_500 + TURN_MS,
+  });
+  expect(await free(ME)).toBe(false);
+  await expect(
+    takeSeatBackMutation.run(at(START_MS + 6_000), asked('return again'))
+  ).rejects.toThrow('You are already playing your own side.');
+});
+
+test('playing on your own turn takes the seat back in the same press', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await playMultiplayerMoveMutation.run(at(START_MS + 5_500), {
+    ...asked('play'),
+    revision: 4,
+    uci: 'step',
+  });
+  expect(await saved()).toMatchObject({
+    revision: 5,
+    turn: 'bob',
+    stand_ins: null,
+  });
+});
+
+test('someone already in another game cannot take their old seat back', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await startGame('pair', { whiteId: ME, blackId: 'erin' }, 'counting/5+0');
+  await expect(
+    takeSeatBackMutation.run(at(START_MS + 6_000), asked('return'))
+  ).rejects.toThrow('You are already playing another multiplayer game.');
+});
+
+test('someone looking for a new opponent cannot take their old seat back', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await db().run(
+    sql`UPDATE matchmaking_owners SET current_id = ${'search'} WHERE id = ${ME}`
+  );
+  await db().run(
+    sql`INSERT INTO matchmaking_waiting (id, owner_id) VALUES (${'search'}, ${ME})`
+  );
+  await expect(
+    takeSeatBackMutation.run(at(START_MS + 6_000), asked('return'))
+  ).rejects.toThrow('You are already looking for an opponent.');
+});
+
+test('a missed turn is played by the computer, and the last person left wins', async () => {
+  await startTable();
+  await roundPlayed();
+  const settle = (nowMs: number, request: string) =>
+    settleMultiplayerClockMutation.run(at(nowMs), asked(request));
+
+  await settle(START_MS + TURN_MS - 1, 'early');
+  expect(await saved()).toMatchObject({ revision: 4, stand_ins: null });
+
+  await settle(START_MS + TURN_MS, 'first');
+  expect(await saved()).toMatchObject({
+    revision: 5,
+    turn: 'bob',
+    stand_ins: 'white',
+  });
+  await settle(START_MS + 2 * TURN_MS, 'second');
+  expect(await saved()).toMatchObject({
+    revision: 6,
+    turn: 'carol',
+    stand_ins: 'white,black',
+  });
+  await settle(START_MS + 3 * TURN_MS, 'third');
+  expect(await saved()).toMatchObject({
+    outcome: 'blue',
+    reason: EVERYONE_LEFT,
+  });
+  expect(await free('dave')).toBe(true);
+});
+
+test('a game nobody got going ends without a result when everyone but one leaves', async () => {
+  await startTable();
+  for (const turn of [1, 2, 3])
+    await settleMultiplayerClockMutation.run(
+      at(START_MS + turn * TURN_MS),
+      asked(`turn ${String(turn)}`)
+    );
+  expect(await saved()).toMatchObject({
+    outcome: 'aborted',
+    reason: EVERYONE_LEFT,
+  });
+});
+
+function roomsWith(presence: MatchPresence): RoomServicePort {
+  return {
+    read: async (topic) =>
+      topic === matchRoomTopic('pair')
+        ? { [MATCH_PRESENCE_KEY]: presence }
+        : {},
+    hasAuthority: async () => false,
+    send: async () => ({ ok: true, state: {} }),
+    setAvailability: async () => undefined,
+    disconnect: async () => undefined,
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    eraseIdentity: async () => undefined,
+  };
+}
+
+test('an opponent who stays away for a minute loses to the person who waited', async () => {
+  await startGame('pair', { whiteId: ME, blackId: 'bob' }, 'counting/5+0');
+  await db().run(sql`UPDATE chess_multiplayer_games
+    SET revision = ${2}, fen = ${'counting:1'}, turn = ${'bob'} WHERE id = ${'pair'}`);
+  const rooms = roomsWith({
+    [ME]: { here: true, since: START_MS },
+    bob: { here: false, since: START_MS },
+  });
+  const claim = (nowMs: number, request: string, live?: RoomServicePort) =>
+    claimWinMutation.run(at(nowMs, live), asked(request, 'pair'));
+  const refusal = 'Your opponent may still return.';
+
+  await expect(
+    claim(START_MS + MATCH_AWAY_CLAIM_MS - 1, 'early', rooms)
+  ).rejects.toThrow(refusal);
+  await expect(
+    claim(START_MS + MATCH_AWAY_CLAIM_MS, 'unseen')
+  ).rejects.toThrow(refusal);
+  await claim(START_MS + MATCH_AWAY_CLAIM_MS, 'claim', rooms);
+  expect(await saved('pair')).toMatchObject({
+    outcome: 'white',
+    reason: STAYED_AWAY,
+  });
+});
+
+test('people who left lose to everyone who stayed and settle nothing between themselves', () => {
+  const game = { outcome: 'white', stand_ins: 'white,red' } as const;
+  expect(pairScore(game, 'white', 'black')).toBe(0);
+  expect(pairScore(game, 'black', 'white')).toBe(1);
+  expect(pairScore(game, 'white', 'red')).toBeNull();
+  expect(pairScore({ ...game, stand_ins: null }, 'white', 'black')).toBe(1);
+});
