@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "skipped-broken-index",
   "summary": "A server started without an error although the index it declares was left broken by another server.",
@@ -9,7 +9,7 @@
   "minimumSteps": 2,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "78cee884609129ca",
     "scenario": {

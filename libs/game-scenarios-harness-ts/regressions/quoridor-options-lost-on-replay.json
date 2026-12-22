@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "quoridor-options-lost-on-replay",
   "summary": "A Quoridor game on another board size or with another wall count could not be rebuilt from its move list, so it stopped after a room restart and refused to take back a move.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "2ff4560c25e79818",
     "scenario": {

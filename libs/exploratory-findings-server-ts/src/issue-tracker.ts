@@ -20,7 +20,7 @@ export type AppliedChanges = {
 };
 
 const TRACKED_FILE = z.object({
-  schema: z.literal('gamezilla.tracked-findings'),
+  schema: z.literal('tracked-findings'),
   version: z.literal(1),
   issues: z.array(
     z.object({
@@ -40,7 +40,7 @@ export type TrackedFile = z.infer<typeof TRACKED_FILE>;
 
 export function trackedFile(issues: readonly TrackedIssue[]): TrackedFile {
   return TRACKED_FILE.parse({
-    schema: 'gamezilla.tracked-findings',
+    schema: 'tracked-findings',
     version: 1,
     issues,
   });

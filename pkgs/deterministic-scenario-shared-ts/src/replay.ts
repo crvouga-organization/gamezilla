@@ -6,7 +6,7 @@ import type { Scenario } from './scenario';
 import { parseScenario } from './scenario';
 import type { ExecutionLimits, ScenarioTarget } from './target';
 
-export const REPLAY_SCHEMA = 'gamezilla.scenario-replay';
+export const REPLAY_SCHEMA = 'scenario-replay';
 export const REPLAY_VERSION = 1;
 
 export type ScenarioReplay = {

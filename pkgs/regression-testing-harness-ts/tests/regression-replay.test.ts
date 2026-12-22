@@ -34,7 +34,7 @@ async function overdraft(): Promise<RegressionCase> {
 test('a case without the fingerprint of its failure is refused', async () => {
   const { schema, version, supersededBy, ...known } = await overdraft();
   expect(supersededBy).toBeNull();
-  expect(`${schema} ${String(version)}`).toBe('gamezilla.regression-case 1');
+  expect(`${schema} ${String(version)}`).toBe('regression-case 1');
   expect(() =>
     regressionCase({
       ...known,

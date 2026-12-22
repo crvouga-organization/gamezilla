@@ -10,7 +10,7 @@ import {
   parsePublishedFinding,
 } from './published-finding';
 
-export const FINDINGS_SCHEMA = 'gamezilla.exploratory-findings';
+export const FINDINGS_SCHEMA = 'exploratory-findings';
 export const FINDINGS_VERSION = 1;
 
 const SIGHTING = z.object({

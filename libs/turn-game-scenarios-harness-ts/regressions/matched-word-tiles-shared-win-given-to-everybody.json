@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "matched-word-tiles-shared-win-given-to-everybody",
   "summary": "A matched Word Tiles game for three or four players that ended with some of them tied for the best score was stored as shared by everybody.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "09fa97fda439d7b6",
     "scenario": {

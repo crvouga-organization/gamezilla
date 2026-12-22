@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "dropped-working-index",
   "summary": "A server dropped the working index that another server had just built, and stopped before it built its own.",
@@ -9,7 +9,7 @@
   "minimumSteps": 4,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "14e706e21948dd78",
     "scenario": {

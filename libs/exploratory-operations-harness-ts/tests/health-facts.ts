@@ -51,7 +51,7 @@ export function state(
   changes: Partial<ExplorationState> = {}
 ): ExplorationState {
   return {
-    schema: 'gamezilla.exploration-state',
+    schema: 'exploration-state',
     version: 1,
     generation: 20,
     sha: SHA,
@@ -76,7 +76,7 @@ export function state(
 }
 
 const RECORD: FindingRecord = {
-  schema: 'gamezilla.exploratory-finding-record',
+  schema: 'exploratory-finding-record',
   version: 1,
   fingerprints: ['a'.repeat(16)],
   synthetic: false,

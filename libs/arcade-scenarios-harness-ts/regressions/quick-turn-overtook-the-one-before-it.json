@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "quick-turn-overtook-the-one-before-it",
   "summary": "About a second after a player’s connection became much slower, their device set its estimate of the server’s time back and planned the second of two quick turns for an earlier moment than the first. The server used only the second one, so the rider never made the first turn.",
@@ -9,7 +9,7 @@
   "minimumSteps": 3,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "a36ed2633bc2b7a7",
     "scenario": {

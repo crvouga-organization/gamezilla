@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "late-departure-resigned-a-newer-game",
   "summary": "Somebody left a space, came back at once and started a game. The news that they had left reached the room after that and resigned the game for them, although both players were there.",
@@ -9,7 +9,7 @@
   "minimumSteps": 5,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "49b786eaef557be5",
     "scenario": {

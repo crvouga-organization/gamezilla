@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "turn-after-coming-back-was-taken-for-an-earlier-one",
   "summary": "A player on a slow connection turned, left the page for a moment, came back and turned again before the first turn had been confirmed. Their device gave the new turn the number of the first one. The server took it for the turn it already had and dropped it without a word, so the rider never made the second turn.",
@@ -9,7 +9,7 @@
   "minimumSteps": 12,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "84a168810db65731",
     "scenario": {

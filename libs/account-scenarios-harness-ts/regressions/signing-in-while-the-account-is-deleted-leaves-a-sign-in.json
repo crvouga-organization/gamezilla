@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "signing-in-while-the-account-is-deleted-leaves-a-sign-in",
   "summary": "Somebody opened a sign-in link while their account was being deleted. The new sign-in was stored for the account that no longer exists and is never removed.",
@@ -9,7 +9,7 @@
   "minimumSteps": 4,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "fcd963b0bb5c897b",
     "scenario": {

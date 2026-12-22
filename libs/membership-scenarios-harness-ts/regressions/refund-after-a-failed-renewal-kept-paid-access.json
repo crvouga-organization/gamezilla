@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "refund-after-a-failed-renewal-kept-paid-access",
   "summary": "A person whose renewal could not be charged got their last payment back, and paid access stayed for seven more days instead of ending at once. Only the newest invoice was asked whether its payment had been returned, and that one had no payment.",
@@ -9,7 +9,7 @@
   "minimumSteps": 7,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "8497697ed90ea35a",
     "scenario": {

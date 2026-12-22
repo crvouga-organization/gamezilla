@@ -2,7 +2,7 @@ import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
 import * as z from 'zod';
 
-export const SHARD_SCHEMA = 'gamezilla.exploration-shard';
+export const SHARD_SCHEMA = 'exploration-shard';
 export const SHARD_VERSION = 1;
 
 const AMOUNT = z.number().min(0);

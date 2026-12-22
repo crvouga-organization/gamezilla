@@ -7,7 +7,7 @@ export const FINGERPRINT = '0123456789abcdef';
 export const FOUND_AT = 'a'.repeat(40);
 
 export const RECORDING: ScenarioReplay = {
-  schema: 'gamezilla.scenario-replay',
+  schema: 'scenario-replay',
   version: 1,
   fingerprint: FINGERPRINT,
   scenario: {
@@ -81,7 +81,7 @@ export function skipping(skipped: number): Replayed {
 }
 
 const RECORD: FindingRecord = {
-  schema: 'gamezilla.exploratory-finding-record',
+  schema: 'exploratory-finding-record',
   version: 1,
   fingerprints: [FINGERPRINT],
   synthetic: false,

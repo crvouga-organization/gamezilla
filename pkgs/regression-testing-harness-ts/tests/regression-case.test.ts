@@ -9,7 +9,7 @@ import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regres
 import { OVERDRAWN } from './till-fixture';
 
 const CASE = {
-  schema: 'gamezilla.regression-case',
+  schema: 'regression-case',
   version: 1,
   id: 'till-owes-money',
   summary: 'Taking more than the till holds put it in debt.',
@@ -19,7 +19,7 @@ const CASE = {
   minimumSteps: 1,
   supersededBy: null,
   replay: {
-    schema: 'gamezilla.scenario-replay',
+    schema: 'scenario-replay',
     version: 1,
     fingerprint: '0123456789abcdef',
     scenario: OVERDRAWN,
@@ -55,7 +55,7 @@ test('a file named after another case is refused', () => {
 
 test.each<[string, Record<string, unknown>, string]>([
   ['a newer format', { version: 2 }, 'format 2, this checkout reads format 1'],
-  ['another schema', { schema: 'x' }, 'it is not a gamezilla.regression-case'],
+  ['another schema', { schema: 'x' }, 'it is not a regression-case'],
 ])('%s is incompatible, not fixed', (_name, changes, message) => {
   const read = () => parseRegressionCase({ ...CASE, ...changes });
   expect(read).toThrow(IncompatibleReplay);

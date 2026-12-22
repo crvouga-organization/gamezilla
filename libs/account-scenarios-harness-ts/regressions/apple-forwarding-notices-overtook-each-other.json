@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "apple-forwarding-notices-overtook-each-other",
   "summary": "Somebody switched mail forwarding for their hidden address on and off again at Apple. The notice about the first change arrived after the notice about the second one and replaced it, so the account page kept showing the wrong state until the next change at Apple.",
@@ -9,7 +9,7 @@
   "minimumSteps": 5,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "5b3fe05a426d5af9",
     "scenario": {

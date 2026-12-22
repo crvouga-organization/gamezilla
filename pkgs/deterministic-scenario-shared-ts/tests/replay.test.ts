@@ -10,7 +10,7 @@ import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import { mailboxTarget } from './mailbox-fixture';
 
 const WRITTEN_BY_FORMAT_1 = {
-  schema: 'gamezilla.scenario-replay',
+  schema: 'scenario-replay',
   version: 1,
   fingerprint: '0123456789abcdef',
   scenario: {
@@ -50,8 +50,8 @@ test.each<[string, unknown, string]>([
   ],
   [
     'another kind of file',
-    { ...WRITTEN_BY_FORMAT_1, schema: 'gamezilla.trace' },
-    'unknown schema gamezilla.trace',
+    { ...WRITTEN_BY_FORMAT_1, schema: 'trace' },
+    'unknown schema trace',
   ],
   [
     'a damaged scenario',

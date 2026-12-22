@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "connecting-while-the-account-is-deleted-locks-the-method",
   "summary": "Somebody deleted their account on one device while another device was connecting Apple to it. The connection was stored for the account that no longer exists, so that Apple account could never sign in again. Found by reading the code after the exploration had found the leftover sign-in, and confirmed by a targeted search over 300 orderings.",
@@ -9,7 +9,7 @@
   "minimumSteps": 3,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "d65f4b48a6b4325c",
     "scenario": {

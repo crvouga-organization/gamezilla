@@ -6,7 +6,7 @@ import { planResolutions, REPLAY_EVIDENCE } from './resolution-plan';
 import type { IssueChange } from './tracked-finding';
 import { trackedFindings } from './tracked-finding';
 
-export const EVIDENCE_SCHEMA = 'gamezilla.regression-evidence';
+export const EVIDENCE_SCHEMA = 'regression-evidence';
 export const EVIDENCE_VERSION = 1;
 
 const EVIDENCE_FILE = z.object({

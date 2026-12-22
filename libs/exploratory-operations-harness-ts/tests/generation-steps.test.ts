@@ -105,7 +105,7 @@ function comparisonReport({ startedAt, endedAt, findings }: LaneReport) {
     elapsedMs: 9,
   };
   return {
-    schema: 'gamezilla.fidelity-comparison',
+    schema: 'fidelity-comparison',
     version: 1,
     sha: 'c'.repeat(40),
     fidelity: 'localhost',
@@ -172,7 +172,7 @@ test('what the runners found becomes a state and findings that the publisher acc
   const lane = await leakyPurseLane(readJsonFile(input));
   expect(lane.findings).toHaveLength(1);
   writeJsonFile(join(folder, 'shards/exploration-shard-1/shard-1.json'), {
-    schema: 'gamezilla.exploration-shard',
+    schema: 'exploration-shard',
     version: 1,
     sha: 'c'.repeat(40),
     shard: '1',

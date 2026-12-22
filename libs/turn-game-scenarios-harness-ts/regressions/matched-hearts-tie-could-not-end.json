@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "matched-hearts-tie-could-not-end",
   "summary": "The last card of a matched Hearts game was not accepted when several players tied for the lowest score, so the game could not be finished.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "4f95def0fd50dbcb",
     "scenario": {

@@ -8,7 +8,7 @@ import { COMPARISON_VERDICTS } from '@pkgs/exploratory-testing-shared-ts/compare
 import * as z from 'zod';
 import { COMMIT, INSTANT } from './exploration-report';
 
-export const COMPARISON_SCHEMA = 'gamezilla.fidelity-comparison';
+export const COMPARISON_SCHEMA = 'fidelity-comparison';
 export const COMPARISON_VERSION = 1;
 export const COMPARED_AT: Fidelity = 'localhost';
 

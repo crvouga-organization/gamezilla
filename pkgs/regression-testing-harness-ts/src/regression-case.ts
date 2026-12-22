@@ -6,7 +6,7 @@ import {
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 
-export const REGRESSION_CASE_SCHEMA = 'gamezilla.regression-case';
+export const REGRESSION_CASE_SCHEMA = 'regression-case';
 export const REGRESSION_CASE_VERSION = 1;
 
 export type RegressionCase = {

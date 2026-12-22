@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "space-early-host-clock-floods-room",
   "summary": "A host whose clock ran ahead of the server sent one early \"time is up\" command per round trip for a game nobody touched, until the server's clock caught up.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "71408225e438785e",
     "scenario": {

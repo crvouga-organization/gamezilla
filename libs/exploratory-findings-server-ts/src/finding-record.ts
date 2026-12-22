@@ -18,7 +18,7 @@ import {
   INSTANT,
 } from './published-finding';
 
-const RECORD_SCHEMA = 'gamezilla.exploratory-finding-record';
+const RECORD_SCHEMA = 'exploratory-finding-record';
 const RECORD_VERSION = 1;
 const HISTORY_LIMIT = 30;
 const ATTEMPT_LIMIT = 20;

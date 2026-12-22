@@ -32,10 +32,10 @@ function scenario(seed: number) {
 
 function finding(fingerprint: string) {
   return {
-    schema: 'gamezilla.exploratory-finding',
+    schema: 'exploratory-finding',
     version: 1,
     replay: {
-      schema: 'gamezilla.scenario-replay',
+      schema: 'scenario-replay',
       version: 1,
       fingerprint,
       scenario: scenario(1),
@@ -80,7 +80,7 @@ function lane(changes: Partial<LaneReport> = {}): LaneReport {
 
 function shard(...lanes: readonly LaneReport[]): ShardReport {
   return {
-    schema: 'gamezilla.exploration-shard',
+    schema: 'exploration-shard',
     version: 1,
     sha: SHA,
     shard: '1',

@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "person-removed-while-connecting-stayed-connected",
   "summary": "The host removed somebody from a space whose phone was just being connected. The server had read their rights before the removal and connected them after it, so nobody closed the connection: they stayed in the space and could act there as a member, until their phone connected again.",
@@ -9,7 +9,7 @@
   "minimumSteps": 4,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "c0dd431bf82a1510",
     "scenario": {

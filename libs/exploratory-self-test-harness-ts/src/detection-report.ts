@@ -2,7 +2,7 @@ import * as z from 'zod';
 import type { Mutant } from './mutant';
 import { DEFECT_KINDS, packageOf } from './mutant';
 
-export const DETECTION_SCHEMA = 'gamezilla.defect-detection';
+export const DETECTION_SCHEMA = 'defect-detection';
 export const DETECTION_VERSION = 1;
 
 export const DETECTION_OUTCOMES = [

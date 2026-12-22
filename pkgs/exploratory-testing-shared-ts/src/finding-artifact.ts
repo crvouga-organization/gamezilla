@@ -13,7 +13,7 @@ import type { ExploratoryFinding } from './exploratory-finding';
 import { actorsOf } from './minimize';
 import { hasCredential, sanitize } from './sanitize';
 
-export const FINDING_SCHEMA = 'gamezilla.exploratory-finding';
+export const FINDING_SCHEMA = 'exploratory-finding';
 export const FINDING_VERSION = 1;
 
 export type Provenance = {

@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "word-relay-hints-led-to-a-dead-end",
   "summary": "In a three-rack word relay the hints played the best word of each rack without looking ahead, so the target was out of reach on the last rack and no further hint was given.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "82022745055e2059",
     "scenario": {

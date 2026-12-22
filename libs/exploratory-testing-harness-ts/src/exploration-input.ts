@@ -11,7 +11,7 @@ import {
 import type { ExplorationState } from './exploration-state';
 import { PLANNED_COMPARISON } from './fidelity-comparisons';
 
-export const INPUT_SCHEMA = 'gamezilla.exploration-input';
+export const INPUT_SCHEMA = 'exploration-input';
 export const INPUT_VERSION = 1;
 
 const INPUT = z.object({

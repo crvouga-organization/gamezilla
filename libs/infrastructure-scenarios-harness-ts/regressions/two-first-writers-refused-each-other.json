@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "two-first-writers-refused-each-other",
   "summary": "Two callers wrote the same new key at the same moment, and one of them got an error instead of overwriting.",
@@ -9,7 +9,7 @@
   "minimumSteps": 1,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "5a123595a6a91c50",
     "scenario": {

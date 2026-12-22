@@ -1,5 +1,5 @@
 {
-  "schema": "gamezilla.regression-case",
+  "schema": "regression-case",
   "version": 1,
   "id": "subscribing-again-while-paying-opened-a-second-checkout",
   "summary": "Somebody subscribed again at the moment their payment went through. The server had looked for a membership before the payment and for an open checkout after it, found neither, and opened a second checkout that took a second payment.",
@@ -9,7 +9,7 @@
   "minimumSteps": 2,
   "supersededBy": null,
   "replay": {
-    "schema": "gamezilla.scenario-replay",
+    "schema": "scenario-replay",
     "version": 1,
     "fingerprint": "f15697079f583fd0",
     "scenario": {
