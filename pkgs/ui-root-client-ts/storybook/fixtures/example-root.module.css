@@ -19,7 +19,8 @@
 .bounded {
   height: 40rem;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-card);
 }
