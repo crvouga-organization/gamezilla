@@ -123,22 +123,24 @@ export function changeMeaning(movement: {
   return movement.failed ? 'inactive' : 'success';
 }
 
-type Outline = Pick<
+export type Outline = Pick<
   HeadingProps,
   'size' | 'tone' | 'lines' | 'align' | 'numeral'
-> & { level: 1 | 2 | 3 };
+> & {
+  outline: 'place' | 'part';
+};
 const outline = {
-  page: { level: 1 },
-  recovery: { level: 1, size: 'heading', align: 'center' },
-  topic: { level: 2 },
-  device: { level: 2, lines: 2 },
-  section: { level: 2, size: 'sectionLabel' },
-  subgroup: { level: 3, size: 'sectionLabel', tone: 'secondary' },
-  destination: { level: 2, size: 'title', align: 'center' },
-  rating: { level: 2, size: 'title', numeral: true },
-  standing: { level: 3, size: 'label', numeral: true },
-  score: { level: 3, size: 'displayXl', numeral: true },
-  selection: { level: 2, size: 'label' },
+  page: { outline: 'place' },
+  recovery: { outline: 'place', size: 'heading', align: 'center' },
+  topic: { outline: 'part' },
+  device: { outline: 'part', lines: 2 },
+  section: { outline: 'part', size: 'sectionLabel' },
+  subgroup: { outline: 'part', size: 'sectionLabel', tone: 'secondary' },
+  destination: { outline: 'part', size: 'title', align: 'center' },
+  rating: { outline: 'part', size: 'title', numeral: true },
+  standing: { outline: 'part', size: 'label', numeral: true },
+  score: { outline: 'part', size: 'displayXl', numeral: true },
+  selection: { outline: 'part', size: 'label' },
 } as const satisfies Record<string, Outline>;
 
 export type HeadingPurpose = keyof typeof outline;
@@ -148,7 +150,7 @@ export function headingPolicy(
 ): Outline {
   if (purpose === 'identity')
     return {
-      level: 2,
+      outline: 'part',
       size: nameLength > 16 ? 'heading' : 'title',
       align: 'start',
     };

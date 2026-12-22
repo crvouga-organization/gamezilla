@@ -38,6 +38,7 @@ function SpaceStoppedActions(props: {
         />
       </Show>
       <Action
+        purpose="primary"
         scope="turn"
         label={<Trans>Back to Spaces</Trans>}
         run={() => props.onBackToSpaces()}

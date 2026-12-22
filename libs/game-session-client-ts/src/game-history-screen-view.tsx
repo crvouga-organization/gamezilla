@@ -317,6 +317,24 @@ function NoHistory(props: {
   );
 }
 
+function NoGamesWithResult(props: {
+  readonly onShowAll: () => void;
+}): JSX.Element {
+  return (
+    <Empty
+      scope="section"
+      subject="history"
+      title={<Trans>No games with this result</Trans>}
+      body={<Trans>Your other finished games are still here.</Trans>}
+      action={{
+        label: <Trans>Show all games</Trans>,
+        onClick: props.onShowAll,
+      }}
+      dataSet={{ testid: 'game-history-filter-empty' }}
+    />
+  );
+}
+
 function HistoryRecords(props: {
   readonly history: GameHistoryScreenViewProps;
   readonly shown: readonly GameHistoryRow[];
@@ -365,12 +383,8 @@ function HistoryRecords(props: {
         />
       </Match>
       <Match when={props.shown.length === 0}>
-        <Empty
-          scope="section"
-          subject="history"
-          title={<Trans>No games with this result</Trans>}
-          body={<Trans>Choose All to see every finished game.</Trans>}
-          dataSet={{ testid: 'game-history-filter-empty' }}
+        <NoGamesWithResult
+          onShowAll={() => props.history.controls.onFilter('all')}
         />
       </Match>
     </Switch>

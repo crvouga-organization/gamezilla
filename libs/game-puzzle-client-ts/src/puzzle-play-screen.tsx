@@ -339,6 +339,7 @@ function PuzzleFeedSetup(props: {
   );
 }
 
+/** Playing one puzzle: the board, the move to find, hints and the result. */
 export function PuzzlePlayScreen(): JSX.Element {
   const state = usePuzzlePlayScreenState();
   const timing = usePuzzleReadinessTiming();

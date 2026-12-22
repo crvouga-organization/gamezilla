@@ -46,6 +46,7 @@ export function SpaceUnreachableScreenView(
           dataSet={{ testid: Handles.spaceUnreachableBack }}
         />
         <Action
+          purpose="primary"
           scope="turn"
           label={<Trans>Try again</Trans>}
           run={() => props.onRetry()}

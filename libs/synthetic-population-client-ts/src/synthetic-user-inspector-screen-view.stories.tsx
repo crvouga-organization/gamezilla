@@ -155,3 +155,13 @@ export const Denied: Story = {
     },
   },
 };
+
+/** The capture was taken before the Synthetic User did anything. */
+export const NothingDoneYet: Story = {
+  args: { snapshot: { ...SNAPSHOT, actions: [] } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText('No actions in this capture')
+    ).toBeVisible();
+  },
+};

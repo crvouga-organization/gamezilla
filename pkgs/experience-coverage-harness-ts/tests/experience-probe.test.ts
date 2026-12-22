@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import type { Page } from '@playwright/test';
-import { launchPinnedBrowser, resolveChromeBinary } from '../src/browser-pool';
+import { launchPinnedBrowser } from '../src/browser-pool';
+import { resolveChromeBinary } from '../src/chrome';
 import { probeExperience } from '../src/experience-probe';
 
 const viewport = { width: 390, height: 844 };

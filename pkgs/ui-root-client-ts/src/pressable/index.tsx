@@ -57,6 +57,11 @@ export type PressableProps = SpacingProps &
     direction?: Direction | undefined;
     align?: Align | undefined;
     justify?: Justify | undefined;
+    /**
+     * Stands alone but is drawn smaller than a finger: take presses over 44 by
+     * 44 (WCAG 2.5.5). Leave it off for neighbors that would then overlap.
+     */
+    roomyTarget?: boolean | undefined;
     /** What kind of thing is pressed; its corners, focus ring and tint follow it. */
     shape?: PressableShape | undefined;
     /** `false` removes the region from the tab order. Default `true`. */
@@ -80,6 +85,7 @@ function pressableClass(region: PressableProps): string {
   const disabled = region.disabled === true;
   return spaced([
     'clickable',
+    region.roomyTarget === true ? 'hitTarget' : undefined,
     region.tint !== false && !disabled ? 'clickableTint' : undefined,
     directionClass(region.direction ?? 'vertical'),
     flexContainerClass(region),

@@ -152,3 +152,6 @@ export const OpenSource: Story = {
     ).toBeVisible();
   },
 };
+
+/** The loader opened inside a space: its own title, with no page trail. */
+export const InASpace: Story = { args: { frame: { kind: 'embedded' } } };

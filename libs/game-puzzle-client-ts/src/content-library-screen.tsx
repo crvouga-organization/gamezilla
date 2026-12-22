@@ -309,6 +309,7 @@ type ContentLibraryScreenProps = {
   onRoom?: () => void;
 };
 
+/** The puzzle library: editions to start, challenges to take and what has been played. */
 export function ContentLibraryScreen(
   props: ContentLibraryScreenProps = {}
 ): JSX.Element {

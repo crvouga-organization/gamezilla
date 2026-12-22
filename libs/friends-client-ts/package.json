@@ -46,6 +46,11 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@libs/app-config-shared-ts": "workspace:*",
+    "@libs/app-root-client-ts": "workspace:*",
+    "@libs/billing-shared-ts": "workspace:*",
+    "@libs/spaces-shared-ts": "workspace:*",
+    "@libs/sub-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

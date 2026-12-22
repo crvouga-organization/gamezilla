@@ -43,12 +43,14 @@ function CountingPlayer(props: PuzzlePlayerProps): JSX.Element {
         {props.state}
       </Narrative>
       <Action
+        purpose="alternative"
         label="Take one step"
         disabled={props.disabled || !canStep('step1')}
         run={() => props.onAction('step1')}
         dataSet={{ testid: 'counting-step-one' }}
       />
       <Action
+        purpose="alternative"
         label="Take two steps"
         disabled={props.disabled || !canStep('step2')}
         run={() => props.onAction('step2')}
@@ -95,6 +97,7 @@ function ExampleChoices(props: {
       <For each={SECTIONS}>
         {(entry) => (
           <Action
+            purpose="alternative"
             label={entry.title}
             run={() => props.onChoose(entry.section)}
             dataSet={{ testid: Handles.gameChoice(entry.screen) }}

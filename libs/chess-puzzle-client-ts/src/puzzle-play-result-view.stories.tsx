@@ -167,3 +167,10 @@ export const RetryAndShare: Story = {
     await expect(args.share?.onShare).toHaveBeenCalled();
   },
 };
+
+/** Solved with one hint: its stars stand beside the rating it earned. */
+export const SolvedWithStars: Story = {
+  args: {
+    result: { ...STORY_RESULT, completion: { ...STORY_SOLVED, stars: 2 } },
+  },
+};

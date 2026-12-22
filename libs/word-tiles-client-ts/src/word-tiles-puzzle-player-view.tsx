@@ -255,6 +255,7 @@ function PuzzleActions(props: {
     <Section purpose="heading">
       <Section purpose="workspace">
         <Action
+          purpose="primary"
           scope="step"
           label={t`Play word`}
           disabled={
@@ -360,6 +361,7 @@ function puzzleControls(props: PuzzleBoardProps, state: PuzzleBoardState) {
           fallback={<PuzzleActions state={state} lexicon={props.lexicon} />}
         >
           <Action
+            purpose="alternative"
             label={t`Recall tiles`}
             disabled={!state.candidate().placed.length}
             run={state.clear}

@@ -111,7 +111,11 @@ export function RelayStatus(props: RelayProps) {
             }
           >
             <Show when={props.shellOffersWayOn !== true}>
-              <Action label={t`Puzzle library`} run={props.onReturnToLibrary} />
+              <Action
+                purpose="primary"
+                label={t`Puzzle library`}
+                run={props.onReturnToLibrary}
+              />
             </Show>
           </Show>
         </Section>

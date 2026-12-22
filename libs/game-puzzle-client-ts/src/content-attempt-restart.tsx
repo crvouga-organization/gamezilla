@@ -137,7 +137,7 @@ export function ContentAttemptRestart(props: {
     >
       <Action
         purpose="alternative"
-        label={t`Open restarted attempt`}
+        label={t`Open new attempt`}
         task="play-again"
         run={() => props.tools.open()}
         dataSet={{ testid: 'content-open-restart' }}

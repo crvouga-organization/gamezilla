@@ -134,6 +134,9 @@ export const ReviewMoves: Story = {
   },
 };
 
+/** Matched, while the person's dealt cards or placed fleet are still arriving. */
+export const OpeningTheBoard: Story = { args: { boardPending: true } };
+
 /** The opponent's turn: their seat is the live one and the board waits. */
 export const OpponentsTurn: Story = {
   render: (args) =>

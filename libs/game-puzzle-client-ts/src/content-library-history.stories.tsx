@@ -4,6 +4,7 @@ import {
   LIBRARY_STORY_ARGS,
   LIBRARY_STORY_EMPTY,
   LIBRARY_STORY_PARAMETERS,
+  storyBookmarks,
 } from './content-library-story.example';
 import { PuzzlePacksHomeScreenView } from './puzzle-packs-home-screen-view';
 
@@ -51,5 +52,35 @@ export const OpenAttempt: Story = {
       await canvas.findByTestId('content-attempt-attempt-1')
     );
     await expect(args.onOpenAttempt).toHaveBeenCalledWith('attempt-1');
+  },
+};
+
+/** A search that matches nothing says so and offers every puzzle again. */
+export const NoMatches: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await canvas.findByRole('searchbox', { name: 'Search puzzle history' }),
+      'fourteen'
+    );
+    await expect(await canvas.findByText('No matching puzzles')).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Show all puzzles' })
+    ).toBeVisible();
+  },
+};
+
+/** Only the bookmarked puzzles, and where bookmarks are kept. */
+export const Bookmarked: Story = {
+  args: { bookmarks: storyBookmarks({ saved: ['attempt-1'] }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('content-history-bookmarks')
+    );
+    await expect(
+      await canvas.findByText(/^Bookmarks on this device/)
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('content-attempt-attempt-2')).toBeNull();
   },
 };

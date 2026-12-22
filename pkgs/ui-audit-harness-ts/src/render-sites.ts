@@ -71,9 +71,7 @@ export function renderSites(path: string, text: string): readonly RenderSite[] {
       ts.isIdentifier(node.tagName) &&
       drawn.has(node.tagName.text)
     ) {
-      const at = file.getLineAndCharacterOfPosition(
-        node.tagName.getStart(file)
-      );
+      const at = file.getLineAndCharacterOfPosition(node.getStart(file));
       sites.push({
         path,
         line: at.line + 1,

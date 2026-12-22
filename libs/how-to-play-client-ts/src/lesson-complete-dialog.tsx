@@ -23,6 +23,7 @@ export function PracticeNext(props: {
   const { t } = useLingui();
   return (
     <Action
+      purpose="primary"
       scope="step"
       label={props.courseComplete ? t`View syllabus` : t`Next lesson`}
       task="continue-lesson"
@@ -78,6 +79,7 @@ function LessonCompleteAlerts(props: {
           <Trans>Progress could not be saved.</Trans>
         </Alert>
         <Action
+          purpose="alternative"
           label={t`Retry saving progress`}
           run={props.onRetrySave}
           dataSet={{ testid: 'practice-retry-save' }}

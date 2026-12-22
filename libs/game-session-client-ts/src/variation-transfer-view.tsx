@@ -37,6 +37,7 @@ function CopyLine(props: { code: string }) {
   return (
     <>
       <Action
+        purpose="alternative"
         label={
           <Switch fallback={<Trans>Copy line</Trans>}>
             <Match when={status() === 'copied'}>
@@ -122,6 +123,7 @@ function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
         </Narrative>
       </Show>
       <Action
+        purpose="primary"
         label={<Trans>Open shared line</Trans>}
         run={open}
         disabled={!value().trim()}

@@ -47,8 +47,11 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@libs/sub-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/db-schema-root-shared-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
+    "@pkgs/sql-client-root-shared-ts": "workspace:*",
     "@pkgs/ui-evidence-client-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/testing-library": "catalog:",

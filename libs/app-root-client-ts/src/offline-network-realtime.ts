@@ -184,7 +184,7 @@ async function connectRoom(
   offline: OfflineNetworkController,
   open: () => ClientTransport
 ): Promise<void> {
-  if (state.destroyed) throw new Error('room transport destroyed');
+  if (state.destroyed) return;
   state.wanted = true;
   if (offline.isOffline()) throw offlineNetworkError();
   await Promise.resolve((state.inner ?? attachRoom(state, open)).connect());

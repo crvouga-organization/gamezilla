@@ -263,6 +263,7 @@ function NothingHere(props: NothingHereProps): JSX.Element {
       title={props.title}
       body={props.body}
       action={props.action}
+      actionWeight={props.scope === 'page' ? 'main' : 'quiet'}
       secondaryAction={props.secondaryAction}
       dataSet={props.dataSet}
     />

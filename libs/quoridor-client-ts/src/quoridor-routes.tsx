@@ -65,7 +65,7 @@ export function createRoutes(
     const from = quoridorDistance(game(), seat);
     if (preview() === game()) return String(from);
     const to = quoridorDistance(preview(), seat);
-    return from === to ? String(from) : `${from}→${to}`;
+    return routeChange(from, to);
   };
   return { player, setPlayer, cells, distance };
 }
@@ -321,6 +321,10 @@ function RouteBoard(props: { game: Quoridor; seat: number; testId: string }) {
   );
 }
 
+function routeChange(from: number, to: number): string {
+  return from === to ? String(from) : `${from}→${to}`;
+}
+
 function RouteComparison(props: { wall: WallChange; testId: string }) {
   const [seat, select] = createSignal(() =>
     props.wall.routes.findIndex(({ from, to }) => to > from)
@@ -344,8 +348,8 @@ function RouteComparison(props: { wall: WallChange; testId: string }) {
               scope="item"
               purpose={seat() === player ? 'alternative' : 'support'}
               selected={seat() === player}
-              label={`${participantMark(player)} ${from === to ? from : `${from}→${to}`}`}
-              name={t`${quoridorPlayerName(game(), player)}, before ${from}, after ${to}`}
+              label={`${participantMark(player)} ${routeChange(from, to)}`}
+              name={t`${quoridorPlayerName(game(), player)} distance ${routeChange(from, to)}`}
               run={() => select(player)}
             />
           )}

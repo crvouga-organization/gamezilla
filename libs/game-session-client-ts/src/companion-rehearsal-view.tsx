@@ -151,6 +151,7 @@ function RecallActions(props: ActionProps): JSX.Element {
             }
           >
             <Action
+              purpose="primary"
               label={<Trans>Play {move.played.label}</Trans>}
               run={() => props.play(move.action)}
               dataSet={{ testid: 'companion-rehearse-play' }}

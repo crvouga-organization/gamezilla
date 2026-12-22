@@ -99,7 +99,7 @@ function PuzzleBookmark(
           disabled={!props.progress.canSave()}
           label={
             props.progress.saveFailed()
-              ? t`Retry bookmark change`
+              ? t`Retry save`
               : props.progress.saved().has(played.puzzleId)
                 ? t`Remove bookmark`
                 : t`Save puzzle`
@@ -203,6 +203,7 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
   );
 }
 
+/** Reviewing puzzles already solved or missed, one at a time. */
 export function PuzzleReviewScreen(): JSX.Element {
   const dispatch = useSpaceRoomDispatch();
   const gameScreen = useGameScreen();

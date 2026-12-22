@@ -139,6 +139,7 @@ function StartButton(props: {
               <Trans>Waiting for connection</Trans>
             </Narrative>
             <Action
+              purpose="alternative"
               task="cancel"
               label={<Trans>Cancel</Trans>}
               run={props.intent.cancel}
@@ -148,6 +149,7 @@ function StartButton(props: {
         }
       >
         <Action
+          purpose={props.setup.stage === 'empty' ? 'alternative' : 'primary'}
           scope="step"
           label={
             props.setup.stage === 'offline' ? (

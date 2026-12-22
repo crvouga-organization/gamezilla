@@ -405,7 +405,8 @@ function PracticeDialog(
           <Action
             task="previous"
             purpose="alternative"
-            label={t`Previous position`}
+            label={t`Previous`}
+            name={t`Previous position`}
             disabled={index() === 0}
             run={() => setIndex(index() - 1)}
           />
@@ -413,7 +414,8 @@ function PracticeDialog(
           <Action
             task="next"
             purpose="alternative"
-            label={t`Next position`}
+            label={t`Next`}
+            name={t`Next position`}
             disabled={index() === props.tactics.length - 1}
             run={() => setIndex(index() + 1)}
           />

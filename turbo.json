@@ -1840,6 +1840,14 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:storybook:states": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "//#task:storybook:triage": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "//#task:walkthrough": {
       "cache": false,
       "passThroughEnv": ["HEROUI_PRO_DIR", "HOME", "USERPROFILE"]

@@ -262,6 +262,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
               </Section>
             </Section>
             <Action
+              purpose="primary"
               scope="task"
               label={
                 pack().resume || (pack().progress?.completed ?? 0) > 0 ? (

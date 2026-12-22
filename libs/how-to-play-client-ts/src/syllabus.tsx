@@ -192,6 +192,7 @@ function CourseContinue(props: { lesson: GameLesson; room: Classroom }) {
       >
         {(step) => (
           <Action
+            purpose="primary"
             scope="task"
             label={
               count() === 0 ? t`Start course` : t`Continue: ${step().title()}`

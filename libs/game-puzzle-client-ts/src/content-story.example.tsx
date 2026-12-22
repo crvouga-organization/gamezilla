@@ -15,6 +15,7 @@ export function StoryStartAttempt(props: {
     <Section purpose="form">
       <Show when={props.continuing}>
         <Action
+          purpose="primary"
           scope="step"
           run={() => undefined}
           label="Continue"

@@ -5,6 +5,7 @@ import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, children as resolveChildren, Show } from 'solid-js';
 import styles from '../../timeline.module.css';
 import type { IconComponent } from '../create-icon/index';
+import { OutlineHeading } from '../heading/index';
 import { useUiCue } from '../theme-context/index';
 
 export type ListProps = {
@@ -229,9 +230,11 @@ export function TimelineGroup(props: TimelineGroupProps): JSX.Element {
       {...dataAttrs({ component: 'TimelineGroup', ...props.dataSet })}
     >
       <Show when={props.label !== undefined && props.label !== null}>
-        <h3 class={`text textSectionLabel ${styles['timelineDateHeading']}`}>
+        <OutlineHeading
+          class={`text textSectionLabel ${styles['timelineDateHeading']}`}
+        >
           {props.label}
-        </h3>
+        </OutlineHeading>
       </Show>
       <ol class={styles['timelineList']}>{props.children}</ol>
     </section>
@@ -337,9 +340,11 @@ export function TimelineDayHeading(
       })}
     >
       <Show when={props.label !== undefined && props.label !== null}>
-        <h3 class={`text textSectionLabel ${styles['timelineDateHeading']}`}>
+        <OutlineHeading
+          class={`text textSectionLabel ${styles['timelineDateHeading']}`}
+        >
           {props.label}
-        </h3>
+        </OutlineHeading>
       </Show>
     </div>
   );

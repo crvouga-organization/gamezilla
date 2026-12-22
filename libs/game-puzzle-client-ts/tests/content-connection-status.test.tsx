@@ -133,6 +133,7 @@ test('going offline or hitting a sync error does not show floating banners over 
       <SyncEngineProvider value={stub.engine}>
         <ContentConnectionStatus>
           <Action
+            purpose="primary"
             run={() => {}}
             label="Undo"
             dataSet={{ testid: 'content-undo' }}
@@ -181,6 +182,7 @@ test('connection changes never push or cover the screen with floating notices', 
           onReconnect={() => {}}
         >
           <Action
+            purpose="primary"
             run={() => {}}
             label="Undo"
             dataSet={{ testid: 'content-undo' }}
@@ -218,6 +220,7 @@ test('reconnecting after the first Sokoban puzzle keeps Pack overview in place w
         onReconnect={() => setOnline(true)}
       >
         <Action
+          purpose="primary"
           run={() => {}}
           label="Pack overview"
           dataSet={{ testid: 'content-return-pack' }}

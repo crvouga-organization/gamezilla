@@ -39,6 +39,7 @@ export function NotFoundScreenView(
         }
       >
         <Action
+          purpose="primary"
           label={<Trans>Go to Spaces</Trans>}
           run={() => props.onGoToSpaces()}
           dataSet={{ testid: Handles.routeNotFoundAction }}

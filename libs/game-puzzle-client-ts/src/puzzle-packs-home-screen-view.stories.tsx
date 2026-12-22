@@ -186,3 +186,19 @@ export const LoadMore: Story = {
     await waitFor(() => expect(args.onMorePublished).toHaveBeenCalled());
   },
 };
+
+/** A pack left partway through a puzzle: that puzzle leads, at the board it was left on. */
+export const ContinueInPack: Story = {
+  args: {
+    bundledPacks: [
+      {
+        ...COUNTING_STARTER,
+        resume: {
+          revisionId: COUNT_TO_SEVEN.id,
+          title: 'Count to seven',
+          preview: 'target:7',
+        },
+      },
+    ],
+  },
+};

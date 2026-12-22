@@ -18,6 +18,7 @@ import type {
   PuzzleResultModel,
   PuzzleStageScreenViewProps,
 } from './puzzle-play-screen-model';
+import { PuzzleReviewScreenView } from './puzzle-review-screen-view';
 import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
@@ -74,11 +75,31 @@ export const withScreenFrame = createJSXDecorator((Story) => (
   </Section>
 ));
 
-export function StoryReviewBoard(props: {
+type StoryReviewProps = {
   readonly plies: readonly PuzzleHistoryPly[];
   readonly selectedSolveIdx: number;
   readonly board: () => JSX.Element;
-}): JSX.Element {
+};
+
+export function StoryReview(props: StoryReviewProps): JSX.Element {
+  return (
+    <PuzzleReviewScreenView
+      status="ready"
+      outcome="solved"
+      puzzleRating={1702}
+      onBackToLog={noop}
+      board={
+        <StoryReviewBoard
+          plies={props.plies}
+          selectedSolveIdx={props.selectedSolveIdx}
+          board={props.board}
+        />
+      }
+    />
+  );
+}
+
+export function StoryReviewBoard(props: StoryReviewProps): JSX.Element {
   return (
     <StudyPosition
       ready={false}

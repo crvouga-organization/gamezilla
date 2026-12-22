@@ -2,6 +2,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { OutlineBranch, OutlineHeading } from '../heading/index';
 import { MenuList } from '../menu-list/index';
 import styles from '../screen-layouts.module.css';
 import { createScreenSlot } from '../screen-slot';
@@ -72,7 +73,32 @@ function MenuSectionRows(
         </MenuList>
       </Show>
       <Show when={props.footerInside !== true && footer.present()}>
-        <p class="text textCaption px-1">{footer.content()}</p>
+        <p class={`text textCaption ${styles['sectionNote']}`}>
+          {footer.content()}
+        </p>
+      </Show>
+    </>
+  );
+}
+
+type ScreenSlot = ReturnType<typeof createScreenSlot>;
+
+function MenuSectionLabel(props: {
+  readonly title: ScreenSlot;
+  readonly description: ScreenSlot;
+  readonly class: string;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.title.present()}>
+        <OutlineHeading class={`text textSectionLabel ${props.class}`}>
+          {props.title.content()}
+        </OutlineHeading>
+      </Show>
+      <Show when={props.description.present()}>
+        <p class={`text textCaption ${styles['sectionNote']}`}>
+          {props.description.content()}
+        </p>
       </Show>
     </>
   );
@@ -89,7 +115,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
       footerInside={props.footerInside}
       ownPanel={props.ownPanel}
     >
-      {props.children}
+      <OutlineBranch titled={title.present()}>{props.children}</OutlineBranch>
     </MenuSectionRows>
   );
   return (
@@ -101,15 +127,12 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
           <Show when={title.present() || description.present()}>
-            <div class="box gap-1 px-1">
-              <Show when={title.present()}>
-                <h3 class="text textSectionLabel line-clamp-1">
-                  {title.content()}
-                </h3>
-              </Show>
-              <Show when={description.present()}>
-                <p class="text textCaption">{description.content()}</p>
-              </Show>
+            <div class="box gap-1">
+              <MenuSectionLabel
+                title={title}
+                description={description}
+                class="line-clamp-1"
+              />
             </div>
           </Show>
           {rows()}
@@ -125,12 +148,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
         })}
       >
         <div class={styles['sectionAsideLabel']}>
-          <Show when={title.present()}>
-            <h3 class="text textSectionLabel">{title.content()}</h3>
-          </Show>
-          <Show when={description.present()}>
-            <p class="text textCaption">{description.content()}</p>
-          </Show>
+          <MenuSectionLabel title={title} description={description} class="" />
         </div>
         <div class="box gap-2 min-w-0">{rows()}</div>
       </section>

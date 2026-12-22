@@ -244,7 +244,7 @@ function RecordSelect(props: {
     <Show when={props.session.record.earlier.length > 0}>
       <Selection
         purpose="answer"
-        label={<Trans>Game</Trans>}
+        label={t`Game`}
         options={options()}
         value={props.session.record.selection}
         change={(value) => props.session.onSelectRecord(String(value))}
@@ -454,6 +454,7 @@ function ReturnFromReview(props: {
 }) {
   return (
     <Action
+      purpose="primary"
       scope="choice"
       label={
         <Show

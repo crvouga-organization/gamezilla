@@ -51,7 +51,12 @@ function StoryRelationPill(props: { readonly username: string }): JSX.Element {
     <Switch>
       <Match when={relation() === 'incoming'}>
         <Section purpose="decisions" scope="item">
-          <Action scope="item" label="Accept" run={() => undefined} />
+          <Action
+            purpose="primary"
+            scope="item"
+            label="Accept"
+            run={() => undefined}
+          />
           <Action
             scope="item"
             purpose="alternative"

@@ -45,3 +45,20 @@ export const OpenEntry: Story = {
 
 /** Only puzzles whose latest logged attempt failed or was abandoned. */
 export const Revisit: Story = { args: { place: { screen: 'revisit' } } };
+
+/** Nothing missed yet: what will collect here. */
+export const NothingToRevisit: Story = {
+  args: { place: { screen: 'revisit' }, gameLog: STORY_LOG.slice(0, 1) },
+};
+
+/** Every miss is practiced for now: when the next one comes back. */
+export const NextPracticeScheduled: Story = {
+  args: {
+    place: { screen: 'revisit' },
+    gameLog: STORY_LOG.slice(0, 1),
+    queue: { due: [], next: Date.UTC(2023, 10, 16, 9, 30) },
+  },
+};
+
+/** No puzzle saved yet: where saving is. */
+export const NothingSaved: Story = { args: { place: { screen: 'saved' } } };

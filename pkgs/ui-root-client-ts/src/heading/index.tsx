@@ -1,6 +1,14 @@
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { ColorTone } from '@pkgs/ui-root-shared-ts/token-names';
 import type { JSX } from '@solidjs/web';
+import {
+  type Accessor,
+  createContext,
+  Match,
+  Show,
+  Switch,
+  useContext,
+} from 'solid-js';
 import { spaced } from '../layout-classes';
 import type { TextAlign, TextLines } from '../text-classes';
 import { textStyleClass } from '../text-classes';
@@ -151,5 +159,102 @@ export function H6(props: HeadingProps): JSX.Element {
     >
       {props.children}
     </h6>
+  );
+}
+
+export type OutlineLevel = 2 | 3 | 4;
+
+const underPlaceTitle: Accessor<OutlineLevel> = () => 2;
+const OutlineLevelContext =
+  createContext<Accessor<OutlineLevel>>(underPlaceTitle);
+
+function useOutlineLevel(): Accessor<OutlineLevel> {
+  return useContext(OutlineLevelContext);
+}
+
+/**
+ * Content whose headings sit one level under a heading drawn above it. While
+ * `titled` is false nothing names the group, so the level stays.
+ */
+export function OutlineBranch(props: {
+  readonly titled?: boolean | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const parent = useOutlineLevel();
+  const level: Accessor<OutlineLevel> = () => {
+    if (props.titled === false) return parent();
+    return parent() === 2 ? 3 : 4;
+  };
+  return (
+    <OutlineLevelContext value={level}>{props.children}</OutlineLevelContext>
+  );
+}
+
+/** Content of a dialog, whose title is always level 2 wherever it was opened. */
+export function OutlineDialog(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <OutlineLevelContext value={() => 3}>{props.children}</OutlineLevelContext>
+  );
+}
+
+export function OutlineHeading(props: {
+  readonly class: string;
+  readonly id?: string | undefined;
+  readonly component?: string | undefined;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const level = useOutlineLevel();
+  return (
+    <Switch>
+      <Match when={level() === 2}>
+        <h2 id={props.id} class={props.class} data-component={props.component}>
+          {props.children}
+        </h2>
+      </Match>
+      <Match when={level() === 3}>
+        <h3 id={props.id} class={props.class} data-component={props.component}>
+          {props.children}
+        </h3>
+      </Match>
+      <Match when={level() === 4}>
+        <h4 id={props.id} class={props.class} data-component={props.component}>
+          {props.children}
+        </h4>
+      </Match>
+    </Switch>
+  );
+}
+
+const PLACED = { 1: H1, 2: H2, 3: H3, 4: H4 };
+
+export type HeadingPlan = Pick<
+  HeadingProps,
+  'size' | 'tone' | 'lines' | 'align' | 'numeral'
+> & { outline: 'place' | 'part' };
+
+export function PlacedHeading(props: {
+  readonly plan: HeadingPlan;
+  readonly testId?: string | undefined;
+  readonly children: HeadingProps['children'];
+}): JSX.Element {
+  const inherited = useOutlineLevel();
+  const level = () => (props.plan.outline === 'place' ? 1 : inherited());
+  return (
+    <Show when={PLACED[level()]} keyed>
+      {(Host) => (
+        <Host
+          size={props.plan.size}
+          lines={props.plan.lines}
+          numeral={props.plan.numeral}
+          align={props.plan.align}
+          tone={props.plan.tone}
+          testId={props.testId}
+        >
+          {props.children}
+        </Host>
+      )}
+    </Show>
   );
 }

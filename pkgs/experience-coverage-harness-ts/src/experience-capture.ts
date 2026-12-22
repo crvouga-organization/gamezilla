@@ -1,9 +1,9 @@
 // @io-wall-ok filesystem clock
+
 import { join } from 'node:path';
 import type { ScreenReport } from '@pkgs/experience-harness-ts/screen-report';
 import type { Browser } from '@playwright/test';
 import {
-  buildAuditTreeInitScript,
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
@@ -16,6 +16,7 @@ import {
 import { unverified } from './experience-plan';
 import { probeExperience } from './experience-probe';
 import { storyIframeUrl } from './manifest';
+import { buildAuditTreeInitScript } from './page-audit';
 import type { ScreenScenarioSpec } from './scoring';
 import { decodePixels, runStage1ForFrame } from './screen-frame';
 import { critiqueExperience } from './vlm-critique';

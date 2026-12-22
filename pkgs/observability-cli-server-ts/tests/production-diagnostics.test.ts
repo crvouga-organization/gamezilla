@@ -126,7 +126,7 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
     [
       target.concat('/extensions'),
       target.concat('/parameters'),
-      ...Array.from({ length: 10 }, () => '/tempo/api/search'),
+      ...Array.from({ length: 16 }, () => '/tempo/api/search'),
     ].sort()
   );
   expect(result.ok).toBe(false);
@@ -134,6 +134,7 @@ test('diagnostics use fixed authenticated GETs and isolate sanitized failures', 
   expect(result.text).toContain('shared_preload_libraries');
   expect(result.text).toContain('other_parameter');
   expect(result.text).toContain('Save-hang Tempo samples');
+  expect(result.text).toContain('Slow-storage Tempo samples');
   expect(result.text).not.toMatch(/private|token-value/);
   expect(() =>
     planetScaleTarget(identity.replace('account', 'account/../other'))

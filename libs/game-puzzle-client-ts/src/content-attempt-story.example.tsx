@@ -77,6 +77,7 @@ export function StoryPackActions(props: {
       <Show when={props.next}>
         {(next) => (
           <Action
+            purpose="primary"
             scope="step"
             task="next-puzzle"
             label={`Next puzzle: ${next().title}`}

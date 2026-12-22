@@ -1,9 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { longestOwnTurn } from '../src/history-turns';
 import {
   clockText,
+  LongestTurns,
   longestTurns,
   ReplayTime,
   replayTime,
@@ -130,7 +132,12 @@ function mount(input = record) {
   const [ply, seek] = createSignal(0);
   renderPendingFrame(() => {
     const moves = useReplayMoves()(input);
-    return <ReplayTime moves={moves} ply={ply()} seek={seek} />;
+    return (
+      <TaskContext scope="task">
+        <ReplayTime moves={moves} ply={ply()} />
+        <LongestTurns moves={moves} ply={ply()} seek={seek} />
+      </TaskContext>
+    );
   });
   return {
     ply,
@@ -175,9 +182,10 @@ test('the displayed clock follows the actual mover, hides gaps, and clears on re
 test('choosing a longest turn seeks the recorded ply and closes the list', () => {
   const ui = mount();
   ui.seek(actions.length);
-  expect(screen.getByTestId(longest).getAttribute('aria-expanded')).toBe(
-    'false'
+  expect(screen.getByTestId(longest).getAttribute('aria-haspopup')).toBe(
+    'dialog'
   );
+  expect(screen.queryByTestId(longest + '-black')).toBeNull();
   ui.click(longest);
   ui.click(longest + '-black');
   expect(ui.ply()).toBe(4);

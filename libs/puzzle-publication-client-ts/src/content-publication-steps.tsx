@@ -164,6 +164,7 @@ function OpenWaiting(props: {
   const { t } = useLingui();
   return (
     <Action
+      purpose="primary"
       scope="workflow"
       label={t`Finish ${props.publication.waitingOn[0] ?? ''}`}
       run={() => props.publication.onOpenWaiting?.()}
@@ -229,6 +230,7 @@ function FixLead(props: {
   };
   return (
     <Action
+      purpose="primary"
       scope="workflow"
       label={title()}
       run={() => props.onFix(props.where)}

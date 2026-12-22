@@ -103,7 +103,7 @@ test('Classic switches the selected route and board before and after a wall', ()
   );
   expect(dialog()).toContain('opposite row, ignoring other pawns');
   expect(dialog()).toContain('South red circle · After wall');
-  click('North gold diamond, before 8, after 9');
+  click('North gold diamond distance 8→9');
   expect(dialog()).toContain('North gold diamond · After wall');
   const cell = () =>
     view.getByTestId('race-review-action-e9').getAttribute('aria-label');
@@ -136,7 +136,7 @@ test('matched Hill review follows the affected pawn to e5 and closes on rewind',
   click('Next wall');
   expect(dialog()).toContain('North green triangle · After wall');
   expect(dialog()).toContain('4→8');
-  click('East black square, before 4, after 4');
+  click('East black square distance 4');
   expect(dialog()).toContain('East black square · After wall');
   seek(2);
   flush();
