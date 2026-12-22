@@ -29,14 +29,14 @@ const meta = {
     streak: { current: 5, best: 12, today: true },
     games: [
       {
-        ...waiting('chess', 'Chess'),
+        ...waiting('example-game', 'Example game'),
         status: '3 stars · 1:12',
         solved: true,
         run: '5 days in a row',
       },
-      waiting('numberlink', 'Numberlink'),
-      { ...waiting('sokoban', 'Sokoban'), run: '2 days in a row' },
-      waiting('word-tiles', 'Word Tiles'),
+      waiting('second-game', 'Second game'),
+      { ...waiting('third-game', 'Third game'), run: '2 days in a row' },
+      waiting('fourth-game', 'Fourth game'),
     ],
     navigate: fn(),
   },
@@ -49,9 +49,9 @@ export const Today: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByTestId('daily-puzzle-today-sokoban')
+      await canvas.findByTestId('daily-puzzle-today-third-game')
     );
-    await expect(args.navigate).toHaveBeenCalledWith('/daily/sokoban/22');
+    await expect(args.navigate).toHaveBeenCalledWith('/daily/third-game/22');
   },
 };
 
@@ -59,7 +59,10 @@ export const Today: Story = {
 export const FirstDay: Story = {
   args: {
     streak: { current: 0, best: 0, today: false },
-    games: [waiting('chess', 'Chess'), waiting('sokoban', 'Sokoban')],
+    games: [
+      waiting('example-game', 'Example game'),
+      waiting('third-game', 'Third game'),
+    ],
   },
 };
 

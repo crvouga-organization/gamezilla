@@ -25,6 +25,7 @@
     "@libs/friends-shared-ts": 57,
     "@libs/game-matchmaking-search-shared-ts": 78,
     "@libs/game-matchmaking-shared-ts": 77,
+    "@libs/game-puzzle-daily-shared-ts": 74,
     "@libs/game-puzzle-shared-ts": 72,
     "@libs/game-session-shared-ts": 60,
     "@libs/game-simulation-protocol-shared-ts": 86,

@@ -1,18 +1,28 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:spec:1": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:spec:2": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:spec:3": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "src": {
       "dependsOn": [
@@ -20,6 +30,7 @@
         "@libs/auth-shared-ts#src",
         "@libs/billing-shared-ts#src",
         "@libs/game-puzzle-client-ts#src",
+        "@libs/game-puzzle-daily-shared-ts#src",
         "@libs/game-puzzle-server-ts#src",
         "@libs/game-puzzle-shared-ts#src",
         "@libs/moderation-client-ts#src",
@@ -35,6 +46,7 @@
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/db-schema-root-shared-ts#src",
+        "@pkgs/device-client-ts#src",
         "@pkgs/dmn-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/logger-client-ts#src",

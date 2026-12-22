@@ -1,5 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { DailyResultRow } from '@libs/game-puzzle-shared-ts/daily-results';
+import type { DailyResultRow } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { type Accessor, createMemo } from 'solid-js';

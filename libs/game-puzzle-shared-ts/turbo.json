@@ -1,10 +1,13 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
         "@libs/game-matchmaking-shared-ts#src",
+        "@libs/game-puzzle-daily-shared-ts#src",
         "@libs/moderation-shared-ts#src",
         "@libs/observability-shared-ts#src",
         "@libs/permissions-shared-ts#src",

@@ -5,7 +5,7 @@ import {
   dailyScore,
   dailyStreak,
   NO_DAILY_STREAK,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 
 const DAY = Date.UTC(2026, 11, 20) / UTC_DAY_MS;
@@ -125,11 +125,10 @@ describe('days in a row', () => {
 });
 
 describe('the scored try', () => {
-  test('stars come from the board when it has them and from hints when not', () => {
+  test('stars are what the try was given, and a miss has none', () => {
     expect(dailyScore(row({ stars: 2 })).stars).toBe(2);
-    expect(dailyScore(row({ hints: 0 })).stars).toBe(3);
-    expect(dailyScore(row({ hints: 1 })).stars).toBe(2);
-    expect(dailyScore(row({ outcome: 'missed' })).stars).toBeNull();
+    expect(dailyScore(row({ stars: null })).stars).toBeNull();
+    expect(dailyScore(row({ outcome: 'missed', stars: 3 })).stars).toBeNull();
   });
 
   test('time is what was counted, or start to finish for a puzzle not left open', () => {

@@ -10,7 +10,7 @@ import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
 import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
 import { createDeferredPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/deferred-catalogue-client';
 import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
-import { dailyGamesOf } from '@libs/game-puzzle-shared-ts/daily-games';
+import { dailyGamesOf } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
 import { OBSERVATORY_CLIENT } from '@libs/observatory-client-ts/sub-client';
 import {

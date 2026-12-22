@@ -1,3 +1,4 @@
+import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
 import {
   puzzleContentAttemptsOwned,
   puzzleContentPositionsOwned,
@@ -10,7 +11,6 @@ import {
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import { puzzleContentTopic } from '@libs/game-puzzle-shared-ts/content-topic-map';
-import { puzzleDailyResultsOwned } from '@libs/game-puzzle-shared-ts/daily-results-query';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';

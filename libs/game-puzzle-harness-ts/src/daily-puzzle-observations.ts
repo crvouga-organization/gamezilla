@@ -2,12 +2,12 @@ import {
   type DailyResultRow,
   dailyScore,
   dailyStreak,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { contentClient } from './content-actions';
 import { contentActorId } from './content-identity';
 import type { ContentHarness } from './content-system';
-import { dailyRevisionOn, harnessDay } from './daily-puzzle-actions';
+import { dailyRevisionOn, harnessDay } from './daily-puzzle-day';
 
 function dailyResultRows(
   s: ContentHarness,

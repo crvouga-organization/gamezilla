@@ -10,7 +10,6 @@ import type {
   PuzzleMoveTarget,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { sokobanDaily } from './sokoban-daily';
 import {
   sokobanCorrections,
   validateSokobanDefinition,
@@ -29,7 +28,7 @@ import {
   solveSokoban,
   solveSokobanOptimalMoves,
 } from './sokoban-solver';
-import { sokobanStarterPack } from './sokoban-starter-pack';
+import { sokobanDaily, sokobanStarterPack } from './sokoban-starter-pack';
 import {
   type Cell,
   type SokobanBoard,

@@ -4,7 +4,6 @@ import {
   UTC_DAY_MS,
   utcDayOf,
 } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import { type PuzzleStars, solveStars } from './puzzle-stars';
 
 export type DailyResultRow = {
   readonly id: string;
@@ -71,21 +70,23 @@ export function dailyStreak(
   return { current, best, today: days.includes(today) };
 }
 
+export type DailyStars = 1 | 2 | 3;
+
 export type DailyScore = {
   readonly solved: boolean;
   readonly solvedLater: boolean;
   readonly counts: boolean;
-  readonly stars: PuzzleStars | null;
+  readonly stars: DailyStars | null;
   readonly moves: number | null;
   readonly durationMs: number | null;
 };
 
 const TIMED_TRY_LIMIT_MS = 7_200_000;
 
-function starsOf(row: DailyResultRow): PuzzleStars | null {
+function starsOf(row: DailyResultRow): DailyStars | null {
   if (row.outcome !== 'solved') return null;
-  if (row.stars === 1 || row.stars === 2 || row.stars === 3) return row.stars;
-  return solveStars(row.hints ?? 0);
+  const { stars } = row;
+  return stars === 1 || stars === 2 || stars === 3 ? stars : null;
 }
 
 function durationOf(row: DailyResultRow): number | null {

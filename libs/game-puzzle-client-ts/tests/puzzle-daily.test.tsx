@@ -8,11 +8,11 @@ import {
 } from '@libs/game-puzzle-client-ts/puzzle-daily';
 import { DailyAction } from '@libs/game-puzzle-client-ts/puzzle-daily-view';
 import { attemptDailyLine } from '@libs/game-puzzle-client-ts/use-attempt-daily';
-import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
+import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import {
   type DailyResultRow,
   dailyStanding,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import {
   dailyDayOf,
   UTC_DAY_MS,
@@ -23,7 +23,7 @@ import { mountSetup } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
 
-const GAME = 'chess';
+const GAME = 'example-game';
 const daily = [{ firstNumber: 1, puzzleIds: ['a', 'b', 'c'] }];
 
 function resultOf(
@@ -212,19 +212,20 @@ test('a daily link opens its own day, and never a day to come', () => {
   expect(open(GAME, '5')).toMatchObject({ number: 5, puzzleId: 'b' });
   expect(open(GAME, '6')).toEqual({ kind: 'upcoming' });
   expect(open(GAME, '0')).toEqual({ kind: 'unavailable' });
-  expect(open('hearts', '2')).toEqual({ kind: 'unavailable' });
+  expect(open('other-game', '2')).toEqual({ kind: 'unavailable' });
   expect(open(GAME, '2', null)).toEqual({ kind: 'opening' });
 });
 
 test('a solved daily says its run on its day and practice on any other', () => {
   const rows = [resultOf(1), resultOf(2)];
-  const standing = (number: number, today: number) =>
-    dailyStanding(rows, GAME, dailyDayOf(number), dailyDayOf(today));
-  expect(attemptDailyLine(standing(2, 2), true)).toBe(
+  const line = (number: number, today: number) =>
+    attemptDailyLine(
+      dailyStanding(rows, GAME, dailyDayOf(number), dailyDayOf(today)),
+      dailyDayOf(today)
+    );
+  expect(line(2, 2)).toBe(
     'Daily puzzle No. 2 · 2 days in a row'
   );
-  expect(attemptDailyLine(standing(3, 3), true)).toBe('Daily puzzle No. 3');
-  expect(attemptDailyLine(standing(3, 9), false)).toBe(
-    'Daily puzzle No. 3 · Practice'
-  );
+  expect(line(3, 3)).toBe('Daily puzzle No. 3');
+  expect(line(3, 9)).toBe('Daily puzzle No. 3 · Practice');
 });

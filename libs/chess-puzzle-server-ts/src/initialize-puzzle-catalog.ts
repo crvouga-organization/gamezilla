@@ -66,15 +66,14 @@ export class InitializePuzzleCatalog {
 
   async #addDailyPuzzles(): Promise<PuzzleIngestSummary | null> {
     const ids = [...new Set(chessDaily.flatMap((season) => season.puzzleIds))];
-    const known = await this.db.query(sql<{ id: string; live: number }>`
-      SELECT id, 1 AS live FROM (
-        SELECT id FROM chess_puzzles WHERE deleted_at IS NULL
-        ORDER BY id ASC LIMIT 1
-      ) AS any_live
-      UNION ALL
-      SELECT id, 0 AS live FROM chess_puzzles WHERE id IN (${join(ids)})
+    const [live] = await this.db.query(sql<{ id: string }>`
+      SELECT id FROM chess_puzzles WHERE deleted_at IS NULL
+      ORDER BY id ASC LIMIT 1
     `);
-    if (!known.some((row) => Number(row.live) === 1)) return null;
+    if (live === undefined) return null;
+    const known = await this.db.query(sql<{ id: string }>`
+      SELECT id FROM chess_puzzles WHERE id IN (${join(ids.map((id) => sql`${id}`))})
+    `);
     const missing = new Set(ids);
     for (const row of known) missing.delete(row.id);
     if (missing.size === 0) return null;

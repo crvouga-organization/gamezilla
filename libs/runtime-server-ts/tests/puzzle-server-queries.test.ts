@@ -248,6 +248,10 @@ async function assertPackProgressOnPostgres(
   expect(await serverPuzzleContentAttemptsOwned.run(ctx, ownedParams)).toEqual(
     await puzzleContentAttemptsOwned.run(ctx, ownedParams)
   );
+  await assertTimeIsRead(queryDb);
+}
+
+async function assertTimeIsRead(queryDb: QueryCtx['db']): Promise<void> {
   const unfinished = await queryDb.query(
     unfinishedPackAttemptsBundleSql({
       actor: 'alice',

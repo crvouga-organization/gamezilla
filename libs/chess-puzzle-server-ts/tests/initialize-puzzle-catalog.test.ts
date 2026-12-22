@@ -160,7 +160,7 @@ test('catalog initialization recovers when its first database query resets', asy
       Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
     );
     expect(await catalog.initialize.run()).toBeNull();
-    expect(query).toHaveBeenCalledTimes(3);
+    expect(query).toHaveBeenCalledTimes(4);
     expect(catalog.retryDelays).toEqual([500]);
     expect(catalog.pushes).toEqual([]);
   } finally {
@@ -208,9 +208,14 @@ test('a connection reset before commit rolls back seeding and retries the catalo
 test('a catalog filled before the daily puzzles were planned gains only those it lacks', async () => {
   const [first, second, third] = present(chessDaily[0], 'season').puzzleIds;
   const ids = [first, second, third].map((id) => present(id, 'daily id'));
-  const catalog = await openCatalog(await Bun.file(
-    join(chessPackageRootFromLoadFileModule(), CHESS_PUZZLES_LOAD_FILE_RELATIVE)
-  ).text());
+  const catalog = await openCatalog(
+    await Bun.file(
+      join(
+        chessPackageRootFromLoadFileModule(),
+        CHESS_PUZZLES_LOAD_FILE_RELATIVE
+      )
+    ).text()
+  );
   try {
     await catalog.db.run(sql`
       INSERT INTO chess_puzzles (id, created_at, updated_at, deleted_at)

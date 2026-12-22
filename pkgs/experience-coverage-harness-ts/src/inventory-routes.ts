@@ -49,6 +49,7 @@ function routeConstants(root: string) {
   for (const module of [
     'observatory-shared-ts/src/observatory-routes',
     'game-matchmaking-shared-ts/src/multiplayer-link',
+    'game-puzzle-daily-shared-ts/src/daily-puzzle-link',
     'game-puzzle-shared-ts/src/puzzle-link',
     'app-root-client-ts/src/route-table',
   ]) {

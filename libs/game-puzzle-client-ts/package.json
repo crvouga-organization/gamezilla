@@ -18,6 +18,7 @@
     "@libs/app-env-client-ts": "workspace:*",
     "@libs/auth-client-ts": "workspace:*",
     "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
+    "@libs/game-puzzle-daily-shared-ts": "workspace:*",
     "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/moderation-client-ts": "workspace:*",
     "@libs/moderation-shared-ts": "workspace:*",

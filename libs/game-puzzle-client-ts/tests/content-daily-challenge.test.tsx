@@ -6,12 +6,12 @@ import {
 } from '@libs/game-puzzle-client-ts/content-daily-challenge';
 import { ContentPlayPacksView } from '@libs/game-puzzle-client-ts/content-library-hub-view';
 import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   type DailyResultRow,
   dailyStanding,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
+import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
@@ -112,6 +112,18 @@ function libraryDaily(
   };
 }
 
+function playerWith(
+  play: ContentPlay['play'] = () => undefined
+): ContentPlay {
+  return {
+    allowed: () => true,
+    starting: () => null,
+    failure: () => null,
+    retry: () => undefined,
+    play,
+  };
+}
+
 function mountDaily(
   player: ContentPlay,
   play: () => AttemptLibrary,
@@ -167,13 +179,7 @@ test('the daily card shows its number, result and run, and moves on at UTC midni
   const opened: unknown[] = [];
   const shared: number[] = [];
   const clock = mountDaily(
-    {
-      allowed: () => true,
-      starting: () => null,
-      failure: () => null,
-      retry: () => undefined,
-      play: (...args) => opened.push(args),
-    },
+    playerWith((...args) => opened.push(args)),
     () => ({ attempts: [], positions: [], completions: [] }),
     undefined,
     undefined,
@@ -220,13 +226,7 @@ test('the daily card shows its number, result and run, and moves on at UTC midni
 
 test('before a pack arrives the daily card keeps its place and cannot be played', () => {
   mountDaily(
-    {
-      allowed: () => true,
-      starting: () => null,
-      failure: () => null,
-      retry: () => undefined,
-      play: () => undefined,
-    },
+    playerWith(),
     () => ({ attempts: [], positions: [], completions: [] }),
     undefined,
     undefined,
@@ -248,13 +248,7 @@ test('after a suspended or closed app skips midnight the pack preview and action
   const opened: unknown[] = [];
   const visit = (now: number) =>
     mountDaily(
-      {
-        allowed: () => true,
-        starting: () => null,
-        failure: () => null,
-        retry: () => undefined,
-        play: (...args) => opened.push(args),
-      },
+      playerWith((...args) => opened.push(args)),
       () => ({ attempts: [], positions: [], completions: [] }),
       visibility,
       now
@@ -330,13 +324,7 @@ test('the daily announces a started try and its practice separately from its cou
   const [play, update] = createSignal(savedBoard('start'));
   const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
   const clock = mountDaily(
-    {
-      allowed: () => true,
-      starting: () => null,
-      failure: () => null,
-      retry: () => undefined,
-      play: () => undefined,
-    },
+    playerWith(),
     play,
     undefined,
     day(1) - 61 * 60_000,
@@ -480,11 +468,7 @@ function mountPlayPacksWithChallenges() {
             <ContentLibraryProvider value={data}>
               <LibraryPlayerProvider
                 value={{
-                  allowed: () => true,
-                  starting: () => null,
-                  failure: () => null,
-                  retry: () => undefined,
-                  play: () => undefined,
+                  ...playerWith(),
                   daily: libraryDaily(),
                   packIndex: () =>
                     indexPacks(data.content(), play(), {

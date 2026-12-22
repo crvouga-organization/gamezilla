@@ -1,3 +1,4 @@
+import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
@@ -7,7 +8,6 @@ import type {
 import type { ContentAttempt } from './attempt-types';
 import { bundledPuzzleId } from './bundled-content';
 import { solveStars } from './puzzle-stars';
-import { recordDailyResult } from './record-daily-result';
 
 type FinishedAttempt = {
   readonly attempt: ContentAttempt;

@@ -1,5 +1,5 @@
-import { dailyStanding } from '@libs/game-puzzle-shared-ts/daily-results';
-import { dailyPuzzleDaysPath } from '@libs/game-puzzle-shared-ts/puzzle-link';
+import { dailyPuzzleDaysPath } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
+import { dailyStanding } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';

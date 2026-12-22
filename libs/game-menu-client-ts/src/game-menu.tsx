@@ -1,7 +1,7 @@
 import { LINKED_MULTIPLAYER_PARAM } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-client';
 import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
-import { LINKED_DAILY_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
+import { LINKED_DAILY_PARAM } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';

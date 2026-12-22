@@ -1,16 +1,22 @@
-import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
-import { dailyNumberOfParam } from '@libs/game-puzzle-shared-ts/puzzle-link';
+import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
+import { dailyNumberOfParam } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import {
   dailyDayOf,
   dailyPuzzleIdOf,
 } from '@pkgs/turn-game-shared-ts/daily-puzzles';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { PuzzleLinkOpener, PuzzleLinkOutcome } from './puzzle-link-screen';
+import {
+  PuzzleLinkScreenView,
+  type PuzzleLinkStatus,
+} from './puzzle-link-screen-view';
 import { useDailyPackOpening } from './use-daily-pack-opening';
 import { useUtcToday } from './use-daily-results';
-import type { PuzzleLinkOpening } from './use-puzzle-link-opening';
 
 export type LinkedDaily = {
   readonly game: DailyGame;
@@ -18,11 +24,15 @@ export type LinkedDaily = {
   readonly puzzleId: string;
 };
 
+type DailyRefusal = {
+  readonly kind: 'opening' | 'unavailable' | 'upcoming';
+};
+
 export function linkedDaily(
   games: readonly DailyGame[],
   params: { readonly gameId?: string; readonly number?: string },
   today: number | null
-): LinkedDaily | PuzzleLinkOpening {
+): LinkedDaily | DailyRefusal {
   const game = games.find((entry) => entry.id === params.gameId);
   const number = dailyNumberOfParam(params.number);
   if (game === undefined || number === null) return { kind: 'unavailable' };
@@ -56,10 +66,11 @@ export function DailyPuzzleLinkScreen(props: {
     number?: string;
   }>();
   const today = useUtcToday();
+  const router = useRouter();
   const linked = createMemo(() => linkedDaily(props.games, params(), today()));
-  const refused = (): PuzzleLinkOpening => {
+  const refused = (): PuzzleLinkStatus => {
     const current = linked();
-    return 'kind' in current ? current : { kind: 'opening' };
+    return 'kind' in current ? current.kind : 'opening';
   };
   const target = createMemo<LinkedDaily | null>(
     () => {
@@ -77,7 +88,13 @@ export function DailyPuzzleLinkScreen(props: {
     <Show
       when={target()}
       keyed
-      fallback={<PuzzleLinkOutcome opening={refused} retry={noop} />}
+      fallback={
+        <PuzzleLinkScreenView
+          status={refused()}
+          onRetry={noop}
+          onGoHome={() => router.replace('/')}
+        />
+      }
     >
       {({ game, number, puzzleId }) =>
         game.source === 'catalogue' ? (

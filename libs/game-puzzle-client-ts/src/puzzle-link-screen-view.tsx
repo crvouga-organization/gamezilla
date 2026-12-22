@@ -28,6 +28,24 @@ export type PuzzleLinkScreenViewProps = {
   readonly onGoHome: () => void;
 };
 
+function NowhereToGo(props: {
+  readonly title: JSX.Element;
+  readonly body: JSX.Element;
+  readonly onGoHome: () => void;
+  readonly testId: string;
+}): JSX.Element {
+  return (
+    <Empty
+      scope="page"
+      subject="puzzle"
+      title={props.title}
+      body={props.body}
+      action={{ label: <Trans>Go to home</Trans>, onClick: props.onGoHome }}
+      dataSet={{ testid: props.testId }}
+    />
+  );
+}
+
 /**
  * `/puzzle/[puzzleId]`, presentational: what a puzzle link opens to while
  * it opens, or why it cannot, each with the one thing to do: offline (try
@@ -68,35 +86,25 @@ export function PuzzleLinkScreenView(
           />
         </Match>
         <Match when={props.status === 'upcoming'}>
-          <Empty
-            scope="page"
-            subject="puzzle"
+          <NowhereToGo
             title={<Trans>This daily puzzle isn’t out yet</Trans>}
             body={
               <Trans>Every game gets a new daily puzzle at 00:00 UTC.</Trans>
             }
-            action={{
-              label: <Trans>Go to home</Trans>,
-              onClick: props.onGoHome,
-            }}
-            dataSet={{ testid: 'daily-puzzle-upcoming' }}
+            onGoHome={props.onGoHome}
+            testId="daily-puzzle-upcoming"
           />
         </Match>
         <Match when={props.status === 'unavailable'}>
-          <Empty
-            scope="page"
-            subject="puzzle"
+          <NowhereToGo
             title={<Trans>This puzzle is no longer available</Trans>}
             body={
               <Trans>
                 It was taken out of the puzzles, so its link no longer opens it.
               </Trans>
             }
-            action={{
-              label: <Trans>Go to home</Trans>,
-              onClick: props.onGoHome,
-            }}
-            dataSet={{ testid: Handles.chessPuzzleLinkUnavailable }}
+            onGoHome={props.onGoHome}
+            testId={Handles.chessPuzzleLinkUnavailable}
           />
         </Match>
       </Switch>

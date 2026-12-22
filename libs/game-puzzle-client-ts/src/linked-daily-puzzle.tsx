@@ -1,7 +1,7 @@
 import {
   dailyNumberOfParam,
   LINKED_DAILY_PARAM,
-} from '@libs/game-puzzle-shared-ts/puzzle-link';
+} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { dailyDayOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';

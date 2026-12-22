@@ -1,8 +1,8 @@
-import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
+import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import {
   type DailyResultRow,
   dailyScore,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { t } from '@lingui/core/macro';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';

@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -15,6 +17,7 @@
         "@libs/game-menu-client-ts#src",
         "@libs/game-puzzle-catalogue-shared-ts#src",
         "@libs/game-puzzle-client-ts#src",
+        "@libs/game-puzzle-daily-shared-ts#src",
         "@libs/game-puzzle-server-ts#src",
         "@libs/game-puzzle-shared-ts#src",
         "@libs/game-session-client-ts#src",

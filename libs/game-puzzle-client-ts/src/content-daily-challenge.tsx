@@ -1,4 +1,4 @@
-import type { DailyStanding } from '@libs/game-puzzle-shared-ts/daily-results';
+import type { DailyStanding } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import type { PackIndex } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
@@ -88,12 +88,32 @@ function ChallengeRows(
   );
 }
 
+function DailyRulesFailed(props: {
+  readonly onRetry: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <>
+      <Alert severity="error">
+        <Trans>
+          Daily puzzle unavailable. The game could not finish loading.
+        </Trans>
+      </Alert>
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Retry`}
+        run={props.onRetry}
+      />
+    </>
+  );
+}
+
 export function ContentPackChallenges(
   props: Preview & { children?: JSX.Element; packs?: JSX.Element }
 ): JSX.Element {
   const player = LibraryPlayer.useOptional();
   if (!player) return [props.children, props.packs];
-  const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
   const { day, minutesLeft } = useDailyCountdown();
@@ -126,17 +146,7 @@ export function ContentPackChallenges(
     >
       {props.children}
       <Show when={rules.status() === 'failed'}>
-        <Alert severity="error">
-          <Trans>
-            Daily puzzle unavailable. The game could not finish loading.
-          </Trans>
-        </Alert>
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={t`Retry`}
-          run={rules.retry}
-        />
+        <DailyRulesFailed onRetry={rules.retry} />
       </Show>
       <ChallengeRows
         daily={daily()}

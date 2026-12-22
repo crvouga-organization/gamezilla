@@ -80,6 +80,7 @@ export function lastDailyDayOf(
     const last = Math.min(latest, until - 1);
     if (first > last) continue;
     const length = season.puzzleIds.length;
+    assert.positiveInteger(length, 'a daily season needs puzzles');
     const number = first + Math.floor((last - first) / length) * length;
     if (found === null || number > found) found = number;
   }

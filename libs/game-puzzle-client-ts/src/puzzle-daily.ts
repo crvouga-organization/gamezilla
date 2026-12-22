@@ -2,7 +2,7 @@ import {
   type DailyResultRow,
   type DailyStanding,
   dailyStanding,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import {
   type DailyPuzzles,
   dailyPuzzleIdOf,

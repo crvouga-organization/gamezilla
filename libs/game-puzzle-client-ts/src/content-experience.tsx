@@ -55,25 +55,15 @@ import {
 } from './content-attempt-watch';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
-import { dailyPackChoice } from './content-daily-puzzle';
 import { ContentEditionScreen } from './content-edition-screen';
 import { ContentLibraryScreen } from './content-library-screen';
-import {
-  contentPreloadPlan,
-  contentSubscriptionPlan,
-} from './content-subscription-plan';
-import { isTransientConnectionError } from './content-sync-error';
 import { LinkedDailyPuzzle, useLinkedDailyDay } from './linked-daily-puzzle';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import { usePuzzleExit } from './puzzle-exit';
 import { useContentAttempts } from './use-content-attempts';
-import {
-  useContentLibrary,
-  usePlatformPacksReady,
-} from './use-content-library';
-import { useContentPlanSubscriptions } from './use-content-subscriptions';
+import { useContentLibrary } from './use-content-library';
+import { useContentStart } from './use-content-start';
 import { useContentTrailState } from './use-content-trail-state';
-import { useUtcToday } from './use-daily-results';
 
 function ContentScreen(props: {
   subject: ContentSubject;
@@ -246,61 +236,6 @@ function contentGameValue(
       else nav.open({ kind: 'library' });
     },
   };
-}
-
-function useContentStart(input: {
-  readonly gameId: Accessor<string>;
-  readonly game: Accessor<PuzzleContent>;
-  readonly linkedDay: Accessor<number | null>;
-  readonly content: ReturnType<typeof useContentLibrary>;
-  readonly play: ReturnType<typeof useContentAttempts>;
-  readonly pages: ReturnType<typeof useContentPages>;
-  readonly subject: Accessor<ContentSubject>;
-}) {
-  const { gameId, content, play, pages, subject } = input;
-  const engine = useSyncEngine();
-  const today = useUtcToday();
-  const dailyEditionIds = createMemo(() =>
-    [today(), input.linkedDay()].flatMap((day) => {
-      if (day === null) return [];
-      const choice = dailyPackChoice(
-        content.library(),
-        gameId(),
-        input.game(),
-        day
-      );
-      return choice?.item.revisionId ?? [];
-    })
-  );
-  const selection = () => ({
-    gameId: gameId(),
-    subject: subject(),
-    content: content.library(),
-    play: play.library(),
-    pages,
-    dailyEditionIds: dailyEditionIds(),
-  });
-  const ready = useContentPlanSubscriptions(
-    () => contentSubscriptionPlan(selection()),
-    () => contentPreloadPlan(selection())
-  );
-  const packsReady = usePlatformPacksReady(gameId, ready, content.library);
-  const syncError = (): string | null => {
-    const error = engine.status().lastError;
-    return isTransientConnectionError(error) ? null : error;
-  };
-  const started = createMemo<boolean>(
-    (was) =>
-      was === true ||
-      ready() ||
-      content.library().documents.length > 0 ||
-      play.library().attempts.length > 0 ||
-      !engine.status().online ||
-      syncError() !== null
-  );
-  const fetching = () =>
-    !packsReady() && engine.status().online && syncError() === null;
-  return { started, fetching };
 }
 
 function useExperienceState(props: ContentExperienceProps) {

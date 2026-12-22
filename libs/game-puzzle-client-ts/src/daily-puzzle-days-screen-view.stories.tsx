@@ -9,7 +9,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: { appRouter: true, controls: { exclude: ['days', 'game'] } },
   args: {
-    game: { id: 'sokoban', title: 'Sokoban' },
+    game: { id: 'example-game', title: 'Example game' },
     days: [
       {
         number: 22,

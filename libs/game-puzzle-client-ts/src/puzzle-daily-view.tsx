@@ -1,4 +1,4 @@
-import { dailyPuzzleDaysPath } from '@libs/game-puzzle-shared-ts/puzzle-link';
+import { dailyPuzzleDaysPath } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {

@@ -1,13 +1,16 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { bundledPuzzleId } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   type DailyStanding,
   dailyStanding,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
+import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import { bundledPuzzleId } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { t } from '@lingui/core/macro';
-import { lastDailyDayOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import {
+  dailyNumberOf,
+  lastDailyDayOf,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { type Accessor, createMemo } from 'solid-js';
 import { daysInARow } from './daily-result-text';
 import { useDailyResults, useUtcToday } from './use-daily-results';
@@ -20,12 +23,12 @@ export type AttemptDaily = {
 
 export function attemptDailyLine(
   standing: DailyStanding,
-  isToday: boolean
+  today: number
 ): string {
   const day = t`Daily puzzle No. ${standing.number}`;
   if (standing.score?.counts === true && standing.game.current > 0)
     return `${day} · ${daysInARow(standing.game.current)}`;
-  return isToday ? day : t`${day} · Practice`;
+  return standing.number === dailyNumberOf(today) ? day : t`${day} · Practice`;
 }
 
 export function useAttemptDaily(
@@ -51,7 +54,7 @@ export function useAttemptDaily(
     if (played === null || now === null) return null;
     const standing = dailyStanding(results.rows(), game.id, played, now);
     return {
-      line: attemptDailyLine(standing, played === now),
+      line: attemptDailyLine(standing, now),
       onShare:
         standing.score === null
           ? undefined

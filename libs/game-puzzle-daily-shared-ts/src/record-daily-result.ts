@@ -6,17 +6,18 @@ import {
   lastDailyDayOf,
   utcDayOf,
 } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import type { DailyResultRow } from './daily-results';
 
 export type FinishedDailyTry = {
   readonly ownerId: string;
   readonly gameId: string;
   readonly puzzleId: string;
   readonly solved: boolean;
-  readonly moves: number | null;
-  readonly durationMs: number | null;
+  readonly moves: DailyResultRow['moves'];
+  readonly durationMs: DailyResultRow['duration_ms'];
   readonly hints: number;
-  readonly stars: number | null;
-  readonly startedAt: string | null;
+  readonly stars: DailyResultRow['stars'];
+  readonly startedAt: DailyResultRow['started_at'];
 };
 
 export async function recordDailyResult(

@@ -13,7 +13,7 @@ test('chess days are of moderate difficulty and are all in the shipped load file
     text
       .split('\n')
       .slice(1)
-      .map((line) => line.split(',') as string[])
+      .map((line) => line.split(','))
       .map((cells) => [
         cells[0] ?? '',
         { moves: (cells[2] ?? '').split(' '), rating: Number(cells[3]) },

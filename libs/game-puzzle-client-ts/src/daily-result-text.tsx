@@ -2,7 +2,7 @@ import type {
   DailyScore,
   DailyStanding,
   DailyStreak,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
 import { plural, t } from '@lingui/core/macro';
 

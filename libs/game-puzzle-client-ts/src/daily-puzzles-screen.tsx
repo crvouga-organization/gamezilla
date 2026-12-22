@@ -1,9 +1,9 @@
-import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
+import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import {
   dailyStanding,
   dailyStreak,
   NO_DAILY_STREAK,
-} from '@libs/game-puzzle-shared-ts/daily-results';
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import { dailyPuzzleIdOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';

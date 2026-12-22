@@ -1,3 +1,4 @@
+import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
 import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -16,6 +17,7 @@ import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
+import { solveStars } from './puzzle-stars';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import {
@@ -24,7 +26,11 @@ import {
   readPuzzleRatingState,
 } from './rating';
 import { puzzleRatingEventId } from './rating-event';
-import { recordDailyResult } from './record-daily-result';
+import {
+  type RecordedPlay,
+  readRecordedMoveRows,
+  recordedPlay,
+} from './recorded-play';
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
 
@@ -71,18 +77,6 @@ type CatalogueLine = {
   readonly playerMoves: readonly string[];
   readonly solves: (actions: readonly string[]) => boolean;
   readonly solverActions: (line: string) => readonly string[];
-};
-
-type RecordedMoveRow = {
-  readonly kind: string | null;
-  readonly uci: string | null;
-  readonly at: string | null;
-};
-
-type RecordedPlay = {
-  readonly moves: readonly string[];
-  readonly hints: number;
-  readonly startedAt: string | null;
 };
 
 export function chessPuzzlePlayerMoves(moves: string): readonly string[] {
@@ -195,50 +189,6 @@ function catalogueLine(
     solverActions: (line) =>
       game === null ? [] : solverActions(game, lineActions(line)),
   };
-}
-
-function readRecordedMoveRows(
-  tx: MutationDb,
-  ownerId: string,
-  puzzleId: string
-): Promise<RecordedMoveRow[]> {
-  return rememberRead(
-    tx,
-    `rate-puzzle:moves:${ownerId}:${puzzleId}`,
-    () =>
-      tx.query(sql<RecordedMoveRow>`
-        SELECT kind, uci, "at"
-        FROM chess_puzzle_interactions
-        WHERE owner_id = ${ownerId}
-          AND puzzle_id = ${puzzleId}
-          AND deleted_at IS NULL
-        ORDER BY activity_order ASC NULLS LAST, id ASC
-      `),
-    isArray<RecordedMoveRow>
-  );
-}
-
-async function recordedPlay(
-  tx: MutationDb,
-  ownerId: string,
-  puzzleId: string
-): Promise<RecordedPlay> {
-  const rows = await readRecordedMoveRows(tx, ownerId, puzzleId);
-  let playStart = -1;
-  for (let index = 0; index < rows.length; index += 1) {
-    if (rows[index]?.kind === PUZZLE_INTERACTION_KIND.started)
-      playStart = index;
-  }
-  const play = playStart < 0 ? rows : rows.slice(playStart + 1);
-  const moves: string[] = [];
-  let hints = 0;
-  for (const row of play) {
-    if (row.kind === PUZZLE_INTERACTION_KIND.usedHint) hints += 1;
-    if (row.kind !== PUZZLE_INTERACTION_KIND.moved) continue;
-    if (row.uci === null || row.uci.length === 0) continue;
-    moves.push(row.uci);
-  }
-  return { moves, hints, startedAt: rows[playStart]?.at ?? null };
 }
 
 function sameMoves(
@@ -563,9 +513,26 @@ async function recordDailyTry(
     moves: null,
     durationMs: null,
     hints: play.hints,
-    stars: null,
+    stars: solved ? solveStars(play.hints) : null,
     startedAt: play.startedAt,
   });
+}
+
+async function recordOutcome(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  args: RatePuzzleAttemptArgs,
+  first: {
+    readonly catalogue: CatalogueLine;
+    readonly recorded: RecordedPlay;
+    readonly at: string;
+  }
+): Promise<boolean> {
+  const { catalogue, recorded, at } = first;
+  const [created] = await Promise.all([
+    insertOutcomeInteraction(ctx, args, catalogue.rating, at),
+    recordDailyTry(ctx, args, recorded, catalogue),
+  ]);
+  return created;
 }
 
 async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
@@ -645,19 +612,13 @@ export const ratePuzzleAttemptMutation = defineMutation({
       if (!shouldInsertOutcome) return;
       await finishWriteWave(
         tx,
-        Promise.all([
-          insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at),
-          recordDailyTry({ tx, env }, args, recorded, catalogue),
-        ])
+        recordOutcome({ tx, env }, args, { catalogue, recorded, at })
       );
       return;
     }
-    const [created] = shouldInsertOutcome
-      ? await Promise.all([
-          insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at),
-          recordDailyTry({ tx, env }, args, recorded, catalogue),
-        ])
-      : [false];
+    const created = shouldInsertOutcome
+      ? await recordOutcome({ tx, env }, args, { catalogue, recorded, at })
+      : false;
     const won = await applyNewRating({ tx, env }, args, {
       catalogue,
       profile,

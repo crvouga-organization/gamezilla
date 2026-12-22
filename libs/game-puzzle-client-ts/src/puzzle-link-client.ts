@@ -1,10 +1,10 @@
-import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
+import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import {
   DAILY_PUZZLE_DAYS_ROUTE,
   DAILY_PUZZLE_ROUTE,
   DAILY_PUZZLES_PATH,
-  PUZZLE_LINK_ROUTE,
-} from '@libs/game-puzzle-shared-ts/puzzle-link';
+} from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
+import { PUZZLE_LINK_ROUTE } from '@libs/game-puzzle-shared-ts/puzzle-link';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import {
   deferredComponent,

@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -11,6 +13,7 @@
         "@libs/friends-client-ts#src",
         "@libs/game-matchmaking-client-ts#src",
         "@libs/game-puzzle-client-ts#src",
+        "@libs/game-puzzle-daily-shared-ts#src",
         "@libs/games-client-ts#src",
         "@libs/notifications-client-ts#src",
         "@libs/observatory-client-ts#src",

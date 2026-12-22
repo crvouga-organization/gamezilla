@@ -1,29 +1,25 @@
 import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
-import { bundledDocumentId } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import {
-  dailyDayOf,
-  dailyPuzzleIdOf,
-  UTC_DAY_MS,
-  utcDayOf,
-} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { dailyDayOf, UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import {
   changeAttemptFor,
   restartAttemptFor,
   startAttemptFor,
 } from './attempt-actions';
-import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
+import {
+  DAILY_GAMES,
+  type DailyGame,
+  dailyRevisionOn,
+  harnessDay,
+} from './daily-puzzle-day';
 import { EXAMPLE_DAILY_PUZZLES } from './example-app-rules';
 
 const FIRST_DAY = dailyDayOf(8);
 const NOON_MS = UTC_DAY_MS / 2;
 const MINUTE_MS = 60_000;
-export const DAILY_GAMES = ['counting', 'other-counting'] as const;
-export type DailyGame = (typeof DAILY_GAMES)[number];
 
 const DAILY_PACK: BundledPuzzlePack = {
   id: 'daily-examples',
@@ -39,34 +35,8 @@ const DAILY_PACK: BundledPuzzlePack = {
   })),
 };
 
-export function harnessDay(s: ContentHarness): number {
-  return utcDayOf(s.session.ports.clock.now());
-}
-
 function moveTo(s: ContentHarness, ms: number): void {
   s.session.scheduler.clock.set(ms);
-}
-
-function dailyPuzzleId(s: ContentHarness, day: number): string {
-  const id = dailyPuzzleIdOf(s.content.daily ?? [], day);
-  if (id === null) throw new Error('The example game has no puzzle that day');
-  return id;
-}
-
-export async function dailyRevisionOn(
-  s: ContentHarness,
-  clientId: string,
-  day: number,
-  game: DailyGame = 'counting'
-) {
-  const documentId = bundledDocumentId(game, dailyPuzzleId(s, day));
-  const library = await readContentLibrary(contentClient(s, clientId).db);
-  const revision = library.revisions.find(
-    (entry) => entry.document_id === documentId
-  );
-  if (revision === undefined)
-    throw new Error('The daily puzzle has not reached this device');
-  return revision;
 }
 
 async function startDaily(
