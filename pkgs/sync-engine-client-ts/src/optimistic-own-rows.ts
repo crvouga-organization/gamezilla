@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { bulk, ident } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk, ident, join } from '@pkgs/sql-root-shared-ts/sql';
 
 import { FRAMEWORK_TABLE_NAMES } from '@pkgs/sync-engine-shared-ts/framework-server-ddl';
 import {
@@ -76,6 +76,30 @@ export async function recordOptimisticOwnRows(
     tx,
     buildOptimisticOwnRowStatements(tx, mutationId, capture, nowIso)
   );
+}
+
+export function buildClearOptimisticRowsStatements(
+  mutationIds: readonly string[],
+  nowIso: string
+): readonly Sql<unknown>[] {
+  if (mutationIds.length === 0) return [];
+  const statements: Sql<unknown>[] = [];
+  const chunkSize = Math.max(2, MAX_SQLITE_VARS - 2);
+  assert.positiveInteger(
+    chunkSize,
+    'optimistic row clear chunk size must be positive'
+  );
+  const chunkCount = Math.ceil(mutationIds.length / chunkSize);
+  for (let index = 0; index < chunkCount; index += 1) {
+    const chunk = mutationIds.slice(index * chunkSize, (index + 1) * chunkSize);
+    statements.push(sql`
+      UPDATE ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
+      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+      WHERE mutation_id IN (${join(chunk.map((id) => sql`${id}`))})
+        AND deleted_at IS NULL
+    `);
+  }
+  return statements;
 }
 
 export async function clearOptimisticRowsForMutation(

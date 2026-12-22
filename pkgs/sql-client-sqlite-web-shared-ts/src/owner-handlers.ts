@@ -144,10 +144,17 @@ function lookupStmt(
   return stmt;
 }
 
+function isForegroundBeginTx(payload: unknown): boolean {
+  return hasField(payload, 'priority') && payload.priority === 'foreground';
+}
+
 async function handleBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
+  const lane: OwnerLane = isForegroundBeginTx(request.payload)
+    ? 'foreground-transaction'
+    : 'transaction';
   const result = await new Promise<{ txId: string; supportsRunBatch?: true }>(
     (resolveBegin, rejectBegin) => {
       void deps
@@ -186,7 +193,7 @@ async function handleBeginTx(
             rejectBegin(error);
             throw error;
           }
-        }, 'transaction')
+        }, lane)
         .catch(rejectBegin);
     }
   );

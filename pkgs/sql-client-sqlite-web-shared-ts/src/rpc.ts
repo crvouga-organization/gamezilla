@@ -72,7 +72,7 @@ type OpPayloadMap = {
   stmtQuery: { readonly stmtId: string; readonly params: readonly Value[] };
   stmtRun: { readonly stmtId: string; readonly params: readonly Value[] };
   finalize: { readonly stmtId: string };
-  beginTx: Record<string, never>;
+  beginTx: { readonly priority?: 'foreground' };
   txQuery: { readonly txId: string; readonly sql: SqlWire };
   txRun: { readonly txId: string; readonly sql: SqlWire };
   txRunBatch: {

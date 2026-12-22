@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
 import { choosePuzzleContentDraftMutation } from '@libs/game-puzzle-shared-ts/choose-content-draft-mutation';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
+import { createPuzzleFromPackMutation } from '@libs/game-puzzle-shared-ts/create-pack-puzzle-mutation';
 import { publishPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/publish-content-mutation';
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { ratePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/rate-puzzle-attempt-mutation';
 import { PUZZLE_SCORE_PERMILLE } from '@libs/game-puzzle-shared-ts/rating';
+import { withdrawPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/withdraw-content-mutation';
 import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
@@ -319,6 +321,66 @@ test('client-side choosePuzzleContentDraft and publishPuzzleContent coalesce int
       status: 'published',
       published_revision_id: 'draft-2',
     });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('client-side withdrawPuzzleContent and createPuzzleFromPack coalesce into at most 2 waves without LocalWriteReplay', async () => {
+  const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
+  const env: MutationEnv = {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'dev-1',
+    isAnon: false,
+    now: () => new Date('2026-12-20T00:01:00.000Z'),
+    createId: () => 'id-1',
+    contentRules: createAppModeration(SHIPPED_TEAM_RULES),
+  };
+  try {
+    await seedAuthoringDrafts(db);
+    expect(
+      await runCoalesced(db, env, (tx, coalescedEnv) =>
+        withdrawPuzzleContentMutation.run(
+          { tx, env: coalescedEnv },
+          { documentId: 'doc-1' }
+        )
+      )
+    ).toBeLessThanOrEqual(2);
+
+    await db.run(sql`
+      INSERT INTO puzzle_content_documents
+        (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status)
+      VALUES (${'pack-1'}, ${'alice'}, ${'counter'}, ${'pack'}, ${'pack-draft-1'}, ${null}, ${0}, ${'draft'})
+    `);
+    await db.run(sql`
+      INSERT INTO puzzle_content_drafts
+        (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
+          validation_status, validation_issues, validation_solution)
+      VALUES (${'pack-draft-1'}, ${'pack-1'}, ${'alice'}, ${null}, ${'Pack 1'}, ${''}, ${'easy'}, ${'{"items":[]}'}, ${false},
+        ${'unchecked'}, ${'[]'}, ${null})
+    `);
+
+    expect(
+      await runCoalesced(db, env, (tx, coalescedEnv) =>
+        createPuzzleFromPackMutation(CATALOG).run(
+          { tx, env: coalescedEnv },
+          {
+            packId: 'pack-1',
+            parentId: 'pack-draft-1',
+            packDraftId: 'pack-draft-2',
+            puzzleId: 'pack-puzzle-1',
+            puzzleDraftId: 'pack-puzzle-draft-1',
+            body: {
+              title: 'Added puzzle',
+              description: '',
+              difficulty: 'easy',
+              definition: 'def-pack',
+            },
+          }
+        )
+      )
+    ).toBeLessThanOrEqual(2);
   } finally {
     await db.disconnect();
   }

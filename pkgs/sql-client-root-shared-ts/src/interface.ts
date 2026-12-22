@@ -17,7 +17,8 @@ export interface PreparedStatement<
 export type SqlTransactionMode =
   | 'read-only-snapshot'
   | 'read-committed'
-  | 'serializable-pipelined-begin';
+  | 'serializable-pipelined-begin'
+  | 'foreground-local-write';
 
 export interface SqlClient {
   connect(): Promise<void>;

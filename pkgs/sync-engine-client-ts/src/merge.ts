@@ -9,6 +9,7 @@ import type {
   SqlClient,
   SqlTx,
 } from '@pkgs/sql-client-root-shared-ts/interface';
+import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationEnv,
@@ -122,17 +123,6 @@ export async function touchScopeMeta(
   now: () => Date
 ): Promise<void> {
   const nowIso = now().toISOString();
-  const updated = await tx.run(sql`
-    UPDATE sync_engine_scope_meta SET
-      last_checkpoint = ${input.checkpoint},
-      last_hash = ${input.hash},
-      last_active_at = ${nowIso},
-      updated_at = ${nowIso},
-      deleted_at = NULL
-    WHERE id = ${input.scopeHash}
-  `);
-  if (updated.changes > 0) return;
-
   await tx.run(sql`
     INSERT INTO sync_engine_scope_meta (
       id, scope_hash, last_active_at, last_checkpoint, last_hash,
@@ -148,6 +138,12 @@ export async function touchScopeMeta(
       ${nowIso},
       ${null}
     )
+    ON CONFLICT (id) DO UPDATE SET
+      last_checkpoint = excluded.last_checkpoint,
+      last_hash = excluded.last_hash,
+      last_active_at = excluded.last_active_at,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
   `);
 }
 
@@ -465,8 +461,11 @@ export async function applyResultSnapshot(
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
       if (!input.isCurrent()) return;
-      if (await isStale(tx, input.scopeHash, input.checkpoint)) return;
-      const stored = await readSnapshotRow(tx, input.scopeHash);
+      const [stale, stored] = await Promise.all([
+        isStale(tx, input.scopeHash, input.checkpoint),
+        readSnapshotRow(tx, input.scopeHash),
+      ]);
+      if (stale) return;
       if (
         stored?.checkpoint != null &&
         compareCheckpoint(input.checkpoint, stored.checkpoint) <= 0
@@ -482,8 +481,10 @@ export async function applyResultSnapshot(
         result: input.result,
         validatedAt: nowIso,
       });
-      await upsertSnapshot(tx, write, nowIso);
-      await touchScopeMeta(tx, input, deps.env.now);
+      await Promise.all([
+        upsertSnapshot(tx, write, nowIso),
+        touchScopeMeta(tx, input, deps.env.now),
+      ]);
       await evictRetainedResults(tx, input.pinned(), input.limits);
       applied = true;
     });
@@ -506,20 +507,24 @@ export async function denyScope(
       bindTxToDb(tx, deps.db);
       const existing = await readSnapshotRow(tx, args.scopeHash);
       if (existing?.state === 'denied') return;
-      await upsertSnapshot(
-        tx,
-        deniedSnapshotWrite({
-          scope: args.scopeHash,
-          queryName: args.queryName,
-          kind: args.kind,
-        }),
-        nowIso
-      );
-      await tx.run(sql`
-        UPDATE sync_engine_scope_meta
-        SET deleted_at = ${nowIso}, updated_at = ${nowIso}
-        WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
-      `);
+      const writes = Promise.all([
+        upsertSnapshot(
+          tx,
+          deniedSnapshotWrite({
+            scope: args.scopeHash,
+            queryName: args.queryName,
+            kind: args.kind,
+          }),
+          nowIso
+        ),
+        tx.run(sql`
+          UPDATE sync_engine_scope_meta
+          SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+          WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
+        `),
+      ]);
+      schedulePipelinedCommit(tx);
+      await writes;
     });
     deps.bus.emit(SNAPSHOT_TABLES);
   });

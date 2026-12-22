@@ -1,4 +1,8 @@
-export type OwnerLane = 'read' | 'bookkeeping' | 'transaction';
+export type OwnerLane =
+  | 'read'
+  | 'bookkeeping'
+  | 'transaction'
+  | 'foreground-transaction';
 
 export type RunExclusive = <T>(
   fn: () => Promise<T>,
@@ -29,12 +33,31 @@ type Job = {
   readonly run: () => Promise<void>;
 };
 
+function canOvertake(
+  incoming: OwnerLane | undefined,
+  ahead: OwnerLane | undefined
+): boolean {
+  if (incoming === 'foreground-transaction') {
+    return (
+      ahead === 'read' || ahead === 'bookkeeping' || ahead === 'transaction'
+    );
+  }
+  if (incoming === 'transaction') {
+    return ahead === 'read' || ahead === 'bookkeeping';
+  }
+  return false;
+}
+
 function enqueue(waiting: Job[], job: Job): void {
   let at = waiting.length;
-  if (job.lane === 'transaction') {
+  if (job.lane === 'transaction' || job.lane === 'foreground-transaction') {
     for (const ahead of waiting.toReversed()) {
-      const passable = ahead.lane === 'read' || ahead.lane === 'bookkeeping';
-      if (!passable || ahead.overtaken >= MAX_OVERTAKES) break;
+      if (
+        !canOvertake(job.lane, ahead.lane) ||
+        ahead.overtaken >= MAX_OVERTAKES
+      ) {
+        break;
+      }
       ahead.overtaken += 1;
       at -= 1;
     }

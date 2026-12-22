@@ -12,10 +12,17 @@ import {
   openConformanceDb,
   seedAccess,
 } from '@libs/permissions-shared-ts/world';
+import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import {
+  createPredictedWriteSlot,
+  predictedWriteRows,
+} from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { wrapMutationDbWithFallback } from '@pkgs/sync-engine-shared-ts/write-capture';
 
 async function fixture() {
   const db = await openConformanceDb(BILLING_TABLES);
@@ -171,6 +178,61 @@ test('changing feedback dates it to the change, so reports by time see it', asyn
     );
     expect(row?.reason).toBe('low usage');
     expect(Date.parse(String(row?.updated_at))).toBe(CASE_NOW_MS + 86_400_000);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('shareCancellationFeedback coalesces into at most 2 waves without LocalWriteReplay', async () => {
+  const { db, env } = await fixture();
+  const clientEnv = { ...env, coalescedLocalWrite: true };
+  try {
+    let inFlight = 0;
+    let waves = 0;
+    const pendingWrites: Array<() => Promise<void>> = [];
+    const track = async <T>(exec: () => Promise<T>): Promise<T> => {
+      if (inFlight === 0) waves += 1;
+      inFlight += 1;
+      await new Promise((resolve) => setImmediate(resolve));
+      try {
+        return await exec();
+      } finally {
+        inFlight -= 1;
+      }
+    };
+    const coalesced: SqlTx = {
+      query: (query) => {
+        if (
+          /^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(query.sql.trimStart())
+        ) {
+          const slot = createPredictedWriteSlot();
+          pendingWrites.push(async () => {
+            slot.posted = true;
+            const rows = await db.query(query);
+            slot.real = rows;
+            for (const follow of slot.follows) follow(rows);
+            slot.resolveReady(rows);
+          });
+          return Promise.resolve(predictedWriteRows(slot));
+        }
+        return track(() => db.query(query));
+      },
+      run: (query) => track(() => db.run(query)),
+    };
+    const scoped = attachRequestReadScope(coalesced);
+    const wrapped = wrapMutationDbWithFallback(scoped, clientEnv, () => {
+      throw new Error('AST fallback must not run during cancellation feedback');
+    });
+    await shareCancellationFeedbackMutation.run(
+      { tx: wrapped.tx, env: clientEnv },
+      { subscriptionId: 'mine', reason: 'price', comment: 'too pricey' }
+    );
+    if (pendingWrites.length > 0) {
+      await track(async () => {
+        for (const write of pendingWrites) await write();
+      });
+    }
+    expect(waves).toBeLessThanOrEqual(2);
   } finally {
     await db.disconnect();
   }
