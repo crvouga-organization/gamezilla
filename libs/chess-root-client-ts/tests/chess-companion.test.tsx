@@ -20,10 +20,10 @@ i18n.loadAndActivate({ locale: 'en', messages: {} });
 
 const SCHOLARS_MATE = ['e2e4', 'e7e5', 'f1c4', 'b8c6', 'd1h5', 'g8f6', 'h5f7'];
 
-function reviewed(
+function readReview(
   actions: readonly string[],
   viewer: GameSide | null,
-  from = 0
+  from: number
 ): MoveVerdict[] {
   const reviewer = chessCompanion.review({
     moves: chessStoryMoves(actions),
@@ -35,6 +35,21 @@ function reviewed(
     const verdict = reviewer.next();
     if (verdict !== null) verdicts.push(verdict);
   }
+  return verdicts;
+}
+
+const reviews = new Map<string, readonly MoveVerdict[]>();
+
+function reviewed(
+  actions: readonly string[],
+  viewer: GameSide | null,
+  from = 0
+): readonly MoveVerdict[] {
+  const key = JSON.stringify([actions, viewer, from]);
+  const known = reviews.get(key);
+  if (known !== undefined) return known;
+  const verdicts = readReview(actions, viewer, from);
+  reviews.set(key, verdicts);
   return verdicts;
 }
 
