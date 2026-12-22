@@ -1,0 +1,328 @@
+{
+  "id": "unblock-me",
+  "name": "Unblock Me",
+  "url": "https://kiragames.com/",
+  "summary": "A sliding block puzzle app with a very large numbered library, an on board tutorial, and hints and advertisement removal for sale.",
+  "category": "native-app",
+  "games": ["sokoban"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 2,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "Close to Sokoban in pack selection and move scoring."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Thumbnails in the puzzle list show each starting layout before opening it.",
+    "The tutorial outlines the next move directly on the real board."
+  ],
+  "weaknesses": [
+    "Hints are metered and sold, and the free app carries advertising.",
+    "The captured puzzle list shows only numbers and thumbnails, with no difficulty or progress mark."
+  ],
+  "evidence": [
+    {
+      "id": "unblock-me.owner.choose-puzzle-1",
+      "title": "choose puzzle 1",
+      "description": "Numbered puzzle list on an iPhone, eleven rows from 1201 to 1211, each with a miniature of the starting layout showing the red block, with four page dots and a back button. No completion or rating marks appear on these rows.",
+      "url": "",
+      "capturedAt": "2026-11-27",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "sokoban",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/unblockme-choose-puzzle-1.png",
+        "sha256": "edafa37a4baf8033283ed359ffdaae0f5c5648865ba98f8fc6c7b55a808f3108",
+        "dhash": "c8c2c2c2c8c2c2c8"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "unblock-me.owner.play-puzzle-1",
+      "title": "play puzzle 1",
+      "description": "Tutorial board: wooden blocks with one red block, exit arrows on the right wall, a bracket outlining where to slide next, and pause, hint, undo and restart buttons; undo and restart are dimmed before the first move.",
+      "url": "",
+      "capturedAt": "2026-11-27",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/unblockme-play-puzzle-1.png",
+        "sha256": "52ede9830307c9fd917e1e3ba73dac9c8bf44e3a2b1f21f6a94aec36d17e25c2",
+        "dhash": "887159793b3b25de"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "unblock-me.store.listing",
+      "title": "App Store description",
+      "description": "The publisher lists more than 18,000 puzzles, relax and challenge modes, tutorials, daily rewards of free hints, free seasonal themes, offline play with later progress sync, and a separate premium app.",
+      "url": "https://apps.apple.com/us/app/unblock-me/id315019111",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "unblock-me.store.purchases",
+      "title": "App Store in app purchases",
+      "description": "The store page lists advertising and in app purchases: remove ads at 0.99 and hint bundles from 0.99 to 18.99 US dollars.",
+      "url": "https://apps.apple.com/us/app/unblock-me/id315019111",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "unblock-me.puzzle-library.sokoban",
+      "feature": "puzzle-library",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Puzzles are numbered rows with a thumbnail of each starting position, split over pages; the publisher states more than 18,000 puzzles.",
+      "quality": {
+        "rating": 4,
+        "reason": "The thumbnail lets a player recognise and judge a puzzle before opening it."
+      },
+      "verification": "verified",
+      "evidence": [
+        "unblock-me.owner.choose-puzzle-1",
+        "unblock-me.store.listing"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The first puzzle is a tutorial on the real board, outlining the slot the next block should move into and marking the exit with arrows.",
+      "quality": {
+        "rating": 4,
+        "reason": "The next move is shown in place on the board, with no text to read."
+      },
+      "verification": "verified",
+      "evidence": ["unblock-me.owner.play-puzzle-1"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Undo and restart buttons sit beside pause and hint under the board and are dimmed until a move exists.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["unblock-me.owner.play-puzzle-1"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.puzzle-hints.sokoban",
+      "feature": "puzzle-hints",
+      "game": "sokoban",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A hint button is on the board. Daily rewards give free hints and more are sold in bundles from 0.99 to 18.99 US dollars.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "unblock-me.owner.play-puzzle-1",
+        "unblock-me.store.purchases",
+        "unblock-me.store.listing"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["What a hint reveals was not observed."],
+      "history": []
+    },
+    {
+      "id": "unblock-me.puzzle-modes.sokoban",
+      "feature": "puzzle-modes",
+      "game": "sokoban",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher states relax and challenge modes.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher states that the game is playable offline and syncs progress once online.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Free seasonal and festive themes are stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Removing advertising costs 0.99 US dollars, hints are sold in bundles, and a separate premium app is offered at 0.99.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.store.purchases", "unblock-me.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The store page declares advertising. Neither owner capture shows an advertisement.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.purchases",
+        "unblock-me.owner.play-puzzle-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["Placement and frequency were not observed."],
+      "history": []
+    },
+    {
+      "id": "unblock-me.solution-scoring.sokoban",
+      "feature": "solution-scoring",
+      "game": "sokoban",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "Neither capture shows stars, a move count or a best score, so how solutions are compared is not established.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "unblock-me.owner.choose-puzzle-1",
+        "unblock-me.owner.play-puzzle-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "unblock-me.flow.tutorial",
+      "journey": "first-game-as-guest",
+      "title": "Learn on a guided board",
+      "objective": "Understand sliding to free the red block",
+      "game": "sokoban",
+      "features": ["rules-teaching"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Open the tutorial puzzle",
+          "result": "A bracket outlines the target slot and arrows mark the exit",
+          "evidence": ["unblock-me.owner.play-puzzle-1"]
+        }
+      ],
+      "branches": [],
+      "completion": "Not captured past the first guided move.",
+      "recovery": [],
+      "strengths": ["Teaching happens on the playable board."],
+      "friction": [],
+      "verification": "verified",
+      "evidence": ["unblock-me.owner.play-puzzle-1"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Derived from one owner screenshot."]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "unblock-me.gap.completion",
+      "subject": "Completion screen, scoring and paywall moments",
+      "reason": "native-app-only",
+      "detail": "The product ships as store apps, so nothing beyond the two owner captures could be used.",
+      "features": [
+        "solution-scoring",
+        "puzzle-completion-feedback",
+        "paywall-timing"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

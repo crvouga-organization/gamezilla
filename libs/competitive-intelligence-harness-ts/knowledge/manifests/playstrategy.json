@@ -1,0 +1,837 @@
+{
+  "competitor": "playstrategy",
+  "mask": [
+    ".user-link:visible",
+    ".mchat__messages",
+    ".lobby__chat",
+    ".tv-channel .champion",
+    ".crosstable",
+    ".game__meta__infos + .game__meta__players .player",
+    ".puzzle__side__metas .players",
+    ".tournament-winners .user-link"
+  ],
+  "journeys": [
+    {
+      "id": "play-computer-desktop",
+      "title": "Play a computer game, resign and review",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "game-setup-options",
+        "clock-options",
+        "draw-resign-abort",
+        "rematch",
+        "reconnect-recovery",
+        "replay-viewer",
+        "game-analysis",
+        "legal-move-guidance",
+        "guest-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "selector": "a.config_game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Start a game dialog",
+          "screen": "game-setup",
+          "describes": "One dialog summarises every choice as a row (game family, variant, clock, side, rated or casual, opponent); each row opens in place while the others stay collapsed, and one button starts."
+        },
+        {
+          "do": "click",
+          "text": "Opponent",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "opponents",
+          "title": "Opponent choices and computer levels",
+          "screen": "game-setup",
+          "describes": "The opponent row offers lobby, friend or bot; bots are grouped by engine as numbered levels, with levels and engines that cannot play the chosen game greyed out instead of hidden."
+        },
+        {
+          "do": "click",
+          "selector": "label[for=\"sf_bot_stockfish-level3\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".time_mode_defaults"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "clock",
+          "title": "Clock presets",
+          "screen": "game-setup",
+          "describes": "The clock row opens into presets for 1+0, 3+2, 10+5 and 20+10 plus a custom control; the 2-day preset is greyed out against a bot."
+        },
+        {
+          "do": "click",
+          "selector": "label[for=sf_timeModeDefaults_rapid]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".playerIndex"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": "label[for=sf_playerIndex_p1]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".submit_button"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "New game against the computer",
+          "screen": "board",
+          "describes": "The game opens straight on the board with both clocks, a line saying which colour is yours and that it is your turn, and abort, draw and resign controls; no sign-in is asked."
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.5625,
+            "y": 0.8125
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "legal-moves",
+          "title": "Legal move dots",
+          "screen": "board",
+          "describes": "Selecting a piece marks its legal destinations with dots before anything is committed."
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.5625,
+            "y": 0.5625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.8125,
+            "y": 0.9375
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.6875,
+            "y": 0.6875
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.6875,
+            "y": 0.9375
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.3125,
+            "y": 0.5625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "midgame",
+          "title": "Three moves in",
+          "screen": "board",
+          "describes": "The reply arrives within seconds, the move list sits between the two clocks, the last move is tinted and the clocks read 10:00."
+        },
+        {
+          "do": "remember",
+          "as": "game",
+          "from": "url"
+        },
+        {
+          "do": "goto",
+          "url": "{game}"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "reload",
+          "title": "Same game after a reload",
+          "screen": "board",
+          "describes": "Reloading the game address restores the same position, move list and clocks for the anonymous player."
+        },
+        {
+          "do": "click",
+          "selector": ".rcontrols .resign"
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "do": "capture",
+          "id": "resign-confirm",
+          "title": "Resign asks for confirmation",
+          "screen": "board",
+          "describes": "The first press on resign swaps the flag for a confirm and cancel pair in the same place, so no dialog covers the board."
+        },
+        {
+          "do": "click",
+          "selector": ".act-confirm .yes"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Result after resigning",
+          "screen": "result",
+          "describes": "The result is written beside the move list and in the game card, the board stays visible, and rematch is the large primary button above the analysis board link."
+        },
+        {
+          "do": "click",
+          "selector": ".rcontrols .rematch, .follow-up .rematch"
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "capture",
+          "id": "rematch",
+          "title": "Rematch against a bot stalls",
+          "screen": "board",
+          "describes": "Twelve seconds after pressing rematch against a bot the button is still a spinner: no new game starts and no message explains why."
+        },
+        {
+          "do": "goto",
+          "url": "{game}/p1"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "analysis",
+          "title": "Review of the finished game",
+          "screen": "review",
+          "describes": "The finished game opens as an analysis board with a clickable move list, an engine switch that runs in the browser, and tabs for computer analysis, move times and notation."
+        },
+        {
+          "do": "click",
+          "text": "Request a computer analysis",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "analysis-request",
+          "title": "Computer analysis requested while signed out",
+          "screen": "review",
+          "describes": "Eight seconds after an anonymous visitor presses the request button the page is unchanged: no result, progress indicator or explanation appears."
+        }
+      ]
+    },
+    {
+      "id": "play-computer-phone",
+      "title": "Play the computer on a phone",
+      "game": "chess",
+      "features": [
+        "phone-layout",
+        "computer-opponent",
+        "board-direct-manipulation"
+      ],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Phone lobby",
+          "screen": "home",
+          "describes": "At phone width the lobby leads with a grid of quick pairing presets, with the menu behind a hamburger."
+        },
+        {
+          "do": "click",
+          "selector": "a.config_game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Opponent",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Opponent picker on a phone",
+          "screen": "game-setup",
+          "describes": "The same setup dialog fills the phone screen, with opponent type as three large tiles and bot levels as numbered keys."
+        },
+        {
+          "do": "click",
+          "selector": "label[for=\"sf_bot_stockfish-level1\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".playerIndex"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": "label[for=sf_playerIndex_p1]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".submit_button"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.4375,
+            "y": 0.8125
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.4375,
+            "y": 0.5625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.3125,
+            "y": 0.8125
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "cg-board",
+          "at": {
+            "x": 0.3125,
+            "y": 0.5625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Game in progress on a phone",
+          "screen": "board",
+          "describes": "The board takes the full width with each side's clock next to it and move controls close by; two moves and the bot's replies have been played by tapping piece then square."
+        }
+      ]
+    },
+    {
+      "id": "blind-mode-desktop",
+      "title": "Play in the accessibility blind mode",
+      "game": "chess",
+      "features": ["screen-reader-play", "keyboard-play", "computer-opponent"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "a.config_game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Opponent",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": "label[for=\"sf_bot_stockfish-level1\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".playerIndex"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": "label[for=sf_playerIndex_p1]"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "selector": ".submit_button"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "fill",
+          "selector": "main input[type=text], main input.move, .blind-content input",
+          "value": "e4"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "game",
+          "title": "Text version of a game",
+          "screen": "board",
+          "describes": "After the first hidden link on the page enables blind mode, the game is a structured document: clock, move list, pieces listed by square, last move, a text move input and draw and resign buttons; a move typed as e4 was played and answered."
+        }
+      ]
+    },
+    {
+      "id": "puzzle-desktop",
+      "title": "Solve and finish a puzzle",
+      "game": "chess",
+      "features": [
+        "puzzle-library",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "rules-teaching"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/training"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "puzzle",
+          "title": "Puzzle before the solution is offered",
+          "screen": "puzzle",
+          "describes": "A puzzle loads with no account: the last move of the source game is highlighted, the rating is hidden, and a view-the-solution link appears after a few seconds."
+        },
+        {
+          "do": "click",
+          "text": "View the solution",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "solved",
+          "title": "Puzzle complete",
+          "screen": "puzzle-result",
+          "describes": "Showing the solution plays it on the board, reveals the puzzle rating and theme, adds a result chip under the board and puts a large continue button where the prompt was."
+        },
+        {
+          "do": "click",
+          "text": "Continue training",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "next",
+          "title": "Next puzzle",
+          "screen": "puzzle",
+          "describes": "Continue loads another puzzle in place and keeps a row of chips for the earlier attempts in the session."
+        }
+      ]
+    },
+    {
+      "id": "watch-tv",
+      "title": "Watch a live game",
+      "game": null,
+      "features": ["live-spectating"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/tv"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "tv",
+          "title": "Live TV",
+          "screen": "watch",
+          "describes": "The watch screen follows one live game at full size with clocks and moves and a channel list by game family."
+        }
+      ]
+    },
+    {
+      "id": "tournaments",
+      "title": "Browse tournaments",
+      "game": null,
+      "features": ["scheduled-tournaments"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/tournament"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "schedule",
+          "title": "Tournament timeline",
+          "screen": "tournament",
+          "describes": "Events are laid on a horizontal timeline with a marker for now and colour keys for series, followed by a list of finished events; all of it is readable signed out."
+        }
+      ]
+    },
+    {
+      "id": "leaderboard",
+      "title": "Browse rankings",
+      "game": null,
+      "features": ["leaderboards", "skill-rating"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/player"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "leaderboard",
+          "title": "Leaderboard",
+          "screen": "social",
+          "describes": "A rankings page shows online players with their ratings and a top-ten card for each game and clock speed."
+        }
+      ]
+    },
+    {
+      "id": "preferences",
+      "title": "Change appearance and sound",
+      "game": null,
+      "features": [
+        "board-appearance",
+        "sound-and-haptics",
+        "dark-appearance",
+        "language-support"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/analysis"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "selector": ".dasher .toggle"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Settings menu",
+          "screen": "settings",
+          "describes": "The gear menu opens without an account and lists language, sound, background, colour theme, board theme, piece set and zen mode."
+        },
+        {
+          "do": "click",
+          "text": "Board theme",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "board-themes",
+          "title": "Board theme picker",
+          "screen": "settings",
+          "describes": "Board themes are a grid of swatches per game family, shown beside the board with the current one highlighted."
+        },
+        {
+          "do": "click",
+          "selector": "#dasher_app .head"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "text": "Background",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Dark",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "dark",
+          "title": "Dark background",
+          "screen": "settings",
+          "describes": "The background choice offers light, dark and transparent options and switches the whole page at once."
+        },
+        {
+          "do": "click",
+          "selector": "#dasher_app .head"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "text": "Sound",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "sound",
+          "title": "Sound settings",
+          "screen": "settings",
+          "describes": "Sound is a volume control plus a list of named sound sets, including silent."
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "title": "Open a missing page",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playstrategy.org/no-such-page-xyz"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "page",
+          "title": "Missing page",
+          "screen": "error",
+          "describes": "An unknown address returns a blank white page with only the words not found, with no site header or way back."
+        }
+      ]
+    }
+  ]
+}

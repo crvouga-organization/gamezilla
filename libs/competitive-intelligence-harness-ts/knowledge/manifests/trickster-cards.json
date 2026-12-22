@@ -1,0 +1,182 @@
+{
+  "competitor": "trickster-cards",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "guest-entry-desktop",
+      "title": "From the home page to the first guest gate",
+      "game": "hearts",
+      "features": [
+        "guest-play",
+        "time-to-first-move",
+        "computer-opponent",
+        "hearts-rule-options"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.trickstercards.com/game/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Trick-taking game picker",
+          "screen": "catalog",
+          "describes": "Nine trick-taking games are offered as large tiles, with a menu button and a Sign In link and nothing to fill in yet."
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.398,
+            "y": 0.561
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "modes",
+          "title": "Hearts play modes",
+          "screen": "game-home",
+          "describes": "Hearts offers four modes: Play joins a running game, Join creates or joins a game with friends and is badged with a video camera, Practice plays the computer and Compete plays full games."
+        },
+        {
+          "do": "click",
+          "selector": "#play-practice"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "practice-presets",
+          "title": "Practice presets with rules summarised",
+          "screen": "game-setup",
+          "describes": "Practice offers two ready presets, each summarised in one line with the target score, queen value, pass rotation and moon scoring, plus a More Games / Rules row."
+        },
+        {
+          "do": "click",
+          "selector": "#create-practice-game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "rules-scoring",
+          "title": "House rule options, scoring",
+          "screen": "game-setup",
+          "describes": "A rules page sets a score target or hand count, solo or team, three to six seats, the queen's value, a negative jack of diamonds and three ways to score shooting the moon."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "rules-play",
+          "title": "House rule options, play and limits",
+          "screen": "game-setup",
+          "describes": "Further down the same page are pass patterns, first-lead and point-dumping rules, review of the last deal, bot suggestions, showing all hands and timers for passing and playing."
+        }
+      ]
+    },
+    {
+      "id": "guest-gate-desktop",
+      "title": "Guest details asked before a practice deal",
+      "game": "hearts",
+      "features": ["guest-play", "onboarding-guidance"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.trickstercards.com/game/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.398,
+            "y": 0.561
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "selector": "#play-practice"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.5,
+            "y": 0.416
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "guest-details",
+          "title": "Name, suggestions and terms before playing",
+          "screen": "sign-in",
+          "describes": "Even a practice game against the computer first asks a guest for a public name, whether to show play suggestions, and acceptance of age, terms, privacy and cookies; sign-up with a bonus is offered below."
+        }
+      ]
+    },
+    {
+      "id": "guest-entry-phone",
+      "title": "Hearts modes on a phone",
+      "game": "hearts",
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.trickstercards.com/game/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Phone game picker",
+          "screen": "catalog",
+          "describes": "On a phone the same nine game tiles reflow to fit the width with the menu and Sign In kept at the top."
+        }
+      ]
+    }
+  ]
+}

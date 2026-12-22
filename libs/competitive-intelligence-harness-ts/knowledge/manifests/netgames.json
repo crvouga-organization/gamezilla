@@ -1,0 +1,252 @@
+{
+  "competitor": "netgames",
+  "mask": [],
+  "volatile": ["^heading: [A-Z]{4}$"],
+  "journeys": [
+    {
+      "id": "party-on-phones",
+      "title": "Host a room and play with three phones",
+      "game": null,
+      "features": [
+        "guest-play",
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "room-presence",
+        "waiting-experience",
+        "reconnect-recovery",
+        "phone-layout",
+        "ad-interruption",
+        "onboarding-guidance"
+      ],
+      "viewport": "phone",
+      "actors": ["host", "friend", "third"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://netgames.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone landing",
+          "screen": "landing",
+          "describes": "A stack of seven game cards with player count and tags, a large join a game button pinned to the bottom and a donation line at the top."
+        },
+        {
+          "do": "goto",
+          "url": "https://netgames.io/games/spyfall/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "game-page",
+          "title": "Game page",
+          "screen": "game-home",
+          "describes": "One paragraph explains the game, with new game and join game as two large bottom buttons."
+        },
+        {
+          "do": "click",
+          "text": "New Game",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url"
+        },
+        {
+          "do": "capture",
+          "id": "name",
+          "title": "Name is the only question",
+          "screen": "room",
+          "describes": "After new game the only question is a name, with a single save button in thumb reach."
+        },
+        {
+          "do": "fill",
+          "selector": "input:visible",
+          "value": "Maple",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": "a:visible:text-is('Save'), button:visible:text-is('Save')",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "https://netgames.io/",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "text": "Join a game",
+          "nth": 1,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "join-code",
+          "title": "Join by code",
+          "screen": "room",
+          "describes": "Join a game asks for the four-letter code the host reads out, with join and back at the bottom and a community invite for people without a group.",
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "{room}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "input:visible",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "a:visible:text-is('Save'), button:visible:text-is('Save')",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "{room}",
+          "actor": "third"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "third"
+        },
+        {
+          "do": "fill",
+          "selector": "input:visible",
+          "value": "Cedar",
+          "actor": "third"
+        },
+        {
+          "do": "click",
+          "selector": "a:visible:text-is('Save'), button:visible:text-is('Save')",
+          "actor": "third"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "third"
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Host lobby",
+          "screen": "room",
+          "describes": "The lobby shows the four-letter code in large type with a memorable phrase made from its letters, a numbered player list updating live, and leave and start buttons."
+        },
+        {
+          "do": "capture",
+          "id": "guest-lobby",
+          "title": "Guest lobby",
+          "screen": "room",
+          "describes": "A guest sees the same code and list with their own name highlighted and only a leave button, so only the host can start.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "text": "Start Game",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "reveal",
+          "title": "Hidden role card",
+          "screen": "board",
+          "describes": "Every phone shows a covered card that must be slid up to reveal the secret role, so a screen can sit on the table without giving it away.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "#identify a:has-text('OK')",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": "#identify a:has-text('OK')",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "#identify a:has-text('OK')",
+          "actor": "third"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "round",
+          "title": "Round timer and options",
+          "screen": "board",
+          "describes": "The round shows a three minute countdown above the list of possible locations in two columns."
+        },
+        {
+          "do": "goto",
+          "actor": "friend",
+          "url": "{room}"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "rejoin",
+          "title": "After reloading mid-round",
+          "screen": "board",
+          "describes": "Reloading the room address mid-round returns straight to the running countdown and location list without asking for a name again.",
+          "actor": "friend"
+        }
+      ]
+    }
+  ]
+}

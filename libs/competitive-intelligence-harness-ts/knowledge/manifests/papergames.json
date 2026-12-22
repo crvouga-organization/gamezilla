@@ -1,0 +1,1143 @@
+{
+  "competitor": "papergames",
+  "mask": [".leaderboard", "app-tournament-leaderboard"],
+  "journeys": [
+    {
+      "id": "robot-connect-four",
+      "title": "Play Connect 4 against the robot as a guest",
+      "game": "connect-four",
+      "features": ["computer-opponent", "guest-play", "draw-resign-abort"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "nickname",
+          "title": "Nickname prompt",
+          "screen": "game-setup",
+          "describes": "Nickname dialog that appears on the first press of a play button; a name is the only thing asked before the game starts."
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Robot game start",
+          "screen": "board",
+          "describes": "Robot game just started: the robot opponent named Paper Man, four-minute clocks, its first disc marked with a dot and an Abort game button."
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-3",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-5",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Robot game in progress",
+          "screen": "board",
+          "describes": "Several turns in: the last move has a dot, the hovered column is shaded with a ghost disc where it would land, and Abort game has become Resign."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "resign",
+          "title": "Resign control",
+          "screen": "board",
+          "describes": "Confirmation dialog after pressing Resign, with Cancel and a red Resign button."
+        }
+      ]
+    },
+    {
+      "id": "friend-connect-four",
+      "title": "Play a friend by link to a result and rematch",
+      "game": "connect-four",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "rematch",
+        "in-game-chat",
+        "guest-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play with a friend",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "share",
+          "title": "Friend link and QR code",
+          "screen": "room",
+          "describes": "Friend room for the host: a share link ending in a numeric code and a QR code, with side, centre, bottom and floating video ads around them.",
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "text",
+          "text": "/en/r/",
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "join",
+          "title": "Invited player's first screen",
+          "screen": "room",
+          "describes": "Invited guest opening the link: a line naming the inviter, the secret code already filled from the link and one Play button; a nickname is asked next.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play",
+          "exact": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor8",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Two-guest board",
+          "screen": "board",
+          "describes": "Two guests seated: names, avatars, level badges, match score and per-player clocks above an empty 7 by 6 board, Abort game below, an emoji button and a free text box.",
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.8125,
+            "y": 0.965
+          },
+          "actor": "friend",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "reactions",
+          "title": "Reaction tray",
+          "screen": "board",
+          "describes": "Reaction tray opened from the emoji button showing six free preset emojis (wave, thumbs up, cool, wink, crying, sleepy) beside the free text field.",
+          "actor": "friend"
+        },
+        {
+          "do": "press",
+          "key": "Escape",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 700,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 700,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 700,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 700,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "winning-line",
+          "title": "Winning line",
+          "screen": "result",
+          "describes": "Finished game: the four winning discs carry star marks and the match score reads 0-1 while the board is still shown.",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Result card",
+          "screen": "result",
+          "describes": "Result card that replaces the board a few seconds after the win: an ad-removal upsell naming both players, level bar, coin reward, Play again and a Leave room button counting down.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play again!",
+          "actor": "host",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play again!",
+          "actor": "friend",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "rematch",
+          "title": "Rematch",
+          "screen": "board",
+          "describes": "Rematch in the same room: match score kept at 0-1, level badges updated, empty board with a ghost disc and highlighted column under the pointer.",
+          "actor": "host"
+        }
+      ]
+    },
+    {
+      "id": "robot-battleship",
+      "title": "Play Battleship against the robot",
+      "game": "battleship",
+      "features": [
+        "computer-opponent",
+        "fleet-placement",
+        "battleship-turn-rules"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/battleship"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "fleet",
+          "title": "Fleet at game start",
+          "screen": "board",
+          "describes": "Battleship against the robot begins with the fleet already placed: two boards, an attack banner and four weapon buttons with remaining counts; no placement step was shown."
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-4-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-2-6",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-6-2",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-7-7",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-1-1",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-5-8",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-8-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "table.table-board >> nth=1 >> td.cell-3-0",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "shots",
+          "title": "Shooting phase",
+          "screen": "board",
+          "describes": "After several shots: misses marked as dots on both boards, a red question mark on a target cell, weapon counts below and the clocks running."
+        }
+      ]
+    },
+    {
+      "id": "robot-chess",
+      "title": "Play chess against the robot and finish",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "legal-move-guidance",
+        "draw-resign-abort",
+        "clock-options"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Chess start",
+          "screen": "board",
+          "describes": "Chess against the robot at the start, guest playing black with the board flipped, last move squares tinted, per-player elapsed seconds and Abort game."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e7]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e5]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=d7]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=d6]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=b8]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=c6]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=g8]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f6]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e2]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=e4]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=d2]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=d3]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=b1]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=c3]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=g1]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f3]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Chess in progress",
+          "screen": "board",
+          "describes": "Chess middlegame: captured material and point difference above the board, last move tinted, Resign button and an ad on every side."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "resign",
+          "title": "Resign confirmation",
+          "screen": "board",
+          "describes": "Resign confirmation over the chess board with Cancel and Resign."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Chess result",
+          "screen": "result",
+          "describes": "After confirming resignation the guest is back on the chess page, where Game progress shows a level and a 0 wins, 1 loss, 0 draws record."
+        }
+      ]
+    },
+    {
+      "id": "surfaces",
+      "title": "Setup options, tournaments, pricing and shop",
+      "game": null,
+      "features": [
+        "game-setup-options",
+        "player-made-tournaments",
+        "paid-tier",
+        "leaderboards"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "game-home",
+          "title": "Game page and leaderboard",
+          "screen": "game-home",
+          "describes": "Connect 4 page for a fresh visitor: four entry buttons and a login link; the ranking area is masked."
+        },
+        {
+          "do": "click",
+          "selector": "button.mdc-icon-button:visible >> nth=2"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Friend game settings",
+          "screen": "game-setup",
+          "describes": "Settings dialog before a game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Custom options",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "custom",
+          "title": "Custom options",
+          "screen": "game-setup",
+          "describes": "Custom options: board size, time per turn, minutes per player and custom time control selectors."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "text": "Create tournament",
+          "nth": 1,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "tournament",
+          "title": "Tournament creation",
+          "screen": "tournament",
+          "describes": "Private tournament form without login: suggested names, game chips, board sizes, Leaderboard or Bracket mode, a live preview card with best of 3, 4 minutes, up to 256 players and a setup progress bar."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/pricing"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "pricing",
+          "title": "Pricing page",
+          "screen": "store",
+          "describes": "Pricing link opens a sales page for Gruppo, the team tournament product, pitched at online meetings, with a Start playing now button and no price on this first screen."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "pricing-lower",
+          "title": "Pricing details",
+          "screen": "store",
+          "describes": "Lower sales page: a picture of the tournament mode menu explaining leaderboard and single elimination modes, followed by a testimonial."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/shop"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "shop",
+          "title": "Shop",
+          "screen": "store",
+          "describes": "Shop with four categories: coins, monster avatars, emojis and boosters."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "text": "Solve puzzles",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "puzzles",
+          "title": "Chess puzzles",
+          "screen": "puzzle",
+          "describes": "Chess puzzles page: puzzle rating, a daily puzzle in three difficulties with a streak, rated puzzle button and five difficulty bands by rating range."
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Browse and play on a phone",
+      "game": null,
+      "features": ["phone-layout", "ad-interruption"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Phone catalog",
+          "screen": "catalog",
+          "describes": "Phone catalog: two-column game tiles under a menu button, with a floating video ad and bottom banner covering part of the grid."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "game-home",
+          "title": "Phone game page",
+          "screen": "game-home",
+          "describes": "Phone Connect 4 page: entry buttons fill the width; the ranking below is masked."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-4",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Phone board",
+          "screen": "board",
+          "describes": "Phone Connect 4 game: board spans the width, clocks and score in one header row, Resign, settings and emoji at the bottom, and a floating video ad below the board."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "chess-board",
+          "title": "Phone chess board",
+          "screen": "board",
+          "describes": "Phone chess: the board uses the full width with a floating video ad directly below it, its close button touching the bottom rank."
+        }
+      ]
+    }
+  ]
+}

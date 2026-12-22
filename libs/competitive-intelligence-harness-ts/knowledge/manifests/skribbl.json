@@ -1,0 +1,576 @@
+{
+  "competitor": "skribbl",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "private-round",
+      "title": "Play a private room round with a guest",
+      "game": null,
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "shared-room",
+        "room-presence",
+        "rule-variants",
+        "waiting-experience",
+        "motion-and-feedback"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Landing with name and avatar",
+          "screen": "landing",
+          "describes": "One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news."
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Host lobby with settings",
+          "screen": "room",
+          "describes": "The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row."
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friend-lobby",
+          "title": "Guest view of the lobby",
+          "screen": "room",
+          "describes": "The invited guest sees the same settings greyed out with start disabled and their own row marked; a large dismissible banner advertisement covered the invite row.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "#item-settings-drawtime"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "click",
+          "selector": "#item-settings-rounds"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "fill",
+          "selector": "#item-settings-customwords",
+          "value": "apple,house,banana,pencil,window,bottle,garden,candle,rocket,bridge"
+        },
+        {
+          "do": "click",
+          "selector": "#item-settings-customwordsonly"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "choosing",
+          "title": "Waiting for the word choice",
+          "screen": "board",
+          "describes": "While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".word:visible",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2000,
+          "actor": "friend"
+        },
+        {
+          "do": "drag",
+          "actor": "friend",
+          "selector": "#game-canvas canvas",
+          "path": [
+            {
+              "x": 0.25,
+              "y": 0.6
+            },
+            {
+              "x": 0.5,
+              "y": 0.25
+            },
+            {
+              "x": 0.75,
+              "y": 0.6
+            },
+            {
+              "x": 0.25,
+              "y": 0.6
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "guessing",
+          "title": "Guesser view while drawing",
+          "screen": "board",
+          "describes": "The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log."
+        },
+        {
+          "do": "capture",
+          "id": "drawing",
+          "title": "Drawer view while drawing",
+          "screen": "board",
+          "describes": "The drawer sees the word at the top while drawing; in this visit a large dismissible banner advertisement covered the lower board and the drawing toolbar.",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "apple",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "house",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "banana",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "pencil",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "window",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "bottle",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "garden",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "candle",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "rocket",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "bridge",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "turn-end",
+          "title": "Turn end and next word choice",
+          "screen": "board",
+          "describes": "After a correct guess the word is announced in the log, points appear beside both names and the next drawer is offered three words over the dimmed last drawing."
+        }
+      ]
+    },
+    {
+      "id": "reload-mid-game",
+      "title": "Reload as a guest during a game",
+      "game": null,
+      "features": ["reconnect-recovery", "ad-interruption", "room-presence"],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "goto",
+          "actor": "friend",
+          "url": "{invite}"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "reloaded",
+          "title": "Guest after reloading",
+          "screen": "landing",
+          "describes": "Reloading the invite address mid-game drops the guest back on the start page with the name remembered; nothing offers to resume the seat.",
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "left-notice",
+          "title": "What the host sees",
+          "screen": "result",
+          "describes": "The guest's reload counts as leaving: with one player left the game ends at once, showing the host a podium and a log line that the guest left."
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "rejoin",
+          "title": "Rejoining the same room",
+          "screen": "room",
+          "describes": "Pressing play again returns the guest to the same room lobby as a new player with zero points.",
+          "actor": "friend"
+        }
+      ]
+    },
+    {
+      "id": "phone-room",
+      "title": "Join a private room on phones",
+      "game": null,
+      "features": ["phone-layout", "invite-by-link", "shared-room"],
+      "viewport": "phone",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Phone lobby",
+          "screen": "room",
+          "describes": "On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.",
+          "actor": "friend"
+        }
+      ]
+    }
+  ]
+}

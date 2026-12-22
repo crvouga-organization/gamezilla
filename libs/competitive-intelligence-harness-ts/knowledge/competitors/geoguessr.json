@@ -1,0 +1,483 @@
+{
+  "id": "geoguessr",
+  "name": "GeoGuessr",
+  "url": "https://www.geoguessr.com/",
+  "summary": "A geography game with ranked duels, parties and daily challenges.",
+  "category": "single-game",
+  "games": [],
+  "platforms": ["web", "ios", "android"],
+  "priority": {
+    "relevance": 3,
+    "quality": 5,
+    "popularity": 5,
+    "innovation": 4,
+    "reason": "Outstanding party and duel presentation outside our games."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A code field on the first screen gives invited players a direct way in.",
+    "Presentation of modes is energetic and clearly separated: explore, party, compete."
+  ],
+  "weaknesses": [
+    "The main game cannot be tried without an account.",
+    "Hosting a party is a paid feature according to the home page."
+  ],
+  "evidence": [
+    {
+      "id": "geoguessr.doc.home",
+      "title": "Home page statement on parties and Pro",
+      "description": "The home page says a Pro subscriber can invite people without a subscription into a party or challenge, and describes creating a private party to play with friends and family.",
+      "url": "https://www.geoguessr.com/",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.guest-landing.landing",
+      "title": "Signed-out landing",
+      "description": "The first screen is a sign-up card with Google, Apple, Facebook and email buttons headed as required to play; a five-box code field sits in the top bar.",
+      "url": "https://www.geoguessr.com/",
+      "capturedAt": "2026-12-22T00:25:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-landing.landing",
+      "landmarks": [
+        "Back",
+        "Business enquiries",
+        "Collaborations",
+        "Continue with Apple",
+        "Continue with Email",
+        "Continue with Facebook",
+        "Customer support",
+        "I have trouble accessing my account.",
+        "Is GeoGuessr available on App Store and Google Play?",
+        "Pause background video",
+        "Press/company",
+        "What is GeoGuessr?",
+        "What is Seterra?",
+        "What languages is GeoGuessr available in?",
+        "heading: Business enquiries",
+        "heading: Compete against others",
+        "heading: Explore",
+        "heading: Explore the world",
+        "heading: Explore the world!",
+        "heading: Frequently asked questions",
+        "heading: GeoGuessr for organizations",
+        "heading: I have trouble accessing my account.",
+        "heading: Is GeoGuessr available on App Store and Google Play?",
+        "heading: Partnerships & Co-labs",
+        "heading: Play with Friends",
+        "heading: Provide your email",
+        "heading: Sign up to play",
+        "heading: What is GeoGuessr?",
+        "heading: What is Seterra?",
+        "heading: What languages is GeoGuessr available in?",
+        "heading: World Championship #"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "bb3b0e9c6f25410aa99a292ec181eed3d1099b07ae818cf83e5af87205050820",
+        "dhash": "4f330a8e12197e78"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.guest-landing.modes",
+      "title": "Mode pitch below the fold",
+      "description": "Further down, large alternating sections pitch exploring, private parties with friends and ranked competition.",
+      "url": "https://www.geoguessr.com/",
+      "capturedAt": "2026-12-22T00:25:58Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-landing.modes",
+      "landmarks": [
+        "Back",
+        "Business enquiries",
+        "Collaborations",
+        "Continue with Apple",
+        "Continue with Email",
+        "Continue with Facebook",
+        "Customer support",
+        "I have trouble accessing my account.",
+        "Is GeoGuessr available on App Store and Google Play?",
+        "Play background video",
+        "Press/company",
+        "What is GeoGuessr?",
+        "What is Seterra?",
+        "What languages is GeoGuessr available in?",
+        "heading: Business enquiries",
+        "heading: Compete against others",
+        "heading: Explore",
+        "heading: Explore the world",
+        "heading: Explore the world!",
+        "heading: Frequently asked questions",
+        "heading: GeoGuessr for organizations",
+        "heading: I have trouble accessing my account.",
+        "heading: Is GeoGuessr available on App Store and Google Play?",
+        "heading: Partnerships & Co-labs",
+        "heading: Play with Friends",
+        "heading: Provide your email",
+        "heading: Sign up to play",
+        "heading: What is GeoGuessr?",
+        "heading: What is Seterra?",
+        "heading: What languages is GeoGuessr available in?",
+        "heading: World Championship #"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "f8ad7343b2d1fb4a35bdee4b09a93bf3b38f70476325bd61b061142a48bc68e9",
+        "dhash": "0070495239c98892"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.guest-landing.seterra",
+      "title": "Separate map quiz hub",
+      "description": "The map quiz side of the site is browsable signed out, with region tabs, pin or type game modes and a long quiz list.",
+      "url": "https://www.geoguessr.com/quiz/seterra",
+      "capturedAt": "2026-12-22T00:26:05Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "catalog",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-landing.seterra",
+      "landmarks": [
+        "Africa",
+        "All",
+        "Asia",
+        "Europe",
+        "Log in",
+        "North America",
+        "Oceania",
+        "Pin",
+        "Printables",
+        "South America",
+        "The U.S.",
+        "Type",
+        "World",
+        "heading: About",
+        "heading: Africa",
+        "heading: Asia",
+        "heading: Europe",
+        "heading: Games",
+        "heading: North America",
+        "heading: Oceania",
+        "heading: Seterra - The Ultimate Map Quiz Site",
+        "heading: South America",
+        "heading: World"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fb89be6715452c297c035df11345e29f9ceadd98284261c84c330a38d587fdc0",
+        "dhash": "2138236337272727"
+      },
+      "limitations": []
+    },
+    {
+      "id": "geoguessr.phone-landing.landing",
+      "title": "Phone landing",
+      "description": "The phone landing shows the pitch, platform badges and store rating with one large play now button pinned to the bottom and the code boxes in the top bar.",
+      "url": "https://www.geoguessr.com/",
+      "capturedAt": "2026-12-22T00:26:14Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-landing.landing",
+      "landmarks": [
+        "Back",
+        "Business enquiries",
+        "Close",
+        "Collaborations",
+        "Continue with Apple",
+        "Continue with Email",
+        "Continue with Facebook",
+        "Customer support",
+        "I have trouble accessing my account.",
+        "Is GeoGuessr available on App Store and Google Play?",
+        "Pause background video",
+        "Play now",
+        "Press/company",
+        "Sign in with GoogleSign in with Google. Opens in new tab",
+        "What is GeoGuessr?",
+        "What is Seterra?",
+        "What languages is GeoGuessr available in?",
+        "heading: Business enquiries",
+        "heading: Compete against others",
+        "heading: Explore",
+        "heading: Explore the world",
+        "heading: Explore the world!",
+        "heading: Frequently asked questions",
+        "heading: GeoGuessr for organizations",
+        "heading: I have trouble accessing my account.",
+        "heading: Is GeoGuessr available on App Store and Google Play?",
+        "heading: Partnerships & Co-labs",
+        "heading: Play with Friends",
+        "heading: Provide your email",
+        "heading: Sign up to play",
+        "heading: What is GeoGuessr?",
+        "heading: What is Seterra?",
+        "heading: What languages is GeoGuessr available in?",
+        "heading: World Championship #"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "43caebb556610eb6aacf40fd7b73ce376e7e2bd4b38897072aa3940960627662",
+        "dhash": "4429f2e0b6e41884"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "geoguessr.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "The signed-out landing page is headed Sign up to play with Google, Apple, Facebook and email buttons; no guest way into the core geography game was seen on it.",
+      "quality": {
+        "rating": 2,
+        "reason": "The first screen asks for an account before showing any play."
+      },
+      "verification": "verified",
+      "evidence": ["geoguessr.guest-landing.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The phone Play Now button was not pressed."],
+      "history": []
+    },
+    {
+      "id": "geoguessr.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Sign-up offers Google, Apple, Facebook and email, with a separate log in link.",
+      "quality": {
+        "rating": 4,
+        "reason": "Four familiar choices inside the hero card."
+      },
+      "verification": "verified",
+      "evidence": ["geoguessr.guest-landing.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The landing states play on web, Steam, iOS and Android and shows an app store rating.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.landing",
+        "geoguessr.phone-landing.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The top bar of the signed-out landing has a five-box code entry; no join without an account was observed.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["geoguessr.guest-landing.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Whether an entered code joins a party without signing up was not tried."
+      ],
+      "history": []
+    },
+    {
+      "id": "geoguessr.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "The home page says a Pro subscriber can create a private party and invite people without subscriptions to play in it or in a challenge.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["geoguessr.doc.home"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Party pages are disallowed to automated visits and were not used."
+      ],
+      "history": []
+    },
+    {
+      "id": "geoguessr.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The phone landing stacks the pitch, platform badges and rating with a large Play Now button pinned at the bottom and the code boxes in the top bar.",
+      "quality": {
+        "rating": 3,
+        "reason": "Play and a code field are both on the first phone screen; nothing past the landing page was seen."
+      },
+      "verification": "verified",
+      "evidence": ["geoguessr.phone-landing.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "geoguessr.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The related map quiz hub is browsable signed out, with region tabs, a pin or type mode switch and a long list of quizzes.",
+      "quality": {
+        "rating": 3,
+        "reason": "Dense but scannable list of hundreds of quizzes."
+      },
+      "verification": "verified",
+      "evidence": ["geoguessr.guest-landing.seterra"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Quizzes were not played; play paths under quiz/play are disallowed by robots rules."
+      ],
+      "history": []
+    },
+    {
+      "id": "geoguessr.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The landing runs a moving scenic background with a pause button and large character art for the party and competition sections.",
+      "quality": {
+        "rating": 3,
+        "reason": "A pause control sits beside the moving landing background; only the landing page was seen, not play."
+      },
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.landing",
+        "geoguessr.guest-landing.modes"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["In-game result animation was not seen."],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "geoguessr.flow.guest-arrival",
+      "journey": "first-game-as-guest",
+      "title": "Arrive without an account",
+      "objective": "Find out what a visitor can do before signing up.",
+      "game": null,
+      "features": ["guest-play", "sign-in-methods", "invite-without-account"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open the home page",
+          "result": "Sign-up card and a code field in the top bar",
+          "evidence": ["geoguessr.guest-landing.landing"]
+        },
+        {
+          "actor": "guest",
+          "action": "Scroll the page",
+          "result": "Mode pitches for exploring, private parties and competition",
+          "evidence": ["geoguessr.guest-landing.modes"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open the map quiz hub",
+          "result": "Quiz list browsable signed out",
+          "evidence": ["geoguessr.guest-landing.seterra"]
+        }
+      ],
+      "branches": [],
+      "completion": "The visitor reaches a sign-up requirement for the main game.",
+      "recovery": [],
+      "strengths": ["Code entry is offered up front for invited players."],
+      "friction": ["No playable sample of the core game before an account."],
+      "verification": "verified",
+      "evidence": [
+        "geoguessr.guest-landing.landing",
+        "geoguessr.guest-landing.modes",
+        "geoguessr.guest-landing.seterra"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "geoguessr.gap.party-pages",
+      "subject": "Party lobby, party join, duels, challenges and in-game presentation were not captured",
+      "reason": "robots-disallowed",
+      "detail": "The site disallows automated visits to party, duel, challenge, game and play paths, so the flows that make this product notable stay unobserved.",
+      "features": [
+        "shared-room",
+        "room-presence",
+        "waiting-experience",
+        "motion-and-feedback",
+        "setup-presets"
+      ],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "geoguessr.gap.account-play",
+      "subject": "Daily challenge, plans and ranked play need an account or checkout",
+      "reason": "account-required",
+      "detail": "The main game is behind sign-up and plan selection is under a disallowed checkout path.",
+      "features": ["daily-puzzle", "streaks", "paid-tier", "quick-pairing"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

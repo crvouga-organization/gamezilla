@@ -1,0 +1,195 @@
+{
+  "competitor": "colonist",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "guest-desktop",
+      "title": "Look around as a signed-out visitor",
+      "game": null,
+      "features": [
+        "guest-play",
+        "private-game",
+        "public-open-games",
+        "paid-tier"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Desktop landing",
+          "screen": "landing",
+          "describes": "A live game board beside two buttons, play with friends first and play online second, with counts of players online and games played today."
+        },
+        {
+          "do": "click",
+          "text": "Play with Friends"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "rooms",
+          "title": "Open room list",
+          "screen": "room",
+          "describes": "Open rooms listed by mode, map and turn timer with seat icons showing filled places, above create and join by identifier buttons; no player names are shown."
+        },
+        {
+          "do": "click",
+          "text": "Join Room"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "join",
+          "title": "Join by room identifier",
+          "screen": "room",
+          "describes": "A small dialog asks for a room identifier of up to ten characters with cancel and confirm buttons."
+        },
+        {
+          "do": "click",
+          "selector": "text=/^Store$/",
+          "optional": true
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "text": "Play with Friends"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "text": "Store",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "store",
+          "title": "Membership tiers",
+          "screen": "store",
+          "describes": "Three membership tiers with annual discount, listing no ads, matchmaking, replay, hosting of expansions and player colours, with a note that one member is enough for a group of friends."
+        }
+      ]
+    },
+    {
+      "id": "bots-preset",
+      "title": "Pick a bot game as a guest",
+      "game": null,
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "setup-presets",
+        "guest-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Play with Friends"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Play",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "bots",
+          "title": "Bot game presets",
+          "screen": "game-setup",
+          "describes": "A Bots, Casual and Ranked switch over preset cards that show turn timer, one human and three bots, and an easy, medium or hard selector, above a single start button."
+        }
+      ]
+    },
+    {
+      "id": "phone-entry",
+      "title": "Arrive on a phone",
+      "game": null,
+      "features": [
+        "native-app",
+        "guest-play",
+        "sign-in-methods",
+        "phone-layout"
+      ],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone landing",
+          "screen": "landing",
+          "describes": "The phone landing leads with App Store and Google Play badges plus an open-in-app banner; playing in the browser is a plain text link underneath."
+        },
+        {
+          "do": "click",
+          "text": "Continue on Web"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "gate",
+          "title": "Sign-in gate with guest option",
+          "screen": "sign-in",
+          "describes": "Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below."
+        }
+      ]
+    }
+  ]
+}

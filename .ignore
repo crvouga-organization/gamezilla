@@ -8,5 +8,7 @@ bun.lock
 coverage/
 vendor/
 docs/ui-inspo/
+docs/competitive-intelligence/
+libs/competitive-intelligence-harness-ts/knowledge/
 docs/audits/bdd/evidence/
 knip-baseline.json

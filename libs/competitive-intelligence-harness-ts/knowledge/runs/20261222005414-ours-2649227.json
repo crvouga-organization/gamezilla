@@ -1,0 +1,140 @@
+{
+  "id": "20261222005414-ours-2649227",
+  "startedAt": "2026-12-22T00:54:14Z",
+  "finishedAt": "2026-12-22T01:07:02Z",
+  "scope": "captures for competitor ours",
+  "units": [
+    {
+      "id": "ours.bad-links-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.battleship-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.battleship-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.chess-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.chess-puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.connect-four-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.find-opponent-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.first-visit-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.first-visit-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.friend-link-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.guest-record-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.hearts-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.hearts-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.learn-rules-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.light-cycles-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.numberlink-early-start-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.numberlink-puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.pong-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.quoridor-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.settings-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.sokoban-puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.word-tiles-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "competitor": "mitxela-pong",
+  "mask": ["#debuglog"],
+  "journeys": [
+    {
+      "id": "landing-desktop",
+      "title": "First arrival",
+      "game": null,
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://mitxela.com/pong/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Two-button start",
+          "screen": "landing",
+          "describes": "A dark page with the title, Create game and Join game buttons and links to the description and source code."
+        }
+      ]
+    },
+    {
+      "id": "landing-phone",
+      "title": "First arrival on a phone",
+      "game": null,
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://mitxela.com/pong/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Two-button start on a phone",
+          "screen": "landing",
+          "describes": "The same two buttons and links centred at the top of a phone screen."
+        }
+      ]
+    },
+    {
+      "id": "match-desktop",
+      "title": "Create a game and open the join form",
+      "game": "pong",
+      "features": ["invite-by-link", "invite-without-account", "private-game"],
+      "viewport": "desktop",
+      "actors": ["player", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://mitxela.com/pong/"
+        },
+        {
+          "do": "goto",
+          "url": "https://mitxela.com/pong/",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Create Game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "invite",
+          "title": "Host waiting with a game ID",
+          "screen": "room",
+          "describes": "After Create game the host sees a four-digit ID, a buffer size selector, a ball speed slider and a connection log (masked)."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Join Game",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "join",
+          "title": "Join by typing the ID",
+          "screen": "game-setup",
+          "describes": "Join game shows one focused field for the ID and a Join button.",
+          "actor": "friend"
+        }
+      ]
+    }
+  ]
+}
