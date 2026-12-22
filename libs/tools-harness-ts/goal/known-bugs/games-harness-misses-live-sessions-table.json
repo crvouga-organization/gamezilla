@@ -1,0 +1,4 @@
+{
+  "summary": "The searching screen asks for live statistics, which count the live sessions that the Observatory keeps. The games harness had no such table, so its server answered every request from a person looking for an opponent with an error, and a returning person did not see the game they had been paired into. The games harness now carries the table, as the product does.",
+  "regressionTest": "libs/games-harness-ts/tests/session-queries-regression.test.ts"
+}
