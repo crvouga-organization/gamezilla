@@ -40,3 +40,22 @@ test('a room whose first connection fails keeps the adapter that will reconnect 
   adapters[0]?.onOpen?.();
   expect(opens).toBe(1);
 });
+
+test('a room left while it was still opening stays closed without reporting a failure', async () => {
+  const controller = createOfflineNetworkController(
+    new KvImplInMemory(),
+    silentOfflineLogger
+  );
+  await controller.ready();
+  let opens = 0;
+  const room = createOfflineRoomTransport(controller, () => {
+    opens += 1;
+    throw new Error('a room that was left must not open again');
+  });
+  room.destroy();
+
+  await room.connect();
+
+  expect(opens).toBe(0);
+  expect(room.isConnected).toBe(false);
+});
