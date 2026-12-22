@@ -140,7 +140,7 @@
     }
   }
   [data-game-information].band[data-has-history="true"]:has(
-    .line > [data-component="P"] + [data-turn-pill][data-spoken-only="false"]
+    .line > p + [data-turn-pill][data-spoken-only="false"]
   ):not(:has([data-record-outline])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -151,7 +151,7 @@
     & .line {
       display: contents;
     }
-    & .line > [data-component="P"] {
+    & .line > p {
       grid-column: 1 / -1;
       padding-block-start: var(--ui-space-1);
       text-align: center;
@@ -336,13 +336,11 @@
       }
     }
   }
-  .line:has(
-    > [data-component="P"] + [data-turn-pill][data-spoken-only="false"]
-  ) {
+  .line:has(> p + [data-turn-pill][data-spoken-only="false"]) {
     flex-wrap: wrap;
     row-gap: var(--ui-space-1);
     padding-block: var(--ui-space-1);
-    & > [data-component="P"] {
+    & > p {
       flex-basis: 100%;
     }
   }
