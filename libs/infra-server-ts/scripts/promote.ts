@@ -274,6 +274,7 @@ async function runCanaryStage(
   const canary = await measureWindow(ports, candidateHealthUrls(request), {
     ...windowOptions,
     samples: policy.canarySamples,
+    warmupSamples: policy.canaryWarmupSamples,
     headers: versionOverride(request.workerName, request.versionId),
   });
   const verdict = compareCanaryToBaseline(baseline, canary, policy);
