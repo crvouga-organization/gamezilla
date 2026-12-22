@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { brokenLinks } from '../src/document-links';
 import {
   manifestProblems,
   orphanedCaptures,
 } from '../src/exploration-manifest';
 import { knowledgeProblems } from '../src/knowledge-checks';
 import type { Knowledge } from '../src/knowledge-model';
+import { brokenLinks } from '../src/markdown-text';
 import { overviewPages } from '../src/overview-pages';
 import { recordPages } from '../src/record-pages';
 import {

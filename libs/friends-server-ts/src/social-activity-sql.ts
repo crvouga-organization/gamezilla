@@ -3,6 +3,7 @@ import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
 import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
+import { spaceActivityCtes } from './space-activity-sql';
 
 function strOrNull(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 ? v : null;
@@ -61,25 +62,6 @@ function friendActivity(userId: string): Sql<unknown> {
   )`;
 }
 
-function spaceActivity(userId: string): Sql<unknown> {
-  return sql`, hosted_spaces AS (
-    SELECT id, title, created_at
-    FROM spaces
-    WHERE host_id = ${userId} AND deleted_at IS NULL
-    ORDER BY created_at DESC, id ASC LIMIT 6
-  ), joined_spaces AS (
-    SELECT s.id, s.title, su.created_at
-    FROM spaces_users AS su
-    INNER JOIN spaces AS s ON s.id = su.space_id
-    WHERE su.user_id = ${userId}
-      AND su.joined = ${true}
-      AND su.deleted_at IS NULL
-      AND s.deleted_at IS NULL
-      AND s.host_id != ${userId}
-    ORDER BY su.created_at DESC, su.id ASC, s.id ASC LIMIT 6
-  )`;
-}
-
 function friendRows(): Sql<unknown> {
   return sql`UNION ALL
     SELECT 'friendship' AS src, id, created_at, friend_id AS related_id, friend_username AS related_name
@@ -109,7 +91,7 @@ function activityQuery(
   flags: { readonly canFriends: boolean; readonly canPresence: boolean }
 ): Sql<unknown> {
   if (flags.canFriends && flags.canPresence) {
-    return sql`WITH ${userJoined(userId)} ${friendActivity(userId)} ${spaceActivity(userId)}
+    return sql`WITH ${userJoined(userId)} ${friendActivity(userId)}, ${spaceActivityCtes(userId)}
       SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
       ${friendRows()} ${spaceRows()}`;
   }
@@ -119,7 +101,7 @@ function activityQuery(
       ${friendRows()}`;
   }
   if (flags.canPresence) {
-    return sql`WITH ${userJoined(userId)} ${spaceActivity(userId)}
+    return sql`WITH ${userJoined(userId)}, ${spaceActivityCtes(userId)}
       SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
       ${spaceRows()}`;
   }
@@ -250,6 +232,166 @@ export function mapLessonsToFeed(
     gameId: strOrNull(row['game_id']),
     lessonId: strOrNull(row['lesson_id']),
   }));
+}
+
+export type ActivityFlags = {
+  readonly canMatches: boolean;
+  readonly canFriends: boolean;
+  readonly canPresence: boolean;
+};
+
+function feedUserJoined(userId: string) {
+  return sql`user_joined AS (
+    SELECT id, created_at
+    FROM profile
+    WHERE id = ${userId} AND deleted_at IS NULL
+    LIMIT 1
+  )`;
+}
+
+function feedFriendActivity(userId: string) {
+  return sql`, friend_edges AS (
+    ${friendLowArm(userId)}
+    UNION ALL
+    ${friendHighArm(userId)}
+  ), recent_friend_rows AS (
+    SELECT e.id, e.created_at, e.friend_id, p.username AS friend_username
+    FROM friend_edges AS e
+    LEFT JOIN profile AS p ON p.id = e.friend_id
+    ORDER BY e.created_at DESC, e.id ASC, e.friend_id ASC, p.id ASC
+    LIMIT 8
+  )`;
+}
+
+function feedFriendRows() {
+  return sql`UNION ALL
+    SELECT 'friendship' AS src, id, created_at, friend_id AS related_id, friend_username AS related_name
+    FROM recent_friend_rows`;
+}
+
+function feedSpaceRows() {
+  return sql`UNION ALL
+    SELECT 'space' AS src, id, created_at, id AS related_id, title AS related_name
+    FROM hosted_spaces
+    UNION ALL
+    SELECT 'space_joined' AS src, id, created_at, id AS related_id, title AS related_name
+    FROM joined_spaces`;
+}
+
+function feedCoreSql(
+  userId: string,
+  flags: { readonly canFriends: boolean; readonly canPresence: boolean }
+) {
+  if (flags.canFriends && flags.canPresence) {
+    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)}, ${spaceActivityCtes(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedFriendRows()} ${feedSpaceRows()}`;
+  }
+  if (flags.canFriends) {
+    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedFriendRows()}`;
+  }
+  if (flags.canPresence) {
+    return sql`WITH ${feedUserJoined(userId)}, ${spaceActivityCtes(userId)}
+      SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
+      ${feedSpaceRows()}`;
+  }
+  return sql`WITH ${feedUserJoined(userId)}
+    SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined`;
+}
+
+function matchActivityRows() {
+  return sql`UNION ALL
+    SELECT id, 'match', 'match', created_at, NULL, NULL, NULL, NULL, NULL,
+      outcome, white_id, black_id, red_id, blue_id
+    FROM match_activity`;
+}
+
+function activityFeedWithMatchesSql(userId: string, flags: ActivityFlags) {
+  const lessons = userLessonsSql(userId);
+  const puzzles = userPuzzlesSql(userId);
+  return sql`
+    WITH core_activity AS (${feedCoreSql(userId, flags)}),
+      lesson_activity AS (${lessons}),
+      puzzle_activity AS (${puzzles}),
+      match_activity AS (${userMatchesSql(userId)}),
+      feed_items AS (
+        SELECT id, 'core' AS activity_source, src, created_at, related_id, related_name,
+          NULL AS game_id, NULL AS lesson_id, NULL AS title,
+          NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+        FROM core_activity
+        UNION ALL
+        SELECT id, 'lesson', 'lesson', created_at, NULL, NULL, game_id, lesson_id, NULL,
+          NULL, NULL, NULL, NULL, NULL
+        FROM lesson_activity
+        UNION ALL
+        SELECT id, 'puzzle', src, created_at, NULL, NULL, game_id, NULL, title,
+          NULL, NULL, NULL, NULL, NULL
+        FROM puzzle_activity
+        ${matchActivityRows()}
+      ),
+      feed_keys AS (
+        SELECT (src || ':' || id) AS target_key
+        FROM feed_items
+      )
+    SELECT id, activity_source, src, created_at, related_id, related_name,
+      game_id, lesson_id, title, outcome, white_id, black_id, red_id, blue_id
+    FROM feed_items
+    UNION ALL
+    SELECT r.target_key AS id, 'reaction' AS activity_source, r.emoji AS src, r.created_at,
+      r.user_id AS related_id, NULL AS related_name,
+      NULL AS game_id, NULL AS lesson_id, NULL AS title,
+      NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+    FROM profile_activity_reactions AS r
+    WHERE r.target_key IN (SELECT target_key FROM feed_keys)
+      AND r.deleted_at IS NULL
+  `;
+}
+
+function activityFeedWithoutMatchesSql(userId: string, flags: ActivityFlags) {
+  const lessons = userLessonsSql(userId);
+  const puzzles = userPuzzlesSql(userId);
+  return sql`
+    WITH core_activity AS (${feedCoreSql(userId, flags)}),
+      lesson_activity AS (${lessons}),
+      puzzle_activity AS (${puzzles}),
+      feed_items AS (
+        SELECT id, 'core' AS activity_source, src, created_at, related_id, related_name,
+          NULL AS game_id, NULL AS lesson_id, NULL AS title,
+          NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+        FROM core_activity
+        UNION ALL
+        SELECT id, 'lesson', 'lesson', created_at, NULL, NULL, game_id, lesson_id, NULL,
+          NULL, NULL, NULL, NULL, NULL
+        FROM lesson_activity
+        UNION ALL
+        SELECT id, 'puzzle', src, created_at, NULL, NULL, game_id, NULL, title,
+          NULL, NULL, NULL, NULL, NULL
+        FROM puzzle_activity
+      ),
+      feed_keys AS (
+        SELECT (src || ':' || id) AS target_key
+        FROM feed_items
+      )
+    SELECT id, activity_source, src, created_at, related_id, related_name,
+      game_id, lesson_id, title, outcome, white_id, black_id, red_id, blue_id
+    FROM feed_items
+    UNION ALL
+    SELECT r.target_key AS id, 'reaction' AS activity_source, r.emoji AS src, r.created_at,
+      r.user_id AS related_id, NULL AS related_name,
+      NULL AS game_id, NULL AS lesson_id, NULL AS title,
+      NULL AS outcome, NULL AS white_id, NULL AS black_id, NULL AS red_id, NULL AS blue_id
+    FROM profile_activity_reactions AS r
+    WHERE r.target_key IN (SELECT target_key FROM feed_keys)
+      AND r.deleted_at IS NULL
+  `;
+}
+
+export function activityFeedSql(userId: string, flags: ActivityFlags) {
+  return flags.canMatches
+    ? activityFeedWithMatchesSql(userId, flags)
+    : activityFeedWithoutMatchesSql(userId, flags);
 }
 
 export function mapPuzzlesToFeed(

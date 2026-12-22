@@ -1,6 +1,10 @@
 import { chooseAttemptOpening } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
+import {
+  type Refusal,
+  useRefusalWords,
+} from '@libs/permissions-client-ts/use-refusal-words';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
@@ -27,7 +31,7 @@ type StartPorts = {
   readonly game: ReturnType<typeof useContentGame>;
   readonly mutations: ReturnType<typeof useMutationClient>;
   readonly createId: ReturnType<typeof useCreateId>;
-  readonly unsaved: () => string;
+  readonly words: (refusal: Refusal | undefined) => string;
   readonly setStarting: (revisionId: string | null) => void;
   readonly setFailure: (failure: ContentPlayFailure | null) => void;
 };
@@ -52,7 +56,7 @@ async function startAttempt(
     ports.setFailure({
       revisionId,
       packRevisionId,
-      message: result.failures[0]?.message ?? ports.unsaved(),
+      message: ports.words(result.failures[0]),
     });
   } catch (error) {
     ports.setFailure({
@@ -71,6 +75,7 @@ export function useContentPlay(): ContentPlay {
   const data = useContentLibraryState();
   const mutations = useMutationClient();
   const createId = useCreateId();
+  const refusalWords = useRefusalWords();
   const decision = useDecision(PERMISSION.puzzlesPlay);
   const [starting, setStarting] = createSignal<string | null>(null);
   const [failure, setFailure] = createSignal<ContentPlayFailure | null>(null);
@@ -80,7 +85,9 @@ export function useContentPlay(): ContentPlay {
         game,
         mutations,
         createId,
-        unsaved: () => t`The attempt could not be saved. Try starting again.`,
+        words: (refusal) =>
+          refusalWords(refusal) ??
+          t`The attempt could not be saved. Try starting again.`,
         setStarting,
         setFailure,
       },

@@ -17,7 +17,12 @@ import {
 const spaces = defineTable({
   domain: 'spaces',
   name: 'spaces',
-  columns: { title: 'text', host_id: 'text' },
+  columns: {
+    title: 'text',
+    host_id: 'text',
+    host_member_id: 'text',
+    host_account_id: 'text',
+  },
 });
 
 const spacesUsers = defineTable({
@@ -165,30 +170,48 @@ async function seedSoloActivities(db: SqlClient): Promise<void> {
 
 async function seedSpaceActivities(db: SqlClient): Promise<void> {
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, created_at, updated_at)
-    VALUES ('sp-hosted', 'Alice Room', 'alice', '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
+    VALUES ('sp-hosted', 'Alice Room', 'alices-phone', 'alice', 'alice', '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
     VALUES ('su-hosted', 'sp-hosted', 'alice', ${true}, '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, created_at, updated_at)
-    VALUES ('sp-bob', 'Bob Club', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
+    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
     VALUES ('su-bob', 'sp-bob', 'alice', ${true}, '2026-10-07T00:00:00.000Z', '2026-10-07T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, created_at, updated_at)
-    VALUES ('sp-invite', 'Invite Only', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
+    VALUES ('sp-invite', 'Invite Only', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
     VALUES ('su-invite', 'sp-invite', 'alice', ${false}, '2026-10-08T00:00:00.000Z', '2026-10-08T00:00:00.000Z')
   `);
 }
+
+// regression: own-space-shown-as-joined
+test('a space someone started is opened, not joined, for them and for others', async () => {
+  const db = await openConformanceDb(ALL_TABLES);
+  await seedProfiles(db);
+  await seedSpaceActivities(db);
+  for (const viewer of ['alice', 'bob']) {
+    const feed = plain(
+      await userActivityFeedRunner.run(ctx(db, viewer), { userId: 'alice' })
+    );
+    expect(
+      feed.items.map((item) => [item.kind, item.spaceId]).slice(0, 2)
+    ).toEqual([
+      ['space_joined', 'sp-bob'],
+      ['space', 'sp-hosted'],
+    ]);
+  }
+});
 
 test('activity feed includes join date, single-player lessons, puzzles, publications, and joined spaces', async () => {
   const db = await openConformanceDb(ALL_TABLES);
@@ -247,8 +270,8 @@ test('joined spaces respect presence visibility while single-player activities r
     VALUES ('priv-alice', 'alice', 'nobody', '2026-09-01T00:00:00.000Z', '2026-09-01T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, created_at, updated_at)
-    VALUES ('sp-bob', 'Bob Club', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
+    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)

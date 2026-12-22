@@ -1,0 +1,4 @@
+{
+  "summary": "A rated Hearts game could never finish when two or three players tied for the lowest score: the last card was refused every time. A tie now plays another deal.",
+  "regressionTest": "libs/hearts-shared-ts/tests/matched-tie.test.ts"
+}

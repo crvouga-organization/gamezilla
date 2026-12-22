@@ -13,6 +13,7 @@ import type Stripe from 'stripe';
 import {
   liveStripeSubscription,
   reusableStripeCheckout,
+  STRIPE_CHECKOUT_SELECTION_KEY,
 } from './stripe-checkout-reuse';
 import { STRIPE_ACCOUNT_METADATA_KEY } from './stripe-membership-listing';
 
@@ -79,6 +80,20 @@ function taxParams(
   };
 }
 
+function checkoutSelection(picked: {
+  readonly spec: OfferPriceSpec;
+  readonly currency: string | undefined;
+  readonly trialPeriodDays: number | undefined;
+  readonly promotionCode: string | undefined;
+}): string {
+  return [
+    picked.spec.catalogPriceId,
+    picked.currency ?? '',
+    picked.trialPeriodDays ?? 0,
+    picked.promotionCode?.trim() ?? '',
+  ].join('|');
+}
+
 async function createSubscriptionSession(
   stripe: Stripe,
   args: {
@@ -90,6 +105,7 @@ async function createSubscriptionSession(
     readonly trialPeriodDays: number | undefined;
     readonly promotionCode: string | undefined;
     readonly currency: string | undefined;
+    readonly selection: string;
     readonly generation: string;
   }
 ): Promise<string> {
@@ -99,6 +115,7 @@ async function createSubscriptionSession(
       mode: 'subscription',
       customer: args.customer,
       client_reference_id: args.accountId,
+      metadata: { [STRIPE_CHECKOUT_SELECTION_KEY]: args.selection },
       ...promotionParams(args.promotionCode),
       ...taxParams(args.spec),
       ...(args.currency === undefined ? {} : { currency: args.currency }),
@@ -146,15 +163,6 @@ export async function startStripeCheckout(
     input.customerId ?? (await createStripeCustomer(stripe, input));
   const existing = await liveMembership(args, customer);
   if (existing !== null) return existing;
-  const checkout = await reusableStripeCheckout(stripe, {
-    customer,
-    returnUrl: input.returnUrl,
-    nowMs: args.nowMs,
-  });
-  if (checkout.url !== null)
-    return { kind: 'checkout', customerId: customer, url: checkout.url };
-  const paidMeanwhile = await liveMembership(args, customer);
-  if (paidMeanwhile !== null) return paidMeanwhile;
   const spec = resolveOfferPriceSpec(offer, input.priceKey);
   const currency =
     input.currency === undefined
@@ -162,6 +170,22 @@ export async function startStripeCheckout(
       : resolveOfferPrice(spec, input.currency).currency;
   const trialPeriodDays =
     input.trialEligible === false ? undefined : spec.trialPeriodDays;
+  const selection = checkoutSelection({
+    spec,
+    currency,
+    trialPeriodDays,
+    promotionCode: input.promotionCode,
+  });
+  const checkout = await reusableStripeCheckout(stripe, {
+    customer,
+    returnUrl: input.returnUrl,
+    selection,
+    nowMs: args.nowMs,
+  });
+  if (checkout.url !== null)
+    return { kind: 'checkout', customerId: customer, url: checkout.url };
+  const paidMeanwhile = await liveMembership(args, customer);
+  if (paidMeanwhile !== null) return paidMeanwhile;
   const url = await createSubscriptionSession(stripe, {
     customer,
     accountId: input.accountId,
@@ -171,6 +195,7 @@ export async function startStripeCheckout(
     trialPeriodDays,
     promotionCode: input.promotionCode,
     currency,
+    selection,
     generation: checkout.generation,
   });
   return { kind: 'checkout', customerId: customer, url };

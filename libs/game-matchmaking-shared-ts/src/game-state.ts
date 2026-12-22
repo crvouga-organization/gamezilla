@@ -37,6 +37,7 @@ export type MultiplayerGame = {
   readonly red_rating_diff?: number | null;
   readonly blue_rating_diff?: number | null;
   readonly setup_ready: string | null;
+  readonly turn_times?: string | null | undefined;
 };
 
 export const MULTIPLAYER_GAME_COLUMNS = [

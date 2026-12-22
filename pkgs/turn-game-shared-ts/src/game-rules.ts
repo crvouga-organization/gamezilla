@@ -55,6 +55,7 @@ export function winningSides(
 }
 export type RecordedMove = {
   readonly action?: string;
+  readonly side?: GameSide;
   readonly label: string;
   readonly before: string;
   readonly after: string;

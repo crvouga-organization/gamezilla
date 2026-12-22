@@ -1,4 +1,5 @@
 import { authUsers } from '@libs/auth-shared-ts/tables';
+import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
@@ -57,6 +58,7 @@ export async function deviceControlFixture() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
     ...PROFILE_TABLES,
     billing,
     authUsers,

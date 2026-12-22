@@ -1,0 +1,4 @@
+{
+  "summary": "A payment dispute that was settled for the shop stayed open in the saved membership, so its warning could never clear.",
+  "regressionTest": "libs/billing-server-ts/tests/billing-lifecycle.test.ts"
+}

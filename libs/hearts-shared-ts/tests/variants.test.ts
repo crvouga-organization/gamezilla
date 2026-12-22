@@ -429,6 +429,26 @@ test('the matched preset deals four private hands and completes without commitme
   );
 });
 
+// regression: rated-hearts-move-list-empty
+test('a public game lists every card from its saved record, with who played it', () => {
+  const start = present(heartsRules.matchedInitial, 'queue')();
+  const hands = present(heartsRules.hands, 'hands');
+  const rng = createSeededRng(27);
+  const table = newTable(hands.deal(start, rng.random), start);
+  playBots(table, rng.random, { limit: 60 });
+  const moves = heartsRules.moves(table.position, table.history, []);
+  expect(moves).toEqual(
+    heartsRules.moves(table.position, table.history, table.actions)
+  );
+  expect(moves).toHaveLength(60);
+  expect(moves[0]?.before).toBe(start);
+  expect(moves.map((move) => move.side)).toEqual([
+    'white',
+    ...table.steps.slice(0, -1).map((step) => step.turn),
+  ]);
+  expect(heartsRules.moves(start, '', [])).toEqual([]);
+});
+
 test('a one-point target is independent of points on the opening trick', () => {
   expect(parseHeartsRules('t1')?.target).toBeUndefined();
   const start = configure(['g1', 'rules:t1points']);

@@ -1,0 +1,4 @@
+{
+  "summary": "After blocking an opponent, a rated rematch could still start between the two people, because only finding opponents checked blocks. Fixed by refusing to offer or accept a rematch once anyone in the game has blocked another.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/multiplayer-device-control.test.ts"
+}

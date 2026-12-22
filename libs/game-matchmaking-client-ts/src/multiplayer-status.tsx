@@ -699,18 +699,26 @@ export function MultiplayerStatusTitle(props: StatusProps): JSX.Element {
 function createTitleWords(props: StatusProps): () => string {
   const turnStatus = useFrameTurnStatus(props);
   const turnName = useShownName(() => props.game.turn);
-  return createMemo(() =>
-    [
-      props.game.outcome,
-      String(props.game.paused_at_ms !== null),
-      props.game.turn,
-      turnName(),
-      turnStatus() ?? '',
-      props.winnerName,
-      props.viewer.participant ? props.viewer.opponentName : '',
-      props.lowOnTime?.side ?? '',
-    ].join('|')
-  );
+  return createMemo(() => {
+    const { game, viewer } = props;
+    const opp = viewer.participant ? viewer.opponentName : '';
+    const setups = setupReadySides(game).join(',');
+    return `${game.outcome}|${game.paused_at_ms !== null}|${awaitingFirstMoves(props)}|${drawOfferedToMe(props)}|${awaitingSetups(game)}|${setups}|${game.turn}|${turnName()}|${turnStatus() ?? ''}|${props.winnerName}|${opp}|${props.lowOnTime?.side ?? ''}`;
+  });
+}
+
+function createDetailWords(props: StatusProps): () => string {
+  const drawName = useShownName(() => props.game.draw_offer_by ?? '');
+  const rematchName = useShownName(() => props.game.rematch_offer_by ?? '');
+  return createMemo(() => {
+    const { game } = props;
+    const side = ownSide(props);
+    const draw = drawStatusOf(props);
+    const rematch = rematchStatusOf(props);
+    const flagged =
+      multiplayerSides(game).find((entry) => game[`${entry}_ms`] === 0) ?? '';
+    return `${game.outcome}|${game.reason ?? ''}|${flagged}|${draw.state}:${draw.agreed}/${draw.total}:${drawName()}|${rematch.state}:${rematch.agreed}/${rematch.total}:${rematchName()}|${props.viewer.participant}|${game[`${side}_rating_diff`] ?? ''}|${game[`${side}_rating`] ?? ''}`;
+  });
 }
 
 function MatchTitle(props: { readonly match: StatusProps }): JSX.Element {
@@ -725,6 +733,36 @@ function MatchTitle(props: { readonly match: StatusProps }): JSX.Element {
   );
 }
 
+function MatchAnnouncementTitle(props: {
+  readonly match: StatusProps;
+  readonly words: () => string;
+}): JSX.Element {
+  return (
+    <Show
+      when={drawOfferedToMe(props.match)}
+      fallback={
+        <Show
+          when={awaitingFirstMoves(props.match)}
+          fallback={
+            <Show when={props.words()} keyed>
+              {(_words) => <MatchTitle match={props.match} />}
+            </Show>
+          }
+        >
+          <Supplement purpose="description">
+            <MatchTitle match={props.match} />
+          </Supplement>
+        </Show>
+      }
+    >
+      <Supplement purpose="description">
+        <MatchTitle match={props.match} />{' '}
+      </Supplement>
+      <Offers match={props.match} />
+    </Show>
+  );
+}
+
 /**
  * Where the game stands, in one line under the board: whose turn, or how it
  * ended and why. It is the screen's live announcement, so a listener hears
@@ -732,6 +770,7 @@ function MatchTitle(props: { readonly match: StatusProps }): JSX.Element {
  */
 export function MultiplayerStatus(props: StatusProps): JSX.Element {
   const titleWords = createTitleWords(props);
+  const detailWords = createDetailWords(props);
   return (
     <TurnUpdate
       event="match"
@@ -743,30 +782,8 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
       }
       testId="multiplayer-announcement"
       wording={titleWords()}
-      title={
-        <Show
-          when={drawOfferedToMe(props)}
-          fallback={
-            <Show
-              when={awaitingFirstMoves(props)}
-              fallback={
-                <Show when={titleWords()} keyed>
-                  {(_words) => <MatchTitle match={props} />}
-                </Show>
-              }
-            >
-              <Supplement purpose="description">
-                <MatchTitle match={props} />
-              </Supplement>
-            </Show>
-          }
-        >
-          <Supplement purpose="description">
-            <MatchTitle match={props} />{' '}
-          </Supplement>
-          <Offers match={props} />
-        </Show>
-      }
+      detailWording={detailWords()}
+      title={<MatchAnnouncementTitle match={props} words={titleWords} />}
       detail={
         multiplayerStatusHasDetail(props) && !drawOfferedToMe(props) ? (
           <MultiplayerStatusDetail

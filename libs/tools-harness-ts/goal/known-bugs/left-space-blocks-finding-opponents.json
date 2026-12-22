@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who left a space mid-game was still told to finish that game before finding an opponent, though they could no longer open it.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/left-space-frees-opponent-search.test.ts"
+}

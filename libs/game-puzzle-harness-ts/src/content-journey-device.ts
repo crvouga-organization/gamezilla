@@ -158,6 +158,29 @@ const HUB_HELD: readonly (readonly [RegExp, Stage])[] = [
   ],
 ];
 
+async function dismissResultDialog(
+  device: ContentJourneyDevice
+): Promise<boolean> {
+  const result = device.ui.get('game-result-close');
+  if (!(await result.isVisible())) return false;
+  await result.tap(device);
+  await result.expect.hidden(device);
+  return true;
+}
+
+async function tapNavBack(device: ContentJourneyDevice): Promise<void> {
+  await dismissResultDialog(device);
+  await device.ui.get(Handles.navBack).wait('enabled', device);
+  await dismissResultDialog(device);
+  try {
+    await device.ui.get(Handles.navBack).tap(device);
+  } catch (error) {
+    if (!(await dismissResultDialog(device))) throw error;
+    await device.ui.get(Handles.navBack).wait('enabled', device);
+    await device.ui.get(Handles.navBack).tap(device);
+  }
+}
+
 async function leaveAttemptProgress(
   device: ContentJourneyDevice,
   homeId: string
@@ -187,14 +210,13 @@ async function showAttemptHub(
       await leaveAttemptProgress(device, homeId);
     }
   }
+  await dismissResultDialog(device);
   if (await home.isVisible()) return;
   await home.wait('visible', {
     ...device,
     visibleOr: ['game-result-close'],
   });
-  if (await ui.get('game-result-close').isVisible()) {
-    await ui.get('game-result-close').tap(device);
-  }
+  await dismissResultDialog(device);
   await home.expect.visible(device);
 }
 
@@ -204,6 +226,7 @@ async function showHub(
 ): Promise<void> {
   const ui = device.ui;
   for (let steps = 0; steps < 3; steps += 1) {
+    if (stage.root === ATTEMPT.root) await dismissResultDialog(device);
     if (await ui.get(stage.home).isVisible()) return;
     await waitUntilSaved(device, stage);
     if (stage.root === ATTEMPT.root) {
@@ -213,8 +236,7 @@ async function showHub(
     const nestedPreview =
       (await ui.get('content-author-preview').isVisible()) &&
       !(await ui.get('content-step-done').isVisible());
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
+    await tapNavBack(device);
     await ui.get(stage.home).wait('visible', {
       ...device,
       ...(nestedPreview ? { visibleOr: ['content-step-done'] } : {}),
@@ -282,8 +304,7 @@ async function stepBackTowardSection(
     leaving === undefined
       ? []
       : [mark, choice, ...(await leaveTargets(device, leaving))];
-  await ui.get(Handles.navBack).wait('enabled', device);
-  await ui.get(Handles.navBack).tap(device);
+  await tapNavBack(device);
   if (leaving !== undefined)
     await ui.get(leaving).wait('hidden', {
       ...device,
@@ -310,12 +331,7 @@ export async function openContentSection(
     for (const stage of [BUILDER, ATTEMPT])
       if (await ui.get(stage.root).isVisible())
         await waitUntilSaved(device, stage);
-    const result = ui.get('game-result-close');
-    if (await result.isVisible()) {
-      await result.tap(device);
-      await result.expect.hidden(device);
-      continue;
-    }
+    if (await dismissResultDialog(device)) continue;
     await stepBackTowardSection(device, choice, mark);
   }
   await ui.get(mark).expect.visible(device);
@@ -376,8 +392,7 @@ export async function leaveContentStage(
   const leaving = await visibleRoot(device);
   const targets =
     leaving === undefined ? [] : await leaveTargets(device, leaving);
-  await device.ui.get(Handles.navBack).wait('enabled', device);
-  await device.ui.get(Handles.navBack).tap(device);
+  await tapNavBack(device);
   if (leaving !== undefined)
     await device.ui.get(leaving).wait('hidden', {
       ...device,

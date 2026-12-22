@@ -1,10 +1,9 @@
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ActiveSpace } from './active-space';
 import { useReopenLostHostSession } from './reopen-lost-host-session';
-import { SpaceDetailInitialLoading } from './space-detail-initial-loading';
 import { SpaceDetailPhases } from './space-detail-phases';
-import { SpaceJoinPrompt } from './space-join-prompt';
 import { SpaceManagementProvider } from './space-management-context';
 import { ReachableSpace } from './space-reachability';
 import { SpaceRoomProvider } from './space-room-context';
@@ -13,6 +12,11 @@ import { SpaceStoppedScreen } from './space-stopped-screen';
 import { SpacesNavProvider } from './spaces-nav-context';
 import { useSpaceByLink } from './use-space-by-link';
 
+const SpaceJoinPrompt = deferredComponent(
+  () => import('./space-join-prompt'),
+  'SpaceJoinPrompt'
+);
+
 /** Route entry point — reads `id` from the route and dispatches to atoms. */
 export function SpaceDetailScreen(): JSX.Element {
   const spaceId = useSpaceRouteId();
@@ -20,11 +24,7 @@ export function SpaceDetailScreen(): JSX.Element {
   return (
     <SpacesNavProvider>
       <SpaceManagementProvider spaceId={spaceId()}>
-        <Show
-          when={spaceId()}
-          keyed
-          fallback={<SpaceDetailInitialLoading spaceId="" />}
-        >
+        <Show when={spaceId()} keyed>
           {(id) => (
             <SpaceRoomProvider spaceId={id}>
               <SpaceDetailBody spaceId={id} />

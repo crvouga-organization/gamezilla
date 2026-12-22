@@ -20,8 +20,12 @@ function isDueForegroundEvent(
     return false;
   if (filter.nowMs === undefined) return true;
   const availableAt = row['available_at'];
-  if (typeof availableAt !== 'string') return true;
-  const dueMs = Date.parse(availableAt);
+  const dueMs =
+    availableAt instanceof Date
+      ? availableAt.getTime()
+      : typeof availableAt === 'string'
+        ? Date.parse(availableAt)
+        : Number.NaN;
   return !Number.isFinite(dueMs) || dueMs <= filter.nowMs;
 }
 

@@ -6,6 +6,7 @@ import {
   capPuzzleCandidateOffset,
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
+  pickNextPuzzle,
   pickPuzzleIdFromPool,
   selectPuzzleCandidates,
 } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
@@ -241,6 +242,53 @@ describe('pickPuzzleIdFromPool', () => {
     expect(a).toBe(b);
     expect(a).not.toBe(null);
   });
+
+  const ratings = Array.from({ length: 30 }, (_, n) => 1300 + n * 20);
+  const picked = (rows: readonly number[], preferredBand: number) =>
+    new Set(
+      Array.from({ length: 300 }, (_, turn) =>
+        Number(
+          pickPuzzleIdFromPool({
+            rows: rows.map((rating) => ({ id: String(rating), rating })),
+            rating: 1500,
+            preferredBand,
+            seed: `turn-${String(turn)}`,
+          })
+        )
+      )
+    );
+
+  test('a few close puzzles do not crowd out the other matches', () => {
+    expect([...picked(ratings, 20)].sort()).toEqual(
+      ratings.filter((rating) => Math.abs(rating - 1490) <= 90)
+    );
+  });
+
+  test('plenty of close puzzles keep the pick inside the preferred band', () => {
+    expect([...picked(ratings, 100)].sort()).toEqual(
+      ratings.filter((rating) => Math.abs(rating - 1500) <= 100)
+    );
+  });
+});
+
+test('widening for a feed that serves played puzzles varies the pick', () => {
+  const rows = [900, 950, 1000].map((rating) => ({
+    id: String(rating),
+    rating,
+  }));
+  const pick = (servesPlayed: boolean, turn: number) =>
+    pickNextPuzzle({
+      banded: { rows: [], isLoading: false },
+      fallback: { rows, isLoading: false },
+      exhausted: [],
+      rating: 1500,
+      seed: `turn-${String(turn)}`,
+      servesPlayed,
+    });
+  const turns = Array.from({ length: 9 }, (_, turn) => turn);
+  expect(new Set(turns.map((turn) => pick(true, turn).puzzleId)).size).toBe(3);
+  expect(new Set(turns.map((turn) => pick(false, turn).puzzleId)).size).toBe(1);
+  expect(pick(true, 0).source).toBe('widened');
 });
 
 describe('selectPuzzleCandidates', () => {

@@ -78,7 +78,6 @@ export type ServerMatch = AsyncDisposable & {
   readonly db: SqlClient;
   readonly people: readonly string[];
   readonly stored: () => Promise<MultiplayerGame>;
-  readonly hand: () => Promise<string>;
   readonly play: (uci: string) => Promise<void>;
 };
 
@@ -154,13 +153,6 @@ export async function startServerMatch(
     db,
     people,
     stored,
-    hand: async () => {
-      const { turn } = await stored();
-      const [dealt] = await db.query(sql<{ hand: string }>`
-        SELECT hand FROM chess_multiplayer_hands
-        WHERE game_id = ${MATCH_ID} AND owner_id = ${turn}`);
-      return present(dealt, `the hand of ${turn}`).hand;
-    },
     play: async (uci) => playMove(table, await stored(), uci),
     [Symbol.asyncDispose]: () => db.disconnect(),
   };

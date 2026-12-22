@@ -884,6 +884,7 @@
         "hono": "catalog:",
       },
       "devDependencies": {
+        "@lingui/format-po": "catalog:",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -2086,7 +2087,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/auth-shared-ts": "workspace:*",
-        "@libs/friends-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/notifications-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
@@ -2112,6 +2112,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@libs/friends-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -2158,6 +2159,14 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@libs/app-config-shared-ts": "workspace:*",
+        "@libs/app-root-client-ts": "workspace:*",
+        "@libs/auth-shared-ts": "workspace:*",
+        "@libs/billing-shared-ts": "workspace:*",
+        "@libs/friends-shared-ts": "workspace:*",
+        "@libs/profile-client-ts": "workspace:*",
+        "@libs/profile-shared-ts": "workspace:*",
+        "@libs/sub-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
@@ -3795,6 +3804,7 @@
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/logger-client-ts": "workspace:*",
         "@pkgs/secure-storage-root-client-ts": "workspace:*",
         "@pkgs/secure-storage-root-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
@@ -4141,6 +4151,7 @@
         "@libs/puzzle-draft-client-ts": "workspace:*",
         "@libs/puzzle-publication-client-ts": "workspace:*",
         "@libs/puzzle-workspace-client-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/sync-engine-client-ts": "workspace:*",
         "@pkgs/ui-semantic-client-ts": "workspace:*",
@@ -6747,6 +6758,7 @@
         "capacitor-secure-storage-plugin": "0.15.0",
       },
       "devDependencies": {
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",

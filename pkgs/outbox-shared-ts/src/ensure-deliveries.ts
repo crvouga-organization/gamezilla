@@ -269,8 +269,10 @@ function leasePorts(
         return claims;
       });
     } catch (error) {
-      if (db === deps.db)
-        await releaseLeases(deps.db, claims).catch(() => undefined);
+      if (db === deps.db && claims.length > 0)
+        await releaseLeases(deps.db, claims).catch(() => {
+          deps.onLeaseReleaseFailed?.(claims);
+        });
       throw error;
     }
   };
@@ -291,13 +293,13 @@ function leasePorts(
 }
 
 async function claimWhileChecking(
-  db: DrainOutboxDeps['db'],
+  deps: Pick<DrainOutboxDeps, 'db' | 'onLeaseReleaseFailed'>,
   { check, lease, writeThenLease }: LeasePorts,
   limit: number
 ): Promise<readonly ClaimRow[]> {
   const [checked, leased] = await Promise.allSettled([
     check(),
-    lease(db, limit),
+    lease(deps.db, limit),
   ]);
   if (leased.status === 'rejected') throw leased.reason;
   const claims = leased.value;
@@ -307,7 +309,10 @@ async function claimWhileChecking(
     const added = await writeThenLease(checked.value, limit - claims.length);
     return [...claims, ...added].sort(byDueTime);
   } catch (error) {
-    await releaseLeases(db, claims).catch(() => undefined);
+    if (claims.length > 0)
+      await releaseLeases(deps.db, claims).catch(() => {
+        deps.onLeaseReleaseFailed?.(claims);
+      });
     throw error;
   }
 }
@@ -320,7 +325,7 @@ export async function materializeClaims(
   const ports = leasePorts(deps, observe);
   const passesOnASave =
     deps.eventIds !== undefined || deps.causationIds !== undefined;
-  if (passesOnASave) return claimWhileChecking(deps.db, ports, limit);
+  if (passesOnASave) return claimWhileChecking(deps, ports, limit);
   const missing = await ports.check();
   return missing.length === 0
     ? ports.lease(deps.db, limit)

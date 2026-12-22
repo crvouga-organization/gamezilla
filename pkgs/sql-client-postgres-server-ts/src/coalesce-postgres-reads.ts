@@ -1,22 +1,26 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import {
+  estimateReadWeight,
+  HEAVY_READ_WEIGHT,
+  MAX_COMBINED_SQL_WEIGHT,
+  readSqlWeight,
+} from './read-weight';
+
+export { estimateReadWeight };
 
 const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_SINGLE_COALESCED_VALUES = 64;
 const MAX_COMBINED_VALUES = 2_000;
-const MAX_COMBINED_SQL_WEIGHT = 8_000;
-const HEAVY_READ_WEIGHT = 1_000;
-const CTE_WEIGHT_PENALTY = 600;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
-const WITH_HEAD = /^\s*with\b/i;
-const WHITESPACE_RUN = /\s+/g;
 const UNSAFE_READ_CLAUSES =
   /\b(?:insert|update|delete|merge|for\s+(?:no\s+key\s+)?update|for\s+(?:key\s+)?share|nextval|setval|set_config|pg_(?:try_)?advisory\w*)\b/i;
 const PG_TIMESTAMPTZ_JSON_RE =
@@ -32,6 +36,7 @@ export type PostgresReadBatchOptions = {
   readonly lanes?: number | undefined;
   readonly maxPerStatement?: number | undefined;
   readonly timestampColumns?: ReadonlySet<string> | undefined;
+  readonly fallbackIndividually?: boolean | undefined;
 };
 
 type QueuedRead = {
@@ -40,6 +45,7 @@ type QueuedRead = {
     cell: unknown,
     timestampColumns: ReadonlySet<string>
   ) => () => void;
+  readonly reject: (error: unknown) => void;
   readonly runDirect: (db: SqlClient, finish: () => void) => void;
 };
 
@@ -48,14 +54,15 @@ function isPostgresSqlClient(db: SqlClient): boolean {
 }
 
 export function isCoalescableRead(query: Sql<unknown>): boolean {
-  if (query.values.length > MAX_SINGLE_COALESCED_VALUES) return false;
   const text = query.sql;
-  if (!READ_HEAD.test(text)) return false;
-  if (UNSAFE_READ_CLAUSES.test(text)) return false;
-  if (text.includes(';') || text.includes('--') || text.includes('/*')) {
-    return false;
-  }
-  return true;
+  return (
+    query.values.length <= MAX_SINGLE_COALESCED_VALUES &&
+    READ_HEAD.test(text) &&
+    !UNSAFE_READ_CLAUSES.test(text) &&
+    !text.includes(';') &&
+    !text.includes('--') &&
+    !text.includes('/*')
+  );
 }
 
 function isTimestampColumn(
@@ -128,19 +135,6 @@ function buildCombinedReadSql(
   return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
 }
 
-const WINDOW_CLAUSE = /\bover\s*\(/i;
-const UNION_CLAUSE = /\bunion\b/gi;
-const JOIN_CLAUSE = /\bjoin\b/gi;
-const WINDOW_WEIGHT_PENALTY = 600;
-const UNION_WEIGHT_PENALTY = 300;
-const JOIN_WEIGHT_PENALTY = 150;
-
-function countMatches(text: string, pattern: RegExp): number {
-  let count = 0;
-  for (const _ of text.matchAll(pattern)) count += 1;
-  return count;
-}
-
 type WeightedChunk = {
   readonly items: QueuedRead[];
   boundValues: number;
@@ -155,26 +149,6 @@ type WeightedRead = {
   readonly sqlWeight: number;
   readonly balanceWeight: number;
 };
-
-function readSqlWeight(text: string): number {
-  const compactLength = text.replace(WHITESPACE_RUN, ' ').trim().length;
-  return compactLength + (WITH_HEAD.test(text) ? CTE_WEIGHT_PENALTY : 0);
-}
-
-export function estimateReadWeight(query: Sql<unknown>): number {
-  const text = query.sql;
-  let weight = readSqlWeight(text);
-  if (WINDOW_CLAUSE.test(text)) weight += WINDOW_WEIGHT_PENALTY;
-  weight += Math.min(
-    900,
-    countMatches(text, UNION_CLAUSE) * UNION_WEIGHT_PENALTY
-  );
-  weight += Math.min(
-    600,
-    countMatches(text, JOIN_CLAUSE) * JOIN_WEIGHT_PENALTY
-  );
-  return weight;
-}
 
 function chooseChunk(
   buckets: readonly WeightedChunk[],
@@ -363,35 +337,52 @@ function settleCombinedRows(
   return settlers;
 }
 
+type ReadQueueConfig = {
+  readonly lanes: number;
+  readonly maxPerStatement: number;
+  readonly timestampColumns: ReadonlySet<string>;
+  readonly fallbackIndividually: boolean;
+};
+
+function rejectChunk(chunk: readonly QueuedRead[], error: unknown): void {
+  for (const item of chunk) item.reject(error);
+}
+
 function dispatchChunk(
   db: SqlClient,
   chunk: readonly QueuedRead[],
-  timestampColumns: ReadonlySet<string>,
-  flights: FlightTracker
+  flights: FlightTracker,
+  config: ReadQueueConfig
 ): void {
   if (chunk.length === 1) {
     runIndividually(db, chunk, flights);
     return;
   }
-  const combined = buildCombinedReadSql(chunk);
   const finish = flights.begin();
-  db.query(combined).then(
+  const failOrFallback = (error: unknown, allowFallback: boolean): void => {
+    if (!allowFallback || !config.fallbackIndividually) {
+      rejectChunk(chunk, error);
+      return;
+    }
+    runIndividually(db, chunk, flights);
+  };
+  db.query(buildCombinedReadSql(chunk)).then(
     (rows) => {
       finish();
       const container = rows[0];
       const settlers =
         container === undefined
           ? null
-          : settleCombinedRows(chunk, container, timestampColumns);
-      if (settlers === null) {
-        runIndividually(db, chunk, flights);
+          : settleCombinedRows(chunk, container, config.timestampColumns);
+      if (settlers !== null) {
+        for (const settle of settlers) settle();
         return;
       }
-      for (const settle of settlers) settle();
+      failOrFallback(new Error('coalesced read returned malformed rows'), true);
     },
-    () => {
+    (error: unknown) => {
       finish();
-      runIndividually(db, chunk, flights);
+      failOrFallback(error, !isTransientConflict(error));
     }
   );
 }
@@ -407,6 +398,7 @@ function createQueuedRead<T extends Record<string, unknown>>(
       const rows = parseRowsCell<T>(cell, tsCols);
       return () => resolve(rows);
     },
+    reject,
     runDirect: (inner, finish) => {
       inner.query(query).then(
         (rows) => {
@@ -422,12 +414,7 @@ function createQueuedRead<T extends Record<string, unknown>>(
   };
 }
 
-function createReadQueue(
-  db: SqlClient,
-  lanes: number,
-  maxPerStatement: number,
-  timestampColumns: ReadonlySet<string>
-) {
+function createReadQueue(db: SqlClient, config: ReadQueueConfig) {
   const pending: QueuedRead[] = [];
   const flights = createFlightTracker();
   let scheduled = false;
@@ -438,10 +425,9 @@ function createReadQueue(
     scheduled = false;
     if (pending.length === 0) return;
     const wave = pending.splice(0);
-    const availableLanes = Math.max(1, lanes - flights.count());
-    for (const chunk of chunkReadWave(wave, availableLanes, maxPerStatement)) {
-      dispatchChunk(db, chunk, timestampColumns, flights);
-    }
+    const lanes = Math.max(1, config.lanes - flights.count());
+    const chunks = chunkReadWave(wave, lanes, config.maxPerStatement);
+    for (const chunk of chunks) dispatchChunk(db, chunk, flights, config);
   };
 
   const settleWave = async (
@@ -467,7 +453,10 @@ function createReadQueue(
   const enqueue = <T extends Record<string, unknown>>(
     query: Sql<T>
   ): Promise<T[]> => {
-    if (!isCoalescableRead(query)) return db.query(query);
+    if (!isCoalescableRead(query)) {
+      if (UNSAFE_READ_CLAUSES.test(query.sql)) flush();
+      return db.query(query);
+    }
     return new Promise<T[]>((resolve, reject) => {
       pending.push(createQueuedRead(query, resolve, reject));
       if (!scheduled) {
@@ -485,19 +474,15 @@ export function withPostgresReadBatching(
   options: PostgresReadBatchOptions = {}
 ): SqlClient {
   if (!isPostgresSqlClient(db)) return db;
-  const lanes = Math.max(1, options.lanes ?? DEFAULT_READ_LANES);
-  const maxPerStatement = Math.max(
-    1,
-    options.maxPerStatement ?? DEFAULT_MAX_PER_STATEMENT
-  );
-  const timestampColumns =
-    options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS;
-  const { flush, enqueue } = createReadQueue(
-    db,
-    lanes,
-    maxPerStatement,
-    timestampColumns
-  );
+  const { flush, enqueue } = createReadQueue(db, {
+    lanes: Math.max(1, options.lanes ?? DEFAULT_READ_LANES),
+    maxPerStatement: Math.max(
+      1,
+      options.maxPerStatement ?? DEFAULT_MAX_PER_STATEMENT
+    ),
+    timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
+    fallbackIndividually: options.fallbackIndividually ?? true,
+  });
   return propagateRequestMeta(db, {
     ...('dbScope' in db && db.dbScope !== undefined
       ? { dbScope: db.dbScope }

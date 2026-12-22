@@ -2,7 +2,10 @@ import {
   orthogonalNeighbours,
   SHIPS,
 } from '@libs/battleship-shared-ts/battleship-board';
-import { allPlacements } from '@libs/battleship-shared-ts/battleship-fleet';
+import {
+  allPlacements,
+  type PlacedShip,
+} from '@libs/battleship-shared-ts/battleship-fleet';
 import {
   availableRound,
   decodeBattleshipPosition,
@@ -21,10 +24,17 @@ import {
 
 import {
   type GameLesson,
+  type LessonStep,
   practiceBoard,
 } from '@libs/how-to-play-client-ts/lesson';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import {
+  encodeDraft,
+  parseDraft,
+  placeInDraft,
+  unplacedShips,
+} from './battleship-draft';
 
 const practiceFleet =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
@@ -35,6 +45,60 @@ const BattleshipBoard = deferredComponent(
 );
 
 const Board = practiceBoard(BattleshipBoard, { setup: practiceFleet });
+
+const BattleshipSetupBoard = deferredComponent(
+  () => import('./battleship-setup-board'),
+  'BattleshipSetupBoard'
+);
+
+function validArrangement(setup: string, rules: string) {
+  const ships = [...parseDraft(setup, rules).values()];
+  let draft = parseDraft('', rules);
+  for (const { ship, bow, orientation } of ships) {
+    const placed = placeInDraft(draft, ship, { bow, orientation });
+    if (!placed.ok) return null;
+    draft = placed.draft;
+  }
+  return setup !== '' && encodeDraft(draft) === setup ? draft : null;
+}
+
+function arrangement(
+  mode: BattleMode,
+  start: string,
+  arranged: (ships: readonly PlacedShip[]) => boolean = () => true
+): Pick<LessonStep, 'Board' | 'initial' | 'play' | 'reachedGoal'> {
+  const rules = encodeBattleshipPosition([], mode);
+  return {
+    Board: (props) => (
+      <BattleshipSetupBoard
+        setup={props.position}
+        position={rules}
+        side="white"
+        locked={props.complete || props.readOnly}
+        onChange={props.onAction}
+        testId="practice-board"
+      />
+    ),
+    initial: () => start,
+    play: (_setup, next) => (validArrangement(next, rules) ? next : null),
+    reachedGoal: (setup) => {
+      const draft = validArrangement(setup, rules);
+      return (
+        draft !== null &&
+        unplacedShips(draft).length === 0 &&
+        arranged([...draft.values()])
+      );
+    },
+  };
+}
+
+function placementPrompt(setup: string) {
+  if (!setup.includes('destroyer@'))
+    return t`Four ships are hidden. Tap open water to place the last one, the destroyer.`;
+  return unplacedShips(parseDraft(setup)).length > 0
+    ? t`Put the ship you picked up back on open water.`
+    : t`All five are placed. Now turn one: tap a ship with open water below it.`;
+}
 
 function forcedBeforeFirstSinking(
   shots: readonly Shot[],
@@ -64,11 +128,11 @@ function forcedBeforeFirstSinking(
 function uncovered(position: string, proposal: string) {
   const battle = decodeBattleshipPosition(position);
   const aim = parseProposal(proposal);
-  if (!aim || aim.round === 'salvo' || !availableRound(battle, aim.round))
-    return null;
+  if (!aim || !availableRound(battle, aim.round)) return null;
   const shots = battle.shots.white;
   const fired = new Set(shots.map((s) => s.cell));
-  const targets = roundCells(aim.round, aim.cell, fired);
+  const targets =
+    aim.round === 'salvo' ? aim.cells : roundCells(aim.round, aim.cell, fired);
   if (!targets.length || shots.some((s) => s.outcome === 'sunk')) return null;
   const forced = forcedBeforeFirstSinking(shots, fired);
   return forced.length
@@ -102,6 +166,7 @@ function drill(
     return fire(next, column + '2');
   }
   return {
+    fire,
     initial: () =>
       opening.reduce(playRound, encodeBattleshipPosition([], mode)),
     play(position: string, action: string) {
@@ -126,7 +191,50 @@ function powerMistake(action: string, position: string) {
   return t`That pattern misses both sure hits. Look for the one open neighbor of each hit.`;
 }
 
+const lastTwoShips = [
+  'salvo/f10+e10+f9+b2+c5',
+  'salvo/a1+b1+c1+d1+e1',
+  'salvo/f8+e8+f7+d7',
+  'salvo/a3+b3+c3+d3+a5',
+  'salvo/a9+c3+b6',
+  'salvo/b5+c5+j10+h9+f2',
+];
+
+function salvoDrill(): Pick<LessonStep, 'initial' | 'play'> {
+  const { fire } = drill('salvo', []);
+  return {
+    initial: () =>
+      lastTwoShips.reduce(fire, encodeBattleshipPosition([], 'salvo')),
+    play: (position, action) =>
+      uncovered(position, action)?.length === 0 ? fire(position, action) : null,
+  };
+}
+
+function salvoMistake(action: string, position: string) {
+  return uncovered(position, action)?.length === 1
+    ? t`That salvo has one sure hit. Both F8 and F10 have a single open neighbor, so aim one shot at each.`
+    : t`That salvo misses both sure hits. Look for the one open neighbor of F8 and of F10.`;
+}
+
 export const battleshipLesson: GameLesson = [
+  {
+    ...arrangement(
+      'classic',
+      'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h',
+      (ships) => ships.some((ship) => ship.orientation === 'v')
+    ),
+    id: 'place-your-fleet',
+    objective: () => t`Place a ship and turn it before the battle starts.`,
+    title: () => t`Place your fleet`,
+    explanation: () =>
+      t`Before the first shot, both players hide five ships in their own waters. Ships lie straight across or straight down, never on a diagonal, and may not overlap. Drag a ship to move it, or open More tools for ready-made fleets.`,
+    prompt: () => placementPrompt(''),
+    nextPrompt: placementPrompt,
+    mistakePrompt: () =>
+      t`Keep at least one ship on the board. Place the destroyer next to finish.`,
+    success: () =>
+      t`Your fleet is ready. Mix directions and spread out so one hit gives less away.`,
+  },
   {
     Board,
     ...drill('classic', [], 'first'),
@@ -252,5 +360,38 @@ export const battleshipLesson: GameLesson = [
     mistakePrompt: powerMistake,
     success: () =>
       t`E2 missed, but Row caught D2 and F2. You keep the turn with Column still available.`,
+  },
+  {
+    Board,
+    ...salvoDrill(),
+    id: 'fire-a-salvo',
+    title: () => t`Fire a salvo`,
+    objective: () => t`Use one shot for each ship you have left.`,
+    explanation: () =>
+      t`In Salvo you fire several shots in one turn: one for each of your ships still afloat. Losing a ship costs you a shot. The results come together, so pick every target before you fire.`,
+    challenge: () =>
+      t`Three of your ships are sunk, so you have two shots. Make both of them hit.`,
+    prompt: () =>
+      t`F8 and F10 can only extend to the right. Tap G8 and G10, then fire the salvo.`,
+    mistakePrompt: salvoMistake,
+    success: () =>
+      t`Two shots, two hits, and the destroyer is sunk. Your opponent’s next salvo is one shot smaller.`,
+  },
+  {
+    ...arrangement(
+      'notouch',
+      'fleet:carrier@b2h;battleship@h2v;cruiser@b5h;submarine@b8h'
+    ),
+    id: 'keep-ships-apart',
+    title: () => t`Keep ships apart`,
+    objective: () => t`Leave clear water around every ship.`,
+    explanation: () =>
+      t`With No touching on, ships may not sit beside each other, not even corner to corner. It also helps the attacker: once a ship sinks, every square around it is known to be empty.`,
+    prompt: () =>
+      t`In this game ships may not touch. Place the destroyer with at least one empty square on every side.`,
+    mistakePrompt: () =>
+      t`Keep at least one ship on the board, with an empty square between ships.`,
+    success: () =>
+      t`Every ship has clear water around it. When you sink one, skip the squares beside it.`,
   },
 ];

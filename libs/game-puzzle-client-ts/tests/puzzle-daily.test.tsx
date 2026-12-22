@@ -317,3 +317,34 @@ test('daily puzzle renders after practice choices and feed settings so late hydr
     )
   ).toBe(true);
 });
+
+test('daily puzzle guidance replaces its inner text element when availability changes so centered copy never shifts in place', () => {
+  const [available, setAvailable] = createSignal(false);
+  const [pending, setPending] = createSignal<string | null>(null);
+  mountSetup({
+    get daily() {
+      return (
+        <DailyAction
+          id="a"
+          pendingPuzzle={pending()}
+          result="new"
+          available={available()}
+          onStart={() => undefined}
+        />
+      );
+    },
+  });
+  const waiting = screen.getByText('Waiting for the daily puzzle to sync.');
+  setAvailable(true);
+  flush();
+  const ready = screen.getByText(
+    'Picked for you on this device. Changes at midnight UTC.'
+  );
+  expect(waiting.isConnected).toBe(false);
+  expect(ready).not.toBe(waiting);
+  setPending('other');
+  flush();
+  const blocked = screen.getByText('Finish your current puzzle first.');
+  expect(ready.isConnected).toBe(false);
+  expect(blocked).not.toBe(ready);
+});

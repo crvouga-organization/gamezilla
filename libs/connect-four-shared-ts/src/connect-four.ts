@@ -178,6 +178,22 @@ function winsAt(
   );
 }
 
+export function canStillConnect(game: ConnectFour, side: Disc): boolean {
+  if (game.config.mode === 'pop-out' || game.config.targetWins > 1) return true;
+  const empty = game.board.filter((cell) => cell === 0).length;
+  const discsLeft =
+    game.turn === side ? Math.ceil(empty / 2) : Math.floor(empty / 2);
+  return game.board.some((_, cell) =>
+    DIRECTIONS.some((dir) => {
+      const line = lineFrom(cell, dir, game).map((i) => game.board[i]);
+      return (
+        line.every((held) => held === 0 || held === side) &&
+        line.filter((held) => held === 0).length <= discsLeft
+      );
+    })
+  );
+}
+
 export function connectFourEndingReason(game: ConnectFour): string | null {
   if (game.result === 0) return null;
   if (game.result === 3 && game.config.targetWins > 1) return 'round limit';

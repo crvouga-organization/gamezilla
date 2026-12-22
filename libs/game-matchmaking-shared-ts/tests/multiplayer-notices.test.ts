@@ -64,6 +64,24 @@ describe('who is named and when a notice is shown', () => {
     ).toEqual(['bob', 'alice']);
   });
 
+  // regression: daily-notice-names-wrong-winner
+  test('everybody who lost a game for three is told who won it', () => {
+    expect(
+      multiplayerNotices({
+        ...PEOPLE,
+        red_id: 'carol',
+        blue_id: null,
+        outcome: 'red',
+        turn: '',
+        time_control: '3d',
+      }).map((person) => [person.userId, person.result, person.opponentId])
+    ).toEqual([
+      ['alice', 'lost', 'carol'],
+      ['bob', 'lost', 'carol'],
+      ['carol', 'won', 'alice'],
+    ]);
+  });
+
   test('nobody has a turn notice while a private setup is still being chosen', () => {
     expect(
       multiplayerNotices({

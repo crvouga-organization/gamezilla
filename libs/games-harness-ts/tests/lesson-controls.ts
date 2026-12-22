@@ -209,10 +209,19 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     chess('f1', 'c4'),
     chess('e1', 'g1'),
     chess('f1', 'e1'),
+    sequence(chess('d1', 'd4'), chess('d4', 'a7')),
     chess('g2', 'g3'),
     chess('h5', 'f7'),
+    chess('d7', 'd8'),
+    sequence(chess('b7', 'b8'), board('promotion-q')),
     sequence(chess('g5', 'f7'), chess('f7', 'h8')),
     chess('e5', 'd6'),
+    sequence(
+      chess('h5', 'e8'),
+      chess('e8', 'h5'),
+      chess('h5', 'e8'),
+      chess('e8', 'h5')
+    ),
   ],
   'connect-four': [
     board('column-4'),
@@ -230,6 +239,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     sequence(board('pop'), board('column-1')),
   ],
   battleship: [
+    sequence(board('cell-a9'), board('cell-a9')),
     shot('f10'),
     shot('g10'),
     shot('g6'),
@@ -237,6 +247,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     shot('i4'),
     sequence(board('target-g5'), shot('g4')),
     sequence(board('target-e2'), shot('f2')),
+    sequence(board('target-g8'), board('target-g10'), board('salvo-fire')),
+    board('cell-g8'),
   ],
   hearts: [
     board('card-2C'),
@@ -296,7 +308,9 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
   sokoban: [
     sokobanMoves(['r']),
     sokobanMoves(['r']),
+    sokobanMoves(['d', 'd', 'r', 'r', 'r', 'u', 'r']),
     sokobanMoves(['r', 'd', 'l', 'd', 'r', 'r', 'r']),
+    sequence(tap('sokoban-deadlock-undo'), sokobanMoves(['l', 'u', 'r', 'r'])),
     sokobanMoves(['u', 'l', 'd', 'l', 'u', 'r', 'u', 'r']),
     sokobanMoves([
       'l',

@@ -283,7 +283,9 @@ function createPlacementControls(
   };
 }
 
-function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
+export function usePuzzlePlacement(
+  args: PuzzlePlacementInput
+): PuzzlePlacement {
   const [activePuzzleId, setActivePuzzleId] = createSignal<string | null>(null);
   const [linked, setLinked] = createSignal<string | null>(null);
   const { alreadyRated, isLoading: ratingsLoading } = useAlreadyRatedPuzzle();
@@ -291,13 +293,13 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
   const [attemptSeed, setAttemptSeed] = createSignal(0);
   const [readyGeneration, setReadyGeneration] = createSignal(0);
   const [startNonce, setStartNonce] = createSignal(0);
+  const aside = useSetAside(args.roomPuzzleId);
   const next = useNextPuzzleId({
-    currentPuzzleId: () => activePuzzleId() ?? args.roomPuzzleId(),
+    currentPuzzleId: () => activePuzzleId() ?? aside.offeredRoomPuzzleId(),
     seed: () => `${args.myId()}-${attemptSeed()}`,
     poolReady: args.poolReady,
   });
 
-  const aside = useSetAside(args.roomPuzzleId);
   const board = createPlacementBoard(args, {
     alreadyRated,
     attemptSeed,

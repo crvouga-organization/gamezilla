@@ -58,6 +58,7 @@ function houseRules(position: string): HouseRules {
     sun: has('sun'),
     queenBreaks: has('qb') || has('open'),
     pointsFirst: has('t1') || has('open'),
+    tiesPlayOn: [...words].sort().join(' ') === 'np rot',
   };
 }
 

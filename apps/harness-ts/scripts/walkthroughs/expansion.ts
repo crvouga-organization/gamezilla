@@ -9,6 +9,7 @@ import { accounts, friends, open, search } from './actions/people';
 import { ranges } from './actions/range';
 import { away } from './away';
 import { catalogue } from './catalogue';
+import { chessLessons } from './chess-lessons';
 import { competition } from './competition';
 import { continuity } from './continuity';
 import { endings } from './endings';
@@ -214,6 +215,7 @@ export const expansion = [
   ...endings,
   ...guidance,
   ...firstUse,
+  ...chessLessons,
   ...signals,
   ...recovery,
   ...membershipPlans,

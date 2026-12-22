@@ -1,6 +1,11 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { markTight } from '../src/game-turn-pill';
+import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { cleanup } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { GameTurnPill, markTight } from '../src/game-turn-pill';
+
+afterEach(cleanup);
 
 const stage = await Bun.file(
   join(
@@ -38,4 +43,59 @@ test('the short phone band sets a tight line smaller on a third line instead of 
     );
   expect(rule).toContain('-webkit-line-clamp: 3');
   expect(rule).toContain('font-size: var(--ui-font-size-xs)');
+});
+
+test('a tight thinking line is marked before first paint and kept mounted across unrelated note updates', async () => {
+  const originalResizeObserver = globalThis.ResizeObserver;
+  class SilentResizeObserver implements ResizeObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = SilentResizeObserver;
+  try {
+    const [note, setNote] = createSignal('1');
+    const view = render(() => (
+      <GameTurnPill
+        emphasis="thinking"
+        wording="RainbowChameleon163 to move."
+        title={<span>RainbowChameleon163 to move.</span>}
+        note={<span>{note()}</span>}
+      />
+    ));
+    const titleLine = view.container.querySelector<HTMLElement>(
+      '[data-turn-pill-line="title"]'
+    );
+    const thinking = view.container.querySelector<HTMLElement>(
+      '[data-component="GameTurnThinking"]'
+    );
+    if (!titleLine || !thinking) throw new Error('Missing turn pill line');
+    Object.defineProperty(titleLine, 'clientWidth', {
+      configurable: true,
+      value: 175,
+    });
+    Object.defineProperty(titleLine, 'clientHeight', {
+      configurable: true,
+      value: 32,
+    });
+    Object.defineProperty(titleLine, 'scrollHeight', {
+      configurable: true,
+      value: 55,
+    });
+
+    await Promise.resolve();
+    expect(titleLine.hasAttribute('data-tight')).toBe(true);
+
+    setNote('2');
+    flush();
+    await Promise.resolve();
+    expect(view.container.querySelector('[data-turn-pill-line="title"]')).toBe(
+      titleLine
+    );
+    expect(
+      view.container.querySelector('[data-component="GameTurnThinking"]')
+    ).toBe(thinking);
+  } finally {
+    globalThis.ResizeObserver = originalResizeObserver;
+  }
 });

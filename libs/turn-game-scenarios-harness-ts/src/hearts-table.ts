@@ -18,6 +18,7 @@ export type HouseRules = {
   readonly sun: boolean;
   readonly queenBreaks: boolean;
   readonly pointsFirst: boolean;
+  readonly tiesPlayOn: boolean;
 };
 
 export type HeartsTable = {
@@ -119,9 +120,19 @@ export function dealt(
   };
 }
 
-function lowest(scores: readonly number[]): string {
+function leaders(scores: readonly number[]): readonly string[] {
   const best = Math.min(...scores);
-  const winners = SEATS.filter((_, seat) => scores[seat] === best);
+  return SEATS.filter((_, seat) => scores[seat] === best);
+}
+
+function decided(rules: HouseRules, scores: readonly number[]): boolean {
+  if (rules.single) return true;
+  if (!scores.some((score) => score >= rules.target)) return false;
+  return !rules.tiesPlayOn || leaders(scores).length === 1;
+}
+
+function lowest(scores: readonly number[]): string {
+  const winners = leaders(scores);
   if (winners.length === SEATS.length) return 'draw';
   return winners.length === 1
     ? present(winners[0], 'the lowest score belongs to a seat')
@@ -146,8 +157,7 @@ export function settled(
     rules.jack && taken[seat]?.includes('JD') ? points - 10 : points
   );
   const scores = last.map((points, seat) => points + (table.scores[seat] ?? 0));
-  const over = rules.single || scores.some((score) => score >= rules.target);
-  if (!over)
+  if (!decided(rules, scores))
     return dealt({ rules, deal: table.deal + 1, scores, last }, next());
   return {
     ...table,

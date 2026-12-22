@@ -14,35 +14,13 @@ import {
 } from './matched-server-fixture';
 import { present } from './present-value';
 
-const LONGEST_GAME = 1_000;
-
-type NextMove = (game: MultiplayerGame, hand: string, seed: number) => string;
-
-const playACard: NextMove = ({ fen, revision }, hand, seed) => {
-  const hands = present(MATCHED_GAMES.turnsForPosition(fen)?.hands, 'hands');
-  const cards = hands.proposals(fen, hand);
-  return present(cards[(revision * seed) % cards.length], 'a legal card');
-};
-
-const pass: NextMove = () => 'pass';
+const LONGEST_GAME = 20;
 
 const MATCHES = [
-  {
-    game: 'Hearts',
-    clock: 'hearts/5+3',
-    seed: 50,
-    next: playACard,
-    scores: '7,107,7,9',
-    winners: ['alice', 'carol'],
-    sides: ['white', 'red'],
-    outcome: 'white,red',
-    moves: 260,
-  },
   {
     game: 'Word Tiles for three',
     clock: 'word-tiles-3/5+3',
     seed: 9,
-    next: pass,
     scores: '-9,-11,-9',
     winners: ['alice', 'carol'],
     sides: ['white', 'red'],
@@ -53,7 +31,6 @@ const MATCHES = [
     game: 'Word Tiles for four',
     clock: 'word-tiles-4/5+3',
     seed: 318,
-    next: pass,
     scores: '-13,-10,-10,-10',
     winners: ['bob', 'carol', 'dave'],
     sides: ['black', 'red', 'blue'],
@@ -62,14 +39,11 @@ const MATCHES = [
   },
 ] as const;
 
-async function playToTheEnd(
-  match: ServerMatch,
-  { next, seed }: { readonly next: NextMove; readonly seed: number }
-): Promise<MultiplayerGame> {
+async function passToTheEnd(match: ServerMatch): Promise<MultiplayerGame> {
   for (let ply = 0; ply < LONGEST_GAME; ply += 1) {
     const game = await match.stored();
     if (game.outcome !== 'ongoing') return game;
-    await match.play(next(game, await match.hand(), seed));
+    await match.play('pass');
   }
   throw new Error('the match does not end');
 }
@@ -107,9 +81,9 @@ async function publishedOutcome({ db }: ServerMatch, revision: number) {
 
 test.each(MATCHES)(
   'a matched game of $game that ends in a tie for the best score is won by everybody who shares it and nobody else',
-  async ({ clock, scores, winners, sides, outcome, moves, ...play }) => {
-    await using match = await startServerMatch(clock, play.seed);
-    const ended = await playToTheEnd(match, play);
+  async ({ clock, seed, scores, winners, sides, outcome, moves }) => {
+    await using match = await startServerMatch(clock, seed);
+    const ended = await passToTheEnd(match);
     expect(ended.fen).toContain(scores);
     expect(ended).toMatchObject({ outcome, turn: '', revision: moves });
     expect(await publishedOutcome(match, moves)).toBe(outcome);

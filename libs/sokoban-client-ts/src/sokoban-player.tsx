@@ -68,9 +68,10 @@ function useDeadlock(props: {
   tour: boolean;
   board: SokobanBoard;
   position: SokobanPosition;
+  onUndo?: (() => void) | undefined;
 }) {
   const review = createMemo<SokobanDeadlockReview | undefined>((previous) =>
-    props.tour
+    props.tour && props.onUndo === undefined
       ? undefined
       : reviewSokobanDeadlock(props.board, props.position, previous)
   );
