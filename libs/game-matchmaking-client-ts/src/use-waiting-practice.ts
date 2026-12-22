@@ -1,3 +1,12 @@
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useRandom } from '@pkgs/uuid-client-ts/solid';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import {
   answerPractice,
   canPractice,
@@ -8,16 +17,7 @@ import {
   practiceStanding,
   startPractice,
   type WaitingPractice,
-} from '@libs/game-matchmaking-shared-ts/waiting-practice';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { useRandom } from '@pkgs/uuid-client-ts/solid';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+} from './waiting-practice';
 
 export const PRACTICE_ANSWER_MS = 700;
 

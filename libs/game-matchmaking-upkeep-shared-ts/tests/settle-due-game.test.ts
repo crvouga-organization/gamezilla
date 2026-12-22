@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { MATCH_GAME_KEY } from '@libs/game-matchmaking-shared-ts/match-room';
-import { changeMultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
 import {
   clockLeftMs,
   multiplayerDeadlineMs,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
+import { changeMultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
+import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
@@ -17,7 +17,7 @@ import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { seedMultiplayerGame } from './seed-multiplayer-game';
+import { seedDueGame } from './seed-due-game';
 
 const rules: GameRules = {
   id: 'stub',
@@ -62,7 +62,7 @@ const TABLES = [...MULTIPLAYER_TABLES, matchmakingOwners];
 test('a game resigned while the sweep waited for its lock is not ended, rated or freed again', async () => {
   const db = await openConformanceDb(TABLES);
   try {
-    await seedMultiplayerGame(db, DUE);
+    await seedDueGame(db, DUE);
     let resignationWaiting = true;
     const writes: string[] = [];
     const text = (query: Sql<unknown>) => query.strings.join('?');
@@ -116,7 +116,7 @@ test.each([
   async ({ game }) => {
     const db = await openConformanceDb(TABLES);
     try {
-      await seedMultiplayerGame(db, game);
+      await seedDueGame(db, game);
       let reads = 0;
       const writes: string[] = [];
       const tx: SqlTx = {
@@ -161,7 +161,7 @@ test('a move the match room already accepted is saved before its clock is judged
   const db = await openConformanceDb(TABLES);
   try {
     await reconcileOutbox(db);
-    await seedMultiplayerGame(db, DUE);
+    await seedDueGame(db, DUE);
     const played: MultiplayerGame = {
       ...DUE,
       fen: 'stub:after-three',
@@ -192,7 +192,7 @@ test('a game no match room decides still ends when its saved clock runs out', as
   const db = await openConformanceDb(TABLES);
   try {
     await reconcileOutbox(db);
-    await seedMultiplayerGame(db, DUE);
+    await seedDueGame(db, DUE);
     let ids = 0;
     const notified = await settleDueGame(
       db,
@@ -215,7 +215,7 @@ test('a game no match room decides still ends when its saved clock runs out', as
 test('an unchanged availability transition notifies no players', async () => {
   const db = await openConformanceDb(TABLES);
   try {
-    await seedMultiplayerGame(db, { ...DUE, white_ms: 60_000 });
+    await seedDueGame(db, { ...DUE, white_ms: 60_000 });
     const notified = await changeMultiplayerAvailability(
       db,
       { gameId: DUE.id, available: true, nowMs: 500, createId: () => 'id' },
@@ -238,7 +238,7 @@ test.each([
     const db = await openConformanceDb(TABLES);
     try {
       await reconcileOutbox(db);
-      await seedMultiplayerGame(db, { ...DUE, clock_at_ms: 1000 });
+      await seedDueGame(db, { ...DUE, clock_at_ms: 1000 });
       for (const available of [false, true]) {
         const nowMs = available ? resume : pause;
         await changeMultiplayerAvailability(

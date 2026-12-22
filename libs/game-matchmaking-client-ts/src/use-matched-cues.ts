@@ -1,6 +1,5 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   type GameCueEnding,
@@ -14,6 +13,7 @@ import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { OwnBoard } from './use-own-board';
 
 export type SimulationReport = {

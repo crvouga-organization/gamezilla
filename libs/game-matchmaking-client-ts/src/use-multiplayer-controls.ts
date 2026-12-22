@@ -1,9 +1,12 @@
 import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
-import { claimWinMutation } from '@libs/game-matchmaking-shared-ts/claim-win-mutation';
 import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
@@ -18,7 +21,6 @@ import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-
 import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
-import { takeSeatBackMutation } from '@libs/game-matchmaking-shared-ts/take-seat-back-mutation';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,

@@ -8,8 +8,8 @@ import {
   matchPhase,
   otherPerson,
   requireUnfinished,
+  STAYED_AWAY,
 } from './game-state';
-import { STAYED_AWAY } from './match-endings';
 import { multiplayerSideOf, multiplayerSides } from './multiplayer-roster';
 import { isDailyTimeControl } from './time-control';
 

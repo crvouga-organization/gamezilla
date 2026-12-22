@@ -97,9 +97,10 @@ Then(
   }
 );
 Then('{actor} is offered no other clock', async (w, actor: string) => {
-  await w.s.until((s) => multiplayerText(s, actor, 'multiplayer-stats-online'), {
-    pred: (online) => online !== null && online.trim() !== '—',
-  });
+  await w.s.until(
+    (s) => multiplayerText(s, actor, 'multiplayer-stats-online'),
+    { pred: (online) => online !== null && online.trim() !== '—' }
+  );
   const offered = await w.s.read(async (s) => {
     const ui = await openHelp(s, actor);
     const visible = await ui.get(OTHER_CLOCK).isVisible();

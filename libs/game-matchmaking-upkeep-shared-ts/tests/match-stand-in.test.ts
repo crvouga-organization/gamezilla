@@ -14,6 +14,7 @@ import {
   turnDueMs,
   turnLeftMs,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import {
   multiplayerDeadlineMs,
   pauseMultiplayerClock,
@@ -23,8 +24,7 @@ import {
   readMultiplayerHidden,
   saveMultiplayerHands,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-hands';
-import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
-import { requireFreeToReturn } from '@libs/game-matchmaking-shared-ts/take-seat-back-mutation';
+import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {

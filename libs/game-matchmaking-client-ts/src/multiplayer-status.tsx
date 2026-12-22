@@ -6,7 +6,6 @@ import {
   standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
-import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,
@@ -30,6 +29,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { MultiplayerGameView } from './multiplayer-game-view';
+import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import {
   MultiplayerRatingChange,

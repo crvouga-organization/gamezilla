@@ -1,4 +1,3 @@
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   bothHaveMoved,
@@ -13,10 +12,6 @@ import {
   stayedPeople,
 } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
-  type MultiplayerOfferStatus,
-  multiplayerOfferStatus,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
-import {
   multiplayerPeople,
   multiplayerSideOf,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
@@ -29,6 +24,7 @@ import {
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
+import { gameRecord } from './game-record';
 import type {
   MultiplayerConfirm,
   MultiplayerGameCommands,
@@ -36,6 +32,10 @@ import type {
   MultiplayerMovesShown,
   MultiplayerRecordView,
 } from './multiplayer-game-view';
+import {
+  type MultiplayerOfferStatus,
+  multiplayerOfferStatus,
+} from './multiplayer-offer';
 import { timeControlText } from './time-control-name';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';

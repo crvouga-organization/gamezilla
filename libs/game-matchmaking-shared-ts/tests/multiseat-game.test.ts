@@ -5,7 +5,6 @@ import {
   offerDraw,
   resignGame,
 } from '@libs/game-matchmaking-shared-ts/game-decisions';
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import { bothHaveMoved } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   clockLeftMs,
@@ -14,8 +13,6 @@ import {
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import * as z from 'zod';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 
 test('all declared participants own their turns and the third seat can win', () => {
@@ -38,20 +35,6 @@ test('all declared participants own their turns and the third seat can win', () 
       MULTISEAT_GAMES
     )
   ).toThrow('over');
-  const record = gameRecord(
-    game,
-    { white: 'Alice', black: 'Bob', red: 'Carol', blue: 'Dave' },
-    MULTISEAT_GAMES
-  );
-  const recorded = z
-    .object({ participants: z.array(z.object({ name: z.string() })) })
-    .parse(JSON.parse(present(record, 'record')));
-  expect(recorded.participants.map((person) => person.name)).toEqual([
-    'Alice',
-    'Bob',
-    'Carol',
-    'Dave',
-  ]);
 });
 
 test('rejected actions leave all four participants clocks and position untouched', () => {

@@ -1,5 +1,5 @@
-import type { MatchmakingStatsResult } from './profile-match-queries';
-import { timeControlOf } from './time-control';
+import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
 
 export type ClockQueue = NonNullable<
   MatchmakingStatsResult['searchingAt']

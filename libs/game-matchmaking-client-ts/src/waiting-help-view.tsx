@@ -1,5 +1,4 @@
 import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import type { PracticeStanding } from '@libs/game-matchmaking-shared-ts/waiting-practice';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
@@ -10,6 +9,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
+import type { PracticeStanding } from './waiting-practice';
 
 export const SLOW_SEARCH_SECONDS = 30;
 

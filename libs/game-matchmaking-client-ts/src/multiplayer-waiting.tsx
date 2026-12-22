@@ -1,7 +1,6 @@
 import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import type { PracticeStanding } from '@libs/game-matchmaking-shared-ts/waiting-practice';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
@@ -23,6 +22,7 @@ import {
   type WaitingCrowd,
   WaitingLine,
 } from './waiting-help-view';
+import type { PracticeStanding } from './waiting-practice';
 
 export type MultiplayerSearchStats = MatchmakingStatsResult;
 

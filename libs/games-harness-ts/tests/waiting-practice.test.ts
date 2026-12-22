@@ -7,7 +7,7 @@ import {
   practiceHand,
   practiceStanding,
   startPractice,
-} from '@libs/game-matchmaking-shared-ts/waiting-practice';
+} from '@libs/game-matchmaking-client-ts/waiting-practice';
 import { PLAYABLE_GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from './present-value';

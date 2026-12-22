@@ -2,7 +2,7 @@ import {
   type MultiplayerRoster,
   multiplayerPeople,
   multiplayerVotes,
-} from './multiplayer-roster';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 
 export type MultiplayerOfferStatus = {
   readonly state: 'none' | 'offer' | 'offered' | 'answer';

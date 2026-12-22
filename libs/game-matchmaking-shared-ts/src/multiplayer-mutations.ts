@@ -1,9 +1,12 @@
 import { abortMultiplayerMutation } from './abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from './choose-multiplayer-setup-mutation';
-import { claimWinMutation } from './claim-win-mutation';
 import { dismissMultiplayerResultNoticeMutation } from './dismiss-result-notice-mutation';
 import { findNewOpponentMutation } from './find-new-opponent-mutation';
 import { findOpponentMutation } from './find-opponent-mutation';
+import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from './multiplayer-absence-mutations';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
@@ -19,7 +22,6 @@ import { resignMultiplayerMutation } from './resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from './settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from './stop-finding-opponent-mutation';
 import { synchronizeLiveMatchMutation } from './synchronize-live-match-mutation';
-import { takeSeatBackMutation } from './take-seat-back-mutation';
 
 export const MULTIPLAYER_MUTATIONS = [
   findOpponentMutation,

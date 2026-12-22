@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nearbyClock } from '@libs/game-matchmaking-shared-ts/nearby-clock';
+import { nearbyClock } from '@libs/game-matchmaking-client-ts/nearby-clock';
 
 const queues = (...clocks: readonly string[]) =>
   clocks.map((timeControl) => ({ timeControl, searching: 1 }));
@@ -26,7 +26,9 @@ test('of two clocks equally close, the one with more people is offered', () => {
 test('an empty clock, the same clock and a daily clock are never offered', () => {
   expect(nearbyClock('5+0', [])).toBeNull();
   expect(nearbyClock('5+0', queues('5+0'))).toBeNull();
-  expect(nearbyClock('5+0', [{ timeControl: '10+0', searching: 0 }])).toBeNull();
+  expect(
+    nearbyClock('5+0', [{ timeControl: '10+0', searching: 0 }])
+  ).toBeNull();
   expect(nearbyClock('5+0', queues('3d'))).toBeNull();
   expect(nearbyClock('3d', queues('1d', '10+0'))).toBeNull();
 });

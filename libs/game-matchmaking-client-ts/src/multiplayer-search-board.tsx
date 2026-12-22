@@ -1,9 +1,7 @@
-import { nearbyClock } from '@libs/game-matchmaking-shared-ts/nearby-clock';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
-import { PRACTICE_SIDE } from '@libs/game-matchmaking-shared-ts/waiting-practice';
 import { t } from '@lingui/core/macro';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import {
@@ -29,9 +27,11 @@ import {
   untrack,
 } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
+import { nearbyClock } from './nearby-clock';
 import { timeControlText } from './time-control-name';
 import { type PracticeModel, useWaitingPractice } from './use-waiting-practice';
 import { type WaitingHelp, waitingCrowd } from './waiting-help-view';
+import { PRACTICE_SIDE } from './waiting-practice';
 
 type SearchBoardField =
   | 'square-grid'

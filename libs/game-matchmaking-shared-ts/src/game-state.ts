@@ -149,6 +149,9 @@ export function otherPerson(game: MultiplayerGame, ownerId: string): string {
   return game.white_id === ownerId ? game.black_id : game.white_id;
 }
 
+export const EVERYONE_LEFT = 'everyone else left';
+export const STAYED_AWAY = 'opponent stayed away';
+
 export type FinishedOutcome = Exclude<
   MultiplayerOutcome,
   'ongoing' | 'aborted'

@@ -3,7 +3,6 @@ import {
   isFinished,
   stakesOf,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchTurnLimit } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
@@ -43,7 +42,7 @@ import { useMatchmakingSearchExtras } from './multiplayer-search-board';
 import { searchYou } from './multiplayer-search-you';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
-import { useDeadlineSettle } from './use-deadline-settle';
+import { useGameDeadline } from './use-game-deadline';
 import {
   useClockCountdown,
   useLowOnTime,
@@ -186,22 +185,6 @@ function MatchBoard(
       )}
     </Show>
   );
-}
-
-function useGameDeadline(props: ScreenProps) {
-  const sync = useSyncEngine();
-  const rules = useTurnGames();
-  useDeadlineSettle({
-    game: props.data.current,
-    stored: props.data.stored,
-    online: () => sync.status().online,
-    turnLimited: () => {
-      const game = props.data.current();
-      return game !== null && matchTurnLimit(game, rules) !== null;
-    },
-    settle: props.controls.settle,
-    refresh: sync.refreshQueries,
-  });
 }
 
 export function useMultiplayerScreen(props: ScreenProps) {

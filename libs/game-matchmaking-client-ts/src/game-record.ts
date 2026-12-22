@@ -1,10 +1,10 @@
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
 import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
-import { timeControlOf } from './time-control';
 export type GameRecordNames = {
   readonly white: string;
   readonly black: string;

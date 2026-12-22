@@ -1,17 +1,17 @@
 import { serviceSyncActor } from '@libs/auth-shared-ts/auth-context';
+import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import { settleMatchedGame } from '@libs/game-matchmaking-shared-ts/match-stand-in';
+import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { MultiplayerGameRepository } from './game-repository';
-import type { MultiplayerGame } from './game-state';
-import { isDoAuthoritativeTurnGame } from './match-intent';
-import { settleMatchedGame } from './match-stand-in';
-import { multiplayerDeadlineMs } from './multiplayer-clock';
-import { multiplayerPeople } from './multiplayer-roster';
-import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
 type Projection = {
   stored: MultiplayerGame;
