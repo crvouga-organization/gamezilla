@@ -6,7 +6,8 @@ import type {
 import type { Generation } from './generation';
 import { COVERAGE_KINDS } from './generation';
 
-const HOUR_MS = 3_600_000;
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
 
 export function count(value: number): string {
   return Math.round(value).toLocaleString('en-US');
@@ -14,6 +15,12 @@ export function count(value: number): string {
 
 export function perHour(value: number, ms: number): string {
   return ms <= 0 ? '0' : count((value * HOUR_MS) / ms);
+}
+
+function laneTime(ms: number): string {
+  return ms < HOUR_MS
+    ? `${count(ms / MINUTE_MS)} lane-minutes`
+    : `${(ms / HOUR_MS).toFixed(1)} lane-hours`;
 }
 
 export function table(
@@ -88,7 +95,7 @@ export function generationSummary(
   return [
     `### Exploratory Testing, generation ${String(generation.generation)} (${generation.profile})`,
     '',
-    `- Explored ${count(volume.scenarios)} scenarios and ${count(volume.commands)} commands in ${(volume.laneMs / HOUR_MS).toFixed(1)} lane-hours: ${perHour(volume.scenarios, volume.laneMs)} scenarios and ${perHour(volume.commands, volume.laneMs)} commands per lane-hour`,
+    `- Explored ${count(volume.scenarios)} scenarios and ${count(volume.commands)} commands in ${laneTime(volume.laneMs)}: ${perHour(volume.scenarios, volume.laneMs)} scenarios and ${perHour(volume.commands, volume.laneMs)} commands per lane-hour`,
     `- Checked invariants ${count(volume.invariantChecks)} times and searched ${count(volume.schedules)} schedules (${count(volume.independentSchedules)} more were skipped as equivalent)`,
     coverageLine(generation),
     `- New since the last generation: ${count(volume.novel)} behaviours, ${count(volume.discovered)} failures; ${count(volume.recurrences)} times a known failure came back`,

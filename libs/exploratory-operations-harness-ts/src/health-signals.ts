@@ -16,6 +16,8 @@ export type HealthFacts = {
   readonly targets: readonly KnownTarget[];
   readonly exploration: readonly WorkflowRun[];
   readonly regression: readonly WorkflowRun[];
+  readonly healthRuns: number;
+  readonly switchedOff: readonly string[];
   readonly findings: readonly TrackedFinding[];
 };
 
@@ -27,6 +29,7 @@ export type Signal = {
 
 const HOUR_MS = 3_600_000;
 const LIMITS = {
+  settlingHealthRuns: 6,
   settlingHours: 24,
   hoursWithoutSuccess: 3,
   hoursWithoutRegressionTesting: 6,
@@ -53,15 +56,28 @@ function hours(value: number): string {
   return `${value.toFixed(1)} h`;
 }
 
+function justStarted({ healthRuns }: HealthFacts): boolean {
+  return healthRuns < LIMITS.settlingHealthRuns;
+}
+
 function lastSuccess(
   runs: readonly WorkflowRun[],
-  { name, now, limit }: { name: string; now: number; limit: number }
+  {
+    name,
+    limit,
+    facts,
+  }: {
+    readonly name: string;
+    readonly limit: number;
+    readonly facts: HealthFacts;
+  }
 ): Signal {
+  const { now } = facts;
   const last = runs.find(({ conclusion }) => conclusion === 'success');
   if (last === undefined)
     return {
       name,
-      healthy: false,
+      healthy: justStarted(facts),
       detail: `none of the last ${String(runs.length)} runs succeeded`,
     };
   const age = hoursSince(last.updated_at, now);
@@ -276,19 +292,27 @@ function noise({ findings }: HealthFacts): Signal {
 }
 
 export function healthSignals(facts: HealthFacts): readonly Signal[] {
-  const { now, state, exploration, regression } = facts;
+  const { now, state, exploration, regression, switchedOff } = facts;
   const recent = state?.history.recent ?? [];
   const always = [
+    {
+      name: 'The workflows are switched on',
+      healthy: switchedOff.length === 0,
+      detail:
+        switchedOff.length === 0
+          ? 'all of them'
+          : `switched off: ${listed(switchedOff)}`,
+    },
     lastSuccess(exploration, {
       name: 'Exploration runs',
-      now,
       limit: LIMITS.hoursWithoutSuccess,
+      facts,
     }),
     repeatedFailures(exploration),
     lastSuccess(regression, {
       name: 'Regression testing runs',
-      now,
       limit: LIMITS.hoursWithoutRegressionTesting,
+      facts,
     }),
     ...remediation(facts),
     noise(facts),
@@ -298,7 +322,7 @@ export function healthSignals(facts: HealthFacts): readonly Signal[] {
       ...always,
       {
         name: 'Exploration remembers what it learned',
-        healthy: false,
+        healthy: justStarted(facts),
         detail: 'no saved state was found',
       },
     ];

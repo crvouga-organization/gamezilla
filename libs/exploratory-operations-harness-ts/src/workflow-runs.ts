@@ -12,11 +12,13 @@ const RUN = z.object({
   updated_at: z.iso.datetime(),
 });
 const PAGE = z.object({ workflow_runs: z.array(RUN) });
+const WORKFLOW = z.object({ state: z.string() });
 
 export type WorkflowRun = z.infer<typeof RUN>;
 
 export const EXPLORATORY_WORKFLOW = 'exploratory-testing.yml';
 export const REGRESSION_WORKFLOW = 'regression-testing.yml';
+export const HEALTH_WORKFLOW = 'exploratory-testing-health.yml';
 
 export function isRunOf({ path }: WorkflowRun, workflow: string): boolean {
   return path.split('@')[0]?.endsWith(`/${workflow}`) === true;
@@ -47,4 +49,15 @@ export async function runsOnMain(
   workflow: string
 ): Promise<readonly WorkflowRun[]> {
   return runs(access, `workflows/${workflow}/runs?branch=main&per_page=20`);
+}
+
+export async function workflowState(
+  access: GitHubAccess,
+  workflow: string
+): Promise<string> {
+  return WORKFLOW.parse(
+    await readGitHub(access, [
+      `repos/${access.repository}/actions/workflows/${workflow}`,
+    ])
+  ).state;
 }

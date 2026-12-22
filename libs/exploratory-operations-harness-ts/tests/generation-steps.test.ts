@@ -127,5 +127,7 @@ test('what the runners found becomes a state and findings that the publisher acc
   expect(Object.keys(state.sightings)).toEqual([
     file.findings[0]?.fingerprint ?? '',
   ]);
-  expect(merged.printed.join('\n')).toContain('1 runners sent no report');
+  expect(merged.printed.join('\n')).toContain(
+    'no report from 1 of the runners'
+  );
 });

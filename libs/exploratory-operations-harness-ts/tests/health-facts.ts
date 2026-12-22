@@ -149,6 +149,8 @@ export const HEALTHY: HealthFacts = {
     workflowRun({ updated_at: hoursAgo(0.5) }),
   ],
   regression: [workflowRun({ updated_at: hoursAgo(1) })],
+  healthRuns: 20,
+  switchedOff: [],
   findings: [finding(['finding:product-bug'])],
 };
 

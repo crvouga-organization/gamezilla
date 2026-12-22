@@ -30,7 +30,28 @@ test('a system that explores, checks and fixes is healthy', () => {
   expect(unhealthy(HEALTHY)).toEqual([]);
 });
 
+test('nothing is expected of a system that was switched on a moment ago', () => {
+  const fresh: HealthFacts = {
+    ...HEALTHY,
+    state: null,
+    exploration: [],
+    regression: [],
+    findings: [],
+    healthRuns: 5,
+  };
+  expect(unhealthy(fresh)).toEqual([]);
+  expect(unhealthy({ ...fresh, healthRuns: 6 })).toEqual([
+    'Exploration runs',
+    'Regression testing runs',
+    'Exploration remembers what it learned',
+  ]);
+});
+
 test.each<readonly [string, Partial<HealthFacts>]>([
+  [
+    'The workflows are switched on',
+    { switchedOff: ['exploratory-testing.yml (disabled_inactivity)'] },
+  ],
   [
     'Exploration runs',
     { exploration: [workflowRun({ updated_at: hoursAgo(4) })] },

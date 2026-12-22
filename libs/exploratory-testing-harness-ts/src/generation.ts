@@ -178,7 +178,7 @@ export function summarizeGeneration(args: {
     problems: [
       ...(args.run.lostRunners === 0
         ? []
-        : [`${String(args.run.lostRunners)} runners sent no report`]),
+        : [`no report from ${String(args.run.lostRunners)} of the runners`]),
       ...lanes.flatMap(({ lane, problem }) =>
         problem === null ? [] : [`${lane}: ${problem}`]
       ),

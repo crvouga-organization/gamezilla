@@ -12,7 +12,7 @@ import { summarizeGeneration } from './generation';
 export const STATE_SCHEMA = 'gamezilla.exploration-state';
 export const STATE_VERSION = 1;
 
-const CORPUS_PER_TARGET = 40;
+const CORPUS_PER_TARGET = 30;
 const FEATURES_PER_TARGET = 6_000;
 const SIGHTING_LIMIT = 400;
 const CANDIDATE_LIMIT = 30;

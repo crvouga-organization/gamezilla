@@ -30,8 +30,10 @@ export function explorationCorpusEntry(
   };
 }
 
+const FIXED_COST = 30;
+
 function cost({ scenario }: ExplorationCorpusEntry): number {
-  return scenario.steps.length;
+  return scenario.steps.length + FIXED_COST;
 }
 
 function mostUseful(
@@ -42,16 +44,10 @@ function mostUseful(
   let bestGain = 0;
   for (const entry of entries) {
     const gain = entry.features.filter((name) => !covered.has(name)).length;
-    if (
-      gain > bestGain ||
-      (gain === bestGain &&
-        gain > 0 &&
-        best !== null &&
-        cost(entry) < cost(best))
-    ) {
-      best = entry;
-      bestGain = gain;
-    }
+    if (gain === 0) continue;
+    if (best !== null && gain * cost(best) <= bestGain * cost(entry)) continue;
+    best = entry;
+    bestGain = gain;
   }
   return best;
 }
