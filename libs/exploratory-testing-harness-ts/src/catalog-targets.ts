@@ -1,5 +1,6 @@
 import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import type { TargetGroup } from './stint-plan';
 
 export type KnownTarget = {
   readonly id: string;
@@ -28,10 +29,9 @@ export function knownTargets(): readonly KnownTarget[] {
 export function groupsOf(
   targets: readonly KnownTarget[],
   only: readonly string[]
-): readonly string[] {
-  return [
-    ...new Set(
-      targets.filter(({ id }) => selected(id, only)).map(({ group }) => group)
-    ),
-  ];
+): readonly TargetGroup[] {
+  const chosen = targets.filter(({ id }) => selected(id, only));
+  return [...Map.groupBy(chosen, ({ group }) => group)].map(
+    ([name, members]) => ({ name, targets: members.length })
+  );
 }

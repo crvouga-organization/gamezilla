@@ -39,7 +39,12 @@ test('a real lane that is asked to stop ends within seconds and keeps its result
     );
     const start = laneStarter({ folder, input, only: [], clock: wallClock });
     const { lanes } = await runShard(
-      { sha: SHA, shard: 1, groups: [group], minutes },
+      {
+        sha: SHA,
+        shard: 1,
+        lanes: [[{ group, share: 1, rechecks: false }]],
+        minutes,
+      },
       {
         clock: wallClock,
         timers: wallTimers,

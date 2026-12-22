@@ -1,7 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { LaneReport, ShardReport } from './exploration-report';
 import { SHARD_SCHEMA, SHARD_VERSION } from './exploration-report';
+import type { LanePlan, LaneStint } from './stint-plan';
 
 export type LaneStart = {
   readonly lane: string;
@@ -22,7 +22,7 @@ export type RunningLane = {
 export type ShardPlan = {
   readonly sha: string;
   readonly shard: number;
-  readonly groups: readonly string[];
+  readonly lanes: readonly LanePlan[];
   readonly minutes: number;
 };
 
@@ -43,7 +43,6 @@ const SILENT_LIMIT_MS = 3 * MINUTE_MS;
 const STOP_GRACE_MS = 2 * MINUTE_MS;
 const LAST_ROUND_MS = 2 * MINUTE_MS;
 const MAX_ROUNDS = 6;
-const MAX_LANES = 16;
 
 type Watch = {
   readonly startedAt: number;
@@ -154,42 +153,57 @@ function endedReport(args: {
   };
 }
 
-async function runSlot(
+type Stint = {
+  readonly lane: number;
+  readonly firstRound: number;
+  readonly stint: LaneStint;
+};
+
+async function runStint(
   plan: ShardPlan,
-  slot: { readonly index: number; readonly group: string },
+  { lane: at, firstRound, stint }: Stint,
   watch: Watch,
   surroundings: ShardSurroundings
-): Promise<void> {
+): Promise<number> {
   const { clock } = surroundings;
-  const deadline = clock.now() + plan.minutes * MINUTE_MS;
-  for (let round = 1; round <= MAX_ROUNDS; round++) {
+  const deadline = clock.now() + stint.share * plan.minutes * MINUTE_MS;
+  for (let round = 0; round < MAX_ROUNDS; round++) {
     const left = deadline - clock.now();
-    if (watch.stoppedAt !== null || (round > 1 && left < LAST_ROUND_MS)) break;
+    if (watch.stoppedAt !== null || (round > 0 && left < LAST_ROUND_MS))
+      return firstRound + round;
     const start: LaneStart = {
-      lane: `s${String(plan.shard)}l${String(slot.index + 1)}r${String(round)}`,
-      group: slot.group,
+      lane: `s${String(plan.shard)}l${String(at + 1)}r${String(firstRound + round)}`,
+      group: stint.group,
       minutes: left / MINUTE_MS,
-      rechecks:
-        plan.shard === 1 &&
-        round === 1 &&
-        plan.groups.indexOf(slot.group) === slot.index,
+      rechecks: stint.rechecks && round === 0,
     };
     const startedAt = clock.now();
     const lane = surroundings.start(start);
     watch.running.set(start.lane, lane);
     const code = await lane.exited;
     watch.running.delete(start.lane);
+    const hung = watch.hung.has(start.lane);
     watch.ended.push(
-      endedReport({
-        start,
-        lane,
-        code,
-        hung: watch.hung.has(start.lane),
-        startedAt,
-        now: clock.now(),
-      })
+      endedReport({ start, lane, code, hung, startedAt, now: clock.now() })
     );
   }
+  return firstRound + MAX_ROUNDS;
+}
+
+async function runLane(
+  plan: ShardPlan,
+  lane: number,
+  watch: Watch,
+  surroundings: ShardSurroundings
+): Promise<void> {
+  let firstRound = 1;
+  for (const stint of plan.lanes[lane] ?? [])
+    firstRound = await runStint(
+      plan,
+      { lane, firstRound, stint },
+      watch,
+      surroundings
+    );
 }
 
 export async function runShard(
@@ -221,27 +235,10 @@ export async function runShard(
   }, WATCH_EVERY_MS);
   try {
     await Promise.all(
-      plan.groups.map((group, index) =>
-        runSlot(plan, { index, group }, watch, surroundings)
-      )
+      plan.lanes.map((_, lane) => runLane(plan, lane, watch, surroundings))
     );
     return shardReport(plan, watch, clock.now(), watch.ended);
   } finally {
     timers.clearInterval(guard);
   }
-}
-
-export function laneGroups(
-  groups: readonly string[],
-  shard: number,
-  lanesPerShard: number
-): readonly string[] {
-  assert.inRange(lanesPerShard, 1, MAX_LANES, 'a runner has a few lanes');
-  const known = groups.length;
-  if (known === 0) return [];
-  return Array.from({ length: lanesPerShard }, (_, index) => {
-    const lane = (shard - 1) * lanesPerShard + index;
-    assert.positive(known, 'there is a group for every lane');
-    return groups[lane % known] ?? '';
-  });
 }

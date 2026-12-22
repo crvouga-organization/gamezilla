@@ -6,15 +6,13 @@ import {
   knownTargets,
 } from '@libs/exploratory-testing-harness-ts/catalog-targets';
 import { readExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import {
-  laneGroups,
-  runShard,
-} from '@libs/exploratory-testing-harness-ts/exploration-shard';
+import { runShard } from '@libs/exploratory-testing-harness-ts/exploration-shard';
 import {
   readJsonFile,
   writeJsonFile,
 } from '@libs/exploratory-testing-harness-ts/json-files';
 import { laneStarter } from '@libs/exploratory-testing-harness-ts/lane-process';
+import { planLanes } from '@libs/exploratory-testing-harness-ts/stint-plan';
 import type { Command } from './command';
 import { required, wholeNumber } from './command';
 import { waitingRuns } from './runner-capacity';
@@ -61,7 +59,11 @@ export const shardCommand: Command = async (args, surroundings) => {
     {
       sha: input.sha,
       shard,
-      groups: laneGroups(groupsOf(knownTargets(), []), shard, lanes),
+      lanes:
+        planLanes(groupsOf(knownTargets(), []), {
+          shards: input.shards,
+          lanes,
+        })[shard - 1] ?? [],
       minutes: input.minutes,
     },
     {

@@ -3,7 +3,8 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { LaneReport, ShardReport } from '../src/exploration-report';
 import { readShardReport } from '../src/exploration-report';
 import type { LaneStart, RunningLane } from '../src/exploration-shard';
-import { laneGroups, runShard } from '../src/exploration-shard';
+import { runShard } from '../src/exploration-shard';
+import type { LanePlan } from '../src/stint-plan';
 
 type Behaviour = 'explores' | 'hangs' | 'crashes' | 'ignores-stop';
 
@@ -28,7 +29,14 @@ function reportOf(start: LaneStart, end: LaneReport['end']): LaneReport {
   };
 }
 
-function shardOf(behaviours: readonly Behaviour[]) {
+function whole(group: string): LanePlan {
+  return [{ group, share: 1, rechecks: true }];
+}
+
+function shardOf(
+  behaviours: readonly Behaviour[],
+  lanes: readonly LanePlan[] = [whole('a'), whole('b')]
+) {
   const { clock, timers } = createHarnessClock();
   const started: LaneStart[] = [];
   const asked = { stop: false, yield: false };
@@ -62,7 +70,7 @@ function shardOf(behaviours: readonly Behaviour[]) {
 
   const run = async (minutes: number, until: () => void = () => undefined) => {
     const done = runShard(
-      { sha: SHA, shard: 1, groups: ['a', 'b'], minutes },
+      { sha: SHA, shard: 1, lanes, minutes },
       {
         clock,
         timers,
@@ -96,6 +104,35 @@ describe('one runner and its lanes', () => {
       ['s1l2r1', 'finished'],
     ]);
     expect(shard.started.map(({ group }) => group)).toEqual(['a', 'b']);
+  });
+
+  test('a lane with several groups gives each its share of the time', async () => {
+    const shard = shardOf(
+      ['explores', 'crashes'],
+      [
+        [
+          { group: 'a', share: 0.75, rechecks: true },
+          { group: 'b', share: 0.25, rechecks: true },
+        ],
+      ]
+    );
+    const report = await shard.run(20);
+    expect(endsOf(report)).toEqual([
+      's1l1r1 finished',
+      's1l1r2 crashed',
+      's1l1r3 finished',
+    ]);
+    expect(
+      shard.started.map(({ group, minutes, rechecks }) => [
+        group,
+        Math.round(minutes),
+        rechecks,
+      ])
+    ).toEqual([
+      ['a', 15, true],
+      ['b', 5, true],
+      ['b', 4, false],
+    ]);
   });
 
   test('a lane that hangs is reported and replaced', async () => {
@@ -163,11 +200,4 @@ describe('ending early', () => {
     expect(report.yielded).toBe(true);
     expect(report.lanes.map(({ end }) => end)).toEqual(['stopped', 'stopped']);
   });
-});
-
-test('lanes on different runners spread over all groups', () => {
-  const groups = ['a', 'b', 'c'];
-  expect(laneGroups(groups, 1, 4)).toEqual(['a', 'b', 'c', 'a']);
-  expect(laneGroups(groups, 2, 4)).toEqual(['b', 'c', 'a', 'b']);
-  expect(laneGroups([], 1, 4)).toEqual([]);
 });

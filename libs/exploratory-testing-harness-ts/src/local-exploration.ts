@@ -8,9 +8,12 @@ import { mergeGeneration } from './exploration-state';
 import { generationSummary } from './generation-summary';
 import { writeJsonFile } from './json-files';
 import { laneStarter } from './lane-process';
+import type { TargetGroup } from './stint-plan';
+import { planLanes } from './stint-plan';
 
 export type LocalExploration = {
-  readonly groups: readonly string[];
+  readonly groups: readonly TargetGroup[];
+  readonly lanes: number;
   readonly only: readonly string[];
   readonly emphasis: Readonly<Record<string, number>>;
   readonly minutes: number;
@@ -33,7 +36,8 @@ export async function exploreLocally(
   surroundings: LocalSurroundings
 ): Promise<LocalResult> {
   const { clock } = surroundings;
-  const { folder, minutes, seed, sha, profile, groups } = request;
+  const { folder, minutes, seed, sha, profile, groups, lanes } = request;
+  const [plan = []] = planLanes(groups, { shards: 1, lanes });
   const startedAt = new Date(clock.now()).toISOString();
   const input = join(folder, 'input.json');
   writeJsonFile(
@@ -53,7 +57,7 @@ export async function exploreLocally(
     )
   );
   const shard = await runShard(
-    { sha, shard: 1, groups, minutes },
+    { sha, shard: 1, lanes: plan, minutes },
     {
       ...surroundings,
       start: laneStarter({ folder, input, only: request.only, clock }),

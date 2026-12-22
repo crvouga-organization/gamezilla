@@ -8,20 +8,24 @@ import {
   knownTargets,
 } from '@libs/exploratory-testing-harness-ts/catalog-targets';
 import { profileNamed } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
-import { laneGroups } from '@libs/exploratory-testing-harness-ts/exploration-shard';
 import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
 import { exploreLocally } from '@libs/exploratory-testing-harness-ts/local-exploration';
+import type { TargetGroup } from '@libs/exploratory-testing-harness-ts/stint-plan';
 import {
   changedSince,
   currentCommit,
 } from '@libs/scenario-player-harness-ts/checkout';
 import { emphasisFor } from './changed-emphasis';
 import type { Command } from './command';
+import { wholeNumber } from './command';
 
 function chosen(
   changed: boolean,
   named: readonly string[]
-): { readonly groups: readonly string[]; readonly only: readonly string[] } {
+): {
+  readonly groups: readonly TargetGroup[];
+  readonly only: readonly string[];
+} {
   const targets = knownTargets();
   const only = changed
     ? Object.keys(emphasisFor(targets, changedSince('origin/main')))
@@ -55,11 +59,8 @@ export const runCommand: Command = async (args, surroundings) => {
   const folder = mkdtempSync(join(tmpdir(), 'exploratory-'));
   const { summary, findings } = await exploreLocally(
     {
-      groups: laneGroups(
-        groups,
-        1,
-        Math.max(groups.length, Number(values.lanes))
-      ),
+      groups,
+      lanes: wholeNumber('lanes', values.lanes, { min: 1, max: 16 }),
       only,
       emphasis: {},
       minutes: Number(values.minutes),
