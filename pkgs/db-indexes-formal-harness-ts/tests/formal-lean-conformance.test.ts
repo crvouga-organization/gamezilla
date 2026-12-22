@@ -13,10 +13,19 @@ import {
 import { generateCandidates } from '@pkgs/db-indexes-root-shared-ts/candidates';
 import { resolveConfig } from '@pkgs/db-indexes-root-shared-ts/config';
 import {
+  compareNarrowestFirst,
+  isOwnedRedundant,
+  prefixCovers,
+  shadowsKeptIndex,
+} from '@pkgs/db-indexes-root-shared-ts/redundancy';
+import {
   keyServes,
   predicateServes,
 } from '@pkgs/db-indexes-root-shared-ts/schema-coverage';
-import type { AccessPath } from '@pkgs/db-indexes-root-shared-ts/types';
+import type {
+  AccessPath,
+  IndexInfo,
+} from '@pkgs/db-indexes-root-shared-ts/types';
 
 type LeanShape = {
   readonly eqs: readonly number[];
@@ -89,6 +98,46 @@ function typescriptServes(row: unknown): boolean {
   );
 }
 
+function indexOf(
+  value: unknown,
+  name: string,
+  overrides: Partial<IndexInfo> = {}
+): IndexInfo {
+  return {
+    name,
+    table: 't',
+    columns: naturals(field(value, 'cols'), 'cols').map(column),
+    include: [],
+    predicate: predicate(maybeNatural(field(value, 'pred'), 'pred')),
+    isUnique: false,
+    isPrimary: false,
+    isValid: true,
+    isOwned: true,
+    ...overrides,
+  };
+}
+
+const PRIMARY_KEY = indexOf({ cols: [0], pred: null }, 't_pkey', {
+  isUnique: true,
+  isPrimary: true,
+  isOwned: false,
+});
+
+function typescriptRedundant(row: unknown): boolean {
+  const x = indexOf(field(row, 'x'), 'leftover_1');
+  const other = `leftover_${String(naturals([field(row, 'name')], 'name')[0])}`;
+  return isOwnedRedundant(
+    x,
+    [
+      PRIMARY_KEY,
+      indexOf(field(row, 'keeper'), 'kept'),
+      x,
+      indexOf(field(row, 'other'), other),
+    ],
+    new Set(['kept'])
+  );
+}
+
 describe('the TypeScript planner agrees with the proved Lean model', () => {
   const build = buildLean();
   const vectors: unknown = build.ok ? leanVectors() : null;
@@ -112,6 +161,41 @@ describe('the TypeScript planner agrees with the proved Lean model', () => {
     for (const row of rows) {
       expect(typescriptServes(row), JSON.stringify(row)).toBe(
         flag(field(row, 'serves'), 'serves')
+      );
+    }
+  }, 300_000);
+
+  test('prefix coverage, visit order and shadowing match on every pair of indexes', () => {
+    expect(build.ok, build.output).toBe(true);
+    const rows = items(field(vectors, 'pairs'), 'pairs');
+    expect(rows.length).toBe((39 * 3) ** 2);
+    for (const row of rows) {
+      const a = indexOf(field(row, 'a'), 'a');
+      const b = indexOf(field(row, 'b'), 'b');
+      const actual = {
+        covers: prefixCovers(a, b),
+        shadows: shadowsKeptIndex(a, [a, b], new Set(['b'])),
+      };
+      expect(actual, JSON.stringify(row)).toEqual({
+        covers: flag(field(row, 'covers'), 'covers'),
+        shadows: flag(field(row, 'shadows'), 'shadows'),
+      });
+      if (compareNarrowestFirst(a, b) <= 0) {
+        expect(
+          flag(field(row, 'narrower'), 'narrower'),
+          JSON.stringify(row)
+        ).toBe(true);
+      }
+    }
+  }, 300_000);
+
+  test('the redundancy rule matches on every small catalogue', () => {
+    expect(build.ok, build.output).toBe(true);
+    const rows = items(field(vectors, 'catalogues'), 'catalogues');
+    expect(rows.length).toBe(24 ** 3 * 2);
+    for (const row of rows) {
+      expect(typescriptRedundant(row), JSON.stringify(row)).toBe(
+        flag(field(row, 'redundant'), 'redundant')
       );
     }
   }, 300_000);

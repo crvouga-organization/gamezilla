@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { bonusSquareAt, neighbours } from './word-tiles-board';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import { isOccupied } from './word-tiles-placement';
@@ -93,29 +94,68 @@ export type EvaluatedMove = {
   readonly remainingRack: readonly number[];
 };
 
+type Leave = Pick<EvaluatedMove, 'leave' | 'remainingRack'>;
+
+function leaveAfter(
+  move: GeneratedMove,
+  rackIds: readonly number[],
+  bagCount: number
+): Leave {
+  const used = new Set(move.tiles.map((t) => t.tile));
+  const remainingRack = rackIds.filter((id) => !used.has(id));
+  return { leave: leaveEquity(remainingRack, bagCount), remainingRack };
+}
+
+function equityOf(move: GeneratedMove, leave: number): number {
+  return Math.round((move.score + leave) * 10) / 10;
+}
+
+function withLeave(
+  move: GeneratedMove,
+  { leave, remainingRack }: Leave
+): EvaluatedMove {
+  return { move, leave, equity: equityOf(move, leave), remainingRack };
+}
+
 export function evaluateMoveEquity(
   move: GeneratedMove,
   rackIds: readonly number[],
   bagCount: number
 ): EvaluatedMove {
-  const used = new Set(move.tiles.map((t) => t.tile));
-  const remainingRack = rackIds.filter((id) => !used.has(id));
-  const leave = leaveEquity(remainingRack, bagCount);
-  return {
-    move,
-    leave,
-    equity: Math.round((move.score + leave) * 10) / 10,
-    remainingRack,
-  };
+  return withLeave(move, leaveAfter(move, rackIds, bagCount));
 }
 
-export function rankMovesByEquity(
+function usedPlaces(move: GeneratedMove, rackIds: readonly number[]): number {
+  return move.tiles.reduce(
+    (used, { tile }) => used | (1 << rackIds.indexOf(tile)),
+    0
+  );
+}
+
+export function movesNearBestEquity(
   moves: readonly GeneratedMove[],
   rackIds: readonly number[],
-  bagCount: number
+  bagCount: number,
+  margin: number
 ): readonly EvaluatedMove[] {
+  assert.inRange(
+    rackIds.length,
+    0,
+    31,
+    'each place in the rack needs its own bit'
+  );
+  const leaves = new Map<number, Leave>();
+  const leaveOf = (move: GeneratedMove): Leave => {
+    const used = usedPlaces(move, rackIds);
+    const known = leaves.get(used) ?? leaveAfter(move, rackIds, bagCount);
+    leaves.set(used, known);
+    return known;
+  };
+  const equities = moves.map((move) => equityOf(move, leaveOf(move).leave));
+  const best = equities.reduce((a, b) => Math.max(a, b), -Infinity);
   return moves
-    .map((move) => evaluateMoveEquity(move, rackIds, bagCount))
+    .filter((_, at) => (equities[at] ?? best) >= best - margin)
+    .map((move) => withLeave(move, leaveOf(move)))
     .sort((a, b) =>
       b.equity !== a.equity ? b.equity - a.equity : b.move.score - a.move.score
     );

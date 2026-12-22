@@ -296,7 +296,7 @@ function oursProblems(
   ];
 }
 
-export function citableIds(knowledge: Knowledge): Set<string> {
+function citableIds(knowledge: Knowledge): Set<string> {
   return new Set([
     ...knowledge.competitors.flatMap((entry) => [
       ...entry.observations.map((observation) => observation.id),
