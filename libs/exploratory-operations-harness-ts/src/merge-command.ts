@@ -60,7 +60,7 @@ export function findingsFile(
   run: {
     readonly sha: string;
     readonly startedAt: string;
-    readonly url: string;
+    readonly url: string | null;
   },
   {
     sightings,

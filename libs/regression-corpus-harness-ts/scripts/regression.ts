@@ -8,7 +8,10 @@ import {
 } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ghAccess } from '@libs/exploratory-findings-server-ts/gh-command';
+import {
+  ghAccess,
+  workflowRunUrl,
+} from '@libs/exploratory-findings-server-ts/gh-command';
 import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
 import {
   readTrackedFile,
@@ -194,11 +197,10 @@ async function verify(values: Values): Promise<number> {
     replayBatches(fidelity, work),
     { fidelity, clock: wallClock, longestMs: LONGEST_MS }
   );
-  const { env } = process;
   const content = evidenceFile({
     sha: currentCommit(),
     at: new Date(now).toISOString(),
-    url: `https://github.com/${env['GITHUB_REPOSITORY'] ?? 'local/run'}/actions/runs/${env['GITHUB_RUN_ID'] ?? '0'}`,
+    url: workflowRunUrl(process.env),
     evidence: [...evidence],
   });
   keep(out, content);

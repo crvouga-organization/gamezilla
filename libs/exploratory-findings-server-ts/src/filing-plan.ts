@@ -3,6 +3,7 @@ import { LABELS, labelFor, labelsIn } from './finding-labels';
 import type { ComparedFinding, FindingRecord } from './finding-record';
 import { newRecord } from './finding-record';
 import { withRecord } from './finding-status';
+import { runText } from './issue-markdown';
 import type { PublishedFinding } from './published-finding';
 import { withComparison } from './reclassify';
 import type { IssueChange, TrackedFinding } from './tracked-finding';
@@ -18,7 +19,7 @@ export type Sighting = {
 export type ExplorationRun = {
   readonly sha: string;
   readonly startedAt: string;
-  readonly url: string;
+  readonly url: string | null;
 };
 
 export type FilingRequest = {
@@ -186,7 +187,7 @@ function reopening(
       ...labelsIn(issue.labels, 'resolution'),
       ...labelsIn(issue.labels, 'reproduction'),
     ],
-    comment: `Exploratory Testing found this again on \`${fresh.lastSha}\`, after it was resolved as \`${was}\`. The record above now holds the new counterexample. Run: ${request.run.url}`,
+    comment: `Exploratory Testing found this again on \`${fresh.lastSha}\`, after it was resolved as \`${was}\`. The record above now holds the new counterexample. Run: ${runText(request.run.url)}`,
   };
 }
 

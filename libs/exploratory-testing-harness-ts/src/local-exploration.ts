@@ -72,7 +72,7 @@ export async function exploreLocally(
     sha,
     startedAt,
     endedAt: new Date(clock.now()).toISOString(),
-    url: 'local',
+    url: null,
     lostRunners: 0,
     comparisons: {},
   });

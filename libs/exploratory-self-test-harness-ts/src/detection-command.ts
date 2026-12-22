@@ -30,7 +30,7 @@ export type DetectionCommandSurroundings = Omit<
   DetectionSurroundings,
   'save'
 > & {
-  readonly workflow: { readonly url: string };
+  readonly workflow: { readonly url: string | null };
   readonly summarize: (markdown: string) => void;
 };
 
@@ -73,7 +73,7 @@ function requested(args: string[]): DetectionCommandRequest {
 
 function syntheticFindings(
   { report, findings }: MeasuredDetection,
-  url: string
+  url: string | null
 ): unknown {
   const { sha, startedAt } = report;
   const sightings = [...Map.groupBy(findings, (one) => one.fingerprint)].map(

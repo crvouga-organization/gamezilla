@@ -29,6 +29,10 @@ export function fenced(text: string, language = 'text', limit = 4_000): string {
   return [`\`\`\`${language}`, safe, '```'].join('\n');
 }
 
+export function runText(url: string | null): string {
+  return url ?? 'outside GitHub Actions';
+}
+
 export function facts(
   rows: readonly (readonly [name: string, value: string])[]
 ): string {

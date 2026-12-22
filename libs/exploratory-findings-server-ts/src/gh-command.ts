@@ -70,6 +70,17 @@ export async function writeGitHub(
   return JSON.parse(result.stdout);
 }
 
+export function workflowRunUrl(
+  env: Readonly<Record<string, string | undefined>>
+): string | null {
+  const server = env['GITHUB_SERVER_URL'];
+  const repository = env['GITHUB_REPOSITORY'];
+  const run = env['GITHUB_RUN_ID'];
+  return server === undefined || repository === undefined || run === undefined
+    ? null
+    : `${server}/${repository}/actions/runs/${run}`;
+}
+
 export function ghAccess(repository: string): GitHubAccess {
   return {
     repository,

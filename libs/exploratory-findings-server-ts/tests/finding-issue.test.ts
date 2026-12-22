@@ -7,12 +7,13 @@ import { newIssue } from '../src/finding-issue';
 import { EXPLORATORY_LABELS } from '../src/finding-labels';
 import { newRecord, readRecord, recordBlock } from '../src/finding-record';
 import { withIssueNumber, withRecord } from '../src/finding-status';
+import { workflowRunUrl } from '../src/gh-command';
 import { parsePublishedFinding } from '../src/published-finding';
 import { findingArtifactOf, purseFinding, purseTarget } from './purse-fixture';
 
 const RUN = 'https://github.com/example/repo/actions/runs/1';
 
-async function issueFor(message?: string) {
+async function issueFor(message?: string, runUrl: string | null = RUN) {
   const options = message === undefined ? {} : { message };
   const finding = await purseFinding(options);
   const record = newRecord(finding);
@@ -20,7 +21,7 @@ async function issueFor(message?: string) {
     finding,
     record,
     issue: newIssue(record, finding.report, {
-      runUrl: RUN,
+      runUrl,
       labels: ['area:room', 'area:spaces', 'bug'],
     }),
   };
@@ -54,6 +55,19 @@ test('the issue states what an agent needs to fix it', async () => {
   ])
     expect(issue.body).toContain(part);
   expect(withIssueNumber(issue.body, 71)).toContain('replay --issue 71`');
+});
+
+test('an issue names the run that found it, and no run outside GitHub Actions', async () => {
+  const variables = {
+    GITHUB_SERVER_URL: 'https://github.com',
+    GITHUB_REPOSITORY: 'example/repo',
+    GITHUB_RUN_ID: '1',
+  };
+  expect(workflowRunUrl(variables)).toBe(RUN);
+  expect(workflowRunUrl({ GITHUB_REPOSITORY: 'example/repo' })).toBeNull();
+  const { issue } = await issueFor(undefined, null);
+  expect(issue.body).toContain('Found outside GitHub Actions');
+  expect(issue.body).not.toContain('/actions/runs/');
 });
 
 test('labels say where it came from and claim no more than the evidence', async () => {

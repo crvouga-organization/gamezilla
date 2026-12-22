@@ -29,7 +29,7 @@ export const GENERATION = z.object({
   sha: COMMIT,
   startedAt: INSTANT,
   endedAt: INSTANT,
-  url: z.string(),
+  url: z.string().nullable(),
   lanes: AMOUNTS,
   lostRunners: AMOUNT,
   yielded: AMOUNT,
@@ -145,7 +145,7 @@ export type GenerationRun = {
   readonly sha: string;
   readonly startedAt: string;
   readonly endedAt: string;
-  readonly url: string;
+  readonly url: string | null;
   readonly lostRunners: number;
   readonly comparisons: Readonly<Record<string, number>>;
 };

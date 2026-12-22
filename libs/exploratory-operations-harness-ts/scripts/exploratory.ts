@@ -4,6 +4,7 @@ import { appendFileSync } from 'node:fs';
 import {
   GitHubRateLimited,
   ghAccess,
+  workflowRunUrl,
 } from '@libs/exploratory-findings-server-ts/gh-command';
 import { originRepository } from '@libs/scenario-player-harness-ts/checkout';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
@@ -85,7 +86,7 @@ function surroundings(): CommandSurroundings {
     workflow: {
       campaign: `${run}-${env['GITHUB_RUN_ATTEMPT'] ?? '1'}`,
       branch: env['GITHUB_REF_NAME'] ?? '',
-      url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository ?? 'local/run'}/actions/runs/${run}`,
+      url: workflowRunUrl(env),
     },
     print,
     summarize: (markdown) => {

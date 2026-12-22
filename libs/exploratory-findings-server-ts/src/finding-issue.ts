@@ -161,8 +161,14 @@ function contractLine({ invariant }: FindingReport): string {
     : `**Broken contract:** ${code(invariant.id)}, ${invariant.trust}, stated in ${code(invariant.basis)}`;
 }
 
+function keptEvidence(runUrl: string | null): string {
+  return runUrl === null
+    ? 'Found outside GitHub Actions: this issue holds all the evidence there is.'
+    : `Full evidence while the artifact lasts: ${runUrl}.`;
+}
+
 export type IssueContext = {
-  readonly runUrl: string;
+  readonly runUrl: string | null;
   readonly labels: readonly string[];
 };
 
@@ -194,7 +200,7 @@ export function newIssue(
     '**Trace:**',
     trace(report),
     '',
-    `Full evidence while the artifact lasts: ${runUrl}. What the simulation leaves out: ${plain(simulation, 400)}`,
+    `${keptEvidence(runUrl)} What the simulation leaves out: ${plain(simulation, 400)}`,
     '',
     '**Machine-readable record:**',
     recordBlock(record),

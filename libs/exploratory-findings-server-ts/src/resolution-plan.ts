@@ -4,6 +4,7 @@ import { LABELS, labelFor, labelsIn } from './finding-labels';
 import type { FindingRecord } from './finding-record';
 import type { Resolution } from './finding-states';
 import { withRecord } from './finding-status';
+import { runText } from './issue-markdown';
 import type { IssueChange, TrackedFinding } from './tracked-finding';
 import { classificationOf, resolutionOf } from './tracked-finding';
 
@@ -43,7 +44,7 @@ export type ResolutionRequest = {
   readonly tracked: readonly TrackedFinding[];
   readonly evidence: readonly ReplayEvidence[];
   readonly moment: Moment;
-  readonly runUrl: string;
+  readonly runUrl: string | null;
 };
 
 const REOPEN_LIMIT = 5;
@@ -178,7 +179,7 @@ function resolved(
         evidence: [...verdict.evidence],
       },
     }),
-    comment: `${moment.by} resolved this as \`${verdict.as}\`. ${verdict.evidence.join(' ')} Run: ${runUrl}`,
+    comment: `${moment.by} resolved this as \`${verdict.as}\`. ${verdict.evidence.join(' ')} Run: ${runText(runUrl)}`,
   };
 }
 
@@ -193,7 +194,7 @@ function reopened(
     why,
     state: 'open',
     body: withRecord(issue.body, { ...record, reopened: record.reopened + 1 }),
-    comment: `${moment.by} reopened this: ${why}. Run: ${runUrl}`,
+    comment: `${moment.by} reopened this: ${why}. Run: ${runText(runUrl)}`,
   };
 }
 
@@ -235,7 +236,7 @@ function planFixed(
         resolution: null,
         returned: record.returned + 1,
       }),
-      comment: `This was fixed, and its counterexample fails again on \`${moment.sha}\`. Run: ${runUrl}`,
+      comment: `This was fixed, and its counterexample fails again on \`${moment.sha}\`. Run: ${runText(runUrl)}`,
     },
   ];
 }

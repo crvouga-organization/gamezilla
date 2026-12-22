@@ -23,7 +23,11 @@ const SIGHTING = z.object({
 const FINDINGS_FILE = z.object({
   schema: z.literal(FINDINGS_SCHEMA),
   version: z.literal(FINDINGS_VERSION),
-  run: z.object({ sha: COMMIT, startedAt: INSTANT, url: z.url().max(500) }),
+  run: z.object({
+    sha: COMMIT,
+    startedAt: INSTANT,
+    url: z.url().max(500).nullable(),
+  }),
   sightings: z.record(FINGERPRINT, SIGHTING),
   findings: z.array(z.unknown()).max(500),
   comparisons: z.array(COMPARED_FINDING).max(100),

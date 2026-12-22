@@ -14,7 +14,7 @@ const EVIDENCE_FILE = z.object({
   version: z.literal(EVIDENCE_VERSION),
   sha: COMMIT,
   at: INSTANT,
-  url: z.url().max(500),
+  url: z.url().max(500).nullable(),
   evidence: z.array(REPLAY_EVIDENCE).max(2_000),
 });
 

@@ -4,7 +4,7 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 export type WorkflowIdentity = {
   readonly campaign: string;
   readonly branch: string;
-  readonly url: string;
+  readonly url: string | null;
 };
 
 export type CommandSurroundings = {
