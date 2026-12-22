@@ -14,6 +14,7 @@ const FULL: ContinuationFacts = {
     endedAt: '2026-12-22T10:27:00.000Z',
     url: 'https://github.com/example/repo/actions/runs/77',
     lanes: { finished: 16 },
+    runners: 4,
     lostRunners: 0,
     yielded: 0,
     volume: { ...NO_VOLUME, scenarios: 9_000 },

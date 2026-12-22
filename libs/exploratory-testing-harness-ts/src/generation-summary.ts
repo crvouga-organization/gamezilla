@@ -18,6 +18,10 @@ export function perHour(value: number, ms: number): string {
   return ms <= 0 ? '0' : count((value * HOUR_MS) / ms);
 }
 
+export function perSecond(value: number, ms: number): string {
+  return ms <= 0 ? '0' : count((value * 1_000) / ms);
+}
+
 function laneTime(ms: number): string {
   return ms < HOUR_MS
     ? `${count(ms / MINUTE_MS)} lane-minutes`
@@ -76,7 +80,7 @@ function targetRows(lanes: readonly LaneReport[]): readonly string[][] {
     );
 }
 
-function coverageLine({ coverage }: Generation): string {
+export function reachedLine(coverage: Generation['coverage']): string {
   const parts = Object.entries(COVERAGE_KINDS).flatMap(([kind, name]) => {
     const amount = coverage[kind] ?? 0;
     return amount === 0 ? [] : [`${count(amount)} ${name}`];
@@ -98,7 +102,7 @@ export function generationSummary(
     '',
     `- Explored ${count(volume.scenarios)} scenarios and ${count(volume.commands)} commands in ${laneTime(volume.laneMs)}: ${perHour(volume.scenarios, volume.laneMs)} scenarios and ${perHour(volume.commands, volume.laneMs)} commands per lane-hour`,
     `- Checked invariants ${count(volume.invariantChecks)} times and searched ${count(volume.schedules)} schedules (${count(volume.independentSchedules)} more were skipped as equivalent)`,
-    coverageLine(generation),
+    reachedLine(generation.coverage),
     `- New since the last generation: ${count(volume.novel)} behaviours, ${count(volume.discovered)} failures; ${count(volume.recurrences)} times a known failure came back`,
     `- Replayed ${count(volume.determinismAudits)} scenarios to check that they repeat exactly`,
     ...(Object.keys(generation.comparisons).length === 0

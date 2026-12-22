@@ -25,6 +25,7 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
   bun run --silent exploratory classify --issue <n> --finding <kind> --reason "<evidence>"
       [--basis <file>] [--intended]         record what the finding turned out to be
   bun run --silent exploratory report     what exploratory testing found, fixed and costs
+      [--out <file>]                        the same figures as JSON
   bun run --silent exploratory detection  how many defects planted in real modules it finds; nothing is
                                             changed on disk; exits with 1 when a result is missing or
                                             cannot be trusted

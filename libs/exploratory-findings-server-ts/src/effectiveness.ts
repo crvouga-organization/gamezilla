@@ -27,6 +27,12 @@ export type FindingsEffectiveness = {
     readonly hoursToMergedFix: Hours;
     readonly hoursFromFixToVerified: Hours;
   };
+  readonly shrinking: {
+    readonly findings: number;
+    readonly steps: number;
+    readonly shortenedTo: number;
+    readonly outOfTime: number;
+  } | null;
   readonly signal: {
     readonly adjudicated: number;
     readonly pending: number;
@@ -34,6 +40,8 @@ export type FindingsEffectiveness = {
     readonly actionableRate: number | null;
     readonly falsePositiveRate: number | null;
     readonly reproductionRate: number | null;
+    readonly replaySuccessRate: number | null;
+    readonly duplicateRate: number | null;
     readonly occurrencesPerFinding: number | null;
     readonly verifiedFixRate: number | null;
   };
@@ -56,9 +64,13 @@ function hoursBetween(
   return Number.isFinite(hours) && hours >= 0 ? [hours] : [];
 }
 
+function medianOf(values: readonly number[]): number | undefined {
+  return values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+}
+
 function summary(values: readonly number[]): Hours {
   const sorted = values.toSorted((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
+  const median = medianOf(values);
   const worst = sorted.at(-1);
   return median === undefined || worst === undefined
     ? null
@@ -154,6 +166,58 @@ function remediation(
   };
 }
 
+function shrinking(
+  findings: readonly TrackedFinding[]
+): FindingsEffectiveness['shrinking'] {
+  const shrunk = findings.flatMap(({ record }) => record.shrunk ?? []);
+  const steps = medianOf(shrunk.map(({ from }) => from));
+  const shortenedTo = medianOf(shrunk.map(({ to }) => to));
+  return steps === undefined || shortenedTo === undefined
+    ? null
+    : {
+        findings: shrunk.length,
+        steps,
+        shortenedTo,
+        outOfTime: shrunk.filter(({ exhausted }) => exhausted).length,
+      };
+}
+
+function replaySuccess(findings: readonly TrackedFinding[]): number | null {
+  const first = findings.flatMap(({ record }) => record.attempts.slice(0, 1));
+  const sum = (amount: 'attempts' | 'reproduced'): number =>
+    first.reduce((total, attempt) => total + attempt[amount], 0);
+  return share(sum('reproduced'), sum('attempts'));
+}
+
+export type ExploredVolume = {
+  readonly since: string;
+  readonly scenarios: number;
+  readonly runnerHours: number;
+};
+
+export type ProductBugYield = {
+  readonly found: number;
+  readonly perMillionScenarios: number | null;
+  readonly perRunnerHour: number | null;
+};
+
+export function productBugYield(
+  tracked: readonly TrackedFinding[],
+  { since, scenarios, runnerHours }: ExploredVolume
+): ProductBugYield {
+  const found = tracked.filter(
+    (finding) =>
+      !finding.record.synthetic &&
+      classificationOf(finding) === 'product-bug' &&
+      Date.parse(finding.record.discovery.at) >= Date.parse(since)
+  ).length;
+  return {
+    found,
+    perMillionScenarios: share(found * 1_000_000, scenarios),
+    perRunnerHour: share(found, runnerHours),
+  };
+}
+
 export function measureFindings(
   tracked: readonly TrackedFinding[]
 ): FindingsEffectiveness {
@@ -183,6 +247,7 @@ export function measureFindings(
     byMechanism: tally(unique, ({ record }) => record.mechanisms),
     productBugs: bugs,
     remediation: remediation(unique),
+    shrinking: shrinking(unique),
     signal: {
       adjudicated,
       pending,
@@ -190,6 +255,8 @@ export function measureFindings(
       actionableRate: share(actionable, adjudicated),
       falsePositiveRate: share(byClassification['false-positive'], adjudicated),
       reproductionRate: share(reproduced, unique.length),
+      replaySuccessRate: replaySuccess(unique),
+      duplicateRate: share(real.length - unique.length, real.length),
       occurrencesPerFinding: share(occurrences, unique.length),
       verifiedFixRate: share(bugs.verifiedFixed, bugs.confirmed),
     },

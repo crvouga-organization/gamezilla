@@ -155,13 +155,15 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 
 ## Measuring it
 
-`bun run --silent exploratory report` prints all of it. The same on GitHub:
+`bun run --silent exploratory report` prints it, `--out <file>` writes it as JSON, and every health run shows it in its summary: what was found and how sure that is, product bugs per million scenarios and per runner-hour, the time from discovery to a verified fix, what was reached, how much of the time runners explore and whether other work had to wait. Findings without a classification are listed on their own and count in no rate. The same on GitHub:
 
 | Question | Search |
 |---|---|
 | Everything it found | `is:issue label:source:exploratory-testing -label:exploratory:self-test` |
 | Real defects of the product | `… label:finding:product-bug` |
-| Real defects that were fixed and verified | `… label:finding:product-bug label:resolution:fixed` |
+| Real defects that are still open | `… is:open label:finding:product-bug` |
+| Real defects that were fixed and verified | `… is:closed label:finding:product-bug label:resolution:fixed` |
+| Real defects found by injecting faults | `… label:finding:product-bug label:exploratory:fault-injection` |
 | Noise | `… label:finding:false-positive`, `finding:invalid-invariant`, `finding:generator-bug` |
 | Defects of the simulation | `… label:finding:simulator-bug` |
 | Not decided yet | `… is:open label:finding:unconfirmed` |

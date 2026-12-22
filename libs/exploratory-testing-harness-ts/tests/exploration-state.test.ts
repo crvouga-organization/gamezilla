@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { withGeneration } from '../src/exploration-history';
+import {
+  explorationEfficiency,
+  exploredVolume,
+  withGeneration,
+} from '../src/exploration-history';
 import type { LaneReport, ShardReport } from '../src/exploration-report';
 import {
   mergeGeneration,
@@ -100,8 +104,11 @@ describe('merging what the runners found', () => {
     );
     expect(generation.generation).toBe(1);
     expect(generation.lanes).toEqual({ finished: 3 });
+    expect(generation.runners).toBe(2);
     expect(generation.volume).toMatchObject({
+      runnerMs: 2 * 30 * 60_000,
       laneMs: 3 * 30 * 60_000,
+      scenarioMs: 3_000,
       scenarios: 300,
       commands: 1_200,
       invariantChecks: 1_200,
@@ -210,7 +217,41 @@ test('the history keeps recent runs in full and older ones as totals', () => {
   expect(history.since).toBe(RUN.startedAt);
   expect(history.recent).toHaveLength(150);
   expect(history.days).toHaveLength(200);
-  expect(
-    history.months.reduce((total, { volume }) => total + volume.scenarios, 0)
-  ).toBe(200 * 100);
+  expect(exploredVolume(history).scenarios).toBe(200 * 100);
+});
+
+function minutesAfterTheStart(minutes: number): string {
+  return new Date(Date.parse(RUN.startedAt) + minutes * 60_000).toISOString();
+}
+
+test('two generations at the same time count once as time explored', () => {
+  const history = [
+    [0, 60],
+    [30, 90],
+    [150, 160],
+  ].reduce(
+    (before: Parameters<typeof withGeneration>[0], [from = 0, to = 0]) =>
+      withGeneration(before, {
+        ...mergeGeneration(null, [shard(lane(), lane())], RUN).generation,
+        startedAt: minutesAfterTheStart(from),
+        endedAt: minutesAfterTheStart(to),
+        yielded: 1,
+      }),
+    null
+  );
+  if (history === null) throw new Error('nothing was explored');
+  const now = Date.parse(minutesAfterTheStart(200));
+  expect(explorationEfficiency(history, now)).toEqual({
+    from: RUN.startedAt,
+    uptime: 0.5,
+    runnerHours: 1.5,
+    lanesPerRunner: 2,
+    timeInScenarios: 1_000 / (30 * 60_000),
+    statesPerRunnerHour: 2,
+    transitionsPerRunnerHour: 0,
+    runners: 3,
+    stoppedEarly: 3,
+    lostRunners: 0,
+  });
+  expect(explorationEfficiency(history, now + 72 * 3_600_000)).toBeNull();
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { measureFindings } from '../src/effectiveness';
+import { measureFindings, productBugYield } from '../src/effectiveness';
 import { applyChanges } from '../src/issue-tracker';
 import type { Reclassification } from '../src/reclassify';
 import { reclassify } from '../src/reclassify';
@@ -15,7 +15,7 @@ import { alreadyTracked } from '../src/tracked-finding';
 import { file, findingsIn, RUN_URL } from './filing';
 import type { MemoryTracker } from './memory-tracker';
 import { memoryTracker } from './memory-tracker';
-import { FIXED_SHA, purseFinding } from './purse-fixture';
+import { DISCOVERED_AT, FIXED_SHA, purseFinding } from './purse-fixture';
 
 const CLASSIFIED_AT = '2026-12-01T12:00:00.000Z';
 const MERGED_AT = '2026-12-01T14:00:00.000Z';
@@ -272,7 +272,8 @@ test('metrics separate product bugs, noise and pending findings', async () => {
       synthetic: true,
     }),
   ]);
-  const metrics = measureFindings(await findingsIn(issues));
+  const tracked = await findingsIn(issues);
+  const metrics = measureFindings(tracked);
   expect(metrics.unique).toBe(2);
   expect(metrics.productBugs).toMatchObject({
     confirmed: 1,
@@ -293,8 +294,18 @@ test('metrics separate product bugs, noise and pending findings', async () => {
     productBugPrecision: 1,
     falsePositiveRate: 0,
     reproductionRate: 1,
+    replaySuccessRate: 1,
+    duplicateRate: 0,
     verifiedFixRate: 1,
   });
+  expect(metrics.shrinking).toMatchObject({ findings: 2, outOfTime: 0 });
+  const explored = { scenarios: 4_000_000, runnerHours: 8 };
+  expect(
+    productBugYield(tracked, { ...explored, since: DISCOVERED_AT })
+  ).toEqual({ found: 1, perMillionScenarios: 0.25, perRunnerHour: 0.125 });
+  expect(
+    productBugYield(tracked, { ...explored, since: MERGED_AT }).found
+  ).toBe(0);
 });
 
 test('exploration keeps looking for a defect that was fixed, and not for one that is known or intended', async () => {

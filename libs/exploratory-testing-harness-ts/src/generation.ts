@@ -5,7 +5,9 @@ import { AMOUNTS, COMMIT, INSTANT } from './exploration-report';
 const AMOUNT = z.number().min(0);
 
 const VOLUME = z.object({
+  runnerMs: AMOUNT,
   laneMs: AMOUNT,
+  scenarioMs: AMOUNT,
   batches: AMOUNT,
   scenarios: AMOUNT,
   shrinkScenarios: AMOUNT,
@@ -31,6 +33,7 @@ export const GENERATION = z.object({
   endedAt: INSTANT,
   url: z.string().nullable(),
   lanes: AMOUNTS,
+  runners: AMOUNT,
   lostRunners: AMOUNT,
   yielded: AMOUNT,
   volume: VOLUME,
@@ -50,7 +53,9 @@ export type Generation = z.infer<typeof GENERATION>;
 export type Period = z.infer<typeof PERIOD>;
 
 export const NO_VOLUME: Volume = {
+  runnerMs: 0,
   laneMs: 0,
+  scenarioMs: 0,
   batches: 0,
   scenarios: 0,
   shrinkScenarios: 0,
@@ -69,7 +74,9 @@ export const NO_VOLUME: Volume = {
 
 export function addVolumes(left: Volume, right: Volume): Volume {
   return {
+    runnerMs: left.runnerMs + right.runnerMs,
     laneMs: left.laneMs + right.laneMs,
+    scenarioMs: left.scenarioMs + right.scenarioMs,
     batches: left.batches + right.batches,
     scenarios: left.scenarios + right.scenarios,
     shrinkScenarios: left.shrinkScenarios + right.shrinkScenarios,
@@ -92,9 +99,17 @@ function sum(amounts: Readonly<Record<string, number>>): number {
   return Object.values(amounts).reduce((total, amount) => total + amount, 0);
 }
 
+function timeOf({
+  startedAt,
+  endedAt,
+}: Pick<LaneReport, 'startedAt' | 'endedAt'>): number {
+  return Date.parse(endedAt) - Date.parse(startedAt);
+}
+
 function laneVolume(lane: LaneReport): Volume {
   const targets = Object.values(lane.targets).map((target) => ({
     ...NO_VOLUME,
+    scenarioMs: target.elapsedMs,
     batches: target.batches,
     scenarios: target.scenarios,
     shrinkScenarios: target.shrinkScenarios,
@@ -109,7 +124,7 @@ function laneVolume(lane: LaneReport): Volume {
   }));
   return targets.reduce(addVolumes, {
     ...NO_VOLUME,
-    laneMs: Date.parse(lane.endedAt) - Date.parse(lane.startedAt),
+    laneMs: timeOf(lane),
     discovered: lane.findings.length,
     recurrences: sum(lane.recurrences),
   });
@@ -172,9 +187,11 @@ export function summarizeGeneration(args: {
     ...args.run,
     comparisons: { ...args.run.comparisons },
     lanes: ends,
+    runners: args.shards.length,
     yielded: args.shards.filter(({ yielded }) => yielded).length,
     volume: {
       ...lanes.map(laneVolume).reduce(addVolumes, NO_VOLUME),
+      runnerMs: args.shards.reduce((sum, shard) => sum + timeOf(shard), 0),
       novel: args.novel,
     },
     coverage: coverageCounts(unique.values()),

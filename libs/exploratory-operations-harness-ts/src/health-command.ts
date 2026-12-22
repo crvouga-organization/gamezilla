@@ -1,10 +1,16 @@
 import { parseArgs } from 'node:util';
-import { measureFindings } from '@libs/exploratory-findings-server-ts/effectiveness';
 import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
 import { knownTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
+import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
+import { regressionsHome } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { withScratchFolder } from '@libs/scenario-player-harness-ts/scratch-folder';
+import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
 import type { Command, CommandSurroundings } from './command';
-import { effectivenessReport } from './effectiveness-report';
+import {
+  effectivenessReport,
+  measureEffectiveness,
+} from './effectiveness-report';
 import type { Signal } from './health-signals';
 import { healthSignals, shouldRestart } from './health-signals';
 import { downloadState } from './saved-state';
@@ -41,11 +47,21 @@ async function measured({ github, clock }: CommandSurroundings) {
       readFindings(access),
     ]);
   const now = clock.now();
+  const targets = knownTargets();
+  const effectiveness = measureEffectiveness({
+    now,
+    findings,
+    state,
+    targets,
+    regressions: SCENARIO_GROUPS.flatMap((group) =>
+      readRegressionCorpus(regressionsHome(group))
+    ),
+  });
   return {
     signals: healthSignals({
       now,
       state,
-      targets: knownTargets(),
+      targets,
       exploration,
       regression,
       healthRuns: health.length,
@@ -53,11 +69,8 @@ async function measured({ github, clock }: CommandSurroundings) {
       findings,
     }),
     restart: shouldRestart(exploration, now),
-    report: effectivenessReport(
-      access.repository,
-      measureFindings(findings),
-      state?.history ?? null
-    ),
+    effectiveness,
+    report: effectivenessReport(access.repository, effectiveness),
   };
 }
 
@@ -83,8 +96,12 @@ export const healthCommand: Command = async (args, surroundings) => {
 };
 
 export const reportCommand: Command = async (args, surroundings) => {
-  parseArgs({ args, options: {} });
-  const { report } = await measured(surroundings);
+  const { values } = parseArgs({
+    args,
+    options: { out: { type: 'string', default: '' } },
+  });
+  const { report, effectiveness } = await measured(surroundings);
+  if (values.out !== '') writeJsonFile(values.out, effectiveness);
   surroundings.print(report);
   return 0;
 };

@@ -10,7 +10,7 @@ import {
 import { COMPARISON_VERDICTS } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
 import * as z from 'zod';
 import { REPRODUCTIONS, RESOLUTIONS } from './finding-states';
-import type { PublishedFinding } from './published-finding';
+import type { FindingReport, PublishedFinding } from './published-finding';
 import {
   CLASSIFICATION,
   COMMIT,
@@ -73,6 +73,15 @@ const RECORD_FIELDS = z.object({
     runtime: z.string(),
     fastCheck: z.string(),
   }),
+  shrunk: z
+    .object({
+      from: COUNT,
+      to: COUNT,
+      replays: COUNT,
+      exhausted: z.boolean(),
+    })
+    .nullable()
+    .default(null),
   reproduction: z.enum(REPRODUCTIONS),
   attempts: z.array(REPRODUCTION_ATTEMPT).max(ATTEMPT_LIMIT),
   comparison: COMPARED_FINDING.pick({
@@ -151,9 +160,32 @@ export function readRecord(body: string): FindingRecord | null {
   return { ...fields, replay: unpackReplay(fields.replay) };
 }
 
+function discoveryOf({
+  report: { provenance, discovery, versions },
+  replay,
+}: PublishedFinding): FindingRecord['discovery'] {
+  return {
+    sha: provenance.sha,
+    at: provenance.at,
+    fidelity: replay.scenario.fidelity,
+    campaign: provenance.campaign,
+    strategy: discovery.strategy,
+    seed: discovery.seed,
+    replayPath: discovery.replayPath,
+    runtime: provenance.runtime,
+    fastCheck: versions.fastCheck,
+  };
+}
+
+function shrunkBy({
+  minimization: { originalSteps, steps, replays, exhausted },
+}: FindingReport): FindingRecord['shrunk'] {
+  return { from: originalSteps, to: steps, replays, exhausted };
+}
+
 export function newRecord(finding: PublishedFinding): FindingRecord {
   const { report, replay } = finding;
-  const { provenance, discovery, confirmation, classification } = report;
+  const { provenance, confirmation, classification } = report;
   const { fidelity } = replay.scenario;
   return {
     schema: RECORD_SCHEMA,
@@ -165,17 +197,8 @@ export function newRecord(finding: PublishedFinding): FindingRecord {
     invariant: report.invariant?.id ?? null,
     mechanisms: report.mechanisms,
     severity: classification.severity,
-    discovery: {
-      sha: provenance.sha,
-      at: provenance.at,
-      fidelity,
-      campaign: provenance.campaign,
-      strategy: discovery.strategy,
-      seed: discovery.seed,
-      replayPath: discovery.replayPath,
-      runtime: provenance.runtime,
-      fastCheck: report.versions.fastCheck,
-    },
+    discovery: discoveryOf(finding),
+    shrunk: shrunkBy(report),
     reproduction:
       packReplay(replay) === null ? 'pending' : classification.reproduction,
     attempts: [
