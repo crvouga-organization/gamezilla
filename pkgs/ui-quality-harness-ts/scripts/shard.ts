@@ -278,17 +278,15 @@ function createWorkerContext(options: {
   };
 }
 
+function createAccumulator(): ShardAccumulator {
+  return { results: [], errors: [], highlights: [], traces: [], cursor: 0 };
+}
+
 async function executeShardPool(
   options: ShardRunOptions,
   runtime: ShardPoolRuntime
 ) {
-  const accumulator: ShardAccumulator = {
-    results: [],
-    errors: [],
-    highlights: [],
-    traces: [],
-    cursor: 0,
-  };
+  const accumulator = createAccumulator();
   const batcher = createVisionBatcher(runtime.session, {
     batchSize: options.batchSize,
     now: () => performance.now(),
@@ -374,13 +372,18 @@ export async function runUiQualityShard(
     interOpNumThreads: 1,
   });
   const modelLoadMs = performance.now() - tModel;
-  const run = await executeShardPool(options, {
-    session,
-    assigned,
-    promptBank: decodePromptBank(manifest.promptBank),
-    defectBank: decodeDefectBank(manifest.defectBank),
-    originMs,
-  }).finally(() => session.release());
+  let run: Awaited<ReturnType<typeof executeShardPool>>;
+  try {
+    run = await executeShardPool(options, {
+      session,
+      assigned,
+      promptBank: decodePromptBank(manifest.promptBank),
+      defectBank: decodeDefectBank(manifest.defectBank),
+      originMs,
+    });
+  } finally {
+    await session.release();
+  }
   verifyCapture(manifest, options.storybookDir);
   return persistShardArtifacts({
     commit: manifest.commit,

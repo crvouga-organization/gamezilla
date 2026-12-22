@@ -13,6 +13,19 @@ export function launchChecksBrowser() {
   return launchPinnedBrowser(process.env['BUN_CHROME_PATH']);
 }
 
+function taskHash(entry: unknown, task: string) {
+  if (
+    entry &&
+    typeof entry === 'object' &&
+    'taskId' in entry &&
+    entry.taskId === task &&
+    'hash' in entry &&
+    typeof entry.hash === 'string'
+  )
+    return entry.hash;
+  return undefined;
+}
+
 function fingerprint() {
   const task = '@pkgs/ui-root-harness-ts#storybook:build';
   const plan: unknown = JSON.parse(
@@ -29,17 +42,10 @@ function fingerprint() {
     Array.isArray(plan.tasks)
   ) {
     for (const entry of plan.tasks) {
-      if (
-        entry &&
-        typeof entry === 'object' &&
-        'taskId' in entry &&
-        entry.taskId === task &&
-        'hash' in entry &&
-        typeof entry.hash === 'string' &&
-        entry.hash
-      )
+      const hash = taskHash(entry, task);
+      if (hash)
         return Bun.SHA256.hash(
-          readFileSync(import.meta.filename, 'utf8') + entry.hash,
+          readFileSync(import.meta.filename, 'utf8') + hash,
           'hex'
         );
     }

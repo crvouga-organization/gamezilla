@@ -12,21 +12,22 @@ function count(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
+function sufficient(value: unknown, minimum: number) {
+  return (
+    typeof value === 'number' && Number.isFinite(value) && value >= minimum
+  );
+}
+
 function healthy(machine: unknown) {
   if (!record(machine)) return false;
   const { pressure, memoryAvailableGb, diskFreeGb, cpuUsedPercent } = machine;
   return (
     record(pressure) &&
-    pressure['memory'] === 'none' &&
-    pressure['io'] === 'none' &&
-    pressure['disk'] === 'none' &&
-    pressure['cpu'] === 'none' &&
-    typeof memoryAvailableGb === 'number' &&
-    Number.isFinite(memoryAvailableGb) &&
-    memoryAvailableGb >= 12 &&
-    typeof diskFreeGb === 'number' &&
-    Number.isFinite(diskFreeGb) &&
-    diskFreeGb >= 15 &&
+    ['memory', 'io', 'disk', 'cpu'].every(
+      (resource) => pressure[resource] === 'none'
+    ) &&
+    sufficient(memoryAvailableGb, 12) &&
+    sufficient(diskFreeGb, 15) &&
     typeof cpuUsedPercent === 'number' &&
     cpuUsedPercent >= 0 &&
     cpuUsedPercent < 85
@@ -57,6 +58,19 @@ function busy(threads: unknown): number {
   return total;
 }
 
+function hasCapacity(id: string, candidates: readonly unknown[]) {
+  const matches = candidates.filter(
+    (c) => record(c) && c['environmentId'] === id
+  );
+  const candidate = matches[0];
+  return (
+    matches.length === 1 &&
+    record(candidate) &&
+    count(candidate['slots']) &&
+    candidate['slots'] > 0
+  );
+}
+
 function adviceFor(id: string, advice: unknown) {
   if (advice === 'uninstalled') return 1;
   if (
@@ -68,21 +82,11 @@ function adviceFor(id: string, advice: unknown) {
     !Array.isArray(advice['candidates'])
   )
     return 0;
-  const matches = advice['candidates'].filter(
-    (c: unknown) => record(c) && c['environmentId'] === id
-  );
-  const candidate: unknown = matches[0];
-  if (
-    matches.length !== 1 ||
-    !record(candidate) ||
-    !count(candidate['slots']) ||
-    candidate['slots'] === 0
-  )
-    return 0;
+  if (!hasCapacity(id, advice['candidates'])) return 0;
   return advice['environmentId'] === id ? 2 : 1;
 }
 
-function choose(db: Database, input: Record<string, unknown>, now: number) {
+function request(input: Record<string, unknown>, now: number) {
   const { workers, factoryBusy, items, sampledAt, complete, advice } = input;
   if (
     complete !== true ||
@@ -96,6 +100,66 @@ function choose(db: Database, input: Record<string, unknown>, now: number) {
     !items.every((item: unknown) => count(item) && item > 0)
   )
     return null;
+  return { workers, items, factoryBusy, advice };
+}
+
+type Hold = (key: string, ms: number) => void;
+
+function candidateFor(
+  worker: Record<string, unknown>,
+  id: string,
+  advice: unknown,
+  held: ReadonlySet<string>,
+  hold: Hold
+) {
+  const { machine, threads, maxBusy } = worker;
+  const preference = adviceFor(id, advice);
+  if (!healthy(machine) || !preference) {
+    hold('cool:' + id, 60_000);
+    return null;
+  }
+  const load = busy(threads);
+  if (
+    !count(maxBusy) ||
+    load >= Math.min(4, maxBusy) ||
+    held.has('cool:' + id) ||
+    held.has('start:' + id)
+  )
+    return null;
+  return { id, preference, load };
+}
+
+function selectWorker(
+  workers: readonly unknown[],
+  advice: unknown,
+  held: ReadonlySet<string>,
+  hold: Hold
+) {
+  const seen = new Set<string>();
+  const candidates = [];
+  for (const worker of workers) {
+    if (!record(worker)) return null;
+    const id = worker['environmentId'];
+    if (
+      typeof id !== 'string' ||
+      !id ||
+      seen.has(id) ||
+      !count(worker['maxBusy'])
+    )
+      return null;
+    seen.add(id);
+    const candidate = candidateFor(worker, id, advice, held, hold);
+    if (candidate) candidates.push(candidate);
+  }
+  return candidates.sort(
+    (a, b) => b.preference - a.preference || a.load - b.load
+  )[0];
+}
+
+function choose(db: Database, input: Record<string, unknown>, now: number) {
+  const valid = request(input, now);
+  if (!valid) return null;
+  const { workers, advice, items, factoryBusy } = valid;
   db.run('DELETE FROM holds WHERE expires <= ?', [now]);
   const held = new Set(
     db
@@ -105,27 +169,7 @@ function choose(db: Database, input: Record<string, unknown>, now: number) {
   );
   const hold = (key: string, ms: number) =>
     db.run('INSERT OR REPLACE INTO holds VALUES (?,?)', [key, now + ms]);
-  const seen = new Set<string>();
-  const candidates = [];
-  for (const worker of workers) {
-    if (!record(worker)) return null;
-    const { environmentId: id, machine, threads, maxBusy } = worker;
-    if (typeof id !== 'string' || !id || !count(maxBusy)) return null;
-    if (seen.has(id)) return null;
-    seen.add(id);
-    const preference = adviceFor(id, advice);
-    if (!healthy(machine) || !preference) {
-      hold('cool:' + id, 60_000);
-      continue;
-    }
-    const load = busy(threads);
-    if (
-      load < Math.min(4, maxBusy) &&
-      !held.has('cool:' + id) &&
-      !held.has('start:' + id)
-    )
-      candidates.push({ id, preference, load });
-  }
+  const selected = selectWorker(workers, advice, held, hold);
   const pending = [...held].filter((key) => key.startsWith('start:')).length;
   if (
     factoryBusy + pending >= 10 ||
@@ -133,9 +177,6 @@ function choose(db: Database, input: Record<string, unknown>, now: number) {
     items.some((item) => held.has('item:' + String(item)))
   )
     return null;
-  const selected = candidates.sort(
-    (a, b) => b.preference - a.preference || a.load - b.load
-  )[0];
   if (!selected) return null;
   hold('pace', 30_000);
   hold('start:' + selected.id, 300_000);
