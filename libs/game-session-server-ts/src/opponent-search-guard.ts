@@ -1,5 +1,7 @@
-import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import { activeGameSessionsOf } from '@libs/game-session-sub-shared-ts/game-session-participation';
 import { requireUnfinishedGamesInMutation } from '@libs/permissions-shared-ts/unfinished-games-permission';

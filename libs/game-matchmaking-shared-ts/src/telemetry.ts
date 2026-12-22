@@ -4,6 +4,7 @@ import {
 } from '@libs/observability-shared-ts/domain-event';
 import { defineEvent } from '@pkgs/observability-root-shared-ts/event-contract';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame } from './game-state';
 import { bothHaveMoved } from './game-state';
 
@@ -36,6 +37,7 @@ export const gameStartedEvent = createDomainEvent(
     attributes,
   })
 );
+const REPORTED_OUTCOMES = [...GAME_SIDES, 'draw', 'shared'] as const;
 export const gameCompletedEvent = createDomainEvent(
   defineEvent({
     name: 'chess.game.completed',
@@ -48,7 +50,7 @@ export const gameCompletedEvent = createDomainEvent(
       'game.outcome': {
         type: 'string',
         required: true,
-        values: ['white', 'black', 'red', 'blue', 'draw'],
+        values: REPORTED_OUTCOMES,
       },
     },
   })
@@ -155,7 +157,12 @@ export async function recordGameTransition(
       writes.push(
         gameCompletedEvent.outbox.enqueue(ctx, {
           envelope,
-          attributes: { ...attributes, 'game.outcome': after.outcome },
+          attributes: {
+            ...attributes,
+            'game.outcome':
+              REPORTED_OUTCOMES.find((outcome) => outcome === after.outcome) ??
+              'shared',
+          },
         })
       );
   }

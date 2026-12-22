@@ -4,6 +4,7 @@ import {
   bothHaveMoved,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,
@@ -80,7 +81,8 @@ function useFrameTurnStatus(props: StatusProps): () => string | null {
 }
 
 function PlayerResult(props: { readonly match: StatusProps }): JSX.Element {
-  const won = () => props.match.game.outcome === ownSide(props.match);
+  const won = () =>
+    winnersOf(props.match.game.outcome).includes(ownSide(props.match));
   return (
     <Switch>
       <Match when={props.match.game.outcome === 'aborted'}>
@@ -346,11 +348,7 @@ function WatcherTurn(props: TurnStatusProps): JSX.Element {
 function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
   return (
     <>
-      <Show
-        when={multiplayerSides(props.match.game).some(
-          (side) => side === props.match.game.outcome
-        )}
-      >
+      <Show when={winnersOf(props.match.game.outcome).length > 0}>
         {' '}
         <Trans>
           {props.match.winnerName} won

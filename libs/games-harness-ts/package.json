@@ -210,6 +210,8 @@
     "@libs/billing-shared-ts": "workspace:*",
     "@libs/chess-game-shared-ts": "workspace:*",
     "@libs/friends-harness-ts": "workspace:*",
+    "@libs/friends-server-ts": "workspace:*",
+    "@libs/friends-shared-ts": "workspace:*",
     "@libs/game-matchmaking-harness-ts": "workspace:*",
     "@libs/game-matchmaking-search-shared-ts": "workspace:*",
     "@libs/game-matchmaking-shared-ts": "workspace:*",

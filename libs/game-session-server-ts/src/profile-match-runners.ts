@@ -1,3 +1,5 @@
+import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
+import { FINISHED_OUTCOMES } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   readSharedUserMultiplayerGames,
@@ -27,7 +29,7 @@ import {
   type RequestReadScope,
   requestReadVersion,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
   wireInstant,
@@ -80,7 +82,7 @@ const authorizeMatches = (ctx: QueryCtx, params: OwnParams) =>
 const authorizeStats = (ctx: QueryCtx, params: OwnParams) =>
   canViewUserMatchData(ctx, params, PERMISSION.profileViewStats);
 
-const FINISHED = sql`outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL`;
+const FINISHED = sql`outcome IN (${join(FINISHED_OUTCOMES)}) AND deleted_at IS NULL`;
 
 function userFinishedGamesCte(viewer: string) {
   return sql`
@@ -144,14 +146,6 @@ function queryFinishedGames(
   `);
 }
 
-const FINISHED_OUTCOMES = new Set<unknown>([
-  'white',
-  'black',
-  'red',
-  'blue',
-  'draw',
-]);
-
 function createdAtIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
   return typeof value === 'string' ? value : '';
@@ -173,7 +167,7 @@ function finishedGamesFromSession(
     .filter(
       (row) =>
         (row['deleted_at'] === null || row['deleted_at'] === undefined) &&
-        FINISHED_OUTCOMES.has(row['outcome'])
+        isFinished(row['outcome'])
     )
     .sort(compareFinishedGame);
 }
@@ -212,16 +206,6 @@ function readFinishedGames(
   return promise;
 }
 
-function wonByUser(row: FinishedGameRow, userId: string): boolean {
-  const outcome = row['outcome'];
-  return (
-    (outcome === 'white' && row['white_id'] === userId) ||
-    (outcome === 'black' && row['black_id'] === userId) ||
-    (outcome === 'red' && row['red_id'] === userId) ||
-    (outcome === 'blue' && row['blue_id'] === userId)
-  );
-}
-
 const matchRecordRunner = implementQuery(matchRecord, {
   singleStatement: true,
   authorize: authorizeStats,
@@ -230,8 +214,9 @@ const matchRecordRunner = implementQuery(matchRecord, {
     let won = 0;
     let drawn = 0;
     for (const row of rows) {
-      if (row['outcome'] === 'draw') drawn += 1;
-      else if (wonByUser(row, userId)) won += 1;
+      const result = matchResultFor(finishedMatchOf(row), userId);
+      if (result === 'draw') drawn += 1;
+      else if (result === 'won') won += 1;
     }
     return {
       finished: wireCount(rows.length),

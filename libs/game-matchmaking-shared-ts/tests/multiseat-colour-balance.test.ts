@@ -32,3 +32,39 @@ test('playing an extra seat does not count as playing the second seat', async ()
     await db.disconnect();
   }
 });
+
+test('a finished game counts for the colour balance whoever won it', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const finished = [
+      'white',
+      'black',
+      'red',
+      'blue',
+      'white,red',
+      'black,red,blue',
+      'draw',
+    ] as const;
+    for (const outcome of [...finished, 'aborted', 'ongoing'] as const)
+      await seedMultiplayerGame(db, {
+        id: outcome,
+        white_id: 'alice',
+        black_id: 'bob',
+        red_id: 'carol',
+        blue_id: 'dave',
+        outcome,
+      });
+    const facts = await new MultiplayerGameRepository(db).matchmakingFacts([
+      'alice',
+      'bob',
+      'dave',
+    ]);
+    expect(Object.fromEntries(facts)).toEqual({
+      alice: { unfinished: 1, colourBalance: finished.length },
+      bob: { unfinished: 1, colourBalance: -finished.length },
+      dave: { unfinished: 1, colourBalance: 0 },
+    });
+  } finally {
+    await db.disconnect();
+  }
+});

@@ -7,16 +7,16 @@ import {
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { roomVirtual } from '@pkgs/room-root-harness-ts/boot';
-import { simulationDeviceRoom } from '../src/simulation-device-room';
 import {
   createNetworkSurface,
   type NetworkSurface,
-} from './live-network-system';
+} from '../src/live-network-system';
+import { decode } from '../src/network-race';
+import { simulationDeviceRoom } from '../src/simulation-device-room';
 import {
   assertNetworkConvergence,
   networkObservation,
 } from './network-observations';
-import { decode } from './network-race';
 
 const faults = {
   latencyMeanMs: 30,

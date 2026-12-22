@@ -149,7 +149,7 @@ function unusedDb(): PendingDb {
   return client;
 }
 
-function pendingSyncEngine(): SyncEngine {
+export function pendingSyncEngine(): SyncEngine {
   return {
     db: unusedDb(),
     watch: () => ({

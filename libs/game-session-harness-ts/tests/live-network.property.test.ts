@@ -5,7 +5,7 @@ import {
   impairNetwork,
   liveNetworkSystem,
   settleNetwork,
-} from './live-network-system';
+} from '../src/live-network-system';
 import {
   assertNetworkConvergence,
   networkObservation,

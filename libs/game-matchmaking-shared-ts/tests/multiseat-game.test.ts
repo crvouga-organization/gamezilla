@@ -16,7 +16,11 @@ import {
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import * as z from 'zod';
-import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
+import {
+  MULTISEAT_GAMES,
+  multiseatGame,
+  multiseatGamesWonBy,
+} from './multiseat-fixture';
 
 test('all declared participants own their turns and the third seat can win', () => {
   let game = multiseatGame();
@@ -126,3 +130,59 @@ test('daily notices name every participant and identify third and fourth seat re
     { userId: 'dave', result: 'won', turn: false },
   ]);
 });
+
+test.each([
+  {
+    named: ['red', 'white'],
+    outcome: 'white,red',
+    recorded: ['white', 'red'],
+    results: ['won', 'lost', 'won', 'lost'],
+  },
+  {
+    named: ['blue', 'black', 'red'],
+    outcome: 'black,red,blue',
+    recorded: ['black', 'red', 'blue'],
+    results: ['lost', 'won', 'won', 'won'],
+  },
+  {
+    named: ['blue'],
+    outcome: 'blue',
+    recorded: 'blue',
+    results: ['lost', 'lost', 'lost', 'won'],
+  },
+  {
+    named: ['white', 'black', 'red', 'blue'],
+    outcome: 'draw',
+    recorded: 'draw',
+    results: ['drawn', 'drawn', 'drawn', 'drawn'],
+  },
+] as const)(
+  'a last move won by $named ends the game as $outcome in the game, its record and its notices',
+  ({ named, outcome, recorded, results }) => {
+    const games = multiseatGamesWonBy(named);
+    const ended = playMultiplayerMove(
+      multiseatGame({
+        fen: 'four-seat-reference:6',
+        revision: 6,
+        turn: 'carol',
+        time_control: 'four-seat-reference/1d',
+      }),
+      { actorId: 'carol', revision: 6, uci: 'step', nowMs: 1000 },
+      games
+    ).game;
+    expect(ended).toMatchObject({
+      outcome,
+      turn: '',
+      revision: 7,
+      reason: 'race finished',
+    });
+    const record = gameRecord(ended, { white: 'Alice', black: 'Bob' }, games);
+    expect(JSON.parse(present(record, 'record'))).toHaveProperty(
+      'outcome',
+      recorded
+    );
+    expect(multiplayerNotices(ended).map(({ result }) => result)).toEqual([
+      ...results,
+    ]);
+  }
+);

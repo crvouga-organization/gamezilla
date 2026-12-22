@@ -1,5 +1,6 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
+import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
@@ -45,7 +46,9 @@ export function matchedEnding(
   if (game.outcome === 'ongoing' || game.outcome === 'aborted') return null;
   if (side === null) return 'game-end';
   if (game.outcome === 'draw') return 'draw';
-  return game.outcome === side ? 'win' : lossEnding(game.reason);
+  return winnersOf(game.outcome).includes(side)
+    ? 'win'
+    : lossEnding(game.reason);
 }
 
 function matchedEndingEvent(game: MultiplayerGame): TableCue | null {

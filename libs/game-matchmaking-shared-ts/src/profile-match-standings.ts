@@ -1,6 +1,7 @@
 import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { offeredMatchChoices } from './match-choice';
+import { winnersOf } from './matched-outcome';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import type {
@@ -65,8 +66,9 @@ export function matchResultFor(
   viewer: string
 ): MatchActivityEntry['result'] {
   if (match.outcome === 'draw') return 'draw';
-  const side = multiplayerSides(match).find((each) => each === match.outcome);
-  return side !== undefined && multiplayerOwner(match, side) === viewer
+  return winnersOf(match.outcome).some(
+    (side) => multiplayerOwner(match, side) === viewer
+  )
     ? 'won'
     : 'lost';
 }
@@ -77,12 +79,13 @@ export function boardOf(
 ): MatchBoard {
   const scores = new Map<string, { wins: number; games: number }>();
   for (const match of matches) {
+    const winners = winnersOf(match.outcome);
     for (const side of multiplayerSides(match)) {
       const person = multiplayerOwner(match, side);
       if (person.startsWith('deleted:')) continue;
       const score = scores.get(person) ?? { wins: 0, games: 0 };
       score.games += 1;
-      if (side === match.outcome) score.wins += 1;
+      if (winners.includes(side)) score.wins += 1;
       scores.set(person, score);
     }
   }

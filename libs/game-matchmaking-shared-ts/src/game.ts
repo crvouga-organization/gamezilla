@@ -2,11 +2,8 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   type GameRules,
   type GameSetups,
-  type GameSide,
-  type GameWinner,
   gameSides,
   type PlayedPosition,
-  plainWinner,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame } from './game-state';
@@ -15,6 +12,7 @@ import {
   endMultiplayerGame,
   requireUnfinished,
 } from './game-state';
+import { matchedOutcome } from './matched-outcome';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,
@@ -52,17 +50,6 @@ function recordedAction(
       'That multiplayer move is illegal.'
     );
   return { action, hidden: null };
-}
-
-function matchedOutcome(
-  winner: GameWinner | null,
-  sides: readonly GameSide[]
-): MultiplayerGame['outcome'] {
-  if (winner === null) return 'ongoing';
-  const plain = plainWinner(winner, sides);
-  if (typeof plain !== 'string')
-    throw new Error('matched games record one winner or a draw');
-  return plain;
 }
 
 export type MultiplayerMove = {
@@ -134,10 +121,10 @@ function movedGame(
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {
     ...spendMultiplayerClock(game, input.nowMs),
-    outcome: matchedOutcome(
-      played.winner,
-      gameSides(rules.forPosition(game.fen))
-    ),
+    outcome:
+      played.winner === null
+        ? 'ongoing'
+        : matchedOutcome(played.winner, gameSides(rules.forPosition(game.fen))),
     reason: played.reason,
     fen: played.position,
     pgn: played.history,

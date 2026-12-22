@@ -1,14 +1,8 @@
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { FINISHED_OUTCOMES, type FinishedOutcome } from './matched-outcome';
 
-export type MultiplayerOutcome =
-  | 'ongoing'
-  | 'white'
-  | 'black'
-  | 'red'
-  | 'blue'
-  | 'draw'
-  | 'aborted';
+export type MultiplayerOutcome = 'ongoing' | FinishedOutcome | 'aborted';
 
 export type MultiplayerGame = {
   readonly id: string;
@@ -116,15 +110,8 @@ export function otherPerson(game: MultiplayerGame, ownerId: string): string {
   return game.white_id === ownerId ? game.black_id : game.white_id;
 }
 
-export type FinishedOutcome = Exclude<
-  MultiplayerOutcome,
-  'ongoing' | 'aborted'
->;
-
-export function isFinished(
-  outcome: MultiplayerOutcome
-): outcome is FinishedOutcome {
-  return outcome !== 'ongoing' && outcome !== 'aborted';
+export function isFinished(outcome: unknown): outcome is FinishedOutcome {
+  return FINISHED_OUTCOMES.some((finished) => finished === outcome);
 }
 
 export function endMultiplayerGame(

@@ -8,7 +8,7 @@ import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
-import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { isFinished, MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -140,7 +140,7 @@ export class MultiplayerGameRepository {
         )
           continue;
         if (row.outcome === 'ongoing') fact.unfinished += 1;
-        if (['white', 'black', 'draw'].includes(row.outcome))
+        if (isFinished(row.outcome))
           fact.colourBalance += pairColourBalance(row, ownerId);
       }
     }

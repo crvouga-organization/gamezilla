@@ -2,17 +2,27 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
-import type { Accessor } from 'solid-js';
+import { sideNames } from '@libs/game-session-client-ts/side-names';
+import { type Accessor, createMemo, mapArray } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { useShownName } from './use-shown-name';
 
-function winningSide(game: MultiplayerGame): MultiplayerSide | undefined {
-  return multiplayerSides(game).find((side) => side === game.outcome);
+function useWinnerName(game: Accessor<MultiplayerGame>): Accessor<string> {
+  const winners = mapArray(
+    () =>
+      winnersOf(game().outcome).map((side) => multiplayerOwner(game(), side)),
+    (person) => useShownName(() => person)
+  );
+  return createMemo(() => {
+    const names = winners().map((name) => name());
+    return names.includes('') ? '' : sideNames(names);
+  });
 }
 
 export function useMultiplayerViewer(
@@ -25,10 +35,7 @@ export function useMultiplayerViewer(
   const other = (): MultiplayerSide =>
     multiplayerSides(game()).find((side) => side !== ownSide()) ?? 'black';
   const opponentName = useShownName(() => multiplayerOwner(game(), other()));
-  const winnerName = useShownName(() => {
-    const winner = winningSide(game());
-    return winner === undefined ? '' : multiplayerOwner(game(), winner);
-  });
+  const winnerName = useWinnerName(game);
   const viewer = (): MultiplayerViewer => ({
     myId: myId(),
     participant: participant(),

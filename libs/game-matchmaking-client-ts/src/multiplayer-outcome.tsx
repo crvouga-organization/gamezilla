@@ -2,6 +2,7 @@ import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   multiplayerOwner,
   multiplayerSideOf,
@@ -31,7 +32,9 @@ export function matchVerdict(
   if (game.outcome === 'draw')
     return ownSide === null ? 'observedDraw' : 'drawn';
   if (ownSide === null) return 'observed';
-  return game.outcome === ownSide ? 'won' : 'lost';
+  return winnersOf(game.outcome).some((side) => side === ownSide)
+    ? 'won'
+    : 'lost';
 }
 
 type GameProps = { readonly game: MultiplayerGame; readonly myId: string };
@@ -84,7 +87,7 @@ function ResultRating(props: GameProps): JSX.Element {
 
 function sideScore(game: MultiplayerGame, side: MultiplayerSide): string {
   if (game.outcome === 'draw') return '½';
-  return game.outcome === side ? '1' : '0';
+  return winnersOf(game.outcome).includes(side) ? '1' : '0';
 }
 
 function resultPlayer(
@@ -98,7 +101,7 @@ function resultPlayer(
     name: <UserUsername profileId={person} withAt={false} />,
     avatar: <UserProfileAvatar profileId={person} purpose="result" />,
     score: sideScore(game, side),
-    winner: game.outcome === side,
+    winner: winnersOf(game.outcome).includes(side),
     detail: rating ? (
       <Phrase purpose="range" meaning="inactive">
         {rating}

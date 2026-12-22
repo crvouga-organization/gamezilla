@@ -55,6 +55,10 @@ test.each([
   ['draw', 'agreement', null, 'game-end'],
   ['black', 'checkmate', null, 'game-end'],
   ['aborted', 'abort', 'white', null],
+  ['white,red', 'hundred', 'white', 'win'],
+  ['white,red', 'hundred', 'red', 'win'],
+  ['white,red', 'hundred', 'black', 'lose'],
+  ['white,red', 'hundred', null, 'game-end'],
 ] as const)('%s by %s ends as %s for %s', (outcome, reason, side, expected) => {
   expect(matchedEnding(over(outcome, reason), side)).toBe(expected);
 });

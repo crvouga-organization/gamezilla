@@ -11,7 +11,7 @@ import { gameSides, winningSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
 import { law, must } from './game-law-framework';
-import { knownGamePositions, picks, walk } from './game-rules-walks';
+import { knownGamePositions, picks, same, walk } from './game-rules-walks';
 import type { HarnessGame, TurnHarnessGame } from './harness-game';
 import { isTurnHarnessGame } from './harness-game';
 import { playedRulesOf, publicPosition } from './played-rules';
@@ -366,7 +366,6 @@ type TurnHistory = NonNullable<
 >;
 type RecordReader = NonNullable<TurnHarnessGame['readRecord']>;
 type Clock = (typeof CLOCKS)[number];
-type Outcome = GameSide | 'draw';
 
 type RecordSubject = {
   readonly rules: GameRules;
@@ -376,9 +375,19 @@ type RecordSubject = {
   readonly labels: readonly string[];
 };
 
+function recordedOutcomes(game: TurnHarnessGame): fc.Arbitrary<GameWinner> {
+  const sides = [...gameSides(game.shared.turnGame.rules)];
+  const plain = fc.constantFrom(...sides, 'draw' as const);
+  if (game.fixtures.sharedVictories === undefined) return plain;
+  return fc.oneof(
+    plain,
+    fc.subarray(sides, { minLength: 2, maxLength: sides.length - 1 })
+  );
+}
+
 function recordMetadata(
   people: readonly string[],
-  outcome: Outcome,
+  outcome: GameWinner,
   clock: Clock
 ): GameRecordMetadata {
   return {
@@ -407,13 +416,13 @@ function checkRecordPeople(
 
 function checkRecordFacts(
   got: ReturnType<RecordReader>,
-  outcome: Outcome,
+  outcome: GameWinner,
   clock: Clock,
   labels: readonly string[]
 ): void {
   must(
-    got.result === outcome,
-    `the record gives ${String(got.result)}, not ${outcome}`
+    same(got.result, outcome),
+    `the record gives ${String(got.result)}, not ${String(outcome)}`
   );
   must(
     got.clockChoice === clock.choice,
@@ -428,7 +437,7 @@ function checkRecordFacts(
 function checkGameRecord(
   subject: RecordSubject,
   people: readonly string[],
-  outcome: Outcome,
+  outcome: GameWinner,
   clock: Clock
 ): void {
   const played = walkLine(subject.rules, subject.line);
@@ -467,7 +476,7 @@ function turnRecordLaws(game: TurnHarnessGame): readonly GameLaw[] {
               minLength: gameSides(subject.rules).length,
               maxLength: gameSides(subject.rules).length,
             }),
-            fc.constantFrom(...gameSides(subject.rules), 'draw' as const),
+            recordedOutcomes(game),
             fc.constantFrom(...CLOCKS),
             (people, outcome, clock) =>
               checkGameRecord(subject, people, outcome, clock)

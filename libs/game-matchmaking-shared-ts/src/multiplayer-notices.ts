@@ -9,6 +9,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import type { MultiplayerGame } from './game-state';
 import { awaitingSetups } from './game-state';
+import { winnersOf } from './matched-outcome';
 import { lowOnTimeAtMs } from './multiplayer-clock';
 import {
   multiplayerOwner,
@@ -92,7 +93,16 @@ function resultFor(
   if (game.outcome === 'ongoing') return null;
   if (game.outcome === 'aborted') return 'aborted';
   if (game.outcome === 'draw') return 'drawn';
-  return game.outcome === side ? 'won' : 'lost';
+  return winnersOf(game.outcome).includes(side) ? 'won' : 'lost';
+}
+
+function opponentOf(game: NoticeFields, userId: string): string {
+  const winners = winnersOf(game.outcome).map((side) =>
+    multiplayerOwner(game, side)
+  );
+  const others = multiplayerPeople(game).filter((id) => id !== userId);
+  const won = winners.includes(userId);
+  return others.find((id) => winners.includes(id) !== won) ?? others[0] ?? '';
 }
 
 export function multiplayerNotices(
@@ -114,11 +124,7 @@ export function multiplayerNotices(
   });
   return multiplayerSides(game).map((side) => {
     const owner = multiplayerOwner(game, side);
-    return person(
-      side,
-      owner,
-      multiplayerPeople(game).find((id) => id !== owner) ?? ''
-    );
+    return person(side, owner, opponentOf(game, owner));
   });
 }
 

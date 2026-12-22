@@ -1,6 +1,7 @@
+import { FINISHED_OUTCOMES } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-queries';
-import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { wireInstant } from '@pkgs/sync-engine-results-shared-ts/result-values';
 
 function strOrNull(v: unknown): string | null {
@@ -136,24 +137,26 @@ export function coreSocialActivitySql(
   return activityQuery(userId, flags);
 }
 
+export const FINISHED_GAME = sql`outcome IN (${join(FINISHED_OUTCOMES)}) AND deleted_at IS NULL`;
+
 export function userMatchesSql(userId: string): Sql<unknown> {
   return sql`
     WITH user_matches AS (
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      WHERE white_id = ${userId} AND ${FINISHED_GAME}
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      WHERE black_id = ${userId} AND ${FINISHED_GAME}
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      WHERE red_id = ${userId} AND ${FINISHED_GAME}
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      WHERE blue_id = ${userId} AND ${FINISHED_GAME}
     )
     SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
     FROM user_matches

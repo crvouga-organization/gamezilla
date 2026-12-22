@@ -4,6 +4,7 @@ import {
   type MultiplayerGame,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
@@ -328,7 +329,7 @@ function matchedResult(
 ): Pick<GameHistoryRecord, 'result' | 'winners'> {
   if (outcome === 'aborted') return { result: outcome, winners: [] };
   if (outcome === 'draw') return { result: outcome, winners: sides };
-  return { result: 'won', winners: [outcome] };
+  return { result: 'won', winners: winnersOf(outcome) };
 }
 
 function matchedMoves(game: FinishedMatch, rules: GamePositionRules) {
