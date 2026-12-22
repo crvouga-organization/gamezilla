@@ -68,6 +68,7 @@ export const Result: Story = {
   render: () => <ChessResultStory />,
 };
 
+/** A longer game: the report also breaks accuracy down by phase, with the average loss per move. */
 export const Phases: Story = {
   render: () => <ChessPhaseStory />,
   play: async ({ canvasElement }) => {

@@ -27,13 +27,23 @@ function at(site: { path: string; line: number; column: number }): string {
   return `${site.path}:${site.line}:${site.column}`;
 }
 
+function positionsOf({ translation, ...site }: RenderSite): readonly string[] {
+  return translation
+    ? [at(site), at({ path: site.path, ...translation })]
+    : [at(site)];
+}
+
+function ownerKey(site: RenderSite): string {
+  return `${site.path}#${site.owner}`;
+}
+
 export function stateCoverage(input: {
   readonly root: string;
   readonly sites: readonly RenderSite[];
   readonly chunks: readonly ExecutedChunk[];
   readonly exclusions: StateExclusions;
 }): StateCoverage {
-  const known = new Set(input.sites.map(at));
+  const known = new Set(input.sites.flatMap(positionsOf));
   const loaded = new Set<string>();
   const drawn = new Set<string>();
   for (const chunk of input.chunks) {
@@ -55,16 +65,23 @@ export function stateCoverage(input: {
     }
   }
   const uncataloged = input.sites
-    .filter((site) => !drawn.has(at(site)))
-    .map((site) => ({ ...site, loaded: loaded.has(at(site)) }));
-  const open = new Set(uncataloged.map((site) => site.path));
+    .filter((site) => !positionsOf(site).some((key) => drawn.has(key)))
+    .map((site) => ({
+      ...site,
+      loaded: positionsOf(site).some((key) => loaded.has(key)),
+    }));
+  const reasonFor = (site: RenderSite) =>
+    input.exclusions[ownerKey(site)] ?? input.exclusions[site.path];
+  const open = new Set(
+    uncataloged.flatMap((site) => [site.path, ownerKey(site)])
+  );
   return {
-    sites: known.size,
-    drawn: drawn.size,
-    missing: uncataloged.filter((site) => !input.exclusions[site.path]),
-    excluded: uncataloged.filter((site) => input.exclusions[site.path]),
+    sites: input.sites.length,
+    drawn: input.sites.length - uncataloged.length,
+    missing: uncataloged.filter((site) => !reasonFor(site)),
+    excluded: uncataloged.filter((site) => reasonFor(site)),
     staleExclusions: Object.keys(input.exclusions).filter(
-      (path) => !open.has(path)
+      (key) => !open.has(key)
     ),
   };
 }

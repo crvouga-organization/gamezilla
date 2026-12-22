@@ -68,9 +68,10 @@ function commands(): MultiplayerGameCommands {
   };
 }
 
-type Overrides = Partial<Omit<MatchmakingScreenViewProps, 'stage'>>;
+type ScreenProps = Omit<MatchmakingScreenViewProps, 'stage' | 'board'>;
+type Overrides = Partial<ScreenProps>;
 
-function base(): Omit<MatchmakingScreenViewProps, 'stage'> {
+function base(): ScreenProps {
   return {
     title: 'Connect Four',
     onLeave: mock(() => undefined),
@@ -120,7 +121,7 @@ function fixtureBoard(slots: {
 }
 
 function Screen(props: {
-  readonly screen: Omit<MatchmakingScreenViewProps, 'stage'>;
+  readonly screen: ScreenProps;
   readonly stage: MultiplayerStage;
   readonly chosen: string | null;
   readonly setChosen: (value: string) => void;
