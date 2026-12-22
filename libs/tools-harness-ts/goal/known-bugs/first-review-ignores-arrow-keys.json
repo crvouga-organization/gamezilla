@@ -1,0 +1,4 @@
+{
+  "summary": "Reviewing a game straight from its result ignored the arrow keys, and on boards that step when tapped, such as chess, it showed no step buttons, while the same game opened from history had both. The step controls now take the same keys and show the same buttons in the first review.",
+  "regressionTest": "libs/game-session-client-ts/tests/replay-keyboard.test.tsx"
+}

@@ -400,15 +400,18 @@ export const FindMoveInvalid: Story = {
   },
 };
 
-/** On a board stepped by touch, the review explains the gesture in place of buttons. */
-export const StepOnBoard: Story = {
-  args: { ...reviewArgs, directBoard: true },
+/** Every review steps by button and by arrow key, whatever board the game draws. */
+export const StepWithKeys: Story = {
+  args: reviewArgs,
   render: (args) => onReview(MID_GAME_MOVES)(args),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     await openMoves(canvasElement);
+    const page = pageOf(canvasElement);
     await expect(
-      await pageOf(canvasElement).findByText(/Tap either half of the board/)
+      await page.findByTestId('game-session-review-back')
     ).toBeVisible();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(args.onSeek).toHaveBeenLastCalledWith(2);
   },
 };
 
