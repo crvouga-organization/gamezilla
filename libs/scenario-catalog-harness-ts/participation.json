@@ -20,6 +20,9 @@
     "libs/chess-puzzle-harness-ts/src/chess-system.ts": {
       "exploredAs": "puzzle-chess"
     },
+    "libs/game-matchmaking-shared-ts/src/match-room.ts": {
+      "exploredAs": "matches.pairs"
+    },
     "libs/game-puzzle-harness-ts/src/content-system.ts": {
       "excluded": "Drives the pages for drafts, packs and progress. Attempts are explored as games/*/puzzle and the sync below them as services/sync; the pages have their own tests.",
       "checkedBy": "libs/game-puzzle-harness-ts/tests/attempt-queue.test.ts"
@@ -104,33 +107,17 @@
     "pkgs/room-root-harness-ts/src/system.ts": {
       "exploredAs": "room.example-app"
     },
+    "pkgs/sql-client-root-harness-ts/src/system.ts": {
+      "exploredAs": "browser-database"
+    },
     "pkgs/sync-engine-harness-ts/src/example-app-system.ts": {
       "exploredAs": "services/sync"
     }
   },
   "commands": {
-    "confirmCheckoutReturn": {
-      "performedBy": {
-        "services/membership": ["confirmCheckoutReturn"]
-      }
-    },
-    "openBillingPortal": {
-      "excluded": "Only opens a page at the payment provider. It changes no membership and no access. What a person changes on that page is explored: services/membership cancels, renews, switches the plan and replaces the card at the provider.",
-      "checkedBy": "libs/billing-server-ts/tests/billing-portal-operation.test.ts"
-    },
-    "refreshMembership": {
-      "performedBy": {
-        "services/membership": ["refreshMembership"]
-      }
-    },
-    "shareCancellationFeedback": {
-      "excluded": "Stores one answer to a question about leaving. It changes neither the membership nor the access of a person.",
-      "checkedBy": "libs/billing-harness-ts/tests/steps/cancellation-feedback.steps.ts"
-    },
-    "startCheckout": {
-      "performedBy": {
-        "services/membership": ["startCheckout"]
-      }
+    "acknowledgeWriteRejection": {
+      "excluded": "A command of the sync engine itself: a device says that somebody read why a save was refused. It hides that message and changes nothing else.",
+      "checkedBy": "pkgs/sync-engine-harness-ts/tests/write-refusal-acknowledgement.test.ts"
     }
   },
   "boundaries": {
