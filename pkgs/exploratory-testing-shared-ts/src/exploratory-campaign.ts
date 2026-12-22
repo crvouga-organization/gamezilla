@@ -28,7 +28,15 @@ import { exploreSchedules } from './schedule-exploration';
 import type { ExplorationPlan, ExplorationStrategy } from './strategies';
 import { planExploration } from './strategies';
 
+export type PlannedBatch = {
+  readonly target: string;
+  readonly plan: ExplorationPlan;
+  readonly seed: number;
+  readonly runs: number;
+};
+
 export type ExploratoryCampaignEvent =
+  | { readonly type: 'started'; readonly batch: PlannedBatch }
   | {
       readonly type: 'batch';
       readonly report: ExplorationBatchReport;
@@ -52,7 +60,10 @@ export type ExploratoryCampaignRequest = {
   readonly coverage: StoredCoverage;
   readonly known: ReadonlySet<string>;
   readonly budget: InvestigationBudget;
-  readonly observe: (event: ExploratoryCampaignEvent) => void;
+  readonly observe: (
+    event: ExploratoryCampaignEvent,
+    state: ExploratoryCampaignState
+  ) => void;
 };
 
 const MIN_RUNS = 4;
@@ -145,7 +156,14 @@ async function record(
   state.findings.push(finding);
   const last = finding.minimized.scenario.steps.at(-1)?.action;
   if (last !== undefined) tallyOf(state, target).avoided.add(last);
-  request.observe({ type: 'finding', finding });
+  request.observe({ type: 'finding', finding }, state);
+}
+
+function worthRepeating({
+  novel,
+  latest,
+}: ExplorationBatchReport): readonly ScenarioOutcome[] {
+  return latest === null || novel.includes(latest) ? novel : [...novel, latest];
 }
 
 async function auditSome(
@@ -155,7 +173,7 @@ async function auditSome(
   batch: { readonly report: ExplorationBatchReport; readonly rng: Rng }
 ): Promise<void> {
   const { report, rng } = batch;
-  for (const outcome of report.novel) {
+  for (const outcome of worthRepeating(report)) {
     if (rng.next() >= request.auditShare) continue;
     if (request.budget.now() >= request.deadlineMs) return;
     tallyOf(state, target).determinismAudits += 1;
@@ -174,7 +192,7 @@ async function auditSome(
       continue;
     state.known.add(finding.failure.fingerprint);
     state.findings.push(finding);
-    request.observe({ type: 'finding', finding });
+    request.observe({ type: 'finding', finding }, state);
   }
 }
 
@@ -185,10 +203,7 @@ async function searchAround(
   report: ExplorationBatchReport
 ): Promise<void> {
   const tally = tallyOf(state, target);
-  const bases: readonly ScenarioOutcome[] = report.novel.slice(
-    0,
-    SCHEDULE_BASES
-  );
+  const bases = worthRepeating(report).slice(0, SCHEDULE_BASES);
   for (const base of bases) {
     const startedAt = request.budget.now();
     const search = await exploreSchedules({
@@ -227,11 +242,17 @@ async function runBatch(
 ): Promise<void> {
   const tally = tallyOf(state, target);
   const plan = planBatch(request, state, target, rng);
+  const seed = Math.floor(rng.fork('seed').next() * SEED_LIMIT);
+  const runs = runsFor(tally, request);
+  request.observe(
+    { type: 'started', batch: { target: target.id, plan, seed, runs } },
+    state
+  );
   const report = await exploreBatch({
     target,
     plan,
-    seed: Math.floor(rng.fork('seed').next() * SEED_LIMIT),
-    runs: runsFor(tally, request),
+    seed,
+    runs,
     maxShrinks: request.maxShrinks,
     now: request.budget.now,
     deadlineMs: request.deadlineMs,
@@ -247,7 +268,7 @@ async function runBatch(
     state.corpus.push(
       ...report.novel.slice(0, CORPUS_PER_BATCH).map(explorationCorpusEntry)
     );
-  request.observe({ type: 'batch', report, novel });
+  request.observe({ type: 'batch', report, novel }, state);
   for (const observed of report.discoveries)
     await record(request, state, target, { plan, seed: report.seed, observed });
   await auditSome(request, state, target, { report, rng: rng.fork('audit') });

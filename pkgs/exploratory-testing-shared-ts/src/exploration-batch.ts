@@ -32,6 +32,7 @@ export type ExplorationBatchReport = {
   readonly features: ReadonlyMap<string, number>;
   readonly checks: Readonly<Record<string, number>>;
   readonly novel: readonly ScenarioOutcome[];
+  readonly latest: ScenarioOutcome | null;
   readonly discoveries: readonly ObservedFailure[];
   readonly interrupted: boolean;
 };
@@ -70,6 +71,7 @@ type Ledger = {
   readonly suppressed: Record<string, number>;
   readonly novel: ScenarioOutcome[];
   readonly others: Map<string, ScenarioOutcome>;
+  latest: ScenarioOutcome | null;
   held: { original: ScenarioOutcome; smallest: ScenarioOutcome } | null;
 };
 
@@ -84,6 +86,7 @@ function createLedger(): Ledger {
     suppressed: {},
     novel: [],
     others: new Map(),
+    latest: null,
     held: null,
   };
 }
@@ -106,7 +109,9 @@ function record(
     if (!seen.has(feature) && !ledger.features.has(feature)) novel = true;
     ledger.features.set(feature, (ledger.features.get(feature) ?? 0) + 1);
   }
-  if (novel && outcome.failure === null) ledger.novel.push(outcome);
+  if (outcome.failure !== null) return;
+  ledger.latest = outcome;
+  if (novel) ledger.novel.push(outcome);
 }
 
 function accept(
@@ -194,6 +199,7 @@ export async function exploreBatch(
     features: ledger.features,
     checks: ledger.checks,
     novel: ledger.novel,
+    latest: ledger.latest,
     discoveries: discoveriesOf(
       ledger,
       details.numShrinks,

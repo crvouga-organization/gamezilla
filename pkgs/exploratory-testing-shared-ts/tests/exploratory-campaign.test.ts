@@ -104,7 +104,9 @@ describe('what an exploratory campaign remembers', () => {
     for (const { strategies } of next.tallies.values())
       expect(Object.keys(strategies)).toEqual(['mutation']);
   });
+});
 
+describe('an exploratory campaign with stored coverage', () => {
   test('only what no earlier campaign has seen is kept', async () => {
     const targets = [tallyTarget(null)];
     const first = await campaign(targets);
@@ -117,6 +119,25 @@ describe('what an exploratory campaign remembers', () => {
       expect(
         features.some((name) => !seen.get(scenario.target)?.has(name))
       ).toBe(true);
+  });
+
+  test('a target with nothing new left is still audited and searched', async () => {
+    const targets = [tallyTarget(null)];
+    const request = {
+      auditShare: 1,
+      maxBatches: 3,
+      strategies: ['systematic'],
+    } as const;
+    const first = await campaign(targets, request);
+    const seen = new Map(
+      [...first.tallies].map(([id, { features }]) => [id, features])
+    );
+    const again = await campaign(targets, { ...request, coverage: seen });
+    expect(again.corpus).toEqual([]);
+    for (const { determinismAudits, schedules } of again.tallies.values()) {
+      expect(determinismAudits).toBe(3);
+      expect(schedules).toBeGreaterThan(0);
+    }
   });
 });
 
