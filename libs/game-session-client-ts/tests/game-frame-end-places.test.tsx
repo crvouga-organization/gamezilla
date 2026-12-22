@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { frameProps, mountFrame, playSeat } from './frame-fixture';
+import { frameProps, mountFrame, playSeat, record } from './frame-fixture';
 import { over } from './frame-place-fixture';
 
 afterEach(cleanup);
@@ -148,6 +148,32 @@ test.each(['vs-bot', 'vs-human'] as const)(
     expect(band()?.textContent).toContain('avery to move.');
   }
 );
+
+test('a spectator on their first game keeps Focus board in place when the game ends and history appears', async () => {
+  const [ended, setEnded] = createSignal(false);
+  mountFrame(
+    () =>
+      frameProps({
+        viewerSide: null,
+        phase: ended() ? 'completed' : 'active',
+        play: FRAME_NO_PLAY,
+        record: record([], { history: ended() }),
+      }),
+    390,
+    'vs-bot',
+    true
+  );
+  const playing = barWords();
+  const focus = screen.getByTestId('space-focus-board');
+  expect(playing).toEqual(['Focus board']);
+
+  setEnded(true);
+  flush();
+  await Promise.resolve();
+
+  expect(barWords()).toEqual(playing);
+  expect(screen.getByTestId('space-focus-board')).toBe(focus);
+});
 
 // regression: readonly-turn-status-shifts-history-strip
 test.each(['vs-bot', 'vs-human'] as const)(
