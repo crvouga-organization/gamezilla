@@ -104,7 +104,7 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
   const offline = wallOfflineNetworkController();
   const [obsTrigger, setObsTrigger] = createSignal<{
     readonly start: () => void;
-  } | null>(null);
+  } | null>(null, { ownedWrite: true });
   prepareOfflinePlay(opening, offline, env.network, wallTimers);
   bootBrowserObservability({
     monotonicNow: monotonicClock.now,
