@@ -86,7 +86,7 @@ export async function waitGameSessionChoice(
   );
 }
 
-export async function withKnownSetup(
+async function withKnownSetup(
   s: ProductHarness,
   actor: string,
   input: GameSessionInput
