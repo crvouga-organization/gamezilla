@@ -82,7 +82,10 @@ function lastSuccess(
     return {
       name,
       healthy: justStarted(facts),
-      detail: `none of the last ${String(runs.length)} runs succeeded`,
+      detail:
+        runs.length === 0
+          ? 'no run yet'
+          : `none of the last ${String(runs.length)} runs succeeded`,
     };
   const age = hoursSince(last.updated_at, now);
   return {
@@ -107,7 +110,10 @@ function repeatedFailures(runs: readonly WorkflowRun[]): Signal {
   return {
     name: 'Exploration runs succeed',
     healthy: failed <= LIMITS.failedOfLastRuns,
-    detail: `${String(failed)} of the last ${String(ended.length)} runs failed`,
+    detail:
+      ended.length === 0
+        ? 'no run ended yet'
+        : `${String(failed)} of the last ${String(ended.length)} runs failed`,
   };
 }
 

@@ -166,6 +166,17 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 | Defects of the simulation | `… label:finding:simulator-bug` |
 | Not decided yet | `… is:open label:finding:unconfirmed` |
 
+## Testing the testing
+
+- Every invariant has a planted defect in the `*-defects.ts` of its package. A pull request fails when exploration no longer finds it, or when the correct product fails.
+- `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. Nothing is written to a file.
+- The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: the factory skips them and no figure counts them.
+
+```sh
+bun run --silent exploratory detection --mutant quoridor-shared-ts/land-on-occupied-pawn --findings found.json
+GITHUB_REPOSITORY=<owner/name> bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts file found.json --self-test
+```
+
 ## What it cannot show
 
 - It proves nothing about what no target does. The catalog lists what is explored; `participation.json` lists what is not.
