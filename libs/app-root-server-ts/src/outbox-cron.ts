@@ -9,7 +9,10 @@ import {
 import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
-import { wrapSqlClientForObservability } from '@libs/app-root-shared-ts/wrap-sql-client';
+import {
+  observeDbOpen,
+  wrapSqlClientForObservability,
+} from '@libs/app-root-shared-ts/wrap-sql-client';
 import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
@@ -52,12 +55,17 @@ export async function openRoundDb(
   clock: Clock,
   onStatement: () => void
 ) {
-  const opened = await openRequestDb(connectionString, appPostgresDbScope(), {
-    now: clock.now,
-    onStatement,
-  });
+  const opened = await observeDbOpen(
+    'libs/app-root-server-ts/src/outbox-cron.ts',
+    'openRoundDb',
+    () =>
+      openRequestDb(connectionString, appPostgresDbScope(), {
+        now: clock.now,
+        onStatement,
+      })
+  );
   return {
-    sqlClient: opened.sqlClient,
+    sqlClient: wrapSqlClientForObservability(opened.sqlClient),
     ping: opened.ping,
     close: async () => {
       if (opened.kind === 'postgres') await opened.pool.end();
@@ -106,10 +114,7 @@ export async function drainOutboxOnCron(
           now: clock.now,
           http,
         }),
-        db: retryingConflicts(
-          wrapSqlClientForObservability(connected),
-          backoff
-        ),
+        db: retryingConflicts(connected, backoff),
         clock,
         createId,
         pause,

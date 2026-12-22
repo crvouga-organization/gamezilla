@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { MultiplayerWaiting } from '@libs/game-matchmaking-client-ts/multiplayer-waiting';
+import { MultiplayerSearchingView } from '@libs/game-matchmaking-client-ts/multiplayer-searching-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
@@ -10,19 +12,25 @@ afterEach(cleanup);
 
 // regression: matchmaking-timer-shifts-layout
 test('each tick of the search timer is a fresh run of text, not words edited in place', () => {
+  const time = createHarnessClock();
   const [seconds, setSeconds] = createSignal(0);
   renderWithI18n(() => (
-    <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
-      <MultiplayerWaiting
-        search={{
-          players: 2,
-          gameName: 'Chess',
-          gameId: games.chess,
-          timeControl: null,
-          seconds: seconds(),
-        }}
-      />
-    </TaskContext>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+        <MultiplayerSearchingView
+          stage="searching"
+          notices={null}
+          onStop={() => Promise.resolve()}
+          search={{
+            players: 2,
+            gameName: 'Chess',
+            gameId: games.chess,
+            timeControl: null,
+            seconds: seconds(),
+          }}
+        />
+      </TaskContext>
+    </ClockProvider>
   ));
   const beforeNumber = screen.getByTestId('multiplayer-waiting-seconds');
   const beforeWrapper = beforeNumber.parentElement;

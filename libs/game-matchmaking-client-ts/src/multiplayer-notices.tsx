@@ -1,8 +1,6 @@
+import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Narrative,
-  Phrase,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
@@ -106,21 +104,26 @@ export function MultiplayerOfflineLine(props: {
   readonly finished: boolean;
   readonly answering: boolean;
 }): JSX.Element {
+  const wording = () =>
+    props.finished ? 'finished' : props.answering ? 'answering' : 'playing';
   return (
-    <Narrative
-      purpose="turn"
-      meaning="warning"
-      update="event"
+    <TurnUpdate
+      event="condition"
+      warning
       testId="multiplayer-offline"
-    >
-      <Switch fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}>
-        <Match when={props.finished}>
-          <Trans>Connect to find an opponent.</Trans>
-        </Match>
-        <Match when={props.answering}>
-          <Trans>Offline. Reconnect to answer the draw offer.</Trans>
-        </Match>
-      </Switch>
-    </Narrative>
+      wording={wording()}
+      title={
+        <Switch
+          fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}
+        >
+          <Match when={props.finished}>
+            <Trans>Connect to find an opponent.</Trans>
+          </Match>
+          <Match when={props.answering}>
+            <Trans>Offline. Reconnect to answer the draw offer.</Trans>
+          </Match>
+        </Switch>
+      }
+    />
   );
 }
