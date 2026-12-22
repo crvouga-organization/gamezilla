@@ -1,0 +1,4 @@
+{
+  "summary": "The Plan page kept warning about an open payment dispute after the dispute was settled and closed.",
+  "regressionTest": "libs/billing-server-ts/tests/billing-lifecycle.test.ts"
+}
