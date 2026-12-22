@@ -1,4 +1,3 @@
-import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
 import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -17,7 +16,6 @@ import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
-import { solveStars } from './puzzle-stars';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import {
@@ -30,6 +28,7 @@ import {
   type RecordedPlay,
   readRecordedMoveRows,
   recordedPlay,
+  recordRatedDailyTry,
 } from './recorded-play';
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
@@ -491,33 +490,6 @@ async function applyNewRating(
   return true;
 }
 
-async function recordDailyTry(
-  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
-  args: RatePuzzleAttemptArgs,
-  play: RecordedPlay,
-  catalogue: CatalogueLine
-): Promise<void> {
-  if (args.outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
-  const solved = args.outcome === PUZZLE_INTERACTION_KIND.solved;
-  if (solved && !solvesLine(args, play.moves, catalogue)) return;
-  const namespace = puzzleNamespaceOf(args.puzzleId);
-  const game = ctx.env.turnGames?.games.find(
-    (entry) => entry.capabilities.puzzles?.namespace === namespace
-  );
-  if (game === undefined) return;
-  await recordDailyResult(ctx, game.capabilities.puzzles?.daily, {
-    ownerId: args.ownerId,
-    gameId: game.rules.id,
-    puzzleId: args.puzzleId,
-    solved,
-    moves: null,
-    durationMs: null,
-    hints: play.hints,
-    stars: solved ? solveStars(play.hints) : null,
-    startedAt: play.startedAt,
-  });
-}
-
 async function recordOutcome(
   ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
@@ -530,7 +502,9 @@ async function recordOutcome(
   const { catalogue, recorded, at } = first;
   const [created] = await Promise.all([
     insertOutcomeInteraction(ctx, args, catalogue.rating, at),
-    recordDailyTry(ctx, args, recorded, catalogue),
+    recordRatedDailyTry(ctx, args, recorded, (moves) =>
+      solvesLine(args, moves, catalogue)
+    ),
   ]);
   return created;
 }

@@ -1,7 +1,13 @@
+import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import { puzzleNamespaceOf } from './puzzle-namespace';
+import { solveStars } from './puzzle-stars';
 
 type RecordedMoveRow = {
   readonly kind: string | null;
@@ -61,4 +67,36 @@ export async function recordedPlay(
     moves.push(row.uci);
   }
   return { moves, hints, startedAt: rows[playStart]?.at ?? null };
+}
+
+export async function recordRatedDailyTry(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  attempt: {
+    readonly ownerId: string;
+    readonly puzzleId: string;
+    readonly outcome: 'solved' | 'failed' | 'abandoned';
+  },
+  play: RecordedPlay,
+  solves: (moves: readonly string[]) => boolean
+): Promise<void> {
+  const { ownerId, puzzleId, outcome } = attempt;
+  if (outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
+  const solved = outcome === PUZZLE_INTERACTION_KIND.solved;
+  if (solved && !solves(play.moves)) return;
+  const namespace = puzzleNamespaceOf(puzzleId);
+  const game = ctx.env.turnGames?.games.find(
+    (entry) => entry.capabilities.puzzles?.namespace === namespace
+  );
+  if (game === undefined) return;
+  await recordDailyResult(ctx, game.capabilities.puzzles?.daily, {
+    ownerId,
+    gameId: game.rules.id,
+    puzzleId,
+    solved,
+    moves: null,
+    durationMs: null,
+    hints: play.hints,
+    stars: solved ? solveStars(play.hints) : null,
+    startedAt: play.startedAt,
+  });
 }
