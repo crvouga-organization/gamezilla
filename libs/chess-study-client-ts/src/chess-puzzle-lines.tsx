@@ -75,7 +75,6 @@ export function tellBetterMove(
   const full = joined([miss, better, whyBetter(miss, solution), again]);
   return {
     ...line,
-    text:
-      full.length <= LONGEST_MESSAGE ? full : joined([miss, better, again]),
+    text: full.length <= LONGEST_MESSAGE ? full : joined([miss, better, again]),
   };
 }
