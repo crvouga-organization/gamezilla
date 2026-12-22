@@ -114,6 +114,7 @@ function nullIfAbsent<V>(value: V | null | undefined): V | null {
 export function multiplayerGameFromRoom(game: MatchRoomGame): MultiplayerGame {
   return {
     ...game,
+    winners: nullIfAbsent(game.winners),
     red_id: nullIfAbsent(game.red_id),
     blue_id: nullIfAbsent(game.blue_id),
     time_control: nullIfAbsent(game.time_control),

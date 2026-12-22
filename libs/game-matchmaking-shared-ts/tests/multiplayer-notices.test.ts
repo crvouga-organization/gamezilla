@@ -111,7 +111,8 @@ describe('who is named and when a notice is shown', () => {
 
 const TOLD_AFTER = [
   {
-    outcome: 'white,red',
+    outcome: 'draw',
+    winners: 'white,red',
     told: [
       'alice won against bob',
       'bob lost against alice',
@@ -120,7 +121,8 @@ const TOLD_AFTER = [
     ],
   },
   {
-    outcome: 'black,red,blue',
+    outcome: 'draw',
+    winners: 'black,red,blue',
     told: [
       'alice lost against bob',
       'bob won against alice',
@@ -130,6 +132,7 @@ const TOLD_AFTER = [
   },
   {
     outcome: 'blue',
+    winners: null,
     told: [
       'alice lost against dave',
       'bob lost against dave',
@@ -139,6 +142,7 @@ const TOLD_AFTER = [
   },
   {
     outcome: 'draw',
+    winners: null,
     told: [
       'alice drawn against bob',
       'bob drawn against alice',
@@ -149,13 +153,14 @@ const TOLD_AFTER = [
 ] as const;
 
 test.each(TOLD_AFTER)(
-  'after $outcome nobody is told they beat a winner or lost to somebody who lost',
-  ({ outcome, told }) => {
+  'after $outcome $winners nobody is told they beat a winner or lost to somebody who lost',
+  ({ outcome, winners, told }) => {
     const people = multiplayerNotices({
       ...PEOPLE,
       red_id: 'carol',
       blue_id: 'dave',
       outcome,
+      winners,
       turn: '',
       time_control: '3d',
     });

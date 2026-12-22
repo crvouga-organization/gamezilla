@@ -1,7 +1,7 @@
 import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { matchDrawn, matchWinners } from './game-record';
 import { offeredMatchChoices } from './match-choice';
-import { winnersOf } from './matched-outcome';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import type {
@@ -17,6 +17,7 @@ import { type ClockSpeed, MULTIPLAYER_SPEEDS } from './time-control';
 
 export type FinishedMatch = MultiplayerRoster & {
   readonly outcome: string;
+  readonly winners?: string | null;
   readonly time_control: string | null;
   readonly fen: string;
 };
@@ -34,6 +35,7 @@ export function finishedMatchOf(
     red_id: nullableText(row['red_id']),
     blue_id: nullableText(row['blue_id']),
     outcome: String(row['outcome'] ?? ''),
+    winners: nullableText(row['winners']),
     time_control: nullableText(row['time_control']),
     fen: String(row['fen'] ?? ''),
   };
@@ -62,11 +64,11 @@ export function matchSpeedOf(rules: TurnGames) {
 }
 
 export function matchResultFor(
-  match: Pick<FinishedMatch, 'outcome' | keyof MultiplayerRoster>,
+  match: Pick<FinishedMatch, 'outcome' | 'winners' | keyof MultiplayerRoster>,
   viewer: string
 ): MatchActivityEntry['result'] {
-  if (match.outcome === 'draw') return 'draw';
-  return winnersOf(match.outcome).some(
+  if (matchDrawn(match)) return 'draw';
+  return matchWinners(match).some(
     (side) => multiplayerOwner(match, side) === viewer
   )
     ? 'won'
@@ -74,12 +76,15 @@ export function matchResultFor(
 }
 
 export function boardOf(
-  matches: readonly Pick<FinishedMatch, 'outcome' | keyof MultiplayerRoster>[],
+  matches: readonly Pick<
+    FinishedMatch,
+    'outcome' | 'winners' | keyof MultiplayerRoster
+  >[],
   owner?: string
 ): MatchBoard {
   const scores = new Map<string, { wins: number; games: number }>();
   for (const match of matches) {
-    const winners = winnersOf(match.outcome);
+    const winners = matchWinners(match);
     for (const side of multiplayerSides(match)) {
       const person = multiplayerOwner(match, side);
       if (person.startsWith('deleted:')) continue;

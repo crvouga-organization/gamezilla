@@ -24,8 +24,6 @@ const history = fc.array(
       'black',
       'red',
       'blue',
-      'white,black',
-      'black,red,blue',
       'draw',
       'aborted'
     ),

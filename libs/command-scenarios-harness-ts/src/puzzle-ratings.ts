@@ -72,7 +72,7 @@ function volatilityAfter(surprise: Surprise): number {
   return Math.exp(low / 2);
 }
 
-export function skillAfter(
+function skillAfter(
   { rating, deviation, volatility }: Skill,
   puzzle: Strength,
   credit: number

@@ -6,13 +6,13 @@ import {
   type PlayedPosition,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
+import { matchedResult } from './game-record';
 import {
   awaitingSetups,
   endMultiplayerGame,
+  type MultiplayerGame,
   requireUnfinished,
 } from './game-state';
-import { matchedOutcome } from './matched-outcome';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,
@@ -121,10 +121,7 @@ function movedGame(
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {
     ...spendMultiplayerClock(game, input.nowMs),
-    outcome:
-      played.winner === null
-        ? 'ongoing'
-        : matchedOutcome(played.winner, gameSides(rules.forPosition(game.fen))),
+    ...matchedResult(played.winner, gameSides(rules.forPosition(game.fen))),
     reason: played.reason,
     fen: played.position,
     pgn: played.history,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { MultiplayerOutcome } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   type MultiplayerRating,
@@ -13,8 +13,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { multiseatGame } from './multiseat-fixture';
 
 type Score = 0 | 0.5 | 1 | null;
-type RatingCase = {
-  readonly outcome: MultiplayerOutcome;
+type RatingCase = Required<Pick<MultiplayerGame, 'outcome' | 'winners'>> & {
   readonly scores: readonly (readonly Score[])[];
 };
 
@@ -29,7 +28,8 @@ const PRIOR: readonly MultiplayerRating[] = [
 
 const RATED: readonly RatingCase[] = [
   {
-    outcome: 'white,red',
+    outcome: 'draw',
+    winners: 'white,red',
     scores: [
       [null, 1, 0.5, 1],
       [0, null, 0, 0.5],
@@ -38,7 +38,8 @@ const RATED: readonly RatingCase[] = [
     ],
   },
   {
-    outcome: 'black,red,blue',
+    outcome: 'draw',
+    winners: 'black,red,blue',
     scores: [
       [null, 0, 0, 0],
       [1, null, 0.5, 0.5],
@@ -48,6 +49,7 @@ const RATED: readonly RatingCase[] = [
   },
   {
     outcome: 'blue',
+    winners: null,
     scores: [
       [null, 0.5, 0.5, 0],
       [0.5, null, 0.5, 0],
@@ -57,6 +59,7 @@ const RATED: readonly RatingCase[] = [
   },
   {
     outcome: 'draw',
+    winners: null,
     scores: [
       [null, 0.5, 0.5, 0.5],
       [0.5, null, 0.5, 0.5],
@@ -78,11 +81,11 @@ function rated(seat: number, scores: readonly Score[]): MultiplayerRating {
 }
 
 test.each(RATED)(
-  'ratings after $outcome compare every pair: a winner beats the others, winners draw with each other, the others draw too',
-  async ({ outcome, scores }) => {
+  'ratings after $outcome $winners compare every pair: a winner beats the others, winners draw with each other, the others draw too',
+  async ({ outcome, winners, scores }) => {
     const db = await openConformanceDb(MULTIPLAYER_TABLES);
     try {
-      const game = multiseatGame({ outcome, turn: '' });
+      const game = multiseatGame({ outcome, winners, turn: '' });
       const pool = present(
         matchChoiceOf(game.time_control),
         'a rated clock'

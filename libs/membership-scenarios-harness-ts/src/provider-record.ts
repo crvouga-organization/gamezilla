@@ -15,12 +15,7 @@ export const PROVIDER_IDS = ['stripe', 'stripe-second'] as const;
 
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
-type Standing =
-  | 'trialing'
-  | 'active'
-  | 'delinquent'
-  | 'incomplete'
-  | 'ended';
+type Standing = 'trialing' | 'active' | 'delinquent' | 'incomplete' | 'ended';
 
 export type ProviderMembership = {
   readonly provider: string;

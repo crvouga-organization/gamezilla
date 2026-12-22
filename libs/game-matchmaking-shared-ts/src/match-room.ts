@@ -7,9 +7,7 @@ import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
-import { FINISHED_OUTCOMES, outcomeFits } from './matched-outcome';
 import { encodeTurnTime } from './multiplayer-clock';
-import { multiplayerSides } from './multiplayer-roster';
 import { simulationExecutionSchema } from './simulation-execution';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
@@ -28,7 +26,16 @@ export const matchRoomGameSchema = z.object({
   pgn: z.string(),
   revision: z.number().int().nonnegative(),
   turn: z.string(),
-  outcome: z.enum(['ongoing', ...FINISHED_OUTCOMES, 'aborted']),
+  outcome: z.enum([
+    'ongoing',
+    'white',
+    'black',
+    'red',
+    'blue',
+    'draw',
+    'aborted',
+  ]),
+  winners: z.string().nullable().optional(),
   reason: z.string().nullable(),
   time_control: z.string().nullable().optional(),
   white_ms: z.number().nullable().optional(),
@@ -55,13 +62,10 @@ export const matchRoomGameSchema = z.object({
   execution: simulationExecutionSchema.optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
-const seatedGameSchema = matchRoomGameSchema.refine(
-  (game) => outcomeFits(game.outcome, multiplayerSides(game)),
-  { path: ['outcome'], error: 'the winners are some of the seated sides' }
-);
 export const MultiplayerGameChanged = matchRoomMessages(
   'game-changed',
-  (value): value is MatchRoomGame => seatedGameSchema.safeParse(value).success
+  (value): value is MatchRoomGame =>
+    matchRoomGameSchema.safeParse(value).success
 );
 
 const submitMatchMoveSchema = z.object({
@@ -84,6 +88,7 @@ const matchMoveAppliedSchema = z.object({
   pgnMode: z.enum(['space', 'concat', 'trim-star', 'replace']).optional(),
   turn: z.string(),
   outcome: matchRoomGameSchema.shape.outcome,
+  winners: matchRoomGameSchema.shape.winners,
   reason: z.string().nullable(),
   white_ms: z.number().nullable().optional(),
   black_ms: z.number().nullable().optional(),
@@ -101,7 +106,7 @@ export const MatchMoveApplied = matchRoomMessages(
 );
 
 export function matchRoomGame(state: RoomState): MatchRoomGame | null {
-  const parsed = seatedGameSchema.safeParse(state[MATCH_GAME_KEY]);
+  const parsed = matchRoomGameSchema.safeParse(state[MATCH_GAME_KEY]);
   return parsed.success ? parsed.data : null;
 }
 
@@ -174,6 +179,7 @@ function applyMatchMoveDelta(
     pgn: applyPgnDelta(current.pgn, delta.pgnDelta, delta.pgnMode),
     turn: delta.turn,
     outcome: delta.outcome,
+    winners: delta.winners,
     reason: delta.reason,
     ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
     ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),

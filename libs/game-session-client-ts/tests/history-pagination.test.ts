@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { createFinishedMatches } from '@libs/game-session-client-ts/use-game-records';
+import {
+  createFinishedMatches,
+  matchedResult,
+} from '@libs/game-session-client-ts/use-game-records';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -232,4 +235,15 @@ test('saved match IDs separate literal pipes from percent escapes and never matc
   } finally {
     await f.dispose();
   }
+});
+
+test('history lists the players who shared a win as its winners', () => {
+  const sides = ['white', 'black', 'red'] as const;
+  expect(
+    matchedResult({ outcome: 'draw', winners: 'white,red' }, sides)
+  ).toEqual({ result: 'won', winners: ['white', 'red'] });
+  expect(matchedResult({ outcome: 'draw' }, sides)).toEqual({
+    result: 'draw',
+    winners: sides,
+  });
 });

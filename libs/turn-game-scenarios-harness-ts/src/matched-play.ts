@@ -102,12 +102,11 @@ function send<M>(
 }
 
 function winnersIn(
-  { outcome }: MultiplayerGame,
+  { outcome, winners }: MultiplayerGame,
   sides: readonly GameSide[]
 ): readonly string[] {
-  return outcome === 'draw'
-    ? sides
-    : sides.filter((side) => outcome.includes(side));
+  if (outcome !== 'draw') return sides.filter((side) => side === outcome);
+  return winners ? winners.split(',') : sides;
 }
 
 function winnersOf(

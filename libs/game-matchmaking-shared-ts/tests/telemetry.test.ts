@@ -124,7 +124,7 @@ test('a chosen private setup is observed by which sides are ready, never by the 
   }
 });
 
-test('telemetry reports every shared victory as one value and names a single winner', async () => {
+test('telemetry reports a shared victory as a draw and names a single winner', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
@@ -132,8 +132,8 @@ test('telemetry reports every shared victory as one value and names a single win
     const reported = {
       red: 'red',
       draw: 'draw',
-      'white,red': 'shared',
-      'black,red,blue': 'shared',
+      'white,red': 'draw',
+      'black,red,blue': 'draw',
     } as const;
     const outcomes = ['red', 'draw', 'white,red', 'black,red,blue'] as const;
     const before = {
@@ -145,7 +145,13 @@ test('telemetry reports every shared victory as one value and names a single win
     for (const outcome of outcomes)
       await recordGameTransition(db, {
         before: { ...before, id: outcome },
-        after: { ...before, id: outcome, outcome, turn: '' },
+        after: {
+          ...before,
+          id: outcome,
+          outcome: outcome === 'red' ? 'red' : 'draw',
+          winners: outcome.includes(',') ? outcome : null,
+          turn: '',
+        },
         nowMs: 1000,
       });
     const rows = await db.query(

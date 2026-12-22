@@ -161,16 +161,18 @@ test('a tied owner past row 25 keeps their shared place only in the relevant gam
 
 const TABLE = { red_id: 'cat', blue_id: 'dan' };
 
+function sharedBy(winners: string) {
+  return game('me', 'ann', 'draw', { ...TABLE, winners });
+}
+
 test('everybody who shares a victory counts a win and nobody else at the table does', () => {
-  const shared = game('me', 'ann', 'white,red', TABLE);
+  const shared = sharedBy('white,red');
   expect(
     ['me', 'ann', 'cat', 'dan', 'visitor'].map((viewer) =>
       matchResultFor(shared, viewer)
     )
   ).toEqual(['won', 'lost', 'won', 'lost', 'lost']);
-  expect(
-    boardOf([shared, game('me', 'ann', 'black,red,blue', TABLE)]).entries
-  ).toEqual([
+  expect(boardOf([shared, sharedBy('black,red,blue')]).entries).toEqual([
     { person: 'cat', wins: 2, games: 2, rank: 1 },
     { person: 'ann', wins: 1, games: 2, rank: 2 },
     { person: 'dan', wins: 1, games: 2, rank: 2 },
@@ -188,11 +190,11 @@ const SEATED = [
 type Seated = (typeof SEATED)[number];
 
 function endedBy(winners: readonly Seated[]) {
-  const outcome =
-    winners.length === SEATED.length
-      ? 'draw'
-      : winners.map(({ side }) => side).join(',');
-  return game('me', 'ann', outcome, TABLE);
+  const sides = winners.map(({ side }) => side).join(',');
+  if (winners.length === 1) return game('me', 'ann', sides, TABLE);
+  return winners.length === SEATED.length
+    ? game('me', 'ann', 'draw', TABLE)
+    : sharedBy(sides);
 }
 
 function victoriesOf(seat: Seated, endings: readonly Seated[][]): number {

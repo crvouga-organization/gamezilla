@@ -22,29 +22,38 @@ const PEOPLE = { alice: 'Alice', bob: 'Bob', carol: 'Carol', dan: 'Dan' };
 
 const TOLD = [
   {
-    outcome: 'white,red',
+    ending: { outcome: 'draw', winners: 'white,red' },
     others: 'Alice and Carol won',
-    told: { alice: 'won', bob: 'lost', carol: 'won', dan: 'lost', guest: '' },
+    won: new Map([
+      ['alice', 'You shared the win with Carol in'],
+      ['carol', 'You shared the win with Alice in'],
+    ]),
   },
   {
-    outcome: 'black,red,blue',
+    ending: { outcome: 'draw', winners: 'black,red,blue' },
     others: 'Bob, Carol and Dan won',
-    told: { alice: 'lost', bob: 'won', carol: 'won', dan: 'won', guest: '' },
+    won: new Map([
+      ['bob', 'You shared the win with Carol and Dan in'],
+      ['carol', 'You shared the win with Bob and Dan in'],
+      ['dan', 'You shared the win with Bob and Carol in'],
+    ]),
   },
   {
-    outcome: 'red',
+    ending: { outcome: 'red', winners: null },
     others: 'Carol won',
-    told: { alice: 'lost', bob: 'lost', carol: 'won', dan: 'lost', guest: '' },
+    won: new Map([['carol', 'You won']]),
   },
 ] as const;
 
-function finished(outcome: MultiplayerGame['outcome']): MultiplayerGame {
+function finished(
+  ending: Pick<MultiplayerGame, 'outcome' | 'winners'>
+): MultiplayerGame {
   return {
     ...MATCH,
     red_id: 'carol',
     blue_id: 'dan',
     turn: '',
-    outcome,
+    ...ending,
     reason: 'hundred',
   };
 }
@@ -75,11 +84,11 @@ function wordsOf(shown: () => JSX.Element): string | null {
 }
 
 test.each(TOLD)(
-  '$outcome is told as a victory to everybody it names and as theirs to everybody else',
-  ({ outcome, others, told }) => {
-    const game = finished(outcome);
-    for (const [person, verdict] of Object.entries(told)) {
-      const sentence = `${verdict === 'won' ? 'You won' : others} the multiplayer game.`;
+  '$others is told as a victory to everybody it names and as theirs to everybody else',
+  ({ ending, others, won }) => {
+    const game = finished(ending);
+    for (const person of [...Object.keys(PEOPLE), 'guest']) {
+      const sentence = `${won.get(person) ?? others} the multiplayer game.`;
       expect(wordsOf(() => <Status game={game} myId={person} />)).toContain(
         sentence
       );
@@ -105,7 +114,7 @@ test('a shared victory names nobody before the names of all its winners are read
   };
   const Probe = () => {
     name = useMultiplayerViewer(
-      () => finished('white,red'),
+      () => finished({ outcome: 'draw', winners: 'white,red' }),
       () => 'bob'
     ).winnerName;
     return null;

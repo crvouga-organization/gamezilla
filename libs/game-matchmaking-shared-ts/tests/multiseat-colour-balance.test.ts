@@ -36,15 +36,7 @@ test('playing an extra seat does not count as playing the second seat', async ()
 test('a finished game counts for the colour balance whoever won it', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
-    const finished = [
-      'white',
-      'black',
-      'red',
-      'blue',
-      'white,red',
-      'black,red,blue',
-      'draw',
-    ] as const;
+    const finished = ['white', 'black', 'red', 'blue', 'draw'] as const;
     for (const outcome of [...finished, 'aborted', 'ongoing'] as const)
       await seedMultiplayerGame(db, {
         id: outcome,

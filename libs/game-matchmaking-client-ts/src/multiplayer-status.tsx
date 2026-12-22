@@ -1,10 +1,13 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
 import {
   awaitingSetups,
   bothHaveMoved,
+  type MultiplayerGame,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,
@@ -81,8 +84,8 @@ function useFrameTurnStatus(props: StatusProps): () => string | null {
 }
 
 function PlayerResult(props: { readonly match: StatusProps }): JSX.Element {
-  const won = () =>
-    winnersOf(props.match.game.outcome).includes(ownSide(props.match));
+  const winners = () => matchWinners(props.match.game);
+  const won = () => winners().includes(ownSide(props.match));
   return (
     <Switch>
       <Match when={props.match.game.outcome === 'aborted'}>
@@ -92,11 +95,20 @@ function PlayerResult(props: { readonly match: StatusProps }): JSX.Element {
           <Supplement purpose="description">.</Supplement>
         </Trans>
       </Match>
-      <Match when={props.match.game.outcome === 'draw'}>
+      <Match when={matchDrawn(props.match.game)}>
         <Trans>
           The <Supplement purpose="description">multiplayer </Supplement>game
           was drawn
           <Supplement purpose="description">.</Supplement>
+        </Trans>
+      </Match>
+      <Match when={won() && winners().length > 1 && props.match.winnerName}>
+        <Trans>
+          You shared the win with {props.match.winnerName}
+          <Supplement purpose="description">
+            {' '}
+            in the multiplayer game.
+          </Supplement>
         </Trans>
       </Match>
       <Match when={won()}>
@@ -352,8 +364,7 @@ function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
     <>
       <Show
         when={
-          props.match.winnerName &&
-          winnersOf(props.match.game.outcome).length > 0
+          props.match.winnerName && matchWinners(props.match.game).length > 0
         }
       >
         {' '}
@@ -362,7 +373,7 @@ function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
           <Supplement purpose="description"> the multiplayer game.</Supplement>
         </Trans>
       </Show>
-      <Show when={props.match.game.outcome === 'draw'}>
+      <Show when={matchDrawn(props.match.game)}>
         {' '}
         <Trans>
           The<Supplement purpose="description"> multiplayer</Supplement> game

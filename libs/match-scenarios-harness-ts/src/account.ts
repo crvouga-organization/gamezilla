@@ -79,6 +79,10 @@ function readyIn(
   return seats.filter((_, seat) => sides.includes(GAME_SIDES[seat] ?? ''));
 }
 
+function endedFor({ outcome, winners }: MatchRoomGame): string {
+  return outcome === 'draw' && winners ? winners : outcome;
+}
+
 export function accountOf(game: MatchRoomGame): Account {
   const seats = [
     game.white_id,
@@ -109,7 +113,7 @@ export function accountOf(game: MatchRoomGame): Account {
     ending:
       game.outcome === 'ongoing'
         ? null
-        : { outcome: game.outcome, reason: game.reason ?? '' },
+        : { outcome: endedFor(game), reason: game.reason ?? '' },
     rematchBy: agreedBy(game.rematch_offer_by, game.rematch_votes),
     rematchOf: game.rematch_of ?? null,
   };

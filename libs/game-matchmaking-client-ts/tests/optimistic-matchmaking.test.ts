@@ -127,7 +127,12 @@ test('a move that wins for several people is shown at once and its result is lef
     next: present(predicted, 'the predicted game'),
   };
   expect(applyOptimisticGame(before, patch)).toEqual(patch.next);
-  const decided = { ...before, ...after, outcome: 'white,red' as const };
+  const decided = {
+    ...before,
+    ...after,
+    outcome: 'draw' as const,
+    winners: 'white,red',
+  };
   expect(isOptimisticGameSettled(decided, patch)).toBe(true);
   expect(applyOptimisticGame(decided, patch)).toEqual(decided);
 });

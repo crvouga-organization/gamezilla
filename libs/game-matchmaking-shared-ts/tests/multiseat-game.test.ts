@@ -134,31 +134,35 @@ test('daily notices name every participant and identify third and fourth seat re
 test.each([
   {
     named: ['red', 'white'],
-    outcome: 'white,red',
+    outcome: 'draw',
+    winners: 'white,red',
     recorded: ['white', 'red'],
     results: ['won', 'lost', 'won', 'lost'],
   },
   {
     named: ['blue', 'black', 'red'],
-    outcome: 'black,red,blue',
+    outcome: 'draw',
+    winners: 'black,red,blue',
     recorded: ['black', 'red', 'blue'],
     results: ['lost', 'won', 'won', 'won'],
   },
   {
     named: ['blue'],
     outcome: 'blue',
+    winners: null,
     recorded: 'blue',
     results: ['lost', 'lost', 'lost', 'won'],
   },
   {
     named: ['white', 'black', 'red', 'blue'],
     outcome: 'draw',
+    winners: null,
     recorded: 'draw',
     results: ['drawn', 'drawn', 'drawn', 'drawn'],
   },
 ] as const)(
-  'a last move won by $named ends the game as $outcome in the game, its record and its notices',
-  ({ named, outcome, recorded, results }) => {
+  'a last move won by $named ends the game as won by $recorded in the game, its record and its notices',
+  ({ named, outcome, winners, recorded, results }) => {
     const games = multiseatGamesWonBy(named);
     const ended = playMultiplayerMove(
       multiseatGame({
@@ -172,6 +176,7 @@ test.each([
     ).game;
     expect(ended).toMatchObject({
       outcome,
+      winners,
       turn: '',
       revision: 7,
       reason: 'race finished',

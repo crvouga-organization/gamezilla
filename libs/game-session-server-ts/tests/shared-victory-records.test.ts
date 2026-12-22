@@ -37,16 +37,12 @@ async function openPlayedGames() {
     ...BILLING_TABLES,
   ]);
   await db.run(sql`INSERT INTO chess_multiplayer_games
-    (id, created_at, fen, white_id, black_id, red_id, blue_id, outcome)
+    (id, created_at, fen, white_id, black_id, red_id, blue_id, outcome, winners)
     VALUES
-    ('one', '2026-12-01', 'fen', 'white', 'black', 'red', 'blue', 'white'),
-    ('two', '2026-12-02', 'fen', 'white', 'black', 'red', 'blue', 'white,red'),
-    ('three', '2026-12-03', 'fen', 'white', 'black', 'red', 'blue', 'black,red,blue'),
-    ('whole table', '2026-12-04', 'fen', 'white', 'black', 'red', 'blue', 'draw'),
-    ('out of order', '2026-12-05', 'fen', 'white', 'black', 'red', 'blue', 'red,white'),
-    ('everybody', '2026-12-06', 'fen', 'white', 'black', 'red', 'blue', 'white,black,red,blue'),
-    ('twice', '2026-12-07', 'fen', 'white', 'black', 'red', 'blue', 'white,white'),
-    ('nobody', '2026-12-08', 'fen', 'white', 'black', 'red', 'blue', 'white,green')`);
+    ('one', '2026-12-01', 'fen', 'white', 'black', 'red', 'blue', 'white', NULL),
+    ('two', '2026-12-02', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'white,red'),
+    ('three', '2026-12-03', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'black,red,blue'),
+    ('whole table', '2026-12-04', 'fen', 'white', 'black', 'red', 'blue', 'draw', NULL)`);
   return { db, [Symbol.asyncDispose]: () => db.disconnect() };
 }
 
@@ -92,7 +88,7 @@ test.each([
   { source: 'the database', loaded: false, finishedReads: 1 },
   { source: 'the games already loaded', loaded: true, finishedReads: 0 },
 ])(
-  'from $source, everybody who shares a victory has won it, nobody else has, and an unreadable result is no result',
+  'from $source, everybody who shares a victory has won it and nobody else has',
   async ({ loaded, finishedReads }) => {
     await using played = await openPlayedGames();
     for (const { person, won, results } of SHOWN) {

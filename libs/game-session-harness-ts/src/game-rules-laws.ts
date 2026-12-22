@@ -1,7 +1,8 @@
 import {
-  matchedOutcome,
-  winnersOf,
-} from '@libs/game-matchmaking-shared-ts/matched-outcome';
+  matchDrawn,
+  matchedResult,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
@@ -135,8 +136,8 @@ function namesItsWinners(
   winner: GameWinner,
   sides: readonly GameSide[]
 ): boolean {
-  const outcome = matchedOutcome(winner, sides);
-  const named = outcome === 'draw' ? sides : winnersOf(outcome);
+  const result = matchedResult(winner, sides);
+  const named = matchDrawn(result) ? sides : matchWinners(result);
   return same(named, sidesWinning(winner, sides));
 }
 

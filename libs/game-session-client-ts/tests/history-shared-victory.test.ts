@@ -46,12 +46,12 @@ async function playedGames() {
   await db.run(sql`CREATE TABLE chess_multiplayer_hands (
     id TEXT PRIMARY KEY, game_id TEXT, hand TEXT, owner_id TEXT, deleted_at TEXT)`);
   await db.run(sql`CREATE TABLE chess_multiplayer_games (
-    id TEXT PRIMARY KEY, outcome TEXT, fen TEXT, updated_at TEXT, time_control TEXT,
+    id TEXT PRIMARY KEY, outcome TEXT, winners TEXT, fen TEXT, updated_at TEXT, time_control TEXT,
     white_id TEXT DEFAULT 'alice', black_id TEXT DEFAULT 'bob', red_id TEXT DEFAULT 'carol',
     blue_id TEXT DEFAULT 'dan', deleted_at TEXT)`);
   const { rules } = raceGame.registration;
-  await db.run(sql`INSERT INTO chess_multiplayer_games (id, outcome, fen, updated_at)
-    VALUES ${bulk(NEWEST_FIRST.map(({ outcome }, age) => [outcome, outcome, rules.initial(), `2026-12-0${9 - age}`]))}`);
+  await db.run(sql`INSERT INTO chess_multiplayer_games (id, outcome, winners, fen, updated_at)
+    VALUES ${bulk(NEWEST_FIRST.map(({ outcome }, age) => [outcome, outcome.includes(',') ? 'draw' : outcome, outcome.includes(',') ? outcome : null, rules.initial(), `2026-12-0${9 - age}`]))}`);
   return db;
 }
 

@@ -23,12 +23,12 @@ export type Delivery = {
   readonly isModified: boolean;
 };
 
-export type Gathering = {
+type Gathering = {
   readonly deliveries: Delivery[];
   readonly over: Promise<void>;
 };
 
-export type Ending = {
+type Ending = {
   readonly unfinished: readonly Trace[];
   readonly altered: readonly Trace[];
   readonly farewell: Farewell | null;

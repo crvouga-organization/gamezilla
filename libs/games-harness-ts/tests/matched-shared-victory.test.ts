@@ -24,7 +24,7 @@ const MATCHES = [
     scores: '-9,-11,-9',
     winners: ['alice', 'carol'],
     sides: ['white', 'red'],
-    outcome: 'white,red',
+    shared: 'white,red',
     moves: 6,
   },
   {
@@ -34,7 +34,7 @@ const MATCHES = [
     scores: '-13,-10,-10,-10',
     winners: ['bob', 'carol', 'dave'],
     sides: ['black', 'red', 'blue'],
-    outcome: 'black,red,blue',
+    shared: 'black,red,blue',
     moves: 6,
   },
 ] as const;
@@ -67,7 +67,7 @@ function recordedResult(game: MultiplayerGame) {
   return present(read, `the record reader of ${id}`)(record).result;
 }
 
-async function publishedOutcome({ db }: ServerMatch, revision: number) {
+async function publishedWinners({ db }: ServerMatch, revision: number) {
   const events = await db.query(sql<{ payload: unknown }>`
     SELECT payload FROM outbox_events WHERE type = 'chess-match/game-changed'`);
   return events
@@ -76,17 +76,22 @@ async function publishedOutcome({ db }: ServerMatch, revision: number) {
         typeof payload === 'string' ? JSON.parse(payload) : payload
       )
     )
-    .find((game) => game.revision === revision)?.outcome;
+    .find((game) => game.revision === revision)?.winners;
 }
 
 test.each(MATCHES)(
   'a matched game of $game that ends in a tie for the best score is won by everybody who shares it and nobody else',
-  async ({ clock, seed, scores, winners, sides, outcome, moves }) => {
+  async ({ clock, seed, scores, winners, sides, shared, moves }) => {
     await using match = await startServerMatch(clock, seed);
     const ended = await passToTheEnd(match);
     expect(ended.fen).toContain(scores);
-    expect(ended).toMatchObject({ outcome, turn: '', revision: moves });
-    expect(await publishedOutcome(match, moves)).toBe(outcome);
+    expect(ended).toMatchObject({
+      outcome: 'draw',
+      winners: shared,
+      turn: '',
+      revision: moves,
+    });
+    expect(await publishedWinners(match, moves)).toBe(shared);
     expect(recordedResult(ended)).toEqual([...sides]);
 
     const won = (person: string) => winners.some((each) => each === person);

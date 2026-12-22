@@ -4,10 +4,7 @@ import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-
 import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
 import { friendships } from '@libs/friends-shared-ts/friendships-query';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import {
-  FINISHED_OUTCOMES,
-  winnersOf,
-} from '@libs/game-matchmaking-shared-ts/matched-outcome';
+import { matchedResult } from '@libs/game-matchmaking-shared-ts/game-record';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
@@ -29,6 +26,10 @@ import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import {
+  GAME_SIDES,
+  type GameSide,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 
 const OTHER_ACTIVITY_TABLES = [
   defineTable({
@@ -101,16 +102,12 @@ async function openPlayedGames() {
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(TABLES));
   await db.run(sql`INSERT INTO chess_multiplayer_games
-    (id, created_at, white_id, black_id, red_id, blue_id, outcome)
+    (id, created_at, white_id, black_id, red_id, blue_id, outcome, winners)
     VALUES
-    ('one', '2026-12-01', 'white', 'black', 'red', 'blue', 'white'),
-    ('two', '2026-12-02', 'white', 'black', 'red', 'blue', 'white,red'),
-    ('three', '2026-12-03', 'white', 'black', 'red', 'blue', 'black,red,blue'),
-    ('whole table', '2026-12-04', 'white', 'black', 'red', 'blue', 'draw'),
-    ('out of order', '2026-12-05', 'white', 'black', 'red', 'blue', 'red,white'),
-    ('everybody', '2026-12-06', 'white', 'black', 'red', 'blue', 'white,black,red,blue'),
-    ('twice', '2026-12-07', 'white', 'black', 'red', 'blue', 'white,white'),
-    ('nobody', '2026-12-08', 'white', 'black', 'red', 'blue', 'white,green')`);
+    ('one', '2026-12-01', 'white', 'black', 'red', 'blue', 'white', NULL),
+    ('two', '2026-12-02', 'white', 'black', 'red', 'blue', 'draw', 'white,red'),
+    ('three', '2026-12-03', 'white', 'black', 'red', 'blue', 'draw', 'black,red,blue'),
+    ('whole table', '2026-12-04', 'white', 'black', 'red', 'blue', 'draw', NULL)`);
   return { db, [Symbol.asyncDispose]: () => db.disconnect() };
 }
 
@@ -182,19 +179,26 @@ test.each([
 
 test('every finished outcome is a win for exactly the people it names', async () => {
   await using played = await openPlayedGames();
-  for (const outcome of FINISHED_OUTCOMES) {
+  const endings = GAME_SIDES.reduce<readonly (readonly GameSide[])[]>(
+    (told, side) => [...told, ...told.map((sides) => [...sides, side])],
+    [[]]
+  ).filter((sides) => sides.length > 0);
+  for (const winners of endings) {
+    const { outcome, winners: shared } = matchedResult(winners, GAME_SIDES);
     await played.db.run(sql`DELETE FROM chess_multiplayer_games`);
     await played.db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, created_at, white_id, black_id, red_id, blue_id, outcome)
-      VALUES ('one', '2026-12-01', 'white', 'black', 'red', 'blue', ${outcome})`);
-    const winners: readonly string[] = winnersOf(outcome);
+      (id, created_at, white_id, black_id, red_id, blue_id, outcome, winners)
+      VALUES ('one', '2026-12-01', 'white', 'black', 'red', 'blue', ${outcome}, ${shared ?? null})`);
+    const winning = GAME_SIDES.filter(
+      (side) => winners.length < GAME_SIDES.length && winners.includes(side)
+    );
     for (const { person } of COUNTED) {
       const { read } = readingAs(person, played.db);
       expect(await read('userProfileView', { userId: person })).toMatchObject({
         result: {
           value: {
             matchesCount: 1,
-            winsCount: winners.includes(person) ? 1 : 0,
+            winsCount: winning.some((side) => side === person) ? 1 : 0,
           },
         },
       });

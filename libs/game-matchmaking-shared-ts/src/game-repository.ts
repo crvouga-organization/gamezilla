@@ -8,7 +8,7 @@ import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
-import { isFinished, MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -80,7 +80,7 @@ function updateGameRow(
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
       turn_times = CASE WHEN ${turnTime !== undefined}
         THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
-      revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, reason = ${game.reason},
+      revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${game.winners ?? null}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
       white_rating_diff = ${game.white_rating_diff}, black_rating_diff = ${game.black_rating_diff},
@@ -150,7 +150,7 @@ export class MultiplayerGameRepository {
         )
           continue;
         if (row.outcome === 'ongoing') fact.unfinished += 1;
-        if (isFinished(row.outcome))
+        if (!['ongoing', 'aborted'].includes(row.outcome))
           fact.colourBalance += pairColourBalance(row, ownerId);
       }
     }

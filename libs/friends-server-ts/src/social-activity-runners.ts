@@ -1,7 +1,3 @@
-import {
-  finishedMatchOf,
-  matchResultFor,
-} from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import {
   type PersonScope,
@@ -120,6 +116,20 @@ async function attachReactions(
   return applyReactionsToItems(items, viewerId, rows);
 }
 
+function matchResultOf(
+  row: Record<string, unknown>,
+  userId: string
+): 'won' | 'lost' | 'draw' {
+  const outcome = String(row['outcome'] ?? '');
+  if (outcome === 'draw') return 'draw';
+  const winners = outcome.split(',');
+  return (['white', 'black', 'red', 'blue'] as const).some(
+    (side) => winners.includes(side) && row[`${side}_id`] === userId
+  )
+    ? 'won'
+    : 'lost';
+}
+
 function mapMatchesToFeed(
   userId: string,
   matches: readonly Record<string, unknown>[]
@@ -130,7 +140,7 @@ function mapMatchesToFeed(
       'match',
       wireInstant(match['created_at'])
     ),
-    matchResult: matchResultFor(finishedMatchOf(match), userId),
+    matchResult: matchResultOf(match, userId),
   }));
 }
 

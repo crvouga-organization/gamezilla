@@ -55,10 +55,6 @@ test.each([
   ['draw', 'agreement', null, 'game-end'],
   ['black', 'checkmate', null, 'game-end'],
   ['aborted', 'abort', 'white', null],
-  ['white,red', 'hundred', 'white', 'win'],
-  ['white,red', 'hundred', 'red', 'win'],
-  ['white,red', 'hundred', 'black', 'lose'],
-  ['white,red', 'hundred', null, 'game-end'],
 ] as const)('%s by %s ends as %s for %s', (outcome, reason, side, expected) => {
   expect(matchedEnding(over(outcome, reason), side)).toBe(expected);
 });
@@ -114,4 +110,11 @@ test('checkmate and stalemate endings carry their dramatic ending event cue', ()
     matchedMoment({ ...facts, game: over('white', 'resignation') }).endingEvent
   ).toBeNull();
   expect(matchedMoment(facts).endingEvent).toBeNull();
+});
+
+test('a shared win sounds like a win to the winners and a loss to the others', () => {
+  const shared = { ...over('draw', 'level on points'), winners: 'black,red' };
+  expect(matchedEnding(shared, 'black')).toBe('win');
+  expect(matchedEnding(shared, 'red')).toBe('win');
+  expect(matchedEnding(shared, 'white')).toBe('lose');
 });

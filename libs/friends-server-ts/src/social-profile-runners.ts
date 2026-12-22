@@ -1,8 +1,3 @@
-import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
-import {
-  finishedMatchOf,
-  matchResultFor,
-} from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { PersonScope } from '@libs/permissions-shared-ts/access-scope';
 import { decideGrantsForActor } from '@libs/permissions-shared-ts/decide-for-actor';
@@ -32,7 +27,6 @@ import {
   type QueryCtx,
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
-import { FINISHED_GAME } from './social-activity-sql';
 import { privacyFromRow } from './social-privacy-db';
 
 type QueryDb = QueryCtx['db'];
@@ -144,38 +138,33 @@ function friendAndMutualTotalsCtes(viewerId: string, userId: string) {
 function userGamesCte(userId: string) {
   return sql`
     user_games AS (
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE white_id = ${userId} AND deleted_at IS NULL
+      WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE black_id = ${userId} AND deleted_at IS NULL
+      WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE red_id = ${userId} AND deleted_at IS NULL
+      WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE blue_id = ${userId} AND deleted_at IS NULL
+      WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
     )`;
-}
-
-function winsSql(userId: string) {
-  return sql`SUM(CASE WHEN (white_id = ${userId} AND outcome LIKE '%white%')
-          OR (black_id = ${userId} AND outcome LIKE '%black%')
-          OR (red_id = ${userId} AND outcome LIKE '%red%')
-          OR (blue_id = ${userId} AND outcome LIKE '%blue%') THEN 1 ELSE 0 END) AS wins`;
 }
 
 function matchTotalSql(userId: string) {
   return sql`
     match_total AS (
       SELECT COUNT(*) AS total,
-        ${winsSql(userId)}
+        SUM(CASE WHEN (outcome LIKE '%white%' AND white_id = ${userId})
+          OR (outcome LIKE '%black%' AND black_id = ${userId})
+          OR (outcome LIKE '%red%' AND red_id = ${userId})
+          OR (outcome LIKE '%blue%' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
       FROM user_games
-      WHERE ${FINISHED_GAME}
     )`;
 }
 
@@ -255,15 +244,32 @@ async function loadMatchCounts(db: QueryDb, userId: string) {
     db,
     sql`WITH ${userGamesCte(userId)}
       SELECT COUNT(*) AS total,
-        ${winsSql(userId)}
-      FROM user_games
-      WHERE ${FINISHED_GAME}`
+        SUM(CASE WHEN (outcome LIKE '%white%' AND white_id = ${userId})
+          OR (outcome LIKE '%black%' AND black_id = ${userId})
+          OR (outcome LIKE '%red%' AND red_id = ${userId})
+          OR (outcome LIKE '%blue%' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+      FROM user_games`
   );
   return readMatchCounts(row);
 }
 
+const FINISHED_OUTCOMES = new Set<unknown>([
+  'white',
+  'black',
+  'red',
+  'blue',
+  'draw',
+]);
+
 function isActiveRow(row: Record<string, unknown>): boolean {
   return row['deleted_at'] === null || row['deleted_at'] === undefined;
+}
+
+function wonByUser(row: Record<string, unknown>, userId: string): boolean {
+  const winners = String(row['winners'] ?? row['outcome']).split(',');
+  return (['white', 'black', 'red', 'blue'] as const).some(
+    (side) => winners.includes(side) && row[`${side}_id`] === userId
+  );
 }
 
 const SHARED_PROFILE_KEYS = ['username', 'created_at'] as const;
@@ -318,9 +324,9 @@ function countFinishedMatches(
   let matchesCount = 0;
   let winsCount = 0;
   for (const game of games) {
-    if (!isActiveRow(game) || !isFinished(game['outcome'])) continue;
+    if (!isActiveRow(game) || !FINISHED_OUTCOMES.has(game['outcome'])) continue;
     matchesCount += 1;
-    if (matchResultFor(finishedMatchOf(game), userId) === 'won') winsCount += 1;
+    if (wonByUser(game, userId)) winsCount += 1;
   }
   return { matchesCount, winsCount };
 }

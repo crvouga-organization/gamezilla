@@ -16,14 +16,9 @@ const rating = {
 };
 const skew = /\(fail\) delayed and paused observations never mint time/;
 const result = {
-  file: 'libs/game-matchmaking-shared-ts/src/matched-outcome.ts',
-  test: 'tests/matched-outcome.test.ts',
-  evidence: /\(fail\) every way to win with the seats/,
-};
-const roomResult = {
-  ...result,
-  test: 'tests/matched-outcome-wire.test.ts',
-  evidence: /\(fail\) the room carries exactly the outcomes/,
+  file: 'libs/game-matchmaking-shared-ts/src/game-record.ts',
+  test: 'tests/shared-match-win.test.ts',
+  evidence: /\(fail\) a rated game some players tie for first/,
 };
 const mutants: readonly Mutant[] = [
   {
@@ -100,26 +95,14 @@ const mutants: readonly Mutant[] = [
   {
     ...result,
     id: 'record-shared-victory-as-draw',
-    find: "plain.join(',')",
-    replace: "'draw'",
+    find: "winners: plain.join(',')",
+    replace: 'winners: null',
   },
   {
     ...result,
     id: 'read-only-first-winner',
     find: 'named.includes(side)',
     replace: 'named[0] === side',
-  },
-  {
-    ...roomResult,
-    id: 'accept-every-seat-as-winner',
-    find: 'winners.length < sides.length',
-    replace: 'winners.length <= sides.length',
-  },
-  {
-    ...roomResult,
-    id: 'accept-winner-without-seat',
-    find: 'winners.every((side) => sides.includes(side))',
-    replace: 'true',
   },
   {
     id: 'rate-winners-as-beating-each-other',

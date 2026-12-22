@@ -1,8 +1,11 @@
+import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
 import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   multiplayerOwner,
   multiplayerSideOf,
@@ -24,17 +27,14 @@ import {
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 
 export function matchVerdict(
-  game: Pick<MultiplayerGame, 'outcome'>,
-  ownSide: string | null
+  game: Pick<MultiplayerGame, 'outcome' | 'winners'>,
+  ownSide: MultiplayerSide | null
 ): MultiplayerResultShown['verdict'] {
   if (game.outcome === 'aborted') return 'aborted';
   if (game.outcome === 'ongoing') return 'pending';
-  if (game.outcome === 'draw')
-    return ownSide === null ? 'observedDraw' : 'drawn';
+  if (matchDrawn(game)) return ownSide === null ? 'observedDraw' : 'drawn';
   if (ownSide === null) return 'observed';
-  return winnersOf(game.outcome).some((side) => side === ownSide)
-    ? 'won'
-    : 'lost';
+  return matchWinners(game).includes(ownSide) ? 'won' : 'lost';
 }
 
 type GameProps = { readonly game: MultiplayerGame; readonly myId: string };
@@ -87,7 +87,7 @@ function ResultRating(props: GameProps): JSX.Element {
 
 function sideScore(game: MultiplayerGame, side: MultiplayerSide): string {
   if (game.outcome === 'draw') return '½';
-  return winnersOf(game.outcome).includes(side) ? '1' : '0';
+  return game.outcome === side ? '1' : '0';
 }
 
 function resultPlayer(
@@ -101,7 +101,7 @@ function resultPlayer(
     name: <UserUsername profileId={person} withAt={false} />,
     avatar: <UserProfileAvatar profileId={person} purpose="result" />,
     score: sideScore(game, side),
-    winner: winnersOf(game.outcome).includes(side),
+    winner: game.outcome === side,
     detail: rating ? (
       <Phrase purpose="range" meaning="inactive">
         {rating}

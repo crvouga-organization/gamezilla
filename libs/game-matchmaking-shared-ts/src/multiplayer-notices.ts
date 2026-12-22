@@ -7,9 +7,8 @@ import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
-import type { MultiplayerGame } from './game-state';
-import { awaitingSetups } from './game-state';
-import { winnersOf } from './matched-outcome';
+import { matchDrawn, matchWinners } from './game-record';
+import { awaitingSetups, type MultiplayerGame } from './game-state';
 import { lowOnTimeAtMs } from './multiplayer-clock';
 import {
   multiplayerOwner,
@@ -82,6 +81,7 @@ type NoticeFields = Pick<
   | 'blue_id'
   | 'turn'
   | 'outcome'
+  | 'winners'
   | 'time_control'
   | 'setup_ready'
 >;
@@ -92,17 +92,19 @@ function resultFor(
 ): MultiplayerNoticeResult | null {
   if (game.outcome === 'ongoing') return null;
   if (game.outcome === 'aborted') return 'aborted';
-  if (game.outcome === 'draw') return 'drawn';
-  return winnersOf(game.outcome).includes(side) ? 'won' : 'lost';
+  if (matchDrawn(game)) return 'drawn';
+  return matchWinners(game).includes(side) ? 'won' : 'lost';
 }
 
-function opponentOf(game: NoticeFields, userId: string): string {
-  const winners = winnersOf(game.outcome).map((side) =>
+function opponentFor(game: NoticeFields, userId: string): string {
+  const winners = matchWinners(game).map((side) =>
     multiplayerOwner(game, side)
   );
   const others = multiplayerPeople(game).filter((id) => id !== userId);
-  const won = winners.includes(userId);
-  return others.find((id) => winners.includes(id) !== won) ?? others[0] ?? '';
+  const rival = winners.includes(userId)
+    ? others.find((id) => !winners.includes(id))
+    : winners[0];
+  return rival ?? others[0] ?? '';
 }
 
 export function multiplayerNotices(
@@ -124,7 +126,7 @@ export function multiplayerNotices(
   });
   return multiplayerSides(game).map((side) => {
     const owner = multiplayerOwner(game, side);
-    return person(side, owner, opponentOf(game, owner));
+    return person(side, owner, opponentFor(game, owner));
   });
 }
 

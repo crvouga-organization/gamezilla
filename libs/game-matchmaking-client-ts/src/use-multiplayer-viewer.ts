@@ -1,28 +1,25 @@
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/game-record';
 import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { winnersOf } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { sideNames } from '@libs/game-session-client-ts/side-names';
-import { type Accessor, createMemo, mapArray } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { useShownName } from './use-shown-name';
 
-function useWinnerName(game: Accessor<MultiplayerGame>): Accessor<string> {
-  const winners = mapArray(
-    () =>
-      winnersOf(game().outcome).map((side) => multiplayerOwner(game(), side)),
-    (person) => useShownName(() => person)
+const WINNER_SLOTS = [0, 1, 2] as const;
+
+function namedWinners(game: MultiplayerGame, myId: string): readonly string[] {
+  const winners = matchWinners(game).map((side) =>
+    multiplayerOwner(game, side)
   );
-  return createMemo(() => {
-    const names = winners().map((name) => name());
-    return names.includes('') ? '' : sideNames(names);
-  });
+  return winners.length > 1 ? winners.filter((id) => id !== myId) : winners;
 }
 
 export function useMultiplayerViewer(
@@ -35,7 +32,14 @@ export function useMultiplayerViewer(
   const other = (): MultiplayerSide =>
     multiplayerSides(game()).find((side) => side !== ownSide()) ?? 'black';
   const opponentName = useShownName(() => multiplayerOwner(game(), other()));
-  const winnerName = useWinnerName(game);
+  const winners = createMemo(() => namedWinners(game(), myId()));
+  const names = WINNER_SLOTS.map((slot) =>
+    useShownName(() => winners()[slot] ?? '')
+  );
+  const winnerName = (): string => {
+    const shown = winners().map((_, slot) => names[slot]?.() ?? '');
+    return shown.includes('') ? '' : sideNames(shown);
+  };
   const viewer = (): MultiplayerViewer => ({
     myId: myId(),
     participant: participant(),

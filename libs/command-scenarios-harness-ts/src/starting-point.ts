@@ -277,7 +277,7 @@ const FINISHED_BUSINESS = [
     AND e.id NOT IN (SELECT d.event_id FROM outbox_deliveries AS d)`,
 ] as const;
 
-export async function prepareStartingPoint(): Promise<StartingPoint> {
+async function prepareStartingPoint(): Promise<StartingPoint> {
   const session = await virtualTimeRuntime({
     startTime: FIRST_SIGN_IN_MS,
   }).open('starting-point');

@@ -1,5 +1,3 @@
-import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
-import { FINISHED_OUTCOMES } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   readSharedUserMultiplayerGames,
@@ -29,7 +27,7 @@ import {
   type RequestReadScope,
   requestReadVersion,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
   wireInstant,
@@ -82,26 +80,26 @@ const authorizeMatches = (ctx: QueryCtx, params: OwnParams) =>
 const authorizeStats = (ctx: QueryCtx, params: OwnParams) =>
   canViewUserMatchData(ctx, params, PERMISSION.profileViewStats);
 
-const FINISHED = sql`outcome IN (${join(FINISHED_OUTCOMES)})`;
+const FINISHED = sql`outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL`;
 
-function userGamesCte(viewer: string) {
+function userFinishedGamesCte(viewer: string) {
   return sql`
     user_games AS (
-      SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE white_id = ${viewer} AND deleted_at IS NULL
+      WHERE white_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE black_id = ${viewer} AND deleted_at IS NULL
+      WHERE black_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE red_id = ${viewer} AND deleted_at IS NULL
+      WHERE red_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE blue_id = ${viewer} AND deleted_at IS NULL
+      WHERE blue_id = ${viewer} AND ${FINISHED}
     )
   `;
 }
@@ -138,14 +136,21 @@ function queryFinishedGames(
   userId: string
 ): Promise<readonly FinishedGameRow[]> {
   return db.query(sql`
-    WITH ${userGamesCte(userId)}
-    SELECT id, fen, time_control, outcome, created_at,
+    WITH ${userFinishedGamesCte(userId)}
+    SELECT id, fen, time_control, outcome, winners, created_at,
       white_id, black_id, red_id, blue_id
     FROM user_games
-    WHERE ${FINISHED}
     ORDER BY created_at DESC, id ASC
   `);
 }
+
+const FINISHED_OUTCOMES = new Set<unknown>([
+  'white',
+  'black',
+  'red',
+  'blue',
+  'draw',
+]);
 
 function createdAtIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
@@ -168,7 +173,7 @@ function finishedGamesFromSession(
     .filter(
       (row) =>
         (row['deleted_at'] === null || row['deleted_at'] === undefined) &&
-        isFinished(row['outcome'])
+        FINISHED_OUTCOMES.has(row['outcome'])
     )
     .sort(compareFinishedGame);
 }
