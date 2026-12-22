@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 const entityStoreTable = defineTable({
   domain: 'entity_store',
@@ -15,4 +15,4 @@ const entityStoreTable = defineTable({
   uniqueIndexes: [['namespace', 'type', 'external_id']],
 });
 
-export const entityStoreSchema = registerTables([entityStoreTable]);
+export const entityStoreSchema = registerTablesOnFirstUse([entityStoreTable]);

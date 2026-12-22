@@ -35,9 +35,7 @@ export function obscenityCheck(options: {
   });
 }
 
-const censor = new TextCensor();
-
 export function censorObscenity(text: string): string {
   const matches = englishMatcher().getAllMatches(text, true);
-  return matches.length === 0 ? text : censor.applyTo(text, matches);
+  return matches.length === 0 ? text : new TextCensor().applyTo(text, matches);
 }

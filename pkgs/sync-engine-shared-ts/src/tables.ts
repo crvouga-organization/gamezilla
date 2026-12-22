@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const SYNC_ENGINE_MUTATIONS = 'sync_engine_mutations';
 export const SYNC_ENGINE_MUTATIONS_APPLIED = 'sync_engine_mutations_applied';
@@ -316,7 +316,7 @@ const syncEngineOptimisticPeerRows = defineTable({
   uniqueIndexes: [['table_name', 'row_id']],
 });
 
-export const syncEngineServerSchema = registerTables([
+export const syncEngineServerSchema = registerTablesOnFirstUse([
   syncEngineMutationsApplied,
   syncEngineWriteRejections,
   syncEngineTopicSeq,
@@ -329,7 +329,7 @@ export const syncEngineServerSchema = registerTables([
   syncEngineBlobChunks,
   syncEngineBlobRefs,
 ]);
-export const syncEngineLocalSchema = registerTables([
+export const syncEngineLocalSchema = registerTablesOnFirstUse([
   syncEngineMutations,
   syncEngineScopeMeta,
   syncEngineQuerySnapshots,

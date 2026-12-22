@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { spawnOwned } from '@pkgs/dev-owner-server-ts/dev-owner-spawn';
 
@@ -75,6 +76,7 @@ test('a deployed cron runs its round inside a placed fetch of the same Worker', 
     queried: true,
     closed: 2,
     handoffs: 2,
+    handoffStatus: PLACED_ROUND_STATUS,
     openedOutsideHandoff: 0,
     openedByPublicRequest: 0,
     fetchMetricExports: 0,

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
 import { traceSampleRatioForEnv } from '@apps/product-api-ts/telemetry-config';
 import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
 import {
@@ -193,4 +194,20 @@ test('nothing inside a Durable Object holds it awake on an interval', async () =
       if (/\bsetInterval\s*\(/.test(await text(REPO + directory + file)))
         timers.push(directory + file);
   expect(timers).toEqual([]);
+});
+
+test('only the scheduled round answers with the status its CPU is measured by', async () => {
+  const answering: string[] = [];
+  for (const directory of ['apps/product-api-ts/src/', 'libs/', 'pkgs/'])
+    for await (const file of new Glob('**/src/**/*.ts').scan(
+      REPO + directory
+    )) {
+      if (/node_modules|\.cache/.test(file)) continue;
+      const source = await text(REPO + directory + file);
+      const status = new RegExp(
+        `(?:status:\\s*|(?:body|json|text)\\([^)]*,\\s*)${String(PLACED_ROUND_STATUS)}\\b`
+      );
+      if (status.test(source)) answering.push(directory + file);
+    }
+  expect(answering).toEqual([]);
 });

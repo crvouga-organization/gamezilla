@@ -1,5 +1,6 @@
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
+import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
 import { pruneSettledOutbox } from '@pkgs/outbox-shared-ts/prune-settled';
 import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
@@ -148,6 +149,13 @@ function createPrioritizedDelivery(args: {
           maxPasses: drainPassLimit(args.limit),
         });
   return async () => {
+    const due = await hasDueOutboxWork({
+      db: args.base.db,
+      clock: args.base.clock,
+      registry: args.registry,
+      reconcileSinceMs: args.reconcileSinceMs,
+    });
+    if (!due) return 0;
     const urgent = await deliverRegistry(foreground);
     if (args.shouldYield()) return urgent;
     const deferred = await deliverRegistry(background, foreground);

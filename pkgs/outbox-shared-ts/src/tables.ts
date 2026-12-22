@@ -1,5 +1,5 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const OUTBOX_EVENTS_TABLE = 'outbox_events';
 
@@ -66,4 +66,4 @@ export const OUTBOX_TABLES = [
   outboxSubscriptions,
 ] as const;
 
-export const outboxSchema = registerTables([...OUTBOX_TABLES]);
+export const outboxSchema = registerTablesOnFirstUse([...OUTBOX_TABLES]);

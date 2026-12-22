@@ -12,7 +12,10 @@ spec:
     $1 of projected monthly overage beyond the fixed plans over the last seven
     complete days, no Durable Object awake for more than a quarter of the last
     complete day, and no minute in those seven days that kept more than half of
-    the database's connections busy. Usage that cannot be read counts as a failed check.
+    the database's connections busy. On the last complete day a request used at
+    most 25 ms of processor time on average, 75 ms for nine in ten and 225 ms
+    for 99 in 100; a background round at most 125, 200 and 325 ms; and the
+    trigger that starts it at most 1, 1 and 2 ms. Usage that cannot be read counts as a failed check.
   ratioMetric:
     counter: false
     good:
