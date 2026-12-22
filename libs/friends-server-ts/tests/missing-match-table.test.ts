@@ -25,7 +25,12 @@ const STAMP = '2026-10-01T00:00:00.000Z';
 const spaces = defineTable({
   domain: 'spaces',
   name: 'spaces',
-  columns: { title: 'text', host_id: 'text' },
+  columns: {
+    title: 'text',
+    host_id: 'text',
+    host_member_id: 'text',
+    host_account_id: 'text',
+  },
 });
 
 const spacesUsers = defineTable({

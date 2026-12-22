@@ -61,6 +61,7 @@ function ReadOnlyTurn(props: {
           routine={false}
           context="play"
           testId="game-session-status"
+          wording={player()}
           title={<Trans>{player()} to move.</Trans>}
         />
       )}

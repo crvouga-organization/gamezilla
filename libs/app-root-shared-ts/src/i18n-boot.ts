@@ -70,7 +70,7 @@ function parsePluralCases(
   ) {
     const caseOpen = casesBody.indexOf('{', pos);
     if (caseOpen === -1) break;
-    const key = casesBody.slice(pos, caseOpen).trim();
+    const key = casesBody.slice(pos, caseOpen).trim().replace(/^=/, '');
     const caseClose = findMatchingBrace(casesBody, caseOpen);
     if (caseClose === -1) break;
     const rawCase = casesBody.slice(caseOpen + 1, caseClose);

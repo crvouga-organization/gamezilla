@@ -114,17 +114,28 @@ function dailyPreview(
   };
 }
 
-function useSeatRows(myId: Accessor<string>) {
-  const seats = createQuery(
-    () => sql<SeatRow>`
+export function seatedGameSql(myId: string) {
+  return sql<SeatRow>`
       SELECT c.space_id FROM chess_game_session_seats AS c
       LEFT JOIN spaces AS s ON s.id = c.space_id
-      WHERE c.owner_id = ${myId()} AND c.under_way = ${true}
+      WHERE c.owner_id = ${myId} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
         AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
+        AND (
+          s.host_member_id = ${myId}
+          OR s.host_account_id = ${myId}
+          OR EXISTS (
+            SELECT 1 FROM spaces_users AS u
+            WHERE u.space_id = c.space_id AND u.user_id = ${myId}
+              AND u.deleted_at IS NULL AND u.joined = ${true}
+          )
+        )
       ORDER BY c.updated_at DESC, c.id ASC, s.id ASC
-      LIMIT 1`
-  );
+      LIMIT 1`;
+}
+
+function useSeatRows(myId: Accessor<string>) {
+  const seats = createQuery(() => seatedGameSql(myId()));
   return seats;
 }
 

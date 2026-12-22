@@ -158,6 +158,16 @@ const HUB_HELD: readonly (readonly [RegExp, Stage])[] = [
   ],
 ];
 
+async function dismissResultDialog(
+  device: ContentJourneyDevice
+): Promise<boolean> {
+  const result = device.ui.get('game-result-close');
+  if (!(await result.isVisible())) return false;
+  await result.tap(device);
+  await result.expect.hidden(device);
+  return true;
+}
+
 async function leaveAttemptProgress(
   device: ContentJourneyDevice,
   homeId: string
@@ -187,14 +197,13 @@ async function showAttemptHub(
       await leaveAttemptProgress(device, homeId);
     }
   }
+  await dismissResultDialog(device);
   if (await home.isVisible()) return;
   await home.wait('visible', {
     ...device,
     visibleOr: ['game-result-close'],
   });
-  if (await ui.get('game-result-close').isVisible()) {
-    await ui.get('game-result-close').tap(device);
-  }
+  await dismissResultDialog(device);
   await home.expect.visible(device);
 }
 
@@ -204,6 +213,7 @@ async function showHub(
 ): Promise<void> {
   const ui = device.ui;
   for (let steps = 0; steps < 3; steps += 1) {
+    if (stage.root === ATTEMPT.root) await dismissResultDialog(device);
     if (await ui.get(stage.home).isVisible()) return;
     await waitUntilSaved(device, stage);
     if (stage.root === ATTEMPT.root) {
@@ -310,12 +320,7 @@ export async function openContentSection(
     for (const stage of [BUILDER, ATTEMPT])
       if (await ui.get(stage.root).isVisible())
         await waitUntilSaved(device, stage);
-    const result = ui.get('game-result-close');
-    if (await result.isVisible()) {
-      await result.tap(device);
-      await result.expect.hidden(device);
-      continue;
-    }
+    if (await dismissResultDialog(device)) continue;
     await stepBackTowardSection(device, choice, mark);
   }
   await ui.get(mark).expect.visible(device);

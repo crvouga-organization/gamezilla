@@ -1,9 +1,10 @@
-import { expect, test } from 'bun:test';
+import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
 import type { OpenAuthSessionResult } from '@pkgs/auth-root-shared-ts/open-auth-session';
 import {
   createAuthNavigationHandlers,
   createAuthSessionOpener,
   createShareLink,
+  handleBackButton,
 } from '../src/wall-capacitor-navigation';
 
 const callbackUrl = 'https://www.example.test/sso-callback';
@@ -149,4 +150,54 @@ test('createShareLink treats user cancellation as a clean no-op', async () => {
     },
   });
   await expect(shareLink('/space/abc')).resolves.toBeUndefined();
+});
+
+const back = spyOn(history, 'back').mockImplementation(() => undefined);
+afterEach(() => {
+  back.mockClear();
+  document.body.replaceChildren();
+});
+afterAll(() => back.mockRestore());
+
+function closeOnEscape(overlay: HTMLElement): void {
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') overlay.remove();
+    },
+    true
+  );
+}
+
+function openOverlay(role: string): HTMLElement {
+  const overlay = document.createElement('div');
+  overlay.setAttribute('role', role);
+  overlay.setAttribute('data-open', '');
+  overlay.append(document.createElement('button'));
+  document.body.append(overlay);
+  closeOnEscape(overlay);
+  return overlay;
+}
+
+// regression: android-back-ignored-by-dialogs
+test.each(['dialog', 'alertdialog', 'menu'])(
+  'Android Back closes an open %s and stays on the page',
+  (role) => {
+    const overlay = openOverlay(role);
+    overlay.querySelector('button')?.focus();
+    handleBackButton({ canGoBack: true });
+    expect(overlay.isConnected).toBe(false);
+    expect(back).not.toHaveBeenCalled();
+  }
+);
+
+test('Android Back closes a dialog that does not hold the focus', () => {
+  const overlay = openOverlay('dialog');
+  handleBackButton({ canGoBack: true });
+  expect(overlay.isConnected).toBe(false);
+});
+
+test('Android Back leaves the page once nothing is open', () => {
+  handleBackButton({ canGoBack: true });
+  expect(back).toHaveBeenCalledTimes(1);
 });
