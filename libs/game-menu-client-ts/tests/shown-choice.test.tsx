@@ -5,7 +5,7 @@ import {
   HOW_TO_PLAY_CHOICE,
 } from '@libs/game-menu-client-ts/game-home-screen-view';
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
-import { defineCourse } from '@libs/how-to-play-client-ts/course';
+import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import {
@@ -57,10 +57,10 @@ const SAMPLE_STEP = {
   Board: () => null,
 };
 
-const SAMPLE_LESSON = defineCourse(['step-1', 'step-2'], async () => [
+const SAMPLE_LESSON: GameLesson = [
   SAMPLE_STEP,
   { ...SAMPLE_STEP, id: 'step-2', title: () => 'Second step' },
-]);
+];
 
 function menu() {
   const { clock, timers } = createHarnessClock();

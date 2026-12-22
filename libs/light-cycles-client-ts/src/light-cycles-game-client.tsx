@@ -1,5 +1,4 @@
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import type { LightCyclesRiderCount } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import { lightCyclesCues } from '@libs/light-cycles-shared-ts/light-cycles-cues';
 import {
@@ -14,6 +13,7 @@ import { lightCyclesCompanionTip } from './light-cycles-companion';
 import { courseLabel } from './light-cycles-course-label';
 import { decodeLightCycles } from './light-cycles-decode';
 import { lightCyclesFrame } from './light-cycles-frame';
+import { lightCyclesLesson } from './light-cycles-lesson';
 import { lightCyclesSettings } from './light-cycles-settings';
 import { riderName } from './light-cycles-view';
 
@@ -21,13 +21,6 @@ const LightCyclesBoardView = deferredComponent(
   () => import('./light-cycles-board-view'),
   'LightCyclesBoardView'
 );
-
-const course = (riders: LightCyclesRiderCount) =>
-  defineCourse(
-    ['leave-a-trail', 'stay-in-open-space', 'carve-a-lane', 'chain-two-turns'],
-    async () =>
-      (await import('./light-cycles-lesson')).lightCyclesLesson(riders)
-  );
 
 function sharedLead(position: string): string | undefined {
   const state = decodeLightCycles(position);
@@ -74,7 +67,7 @@ export const lightCyclesDuelClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '2 players' },
   caption: 'Two riders, one arena of light trails',
   subtitle: () => <Trans>Outlast your rival on the grid.</Trans>,
-  lesson: course(2),
+  lesson: lightCyclesLesson(2),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Duel`, 2),
   quickActions: ['matchmaking'],
@@ -86,7 +79,7 @@ export const lightCyclesTrioClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '3 players' },
   caption: 'Three riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of three riders riding.</Trans>,
-  lesson: course(3),
+  lesson: lightCyclesLesson(3),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Trio`, 3),
 });
@@ -97,7 +90,7 @@ export const lightCyclesQuadClient = defineGameClient({
   mode: { game: 'Light Cycles', name: '4 players' },
   caption: 'Four riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of four riders riding.</Trans>,
-  lesson: course(4),
+  lesson: lightCyclesLesson(4),
   settings: lightCyclesSettings,
   presentation: presentation(() => t`Light Cycles Quad`, 4),
 });

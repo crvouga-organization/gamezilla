@@ -149,7 +149,7 @@ export const LiveStatus: Story = {
   },
   render: (args, context) => {
     const game = storyGame(context.loaded, { id: args.gameId });
-    const done = new Set(game.lesson?.lessonIds.slice(0, 2));
+    const done = new Set(game.lesson?.slice(0, 2).map((step) => step.id));
     return (
       <GameHomeScreenView
         title={args.title}

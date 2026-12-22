@@ -57,9 +57,8 @@ export function GameHowToPlay(props: {
 }
 
 export function storyLesson(game: StoryGame): GameLesson {
-  const lesson = game.lesson?.peek();
-  if (lesson === undefined)
-    throw new Error(`${game.id} has no downloaded lesson`);
+  const lesson = game.lesson;
+  if (lesson === undefined) throw new Error(`${game.id} has no lesson`);
   return lesson;
 }
 

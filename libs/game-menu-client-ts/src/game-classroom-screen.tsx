@@ -8,7 +8,7 @@ import type {
   Classroom,
   ClassroomProgress,
 } from '@libs/how-to-play-client-ts/classroom';
-import type { GameCourse } from '@libs/how-to-play-client-ts/course';
+import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
@@ -134,7 +134,7 @@ export function useMyLessonProgress(
 
 function useSharedClassroom(props: {
   readonly gameId: string;
-  readonly lesson: GameCourse;
+  readonly lesson: GameLesson;
 }): Classroom {
   const spaceId = useSpaceRoomSessionId();
   const leads = useSpaceCan(
@@ -189,10 +189,10 @@ function useSharedClassroom(props: {
 }
 
 function lessonOpen(
-  lesson: GameCourse,
+  lesson: GameLesson,
   active: { readonly lesson: string } | null
 ): boolean {
-  return active !== null && lesson.lessonIds.includes(active.lesson);
+  return active !== null && lesson.some((step) => step.id === active.lesson);
 }
 
 export function GameClassroomScreen(props: {
@@ -200,7 +200,7 @@ export function GameClassroomScreen(props: {
   readonly title: string;
   /** One line saying what the game is, shown over the list of lessons. */
   readonly summary?: JSX.Element | undefined;
-  readonly lesson: GameCourse;
+  readonly lesson: GameLesson;
   readonly cues?: GameCues | undefined;
   readonly onBack: () => void;
   readonly onBackFromBoard: (personal: boolean) => void;
@@ -219,18 +219,14 @@ export function GameClassroomScreen(props: {
         }}
         label={!room.watching() && inLesson() ? t`Syllabus` : props.title}
       />
-      <props.lesson.Lessons>
-        {(lesson) => (
-          <ClassroomView
-            title={props.title}
-            summary={props.summary}
-            lesson={lesson}
-            cues={props.cues}
-            onCue={cuePort.play}
-            room={room}
-          />
-        )}
-      </props.lesson.Lessons>
+      <ClassroomView
+        title={props.title}
+        summary={props.summary}
+        lesson={props.lesson}
+        cues={props.cues}
+        onCue={cuePort.play}
+        room={room}
+      />
     </>
   );
 }

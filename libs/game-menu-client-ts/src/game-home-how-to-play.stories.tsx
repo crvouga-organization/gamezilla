@@ -35,11 +35,10 @@ const meta = {
   args: { gameId: games.quoridor },
   argTypes: { gameId: { type: 'string', control: 'select' } },
   render: (args, context) => {
-    const opened = storyGame(context.loaded, { id: args.gameId });
     const [place, setPlace] = createSignal<GameMenuPlace>(
       (): GameMenuPlace => ({
         screen: 'lesson',
-        id: opened.lesson?.lessonIds[0] ?? '',
+        id: storyGame(context.loaded, { id: args.gameId }).lesson?.[0].id ?? '',
       })
     );
     return (
@@ -106,7 +105,7 @@ function spectatingLesson(
 ) {
   if (gameId === undefined) return undefined;
   const game = storyGame(loaded, { id: gameId });
-  const lesson = game.lesson?.peek();
+  const lesson = game.lesson;
   const active = lesson?.[0];
   if (lesson === undefined || active === undefined) return undefined;
   return { title: game.title, lesson, activeId: active.id };

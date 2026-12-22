@@ -17,7 +17,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
   async (id, game) => {
     const definition = GAME_DEFINITIONS.find((entry) => entry.id === id);
     await definition?.turnGame?.rules.prepare?.();
-    const lesson = present(game.lesson?.peek(), `${id} lesson`);
+    const lesson = present(game.lesson, `${id} lesson`);
     expect(lesson.some((step) => step.challenge === undefined)).toBe(true);
     expect(lesson.some((step) => step.challenge !== undefined)).toBe(true);
     expect(
@@ -333,7 +333,7 @@ test('finishing the last lesson first revisits the missing lesson before returni
     GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
     'chess'
   );
-  const lesson = present(game.lesson?.peek(), 'chess lesson');
+  const lesson = present(game.lesson, 'chess lesson');
   const saved = lesson.slice(0, -1).filter((_, index) => index !== 2);
   const store = memoryProgress(saved.map((step) => step.id));
   const ui = mountMenu(game, { progress: store.progress });
@@ -362,7 +362,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
     await GAME_DEFINITIONS.find(
       (entry) => entry.id === id
     )?.turnGame?.rules.prepare?.();
-    const lesson = present(game.lesson?.peek(), id);
+    const lesson = present(game.lesson, id);
     const index = lesson.findIndex((step) => step.challenge);
     const check = present(lesson[index], 'first skill check');
     const solve = present(practiceControls[id]?.[index], 'solution');

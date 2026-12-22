@@ -1,5 +1,5 @@
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
-import type { GameCourse } from '@libs/how-to-play-client-ts/course';
+import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { CompanionSpeaker } from '@pkgs/game-companion-client-ts/guidance';
@@ -53,7 +53,7 @@ export type GameHomeScreenViewProps = {
   /** How many people one game seats; left out for a game played alone. */
   readonly players?: number | undefined;
   /** Practice steps offered behind this device's How to play row. */
-  readonly lesson?: GameCourse | undefined;
+  readonly lesson?: GameLesson | undefined;
   /** Sound cues for the game's board transitions during lessons. */
   readonly cues?: GameCues | undefined;
   /** Optional account-synced lesson progress when shown locally. */
@@ -89,12 +89,11 @@ function useLessonStanding(
   return () => {
     const { progress, lesson } = game();
     if (!lesson || !progress || progress.ready?.() === false) return undefined;
-    const total = lesson.lessonIds.length;
-    const done = lesson.lessonIds.filter(progress.completed).length;
+    const done = lesson.filter((step) => progress.completed(step.id)).length;
     if (done === 0) return undefined;
-    return done === total
+    return done === lesson.length
       ? t`Course complete`
-      : t`${done} of ${total} lessons complete`;
+      : t`${done} of ${lesson.length} lessons complete`;
   };
 }
 
@@ -191,28 +190,22 @@ export function GameHomeScreenView(
           </Match>
           <Match when={!showingHub()}>
             <Show when={course()} keyed>
-              {({ lesson: { Lessons }, gameId }) => (
-                <Lessons>
-                  {(lesson) => (
-                    <GameHowToPlayView
-                      title={props.title}
-                      summary={props.subtitle}
-                      lesson={lesson}
-                      gameId={gameId}
-                      speaker={props.speaker}
-                      cues={props.cues}
-                      onCue={cuePort.play}
-                      progress={props.progress}
-                      activeId={
-                        props.place.screen === 'lesson'
-                          ? props.place.id
-                          : undefined
-                      }
-                      onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
-                      onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
-                    />
-                  )}
-                </Lessons>
+              {({ lesson, gameId }) => (
+                <GameHowToPlayView
+                  title={props.title}
+                  summary={props.subtitle}
+                  lesson={lesson}
+                  gameId={gameId}
+                  speaker={props.speaker}
+                  cues={props.cues}
+                  onCue={cuePort.play}
+                  progress={props.progress}
+                  activeId={
+                    props.place.screen === 'lesson' ? props.place.id : undefined
+                  }
+                  onOpen={(id) => props.onOpen({ screen: 'lesson', id })}
+                  onSyllabus={() => props.onOpen({ screen: 'how-to-play' })}
+                />
               )}
             </Show>
           </Match>

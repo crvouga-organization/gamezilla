@@ -24,7 +24,7 @@ function choose(ui: LessonUi, label: string) {
 }
 
 function skills(game: GameClientRegistration) {
-  const lesson = present(game.lesson?.peek(), game.id);
+  const lesson = present(game.lesson, game.id);
   const checks = lesson
     .map((step, i) => ({ step, row: 'practice-lesson-' + (i + 1) }))
     .filter(({ step }) => step.challenge);

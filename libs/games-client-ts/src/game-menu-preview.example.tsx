@@ -22,11 +22,6 @@ export const loaders: Loader[] = [
   async ({ parameters }) => {
     if (!parameters['catalogLesson']) return {};
     const { GAME_CLIENT_DEFINITIONS } = await import('./game-plugins.client');
-    await Promise.all(
-      GAME_CLIENT_DEFINITIONS.flatMap((game) =>
-        game.lesson === undefined ? [] : [game.lesson.load()]
-      )
-    );
     return { catalogGames: new StoryGameCatalog(GAME_CLIENT_DEFINITIONS) };
   },
 ];

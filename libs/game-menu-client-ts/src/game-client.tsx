@@ -5,7 +5,7 @@ import type {
   GameRegistration,
 } from '@libs/game-session-shared-ts/game-definition';
 import { assertGameDefinitions } from '@libs/game-session-shared-ts/game-definition';
-import type { GameCourse } from '@libs/how-to-play-client-ts/course';
+import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import type {
   GameClientAction,
   GameClientDefinition,
@@ -63,24 +63,21 @@ type GameClientParts = {
   readonly caption: string;
   readonly subtitle: () => JSX.Element;
   readonly loadBoardAssets?: () => Promise<unknown>;
-  readonly lesson?: GameCourse;
+  readonly lesson?: GameLesson;
   readonly settings?: GameSettings;
   readonly mode?: GameClientMode;
   readonly quickActions?: readonly GameQuickActionKind[];
 };
 
-function createPlayWarmer(
-  game: Pick<GameClientParts, 'loadBoardAssets' | 'lesson'>
+function createBoardAssetWarmer(
+  loadBoardAssets: (() => Promise<unknown>) | undefined
 ): (() => Promise<void>) | undefined {
-  const downloads = [game.loadBoardAssets, game.lesson?.load].filter(
-    (download) => download !== undefined
-  );
-  if (downloads.length === 0) return undefined;
+  if (loadBoardAssets === undefined) return undefined;
   let ready = false;
   let warming: Promise<void> | undefined;
   return () => {
     if (ready) return Promise.resolve();
-    warming ??= Promise.all(downloads.map((download) => download())).then(
+    warming ??= loadBoardAssets().then(
       () => {
         ready = true;
         warming = undefined;
@@ -105,7 +102,7 @@ class DefinedGameClient implements GameClientDefinition {
   declare readonly mode?: GameClientMode;
   declare readonly presentation?: GamePresentation<JSX.Element>;
   declare readonly puzzleContent?: PuzzleContentClient;
-  readonly lesson: GameCourse | undefined;
+  readonly lesson: GameLesson | undefined;
   readonly preloadMenu: () => Promise<unknown>;
   readonly MainMenu: GameClientDefinition['MainMenu'];
   declare readonly puzzles?: GamePuzzlesClient;
@@ -130,10 +127,11 @@ class DefinedGameClient implements GameClientDefinition {
       this.presentation = { ...game.presentation, id };
     if (game.puzzleContent !== undefined)
       this.puzzleContent = game.puzzleContent;
-    const warmPlay = createPlayWarmer(game);
-    this.preloadMenu = () => Promise.all([GameMenu.preload(), warmPlay?.()]);
+    const warmBoardAssets = createBoardAssetWarmer(game.loadBoardAssets);
+    this.preloadMenu = () =>
+      Promise.all([GameMenu.preload(), warmBoardAssets?.()]);
     this.MainMenu = (props) => {
-      void warmPlay?.();
+      void warmBoardAssets?.();
       return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
     };
     const puzzles = game.puzzles;

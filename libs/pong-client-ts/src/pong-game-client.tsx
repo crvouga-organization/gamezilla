@@ -1,5 +1,4 @@
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
-import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import { pongCues } from '@libs/pong-shared-ts/pong-cues';
 import { pongGameShared } from '@libs/pong-shared-ts/pong-game';
 import { t } from '@lingui/core/macro';
@@ -8,6 +7,7 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
 import { pongCompanionTip } from './pong-companion';
 import { pongFrame, readPosition } from './pong-frame';
+import { pongLesson } from './pong-lesson';
 import { pongSettings } from './pong-settings';
 import { pongStatus } from './pong-status';
 
@@ -44,16 +44,7 @@ export const pongGameClient = defineGameClient({
   title: 'Pong',
   caption: 'Keep the rally alive with friends or bots',
   subtitle: () => <Trans>Two paddles. One ball. Every return counts.</Trans>,
-  lesson: defineCourse(
-    [
-      'return-a-high-ball',
-      'return-a-low-ball',
-      'read-an-angled-shot',
-      'intercept-a-bank-shot',
-      'bend-a-return',
-    ],
-    async () => (await import('./pong-lesson')).pongLesson
-  ),
+  lesson: pongLesson,
   settings: pongSettings,
   presentation: {
     name: () => t`Pong`,

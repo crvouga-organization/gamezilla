@@ -1,12 +1,12 @@
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
 import type { PuzzleContentFrame } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
 import { sokobanCues } from '@libs/sokoban-shared-ts/sokoban-cues';
 import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { sokobanLesson } from './sokoban-lesson';
 import { preloadRoomPuzzles, useRoomPack } from './sokoban-room-puzzles';
 import { sokobanSettings } from './sokoban-settings';
 
@@ -37,18 +37,7 @@ export const sokobanGameClient = defineGameClient({
   title: 'Sokoban',
   caption: 'Push every crate onto a goal',
   subtitle: () => <Trans>Push every crate onto a goal, one at a time.</Trans>,
-  lesson: defineCourse(
-    [
-      'line-up-the-push',
-      'push-onto-the-goal',
-      'walk-by-tapping',
-      'push-around-a-corner',
-      'free-a-stuck-crate',
-      'push-two-crates',
-      'plan-the-order',
-    ],
-    async () => (await import('./sokoban-lesson')).sokobanLesson
-  ),
+  lesson: sokobanLesson,
   quickActions: ['puzzle-packs'],
   settings: sokobanSettings,
   loadBoardAssets: () =>
