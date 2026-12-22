@@ -1,0 +1,4 @@
+{
+  "summary": "In the Android app, pressing Back while a dialog was open did nothing, and with a menu open it left the page behind the menu. The Back press was sent as an Escape key to the window, which dialogs don't listen to. Fixed by sending it to the focused element, and by treating an open menu like a dialog.",
+  "regressionTest": "apps/product-client-ts/tests/android-back.test.ts"
+}

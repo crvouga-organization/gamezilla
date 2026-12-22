@@ -28,12 +28,13 @@ function presentRoute(path: string): void {
   }
 }
 
-function handleBackButton(canGoBack: boolean): void {
-  const openOverlay = document.querySelector(
-    '[role="dialog"], [role="alertdialog"], [data-modal-open="true"]'
-  );
-  if (openOverlay !== null) {
-    window.dispatchEvent(
+const OPEN_OVERLAY =
+  '[role="dialog"], [role="alertdialog"], [role="menu"][data-open], [data-modal-open="true"]';
+
+export function handleBackButton(canGoBack: boolean): void {
+  if (document.querySelector(OPEN_OVERLAY) !== null) {
+    const focused = document.activeElement ?? document.body;
+    focused.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'Escape',
         bubbles: true,
