@@ -116,6 +116,18 @@ test('a version that takes 24 seconds to propagate is judged after it arrives', 
   expect(w.posts).toHaveLength(2);
 });
 
+// regression: canary-judged-before-version-propagated
+test('a version that takes 34 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 34_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
 for (const [fault, response] of [
   [
     'keeps serving the old release',
