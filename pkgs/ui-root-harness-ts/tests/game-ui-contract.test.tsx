@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -231,3 +233,12 @@ test(
   'countdown wordings share one cell so the box never resizes',
   countdownKeepsOneBoxForEveryWording
 );
+
+// regression: first-move-countdown-label-resizes-between-wordings
+test('the visible countdown wording fills its cell so its own box never resizes', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, '../../game-ui-client-ts/src/game-ui.module.css'),
+    'utf8'
+  );
+  expect(css).toMatch(/\.countdownLabel \{[^}]*justify-items: stretch;/);
+});
