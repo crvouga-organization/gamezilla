@@ -302,23 +302,42 @@ async function finishSpeculativeBatch(args: {
   readonly speculative: SpeculativeBatch;
 }): Promise<BatchResponse[]> {
   const { deps, wave1Db, auth, now, topicSeqState, speculative } = args;
-  const outcome = await speculative.done;
+  const hasComposed = speculative.part.composed.length > 0;
+  const hasTransactional = speculative.part.transactional.length > 0;
+  const postAuthDeps =
+    hasComposed || hasTransactional
+      ? buildRunQueryDeps({
+          deps,
+          db: wave1Db,
+          auth,
+          now,
+          topicSeqState,
+        })
+      : undefined;
+  const composedDone: Promise<SpeculativeOutcome> | undefined =
+    hasComposed && postAuthDeps !== undefined
+      ? runPostAuthPartition(
+          postAuthDeps,
+          { composed: speculative.part.composed, transactional: [] },
+          speculative.responses
+        ).then(
+          () => ({ ok: true }),
+          (error: unknown) => ({ ok: false, error })
+        )
+      : undefined;
+  const [outcome, composedOutcome] = await Promise.all([
+    speculative.done,
+    composedDone,
+  ]);
   if (!outcome.ok) throw outcome.error;
+  if (composedOutcome !== undefined && !composedOutcome.ok) {
+    throw composedOutcome.error;
+  }
   speculative.commit();
-  if (
-    speculative.part.composed.length > 0 ||
-    speculative.part.transactional.length > 0
-  ) {
-    const postAuthDeps = buildRunQueryDeps({
-      deps,
-      db: wave1Db,
-      auth,
-      now,
-      topicSeqState,
-    });
+  if (hasTransactional && postAuthDeps !== undefined) {
     await runPostAuthPartition(
       postAuthDeps,
-      speculative.part,
+      { composed: [], transactional: speculative.part.transactional },
       speculative.responses
     );
   }
