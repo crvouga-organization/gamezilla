@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { messages } from '@libs/app-root-shared-ts/en-messages';
 import { compileInlineMessage } from '@libs/app-root-shared-ts/i18n-boot';
 import { formatter } from '@lingui/format-po';
+import { messages } from '../locales/en/messages';
 
 const source = new URL('../locales/en/messages.po', import.meta.url);
 
