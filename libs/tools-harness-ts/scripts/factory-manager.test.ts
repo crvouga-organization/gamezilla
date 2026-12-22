@@ -317,9 +317,10 @@ test('factory pause discovery is independent of the bounded work list', () => {
 test('the manager starts monitors GitHub did not schedule (regression: slo-incidents-wait-a-day-for-health)', () => {
   const prompt =
     managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
-  const command = /`(for w in ci-watchdog\.yml slo-watch\.yml;[^`]+)`/.exec(
-    prompt
-  )?.[1];
+  const command =
+    /`(for w in ci-watchdog\.yml slo-watch\.yml exploratory-testing-health\.yml;[^`]+)`/.exec(
+      prompt
+    )?.[1];
   expect(command).toBeDefined();
   const nowMs = Date.parse('2026-12-21T23:00:00Z');
   const dispatched = (startedSecondsAgo: number | null) => {
@@ -345,11 +346,26 @@ test('the manager starts monitors GitHub did not schedule (regression: slo-incid
     });
     return result.stdout.trim().split('\n').filter(Boolean);
   };
-  const both = [
+  const monitors = [
     'workflow run ci-watchdog.yml --repo o/r --ref main',
     'workflow run slo-watch.yml --repo o/r --ref main',
+    'workflow run exploratory-testing-health.yml --repo o/r --ref main',
   ];
-  expect(dispatched(1900)).toEqual(both);
-  expect(dispatched(null)).toEqual(both);
+  expect(dispatched(1900)).toEqual(monitors);
+  expect(dispatched(null)).toEqual(monitors);
   expect(dispatched(1700)).toEqual([]);
+});
+
+test('a worker learns from the repository, not from the issue, how to fix an exploratory finding', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const guidance = prompt
+    .split('\n')
+    .find((line) => line.includes('`source:exploratory-testing`'));
+  expect(guidance).toContain('docs/EXPLORATORY_AND_REGRESSION_TESTING.md');
+  expect(guidance).toContain('bun run exploratory replay --issue <N>');
+  expect(guidance).toContain('bun run regression promote --issue <N>');
+  expect(guidance).toContain(
+    'never make it pass by weakening an invariant, generator, fault or replay'
+  );
 });

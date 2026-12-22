@@ -1,0 +1,92 @@
+// @io-wall-ok process platform
+import { test } from 'bun:test';
+import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
+import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
+import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
+import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { PlannedBatch } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
+import { selected } from './catalog-targets';
+import type { LaneRequest } from './exploration-input';
+import { readExplorationInput, readLaneRequest } from './exploration-input';
+import { exploreLane } from './exploration-lane';
+import { readJsonFile, writeJsonFile } from './json-files';
+
+const NO_TIMEOUT = 0x7fffffff;
+const TURN_EVERY_MS = 1_000;
+
+function eventLoopTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    wallTimers.setTimeout(resolve, 0);
+  });
+}
+
+function heart(path: string) {
+  const beat: { at: number; batch: PlannedBatch | null } = {
+    at: 0,
+    batch: null,
+  };
+  const turned = { at: 0 };
+  const pulse = (now: number): void => {
+    beat.at = now;
+    writeJsonFile(path, beat);
+  };
+  return {
+    started: (batch: PlannedBatch): void => {
+      beat.batch = batch;
+      pulse(wallClock.now());
+    },
+    felt: (target: ScenarioTarget): ScenarioTarget => ({
+      ...target,
+      play: async (...args) => {
+        const now = wallClock.now();
+        if (now - turned.at >= TURN_EVERY_MS) {
+          turned.at = now;
+          pulse(now);
+          await eventLoopTurn();
+        }
+        return target.play(...args);
+      },
+    }),
+  };
+}
+
+async function explore(request: LaneRequest): Promise<void> {
+  const stop = { requested: false };
+  process.on('SIGTERM', () => {
+    stop.requested = true;
+  });
+  const input = readExplorationInput(readJsonFile(request.input));
+  const { started, felt } = heart(request.beat);
+  const targets = (await loadTargets(request.group))
+    .filter(({ id }) => selected(id, request.only))
+    .map(felt);
+  const report = await exploreLane(
+    {
+      lane: request.lane,
+      group: request.group.name,
+      targets,
+      candidates: request.rechecks ? input.candidates : [],
+      input: { ...input, minutes: request.minutes },
+      runtime: `bun ${Bun.version} ${process.platform}-${process.arch}`,
+      synthetic: false,
+    },
+    {
+      clock: wallClock,
+      timers: wallTimers,
+      stopRequested: () => stop.requested,
+      started,
+      save: (checkpoint) => writeJsonFile(request.report, checkpoint),
+    }
+  );
+  writeJsonFile(request.report, report);
+}
+
+test(
+  'explores one lane',
+  async () => {
+    refuseOutsideNetwork();
+    await explore(readLaneRequest(await playerRequest()));
+  },
+  NO_TIMEOUT
+);

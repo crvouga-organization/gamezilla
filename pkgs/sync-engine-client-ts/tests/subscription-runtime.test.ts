@@ -202,7 +202,7 @@ test('a return to the app whose event was lost is noticed by the next reconcile 
 
     state.visible = true;
     clock.advance(30_000);
-    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
     expect(requests).toBeGreaterThan(0);
   } finally {
     await runtime.stopAndDrain();

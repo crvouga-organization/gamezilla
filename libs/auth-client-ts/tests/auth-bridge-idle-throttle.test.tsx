@@ -21,6 +21,7 @@ import {
   SESSION_EXTERNAL_USER_ID_KEY,
   SESSION_REFRESHED_AT_KEY,
   SESSION_TOKEN_KEY,
+  SIGNED_OUT_NOTICE_KEY,
 } from '@libs/auth-shared-ts/auth-storage-keys';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
@@ -254,6 +255,99 @@ test('warm reload within WARM_BOOT_REFRESH_TTL_MS makes 0 /identity/refresh requ
   await settle();
   expect(warmReload.refreshPosts()).toBe(1);
   warmReload.view.unmount();
+});
+
+function endedPort(error: Error | null): AuthClientPort {
+  const state: AuthSessionState = { isHydrated: true, error, session: null };
+  return authClientPortDouble({
+    provider: 'test',
+    session: {
+      getSnapshot: () => state,
+      subscribe: () => () => undefined,
+      refresh: async () => undefined,
+    },
+  });
+}
+
+async function reopenWithoutSession(args: {
+  readonly server: 'accepts the sign-in' | 'refuses the sign-in';
+  readonly error: Error | null;
+}) {
+  const farExpiry = new Date(1_000_000 + 2 * 60 * 60 * 1000).toISOString();
+  const lastRun = await mountBridge({
+    initialNowMs: 1_000_000,
+    expiresAt: farExpiry,
+  });
+  lastRun.view.unmount();
+  await lastRun.store.write(SESSION_EXTERNAL_USER_ID_KEY, 'ext-1');
+  const asked: string[] = [];
+  const time = createHarnessClock({ startMs: 1_000_000 + 60_000 });
+  const store = createSecureStorageStore(lastRun.backing);
+  const view = renderBridge({
+    time,
+    control: createControllableLifecycle({ foreground: true }),
+    store,
+    fetchFn: async (input) => {
+      const { pathname } = new URL(String(input), 'http://localhost');
+      asked.push(pathname);
+      if (pathname.endsWith('/identity/refresh'))
+        return args.server === 'accepts the sign-in'
+          ? Response.json({ accountId: 'acc-1' })
+          : Response.json({ error: 'session ended' }, { status: 401 });
+      return Response.json({ userId: 'guest-1', isAnon: true });
+    },
+    port: endedPort(args.error),
+  });
+  await settle();
+  const kept = {
+    token: store.getValue(SESSION_TOKEN_KEY),
+    account: store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY),
+    expiresAt: store.getValue(SESSION_EXPIRES_AT_KEY),
+    externalUserId: store.getValue(SESSION_EXTERNAL_USER_ID_KEY),
+    notice: store.getValue(SIGNED_OUT_NOTICE_KEY),
+  };
+  view.unmount();
+  return {
+    kept,
+    refreshes: asked.filter((path) => path.endsWith('/identity/refresh')),
+    farExpiry,
+  };
+}
+
+test('an app opened after its account signed out everywhere leaves the account and says so', async () => {
+  const { kept, refreshes } = await reopenWithoutSession({
+    server: 'refuses the sign-in',
+    error: null,
+  });
+  expect(refreshes).toHaveLength(1);
+  expect(kept.token).toBeNull();
+  expect(kept.account).not.toBe('acc-1');
+  expect(kept.notice).not.toBeNull();
+});
+
+test('an app whose session could not be read keeps an account the server still accepts', async () => {
+  const { kept, refreshes, farExpiry } = await reopenWithoutSession({
+    server: 'accepts the sign-in',
+    error: null,
+  });
+  expect(refreshes).toHaveLength(1);
+  expect(kept).toEqual({
+    token: 'tok-1',
+    account: 'acc-1',
+    expiresAt: farExpiry,
+    externalUserId: 'ext-1',
+    notice: null,
+  });
+});
+
+test('an app opened while offline keeps its account and asks nothing', async () => {
+  const { kept, refreshes } = await reopenWithoutSession({
+    server: 'refuses the sign-in',
+    error: new Error('offline'),
+  });
+  expect(refreshes).toEqual([]);
+  expect(kept.token).toBe('tok-1');
+  expect(kept.account).toBe('acc-1');
 });
 
 test('warm reload refreshes when stale or after immediate session revalidation', async () => {

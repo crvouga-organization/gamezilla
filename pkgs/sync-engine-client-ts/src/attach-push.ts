@@ -292,6 +292,15 @@ export function attachPush(options: AttachPushOptions): () => void {
   options.onBindTopicRefresh?.(() => {
     if (!bag.disposed) scheduleTopicSync(bag);
   });
+  options.onBindTopicReread?.((topics) => {
+    if (bag.disposed) return;
+    const missed = new Set(topics);
+    options.runtime.wakeScopes(
+      [...bag.topicToScopes]
+        .filter(([topic]) => missed.has(topic))
+        .flatMap(([, scopes]) => [...scopes])
+    );
+  });
   if (options.onTablesChanged !== undefined) {
     bag.disposers.push(
       options.onTablesChanged((tables) => {

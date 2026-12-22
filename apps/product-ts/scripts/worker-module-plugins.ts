@@ -16,6 +16,7 @@ const UNENV_GLOBAL_NAMESPACE = 'unenv-global';
 const WORKER_PG_NAMESPACE = 'worker-pg-client';
 const WORKER_PGPASS_NAMESPACE = 'worker-pgpass-noop';
 const FIRST_USE_NAMESPACE = 'package-loaded-on-first-use';
+const NATIVE_BIG_INTEGER_NAMESPACE = 'native-big-integer';
 
 const FIRST_USE_PACKAGES: Readonly<Record<string, string>> = {
   'node-sql-parser/build/postgresql': `
@@ -440,6 +441,23 @@ export function firstUsePackagePlugin(): WorkerModulePlugin {
         }
         return { contents, loader: 'js', resolveDir };
       });
+    },
+  };
+}
+
+export function nativeBigIntegerPlugin(): WorkerModulePlugin {
+  return {
+    name: 'worker-sql-parser-native-big-integer',
+    setup(build) {
+      build.onResolve({ filter: /^big-integer$/ }, (args) =>
+        args.resolveDir.endsWith('/node-sql-parser/build')
+          ? { path: args.path, namespace: NATIVE_BIG_INTEGER_NAMESPACE }
+          : undefined
+      );
+      build.onLoad(
+        { filter: /.*/, namespace: NATIVE_BIG_INTEGER_NAMESPACE },
+        () => ({ contents: 'module.exports = BigInt;\n', loader: 'js' })
+      );
     },
   };
 }

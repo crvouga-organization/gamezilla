@@ -73,7 +73,7 @@ function ongoingCheckpointRefusal(
   game: MatchRoomGame,
   checkpoint: SimulationCheckpoint
 ): HandleResult | null {
-  if (game.outcome !== 'ongoing') return { ok: true, events: [] };
+  if (game.outcome !== 'ongoing') return retainMatchSimulation(game);
   if (staleSimulationCheckpoint(game.execution, checkpoint))
     return retainMatchSimulation(game);
   if (!validSimulationCheckpoint(game.execution, checkpoint))
@@ -141,11 +141,10 @@ function retainMatchSimulation(game: MatchRoomGame): HandleResult {
 }
 
 function awaitedAbsenceExpiry(
-  game: MatchRoomGame | null,
+  game: MatchRoomGame,
   expiry: SimulationExpiry,
   now: number
 ) {
-  if (game === null) return null;
   const execution = game.execution;
   if (
     game.id !== expiry.gameId ||
@@ -169,8 +168,11 @@ export function expireMatchSimulation(
     return refuseMatchSimulation(
       'only the game authority ends an interrupted game'
     );
-  const due = awaitedAbsenceExpiry(matchRoomGame(state), expiry, now);
-  if (due === null) return { ok: true, events: [] };
+  const current = matchRoomGame(state);
+  if (current === null)
+    return refuseMatchSimulation('this game is unavailable');
+  const due = awaitedAbsenceExpiry(current, expiry, now);
+  if (due === null) return retainMatchSimulation(current);
   const { game, execution } = due;
   const roster = multiplayerGameFromRoom(game);
   const winner = simulationAbsenceWinner(

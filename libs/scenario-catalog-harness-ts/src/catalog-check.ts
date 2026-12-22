@@ -1,0 +1,71 @@
+import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { catalogConflicts } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { committedParticipation } from './catalog-decisions';
+import { committedCatalog, committedCatalogs } from './catalog-files';
+import { participationProblems } from './participation';
+import { repositoryFacts, scenarioPackages } from './repository-scan';
+import { SCENARIO_GROUPS } from './scenario-groups';
+
+const NAMED_FILE =
+  /(?:[\w.-]+\/)*[\w.-]+\.(?:feature|qnt|dmn|ya?ml|tsx?|sql|md|json)\b/g;
+
+export function filesNamedIn(basis: string): readonly string[] {
+  const named = basis.match(NAMED_FILE) ?? [];
+  const first = named[0] ?? '';
+  const folder = first.slice(0, first.lastIndexOf('/') + 1);
+  return named.map((path) => (path.includes('/') ? path : `${folder}${path}`));
+}
+
+function basisProblems(
+  id: string,
+  basis: string,
+  exists: (path: string) => boolean
+): readonly string[] {
+  const named = filesNamedIn(basis);
+  return named.length === 0
+    ? [`${id} names no file that states it, only "${basis}"`]
+    : named
+        .filter((path) => !exists(path))
+        .map((path) => `${id} rests on ${path}, which does not exist`);
+}
+
+export function brokenReferences(
+  catalogs: readonly Pick<ScenarioCatalog, 'targets' | 'invariants'>[],
+  exists: (path: string) => boolean
+): readonly string[] {
+  const missing = catalogs.flatMap(({ targets, invariants }) => [
+    ...Object.entries(targets).flatMap(([id, { sources }]) =>
+      sources
+        .filter((source) => !exists(source))
+        .map((source) => `${id} exercises ${source}, which does not exist`)
+    ),
+    ...Object.entries(invariants).flatMap(([id, { basis }]) =>
+      basisProblems(id, basis, exists)
+    ),
+  ]);
+  return [...new Set(missing)];
+}
+
+function missingCatalogs(): readonly string[] {
+  const homes = new Set(SCENARIO_GROUPS.map(({ home }) => home));
+  return [
+    ...scenarioPackages()
+      .filter((home) => !homes.has(home))
+      .map((home) => `${home} has targets but is not a scenario group`),
+    ...SCENARIO_GROUPS.filter((group) => committedCatalog(group) === null).map(
+      ({ home }) =>
+        `${home} has no recorded catalog: bun run --silent scenario record`
+    ),
+  ];
+}
+
+export function catalogGaps(): readonly string[] {
+  const facts = repositoryFacts();
+  const catalogs = committedCatalogs();
+  return [
+    ...missingCatalogs(),
+    ...catalogConflicts(catalogs),
+    ...brokenReferences(catalogs, facts.exists),
+    ...participationProblems(committedParticipation(), facts, catalogs),
+  ];
+}

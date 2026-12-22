@@ -31,3 +31,16 @@ export function summaryIsLoading(
       return false;
   }
 }
+
+export function summaryTrialEligible(
+  state: QueryState<BillingSummaryValue>
+): boolean {
+  switch (state.availability) {
+    case 'available':
+      return state.value.trialEligible === true;
+    case 'reading':
+    case 'not_downloaded':
+    case 'denied':
+      return false;
+  }
+}

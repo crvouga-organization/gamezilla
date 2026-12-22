@@ -7,6 +7,10 @@ import {
   clockLeftMs,
   multiplayerDeadlineMs,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import {
+  MultiplayerDeadline,
+  scheduleMultiplayerDeadline,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
@@ -183,6 +187,55 @@ test('a move the match room already accepted is saved before its clock is judged
     expect(await saved()).toMatchObject({ revision: 3, outcome: 'ongoing' });
     await settle(60_900);
     expect(await saved()).toMatchObject({ outcome: 'white', pgn: '3' });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a game that everybody left ends when the time is used up, although the saved game waits for a side with more time', async () => {
+  const db = await openConformanceDb(TABLES);
+  try {
+    await reconcileOutbox(db);
+    const waiting = { ...DUE, white_ms: 600_000, black_ms: 90_000 };
+    await seedMultiplayerGame(db, waiting);
+    await scheduleMultiplayerDeadline(db, waiting, 0);
+    const played: MultiplayerGame = {
+      ...waiting,
+      fen: 'stub:after-three',
+      pgn: '3',
+      revision: 3,
+      turn: DUE.black_id,
+      white_ms: 599_000,
+      clock_at_ms: 1_000,
+    };
+    const looks: number[] = [];
+    const nextLookMs = async (): Promise<number> => {
+      const rows = await db.query(
+        sql<{ available_at: string }>`SELECT available_at FROM outbox_events
+          WHERE type = ${MultiplayerDeadline.type} ORDER BY available_at`
+      );
+      const next = rows
+        .map((row) => Date.parse(row.available_at))
+        .find((atMs) => atMs > (looks.at(-1) ?? 0));
+      return next ?? Number.NaN;
+    };
+    let ids = 0;
+    for (const _ of [1, 2]) {
+      const nowMs = await nextLookMs();
+      looks.push(nowMs);
+      await settleDueGame(
+        db,
+        { gameId: DUE.id, nowMs, createId: () => `id-${String((ids += 1))}` },
+        GAMES,
+        roomHolding(played)
+      );
+    }
+    expect(looks).toEqual([90_000, 91_000]);
+    expect(await new MultiplayerGameRepository(db).byId(DUE.id)).toMatchObject({
+      outcome: 'white',
+      reason: 'timeout',
+      revision: 3,
+    });
   } finally {
     await db.disconnect();
   }

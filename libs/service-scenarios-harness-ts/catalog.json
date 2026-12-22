@@ -1,0 +1,1008 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/matchmaking": {
+      "title": "Matchmaking: waits, matches and several servers on one database",
+      "domain": "matchmaking",
+      "system": "services/matchmaking",
+      "sources": [
+        "pkgs/matchmaking-root-shared-ts",
+        "pkgs/matchmaking-sql-shared-ts",
+        "pkgs/matchmaking-sql-server-ts",
+        "pkgs/matchmaking-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Every server shares one in-memory SQLite database that runs transactions one after another, so lock conflicts between two PostgreSQL transactions are left out.",
+      "networks": [],
+      "actions": [
+        "answerIsLost",
+        "changeRange",
+        "connection",
+        "pairUp",
+        "pairUpEverywhere",
+        "requestArrivesAgain",
+        "setAvailable",
+        "setRestriction",
+        "statementFails",
+        "stop",
+        "wait"
+      ],
+      "faults": [
+        "answerIsLost",
+        "connection",
+        "requestArrivesAgain",
+        "statementFails"
+      ],
+      "invariants": [
+        "matchmaking.accepted-wait-is-kept",
+        "matchmaking.compatible-people-get-matched",
+        "matchmaking.earlier-waits-go-first",
+        "matchmaking.ended-wait-stays-ended",
+        "matchmaking.match-is-complete",
+        "matchmaking.match-is-final",
+        "matchmaking.matched-people-accept-each-other",
+        "matchmaking.offline-device-keeps-its-view",
+        "matchmaking.one-wait-per-person",
+        "matchmaking.only-the-owner-acts",
+        "matchmaking.owner-keeps-control",
+        "matchmaking.pools-never-mix",
+        "matchmaking.repeated-request-keeps-its-answer",
+        "matchmaking.replicas-agree",
+        "matchmaking.restricted-people-never-match",
+        "matchmaking.returning-devices-show-the-outcome",
+        "matchmaking.storage-holds-only-open-waits",
+        "matchmaking.unavailable-people-never-wait",
+        "matchmaking.waits-are-private"
+      ]
+    },
+    "services/room": {
+      "title": "Shared rooms: one ordered log, many unreliable clients",
+      "domain": "realtime",
+      "system": "room.example-app",
+      "sources": [
+        "pkgs/room-root-shared-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/room-root-client-ts",
+        "pkgs/room-adapter-memory-shared-ts",
+        "pkgs/room-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Sockets are in-memory endpoints that keep order and fall silent after a loss; storage is synchronous memory, so real back-pressure and disk latency are left out.",
+      "networks": ["ordinary"],
+      "actions": [
+        "addSpectator",
+        "armCrashAt",
+        "asymmetricLink",
+        "clearLocalData",
+        "connect",
+        "crash",
+        "disconnect",
+        "domain",
+        "down",
+        "hostileClient",
+        "partition",
+        "pauseNetwork",
+        "restart",
+        "restoreNetwork",
+        "resumeNetwork",
+        "serverCrash",
+        "serverKill",
+        "serverRestart",
+        "setFaults",
+        "takeOver"
+      ],
+      "faults": [
+        "armCrashAt",
+        "asymmetricLink",
+        "clearLocalData",
+        "crash",
+        "disconnect",
+        "down",
+        "hostileClient",
+        "partition",
+        "pauseNetwork",
+        "serverCrash",
+        "serverKill",
+        "setFaults"
+      ],
+      "invariants": [
+        "room.commands-commit-once",
+        "room.every-event-has-one-command",
+        "room.log-is-contiguous",
+        "room.owner-never-moves",
+        "room.quiet-clients-agree",
+        "room.recovers-to-agreement",
+        "room.state-is-its-log",
+        "room.unsent-commands-are-durable"
+      ]
+    },
+    "services/sync": {
+      "title": "Offline-first sync: saved writes, unreliable networks, damaged devices",
+      "domain": "persistence",
+      "system": "services/sync",
+      "sources": [
+        "pkgs/sync-engine-shared-ts",
+        "pkgs/sync-engine-client-ts",
+        "pkgs/sync-engine-server-ts",
+        "pkgs/sync-engine-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, and each of them sends changes and listens for updates; in the app each tab has its own connection, and as a rule only one of them sends and listens.",
+      "networks": [],
+      "actions": [
+        "addPeerEngine",
+        "armCrashAt",
+        "armHttpFault",
+        "armPubsubFault",
+        "armStoragePressure",
+        "auth",
+        "background",
+        "brokerCrash",
+        "brokerRestart",
+        "clearLocalData",
+        "connect",
+        "crash",
+        "disconnect",
+        "domain",
+        "failNextOpen",
+        "foreground",
+        "freeze",
+        "offline",
+        "online",
+        "partition",
+        "pauseNetwork",
+        "protocolCut",
+        "pruneServerArtifacts",
+        "publishFault",
+        "restart",
+        "restartWithSchema",
+        "restoreNetwork",
+        "resumeNetwork",
+        "server",
+        "serverCrash",
+        "serverRestart",
+        "setFaults",
+        "skew",
+        "subscribe",
+        "tamperLocalStorage",
+        "thaw",
+        "write"
+      ],
+      "faults": [
+        "armCrashAt",
+        "armHttpFault",
+        "armPubsubFault",
+        "armStoragePressure",
+        "auth",
+        "brokerCrash",
+        "crash",
+        "disconnect",
+        "failNextOpen",
+        "freeze",
+        "offline",
+        "partition",
+        "pauseNetwork",
+        "protocolCut",
+        "publishFault",
+        "restart",
+        "serverCrash",
+        "setFaults",
+        "skew",
+        "tamperLocalStorage"
+      ],
+      "invariants": [
+        "sync.applied-pushes-only-move-forward",
+        "sync.devices-agree-after-recovery",
+        "sync.devices-recover-by-themselves",
+        "sync.healthy-devices-catch-up",
+        "sync.lost-notice-is-made-up-for",
+        "sync.queued-writes-have-their-own-number",
+        "sync.refused-write-leaves-the-queue",
+        "sync.returning-shows-what-changed",
+        "sync.saved-write-is-never-lost",
+        "sync.saved-writes-get-one-verdict",
+        "sync.shown-text-never-goes-back",
+        "sync.snapshots-only-move-forward",
+        "sync.verdict-is-final",
+        "sync.waiting-write-stays-visible",
+        "sync.write-counts-once"
+      ]
+    }
+  },
+  "invariants": {
+    "matchmaking.accepted-wait-is-kept": {
+      "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every open wait, offline devices and server failures included",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the wait that disappeared",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.compatible-people-get-matched": {
+      "contract": "Once pairing runs undisturbed, no complete group of people who accept each other is left waiting.",
+      "domain": "matchmaking",
+      "guarantee": "liveness",
+      "scope": "every open wait after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "two waits that could have been matched",
+      "basis": "specs/matchmaking/being-matched.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.earlier-waits-go-first": {
+      "contract": "A pair is not matched past an earlier wait that one of them could have been matched with.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "pairs formed while nothing else happens",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the pair and the wait that was passed over",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.ended-wait-stays-ended": {
+      "contract": "A wait that was stopped, or ended because its person became unavailable, never waits or matches again.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait that ended without a match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the wait and what happened after its end",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.match-is-complete": {
+      "contract": "Everybody in a match sees the same match, with as many different people as each of them asked for.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every new match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the waits that share the match and what each one shows",
+      "basis": "specs/matchmaking/complete-groups.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.match-is-final": {
+      "contract": "A match keeps its identity and its people, and uses each wait once.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait that was seen matched",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the match first seen and what the wait shows now",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.matched-people-accept-each-other": {
+      "contract": "Two people are matched only when each is within the range of the other at that moment.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two waits",
+      "basis": "specs/matchmaking/being-matched.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.offline-device-keeps-its-view": {
+      "contract": "A device that lost its connection keeps showing the last wait it knew.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every device that is offline",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device, what it showed and what it shows",
+      "basis": "specs/matchmaking/waits-after-time-away.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.one-wait-per-person": {
+      "contract": "A person waits for one match at a time, and every device sees that wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "the open waits and the current wait of each person",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the owners of the open waits, or the two waits that differ",
+      "basis": "specs/matchmaking/waiting-for-a-match.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.only-the-owner-acts": {
+      "contract": "Only the person waiting can stop or change that wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to stop or change a wait of somebody else",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person who asked and the wait",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.owner-keeps-control": {
+      "contract": "An available person can start a wait, and can stop or change it until they are matched.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request of an available person about their own wait",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person or wait that was refused",
+      "basis": "specs/matchmaking/waiting-for-a-match.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.pools-never-mix": {
+      "contract": "People who wait in different pools or for different group sizes are never matched.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two waits",
+      "basis": "specs/matchmaking/availability-and-details.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.repeated-request-keeps-its-answer": {
+      "contract": "A request that arrives again gets its earlier answer and changes nothing.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to wait, stop or change a range, on any server",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the two answers",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.replicas-agree": {
+      "contract": "Every server gives the same answer about every wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait and every person, asked on every server",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the server and the wait it disagrees about",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.restricted-people-never-match": {
+      "contract": "People who cannot be matched together never form a new match.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the two people",
+      "basis": "specs/matchmaking/pair-restrictions.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.returning-devices-show-the-outcome": {
+      "contract": "A device that is back online shows the current wait of its person and how it turned out.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device, once it is connected again",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the device, what it shows and what happened",
+      "basis": "specs/matchmaking/waits-after-time-away.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.storage-holds-only-open-waits": {
+      "contract": "Storage keeps exactly the accepted waits that are still open, and no other.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "all stored searches",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the waits stored as open and those that are open",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.unavailable-people-never-wait": {
+      "contract": "A person who is unavailable cannot start a wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to wait",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person and the wait they were given",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.waits-are-private": {
+      "contract": "Nobody but its owner can look at a wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "the latest waits of everybody, asked for by somebody else",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the wait that was shown",
+      "basis": "specs/matchmaking/availability-and-details.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.commands-commit-once": {
+      "contract": "A command that was acknowledged keeps the one outcome it was given, however often it is sent again.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "the deduplication table and the event log of one room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the command id and the log entry that differs",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.every-event-has-one-command": {
+      "contract": "Every committed event was written by exactly one command, and no command wrote twice.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "the deduplication table and the event log of one room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the events in the log and the events its commands account for",
+      "basis": "specs/room/tally.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.log-is-contiguous": {
+      "contract": "Committed events are numbered 1, 2, 3… with no gap or repeat.",
+      "domain": "realtime",
+      "guarantee": "transaction",
+      "scope": "the durable event log of one room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the sequence number that was expected and the one found",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.owner-never-moves": {
+      "contract": "The first owner of a room stays its owner.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the committed state of one room",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the owner before and after",
+      "basis": "pkgs/room-root-harness-ts/src/game-room.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.quiet-clients-agree": {
+      "contract": "On a healthy, quiet network every connected client shows the server state.",
+      "domain": "realtime",
+      "guarantee": "quiescent",
+      "scope": "every connected client, once nothing is in flight",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "three quiet checkpoints in a row with a diverged client",
+      "basis": "specs/room/tally.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.recovers-to-agreement": {
+      "contract": "Once every fault is lifted and every device is back, all clients reach the server state within 5 virtual seconds.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every client and the server after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the last value polled while waiting for agreement",
+      "basis": "pkgs/room-root-harness-ts/src/expect-in-sync.ts",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "room.state-is-its-log": {
+      "contract": "The live room state equals the state its event log rebuilds.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the server state and the event log of one room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the hash of the live state and of the rebuilt state",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "room.unsent-commands-are-durable": {
+      "contract": "Every command a client still has to deliver is also in its durable queue, in the same order.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the memory and storage of each running client",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the ids queued in storage and in memory",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.applied-pushes-only-move-forward": {
+      "contract": "A device never goes back to an earlier push of a topic than the one it applied.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the last push applied, per topic and device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the topic, the earlier and the later number",
+      "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.devices-agree-after-recovery": {
+      "contract": "Once every device is back online, each one shows exactly the notes and folders the server holds.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device after recovery",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the first device that differs",
+      "basis": "specs/sync-engine/notes-across-devices.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.devices-recover-by-themselves": {
+      "contract": "Once the network and the server work again, a running device sends what was written on it and shows what the server holds, although nobody restarts or reconnects it.",
+      "domain": "recovery",
+      "guarantee": "eventual",
+      "scope": "every device that kept running and connected with an undamaged database, within 90 seconds after the last trouble",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, and what it still has to send or how its notes differ",
+      "basis": "specs/sync-engine/notes-offline.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.healthy-devices-catch-up": {
+      "contract": "Once nothing is wrong any more, a new note reaches every open device within 3 seconds, without the device being asked to look.",
+      "domain": "realtime",
+      "guarantee": "eventual",
+      "scope": "every device, for one note written after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "how many devices do not show the note, or that it was not saved",
+      "basis": "specs/sync-engine/notes-arrive-quickly.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.lost-notice-is-made-up-for": {
+      "contract": "When the notice about a change got lost, the next one brings every open device up to date within 3 seconds, with the change it missed.",
+      "domain": "realtime",
+      "guarantee": "eventual",
+      "scope": "every device, for two notes somebody else writes after recovery, the first of them without a notice",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "how the notes of a device differ from the server",
+      "basis": "specs/sync-engine/notes-across-devices.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.queued-writes-have-their-own-number": {
+      "contract": "Every write a device still has to send has a whole, positive number that no other write of that device has.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the queue of every running device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device and the number",
+      "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.refused-write-leaves-the-queue": {
+      "contract": "A write that was refused for good is not sent again.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the queue and the refusals of every running device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the write that is both refused and queued",
+      "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.returning-shows-what-changed": {
+      "contract": "Whoever comes back to the app sees within 15 seconds what changed while it was hidden.",
+      "domain": "recovery",
+      "guarantee": "eventual",
+      "scope": "one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "how the notes of the device differ from the server",
+      "basis": "specs/friends/relationships-after-time-away.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.saved-write-is-never-lost": {
+      "contract": "A write that was saved on a device stays queued there until the server has decided about it.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every saved write, except on devices whose sign-in ended or whose storage was deleted",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device and the write that is gone",
+      "basis": "pkgs/sync-engine-harness-ts/formal/lean/manifest.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.saved-writes-get-one-verdict": {
+      "contract": "After recovery every saved write is on the server exactly once, or its device holds a notice that it was refused, and nothing is left to send.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every saved write, except on devices whose sign-in ended or whose storage was deleted",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the writes without exactly one outcome",
+      "basis": "specs/sync-engine/note-refused-edits.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.shown-text-never-goes-back": {
+      "contract": "A note never goes back to what it said before, however late, repeated or lost the news about it is.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every text a device showed and the server still holds, except on devices whose storage was deleted, cleared or damaged since then",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device, the note as it is shown and the text that is gone",
+      "basis": "specs/sync-engine/note-writing.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.snapshots-only-move-forward": {
+      "contract": "A device never replaces a snapshot by an older one of the same query.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the last snapshot applied, per query and device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the query, the earlier and the later checkpoint",
+      "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.verdict-is-final": {
+      "contract": "The server never changes its decision about a write, and a refused write leaves no trace.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every saved write",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the write, the earlier and the later decision",
+      "basis": "pkgs/sync-engine-harness-ts/formal/lean/manifest.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.waiting-write-stays-visible": {
+      "contract": "A device shows what was written on it for as long as the write waits there to be sent.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every waiting write, except on devices whose sign-in ended or whose storage was deleted or damaged",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device, the note as it is shown and the missing text",
+      "basis": "specs/sync-engine/notes-offline.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.write-counts-once": {
+      "contract": "A write changes the server at most once, however often it is sent.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every saved write",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the write and how often its text is on the server",
+      "basis": "specs/sync-engine/notes-saved-once.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "answerIsLost",
+      "fault": "partial-completion",
+      "boundary": "server to database, after the commit",
+      "level": "harsh",
+      "contract": "A connection can break after the database committed and before the server heard so."
+    },
+    {
+      "action": "armCrashAt",
+      "fault": "process-restart",
+      "boundary": "client process, right after a protocol message",
+      "level": "extreme",
+      "contract": "A tab can close between receiving a message and acting on it."
+    },
+    {
+      "action": "armCrashAt",
+      "fault": "process-restart",
+      "boundary": "device process, right after a protocol step",
+      "level": "harsh",
+      "contract": "A tab can close between saving, sending and hearing the answer."
+    },
+    {
+      "action": "armHttpFault",
+      "fault": "partial-completion",
+      "boundary": "device to server, over HTTP",
+      "level": "harsh",
+      "contract": "A request can fail before or after its writes were committed, and its answer can be cut short, damaged or replaced."
+    },
+    {
+      "action": "armPubsubFault",
+      "fault": "message-duplication",
+      "boundary": "server to push service",
+      "level": "harsh",
+      "contract": "The request to push a change can be repeated, fail for one topic, or carry damaged text."
+    },
+    {
+      "action": "armStoragePressure",
+      "fault": "resource-exhaustion",
+      "boundary": "device storage",
+      "level": "harsh",
+      "contract": "The storage of a device can be full, in the middle of a transaction too."
+    },
+    {
+      "action": "asymmetricLink",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device link, from the room",
+      "level": "ordinary",
+      "contract": "A socket can stall in one direction before the other notices."
+    },
+    {
+      "action": "auth",
+      "fault": "session-expiry",
+      "boundary": "device sign-in",
+      "level": "ordinary",
+      "contract": "A sign-in can expire or be ended from another device."
+    },
+    {
+      "action": "brokerCrash",
+      "fault": "process-restart",
+      "boundary": "push service process",
+      "level": "ordinary",
+      "contract": "The push service can stop at any time and forgets everything."
+    },
+    {
+      "action": "clearLocalData",
+      "fault": "memory-loss",
+      "boundary": "client storage",
+      "level": "extreme",
+      "contract": "A browser can evict site storage."
+    },
+    {
+      "action": "connection",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its connection and get it back at any time."
+    },
+    {
+      "action": "crash",
+      "fault": "process-restart",
+      "boundary": "client process",
+      "level": "harsh",
+      "contract": "A tab can be closed without warning."
+    },
+    {
+      "action": "crash",
+      "fault": "process-restart",
+      "boundary": "device process",
+      "level": "ordinary",
+      "contract": "A tab can be closed without warning. Its database stays."
+    },
+    {
+      "action": "disconnect",
+      "fault": "disconnect",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can close at any time."
+    },
+    {
+      "action": "disconnect",
+      "fault": "disconnect",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "An app can close its connections at any time."
+    },
+    {
+      "action": "down",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its network; its socket falls silent until a heartbeat misses."
+    },
+    {
+      "action": "failNextOpen",
+      "fault": "persistence-failure",
+      "boundary": "device storage",
+      "level": "harsh",
+      "contract": "A browser can fail to open the database of an app."
+    },
+    {
+      "action": "freeze",
+      "fault": "timeout",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "Requests can hang until the device stops waiting for them."
+    },
+    {
+      "action": "hostileClient",
+      "fault": "stale-response",
+      "boundary": "server inbox",
+      "level": "extreme",
+      "contract": "An outdated or hostile client can send anything over its own socket."
+    },
+    {
+      "action": "offline",
+      "fault": "disconnect",
+      "boundary": "device network",
+      "level": "ordinary",
+      "contract": "A device can lose its network at any time, and knows it."
+    },
+    {
+      "action": "partition",
+      "fault": "partition",
+      "boundary": "device to room",
+      "level": "harsh",
+      "contract": "A device and the room can stop reaching each other while the socket looks open."
+    },
+    {
+      "action": "partition",
+      "fault": "partition",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "Requests can fail for a while without the device being told."
+    },
+    {
+      "action": "pauseNetwork",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can stay open while its packets stop arriving."
+    },
+    {
+      "action": "pauseNetwork",
+      "fault": "latency",
+      "boundary": "device to server and device to push service",
+      "level": "ordinary",
+      "contract": "Requests and pushes can hang, and arrive in their order once the network moves again."
+    },
+    {
+      "action": "protocolCut",
+      "fault": "failed-request",
+      "boundary": "device to server, over HTTP",
+      "level": "harsh",
+      "contract": "The server can refuse an app version that is too old."
+    },
+    {
+      "action": "publishFault",
+      "fault": "message-loss",
+      "boundary": "server to push service",
+      "level": "harsh",
+      "contract": "The server tells devices about a change after the commit, and that request can fail."
+    },
+    {
+      "action": "requestArrivesAgain",
+      "fault": "retry",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat, however late."
+    },
+    {
+      "action": "restart",
+      "fault": "memory-loss",
+      "boundary": "device storage",
+      "level": "harsh",
+      "contract": "A browser may delete what an app stored, for example when space runs low."
+    },
+    {
+      "action": "serverCrash",
+      "fault": "process-restart",
+      "boundary": "room process",
+      "level": "harsh",
+      "contract": "A room can be told to stop, and starts again from storage when it is needed."
+    },
+    {
+      "action": "serverCrash",
+      "fault": "process-restart",
+      "boundary": "server process",
+      "level": "ordinary",
+      "contract": "A server can stop at any time. Its database stays."
+    },
+    {
+      "action": "serverKill",
+      "fault": "process-restart",
+      "boundary": "room process, between two storage writes",
+      "level": "extreme",
+      "contract": "A room can be evicted without warning, and starts again from storage."
+    },
+    {
+      "action": "setFaults",
+      "fault": "failed-request",
+      "boundary": "device to server, over HTTP",
+      "level": "harsh",
+      "contract": "Any request or answer can get lost, or arrive after a later one."
+    },
+    {
+      "action": "setFaults",
+      "fault": "latency",
+      "boundary": "device link",
+      "level": "harsh",
+      "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
+    },
+    {
+      "action": "skew",
+      "fault": "clock-skew",
+      "boundary": "device and server clocks",
+      "level": "harsh",
+      "contract": "The clock of a device can be wrong by a day."
+    },
+    {
+      "action": "statementFails",
+      "fault": "transaction-failure",
+      "boundary": "server to database, before the commit",
+      "level": "harsh",
+      "contract": "A statement can fail, and a worker can be stopped, at any point of a transaction."
+    },
+    {
+      "action": "tamperLocalStorage",
+      "fault": "persistence-failure",
+      "boundary": "device storage",
+      "level": "extreme",
+      "contract": "Stored data can be damaged."
+    }
+  ],
+  "regressions": {
+    "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
+      "target": "services/sync",
+      "invariant": "sync.saved-write-is-never-lost",
+      "replays": "ae1444f3d6ca5233",
+      "minimumSteps": 11
+    },
+    "late-update-brought-an-older-note-back": {
+      "target": "services/sync",
+      "invariant": "sync.shown-text-never-goes-back",
+      "replays": "8edddb3d379d3267",
+      "minimumSteps": 7
+    }
+  }
+}

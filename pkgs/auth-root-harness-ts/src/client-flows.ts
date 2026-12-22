@@ -93,6 +93,7 @@ export async function settlePrediction(args: {
   tally(s, `${context.split(' ')[1] ?? ''}:${prediction.kind}`);
   if (prediction.kind === 'error') {
     expectOutcome(s, context, outcome, { error: prediction.code });
+    if (prediction.provesAccount === true) refreshIdentity(s.model, seen);
     return;
   }
   if (prediction.kind === 'link_required') {

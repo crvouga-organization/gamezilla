@@ -30,6 +30,8 @@ const BANNED_FLAGS: readonly { readonly flag: string; readonly why: string }[] =
   ];
 
 const TEST_FILE = /\.(test|spec)\.(ts|tsx)$/;
+const PULL_REQUEST_SUITE =
+  /^tests\/(?:(?:[\w-]+-)?exploratory(?:-[\w-]+)?|regression)\.test\.ts$/;
 
 const NATIVE_RUNNERS = [
   'libs/tools-harness-ts/scripts/swift-task.ts test',
@@ -109,7 +111,7 @@ function filesRunBy(
   );
 }
 
-const CONTRACT_PART_SCRIPT = /^test:contract:\d+$/;
+const CONTRACT_PART_SCRIPT = /^test:contract:[0-4]$/;
 
 function solidWithoutCompilerConfig(script: string): boolean {
   return (
@@ -187,6 +189,23 @@ function shardProblems(scripts: Readonly<Record<string, string>>): string[] {
   ];
 }
 
+function suitesMissingFromPullRequests(
+  scripts: Readonly<Record<string, string>>,
+  testFiles: readonly string[]
+): string[] {
+  const reached = new Set(
+    UNIT_SHARDS.flatMap(
+      (name) => filesRunBy(scripts[name] ?? '', testFiles) ?? []
+    )
+  );
+  return testFiles
+    .filter((file) => PULL_REQUEST_SUITE.test(file) && !reached.has(file))
+    .map(
+      (file) =>
+        `${file} explores or guards the product but no pull request runs it — name it in "test"; contract parts only run at night`
+    );
+}
+
 function gateViolations(
   input: {
     readonly scripts: Readonly<Record<string, string>>;
@@ -233,6 +252,7 @@ export function testScriptViolations(input: {
       scriptViolations(name, script)
     ),
     ...gate.problems,
+    ...suitesMissingFromPullRequests(input.scripts, testFiles),
     ...(orphans.length > 0
       ? [
           `test files no gate script runs (${[...GATE_TEST_SCRIPTS, POSIX_TEST_SCRIPT].join(', ')}) — they never execute:\n    ${orphans.join('\n    ')}`,

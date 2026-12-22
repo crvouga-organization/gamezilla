@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { opponentSearchGuard } from '@libs/game-session-server-ts/opponent-search-guard';
 import {

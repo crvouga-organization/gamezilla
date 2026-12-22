@@ -14,6 +14,7 @@ export async function gameSessionScreen(
   const content = (await actorUi(s, actor)).get('game-session-content');
   if (!(await content.isVisible())) return null;
   const phase = await content.attribute('data-phase');
+  if (phase === null) return null;
   return phase === 'none' || phase === 'configuring' ? 'setup' : 'play';
 }
 

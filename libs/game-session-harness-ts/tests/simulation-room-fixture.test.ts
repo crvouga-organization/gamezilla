@@ -11,7 +11,7 @@ import {
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { networkRace } from './network-race';
+import { networkRace } from '../src/network-race';
 
 const clock = { now: () => 0 };
 const random = () => 0;

@@ -48,6 +48,7 @@ type PushAttachState = {
   readonly outboundLive: OutboundLiveBuffer | null;
   disposePush: (() => void) | null;
   refreshTopics: (() => void) | null;
+  rereadTopics: ((topics: readonly string[]) => void) | null;
   pushPubSub: PubSub | null;
 };
 
@@ -115,6 +116,9 @@ function bindConfiguredPush(
       state.refreshTopics = refresh;
       push.onBindTopicRefresh?.(refresh);
     },
+    onBindTopicReread: (reread) => {
+      state.rereadTopics = reread;
+    },
     ...(topicMap !== undefined ? { topicMap } : {}),
     ...(push.defaultEntryChannel !== undefined
       ? { defaultEntryChannel: push.defaultEntryChannel }
@@ -132,6 +136,7 @@ export function detachPush(state: PushAttachState): void {
   state.disposePush?.();
   state.disposePush = null;
   state.refreshTopics = null;
+  state.rereadTopics = null;
   state.pushPubSub = null;
 }
 

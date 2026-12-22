@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, test } from 'bun:test';
+import { startCheckout } from '@libs/billing-shared-ts/billing-operations';
+import {
+  BillingSummary,
+  type BillingSummaryValue,
+  billingSummary,
+} from '@libs/billing-shared-ts/billing-summary-query';
+import type {
+  MembershipBilling,
+  StartCheckoutInput,
+} from '@pkgs/billing-root-shared-ts/membership';
+import { createMembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { resultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
+import { createExternalReads } from '@pkgs/sync-engine-server-ts/external-reads';
+import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
+import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
+import { billingSummaryRunner } from '../src/billing-summary-runner';
+import { engineScope, NOW_MS } from './billing-engine';
+import { linkCustomer, stubProvider } from './stub-provider';
+
+const engines = engineScope();
+
+afterEach(engines.closeAll);
+
+async function storeMembership(db: SqlClient, status: string): Promise<void> {
+  await linkCustomer(db, 'stub', 'cus_1');
+  await db.run(
+    sql`INSERT INTO billing_subscriptions (id, account_id, provider, provider_subscription_id, status, current_period_end)
+        VALUES (${'stub:sub_1'}, ${'acc_1'}, ${'stub'}, ${'sub_1'}, ${status}, ${'2025-01-01T00:00:00.000Z'})`
+  );
+}
+
+async function storePayment(db: SqlClient): Promise<void> {
+  await linkCustomer(db, 'stub', 'cus_1');
+  await db.run(
+    sql`INSERT INTO billing_payment_evidence (id, account_id, provider, payment_id, paid_at, amount_minor, currency, refunded_minor, erase_by)
+        VALUES (${'stub:pay_1'}, ${'acc_1'}, ${'stub'}, ${'pay_1'}, ${'2025-01-01T00:00:00.000Z'}, ${700}, ${'usd'}, ${0}, ${'2032-01-01T00:00:00.000Z'})`
+  );
+}
+
+async function summaryOf(
+  db: SqlClient,
+  adapter: MembershipBilling
+): Promise<BillingSummaryValue> {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  const providers = createMembershipProviders({
+    all: [adapter],
+    checkout: adapter.provider,
+  });
+  const response = await runQuery(
+    {
+      db,
+      registry: queryRegistry([billingSummary]),
+      runners: resultRunnerRegistry([billingSummaryRunner(() => providers)]),
+      composed: {
+        external: createExternalReads({
+          now: time.clock.now,
+          timers: time.timers,
+        }),
+        timers: time.timers,
+      },
+      auth: {
+        actorId: 'acc_1',
+        accountId: 'acc_1',
+        isAnon: false,
+        deviceId: 'device-1',
+        now: () => new Date(time.clock.now()),
+      },
+      nextCheckpoint: () => '1',
+    },
+    { name: billingSummary.name, params: {} }
+  );
+  if (response.status !== 'ok' || !('result' in response))
+    throw new Error(`unexpected ${response.status}`);
+  return BillingSummary.parse(response.result.value);
+}
+
+type History = {
+  readonly name: string;
+  readonly seed: (db: SqlClient) => Promise<void>;
+  readonly trialLeft: boolean;
+};
+
+const HISTORIES: readonly History[] = [
+  {
+    name: 'someone who never reached checkout',
+    seed: async () => undefined,
+    trialLeft: true,
+  },
+  {
+    name: 'someone who left checkout without paying',
+    seed: (db) => linkCustomer(db, 'stub', 'cus_1'),
+    trialLeft: true,
+  },
+  {
+    name: 'someone whose membership ended',
+    seed: (db) => storeMembership(db, 'ended'),
+    trialLeft: false,
+  },
+  {
+    name: 'someone whose first payment is unfinished',
+    seed: (db) => storeMembership(db, 'incomplete'),
+    trialLeft: false,
+  },
+  {
+    name: 'someone who paid for a membership that was never recorded',
+    seed: storePayment,
+    trialLeft: false,
+  },
+];
+
+describe('one free trial per person', () => {
+  for (const { name, seed, trialLeft } of HISTORIES) {
+    test(`the billing plans tell ${name} what checkout then does`, async () => {
+      const inputs: StartCheckoutInput[] = [];
+      const adapter = stubProvider({
+        startCheckout: async (input) => {
+          inputs.push(input);
+          return {
+            kind: 'checkout',
+            customerId: input.customerId ?? 'cus_1',
+            url: 'https://pay.test/cs_1',
+          };
+        },
+      });
+      const engine = await engines.open({ adapters: [adapter] });
+      await seed(engine.db);
+
+      const told = await summaryOf(engine.db, adapter);
+      await engine.run(startCheckout, {
+        returnUrl: 'https://app.test/more/billing',
+      });
+
+      expect(told.trialEligible).toBe(trialLeft);
+      expect(inputs.map((input) => input.trialEligible)).toEqual([trialLeft]);
+    });
+  }
+});

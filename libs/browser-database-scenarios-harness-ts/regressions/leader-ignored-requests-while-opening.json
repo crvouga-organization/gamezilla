@@ -1,0 +1,51 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "leader-ignored-requests-while-opening",
+  "summary": "A leading tab that was still opening the file ignored the requests of others, so they waited 30 seconds and ran in the wrong order.",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c1f4dc8ecbb1b615",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 741621030,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 0]
+        },
+        {
+          "action": "save",
+          "args": [2, 27]
+        },
+        {
+          "action": "save",
+          "args": [2, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

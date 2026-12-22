@@ -11,14 +11,12 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { schedulePipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type {
   MutationEnv,
   MutationRegistry,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import {
-  compareCheckpoint,
-  raiseScopeCheckpoints,
-} from '@pkgs/sync-engine-shared-ts/push-applied';
+import { raiseScopeCheckpoints } from '@pkgs/sync-engine-shared-ts/push-applied';
 import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
 import type {
   QueryRow,
@@ -54,12 +52,24 @@ import {
   healOptimisticPeerOrphans,
 } from './optimistic-peer-rows';
 import { replayWithSavepoints } from './replay-savepoint';
+import {
+  type Held,
+  isOutdated,
+  movedPast,
+  NAMES_PER_WRITE,
+  outdateFirstAnswers,
+  type PushTarget,
+  type RowPush,
+  readHeldOf,
+  readPushTarget,
+} from './scope-progress';
 import type { TableChangeBus } from './table-change-bus';
 
 export type MergeFullInput = {
   readonly scopeHash: string;
   readonly queryName?: string;
   readonly checkpoint: string;
+  readonly heldWhenAsked?: Held | undefined;
   readonly hash: string;
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
   readonly isCurrent?: () => boolean;
@@ -99,22 +109,6 @@ export async function withMergeSingleFlight<T>(
     () => undefined
   );
   return run;
-}
-
-async function isStale(
-  tx: SqlClient,
-  scopeHash: string,
-  checkpoint: string
-): Promise<boolean> {
-  const meta = await tx.query(sql<{ last_checkpoint: string | null }>`
-    SELECT last_checkpoint FROM sync_engine_scope_meta
-    WHERE scope_hash = ${scopeHash}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
-  const prev = meta[0]?.last_checkpoint ?? null;
-  if (prev === null) return false;
-  return compareCheckpoint(checkpoint, prev) <= 0;
 }
 
 export async function touchScopeMeta(
@@ -314,17 +308,19 @@ async function runMerge(
   await deps.db.transaction(async (tx) => {
     bindTxToDb(tx, deps.db);
     if (input.isCurrent?.() === false) return;
-    if (await isStale(tx, input.scopeHash, input.checkpoint)) return;
+    const held = await readHeldOf(tx, input.scopeHash, input.queryName);
+    if (isOutdated(input, held)) return;
+    const checkpoint = movedPast(input.checkpoint, held.checkpoint);
     if (input.isCurrent?.() === false) return;
     await mergeInputTables(tx, deps, input, changed);
-    await touchScopeMeta(tx, input, deps.env.now);
+    await touchScopeMeta(tx, { ...input, checkpoint }, deps.env.now);
     if (input.queryName !== undefined) {
       await upsertSnapshot(
         tx,
         entitySnapshotWrite({
           scope: input.scopeHash,
           queryName: input.queryName,
-          checkpoint: input.checkpoint,
+          checkpoint,
           hash: input.hash,
           validatedAt: deps.env.now().toISOString(),
         }),
@@ -363,18 +359,32 @@ function filterDeviceOwnedRows(
   });
 }
 
-export type RowImageCheckpointRaise = {
-  readonly checkpoint: string;
-  readonly scopes: readonly string[];
-};
+async function outdateAnswersBefore(
+  tx: SqlClient,
+  push: RowPush | undefined,
+  target: PushTarget | undefined,
+  now: () => Date
+): Promise<void> {
+  if (push === undefined || target?.checkpoint === undefined) return;
+  await raiseScopeCheckpoints(
+    tx,
+    push.scopes.map(({ scope }) => scope),
+    target.checkpoint,
+    { now: () => now().getTime() }
+  );
+  const change = `${push.topic}#${push.pushSeq}`;
+  const at = now().toISOString();
+  await runSqlChunks(target.unloaded, NAMES_PER_WRITE, async (names) => {
+    await tx.run(outdateFirstAnswers(names, change, at));
+  });
+}
 
 export async function applyRowImages(
   deps: MergeApplierDeps,
   tables: Readonly<Record<string, readonly QueryRow[]>>,
-  opts?: {
-    readonly raise?: RowImageCheckpointRaise;
-  }
-): Promise<void> {
+  push?: RowPush
+): Promise<'applied' | 'stale'> {
+  let applied = false;
   const filtered: Record<string, readonly QueryRow[]> = {};
   for (const [table, rows] of Object.entries(tables)) {
     if (!isValidTableName(table)) continue;
@@ -385,6 +395,9 @@ export async function applyRowImages(
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
+      const target =
+        push === undefined ? undefined : await readPushTarget(tx, push);
+      if (target?.overtaken === true) return;
       for (const [table, rows] of Object.entries(filtered)) {
         if (rows.length === 0) continue;
         await observeSync(
@@ -403,18 +416,13 @@ export async function applyRowImages(
       }
       await clearOptimisticPeerRows(tx, filtered, deps.env.now().toISOString());
       await observeSync('rebase', () => rebasePending(tx, deps, changed));
-      if (opts?.raise !== undefined) {
-        await raiseScopeCheckpoints(
-          tx,
-          opts.raise.scopes,
-          opts.raise.checkpoint,
-          { now: () => deps.env.now().getTime() }
-        );
-      }
+      await outdateAnswersBefore(tx, push, target, deps.env.now);
+      applied = true;
     });
     if (changed.size > 0)
       observeSyncNow('notify', () => deps.bus.emit([...changed]));
   });
+  return applied ? 'applied' : 'stale';
 }
 
 export async function detachScope(
@@ -440,6 +448,7 @@ export type ResultMergeInput = {
   readonly queryName: string;
   readonly retention: string;
   readonly checkpoint: string;
+  readonly heldWhenAsked?: Held | undefined;
   readonly hash: string;
   readonly result: ResultSnapshotWire;
   readonly isCurrent: () => boolean;
@@ -461,29 +470,29 @@ export async function applyResultSnapshot(
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
       if (!input.isCurrent()) return;
-      const [stale, stored] = await Promise.all([
-        isStale(tx, input.scopeHash, input.checkpoint),
+      const [held, stored] = await Promise.all([
+        readHeldOf(tx, input.scopeHash, input.queryName),
         readSnapshotRow(tx, input.scopeHash),
       ]);
-      if (stale) return;
-      if (
-        stored?.checkpoint != null &&
-        compareCheckpoint(input.checkpoint, stored.checkpoint) <= 0
-      )
-        return;
+      const known =
+        input.heldWhenAsked === undefined && held.checkpoint === null
+          ? { ...held, checkpoint: stored?.checkpoint ?? null }
+          : held;
+      if (isOutdated(input, known)) return;
+      const checkpoint = movedPast(input.checkpoint, held.checkpoint);
       const nowIso = deps.env.now().toISOString();
       const write = resultSnapshotWrite({
         scope: input.scopeHash,
         queryName: input.queryName,
         retention: input.retention,
-        checkpoint: input.checkpoint,
+        checkpoint,
         hash: input.hash,
         result: input.result,
         validatedAt: nowIso,
       });
       await Promise.all([
         upsertSnapshot(tx, write, nowIso),
-        touchScopeMeta(tx, input, deps.env.now),
+        touchScopeMeta(tx, { ...input, checkpoint }, deps.env.now),
       ]);
       await evictRetainedResults(tx, input.pinned(), input.limits);
       applied = true;
