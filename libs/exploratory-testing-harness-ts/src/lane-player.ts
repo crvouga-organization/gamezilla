@@ -15,16 +15,23 @@ import { readJsonFile, writeJsonFile } from './json-files';
 const NO_TIMEOUT = 0x7fffffff;
 const BEAT_EVERY_MS = 1_000;
 
+function eventLoopTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    wallTimers.setTimeout(resolve, 0);
+  });
+}
+
 function heart(path: string) {
   const beat: { at: number; batch: PlannedBatch | null } = {
     at: 0,
     batch: null,
   };
-  const pulse = (): void => {
+  const pulse = (): boolean => {
     const now = wallClock.now();
-    if (now - beat.at < BEAT_EVERY_MS) return;
+    if (now - beat.at < BEAT_EVERY_MS) return false;
     beat.at = now;
     writeJsonFile(path, beat);
+    return true;
   };
   return {
     started: (batch: PlannedBatch): void => {
@@ -34,8 +41,8 @@ function heart(path: string) {
     },
     felt: (target: ScenarioTarget): ScenarioTarget => ({
       ...target,
-      play: (...args) => {
-        pulse();
+      play: async (...args) => {
+        if (pulse()) await eventLoopTurn();
         return target.play(...args);
       },
     }),

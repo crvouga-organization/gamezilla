@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type { LaneReport } from '../src/exploration-report';
+import type { LaneReport, ShardReport } from '../src/exploration-report';
 import { readShardReport } from '../src/exploration-report';
 import type { LaneStart, RunningLane } from '../src/exploration-shard';
 import { laneGroups, runShard } from '../src/exploration-shard';
@@ -32,6 +32,7 @@ function shardOf(behaviours: readonly Behaviour[]) {
   const { clock, timers } = createHarnessClock();
   const started: LaneStart[] = [];
   const asked = { stop: false, yield: false };
+  const saved: ShardReport[] = [];
 
   const start = (lane: LaneStart): RunningLane => {
     const behaviour = behaviours[started.length] ?? 'explores';
@@ -68,6 +69,7 @@ function shardOf(behaviours: readonly Behaviour[]) {
         start,
         stopRequested: () => asked.stop,
         shouldYield: () => Promise.resolve(asked.yield),
+        save: (soFar) => saved.push(soFar),
       }
     );
     until();
@@ -77,7 +79,11 @@ function shardOf(behaviours: readonly Behaviour[]) {
     }
     return done;
   };
-  return { asked, started, run };
+  return { asked, started, saved, run };
+}
+
+function endsOf(report: ShardReport | undefined): readonly string[] {
+  return (report?.lanes ?? []).map(({ lane, end }) => `${lane} ${end}`);
 }
 
 describe('one runner and its lanes', () => {
@@ -114,6 +120,24 @@ describe('one runner and its lanes', () => {
 });
 
 describe('ending early', () => {
+  test('a runner that vanishes leaves behind what its lanes had found', async () => {
+    const shard = shardOf(['crashes', 'explores']);
+    await shard.run(20);
+    expect(endsOf(shard.saved.at(0))).toEqual([
+      's1l1r1 interrupted',
+      's1l2r1 interrupted',
+    ]);
+    expect(endsOf(shard.saved.at(-1))).toEqual([
+      's1l1r1 crashed',
+      's1l1r2 interrupted',
+      's1l2r1 interrupted',
+    ]);
+    const [soFar] = shard.saved;
+    expect(readShardReport(JSON.parse(JSON.stringify(soFar)))).toEqual(
+      soFar ?? expect.unreachable()
+    );
+  });
+
   test('a runner that must stop lets its lanes finish their batch', async () => {
     const shard = shardOf([]);
     const { lanes, yielded } = await shard.run(20, () => {

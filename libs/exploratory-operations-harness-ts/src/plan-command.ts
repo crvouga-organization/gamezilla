@@ -9,7 +9,6 @@ import {
 import { knownTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
 import type { ExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
 import { explorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
-import { profileNamed } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
 import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
 import {
   changedBetween,
@@ -19,6 +18,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { emphasisFor } from './changed-emphasis';
 import type { Command, CommandSurroundings } from './command';
 import { required, wholeNumber } from './command';
+import { AUTOMATIC, MINUTES, plannedProfile } from './planned-profile';
 import type { Capacity } from './runner-capacity';
 import { capacityFor } from './runner-capacity';
 import type { SavedState } from './saved-state';
@@ -124,8 +124,8 @@ export const planCommand: Command = async (args, surroundings) => {
     options: {
       out: { type: 'string' },
       shards: { type: 'string', default: '8' },
-      minutes: { type: 'string', default: '25' },
-      profile: { type: 'string', default: 'standard' },
+      minutes: { type: 'string', default: '' },
+      profile: { type: 'string', default: AUTOMATIC },
       seed: { type: 'string', default: '' },
     },
   });
@@ -136,14 +136,19 @@ export const planCommand: Command = async (args, surroundings) => {
     wholeNumber('shards', values.shards, { min: 1, max: MAX_SHARDS })
   );
   const { shards } = now.capacity;
+  const startedAt = surroundings.clock.now();
+  const profile = plannedProfile(values.profile, now.saved.state, startedAt);
   const input = explorationInput(
     {
       campaign:
         values.seed === '' ? surroundings.workflow.campaign : values.seed,
-      profile: profileNamed(values.profile),
+      profile,
       sha: currentCommit(),
-      startedAt: new Date(surroundings.clock.now()).toISOString(),
-      minutes: wholeNumber('minutes', values.minutes, { min: 1, max: 300 }),
+      startedAt: new Date(startedAt).toISOString(),
+      minutes:
+        values.minutes === ''
+          ? MINUTES[profile]
+          : wholeNumber('minutes', values.minutes, { min: 1, max: 300 }),
       shards,
       known: [...now.known],
       emphasis: { ...now.emphasis },

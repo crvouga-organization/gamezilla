@@ -115,12 +115,12 @@ function lanesSurvive(recent: readonly Generation[]): Signal {
       .filter(([end]) => names === null || names.includes(end))
       .reduce((sum, [, amount]) => sum + amount, 0);
   const all = count(null);
-  const lost = count(['crashed', 'hung']);
+  const lost = count(['crashed', 'hung', 'interrupted']);
   const runners = ends.reduce((sum, { lostRunners }) => sum + lostRunners, 0);
   return {
     name: 'Lanes and runners survive',
     healthy: runners <= 1 && (all === 0 || lost / all <= LIMITS.lostLaneShare),
-    detail: `${String(lost)} of ${String(all)} lanes crashed or hung, ${String(runners)} runners sent no report`,
+    detail: `${String(lost)} of ${String(all)} lanes crashed, hung or were interrupted, ${String(runners)} runners sent no report`,
   };
 }
 

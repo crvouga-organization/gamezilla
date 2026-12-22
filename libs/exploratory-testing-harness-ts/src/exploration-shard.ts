@@ -32,10 +32,12 @@ export type ShardSurroundings = {
   readonly start: (lane: LaneStart) => RunningLane;
   readonly stopRequested: () => boolean;
   readonly shouldYield: () => Promise<boolean>;
+  readonly save: (soFar: ShardReport) => void;
 };
 
 const MINUTE_MS = 60_000;
-const WATCH_EVERY_MS = 5_000;
+const WATCH_EVERY_MS = 1_000;
+const SAVE_EVERY_MS = 30_000;
 const YIELD_CHECK_MS = 4 * MINUTE_MS;
 const SILENT_LIMIT_MS = 3 * MINUTE_MS;
 const STOP_GRACE_MS = 2 * MINUTE_MS;
@@ -44,11 +46,14 @@ const MAX_ROUNDS = 6;
 const MAX_LANES = 16;
 
 type Watch = {
+  readonly startedAt: number;
   readonly running: Map<string, RunningLane>;
+  readonly ended: LaneReport[];
   readonly hung: Set<string>;
   stoppedAt: number | null;
   yielded: boolean;
   checkedAt: number;
+  savedAt: number;
   checking: boolean;
 };
 
@@ -86,6 +91,39 @@ async function considerYielding(
   }
 }
 
+function shardReport(
+  plan: ShardPlan,
+  { startedAt, yielded }: Watch,
+  now: number,
+  lanes: readonly LaneReport[]
+): ShardReport {
+  return {
+    schema: SHARD_SCHEMA,
+    version: SHARD_VERSION,
+    sha: plan.sha,
+    shard: String(plan.shard),
+    startedAt: new Date(startedAt).toISOString(),
+    endedAt: new Date(now).toISOString(),
+    yielded,
+    lanes: lanes.toSorted((left, right) => (left.lane < right.lane ? -1 : 1)),
+  };
+}
+
+function saveSoFar(
+  plan: ShardPlan,
+  watch: Watch,
+  { clock, save }: ShardSurroundings
+): void {
+  const now = clock.now();
+  if (now - watch.savedAt < SAVE_EVERY_MS) return;
+  watch.savedAt = now;
+  const unfinished = [...watch.running.values()].flatMap((lane) => {
+    const last = lane.report();
+    return last === null ? [] : [{ ...last, end: 'interrupted' as const }];
+  });
+  save(shardReport(plan, watch, now, [...watch.ended, ...unfinished]));
+}
+
 function endedReport(args: {
   readonly start: LaneStart;
   readonly lane: RunningLane;
@@ -121,10 +159,9 @@ async function runSlot(
   slot: { readonly index: number; readonly group: string },
   watch: Watch,
   surroundings: ShardSurroundings
-): Promise<readonly LaneReport[]> {
+): Promise<void> {
   const { clock } = surroundings;
   const deadline = clock.now() + plan.minutes * MINUTE_MS;
-  const reports: LaneReport[] = [];
   for (let round = 1; round <= MAX_ROUNDS; round++) {
     const left = deadline - clock.now();
     if (watch.stoppedAt !== null || (round > 1 && left < LAST_ROUND_MS)) break;
@@ -142,7 +179,7 @@ async function runSlot(
     watch.running.set(start.lane, lane);
     const code = await lane.exited;
     watch.running.delete(start.lane);
-    reports.push(
+    watch.ended.push(
       endedReport({
         start,
         lane,
@@ -153,7 +190,6 @@ async function runSlot(
       })
     );
   }
-  return reports;
 }
 
 export async function runShard(
@@ -163,11 +199,14 @@ export async function runShard(
   const { clock, timers } = surroundings;
   const startedAt = clock.now();
   const watch: Watch = {
+    startedAt,
     running: new Map(),
+    ended: [],
     hung: new Set(),
     stoppedAt: null,
     yielded: false,
     checkedAt: startedAt,
+    savedAt: startedAt,
     checking: false,
   };
   const failed: { reason: unknown } = { reason: null };
@@ -175,26 +214,18 @@ export async function runShard(
     const now = clock.now();
     if (surroundings.stopRequested()) stopAll(watch, now);
     endSilentLanes(watch, now);
+    saveSoFar(plan, watch, surroundings);
     considerYielding(watch, surroundings).catch((error: unknown) => {
       failed.reason = error;
     });
   }, WATCH_EVERY_MS);
   try {
-    const slots = await Promise.all(
+    await Promise.all(
       plan.groups.map((group, index) =>
         runSlot(plan, { index, group }, watch, surroundings)
       )
     );
-    return {
-      schema: SHARD_SCHEMA,
-      version: SHARD_VERSION,
-      sha: plan.sha,
-      shard: String(plan.shard),
-      startedAt: new Date(startedAt).toISOString(),
-      endedAt: new Date(clock.now()).toISOString(),
-      yielded: watch.yielded,
-      lanes: slots.flat(),
-    };
+    return shardReport(plan, watch, clock.now(), watch.ended);
   } finally {
     timers.clearInterval(guard);
   }

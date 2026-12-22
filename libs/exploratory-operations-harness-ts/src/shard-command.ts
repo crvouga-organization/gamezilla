@@ -73,6 +73,7 @@ export const shardCommand: Command = async (args, surroundings) => {
         clock,
       }),
       shouldYield: () => othersAreWaiting(access, clock.now(), print),
+      save: (soFar) => writeJsonFile(out, soFar),
     }
   );
   writeJsonFile(out, report);

@@ -58,6 +58,7 @@ export async function exploreLocally(
       ...surroundings,
       start: laneStarter({ folder, input, only: request.only, clock }),
       shouldYield: () => Promise.resolve(false),
+      save: () => undefined,
     }
   );
   const merged = mergeGeneration(null, [shard], {
