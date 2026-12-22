@@ -42,7 +42,7 @@ export const DEFAULT_CANARY_POLICY: CanaryPolicy = {
   sampleIntervalMs: 500,
   probeTimeoutMs: 5000,
   settleMs: 6000,
-  propagationTimeoutMs: 30_000,
+  propagationTimeoutMs: 36_000,
   maxErrorRate: 0,
   maxLatencyMultiplier: 3,
   minLatencyHeadroomMs: 1000,
