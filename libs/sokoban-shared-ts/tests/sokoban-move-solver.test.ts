@@ -7,7 +7,17 @@ import {
   sokobanDefinitionKey,
   solveSokobanOptimalMoves,
 } from '@libs/sokoban-shared-ts/sokoban-solver';
+import type { SokobanBoard } from '@libs/sokoban-shared-ts/sokoban-types';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
+import fc from 'fast-check';
+import {
+  boardOf,
+  definitionBoard,
+  enumeratePositions,
+  pulledBoardArb,
+  puzzleBoardArb,
+} from './sokoban-fixtures';
 
 function playMoves(definition: string, moves: string): string {
   const start = sokobanPuzzleContent.rules.initial(definition);
@@ -122,4 +132,73 @@ test('unsolvable boards return null for moveTarget and optimal moves', () => {
   const start = sokobanPuzzleContent.rules.initial(unsolvable);
   if (!start.accepted) throw new Error('Expected valid initial state');
   expect(sokobanPuzzleContent.moveTarget?.(unsolvable, start.state)).toBeNull();
+});
+
+test('on small boards the move solver finds the fewest moves, or none where there are none', () => {
+  assertProperty(
+    'move solver agrees with exhaustive enumeration',
+    fc.property(
+      puzzleBoardArb({ maxWidth: 5, maxHeight: 4, maxCrates: 2 }),
+      (board) => {
+        expect(
+          solveSokobanOptimalMoves(board, { maxExpansions: 100_000 })
+        ).toBe(enumeratePositions(board).fewestMoves);
+      }
+    ),
+    { numRuns: 200 }
+  );
+  assertProperty(
+    'boards pulled back from completion',
+    fc.property(pulledBoardArb(), ({ board }) => {
+      const { fewestMoves } = enumeratePositions(board);
+      expect(fewestMoves).not.toBeNull();
+      expect(solveSokobanOptimalMoves(board, { maxExpansions: 100_000 })).toBe(
+        fewestMoves
+      );
+    }),
+    { numRuns: 40 }
+  );
+});
+
+test('the move solver matches the recorded par of every shipped puzzle it can finish', () => {
+  const sample = sokobanSeedPacks
+    .flatMap((pack) => pack.puzzles)
+    .filter((_, index) => index % 6 === 0);
+  const finished = sample.filter((puzzle) => {
+    const moves = solveSokobanOptimalMoves(definitionBoard(puzzle.definition), {
+      maxExpansions: 2_500,
+    });
+    if (moves !== null)
+      expect(moves).toBe(
+        present(shippedSokobanParMoves(puzzle.definition), 'par')
+      );
+    return moves !== null;
+  });
+  expect(finished.length).toBeGreaterThan(sample.length / 2);
+});
+
+test('a full row of crates takes one push each, however many there are', () => {
+  for (const crates of [1, 10, 11]) {
+    const board = boardOf(
+      '#'.repeat(crates + 2),
+      `#@${' '.repeat(crates - 1)}#`,
+      `#${'$'.repeat(crates)}#`,
+      `#${'.'.repeat(crates)}#`,
+      '#'.repeat(crates + 2)
+    );
+    const stepsBetween = 2 * (crates - 1);
+    expect(solveSokobanOptimalMoves(board, { maxExpansions: 200_000 })).toBe(
+      crates + stepsBetween
+    );
+  }
+});
+
+test('no fewest moves without a worker, a crate for every goal, or room to search', () => {
+  const board = boardOf('#####', '#@$.#', '#####');
+  const fewest = (changes: Partial<SokobanBoard>, maxExpansions = 100) =>
+    solveSokobanOptimalMoves({ ...board, ...changes }, { maxExpansions });
+  expect(fewest({})).toBe(1);
+  expect(fewest({ worker: null })).toBeNull();
+  expect(fewest({ crates: [] })).toBeNull();
+  expect(fewest({}, 0)).toBeNull();
 });
