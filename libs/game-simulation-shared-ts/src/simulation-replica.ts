@@ -256,7 +256,7 @@ export class SimulationReplica {
     const snapshot = this.latest;
     const commands = this.commands;
     if (snapshot === null || commands === null || this.isStale()) return false;
-    const sequence = commands.next(side, snapshot.acknowledged[side]);
+    const sequence = commands.next(side, this.lastSequence(side));
     if (sequence === null) return false;
     const now = this.options.clock.now();
     const planned = this.inputTick(snapshot, now);
@@ -288,15 +288,14 @@ export class SimulationReplica {
   }
 
   private hold(side: GameSide, value: unknown, tick: number): void {
-    const snapshot = this.latest;
-    if (snapshot === null) return;
     if (tick === this.lastTicks.get(side) && !this.changed.has(side)) return;
-    const sequence =
-      Math.max(
-        this.sequences.get(side) ?? 0,
-        snapshot.acknowledged[side] ?? 0
-      ) + 1;
+    const sequence = this.lastSequence(side) + 1;
     this.submit(side, { sequence, tick, value });
+  }
+
+  private lastSequence(side: GameSide): number {
+    const answered = this.latest?.acknowledged[side] ?? 0;
+    return Math.max(this.sequences.get(side) ?? 0, answered);
   }
 
   private submit(

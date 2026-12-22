@@ -111,6 +111,17 @@ test('a new round abandons outstanding commands; a new epoch restarts sequences 
   expect(sent.at(-1)).toMatchObject({ epoch: 'arena:2', sequence: 10 });
 });
 
+test('a command sent right after coming back never takes the number of one that is still on its way', () => {
+  const { sent, replica, receive } = commandReplica();
+  receive(1);
+  replica.sample();
+  replica.control('white', { round: 1, turn: 'left' });
+  replica.resynchronize();
+  receive(2);
+  expect(replica.control('white', { round: 1, turn: 'right' })).toBe(true);
+  expect(sent.map(({ sequence }) => sequence)).toEqual([1, 2]);
+});
+
 test('a stale or reset replica sends nothing', () => {
   const { time, sent, replica, receive } = commandReplica();
   expect(replica.control('white', { round: 1, turn: 'left' })).toBe(false);
