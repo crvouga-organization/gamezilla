@@ -162,6 +162,7 @@ function inputForBitmask(
     subscribeUnlockLabel: canSubscribe ? null : 'Sign in',
     hasCustomer: row !== null,
     row,
+    trialEligible: row === null && index % 2 === 0,
     nowMs: NOW,
     graceMs: GRACE,
     confirmedAtMs: NOW - 1000,
