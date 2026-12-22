@@ -32,7 +32,16 @@ export function hrefToPath(href: Href | HrefObject): string {
   return applyParamsToPath(href.pathname, href.params);
 }
 
-export function normalizePath(path: string): string {
-  if (path === '' || path === '/') return '/';
-  return path.startsWith('/') ? path : `/${path}`;
+function withoutTrailingSlashes(path: string): string {
+  for (let end = path.length; end > 0; end -= 1)
+    if (path[end - 1] !== '/') return path.slice(0, end);
+  return '';
+}
+
+export function normalizePath(address: string): string {
+  const suffixAt = address.search(/[?#]/);
+  const pathEnd = suffixAt === -1 ? address.length : suffixAt;
+  const path = withoutTrailingSlashes(address.slice(0, pathEnd));
+  const rooted = path.startsWith('/') ? path : `/${path}`;
+  return `${rooted}${address.slice(pathEnd)}`;
 }
