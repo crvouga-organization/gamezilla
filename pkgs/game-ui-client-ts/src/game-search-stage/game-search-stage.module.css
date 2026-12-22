@@ -230,6 +230,10 @@
   min-width: 0;
 }
 
+.outlook {
+  min-block-size: 2lh;
+}
+
 @container game-column (width < 880px) and (height >= 440px) {
   .statusPanel {
     padding-block: var(--ui-space-1);

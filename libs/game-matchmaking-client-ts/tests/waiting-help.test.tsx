@@ -86,6 +86,21 @@ test('half a minute into a search the same line says why it is slow', () => {
   expect(said()).toContain('3 of 4 players are here.');
 });
 
+test('why a search is slow is read before the live numbers', () => {
+  mountScreen({
+    stage: 'searching',
+    props: {
+      search: { ...SEARCH, seconds: SLOW_SEARCH_SECONDS },
+      searchStats: stats(),
+    },
+  });
+  expect(
+    screen
+      .getByTestId('multiplayer-waiting-outlook')
+      .compareDocumentPosition(screen.getByTestId('multiplayer-search-stats'))
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
 test('what fills the wait is one press away from the first second, and never stops the search', () => {
   const start = mock(() => undefined);
   const choose = mock(() => Promise.resolve());

@@ -141,7 +141,7 @@ export function MatchTerms(props: {
         fallback={
           <Show when={props.target}>
             {(target) => (
-              <GameFact label={target()} testId="multiplayer-target" />
+              <GameFact wrap label={target()} testId="multiplayer-target" />
             )}
           </Show>
         }
