@@ -26,11 +26,11 @@ import type {
   MultiplayerRecordView,
 } from './multiplayer-game-view';
 import { timeControlText } from './time-control-name';
-import { useBlockedOpponent } from './use-blocked-opponent';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import type { OwnBoard } from './use-own-board';
 import { useShownName } from './use-shown-name';
+import { useUnavailableOpponent } from './use-unavailable-opponent';
 
 function useGameRecord(
   game: Accessor<MultiplayerGame | null>
@@ -71,7 +71,7 @@ type GameViewDeps = {
   readonly view: OwnBoard;
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
-  readonly blockedOpponent: Accessor<boolean>;
+  readonly unavailableOpponent: Accessor<boolean>;
 };
 
 function offerVotes(status: MultiplayerOfferStatus) {
@@ -82,7 +82,10 @@ function offerVotes(status: MultiplayerOfferStatus) {
 
 function commandsOf(
   game: MultiplayerGame,
-  { data, blockedOpponent }: Pick<GameViewDeps, 'data' | 'blockedOpponent'>,
+  {
+    data,
+    unavailableOpponent,
+  }: Pick<GameViewDeps, 'data' | 'unavailableOpponent'>,
   hasTurns: boolean
 ): Pick<
   MultiplayerGameView,
@@ -105,7 +108,7 @@ function commandsOf(
   });
   const rematchStatus = multiplayerOfferStatus({
     game,
-    open: over && isFinished(game.outcome) && !blockedOpponent(),
+    open: over && isFinished(game.outcome) && !unavailableOpponent(),
     actorId: myId,
     offerBy: game.rematch_offer_by,
     votes: game.rematch_votes,
@@ -173,7 +176,7 @@ export function useMultiplayerGameView(
     view,
     rules,
     presentation,
-    blockedOpponent: useBlockedOpponent(data.game, data.myId),
+    unavailableOpponent: useUnavailableOpponent(data.game, data.myId),
   };
   return createMemo((): MultiplayerGameView | null => {
     const game = data.game();

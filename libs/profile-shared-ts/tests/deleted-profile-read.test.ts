@@ -1,4 +1,8 @@
 import { expect, test } from 'bun:test';
+import {
+  deletedAccountSql,
+  isErasedAccount,
+} from '@libs/profile-shared-ts/deleted-account';
 import { ownPrivacySettings } from '@libs/profile-shared-ts/own-privacy-settings-query';
 import { ownProfileDetails } from '@libs/profile-shared-ts/own-profile-details-query';
 import { profileRowByIdSql } from '@libs/profile-shared-ts/profile-row-sql';
@@ -29,6 +33,11 @@ test('a retained tombstone is absent from profile display reads', async () => {
     expect(await profiles.readCardById('alice')).toBeNull();
     expect(await profiles.readCardsByIds(['alice'])).toEqual([]);
     expect(await db.query(profileRowByIdSql('alice'))).toEqual([]);
+    expect(await db.query(deletedAccountSql('alice'))).toEqual([
+      { id: 'alice' },
+    ]);
+    expect(isErasedAccount('alice')).toBe(false);
+    expect(isErasedAccount('deleted:match:black')).toBe(true);
   } finally {
     await db.disconnect();
   }

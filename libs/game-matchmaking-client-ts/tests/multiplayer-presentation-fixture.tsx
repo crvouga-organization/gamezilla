@@ -65,18 +65,24 @@ const unused = (member: string) => (): never => {
   throw new Error(`The matchmaking fixture does not use ${member}`);
 };
 
-const profileTables = new Map<string, Database>();
+export type Block = {
+  readonly blocker: string;
+  readonly blocked: string;
+  readonly lifted?: boolean;
+};
 
-function profileTable(profiles: Profiles): Database {
+const builtTables = new Map<string, Database>();
+
+function localTables(profiles: Profiles, blocks: readonly Block[]): Database {
   const entries = Object.entries(profiles).filter(
     ([, username]) => username !== undefined
   );
-  const key = JSON.stringify(entries);
-  const built = profileTables.get(key);
+  const key = JSON.stringify([entries, blocks]);
+  const built = builtTables.get(key);
   if (built) return built;
   const db = new Database(':memory:');
   db.run(
-    'CREATE TABLE profile (id TEXT PRIMARY KEY, username TEXT, deleted_at TEXT, account_kind TEXT)'
+    'CREATE TABLE profile (id TEXT PRIMARY KEY, username TEXT, deleted_at TEXT, account_kind TEXT, created_at TEXT, username_changed_at TEXT, avatar_config TEXT)'
   );
   for (const [id, username] of entries) {
     db.run(
@@ -91,34 +97,6 @@ function profileTable(profiles: Profiles): Database {
       ]
     );
   }
-  profileTables.set(key, db);
-  return db;
-}
-
-function profileRows<T extends Record<string, unknown>>(
-  profiles: Profiles,
-  query: Sql<T>
-): readonly T[] {
-  const [id] = query.values;
-  if (typeof id !== 'string') return [];
-  return profileTable(profiles)
-    .query<T, [string]>(
-      'SELECT id, username, deleted_at, account_kind FROM profile WHERE id = ?'
-    )
-    .all(id);
-}
-
-export type Block = {
-  readonly blocker: string;
-  readonly blocked: string;
-  readonly lifted?: boolean;
-};
-
-function blockRows<T extends Record<string, unknown>>(
-  blocks: readonly Block[],
-  query: Sql<T>
-): readonly T[] {
-  const db = new Database(':memory:');
   db.run(
     'CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)'
   );
@@ -128,16 +106,17 @@ function blockRows<T extends Record<string, unknown>>(
       blocked,
       lifted ? DELETED_AT : null,
     ]);
-  return db.query<T, string[]>(query.sql).all(...query.values.map(String));
+  builtTables.set(key, db);
+  return db;
 }
 
 const engine = (profiles: Profiles, blocks: readonly Block[]): SyncEngine => ({
   db: new SqlClientImplBunSqlite(new Database(':memory:')),
   watch: <T extends Record<string, unknown>>(query: Sql<T>) => ({
     getSnapshot: () =>
-      query.sql.includes('friends_blocks')
-        ? blockRows(blocks, query)
-        : profileRows(profiles, query),
+      localTables(profiles, blocks)
+        .query<T, string[]>(query.sql)
+        .all(...query.values.map(String)),
     getHydrated: () => true,
     subscribe: () => () => undefined,
   }),

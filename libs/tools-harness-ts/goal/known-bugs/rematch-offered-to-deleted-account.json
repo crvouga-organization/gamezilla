@@ -1,0 +1,4 @@
+{
+  "summary": "A finished game still offered a rematch against an opponent whose account was deleted, and pressing it said the opponent was already playing another game.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/rematch-after-block.test.tsx"
+}
