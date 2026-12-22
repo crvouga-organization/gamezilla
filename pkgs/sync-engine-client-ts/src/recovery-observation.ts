@@ -30,7 +30,7 @@ type RecoveryObservation = {
   readonly readBacklog: ReadBacklog;
   readonly clientId: () => string;
   readonly timers: Timers;
-  readonly uploadsLocally: boolean;
+  readonly uploadsLocally: () => boolean;
 };
 
 const QUALIFICATION_DEADLINE_MS = Math.max(
@@ -118,7 +118,7 @@ function startRecovery(
   if (!syncPerformanceEnabled()) return;
   const run = recoveryState(scopes, found);
   state.current = run;
-  if (!state.uploadsLocally) {
+  if (!state.uploadsLocally()) {
     run.judge = () => judgeUnknown(state);
     judgeFound(state, run);
     return;
@@ -203,7 +203,7 @@ function retainRecoveryScopesOf(
 export function createRecoveryObservation(
   db: SqlClient,
   clientId: () => string,
-  options: { readonly timers: Timers; readonly uploadsLocally: boolean }
+  options: { readonly timers: Timers; readonly uploadsLocally: () => boolean }
 ) {
   const state: RecoveryObservation = {
     current: null,

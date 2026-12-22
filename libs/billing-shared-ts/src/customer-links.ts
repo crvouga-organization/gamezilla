@@ -1,4 +1,7 @@
-import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
+import {
+  BILLING_CUSTOMER_LINK_PREFIX,
+  billingCustomerLinkProvider,
+} from '@libs/auth-shared-ts/external-account-providers';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -22,6 +25,19 @@ export class CustomerLinks {
       accountId,
       billingCustomerLinkProvider(provider)
     );
+  }
+
+  async customersOf(
+    accountId: string
+  ): Promise<{ readonly provider: string; readonly customerId: string }[]> {
+    const links = await this.accounts.listExternalAccountsByPrefix(
+      accountId,
+      BILLING_CUSTOMER_LINK_PREFIX
+    );
+    return links.map((link) => ({
+      provider: link.provider.slice(BILLING_CUSTOMER_LINK_PREFIX.length),
+      customerId: link.externalId,
+    }));
   }
 
   accountOf(provider: string, customerId: string): Promise<string | null> {

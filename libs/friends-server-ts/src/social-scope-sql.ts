@@ -9,6 +9,7 @@ import {
   userMatchesSql,
   userPuzzlesSql,
 } from './social-activity-sql';
+import { spaceActivityCtes } from './space-activity-sql';
 
 function pairOf(a: string, b: string): readonly [string, string] {
   return a < b ? [a, b] : [b, a];
@@ -68,23 +69,7 @@ function compactCoreSocialSql(userId: string): Sql<unknown> {
       ORDER BY e.created_at DESC, e.id ASC, e.friend_id ASC, p.id ASC
       LIMIT 8
     ),
-    hosted_spaces AS (
-      SELECT id, title, created_at
-      FROM spaces
-      WHERE host_id = ${userId} AND deleted_at IS NULL
-      ORDER BY created_at DESC, id ASC LIMIT 6
-    ),
-    joined_spaces AS (
-      SELECT s.id, s.title, su.created_at
-      FROM spaces_users AS su
-      INNER JOIN spaces AS s ON s.id = su.space_id
-      WHERE su.user_id = ${userId}
-        AND su.joined = ${true}
-        AND su.deleted_at IS NULL
-        AND s.deleted_at IS NULL
-        AND s.host_id != ${userId}
-      ORDER BY su.created_at DESC, su.id ASC, s.id ASC LIMIT 6
-    )
+    ${spaceActivityCtes(userId)}
     SELECT id, 'joined' AS src, created_at, NULL AS related_id, NULL AS related_name
     FROM profile
     WHERE id = ${userId} AND deleted_at IS NULL

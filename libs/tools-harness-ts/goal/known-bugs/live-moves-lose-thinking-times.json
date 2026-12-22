@@ -1,0 +1,4 @@
+{
+  "summary": "Moves played over the live connection never saved their thinking times, so a finished matched game showed none in its history.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/live-turn-times.test.ts"
+}

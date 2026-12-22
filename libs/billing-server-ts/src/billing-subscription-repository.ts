@@ -29,6 +29,12 @@ function canceledAtFragment(projection: MembershipProjection) {
   return sql`NULL`;
 }
 
+function disputedAtFragment(projection: MembershipProjection) {
+  return projection.disputedAtMs === undefined
+    ? sql`billing_subscriptions.disputed_at`
+    : sql`EXCLUDED.disputed_at`;
+}
+
 function isoOrNull(ms: number | null | undefined): string | null {
   return ms == null ? null : new Date(ms).toISOString();
 }
@@ -85,7 +91,7 @@ function upsertStatement(
       current_period_end = EXCLUDED.current_period_end,
       cancel_at_period_end = EXCLUDED.cancel_at_period_end,
       canceled_at = ${canceledAt},
-      disputed_at = COALESCE(EXCLUDED.disputed_at, billing_subscriptions.disputed_at),
+      disputed_at = ${disputedAtFragment(projection)},
       credit_cents = COALESCE(EXCLUDED.credit_cents, billing_subscriptions.credit_cents),
       confirmed_at = EXCLUDED.confirmed_at,
       read_at = EXCLUDED.read_at

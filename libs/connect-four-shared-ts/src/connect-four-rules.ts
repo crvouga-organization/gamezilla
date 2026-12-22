@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   type ConnectFour,
+  canStillConnect,
   connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
@@ -111,7 +112,8 @@ export const connectFourRules: GameRules = {
     const game = decodeConnectFour(position);
     return legalSteps(game).map((step) => formatRulesAction(game.config, step));
   },
-  canWin: () => true,
+  canWin: (position, side) =>
+    canStillConnect(decodeConnectFour(position), side === 'white' ? 1 : 2),
   moves(position) {
     const game = decodeConnectFour(position);
     let current = newConnectFour(game.config);
