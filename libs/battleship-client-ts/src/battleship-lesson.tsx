@@ -28,27 +28,33 @@ import {
   practiceBoard,
 } from '@libs/how-to-play-client-ts/lesson';
 import { t } from '@lingui/core/macro';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   encodeDraft,
   parseDraft,
   placeInDraft,
   unplacedShips,
 } from './battleship-draft';
-import {
-  LessonBattleBoard,
-  LessonFleetBoard,
-  loadLessonBoards,
-} from './battleship-lesson-boards';
 
 const practiceFleet =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
 
-const BattleBoard = practiceBoard(LessonBattleBoard, { setup: practiceFleet });
+async function lessonBoards() {
+  const [{ BattleshipBoard }, { BattleshipSetupBoard }] = await Promise.all([
+    import('./battleship-board'),
+    import('./battleship-setup-board'),
+  ]);
+  return { BattleshipBoard, BattleshipSetupBoard };
+}
 
-const Board: LessonStep['Board'] = (props) => {
-  loadLessonBoards();
-  return <BattleBoard {...props} />;
-};
+const BattleshipBoard = deferredComponent(lessonBoards, 'BattleshipBoard');
+
+const Board = practiceBoard(BattleshipBoard, { setup: practiceFleet });
+
+const BattleshipSetupBoard = deferredComponent(
+  lessonBoards,
+  'BattleshipSetupBoard'
+);
 
 function validArrangement(setup: string, rules: string) {
   const ships = [...parseDraft(setup, rules).values()];
@@ -68,19 +74,16 @@ function arrangement(
 ): Pick<LessonStep, 'Board' | 'initial' | 'play' | 'reachedGoal'> {
   const rules = encodeBattleshipPosition([], mode);
   return {
-    Board: (props) => {
-      loadLessonBoards();
-      return (
-        <LessonFleetBoard
-          setup={props.position}
-          position={rules}
-          side="white"
-          locked={props.complete || props.readOnly}
-          onChange={props.onAction}
-          testId="practice-board"
-        />
-      );
-    },
+    Board: (props) => (
+      <BattleshipSetupBoard
+        setup={props.position}
+        position={rules}
+        side="white"
+        locked={props.complete || props.readOnly}
+        onChange={props.onAction}
+        testId="practice-board"
+      />
+    ),
     initial: () => start,
     play: (_setup, next) => (validArrangement(next, rules) ? next : null),
     reachedGoal: (setup) => {

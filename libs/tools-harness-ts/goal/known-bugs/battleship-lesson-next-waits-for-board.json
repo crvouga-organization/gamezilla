@@ -1,4 +1,4 @@
 {
-  "summary": "Battleship's first lesson uses the fleet board and the second the battle board, and each board's code loaded only when its lesson opened. Pressing Next after placing the fleet left the finished lesson on screen until the battle board had downloaded, so the button seemed to do nothing on a slow connection. Opening either board now loads both.",
+  "summary": "Battleship's first lesson uses the fleet board and the second the battle board, and each board's code loaded only when its lesson opened. Pressing Next after placing the fleet left the finished lesson on screen until the battle board had downloaded, so the button seemed to do nothing on a slow connection. The two boards now download together.",
   "regressionTest": "libs/battleship-client-ts/tests/lesson-board-loading.test.tsx"
 }
