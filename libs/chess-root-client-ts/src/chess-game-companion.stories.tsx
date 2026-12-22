@@ -107,7 +107,7 @@ export const Warning: Story = {
 export const HintIdea: Story = {
   args: {
     message:
-      'Something bold works here. What would you give up for more? Look in the marked area, e1 to h4.',
+      'Something bold works here. What would you give up for more? Look in the marked area: columns e to h, rows 1 to 4.',
     move: null,
     mood: 'thinking',
     marks: ['e', 'f', 'g', 'h'].flatMap((file) =>

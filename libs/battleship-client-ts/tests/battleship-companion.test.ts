@@ -66,5 +66,7 @@ test('a hint narrows from part of the waters to a few squares to the shot', () =
   expect(few?.cells).toContain(shot?.cells[0] ?? '');
   for (const early of [area, few])
     expect(early?.message).not.toBe(shot?.message);
-  expect(area?.message).not.toContain(`${hint?.label},`);
+  expect(hint?.label).toBe('E5');
+  expect(area?.message).not.toContain('E5');
+  expect(area?.message).toContain('columns A to E, rows 1 to 5');
 });

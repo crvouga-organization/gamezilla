@@ -22,6 +22,7 @@ const PLAYABLE = [11, 0, 80, 76, 17, 70, 53];
 const STUCK = [92, 90, 91, 47, 48, 49, 29];
 
 const OPENING = newPosition(2, DEFAULT_LEXICON_KEY);
+const CHALLENGEABLE = newPosition(2, DEFAULT_LEXICON_KEY, 'r1.double');
 
 beforeAll(async () => {
   await loadLexicon(DEFAULT_LEXICON_KEY);
@@ -91,9 +92,9 @@ describe('a Word Tiles hint', () => {
         })),
         end: null,
       },
-      OPENING.ruleset
+      CHALLENGEABLE.ruleset
     );
-    const hint = hintFor({ ...OPENING, pending }, PLAYABLE);
+    const hint = hintFor({ ...CHALLENGEABLE, pending }, PLAYABLE);
     expect(hint?.action).toBe(action);
     expect(steps(hint)[0]?.message).not.toContain('Accept');
     expect(steps(hint).at(-1)?.message).toContain(said);

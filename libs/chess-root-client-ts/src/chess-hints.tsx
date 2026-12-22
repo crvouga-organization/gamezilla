@@ -6,7 +6,6 @@ import {
   tacticIdea,
 } from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type ChessSuggestion,
   suggestChessMove,
@@ -17,6 +16,7 @@ import {
   type HintSquare,
   type HintStep,
   hintArea,
+  hintSpan,
 } from '@pkgs/turn-game-shared-ts/hint-area';
 
 function threatIdea(position: string): string | null {
@@ -72,10 +72,9 @@ function area({ from, movable }: ChessSuggestion): readonly string[] {
 
 function areaStep(position: string, found: ChessSuggestion): HintStep {
   const cells = area(found);
-  const from = present(cells[0], 'first hinted square');
-  const to = present(cells.at(-1), 'last hinted square');
+  const { left, right, low, high } = hintSpan(cells);
   return {
-    message: `${ideaOf(position, found)} ${t`Look in the marked area, ${from} to ${to}.`}`,
+    message: `${ideaOf(position, found)} ${t`Look in the marked area: columns ${left} to ${right}, rows ${low} to ${high}.`}`,
     cells,
   };
 }

@@ -23,6 +23,7 @@ import {
   type HintSquare,
   type HintStep,
   hintArea,
+  hintSpan,
 } from '@pkgs/turn-game-shared-ts/hint-area';
 
 function race(
@@ -231,13 +232,12 @@ export function quoridorHint(
       ],
     };
   const cells = hintedArea(game, action, choices);
-  const from = present(cells[0], 'first hinted square');
-  const to = present(cells.at(-1), 'last hinted square');
+  const { left, right, low, high } = hintSpan(cells);
   return {
     ...answer,
     steps: [
       {
-        message: `${raceIdea(game, best)} ${t`Look in the marked area, ${from} to ${to}.`}`,
+        message: `${raceIdea(game, best)} ${t`Look in the marked area: columns ${left} to ${right}, rows ${low} to ${high}.`}`,
         cells,
       },
       pieceStep(game, action),

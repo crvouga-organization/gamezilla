@@ -37,7 +37,11 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { type HintStep, hintArea } from '@pkgs/turn-game-shared-ts/hint-area';
+import {
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@pkgs/turn-game-shared-ts/hint-area';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -351,13 +355,12 @@ function nearest(shot: string, open: readonly string[]): readonly string[] {
 }
 
 function areaStep(intel: ShotIntel, cells: readonly string[]): HintStep {
-  const from = cellLabel(present(cells[0], 'first hinted square'));
-  const to = cellLabel(present(cells.at(-1), 'last hinted square'));
+  const { left, right, low, high } = hintSpan(cells.map(cellLabel));
   const idea = intel.unresolved.length
     ? t`One of your hits has not sunk a ship yet.`
     : t`The ships left still have room to hide.`;
   return {
-    message: `${idea} ${t`Look in the marked area, ${from} to ${to}.`}`,
+    message: `${idea} ${t`Look in the marked area: columns ${left} to ${right}, rows ${low} to ${high}.`}`,
     cells,
   };
 }

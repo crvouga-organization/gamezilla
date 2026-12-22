@@ -43,7 +43,11 @@ import type {
   HintRequest,
   HintSearch,
 } from '@pkgs/turn-game-shared-ts/game-companion';
-import { type HintStep, hintArea } from '@pkgs/turn-game-shared-ts/hint-area';
+import {
+  type HintStep,
+  hintArea,
+  hintSpan,
+} from '@pkgs/turn-game-shared-ts/hint-area';
 
 const HINT_BUDGET = 120_000;
 
@@ -90,10 +94,9 @@ function areaStep(position: WordTilesPosition, move: GeneratedMove): HintStep {
     Math.sqrt(position.board.length),
     move.placed.map((tile) => tile.cell)
   );
-  const from = present(cells[0], 'first hinted square');
-  const to = present(cells.at(-1), 'last hinted square');
+  const { left, right, low, high } = hintSpan(cells);
   return {
-    message: `${areaIdea(position, move)} ${t`Look in the marked area, ${from} to ${to}.`}`,
+    message: `${areaIdea(position, move)} ${t`Look in the marked area: columns ${left} to ${right}, rows ${low} to ${high}.`}`,
     cells,
   };
 }

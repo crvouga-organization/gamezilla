@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { hintArea } from '@pkgs/turn-game-shared-ts/hint-area';
+import { hintArea, hintSpan } from '@pkgs/turn-game-shared-ts/hint-area';
 
 const SIZE = 8;
 
@@ -36,6 +36,15 @@ describe('the area of a first hint', () => {
     });
     expect(grown.length).toBeGreaterThan(16);
     expect(areaAround(0, 0, () => false)).toHaveLength(SIZE * SIZE);
+  });
+
+  test('is named by its columns and rows, never by a square in its corner', () => {
+    expect(hintSpan(['A1', 'B1', 'D10', 'E10'])).toEqual({
+      left: 'A',
+      right: 'E',
+      low: '1',
+      high: '10',
+    });
   });
 
   test('holds every square of a long answer', () => {

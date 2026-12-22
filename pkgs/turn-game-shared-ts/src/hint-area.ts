@@ -37,6 +37,19 @@ function reach(values: readonly number[]): Span {
   return { from: Math.min(...values), to: Math.max(...values) };
 }
 
+export function hintSpan(names: readonly string[]) {
+  const first = present(names[0], 'first hinted square');
+  const last = present(names.at(-1), 'last hinted square');
+  const column = (name: string) => name.replace(/\d+$/, '');
+  const row = (name: string) => name.replace(/^\D+/, '');
+  return {
+    left: column(first),
+    right: column(last),
+    low: row(first),
+    high: row(last),
+  };
+}
+
 export function hintArea(input: {
   readonly around: readonly HintSquare[];
   readonly columns: number;
