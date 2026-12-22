@@ -77,6 +77,16 @@ function clockTests(game: TurnHarnessGame): void {
       expect(PuzzlePlayAttr.startedAtMs.from(cleared)).toBeNull();
       expect(PuzzlePlayAttr.endedAtMs.from(cleared)).toBeNull();
     });
+
+    // regression: retried-puzzle-clock-frozen
+    test('it starts again when a finished puzzle is retried', () => {
+      const again = apply(solved(), ResetPuzzlePlay({}), HOST, 900);
+      expect(PuzzlePlayAttr.status.from(again)).toBe(
+        PUZZLE_PLAY_STATUS.solving
+      );
+      expect(PuzzlePlayAttr.startedAtMs.from(again)).toBe(900);
+      expect(PuzzlePlayAttr.endedAtMs.from(again)).toBeNull();
+    });
   });
 }
 

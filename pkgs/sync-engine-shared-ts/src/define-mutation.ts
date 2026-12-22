@@ -274,10 +274,12 @@ export function rememberRead<T>(
   const bucket = bucketFor(scope);
   const existing = bucket.get(key);
   if (existing !== undefined) {
-    return existing.then((value: unknown) => {
+    const shared = existing.then((value: unknown) => {
       if (accept(value)) return value;
       throw new Error(`remembered read ${key} changed shape`);
     });
+    void shared.catch(() => undefined);
+    return shared;
   }
   const promise = load();
   void promise.catch(() => undefined);

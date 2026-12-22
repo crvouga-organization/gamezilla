@@ -35,6 +35,22 @@ test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses
   expect(matches[0]?.index ?? -1).toBeGreaterThan(narrowBlock);
 });
 
+// regression: phone-header-cuts-space-name
+test('on a phone the space name uses the connection mark’s place and gives way to it without moving', () => {
+  const css = readPkgCss(
+    'space-ui-client-ts/src/space-shell/space-shell.module.css'
+  );
+  const phoneBlock = css.slice(
+    css.indexOf('@container space-bar (22rem <= width < 30rem)')
+  );
+  expect(phoneBlock).toMatch(
+    /^@container[^{]*\{\s*\.shell\[data-layout="compact"\]\s+\.statusPlace\s*\{[^}]*inline-size:\s*0;/
+  );
+  expect(phoneBlock).toMatch(
+    /^[^@]*@container[^@]*\.spaceBarContext:has\(\.statusPlace \[role="status"\]\)\s+\.placeName\s*\{\s*visibility:\s*hidden;/
+  );
+});
+
 test('seat GameClockValue keeps one box across active and inactive turns', () => {
   const css = readPkgCss(
     'game-ui-client-ts/src/game-player-rail/game-player-rail.module.css'

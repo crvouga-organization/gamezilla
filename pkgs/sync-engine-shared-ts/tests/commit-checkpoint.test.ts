@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
+  checkpointTimeMs,
   createMonotonicCheckpoint,
   formatCheckpoint,
 } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
@@ -32,4 +33,12 @@ test('a backwards clock does not rewind the checkpoint', () => {
   now = 11;
   const second = clock.next();
   expect(BigInt(second) > BigInt(first)).toBe(true);
+});
+
+test('a checkpoint tells the moment it was made, and nothing when it carries none', () => {
+  expect(checkpointTimeMs(formatCheckpoint(1_766_000_000_123, 42))).toBe(
+    1_766_000_000_123
+  );
+  expect(checkpointTimeMs('42')).toBeNull();
+  expect(checkpointTimeMs('')).toBeNull();
 });

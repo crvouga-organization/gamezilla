@@ -20,7 +20,7 @@ import {
   GameCuePortProvider,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { type Accessor, createSignal, flush } from 'solid-js';
+import { type Accessor, createSignal, flush, merge } from 'solid-js';
 import { BoardMotionProvider } from '../src/board-motion-context';
 import { ChessBoard } from '../src/chess-board';
 
@@ -192,9 +192,23 @@ export function mountBoard(props: Partial<ChessBoardProps> = {}) {
   const [orientation, setOrientation] = createSignal<'white' | 'black'>(
     props.orientation ?? 'white'
   );
+  const [browse, setBrowse] = createSignal<ChessBoardProps['onBrowse']>(
+    () => props.onBrowse
+  );
   const moves: string[] = [];
   const cues: EmittedCue[] = [];
-  const result = renderBoard({ props, harness, orientation, moves, cues });
+  const browsable = merge(props, {
+    get onBrowse() {
+      return browse();
+    },
+  });
+  const result = renderBoard({
+    props: browsable,
+    harness,
+    orientation,
+    moves,
+    cues,
+  });
   const host = result.container.querySelector<HTMLElement>(
     `[data-testid="${TEST_ID}"]`
   );
@@ -210,6 +224,10 @@ export function mountBoard(props: Partial<ChessBoardProps> = {}) {
     cues,
     setOrientation(next: 'white' | 'black'): void {
       setOrientation(next);
+      flush();
+    },
+    setBrowse(next: ChessBoardProps['onBrowse']): void {
+      setBrowse(() => next);
       flush();
     },
     unmount: result.unmount,

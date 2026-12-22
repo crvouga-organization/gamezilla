@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -7,6 +6,7 @@ import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { createServerTimedValue } from './server-time';
 
 export function createStartDelay() {
   const [value, change] = createSignal('0');
@@ -73,7 +73,7 @@ export function StartDelay(props: {
 }
 
 export function useStartReady(startsAt: () => number | undefined) {
-  return createTimedValue(
+  return createServerTimedValue(
     (now) => (startsAt() ?? now) <= now,
     (ready) => (ready ? null : (startsAt() ?? null))
   );

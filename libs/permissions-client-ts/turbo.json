@@ -10,6 +10,7 @@
         "@libs/auth-shared-ts#src",
         "@libs/permissions-shared-ts#src",
         "@libs/sub-client-ts#src",
+        "@pkgs/async-root-client-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/device-client-ts#src",
         "@pkgs/http-client-client-ts#src",

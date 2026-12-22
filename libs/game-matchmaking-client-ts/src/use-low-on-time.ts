@@ -11,7 +11,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import {
   clockCountdownCue,
   useGameCuePort,
@@ -31,7 +31,7 @@ export function useLowOnTime(
   game: Accessor<MultiplayerGame>
 ): Accessor<LowOnTime | null> {
   const offlineSince = useOfflineSince();
-  const seen = createTimedValue<Seen | null>(
+  const seen = createServerTimedValue<Seen | null>(
     (now) => {
       const at = offlineSince() ?? now;
       const current = game();
@@ -84,7 +84,7 @@ export function useClockCountdown(args: {
 }): void {
   const cues = useGameCuePort();
   const offlineSince = useOfflineSince();
-  const tick = createTimedValue<{
+  const tick = createServerTimedValue<{
     readonly key: string;
     readonly sec: number | null;
   }>(

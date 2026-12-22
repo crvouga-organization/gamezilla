@@ -144,7 +144,7 @@ export const chessPresentation: GameClientPresentation = {
   directBoard: true,
   canFlip: true,
   cues: 'board-owned',
-  name: () => t`chess`,
+  name: () => t`Chess`,
   ruleReminder: () =>
     t`In check? Move the king, block the check, or take the attacker.`,
   goal: () => t`Checkmate the other king to win.`,

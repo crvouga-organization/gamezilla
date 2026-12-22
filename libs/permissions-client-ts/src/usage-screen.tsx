@@ -7,7 +7,6 @@ import {
   LIMIT,
   PERMISSION,
 } from '@libs/permissions-shared-ts/permission-catalog';
-import { defineSubClient } from '@libs/sub-client-ts/client';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
@@ -163,7 +162,7 @@ function useUsageQuotas(me: () => string) {
   };
 }
 
-function UsageScreen(): JSX.Element {
+export function UsageScreen(): JSX.Element {
   const me = useMyId();
   const signedIn = useIsSignedIn();
   const signIn = useSignInModal();
@@ -211,13 +210,3 @@ function UsageScreen(): JSX.Element {
     />
   );
 }
-
-export const PERMISSIONS_CLIENT = defineSubClient({
-  name: 'permissions',
-  routes: [
-    {
-      path: '/more/usage',
-      component: UsageScreen,
-    },
-  ],
-});
