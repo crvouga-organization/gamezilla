@@ -175,10 +175,19 @@ test('the account prompt follows what the lobby is given', async () => {
   await preloadSpacesList();
   const settled = observeSolidDiagnostics();
   const [named, setNamed] = createSignal(false);
-  mount(0, [], () => (named() ? undefined : <p>Choose a name</p>));
-  expect(screen.getByText('Choose a name')).not.toBeNull();
+  mount(0, [], () =>
+    named() ? undefined : (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  expect(screen.getByTestId('lobby-complete-profile')).not.toBeNull();
   setNamed(true);
   flush();
-  expect(screen.queryByText('Choose a name')).toBeNull();
+  expect(screen.queryByTestId('lobby-complete-profile')).toBeNull();
   settled();
 });
