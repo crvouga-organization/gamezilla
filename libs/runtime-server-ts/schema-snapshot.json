@@ -1,5 +1,5 @@
 {
-  "release": 44,
+  "release": 45,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -535,6 +535,7 @@
         "title": "text"
       },
       "spaces": {
+        "discoverable": "boolean",
         "ended_at": "timestamp",
         "host_account_id": "text",
         "host_id": "text",

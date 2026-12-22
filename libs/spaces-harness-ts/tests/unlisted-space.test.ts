@@ -1,0 +1,150 @@
+import { expect, test } from 'bun:test';
+import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
+import { recommendedSpacesRunner } from '@libs/spaces-server-ts/recommended-spaces-runner';
+import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/set-space-discoverable-mutation';
+import { spaceByLink } from '@libs/spaces-shared-ts/space-by-link-query';
+import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
+import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import { SPACE_TABLES } from '../src/space-decision-world';
+
+const NOW = '2026-12-22T08:00:00.000Z';
+const HOST = 'host-account';
+const STRANGER = 'stranger-account';
+const FRIEND = 'friend-account';
+const SPACE = 'new-space';
+
+async function openWorld(): Promise<SqlClient> {
+  const db = await openConformanceDb([...SPACE_TABLES, ...PROFILE_TABLES]);
+  await db.run(sql`
+    INSERT INTO profile (id, username, created_at, updated_at, deleted_at)
+    VALUES (${HOST}, ${HOST}, ${NOW}, ${NOW}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO friends_friendships (
+      id, user_low, user_high, created_at, updated_at, deleted_at
+    ) VALUES (${'friendship'}, ${FRIEND}, ${HOST}, ${NOW}, ${NOW}, ${null})
+  `);
+  return db;
+}
+
+function envFor(person: string): MutationEnv {
+  let ids = 0;
+  return {
+    actorId: person,
+    deviceId: `${person}-device`,
+    accountId: person,
+    isAnon: false,
+    now: () => new Date(NOW),
+    serverNow: () => new Date(NOW),
+    createId: () => `${person}-${String((ids += 1))}`,
+  };
+}
+
+async function start(db: SqlClient, spaceId = SPACE): Promise<void> {
+  const env = envFor(HOST);
+  const { tx } = wrapMutationDb(db, env);
+  await startSpaceMutation.run({ tx, env }, { spaceId });
+}
+
+async function letAnyoneFind(
+  db: SqlClient,
+  person: string,
+  discoverable: boolean
+): Promise<void> {
+  const env = envFor(person);
+  const { tx } = wrapMutationDb(db, env);
+  await setSpaceDiscoverableMutation.run(
+    { tx, env },
+    { spaceId: SPACE, discoverable }
+  );
+}
+
+function readAs(db: SqlClient, viewer: string) {
+  return {
+    db: {
+      query: (statement: Sql<unknown>) =>
+        db.query(retypeSql<Record<string, unknown>>(statement)),
+    },
+    env: {
+      actorId: viewer,
+      deviceId: `${viewer}-device`,
+      accountId: viewer,
+      isAnon: false,
+      now: () => new Date(NOW),
+    },
+  };
+}
+
+async function discovered(
+  db: SqlClient,
+  viewer: string
+): Promise<readonly string[]> {
+  const result = await recommendedSpacesRunner.run(readAs(db, viewer), {
+    limit: 10,
+  });
+  const { spaces } = isComputedResult(result) ? result.value : result;
+  return spaces.map((space) => space.spaceId);
+}
+
+test('a new space is not listed to strangers, and its link still opens it', async () => {
+  const db = await openWorld();
+  await start(db);
+  expect(await discovered(db, STRANGER)).toEqual([]);
+  const byLink = await spaceByLink.run(readAs(db, STRANGER), {
+    spaceId: SPACE,
+  });
+  expect(byLink.spaces.map((space) => space['id'])).toEqual([SPACE]);
+});
+
+test('friends of the host still see a new space', async () => {
+  const db = await openWorld();
+  await start(db);
+  expect(await discovered(db, FRIEND)).toEqual([SPACE]);
+});
+
+test('the host lists the space for anyone and takes it off again', async () => {
+  const db = await openWorld();
+  await start(db);
+  await letAnyoneFind(db, HOST, true);
+  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+  await letAnyoneFind(db, HOST, false);
+  expect(await discovered(db, STRANGER)).toEqual([]);
+});
+
+test('nobody but the host can list the space', async () => {
+  const db = await openWorld();
+  await start(db);
+  await expect(letAnyoneFind(db, STRANGER, true)).rejects.toThrow(
+    'Only the host can change who finds this space.'
+  );
+  expect(await discovered(db, STRANGER)).toEqual([]);
+});
+
+test('a space started before the choice existed keeps its place', async () => {
+  const db = await openWorld();
+  await start(db);
+  await db.run(sql`UPDATE spaces SET discoverable = ${null} WHERE id = ${SPACE}`);
+  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+});
+
+test('spaces that are not listed never crowd out the ones that are', async () => {
+  const db = await openWorld();
+  await start(db);
+  await letAnyoneFind(db, HOST, true);
+  for (let index = 0; index < 45; index += 1)
+    await db.run(sql`
+      INSERT INTO spaces (
+        id, host_id, host_member_id, host_account_id, visibility, discoverable,
+        created_at, updated_at
+      ) VALUES (
+        ${`unlisted-${String(index)}`}, ${'d'}, ${HOST}, ${HOST}, ${'public'},
+        ${false}, ${NOW}, ${'2026-12-22T09:00:00.000Z'}
+      )
+    `);
+  expect(await discovered(db, STRANGER)).toEqual([SPACE]);
+});

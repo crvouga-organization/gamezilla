@@ -67,6 +67,7 @@
     "savePuzzleContentDraft",
     "savePuzzleFeedSettings",
     "sendFriendRequest",
+    "setSpaceDiscoverable",
     "settleMultiplayerClock",
     "shareCancellationFeedback",
     "startCheckout",

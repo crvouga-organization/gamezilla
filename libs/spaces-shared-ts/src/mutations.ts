@@ -8,6 +8,7 @@ import { leaveSpaceMutation } from './leave-space-mutation';
 import { markSpaceJoinAnnouncedMutation } from './mark-join-announced-mutation';
 import { removeSpaceUserMutation } from './remove-space-user-mutation';
 import { renameSpaceMutation } from './rename-space-mutation';
+import { setSpaceDiscoverableMutation } from './set-space-discoverable-mutation';
 import {
   createSpaceMutation,
   startSpaceMutation,
@@ -22,6 +23,7 @@ export const SPACE_MUTATIONS = [
   stopSpaceMutation,
   endSpaceMutation,
   renameSpaceMutation,
+  setSpaceDiscoverableMutation,
   addSpaceUserMutation,
   removeSpaceUserMutation,
   markSpaceJoinAnnouncedMutation,

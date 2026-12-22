@@ -33,6 +33,7 @@ import type { GameDefinition } from '@libs/spaces-shared-ts/game';
 import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
 import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
 import { renameSpaceMutation } from '@libs/spaces-shared-ts/rename-space-mutation';
+import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/set-space-discoverable-mutation';
 import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 
@@ -78,6 +79,10 @@ const OPERATIONS: Readonly<Record<string, ServerOperation>> = {
     replayOperation(removeSpaceUserMutation, () => ({
       spaceId: SPACE_ID,
       userId: 'newcomer',
+    })),
+    replayOperation(setSpaceDiscoverableMutation, () => ({
+      spaceId: SPACE_ID,
+      discoverable: true,
     })),
   ]),
   'make the game choice': chooseGame,

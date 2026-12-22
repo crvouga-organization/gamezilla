@@ -7,6 +7,7 @@ import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-muta
 import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
 import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
 import { renameSpaceMutation } from '@libs/spaces-shared-ts/rename-space-mutation';
+import { setSpaceDiscoverableMutation } from '@libs/spaces-shared-ts/set-space-discoverable-mutation';
 import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
 import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import type { JSX } from '@solidjs/web';
@@ -14,6 +15,7 @@ import { Show } from 'solid-js';
 
 const IN_SPACE_CHANGES: readonly string[] = [
   renameSpaceMutation.name,
+  setSpaceDiscoverableMutation.name,
   stopSpaceMutation.name,
   leaveSpaceMutation.name,
   addSpaceUserMutation.name,

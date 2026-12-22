@@ -17,7 +17,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -132,4 +132,41 @@ test('People sheet combines the people list and Add person + Share link action b
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
     'Share link'
   );
+});
+
+test('the host is told what letting anyone find the space means, in words that stay put', () => {
+  const time = createHarnessClock();
+  const asked: boolean[] = [];
+  const [anyone, setAnyone] = createSignal(false);
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
+        <SpaceSharingPanel
+          onShare={() => Promise.resolve()}
+          canManage
+          youHost
+          discovery={{ anyone: anyone(), change: (next) => asked.push(next) }}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const toggle = screen.getByRole('switch', {
+    name: 'Let anyone find this space',
+  });
+  const meaning =
+    "When this is on, people you don't know see it under Discover and can join.";
+  expect(toggle).not.toBeChecked();
+  expect(document.body.textContent).toContain(meaning);
+  fireEvent.click(toggle);
+  expect(asked).toEqual([true]);
+  const before = document.body.textContent;
+  setAnyone(true);
+  flush();
+  expect(toggle).toBeChecked();
+  expect(document.body.textContent).toBe(before);
+});
+
+test('someone who does not run the space is offered no such choice', async () => {
+  await triggerShare(() => Promise.resolve());
+  expect(screen.queryByTestId(Handles.spaceLetAnyoneFind)).toBeNull();
 });

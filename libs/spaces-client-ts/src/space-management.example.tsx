@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import {
   SPACE_SETTINGS_HOME,
   type SpaceManagementPage,
@@ -16,6 +16,7 @@ import {
   type SpaceSharingPanelProps,
 } from './space-sharing-panel';
 import { HOSTED_SPACE, MEMBERS } from './spaces-story.example';
+import type { SpaceDiscovery } from './use-space-discovery';
 
 export type SharingExampleProps = SpaceSharingPanelProps & {
   readonly peopleStatus: 'loading' | 'ready';
@@ -24,7 +25,15 @@ export type SharingExampleProps = SpaceSharingPanelProps & {
   readonly viewerId?: string | undefined;
   readonly onRemovePerson: (person: SpacePerson) => void;
   readonly onClose: () => void;
+  readonly anyoneCanFind?: boolean | undefined;
 };
+
+function useDiscoveryExample(
+  initial: () => boolean = () => false
+): Accessor<SpaceDiscovery> {
+  const [anyone, change] = createSignal<boolean>(() => initial());
+  return () => ({ anyone: anyone(), change: (next) => void change(next) });
+}
 
 function accessRows(props: {
   readonly people: readonly SpacePerson[];
@@ -57,6 +66,7 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
     area: 'people',
     tab: 'people',
   });
+  const discovery = useDiscoveryExample(() => props.anyoneCanFind === true);
   return (
     <SpaceManagementView
       page={page()}
@@ -82,6 +92,7 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
               youHost={
                 props.viewerId !== undefined && props.viewerId === props.hostId
               }
+              discovery={props.canManage ? discovery() : undefined}
             />
           }
         />
@@ -100,6 +111,7 @@ export function PeopleExample(
   }
 ): JSX.Element {
   const manages = () => props.guest !== true;
+  const discovery = useDiscoveryExample();
   const settingsManager = () => props.settings === true && manages();
   const [page, navigate] = createSignal<SpaceManagementPage>(
     (): SpaceManagementPage =>
@@ -128,6 +140,7 @@ export function PeopleExample(
               <SpaceSharingPanel
                 canManage={manages()}
                 youHost={manages()}
+                discovery={manages() ? discovery() : undefined}
                 onShare={() => {
                   props.onShare?.();
                   return Promise.resolve();
