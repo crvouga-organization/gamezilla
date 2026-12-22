@@ -1,0 +1,4 @@
+{
+  "summary": "When an opponent offered a rematch on a finished multiplayer match (Pong rematch Health journey), AcceptRematchButton lacked a Supplement around 'the multiplayer' so it wrapped to 50 px vs 44 px, and the rematch-available::after spacer sat after Review while NewOpponent mounted before Review with auto flex-basis, jumping #multiplayer-open-moves 97 px right (CLS 0.0057). AcceptRematchButton now hides 'the multiplayer' visually via Supplement and both the spacer and non-board-tool result buttons share order: -1 and flex: 1 1 0 ahead of Review.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/multiplayer-rematch-connectivity.test.tsx"
+}

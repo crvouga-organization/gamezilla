@@ -1,0 +1,4 @@
+{
+  "summary": "After #3397 stretched the first-move countdown label cell, changing its wording still mutated the centered text node inside the span in place, causing Blink to report a layout shift (0.00005) on every turn switch across Connect Four, Battleship, Chess and Quoridor production Health journeys. GameCountdown now keys its visible label span on the wording so wording changes replace the element instead of shifting centered text.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/game-ui-contract.test.tsx"
+}
