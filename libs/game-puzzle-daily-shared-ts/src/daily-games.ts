@@ -7,7 +7,7 @@ export type DailyGame = {
   readonly source: 'catalogue' | 'packs';
 };
 
-type Registration = {
+export type OfferedGame = {
   readonly id: string;
   readonly puzzleContent?: Pick<PuzzleContent, 'daily'>;
   readonly turnGame?: {
@@ -18,7 +18,7 @@ type Registration = {
 };
 
 export function dailyGamesOf(
-  games: readonly Registration[]
+  games: readonly OfferedGame[]
 ): readonly DailyGame[] {
   return games.flatMap((game): readonly DailyGame[] => {
     const catalogue = game.turnGame?.capabilities.puzzles?.daily;

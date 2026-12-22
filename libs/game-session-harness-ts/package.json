@@ -26,7 +26,6 @@
     "@libs/game-menu-client-ts": "workspace:*",
     "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
     "@libs/game-puzzle-client-ts": "workspace:*",
-    "@libs/game-puzzle-daily-shared-ts": "workspace:*",
     "@libs/game-puzzle-server-ts": "workspace:*",
     "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/game-session-client-ts": "workspace:*",

@@ -1,4 +1,4 @@
-import { assertDailyPuzzles, type DailyPuzzles } from './daily-puzzles';
+import type { DailyPuzzles } from './daily-puzzles';
 
 export type PuzzleIssue = {
   readonly code: string;
@@ -198,7 +198,6 @@ export function assertPuzzleContentRegistration(
     throw new Error(`${id}: puzzle history must use snapshots`);
   if (!Number.isInteger(content.rulesVersion) || content.rulesVersion < 1)
     throw new Error(`${id}: puzzle rulesVersion must be a positive integer`);
-  if (content.daily !== undefined) assertDailyPuzzles(id, content.daily);
   assertStarterContent(id, content);
 }
 

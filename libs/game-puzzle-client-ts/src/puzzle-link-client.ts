@@ -1,4 +1,4 @@
-import type { DailyGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
+import type { OfferedGame } from '@libs/game-puzzle-daily-shared-ts/daily-games';
 import {
   DAILY_PUZZLE_DAYS_ROUTE,
   DAILY_PUZZLE_ROUTE,
@@ -11,37 +11,25 @@ import {
   deferredModule,
 } from '@pkgs/async-root-client-ts/deferred-component';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { JSX } from '@solidjs/web';
 import { createComponent } from 'solid-js';
+import type { DailyScreen } from './daily-puzzle-screens';
 
 const PUZZLE_LINK_SCREEN = deferredModule(() => import('./puzzle-link-screen'));
-const DAILY_PUZZLES_SCREEN = deferredModule(
-  () => import('./daily-puzzles-screen')
-);
-const DAILY_PUZZLE_DAYS_SCREEN = deferredModule(
-  () => import('./daily-puzzle-days-screen')
-);
-const DAILY_PUZZLE_LINK_SCREEN = deferredModule(
-  () => import('./daily-puzzle-link-screen')
-);
+const DAILY_SCREENS = deferredModule(() => import('./daily-puzzle-screens'));
 
 export type PuzzleLinkGames = {
   readonly turnGames: () => Promise<TurnGames>;
-  readonly dailyGames: () => Promise<readonly DailyGame[]>;
+  readonly games: () => Promise<readonly OfferedGame[]>;
 };
 
-type DailyScreen = (props: {
-  readonly games: readonly DailyGame[];
-}) => JSX.Element;
-
 export function createPuzzleLinkClient(source: PuzzleLinkGames) {
-  const dailyScreen = (load: () => Promise<DailyScreen>) =>
+  const daily = (screen: DailyScreen) =>
     deferredComponent(async () => {
-      const [component, games] = await Promise.all([
-        load(),
-        source.dailyGames(),
+      const [loaded, games] = await Promise.all([
+        DAILY_SCREENS.load(),
+        source.games(),
       ]);
-      return { default: () => createComponent(component, { games }) };
+      return { default: loaded.dailyPuzzleScreens(games)[screen] };
     });
   const Screen = deferredComponent(async () => {
     const [loaded, turnGames] = await Promise.all([
@@ -52,22 +40,13 @@ export function createPuzzleLinkClient(source: PuzzleLinkGames) {
       default: () => createComponent(loaded.PuzzleLinkScreen, { turnGames }),
     };
   });
-  const DailyPuzzlesScreen = dailyScreen(
-    async () => (await DAILY_PUZZLES_SCREEN.load()).DailyPuzzlesScreen
-  );
-  const DailyPuzzleDaysScreen = dailyScreen(
-    async () => (await DAILY_PUZZLE_DAYS_SCREEN.load()).DailyPuzzleDaysScreen
-  );
-  const DailyPuzzleLinkScreen = dailyScreen(
-    async () => (await DAILY_PUZZLE_LINK_SCREEN.load()).DailyPuzzleLinkScreen
-  );
   return defineSubClient({
     name: 'puzzle-link',
     routes: [
       { path: PUZZLE_LINK_ROUTE, component: Screen },
-      { path: DAILY_PUZZLES_PATH, component: DailyPuzzlesScreen },
-      { path: DAILY_PUZZLE_DAYS_ROUTE, component: DailyPuzzleDaysScreen },
-      { path: DAILY_PUZZLE_ROUTE, component: DailyPuzzleLinkScreen },
+      { path: DAILY_PUZZLES_PATH, component: daily('today') },
+      { path: DAILY_PUZZLE_DAYS_ROUTE, component: daily('days') },
+      { path: DAILY_PUZZLE_ROUTE, component: daily('day') },
     ],
   });
 }
