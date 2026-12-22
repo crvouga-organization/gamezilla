@@ -258,9 +258,10 @@ export class SimulationReplica {
     if (snapshot === null || commands === null || this.isStale()) return false;
     const sequence = commands.next(side, snapshot.acknowledged[side]);
     if (sequence === null) return false;
-    const tick = this.inputTick(snapshot, this.options.clock.now());
-    if (!this.changedAt.has(side))
-      this.changedAt.set(side, this.options.clock.now());
+    const now = this.options.clock.now();
+    const planned = this.inputTick(snapshot, now);
+    const tick = Math.max(planned, this.lastTicks.get(side) ?? 0);
+    if (!this.changedAt.has(side)) this.changedAt.set(side, now);
     return this.submit(side, { sequence, tick, value });
   }
 

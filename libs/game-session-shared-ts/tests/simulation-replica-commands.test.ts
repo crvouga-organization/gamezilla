@@ -69,6 +69,24 @@ test('each command is sent once, immediately, in order, for the tick after the r
   ]);
 });
 
+test('a command is never planned before the one sent ahead of it, even when the connection slows down', () => {
+  const { time, sent, replica, receive } = commandReplica();
+  const tickMs = 1000 / arenaSimulation.timing.tickRate;
+  const turnAtEachTick = (from: number, to: number) => {
+    for (let tick = from; tick < to; tick++) {
+      receive(tick, { acknowledged: { white: sent.length } });
+      replica.control('white', { round: 1, turn: 'left' });
+      time.clock.advance(tickMs);
+    }
+  };
+  turnAtEachTick(1, 40);
+  time.clock.advance(210);
+  turnAtEachTick(40, 80);
+  const planned = sent.map(({ tick }) => tick);
+  expect(planned).toHaveLength(79);
+  expect(planned).toEqual(planned.toSorted((a, b) => a - b));
+});
+
 test('outstanding commands are bounded until the authority answers them', () => {
   const { sent, replica, receive } = commandReplica();
   receive(1);
