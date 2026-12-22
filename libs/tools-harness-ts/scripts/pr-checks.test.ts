@@ -11,6 +11,7 @@ import {
   objectOf,
   recordOf,
 } from './checked-shape';
+import { runScope } from './factory-scope-fixture';
 import { fieldOf, parseWorkflowYaml } from './workflow-yaml';
 
 const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
@@ -221,4 +222,14 @@ test('every workflow that runs on a pull request reports to the verdict', () => 
   expect(gate.on.workflow_run.workflows.toSorted()).toEqual(
     names.map(String).toSorted()
   );
+});
+
+test('factory-scope accepts the workflow_run verdict workflow', () => {
+  const proposed = readFileSync(join(WORKFLOWS, 'pr-checks.yml'), 'utf8');
+  expect(
+    runScope({
+      files: [{ filename: '.github/workflows/pr-checks.yml' }],
+      proposed,
+    })
+  ).toBe(0);
 });

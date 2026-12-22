@@ -22,10 +22,11 @@ jobs:
         with:
           script: |
             const finished = context.payload.workflow_run;
-            const required = {
-              pull_request: '.github/workflows/verify-pr.yml',
-              merge_group: '.github/workflows/verify-merge-queue.yml'
-            }[finished.event];
+            const required = finished.event === 'pull_request'
+              ? '.github/workflows/verify-pr.yml'
+              : finished.event === 'merge_group'
+                ? '.github/workflows/verify-merge-queue.yml'
+                : undefined;
             if (!required) return;
             const listed = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
               ...context.repo, head_sha: finished.head_sha, event: finished.event, per_page: 100
