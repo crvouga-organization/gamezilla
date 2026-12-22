@@ -9,7 +9,6 @@ import {
   gameSessionDrawReason,
   gameSessionWinner,
 } from '@libs/game-session-client-ts/game-frame-result';
-import { FrameWatchingView } from '@libs/game-session-client-ts/game-frame-status-view';
 import {
   frameTable,
   sameTable,
@@ -155,21 +154,6 @@ function activeGame(): GameSession {
 }
 
 describe('watching a game', () => {
-  test('someone without a seat in a game under way is told they are watching', () => {
-    themed(() => <FrameWatchingView phase="active" viewerSide={null} />);
-    expect(screen.getByText("You're watching")).toBeInTheDocument();
-  });
-
-  test('a player, or a game not under way, shows no watching footer', () => {
-    const view = themed(() => (
-      <>
-        <FrameWatchingView phase="active" viewerSide="white" />
-        <FrameWatchingView phase="configuring" viewerSide={null} />
-      </>
-    ));
-    expect(view.container.textContent).toBe('');
-  });
-
   test('the people seated at the game never count as watching', () => {
     const game: GameSession = {
       ...activeGame(),

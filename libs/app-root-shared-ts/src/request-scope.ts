@@ -22,6 +22,7 @@ export type ApiRequestAsyncStore = {
   readonly createId: CreateId;
   readonly pubsub?: PubSub | undefined;
   readonly afterResponse?: ((work: () => Promise<void>) => void) | undefined;
+  readonly openFreshSqlClient?: (() => Promise<SqlClient>) | undefined;
 };
 
 export const apiRequestAsyncLocalStorage =

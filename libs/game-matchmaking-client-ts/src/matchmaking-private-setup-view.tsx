@@ -1,7 +1,4 @@
-import {
-  PendingPlayfield,
-  PlaySession,
-} from '@pkgs/game-ui-client-ts/game-activity';
+import { PlaySession } from '@pkgs/game-ui-client-ts/game-activity';
 import type { JSX } from '@solidjs/web';
 import type {
   MatchmakingScreenViewProps,
@@ -26,7 +23,7 @@ export function MatchmakingPrivateSetupView(
     /** The person's own setup, its commands and who is ready. */
     readonly setup: MatchmakingScreenViewProps['setup'];
     /** The seats around the board. */
-    readonly board: MultiplayerBoardSlot | undefined;
+    readonly board: MultiplayerBoardSlot;
     /** The line that says who is still getting ready. */
     readonly status: JSX.Element;
     readonly game: MultiplayerGameView;
@@ -55,9 +52,7 @@ export function MatchmakingPrivateSetupView(
           </>
         }
       >
-        {props.board?.({ setup: props.setup?.board }) ?? (
-          <PendingPlayfield preparation={props.setup?.board} />
-        )}
+        {props.board({ setup: props.setup?.board })}
       </PlaySession>
     </MultiplayerStagePlace>
   );

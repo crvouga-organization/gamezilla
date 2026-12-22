@@ -404,6 +404,7 @@ function buildRequestStore(args: {
     createId: options.createId,
     ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
     ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
+    openFreshSqlClient: () => openRequestSqlClient(options, { connections: 1 }),
   };
 }
 

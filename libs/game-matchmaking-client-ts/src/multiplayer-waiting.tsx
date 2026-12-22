@@ -2,10 +2,7 @@ import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-t
 import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import {
-  type GameSearchStatItem,
-  OpponentSearch,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import type { GameSearchStatItem } from '@pkgs/game-ui-client-ts/game-subject';
 import { MatchSeeker } from '@pkgs/game-ui-client-ts/participants';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -359,49 +356,5 @@ export function MultiplayerSearchOutlook(props: {
         </Trans>
       </Show>
     </Narrative>
-  );
-}
-
-/**
- * A waiting search, on the board's place: its state (`Searching…`, what is
- * sought, how long, and the live rating range) over the person's seat with
- * their rating and the clock they chose.
- */
-export function MultiplayerWaiting(props: {
-  readonly search: MultiplayerSearchView;
-  /** The person's own seat; the wait names no one without it. */
-  readonly you?: MultiplayerSearchYou | undefined;
-  /**
-   * No connection: the stage says the search waits for it and resumes by
-   * itself, with a still mark in place of the spinner.
-   */
-  readonly offline?: boolean | undefined;
-}): JSX.Element {
-  const offline = (): boolean => props.offline === true;
-  return (
-    <OpponentSearch
-      gameId={props.search.gameId}
-      state={offline() ? 'offline' : 'waiting'}
-      seat={
-        <Show when={props.you}>
-          {(you) => (
-            <SearchSeat
-              you={you()}
-              timeControl={props.search.timeControl}
-              rating={props.search.rating}
-            />
-          )}
-        </Show>
-      }
-      description={
-        <WaitingDescriptionSlot search={props.search} offline={offline()} />
-      }
-      elapsed={<WaitingElapsed search={props.search} offline={offline()} />}
-      detail={
-        <Show when={props.search.range}>
-          {(range) => <WaitingRange range={range()} />}
-        </Show>
-      }
-    />
   );
 }

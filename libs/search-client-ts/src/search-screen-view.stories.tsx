@@ -9,6 +9,7 @@ import {
   StoryUserRow,
   storyResult,
 } from './search-screen-view.example';
+import { SearchUserResultRow } from './search-user-result-row';
 
 const RESULTS = [
   storyResult('10', 'jordan'),
@@ -132,6 +133,24 @@ export const Results: Story = {
       requests={<StoryRequestsEntry />}
     />
   ),
+};
+
+/** An app without friends: each person found is their face and username alone. */
+export const ResultsWithoutFriends: Story = {
+  args: {
+    query: 'jor',
+    search: { ...IDLE, results: RESULTS },
+    renderUserRow: (user, query) => (
+      <SearchUserResultRow user={user} query={query} />
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('@jordana')).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Add friend' })
+    ).toBeNull();
+  },
 };
 
 /** Nobody matched: a short heading and a next step, with the query still editable. */

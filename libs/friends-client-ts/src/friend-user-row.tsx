@@ -10,12 +10,12 @@ import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { MatchedParticipant } from '@pkgs/ui-semantic-client-ts/semantic-profile';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 
 export type FriendUserRowProps = {
   readonly profile: FriendProfile;
-  readonly onPress?: (() => void) | undefined;
+  readonly onPress: () => void;
   readonly trailing?: JSX.Element;
   /**
    * A status under the name, such as a request that is out: it reads as a
@@ -76,30 +76,14 @@ export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
     return testid === undefined ? undefined : { testid };
   };
   return (
-    <Show
-      when={props.onPress}
-      fallback={
-        <Entry
-          behavior="read"
-          title={title()}
-          description={props.subtitle}
-          identity={identity()}
-          secondaryAction={props.trailing}
-          dataSet={tracking()}
-        />
-      }
-    >
-      {(onPress) => (
-        <Entry
-          behavior="open"
-          run={() => onPress()()}
-          title={title()}
-          description={props.subtitle}
-          identity={identity()}
-          secondaryAction={props.trailing}
-          pressDataSet={tracking()}
-        />
-      )}
-    </Show>
+    <Entry
+      behavior="open"
+      run={() => props.onPress()}
+      title={title()}
+      description={props.subtitle}
+      identity={identity()}
+      secondaryAction={props.trailing}
+      pressDataSet={tracking()}
+    />
   );
 }
