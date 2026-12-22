@@ -311,18 +311,20 @@ export class MultiplayerGameRepository {
     const now = standInSides(game);
     const left = now.filter((side) => !was.includes(side));
     const returned = was.filter((side) => !now.includes(side));
-    await changeAvailabilities(this.tx, {
-      ownerIds: ended
-        ? stayedPeople(before)
-        : left.map((side) => multiplayerOwner(game, side)),
-      available: true,
-      nowMs,
-    });
-    await changeAvailabilities(this.tx, {
-      ownerIds: returned.map((side) => multiplayerOwner(game, side)),
-      available: false,
-      nowMs,
-    });
+    await Promise.all([
+      changeAvailabilities(this.tx, {
+        ownerIds: ended
+          ? stayedPeople(before)
+          : left.map((side) => multiplayerOwner(game, side)),
+        available: true,
+        nowMs,
+      }),
+      changeAvailabilities(this.tx, {
+        ownerIds: returned.map((side) => multiplayerOwner(game, side)),
+        available: false,
+        nowMs,
+      }),
+    ]);
   }
 
   async readReceipt(

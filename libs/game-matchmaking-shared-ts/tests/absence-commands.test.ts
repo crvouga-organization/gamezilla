@@ -40,10 +40,12 @@ import {
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { countingRules } from './counting-rules';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
+import { sealedTx } from './sealed-tx';
 
 const TURN_SECONDS = 30;
 const TURN_MS = TURN_SECONDS * 1_000 + TURN_GRACE_MS;
@@ -212,6 +214,47 @@ test('playing on your own turn takes the seat back in the same press', async () 
     turn: 'bob',
     stand_ins: null,
   });
+});
+
+// regression: seat-back-saved-but-never-shown
+test.each([
+  [
+    'asking for it',
+    (ctx: MutationCtx) => takeSeatBackMutation.run(ctx, asked('return')),
+  ],
+  [
+    'playing a card',
+    (ctx: MutationCtx) =>
+      playMultiplayerMoveMutation.run(ctx, {
+        ...asked('return'),
+        revision: 4,
+        uci: 'step',
+      }),
+  ],
+])(
+  'taking a seat back by %s writes everything before the save commits',
+  async (_way, takeBack) => {
+    await startTable();
+    await roundPlayed();
+    await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+    const { env } = at(START_MS + 5_500);
+    const { tx, sealed } = sealedTx(db(), env);
+    await takeBack({ tx, env });
+    expect(sealed()).toBe(true);
+    expect(await saved()).toMatchObject({ stand_ins: null });
+    expect(await free(ME)).toBe(false);
+  }
+);
+
+test('a missed turn hands the seat over before the save commits', async () => {
+  await startTable();
+  await roundPlayed();
+  const { env } = at(START_MS + TURN_MS);
+  const { tx, sealed } = sealedTx(db(), env);
+  await settleMultiplayerClockMutation.run({ tx, env }, asked('settle'));
+  expect(sealed()).toBe(true);
+  expect(await saved()).toMatchObject({ revision: 5, stand_ins: 'white' });
+  expect(await free(ME)).toBe(true);
 });
 
 test('someone already in another game cannot take their old seat back', async () => {
