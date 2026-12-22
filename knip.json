@@ -2,10 +2,7 @@
   "ignoreIssues": {
     "**/*.stories.{ts,tsx}": ["exports"],
     "apps/review-harness-ts/types/*.d.ts": ["exports"],
-    "apps/review-harness-ts/vite.config.mts": ["exports"],
-    "libs/tools-harness-ts/scripts/factory-merge-lane.ts": ["exports", "types"],
-    "pkgs/experience-coverage-harness-ts/src/ux-probe.ts": ["exports"],
-    "pkgs/room-adapter-durable-object-shared-ts/src/storage.ts": ["types"]
+    "apps/review-harness-ts/vite.config.mts": ["exports"]
   },
   "workspaces": {
     "apps/harness-ts": {
@@ -21,19 +18,12 @@
       "entry": [
         "scripts/isolated-browser-stack.ts",
         "tests/steps/index.ts",
-        "tests/steps/release-index.ts",
-        "tests/openslo/*.binding.ts"
+        "tests/steps/release-index.ts"
       ]
     },
     "apps/review-harness-ts": {
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
-    },
-    "libs/billing-harness-ts": {
-      "entry": ["tests/dmn/*.binding.ts"]
-    },
-    "libs/chess-root-harness-ts": {
-      "entry": ["tests/steps/*.steps.ts"]
     },
     "libs/friends-harness-ts": {
       "entry": ["tests/dmn/*.binding.ts"]
