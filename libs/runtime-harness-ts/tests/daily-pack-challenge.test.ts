@@ -9,9 +9,11 @@ import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { seedPlatformPacks } from '@libs/runtime-server-ts/seed-platform-packs';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { openHarness } from './open-app-harness';
 
 const reachDailyPuzzles = defineAction({
@@ -19,6 +21,16 @@ const reachDailyPuzzles = defineAction({
   act: (s: ProductHarness) => {
     s.session.scheduler.clock.set(Date.UTC(2026, 11, 22, 12));
   },
+});
+
+const deployPuzzlePacks = defineAction({
+  name: 'deployPuzzlePacks',
+  act: (s: ProductHarness) =>
+    seedPlatformPacks({
+      sqlClient: s.harness.serverSql.sqlClient,
+      logger: createNoopLogger(),
+      clock: s.harness.clock,
+    }),
 });
 
 async function solveSokoban(
@@ -49,6 +61,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await using s = await openHarness();
     const actor = 'alice';
     await s.apply(reachDailyPuzzles);
+    await s.apply(deployPuzzlePacks);
     await s.apply(signInWithGoogle, actor);
     await s.apply(startSpace, actor);
     await s.apply(pickGame, actor, gameId);
@@ -86,7 +99,9 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await ui.get('game-result-close').tap();
     await s.apply(goBackInGame, actor);
     await daily.expect.text('Play again');
-    expect(await ui.get('content-daily-challenge').text()).toContain('stars');
+    expect(await ui.get('content-daily-challenge').text()).toContain(
+      `1 star · ${String(puzzle.witness.length)} moves`
+    );
     await daily.tap();
     await board.expect.visible();
     expect(await board.attribute('data-sourceid')).toBe(sourceId);
