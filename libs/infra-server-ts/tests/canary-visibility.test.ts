@@ -169,3 +169,63 @@ for (const [fault, response] of [
     expect(w.live()).toBe(REQUEST.previous);
   });
 }
+
+function fullSwitchPropagation(
+  respond: (elapsedMs: number, init: RequestInit) => Response
+) {
+  const w = world({ relation: 'ahead' });
+  let clock = 0;
+  let fullAt: number | undefined;
+  const sleep = async (ms: number) => {
+    clock += ms;
+  };
+  const ports: PromotePorts = {
+    ...w.ports,
+    sleep,
+    now: () => clock,
+    probe: async (url, timeoutMs, headers) => {
+      if (w.posts.length === 2 && fullAt === undefined) fullAt = clock;
+      if (headers || !url.includes(MANIFEST_PATH)) return true;
+      return healthy(url, timeoutMs, headers, {
+        send: async (_url, init) => {
+          clock += 100;
+          return respond(clock - (fullAt ?? clock), init);
+        },
+        report: () => undefined,
+        now: () => clock,
+        sleep,
+      });
+    },
+  };
+  const manifest = sha256(releaseManifest(REQUEST.commit));
+  return { w, run: () => promote(ports, { ...REQUEST, manifest }) };
+}
+
+test('full traffic smoke check waits through 24 seconds of stale manifests on fresh connections', async () => {
+  const connections: (string | null)[] = [];
+  const { w, run } = fullSwitchPropagation((elapsed, init) => {
+    connections.push(new Headers(init.headers).get('connection'));
+    return new Response(
+      releaseManifest(elapsed < 24_000 ? 'c'.repeat(40) : REQUEST.commit)
+    );
+  });
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+  expect(connections.length).toBeGreaterThan(5);
+  expect(connections.every((value) => value === 'close')).toBe(true);
+});
+
+for (const [fault, response] of [
+  [
+    'keeps serving the old release',
+    () => new Response(releaseManifest('c'.repeat(40))),
+  ],
+  ['answers with an error', () => new Response('', { status: 500 })],
+] as const) {
+  test(`full traffic smoke check still rolls back when production ${fault}`, async () => {
+    const { w, run } = fullSwitchPropagation(response);
+    await expect(run()).rejects.toThrow('failed its smoke check');
+    expect(w.posts).toHaveLength(3);
+    expect(w.live()).toBe(REQUEST.previous);
+  });
+}
