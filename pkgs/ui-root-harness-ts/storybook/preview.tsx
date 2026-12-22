@@ -24,7 +24,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createEffect, onCleanup, Show } from 'solid-js';
 import { addons } from 'storybook/preview-api';
-import { fn } from 'storybook/test';
+import { configure, fn } from 'storybook/test';
 import { createJSXDecorator, type Preview } from 'storybook-solidjs-vite';
 import { applyDecorators as applySolidDecorators } from 'storybook-solidjs-vite/renderer/solid-next';
 import { createStoryAudioPort, createStoryLiveClock } from './story-audio';
@@ -36,6 +36,7 @@ import { untrackedStory } from './untracked-story';
 
 globalI18n.setMessagesCompiler(compileMessage);
 globalI18n.loadAndActivate({ locale: 'en', messages: {} });
+configure({ defaultIgnore: 'script, style, [data-ui-sdk-announcer]' });
 
 function createStoryRouter(): ScenarioRouter {
   return {
