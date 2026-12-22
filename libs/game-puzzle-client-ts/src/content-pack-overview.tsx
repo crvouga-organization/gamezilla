@@ -134,25 +134,21 @@ function PackNextButton(props: {
 
 function PackWayOn(props: {
   nextPack: ContentNextPack | null;
-  onReturn: (() => void) | undefined;
+  onReturn: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
       when={props.nextPack}
       fallback={
-        <Show when={props.onReturn}>
-          {(onReturn) => (
-            <Action
-              purpose="primary"
-              scope="step"
-              label={t`More puzzles`}
-              task="advance"
-              run={() => onReturn()()}
-              dataSet={{ testid: 'content-pack-more-puzzles' }}
-            />
-          )}
-        </Show>
+        <Action
+          purpose="primary"
+          scope="step"
+          label={t`More puzzles`}
+          task="advance"
+          run={() => props.onReturn()}
+          dataSet={{ testid: 'content-pack-more-puzzles' }}
+        />
       }
     >
       {(next) => (
@@ -172,7 +168,7 @@ function PackWayOn(props: {
 function PackStanding(props: {
   pack: ContentPackProgress;
   nextPack: ContentNextPack | null;
-  onReturn: (() => void) | undefined;
+  onReturn: () => void;
   open: (revisionId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -223,65 +219,33 @@ function PackStanding(props: {
   );
 }
 
-function EmptyPack(props: { onReturn: (() => void) | undefined }): JSX.Element {
+function EmptyPack(props: { onReturn: () => void }): JSX.Element {
   const { t } = useLingui();
-  const title = () => t`This pack has no puzzles yet`;
   return (
-    <Show
-      when={props.onReturn}
-      fallback={
-        <Empty
-          scope="section"
-          subject="puzzle"
-          title={title()}
-          body={t`Its author has not added a puzzle. Go back and choose another pack.`}
-          dataSet={{ testid: 'content-pack-empty' }}
-        />
-      }
-    >
-      {(onReturn) => (
-        <Empty
-          scope="section"
-          subject="puzzle"
-          title={title()}
-          body={t`Its author has not added a puzzle.`}
-          action={{
-            label: t`Return to puzzles`,
-            onClick: () => onReturn()(),
-          }}
-          dataSet={{ testid: 'content-pack-empty' }}
-        />
-      )}
-    </Show>
+    <Empty
+      scope="section"
+      subject="puzzle"
+      title={t`This pack has no puzzles yet`}
+      body={t`Its author has not added a puzzle.`}
+      action={{
+        label: t`Return to puzzles`,
+        onClick: () => props.onReturn(),
+      }}
+      dataSet={{ testid: 'content-pack-empty' }}
+    />
   );
 }
 
-function PackUnavailable(props: {
-  onReturn: (() => void) | undefined;
-}): JSX.Element {
+function PackUnavailable(props: { onReturn: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show
-      when={props.onReturn}
-      fallback={
-        <Alert severity="error">
-          <Trans>
-            This pack is not available on this device. Reconnect and open it
-            again.
-          </Trans>
-        </Alert>
-      }
-    >
-      {(onReturn) => (
-        <ContentUnavailable
-          cause="missing"
-          scope="section"
-          title={t`This pack has not reached this device`}
-          onReturnToLibrary={onReturn()}
-          testId="content-pack-unavailable"
-        />
-      )}
-    </Show>
+    <ContentUnavailable
+      cause="missing"
+      scope="section"
+      title={t`This pack has not reached this device`}
+      onReturnToLibrary={props.onReturn}
+      testId="content-pack-unavailable"
+    />
   );
 }
 
@@ -289,7 +253,7 @@ function PackBody(props: {
   pack: ContentPackProgress;
   failure: string | null;
   nextPack: ContentNextPack | null;
-  onReturn: (() => void) | undefined;
+  onReturn: () => void;
   onRetry: () => void;
   open: (revisionId: string) => void;
 }): JSX.Element {
@@ -340,7 +304,7 @@ export type ContentPackOverviewViewProps = {
    * The way back to the puzzles, offered where the pack gives nothing to
    * play: not on this device, empty, or finished with no next pack.
    */
-  readonly onReturnToLibrary?: (() => void) | undefined;
+  readonly onReturnToLibrary: () => void;
   /** Starts or continues the puzzle `revisionId` inside this pack. */
   readonly onOpen: (revisionId: string) => void;
 };

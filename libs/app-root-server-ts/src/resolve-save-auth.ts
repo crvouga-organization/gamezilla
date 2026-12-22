@@ -283,25 +283,42 @@ function preparePopulationOwnershipPrefetch(
   db: SqlClient | undefined,
   options: ResolveSaveAuthOptions | undefined,
   authHint: SyncAppAuth | undefined
-): DirectPrefetch | undefined {
+): {
+  readonly hinted?: DirectPrefetch;
+  readonly deferredMutationLock?: () => DirectPrefetch;
+} {
   if (
     options?.prefetchPopulationOwnership !== true ||
     db === undefined ||
     !hasBearerToken(request)
   ) {
-    return undefined;
+    return {};
   }
   const kind = populationOwnershipPrefetchKind(request);
-  if (kind === null) return undefined;
+  if (kind === null) return {};
   if (authHint?.synthetic === false) {
     skipLinkedPopulationOwnershipPrefetch(db);
-    return undefined;
+    return {};
   }
   if (authHint?.synthetic === true && authHint.accountId !== null) {
-    return startHintedPopulationOwnershipPrefetch(db, authHint.accountId, kind);
+    if (kind === 'mutation') {
+      skipLinkedPopulationOwnershipPrefetch(db);
+      const accountId = authHint.accountId;
+      return {
+        deferredMutationLock: () =>
+          startHintedPopulationOwnershipPrefetch(db, accountId, kind),
+      };
+    }
+    return {
+      hinted: startHintedPopulationOwnershipPrefetch(
+        db,
+        authHint.accountId,
+        kind
+      ),
+    };
   }
   if (kind === 'mutation') enableLinkedPopulationOwnershipPrefetch(db);
-  return undefined;
+  return {};
 }
 
 function matchingPrefetch(
@@ -389,22 +406,27 @@ export async function resolveSaveAuth(
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
   prepareBillingExternalAccountsPrefetch(request, db, authHint);
+  const privacy = prepareAccountPrivacyPrefetch(request, db, options, authHint);
+  const hintedSubscriptions = prepareSubscriptionPrefetch(
+    request,
+    db,
+    needsConfig,
+    authHint
+  );
+  const populationPrefetch = preparePopulationOwnershipPrefetch(
+    request,
+    db,
+    options,
+    authHint
+  );
+  const authP = resolveSessionReplayAuth(request, db);
   const prefetches: SaveAuthPrefetches = {
-    privacy: prepareAccountPrivacyPrefetch(request, db, options, authHint),
-    hintedSubscriptions: prepareSubscriptionPrefetch(
-      request,
-      db,
-      needsConfig,
-      authHint
-    ),
-    hintedPopulationLock: preparePopulationOwnershipPrefetch(
-      request,
-      db,
-      options,
-      authHint
-    ),
+    privacy,
+    hintedSubscriptions,
+    hintedPopulationLock:
+      populationPrefetch.hinted ?? populationPrefetch.deferredMutationLock?.(),
   };
-  const auth = await resolveSessionReplayAuth(request, db);
+  const auth = await authP;
   if (config !== undefined) await config;
   rememberResolvedPrefetches(db, auth, prefetches);
   options?.authHintCache?.remember(request, auth);

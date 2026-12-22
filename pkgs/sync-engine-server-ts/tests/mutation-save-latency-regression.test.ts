@@ -298,6 +298,90 @@ test('mountMutationsRoute overlaps publishPushMessages with onCommittedMutations
   }
 });
 
+function buildFailingPublishApp(raw: SqlClient, onDrainCompleted: () => void) {
+  const clock = createHarnessClock({ startMs: Date.UTC(2026, 11, 9) });
+  const saveItem = defineMutation({
+    name: 'saveItem',
+    args: z.object({ id: z.string(), title: z.string() }),
+    async run(ctx, args) {
+      await ctx.tx.run(
+        sql`INSERT INTO items (id, title) VALUES (${args.id}, ${args.title})`
+      );
+    },
+  });
+  return createSyncApp({
+    resolveAuth: async () => ({
+      actorId: 'alice',
+      deviceId: 'dev-1',
+      accountId: 'alice',
+      isAnon: false,
+    }),
+    getSql: () => raw,
+    queries: queryRegistry([]),
+    mutations: mutationRegistry([saveItem]),
+    now: clock.clock.now,
+    createId: () => 'gen-1',
+    nextCheckpoint: () => {
+      throw new Error('checkpoint failed');
+    },
+    pubsub: {
+      publish: async () => undefined,
+      subscribe: () => () => undefined,
+      status: () => 'connected',
+      onStatus: () => () => undefined,
+      close: () => undefined,
+    },
+    rowImageFanout: true,
+    topicMap: defineTopicMap({
+      items: { topics: () => ['user:alice'] },
+    }),
+    onCommittedMutations: async () => {
+      await yieldMicrotasks(6);
+      onDrainCompleted();
+    },
+  });
+}
+
+test('notifyAfterCommit finishes onCommittedMutations even if publish work rejects first', async () => {
+  const raw = await openSyncDb();
+  let drainCompleted = false;
+  const app = buildFailingPublishApp(raw, () => {
+    drainCompleted = true;
+  });
+  try {
+    let rejected: unknown;
+    try {
+      const res = await app.request('http://test/mutations', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+        },
+        body: JSON.stringify({
+          mutations: [
+            {
+              id: 'm-publish-reject-1',
+              name: 'saveItem',
+              args: JSON.stringify({ id: 'i-2', title: 'hi' }),
+              clientId: 'c-1',
+              seq: 1,
+              createdAt: '2026-12-09T00:00:00.000Z',
+              originTraceparent: null,
+            },
+          ],
+        }),
+      });
+      if (res.status >= 500) rejected = new Error(`status ${res.status}`);
+    } catch (error) {
+      rejected = error;
+    }
+    expect(rejected).toBeDefined();
+    expect(drainCompleted).toBe(true);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
 test('notifyChannels uses publishBatch when publishing multiple topics', async () => {
   const raw = await openSyncDb();
   let singleCalls = 0;

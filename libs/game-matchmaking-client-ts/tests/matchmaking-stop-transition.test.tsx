@@ -67,6 +67,7 @@ function makeStopTransitionProps(
     ratings: [],
     game: null,
     commands: NOOP_COMMANDS,
+    board: () => null,
     confirming: null,
     manyPlayers: false,
     onConfirm: noopAsync,

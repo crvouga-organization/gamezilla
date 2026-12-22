@@ -1,6 +1,5 @@
 import {
   Entry,
-  EntryOperation,
   type EntrySubject,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
@@ -52,8 +51,6 @@ export function FrameChoiceRow(props: {
   readonly selected?: boolean | undefined;
   readonly consequence?: 'destructive' | undefined;
   readonly disabled?: boolean | undefined;
-  /** The choice opens a next step (a game, a setup): a chevron says so. */
-  readonly navigates?: boolean | undefined;
   /** What a press does, marked at the row's end (a `MenuRowActionMark`). */
   readonly mark?: JSX.Element | undefined;
   readonly operation: () => Promise<void>;
@@ -71,14 +68,7 @@ export function FrameChoiceRow(props: {
       selected={props.selected}
       consequence={props.consequence}
       control={
-        <Show
-          when={sending()}
-          fallback={
-            <Show when={props.navigates === true} fallback={props.mark}>
-              <EntryOperation operation="visit" />
-            </Show>
-          }
-        >
+        <Show when={sending()} fallback={props.mark}>
           <Loading scope="operation" />
         </Show>
       }
