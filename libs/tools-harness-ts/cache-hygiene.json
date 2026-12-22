@@ -270,8 +270,8 @@
       "reason": "repository gate: finds the step definitions of every package"
     },
     "@libs/tools-harness-ts#ci:goals": {
-      "patterns": 4,
-      "reason": "repository gate: scans every package for tests, Playwright checks and Quint models"
+      "patterns": 5,
+      "reason": "repository gate: scans every package for tests, regression cases, Playwright checks and Quint models"
     },
     "@libs/tools-harness-ts#ci:package-names": {
       "patterns": 4,

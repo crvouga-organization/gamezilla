@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@libs/exploratory-findings-server-ts#src",
-        "@libs/exploratory-self-test-harness-ts#src",
         "@libs/exploratory-testing-harness-ts#src",
         "@libs/scenario-catalog-harness-ts#src",
         "@libs/scenario-player-harness-ts#src",

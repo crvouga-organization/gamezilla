@@ -15,9 +15,7 @@
         "@libs/word-tiles-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/exploratory-testing-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
-        "@pkgs/regression-testing-harness-ts#src",
         "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src"
       ]

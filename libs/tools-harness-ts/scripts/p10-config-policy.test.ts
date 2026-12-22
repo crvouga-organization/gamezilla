@@ -390,8 +390,10 @@ test('nonliteral loading is confined to owned harness globs and two browser load
   expect(
     source.flatMap((path) => dynamicLoads(path, read(path))).sort()
   ).toEqual([
+    'libs/exploratory-self-test-harness-ts/src/mutant-pool.ts import(join(REPOSITORY, path))',
     'libs/harness-ts/src/spec-parameter-types.ts import(`./${file}`)',
     'libs/runtime-harness-ts/src/journeys.steps.ts import(`./${file}`)',
+    'libs/scenario-catalog-harness-ts/src/load-targets.ts import(join(REPOSITORY, path))',
     'pkgs/sql-client-sqlite-root-client-ts/src/impl-sqlite-wasm.ts import(href)',
     'pkgs/ui-recovery-client-ts/src/opening.ts import(/* @vite-ignore */ url)',
   ]);

@@ -11,10 +11,8 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/exploratory-testing-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/message-shared-ts#src",
-        "@pkgs/regression-testing-harness-ts#src",
         "@pkgs/room-root-harness-ts#src",
         "@pkgs/room-root-shared-ts#src"
       ]

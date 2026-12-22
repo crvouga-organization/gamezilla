@@ -7,15 +7,12 @@
         "@libs/game-session-harness-ts#src",
         "@libs/game-session-shared-ts#src",
         "@libs/games-harness-ts#src",
-        "@libs/scenario-catalog-harness-ts#src",
         "@libs/spaces-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
-        "@pkgs/exploratory-testing-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/keyword-shared-ts#src",
         "@pkgs/message-shared-ts#src",
-        "@pkgs/regression-testing-harness-ts#src",
         "@pkgs/room-root-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src"
       ]
