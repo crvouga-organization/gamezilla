@@ -96,7 +96,7 @@ What a fidelity cannot do is part of the target (`gaps`): commands it cannot per
 - **Rights**: exploring runs read-only and in a process without any token. Only the last job may write issues, and only from a validated file. Nothing here can reach production.
 - **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
 
-Every pull request runs each scenario package's `exploratory.test.ts` with a fixed seed and a fixed number of scenarios, and its `regression.test.ts`.
+A pull request runs, for every scenario package it reaches, `regression.test.ts` and a bounded exploration: `exploratory*.test.ts`, with a fixed seed and a fixed number of scenarios. Both belong in the `test` script, because a pull request runs nothing else of a package (lint enforces it), and a failure blocks the merge. `test:contract:<n>` holds the planted defects and runs every night.
 
 ## A finding, from discovery to proof
 
@@ -170,7 +170,7 @@ At most 5 new issues per run, 2 per target and 20 open ones. More findings wait 
 
 ## Testing the testing
 
-- Every invariant has a planted defect in the `*-defects.ts` of its package. A pull request fails when exploration no longer finds it, or when the correct product fails.
+- Every invariant has a planted defect in the `*-defects.ts` of its package. The nightly gate fails when exploration no longer finds it.
 - `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. Nothing is written to a file.
 - The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: the factory skips them and no figure counts them.
 

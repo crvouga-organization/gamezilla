@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { PR_TASKS } from './ci-stage';
 import { MAX_CONTRACT_PARTS } from './spec-constants';
 import { testScriptViolations } from './test-scripts';
 
@@ -284,4 +285,31 @@ test('each scheduled shard runs a different part of exactly the same suite', () 
       'Unit shards'
     );
   }
+});
+
+test('a pull request runs every exploratory and regression suite', () => {
+  const suites = [
+    'tests/exploratory.test.ts',
+    'tests/exploratory-1.test.ts',
+    'tests/sync-exploratory.test.ts',
+    'tests/regression.test.ts',
+  ];
+  const night = (file: string) =>
+    testScriptViolations({
+      scripts: { 'test:contract:0': `bun test ${file}` },
+      files: [file],
+    }).join();
+  for (const file of suites)
+    expect(night(file)).toContain(`${file} explores or guards the product`);
+  expect(night('tests/room-defects.test.ts')).toBe('');
+  expect(night('tests/save-latency-regression.test.ts')).toBe('');
+  const inPullRequests = PR_TASKS.filter((task) => task.startsWith('test'));
+  expect(inPullRequests).toEqual(['test', 'test:unit:1', 'test:unit:2']);
+  const shards = inPullRequests.map(
+    (name, i) =>
+      [name, `bun test --shard=${i + 1}/3 ${suites.join(' ')}`] as const
+  );
+  expect(
+    testScriptViolations({ scripts: Object.fromEntries(shards), files: suites })
+  ).toEqual([]);
 });
