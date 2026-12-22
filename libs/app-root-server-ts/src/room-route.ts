@@ -20,6 +20,7 @@ import {
 } from '@libs/sub-shared-ts/room-schema';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
@@ -266,9 +267,10 @@ async function resolveRoomActor(
 async function decideRoomGrants(
   roomGrants: ComposedSubServers['roomGrants'],
   args: { readonly topic: string; readonly actor: RoomActor },
-  db = requireRequestStore().sqlClient
+  sqlClient = requireRequestStore().sqlClient
 ): Promise<readonly string[] | null> {
   const { clock } = requireRequestStore();
+  const db = withPostgresReadBatching(sqlClient, { lanes: 1 });
   try {
     return await roomGrants({
       db,
