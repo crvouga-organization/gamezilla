@@ -120,13 +120,16 @@ export type ScreenCapture = {
   readonly keyValueRows: readonly KeyValueRowSample[];
 };
 
-export type ViolationCategory =
-  | 'layout'
-  | 'a11y'
-  | 'contrast'
-  | 'runtime'
-  | 'typography'
-  | 'structure';
+export const VIOLATION_CATEGORIES = [
+  'layout',
+  'a11y',
+  'contrast',
+  'runtime',
+  'typography',
+  'structure',
+] as const;
+
+export type ViolationCategory = (typeof VIOLATION_CATEGORIES)[number];
 
 export type Violation = {
   readonly category: ViolationCategory;

@@ -36,6 +36,7 @@ import {
   extractClipChwCrop,
   rgbBytesToClipChw,
 } from '@pkgs/ui-quality-shared-ts/preprocess';
+import { VIOLATION_CATEGORIES } from '@pkgs/ui-quality-shared-ts/types';
 import { scenarioInventory } from '../scripts/ci-size';
 import { generateUiQualityReport } from '../scripts/report-cli';
 import {
@@ -396,6 +397,21 @@ test.each([
   );
   const parsed = parseShardOutput(JSON.stringify(shard));
   expect(() => requireAccessibleStories([parsed])).toThrow(rule);
+});
+
+test('a report reads every kind of violation a shard can record', () => {
+  const violations = VIOLATION_CATEGORIES.map((category) => ({
+    category,
+    rule: `${category}-rule`,
+    target: 'Board',
+    detail: 'Recorded by a shard',
+  }));
+  const shard = fixtureShard('1/1', 1000, fixtureScore({ violations }));
+  const parsed = parseShardOutput(JSON.stringify(shard));
+  expect(parsed.results[0]?.violations).toEqual(violations);
+  expect(() =>
+    parseShardOutput(JSON.stringify(shard).replace('"a11y"', '"unknown"'))
+  ).toThrow('violation category');
 });
 
 test('a report needs one complete audit per unique scenario and shard', () => {
