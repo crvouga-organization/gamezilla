@@ -98,8 +98,7 @@ async function suggested(w: HarnessWorld, actor: string, stakes: PlayStakes) {
 
 Then(
   '{actor} sees a {word} game suggested',
-  (w, actor: string, stakes: string) =>
-    suggested(w, actor, stakesNamed(stakes))
+  (w, actor: string, stakes: string) => suggested(w, actor, stakesNamed(stakes))
 );
 Then(
   '{actor} sees the result left her rating unchanged',
