@@ -1,0 +1,4 @@
+{
+  "summary": "A member with an open payment dispute was never warned on the Plan page, and account credit in euros was shown in dollars, because the billing summary dropped both facts.",
+  "regressionTest": "libs/billing-server-ts/tests/billing-summary.test.ts"
+}

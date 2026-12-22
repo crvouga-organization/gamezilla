@@ -24,14 +24,13 @@ import {
 import { createTableChangeBus } from './table-change-bus';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
 import '@pkgs/sync-engine-shared-ts/tiger-invariants';
-import { isSqliteClosedError } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
 import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
 import { interruptedOnFailure } from './interrupted-on-failure';
 import { seedLastSyncedAt } from './last-synced';
-import { clearLocalCache, migrateLocalSchema } from './local-schema-migrate';
+import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import { createLocalSyncStatusStore } from './local-sync-status';
 import { reapplyPendingAfterWipe } from './merge';
@@ -54,6 +53,7 @@ import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
 import { SubscriptionRuntime } from './subscription-runtime';
 import type {
+  ClearLocalDataReason,
   CreateLocalSyncEngineOptions,
   SyncEngine,
 } from './sync-engine-port';
@@ -372,7 +372,7 @@ async function revokeDatabase(state: LocalEngineState): Promise<void> {
 
 async function clearState(
   state: LocalEngineState,
-  reason: 'cache' | 'revoked' | 'replaced'
+  reason: ClearLocalDataReason
 ): Promise<void> {
   if (reason === 'revoked') {
     await revokeDatabase(state);
@@ -383,14 +383,7 @@ async function clearState(
   await disconnectState(state);
   if (reason === 'replaced' && generation !== state.disconnectGeneration)
     return;
-  if (reason === 'cache') {
-    try {
-      await clearLocalCache(state.options.db, state.options.localSchema);
-    } catch (error) {
-      if (isSqliteClosedError(error)) return;
-      throw error;
-    }
-  }
+  if (reason !== 'replaced' && !(await emptyLocalCache(state, reason))) return;
   state.runtime.reset();
   state.watches.clearWarm();
   state.bus.emit([
@@ -400,7 +393,7 @@ async function clearState(
   ]);
   await reapplyPendingAfterWipe(
     mergeDeps(state),
-    reason === 'cache' ? 'marked' : 'all'
+    reason === 'replaced' ? 'all' : 'marked'
   );
   if (reconnect && generation === state.disconnectGeneration)
     await connectState(state);

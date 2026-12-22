@@ -529,7 +529,10 @@ function ColumnButton(props: ColumnButtonProps): JSX.Element {
         props.focus(props.column, focusVisible(event.currentTarget))
       }
       onBlur={() => props.focus(null)}
-      onKeyDown={(event) => props.navigate(event, props.column)}
+      onKeyDown={(event) => {
+        if (event.repeat && event.key === 'Enter') event.preventDefault();
+        props.navigate(event, props.column);
+      }}
       onClick={() => props.drop(props.column)}
     >
       <ColumnFill

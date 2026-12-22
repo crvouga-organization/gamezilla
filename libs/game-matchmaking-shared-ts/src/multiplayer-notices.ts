@@ -95,6 +95,14 @@ function resultFor(
   return game.outcome === side ? 'won' : 'lost';
 }
 
+function opponentFor(game: NoticeFields, userId: string): string {
+  const winner = multiplayerSides(game).find((side) => side === game.outcome);
+  const winnerId =
+    winner === undefined ? userId : multiplayerOwner(game, winner);
+  if (winnerId !== userId) return winnerId;
+  return multiplayerPeople(game).find((id) => id !== userId) ?? '';
+}
+
 export function multiplayerNotices(
   game: NoticeFields
 ): readonly MultiplayerNoticePerson[] {
@@ -114,11 +122,7 @@ export function multiplayerNotices(
   });
   return multiplayerSides(game).map((side) => {
     const owner = multiplayerOwner(game, side);
-    return person(
-      side,
-      owner,
-      multiplayerPeople(game).find((id) => id !== owner) ?? ''
-    );
+    return person(side, owner, opponentFor(game, owner));
   });
 }
 

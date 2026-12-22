@@ -188,15 +188,18 @@ type HistoryCursor = {
   deviceBack: (() => void) | undefined;
   depth: number;
   buffered: number;
-  skipBuffer: () => void;
+  moveDepth: (delta: number) => void;
 };
 
-function skipBufferOnLeave(
+function followBrowserMove(
   event: BeforeLeaveEventArgs,
   cursor: HistoryCursor
 ): void {
-  if (event.to === -1 && cursor.depth > 0 && cursor.buffered === cursor.depth)
-    cursor.skipBuffer();
+  if (typeof event.to !== 'number') return;
+  const leavesBuffer =
+    event.to === -1 && cursor.depth > 0 && cursor.buffered === cursor.depth;
+  cursor.moveDepth(event.to);
+  if (leavesBuffer) window.history.go(-1);
 }
 
 function leaveGuard(
@@ -216,7 +219,7 @@ function leaveGuard(
     }
   }
   if (cursor.confirmed || event.defaultPrevented || !navigation?.blocked()) {
-    skipBufferOnLeave(event, cursor);
+    followBrowserMove(event, cursor);
     return;
   }
   event.preventDefault();
@@ -333,7 +336,7 @@ function createRouterRuntime(props: AppRouterProviderProps) {
     deviceBack: undefined,
     depth: 0,
     buffered: 0,
-    skipBuffer: () => undefined,
+    moveDepth: () => undefined,
   };
   const go = createScreenGo(navigate, cursor, location);
   createEffect(
@@ -345,14 +348,11 @@ function createRouterRuntime(props: AppRouterProviderProps) {
   useBeforeLeave((event) => leaveGuard(event, cursor, navigation));
   const [canGoBack, setCanGoBack] = createSignal(false);
   const moveDepth = (delta: number): void => {
-    cursor.depth += delta;
+    cursor.depth = Math.max(0, cursor.depth + delta);
     if (cursor.depth < cursor.buffered) cursor.buffered = 0;
     setCanGoBack(cursor.depth > 0);
   };
-  cursor.skipBuffer = () => {
-    moveDepth(-2);
-    window.history.go(-1);
-  };
+  cursor.moveDepth = moveDepth;
   const scrollMemory = createScrollMemory(REMEMBERED_SCREEN_SCROLLS);
   const router = createAppRouter({
     location,

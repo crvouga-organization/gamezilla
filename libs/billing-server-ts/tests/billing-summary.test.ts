@@ -368,3 +368,26 @@ test('startup batch shares billing_subscriptions and auth_external_accounts read
     },
   });
 });
+
+// regression: payment-dispute-warning-never-shown
+test('a member with an open payment dispute is told about it, in the currency they pay', async () => {
+  const args = { reading: LIVE, linked: true, stored: 'active' };
+  const { db, time, providers, external } = await seeded(args);
+  const disputedAt = '2026-12-01T10:00:00.000Z';
+  await db.run(
+    sql`UPDATE billing_subscriptions SET disputed_at = ${disputedAt}, currency = ${'eur'}, credit_cents = ${500}`
+  );
+  const result = await ask({ db, time, providers, external, auth: ACCOUNT });
+  expect(result).toMatchObject({
+    status: 'ok',
+    result: {
+      value: {
+        membership: {
+          currency: 'eur',
+          credit_cents: 500,
+          disputed_at: disputedAt,
+        },
+      },
+    },
+  });
+});

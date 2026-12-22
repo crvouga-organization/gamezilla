@@ -205,7 +205,7 @@ function ProgressList(props: { options: Options }) {
       .sort((a, b) => {
         assert.positiveInteger(a.attempts, 'tactic attempts must be positive');
         assert.positiveInteger(b.attempts, 'tactic attempts must be positive');
-        return a.clean / b.attempts - b.clean / a.attempts;
+        return a.clean / a.attempts - b.clean / b.attempts;
       })
   );
   return (

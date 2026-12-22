@@ -208,6 +208,41 @@ test('applyMembershipChange persists and preserves price and dispute columns', a
   expect(await readStoredPriceAndDispute(db, 'stub:sub_1')).toEqual(expected);
 });
 
+// regression: won-dispute-warning-never-clears
+test('a dispute settled for the shop clears the open dispute', async () => {
+  const db = await dbs.open();
+  await offerBilling(db, true);
+  const time = createHarnessClock({ startMs: NOW });
+  const change: MembershipChange = {
+    provider: 'stub',
+    customerId: 'cus_1',
+    subscriptionId: 'sub_1',
+    offerPriceKey: 'subscription_yearly',
+    membership: {
+      status: 'active',
+      periodEndMs: NOW + 86_400_000,
+      endsAtPeriodEnd: false,
+    },
+  };
+  const disputedAfter = async (
+    patch: Pick<MembershipChange, 'disputedAtMs'>,
+    readAtMs: number
+  ) => {
+    await applyMembershipChange({
+      sql: db,
+      clock: time.clock,
+      accountId: 'acc_1',
+      change: { ...change, ...patch },
+      readAtMs,
+    });
+    return (await readStoredPriceAndDispute(db, 'stub:sub_1'))?.disputed_at;
+  };
+  const opened = new Date(NOW).toISOString();
+  expect(await disputedAfter({ disputedAtMs: NOW }, NOW)).toBe(opened);
+  expect(await disputedAfter({}, NOW + 1000)).toBe(opened);
+  expect(await disputedAfter({ disputedAtMs: null }, NOW + 2000)).toBeNull();
+});
+
 test('applyMembershipChange defaults new columns to null when omitted', async () => {
   const db = await dbs.open();
   const time = createHarnessClock({ startMs: NOW });

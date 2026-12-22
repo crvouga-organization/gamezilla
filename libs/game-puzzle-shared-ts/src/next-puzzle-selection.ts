@@ -308,6 +308,17 @@ export function buildPuzzlePoolArrivalReadSql(args: {
   `;
 }
 
+const PUZZLE_PICK_VARIETY = 10;
+
+function nearestPuzzles(
+  rows: readonly PuzzleCandidateRow[],
+  rating: number
+): readonly PuzzleCandidateRow[] {
+  return [...rows]
+    .sort((a, b) => Math.abs(a.rating - rating) - Math.abs(b.rating - rating))
+    .slice(0, PUZZLE_PICK_VARIETY);
+}
+
 export function pickPuzzleIdFromPool(args: {
   rows: readonly PuzzleCandidateRow[];
   rating: number;
@@ -319,7 +330,10 @@ export function pickPuzzleIdFromPool(args: {
   const inBand = rows.filter(
     (r) => Math.abs(r.rating - rating) <= preferredBand
   );
-  const pool = inBand.length > 0 ? inBand : rows;
+  const pool =
+    inBand.length >= PUZZLE_PICK_VARIETY
+      ? inBand
+      : nearestPuzzles(rows, rating);
   assert.positiveInteger(
     pool.length,
     'puzzle candidate pool must be non-empty'
@@ -365,6 +379,7 @@ export function pickNextPuzzle(args: {
   readonly exhausted: readonly PuzzleExhaustedCandidateRow[];
   readonly rating: number;
   readonly seed: string;
+  readonly servesPlayed?: boolean;
 }): PuzzlePick {
   const { rating, seed } = args;
   if (args.banded.rows.length > 0) {
@@ -376,6 +391,17 @@ export function pickNextPuzzle(args: {
         seed,
       }),
       source: 'unseen',
+    };
+  }
+  if (args.servesPlayed === true && args.fallback.rows.length > 0) {
+    return {
+      puzzleId: pickPuzzleIdFromPool({
+        rows: args.fallback.rows,
+        rating,
+        preferredBand: 0,
+        seed,
+      }),
+      source: 'widened',
     };
   }
   const nearest = args.fallback.rows[0];
