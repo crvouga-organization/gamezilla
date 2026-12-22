@@ -29,6 +29,7 @@ import { AcknowledgedLogExporter } from '@pkgs/observability-runtime-shared-ts/a
 import { acknowledgedMetricExporter } from '@pkgs/observability-runtime-shared-ts/acknowledged-metric-exporter';
 import { TelemetryOutbox } from '@pkgs/observability-runtime-shared-ts/telemetry-outbox';
 import type { BrowserObservabilityArgs } from './browser-observability-args';
+import { BROWSER_TRACE_SAMPLE_RATIO } from './browser-trace-sample-ratio';
 import { createOfflineHttp } from './offline-network-http';
 import { installBrowserPerformanceTelemetry } from './wall';
 
@@ -136,6 +137,7 @@ function openTelemetry(
     serviceVersion: APP_VERSION,
     environment: UNSTATED_ENVIRONMENT,
     buildSha,
+    traceSampleRatio: BROWSER_TRACE_SAMPLE_RATIO,
     identity: browserObservabilityIdentity,
     document,
     exporter: createHttpSpanExporter({ url: tracesUrl, http }),

@@ -1,4 +1,5 @@
 import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
+import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 
 export const ROOM_SERVICE_NAME = serviceName('room-server');
@@ -43,4 +44,26 @@ export function deployedMetricsAggregate(
   if (collector(env, env.OBSERVABILITY_METRICS_URL) === undefined)
     return undefined;
   return env.PUBSUB_HUB;
+}
+
+const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
+
+type ProtectionEnv = Pick<ApiWorkerEnv, 'DEPLOYMENT_PROTECTION'>;
+
+export function traceSampleRatioForEnv(env: ProtectionEnv): number {
+  return readDeploymentProtection(env) === 'production'
+    ? PRODUCTION_TRACE_SAMPLE_RATIO
+    : 1;
+}
+
+export function flushesTogether(env: ProtectionEnv): boolean {
+  return readDeploymentProtection(env) === 'production';
+}
+
+export function telemetryIsDisabled(env: ApiWorkerEnv): boolean {
+  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
+  return (
+    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
+    (collectorUrl === undefined && !isDeployed(env))
+  );
 }

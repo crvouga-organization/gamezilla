@@ -74,7 +74,7 @@ import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
+import { observedWaitUntil } from '@pkgs/observability-root-server-ts/observe-background-work';
 import {
   extractRequestContext,
   injectRequestHeaders,
@@ -400,8 +400,7 @@ function observedExecutionContext(
   telemetry: WorkerTelemetryRuntime
 ): ExecutionContext {
   return {
-    waitUntil: (work) =>
-      ctx.waitUntil(observeBackgroundWork(work, telemetry.forceFlush)),
+    waitUntil: observedWaitUntil(ctx.waitUntil.bind(ctx), telemetry.flushWith),
     passThroughOnException: () => ctx.passThroughOnException(),
   };
 }

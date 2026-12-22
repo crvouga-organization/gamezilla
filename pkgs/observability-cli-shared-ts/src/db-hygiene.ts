@@ -1,6 +1,15 @@
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
-import { evaluateIndexHygiene, type IndexHygieneRow } from './db-index-hygiene';
+import {
+  describeStorage,
+  evaluateHotSeqScans,
+  evaluateIndexHygiene,
+  evaluateStorage,
+  evaluateUnusedIndexes,
+  type IndexHygieneRow,
+  num,
+  type StorageHygieneRow,
+} from './db-physical-hygiene';
 
 type StatementHygieneRow = {
   readonly query_id: string;
@@ -33,6 +42,7 @@ export type DbHygieneSnapshot = {
   readonly indexes: readonly IndexHygieneRow[];
   readonly indexUsage: readonly IndexUsageHygieneRow[];
   readonly tableScans: readonly TableScanHygieneRow[];
+  readonly storage: readonly StorageHygieneRow[];
 };
 
 type DbHygieneFindingKind =
@@ -43,7 +53,8 @@ type DbHygieneFindingKind =
   | 'invalid_index'
   | 'redundant_index'
   | 'unused_large_index'
-  | 'excessive_seq_scan';
+  | 'excessive_seq_scan'
+  | 'storage_near_plan_limit';
 
 export type DbHygieneFinding = {
   readonly kind: DbHygieneFindingKind;
@@ -60,10 +71,11 @@ type DbHygieneReport = {
     readonly catalogShare: number;
     readonly indexCount: number;
     readonly tableCount: number;
+    readonly storage: string;
   };
 };
 
-type DbHygieneThresholds = {
+export type DbHygieneThresholds = {
   readonly minTotalExecMsForShare: number;
   readonly minCatalogExecMs: number;
   readonly maxCatalogTimeShare: number;
@@ -106,11 +118,6 @@ const HYGIENE_SELF_RE =
 const DDL_OR_CONTROL_RE =
   /^\s*(?:CREATE|ALTER|DROP|VACUUM|ANALYZE|REINDEX|CLUSTER|TRUNCATE|COPY|BEGIN|COMMIT|ROLLBACK|SET|SHOW|RESET|DISCARD|DEALLOCATE|CHECKPOINT|GRANT|REVOKE)\b/i;
 const LOCK_QUERY_RE = /\bpg_advisory_(?:xact_)?lock\b/i;
-
-function num(value: number | string | null | undefined): number {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
 
 function compactSql(text: string): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, 140);
@@ -221,60 +228,6 @@ function checkAppStatementHotspots(
   }
 }
 
-function totalSchemaScans(snapshot: DbHygieneSnapshot): number {
-  let total = 0;
-  for (const row of snapshot.indexUsage) total += num(row.idx_scan);
-  for (const row of snapshot.tableScans) {
-    total += num(row.seq_scan) + num(row.idx_scan);
-  }
-  return total;
-}
-
-function evaluateUnusedIndexes(
-  snapshot: DbHygieneSnapshot,
-  thresholds: DbHygieneThresholds,
-  findings: DbHygieneFinding[]
-): void {
-  if (totalSchemaScans(snapshot) < thresholds.minActivityScansForUnusedCheck) {
-    return;
-  }
-  for (const row of snapshot.indexUsage) {
-    const scans = num(row.idx_scan);
-    const bytes = num(row.index_bytes);
-    if (scans !== 0 || bytes < thresholds.minUnusedIndexBytes) continue;
-    const mb = (bytes / (1024 * 1024)).toFixed(1);
-    findings.push({
-      kind: 'unused_large_index',
-      summary: `Unused non-unique index ${row.index_name} on ${row.table_name} (${mb} MiB, 0 scans)`,
-      remediation: `Verify whether ${row.index_name} is still required; if not, retire it to reduce write amplification and memory pressure.`,
-    });
-  }
-}
-
-function evaluateHotSeqScans(
-  tableScans: readonly TableScanHygieneRow[],
-  thresholds: DbHygieneThresholds,
-  findings: DbHygieneFinding[]
-): void {
-  for (const row of tableScans) {
-    const live = num(row.n_live_tup);
-    const seq = num(row.seq_scan);
-    const idx = num(row.idx_scan);
-    const avgRows = seq > 0 ? num(row.seq_tup_read) / seq : 0;
-    const hot =
-      live >= thresholds.minSeqScanLiveRows &&
-      seq >= thresholds.minSeqScans &&
-      avgRows >= thresholds.minSeqRowsPerScan &&
-      seq > idx * thresholds.maxSeqToIdxScanRatio;
-    if (!hot) continue;
-    findings.push({
-      kind: 'excessive_seq_scan',
-      summary: `Table ${row.table_name} has ${String(seq)} seq scans vs ${String(idx)} idx scans (avg ${Math.round(avgRows)} rows/scan across ${String(live)} live rows)`,
-      remediation: `Inspect queries hitting ${row.table_name} and add a covering or partial index for the hot predicates.`,
-    });
-  }
-}
-
 export function evaluateDbHygiene(
   snapshot: DbHygieneSnapshot,
   thresholds: DbHygieneThresholds = DEFAULT_DB_HYGIENE_THRESHOLDS
@@ -288,6 +241,7 @@ export function evaluateDbHygiene(
   evaluateIndexHygiene(snapshot.indexes, findings);
   evaluateUnusedIndexes(snapshot, thresholds, findings);
   evaluateHotSeqScans(snapshot.tableScans, thresholds, findings);
+  evaluateStorage(snapshot.storage, findings);
   return {
     ok: findings.length === 0,
     findings,
@@ -297,6 +251,7 @@ export function evaluateDbHygiene(
       catalogShare,
       indexCount: snapshot.indexes.length,
       tableCount: snapshot.tableScans.length,
+      storage: describeStorage(snapshot.storage),
     },
   };
 }
@@ -308,6 +263,7 @@ export function formatDbHygieneReport(report: DbHygieneReport): string {
     '',
     `- Status: ${report.ok ? 'PASS' : `FAIL (${String(findings.length)} finding${findings.length === 1 ? '' : 's'})`}`,
     `- Analyzed: ${String(summary.statementCount)} statements (${Math.round(summary.totalExecMs)}ms total, ${(summary.catalogShare * 100).toFixed(2)}% catalog), ${String(summary.indexCount)} indexes, ${String(summary.tableCount)} tables`,
+    `- Storage: ${summary.storage}`,
   ];
   if (findings.length === 0) return header.join('\n');
   const details = findings.flatMap((finding, index) => [
@@ -480,6 +436,19 @@ function readTableScanRows(db: DbHygieneSql): Promise<TableScanHygieneRow[]> {
   `);
 }
 
+function storageHygieneQuery(): Sql<StorageHygieneRow> {
+  return sql<StorageHygieneRow>`
+    SELECT c.relname AS table_name,
+      pg_total_relation_size(c.oid) AS table_bytes,
+      pg_database_size(current_database()) AS database_bytes
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = current_schema() AND c.relkind = 'r'
+    ORDER BY pg_total_relation_size(c.oid) DESC
+    LIMIT 8
+  `;
+}
+
 export async function queryDbHygieneSnapshot(
   db: DbHygieneSql
 ): Promise<DbHygieneSnapshot> {
@@ -487,6 +456,7 @@ export async function queryDbHygieneSnapshot(
   const indexes = await readIndexRows(db);
   const indexUsage = await readIndexUsageRows(db);
   const tableScans = await readTableScanRows(db);
+  const storage = await db.query(storageHygieneQuery());
   return {
     statementsAvailable: statements.available,
     ...(statements.note === undefined
@@ -496,5 +466,6 @@ export async function queryDbHygieneSnapshot(
     indexes,
     indexUsage,
     tableScans,
+    storage,
   };
 }

@@ -10,8 +10,10 @@ import {
 } from '../scripts/retain-release-assets';
 import { serveAsset } from '../src/asset-fallback';
 import { retainedAssetStore } from '../src/retained-asset-store';
-import { serveRetainedAsset } from '../src/retained-assets';
+import { archiveKey, serveRetainedAsset } from '../src/retained-assets';
 
+const NOW = Date.UTC(2026, 11, 21);
+const DAY_MS = 86_400_000;
 const scratch: string[] = [];
 afterEach(() => {
   for (const directory of scratch.splice(0))
@@ -46,20 +48,22 @@ test('an open tab can load its original board and styles after two newer release
     'board-old12345.css': '.board { color: blue; }',
     'pieces-old12345.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   };
-  await retainReleaseAssets(await release(original), store);
+  await retainReleaseAssets(await release(original), store, NOW);
   await retainReleaseAssets(
     await release({ 'board-new12345.js': 'new board' }),
-    store
+    store,
+    NOW
   );
   await retainReleaseAssets(
     await release({ 'board-last1234.js': 'latest board' }),
-    store
+    store,
+    NOW
   );
   for (const [name, content] of Object.entries(original)) {
     const response = await serveAsset(
       oldTabRequest(`/assets/${name}`),
       missingBinding,
-      (request) => serveRetainedAsset(request, store)
+      (request) => serveRetainedAsset(request, store, NOW)
     );
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(content);
@@ -73,6 +77,55 @@ test('an open tab can load its original board and styles after two newer release
     );
   }
   expect(await store.head('index.html')).toBe(false);
+});
+
+test('an old tab finds its files two weeks after the release that dropped them, in any epoch', async () => {
+  for (let day = 0; day < 7; day++) {
+    const releasedAt = NOW + day * DAY_MS;
+    const store = new ObjectStoreImplInMemory();
+    await retainReleaseAssets(
+      await release({ 'board-12345678.js': 'old board' }),
+      store,
+      releasedAt
+    );
+    const response = await serveRetainedAsset(
+      oldTabRequest('/assets/board-12345678.js'),
+      store,
+      releasedAt + 14 * DAY_MS
+    );
+    expect(await response?.text()).toBe('old board');
+  }
+});
+
+test('a file still in use is archived again before its first copy expires', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const directory = await release({ 'board-12345678.js': 'board' });
+  await retainReleaseAssets(directory, store, NOW);
+  await retainReleaseAssets(directory, store, NOW);
+  expect(await store.listKeys()).toHaveLength(1);
+  await retainReleaseAssets(directory, store, NOW + 7 * DAY_MS);
+  await store.delete(archiveKey('board-12345678.js', NOW));
+  const response = await serveRetainedAsset(
+    oldTabRequest('/assets/board-12345678.js'),
+    store,
+    NOW + 21 * DAY_MS
+  );
+  expect(await response?.text()).toBe('board');
+});
+
+test('files archived before epochs existed are still served', async () => {
+  const store = new ObjectStoreImplInMemory();
+  await store.put(
+    'board-12345678.js',
+    new TextEncoder().encode('legacy board'),
+    'text/javascript'
+  );
+  const response = await serveRetainedAsset(
+    oldTabRequest('/assets/board-12345678.js'),
+    store,
+    NOW
+  );
+  expect(await response?.text()).toBe('legacy board');
 });
 
 test('current assets bypass the archive, even when storage is unavailable', async () => {
@@ -91,11 +144,13 @@ test('HEAD returns the archived metadata without a body', async () => {
   const store = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.css': '.board {}' }),
-    store
+    store,
+    NOW
   );
   const response = await serveRetainedAsset(
     oldTabRequest('/assets/board-12345678.css', 'HEAD'),
-    store
+    store,
+    NOW
   );
   expect(response?.status).toBe(200);
   expect(response?.headers.get('content-type')).toContain('text/css');
@@ -108,7 +163,7 @@ test('an unknown version remains an uncacheable 404', async () => {
   const response = await serveAsset(
     oldTabRequest('/assets/missing-12345678.js'),
     missingBinding,
-    (request) => serveRetainedAsset(request, store)
+    (request) => serveRetainedAsset(request, store, NOW)
   );
   expect(response.status).toBe(404);
   expect(response.headers.get('cache-control')).toBe('no-store');
@@ -137,11 +192,15 @@ test('only versioned public asset paths can read the archive', async () => {
     '/assets/board..-12345678.js',
   ];
   for (const path of paths) {
-    const response = await serveRetainedAsset(oldTabRequest(path), {
-      get: async () => {
-        throw new Error('Must not access private objects');
+    const response = await serveRetainedAsset(
+      oldTabRequest(path),
+      {
+        get: async () => {
+          throw new Error('Must not access private objects');
+        },
       },
-    });
+      NOW
+    );
     expect(response).toBeNull();
   }
   expect(
@@ -151,7 +210,8 @@ test('only versioned public asset paths can read the archive', async () => {
         get: async () => {
           throw new Error('Must not read on POST');
         },
-      }
+      },
+      NOW
     )
   ).toBeNull();
 });
@@ -160,15 +220,18 @@ test('publishing an existing hash does not overwrite its original bytes', async 
   const store = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'original' }),
-    store
+    store,
+    NOW
   );
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'unexpected replacement' }),
-    store
+    store,
+    NOW
   );
   const response = await serveRetainedAsset(
     oldTabRequest('/assets/board-12345678.js'),
-    store
+    store,
+    NOW
   );
   expect(await response?.text()).toBe('original');
 });
@@ -176,12 +239,16 @@ test('publishing an existing hash does not overwrite its original bytes', async 
 test('a release fails if any asset cannot be archived', async () => {
   const directory = await release({ 'board-12345678.js': 'board' });
   await expect(
-    retainReleaseAssets(directory, {
-      head: async () => false,
-      put: async () => {
-        throw new Error('Upload failed');
+    retainReleaseAssets(
+      directory,
+      {
+        head: async () => false,
+        put: async () => {
+          throw new Error('Upload failed');
+        },
       },
-    })
+      NOW
+    )
   ).rejects.toThrow('Upload failed');
 });
 
@@ -210,7 +277,8 @@ test('a release survives a storage server error that clears on retry', async () 
   if (store === null) throw new Error('Expected a release asset store');
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'board' }),
-    store
+    store,
+    NOW
   );
   expect(requests).toEqual(['HEAD', 'HEAD', 'PUT', 'PUT']);
 });
@@ -218,7 +286,7 @@ test('a release survives a storage server error that clears on retry', async () 
 test('unversioned files cannot enter the immutable archive', async () => {
   const directory = await release({ 'board.js': 'board' });
   await expect(
-    retainReleaseAssets(directory, new ObjectStoreImplInMemory())
+    retainReleaseAssets(directory, new ObjectStoreImplInMemory(), NOW)
   ).rejects.toThrow('not a versioned file');
 });
 
@@ -232,21 +300,25 @@ test('a slow archive lookup does not block the next available upload slot', asyn
   const seen = new Set<string>();
   let active = 0;
   let peak = 0;
-  await retainReleaseAssets(directory, {
-    head: async (key) => {
-      active++;
-      peak = Math.max(peak, active);
-      seen.add(key);
-      if (seen.size === 1) await first.promise;
-      else await Promise.resolve();
-      if (seen.size === files.length) first.resolve();
-      active--;
-      return true;
+  await retainReleaseAssets(
+    directory,
+    {
+      head: async (key) => {
+        active++;
+        peak = Math.max(peak, active);
+        seen.add(key);
+        if (seen.size === 1) await first.promise;
+        else await Promise.resolve();
+        if (seen.size === files.length) first.resolve();
+        active--;
+        return true;
+      },
+      put: async () => {
+        throw new Error('A retained asset was overwritten');
+      },
     },
-    put: async () => {
-      throw new Error('A retained asset was overwritten');
-    },
-  });
+    NOW
+  );
   expect(peak).toBe(32);
   expect(seen.size).toBe(files.length);
 });

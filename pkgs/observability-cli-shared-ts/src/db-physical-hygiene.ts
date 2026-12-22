@@ -1,4 +1,8 @@
-import type { DbHygieneFinding } from './db-hygiene';
+import type {
+  DbHygieneFinding,
+  DbHygieneSnapshot,
+  DbHygieneThresholds,
+} from './db-hygiene';
 
 type IndexKey = {
   readonly column: string;
@@ -163,5 +167,95 @@ export function evaluateIndexHygiene(
         });
       }
     }
+  }
+}
+
+export const MAX_DATABASE_BYTES = 5_000_000_000;
+
+export type StorageHygieneRow = {
+  readonly table_name: string;
+  readonly table_bytes: number | string;
+  readonly database_bytes: number | string;
+};
+
+export function describeStorage(rows: readonly StorageHygieneRow[]): string {
+  const total = Number(rows[0]?.database_bytes ?? 0) / 1_000_000_000;
+  const largest = rows.map(
+    (row) =>
+      `${row.table_name} ${String(Math.round(Number(row.table_bytes) / 1_000_000))} MB`
+  );
+  return `${total.toFixed(2)} GB stored. Largest: ${largest.join(', ') || 'unreadable'}`;
+}
+
+export function evaluateStorage(
+  rows: readonly StorageHygieneRow[],
+  findings: DbHygieneFinding[]
+): void {
+  const bytes = Number(rows[0]?.database_bytes ?? 0);
+  if (bytes > 0 && bytes <= MAX_DATABASE_BYTES) return;
+  findings.push({
+    kind: 'storage_near_plan_limit',
+    summary: `${describeStorage(rows)} (limit ${(MAX_DATABASE_BYTES / 1_000_000_000).toFixed(2)} GB)`,
+    remediation:
+      'Give the fastest growing table a retention period before the plan has to grow.',
+  });
+}
+
+export function num(value: number | string | null | undefined): number {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function totalSchemaScans(snapshot: DbHygieneSnapshot): number {
+  let total = 0;
+  for (const row of snapshot.indexUsage) total += num(row.idx_scan);
+  for (const row of snapshot.tableScans) {
+    total += num(row.seq_scan) + num(row.idx_scan);
+  }
+  return total;
+}
+
+export function evaluateUnusedIndexes(
+  snapshot: DbHygieneSnapshot,
+  thresholds: DbHygieneThresholds,
+  findings: DbHygieneFinding[]
+): void {
+  if (totalSchemaScans(snapshot) < thresholds.minActivityScansForUnusedCheck) {
+    return;
+  }
+  for (const row of snapshot.indexUsage) {
+    const scans = num(row.idx_scan);
+    const bytes = num(row.index_bytes);
+    if (scans !== 0 || bytes < thresholds.minUnusedIndexBytes) continue;
+    const mb = (bytes / (1024 * 1024)).toFixed(1);
+    findings.push({
+      kind: 'unused_large_index',
+      summary: `Unused non-unique index ${row.index_name} on ${row.table_name} (${mb} MiB, 0 scans)`,
+      remediation: `Verify whether ${row.index_name} is still required; if not, retire it to reduce write amplification and memory pressure.`,
+    });
+  }
+}
+
+export function evaluateHotSeqScans(
+  tableScans: DbHygieneSnapshot['tableScans'],
+  thresholds: DbHygieneThresholds,
+  findings: DbHygieneFinding[]
+): void {
+  for (const row of tableScans) {
+    const live = num(row.n_live_tup);
+    const seq = num(row.seq_scan);
+    const idx = num(row.idx_scan);
+    const avgRows = seq > 0 ? num(row.seq_tup_read) / seq : 0;
+    const hot =
+      live >= thresholds.minSeqScanLiveRows &&
+      seq >= thresholds.minSeqScans &&
+      avgRows >= thresholds.minSeqRowsPerScan &&
+      seq > idx * thresholds.maxSeqToIdxScanRatio;
+    if (!hot) continue;
+    findings.push({
+      kind: 'excessive_seq_scan',
+      summary: `Table ${row.table_name} has ${String(seq)} seq scans vs ${String(idx)} idx scans (avg ${Math.round(avgRows)} rows/scan across ${String(live)} live rows)`,
+      remediation: `Inspect queries hitting ${row.table_name} and add a covering or partial index for the hot predicates.`,
+    });
   }
 }

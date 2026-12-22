@@ -8,6 +8,7 @@ import type {
   ExecutionContext,
   ExportedHandler,
 } from '@libs/app-root-shared-ts/worker-handler';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { type AssetFetcher, serveAsset } from './asset-fallback';
 
@@ -96,7 +97,9 @@ async function serveRetainedFallback(
     import('./retained-assets'),
   ]);
   const store = await retainedAssetStore(env, createGlobalHttpClient());
-  return store === null ? null : serveRetainedAsset(request, store);
+  return store === null
+    ? null
+    : serveRetainedAsset(request, store, wallClock.now());
 }
 
 function sellerResponse(path: string, env: AppWorkerEnv) {

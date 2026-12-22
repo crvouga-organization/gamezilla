@@ -1,0 +1,4 @@
+{
+  "summary": "Nothing ever deleted delivered outbox events, their deliveries or the per-save investigation trail, so every action any player took was stored in Postgres forever and growth alone would eventually have forced a larger database plan. Scheduled rounds now remove rows older than 30 days once their work is delivered, and the daily hygiene check fails when the database holds more than half of its included storage.",
+  "regressionTest": "libs/app-root-server-ts/tests/history-retention-postgres.test.ts"
+}

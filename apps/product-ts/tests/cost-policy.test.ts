@@ -1,0 +1,196 @@
+import { expect, test } from 'bun:test';
+import { traceSampleRatioForEnv } from '@apps/product-api-ts/telemetry-config';
+import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
+import {
+  PLANETSCALE_TIERS,
+  PROVIDER_PRICING,
+} from '@libs/infra-cost-shared-ts/infra-cost-model';
+import {
+  MEASURED_COST_LIMITS,
+  PRODUCTION_DATABASE_TIER,
+} from '@libs/infra-cost-shared-ts/infra-cost-usage';
+import { ENV_FILES } from '@libs/infra-shared-ts/envs';
+import { GLOBAL } from '@libs/infra-shared-ts/global';
+import type { Block } from '@libs/infra-shared-ts/hcl-ast';
+import { evaluate } from '@libs/infra-shared-ts/hcl-eval';
+import { parseConfig } from '@libs/infra-shared-ts/hcl-parse';
+import { sourceFiles } from '@libs/infra-shared-ts/infra-source';
+import { renderWranglerConfig } from '@libs/infra-shared-ts/wrangler';
+import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { MAX_DATABASE_BYTES } from '@pkgs/observability-cli-shared-ts/db-physical-hygiene';
+import { Glob } from 'bun';
+import { isJsonRecord } from '../scripts/json-shape';
+import {
+  ARCHIVE_EPOCH_DAYS,
+  ARCHIVE_EXPIRY_DAYS,
+} from '../src/retained-assets';
+
+const REPO = new URL('../../../', import.meta.url).pathname;
+const TOFU = `${REPO}libs/infra-shared-ts/tofu/`;
+const text = (path: string) => Bun.file(path).text();
+const production = present(ENV_FILES['prd'], 'production environment');
+
+const PRICED_RESOURCES = new Set([
+  'cloudflare_account_token',
+  'cloudflare_hyperdrive_config',
+  'cloudflare_r2_bucket',
+  'cloudflare_r2_bucket_lifecycle',
+  'cloudflare_workers_custom_domain',
+  'planetscale_postgres_branch',
+  'planetscale_postgres_branch_role',
+  'random_password',
+  'terraform_data',
+]);
+const FREE_PROVIDERS = ['github_', 'grafana_'];
+
+const PRICED_BINDINGS = new Set([
+  'assets',
+  'durable_objects',
+  'hyperdrive',
+  'observability',
+  'services',
+]);
+const UNBILLED_SETTINGS = new Set([
+  'build',
+  'compatibility_date',
+  'compatibility_flags',
+  'find_additional_modules',
+  'main',
+  'migrations',
+  'name',
+  'no_bundle',
+  'placement',
+  'preview_urls',
+  'rules',
+  'triggers',
+  'vars',
+  'workers_dev',
+]);
+
+async function productionConfig() {
+  const committed: unknown = Bun.TOML.parse(
+    await text(`${REPO}apps/product-ts/wrangler.toml`)
+  );
+  if (!isJsonRecord(committed)) throw new Error('wrangler.toml is not a table');
+  return renderWranglerConfig(committed, production, { hyperdriveId: 'id' });
+}
+
+async function resources(): Promise<readonly Block[]> {
+  const found: Block[] = [];
+  for await (const file of new Glob('**/*.tf').scan(TOFU)) {
+    if (file.includes('.terraform/')) continue;
+    found.push(
+      ...parseConfig(await text(TOFU + file)).blocks.filter(
+        (block) => block.type === 'resource'
+      )
+    );
+  }
+  return found;
+}
+
+// regression: production-traces-never-sampled
+test('the rendered production Worker samples one trace in a thousand', async () => {
+  const vars = (await productionConfig())['vars'];
+  if (!isJsonRecord(vars)) throw new Error('production vars are missing');
+  const env = {
+    DEPLOYMENT_ENVIRONMENT: String(vars['DEPLOYMENT_ENVIRONMENT']),
+    DEPLOYMENT_PROTECTION: String(vars['DEPLOYMENT_PROTECTION']),
+  };
+  expect(readDeploymentProtection(env)).toBe('production');
+  expect(traceSampleRatioForEnv(env)).toBe(0.001);
+});
+
+test('the platform tracer samples as sparsely as the Worker', async () => {
+  expect((await productionConfig())['observability']).toMatchObject({
+    traces: { head_sampling_rate: 0.001 },
+  });
+});
+
+test('production runs one scheduled trigger, at most once a minute', async () => {
+  expect((await productionConfig())['triggers']).toEqual({
+    crons: ['* * * * *'],
+  });
+});
+
+test('the Worker uses only bindings the measured cost check prices', async () => {
+  const unknown = Object.keys(await productionConfig()).filter(
+    (key) => !PRICED_BINDINGS.has(key) && !UNBILLED_SETTINGS.has(key)
+  );
+  expect(unknown).toEqual([]);
+});
+
+test('infrastructure declares only resource types with a known price', async () => {
+  const unknown = (await resources())
+    .map((block) => present(block.labels[0], 'resource type'))
+    .filter(
+      (type) =>
+        !PRICED_RESOURCES.has(type) &&
+        !FREE_PROVIDERS.some((provider) => type.startsWith(provider))
+    );
+  expect(unknown).toEqual([]);
+});
+
+test('the database stays on the plan the cost check prices', async () => {
+  const database = await text(`${TOFU}modules/database/main.tf`);
+  const sizes = [...database.matchAll(/cluster_size\s*=\s*"([^"]+)"/g)];
+  expect(sizes.map((match) => match[1])).toEqual([PRODUCTION_DATABASE_TIER]);
+  expect(
+    PLANETSCALE_TIERS[PRODUCTION_DATABASE_TIER].monthlyFixedUsd +
+      PROVIDER_PRICING.cloudflare.workersPaidFixedUsd +
+      MEASURED_COST_LIMITS.monthlyOverageUsd
+  ).toBeLessThanOrEqual(11);
+});
+
+test('growth is reported at half of what the database plan holds and serves', async () => {
+  const plan = PLANETSCALE_TIERS[PRODUCTION_DATABASE_TIER];
+  expect(MAX_DATABASE_BYTES).toBe((plan.includedStorageGb * 1_000_000_000) / 2);
+  expect(await text(`${TOFU}modules/database/main.tf`)).toContain(
+    `origin_connection_limit = ${String(plan.maxConnections)}`
+  );
+});
+
+test('only archived releases expire, and never while an old tab may need them', async () => {
+  const lifecycle = present(
+    parseConfig(await text(`${TOFU}modules/object-store/main.tf`)).blocks.find(
+      (block) => block.labels[0] === 'cloudflare_r2_bucket_lifecycle'
+    ),
+    'object store lifecycle'
+  );
+  const archive = `${GLOBAL.project}/release-assets/`;
+  expect(archive).toBe(`${NAMESPACE}/release-assets/`);
+  const rules = evaluate(
+    present(lifecycle.body.attributes.get('rules'), 'lifecycle rules'),
+    {
+      names: { var: { release_archive_prefix: archive } },
+      files: sourceFiles(new Map()),
+    }
+  );
+  if (!Array.isArray(rules)) throw new Error('lifecycle rules are not a list');
+  const deleting = rules.filter(
+    (rule) => isJsonRecord(rule) && 'delete_objects_transition' in rule
+  );
+  expect(deleting).toEqual([
+    {
+      id: 'expire-release-assets',
+      enabled: true,
+      conditions: { prefix: archive },
+      delete_objects_transition: {
+        condition: { type: 'Age', max_age: ARCHIVE_EXPIRY_DAYS * 86_400 },
+      },
+    },
+  ]);
+  expect(ARCHIVE_EXPIRY_DAYS - ARCHIVE_EPOCH_DAYS).toBeGreaterThanOrEqual(14);
+});
+
+test('nothing inside a Durable Object holds it awake on an interval', async () => {
+  const timers: string[] = [];
+  for (const directory of [
+    'apps/product-api-ts/src/',
+    'pkgs/pubsub-websocket-server-ts/src/',
+  ])
+    for await (const file of new Glob('**/*.ts').scan(REPO + directory))
+      if (/\bsetInterval\s*\(/.test(await text(REPO + directory + file)))
+        timers.push(directory + file);
+  expect(timers).toEqual([]);
+});

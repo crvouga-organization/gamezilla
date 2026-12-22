@@ -190,19 +190,19 @@ test('incident closure requires positive monitoring results even when evidence c
     jsonString(step['run'])?.includes('slo-failure-issues.ts')
   );
   if (!sync) throw new Error('Missing SLO issue synchronization');
-  const ids = ['hygiene', 'objectives', 'evidence', 'alerts'];
-  const commands = [
-    'health-db-hygiene.ts',
-    'health:objectives',
-    'health-alerts.ts',
-    'eval-prod-alerts.ts',
-  ];
-  for (const [index, id] of ids.entries()) {
+  const commands = {
+    hygiene: 'health-db-hygiene.ts',
+    cost: 'cost-efficiency.ts',
+    objectives: 'health:objectives',
+    evidence: 'health-alerts.ts',
+    alerts: 'eval-prod-alerts.ts',
+  };
+  for (const [id, command] of Object.entries(commands)) {
     const match = steps.filter((step) => step['id'] === id);
     expect(match).toHaveLength(1);
-    expect(jsonString(match[0]?.['run'])).toContain(commands[index] ?? id);
+    expect(jsonString(match[0]?.['run'])).toContain(command);
   }
-  const conditions = ids
+  const conditions = Object.keys(commands)
     .map((id) => 'steps.' + id + ".outcome == 'success'")
     .join(' && ');
   expect(valueAt(sync, 'env', 'SLO_RECOVERY_CONFIRMED')).toBe(

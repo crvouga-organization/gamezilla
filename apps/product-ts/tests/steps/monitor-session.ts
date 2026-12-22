@@ -83,6 +83,11 @@ export async function signInMonitorSession(
   return { bearerToken: token, deviceId };
 }
 
+function sampledTraceparent(): string {
+  const id = () => crypto.randomUUID().replaceAll('-', '');
+  return `00-${id()}-${id().slice(0, 16)}-01`;
+}
+
 export async function postSyncQueries(
   w: LiveWorld,
   session: MonitorSession,
@@ -94,6 +99,7 @@ export async function postSyncQueries(
     headers: {
       'Content-Type': 'application/json',
       ...syncProtocolHeaders(),
+      traceparent: sampledTraceparent(),
       [ANON_ID_HEADER]: session.deviceId,
       Authorization: `Bearer ${session.bearerToken}`,
     },
