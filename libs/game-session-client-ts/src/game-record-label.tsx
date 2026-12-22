@@ -54,7 +54,8 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
           record.position,
           record.reason,
           presentation(record.position)
-        ) ?? t`Drawn`
+        ) ??
+        t`Drawn`
       );
     }
     const reason = ending(
