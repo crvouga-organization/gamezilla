@@ -11,6 +11,7 @@ import { OVERFILLED_GARAGE, SOUND_GARAGE } from './garage-target';
 const SHA = 'a'.repeat(40);
 const READ_MS = 5;
 const MINUTES = 0.5;
+const SHORT_MINUTES = 0.05;
 
 const INPUT = explorationInput(
   {
@@ -26,6 +27,8 @@ const INPUT = explorationInput(
   },
   null
 );
+
+const SHORT_INPUT = { ...INPUT, minutes: SHORT_MINUTES };
 
 const NO_ALARMS = {
   setTimeout: () => 0,
@@ -99,24 +102,32 @@ describe('one exploration lane', () => {
 
 describe('what earlier exploration left behind', () => {
   test('a candidate is reported again only while it still fails', async () => {
-    const { report } = await explore(OVERFILLED_GARAGE);
+    const { report } = await explore(OVERFILLED_GARAGE, { input: SHORT_INPUT });
     const candidates = report.findings;
-    const again = await explore(OVERFILLED_GARAGE, { candidates });
+    expect(candidates.length).toBeGreaterThan(0);
+    const again = await explore(OVERFILLED_GARAGE, {
+      candidates,
+      input: SHORT_INPUT,
+    });
     expect(again.report.findings.slice(0, candidates.length)).toEqual([
       ...candidates,
     ]);
-    const fixed = await explore(SOUND_GARAGE, { candidates });
+    const fixed = await explore(SOUND_GARAGE, {
+      candidates,
+      input: SHORT_INPUT,
+    });
     expect(fixed.report.findings).toEqual([]);
   });
 
   test('a candidate somebody already tracks is only counted', async () => {
-    const { report } = await explore(OVERFILLED_GARAGE);
+    const { report } = await explore(OVERFILLED_GARAGE, { input: SHORT_INPUT });
     const known = report.findings.flatMap(
       (finding) => readReplay(finding).fingerprint ?? []
     );
+    expect(known.length).toBeGreaterThan(0);
     const again = await explore(OVERFILLED_GARAGE, {
       candidates: report.findings,
-      input: { ...INPUT, known },
+      input: { ...SHORT_INPUT, known },
     });
     expect(again.report.findings).toEqual([]);
     expect(Object.keys(again.report.recurrences).sort()).toEqual(
@@ -125,7 +136,7 @@ describe('what earlier exploration left behind', () => {
   });
 
   test('a stored scenario that no longer fits is left out', async () => {
-    const { report } = await explore(SOUND_GARAGE);
+    const { report } = await explore(SOUND_GARAGE, { input: SHORT_INPUT });
     const entry = {
       id: 'gone',
       features: ['act:fly'],
@@ -140,7 +151,7 @@ describe('what earlier exploration left behind', () => {
       },
     } as const;
     const next = await explore(SOUND_GARAGE, {
-      input: { ...INPUT, corpus: [entry] },
+      input: { ...SHORT_INPUT, corpus: [entry] },
     });
     expect(next.report.end).toBe('finished');
     expect(next.report.findings).toEqual([]);
