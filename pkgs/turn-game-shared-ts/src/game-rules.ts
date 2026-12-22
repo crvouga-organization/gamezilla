@@ -157,7 +157,11 @@ export type GameRules = GamePositionRules & {
     history: string,
     actions: readonly string[]
   ) => PlayedPosition | null;
-  readonly replay: (actions: readonly string[], ply: number) => string;
+  readonly replay: (
+    actions: readonly string[],
+    ply: number,
+    retained?: string
+  ) => string;
   readonly legal: (position: string) => readonly string[];
   readonly canWin: (position: string, side: GameSide) => boolean;
   readonly moves: (
