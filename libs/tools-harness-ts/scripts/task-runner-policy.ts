@@ -12,6 +12,9 @@ export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
   tools: 'private browser workspace for people',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',
+  scenario: 'lists, describes and replays scenarios on stdout',
+  exploratory: 'a stop signal must reach the exploration it runs',
+  regression: 'replays known defects and answers on stdout',
 };
 
 export const TURBO_ENTRY_PROGRAMS = [

@@ -1,0 +1,232 @@
+name: Exploratory Testing
+
+run-name: "Exploratory Testing · ${{ github.event_name == 'schedule' && 'schedule' || inputs.continuation && 'continuation' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule: # picks exploration up again whenever no run started the next one
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: How thoroughly to explore; auto is standard, and deep once a day
+        type: choice
+        options: [auto, quick, standard, deep]
+        default: auto
+      minutes:
+        description: Minutes of exploration on every runner; empty uses the profile's own
+        type: string
+        default: ''
+      shards:
+        description: Number of runners; empty uses EXPLORATORY_TESTING_SHARDS or 8
+        type: string
+        default: ''
+      seed:
+        description: Seed of an earlier exploration to repeat; empty draws a new one
+        type: string
+        default: ''
+      continuation:
+        description: Set by a finished run that starts the next one
+        type: boolean
+        default: false
+
+concurrency:
+  group: exploratory-testing
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  exploratory-testing-plan:
+    name: exploratory-testing:plan
+    if: github.ref == 'refs/heads/main' && vars.EXPLORATORY_TESTING != 'paused'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # see whether other work waits for a runner, and read the saved exploration
+      issues: read # skip failures that already have an issue
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+      - name: Plan the next generation
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ inputs.profile || 'auto' }}
+          MINUTES: ${{ inputs.minutes }}
+          SHARDS: ${{ inputs.shards || vars.EXPLORATORY_TESTING_SHARDS || '8' }}
+          SEED: ${{ inputs.seed }}
+        run: bun run --silent exploratory plan --out .cache/exploratory/plan --profile "$PROFILE" --minutes "$MINUTES" --shards "$SHARDS" --seed "$SEED"
+      - name: Hand the plan to the runners
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-plan
+          path: .cache/exploratory/plan
+          retention-days: 2
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
+
+  exploratory-testing-explore:
+    name: exploratory-testing:explore (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: exploratory-testing-plan
+    if: needs.exploratory-testing-plan.outputs.shards != '' && needs.exploratory-testing-plan.outputs.shards != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.exploratory-testing-plan.outputs.shards) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read # stop early when other work waits for a runner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exploration-plan
+          path: .cache/exploratory/plan
+      - name: Explore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.shard }}
+        run: exec bun libs/exploratory-operations-harness-ts/scripts/exploratory.ts shard --give-way --input .cache/exploratory/plan/input.json --shard "$SHARD" --out ".cache/exploratory/shard/shard-$SHARD.json"
+      - name: Keep what this runner found
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-shard-${{ matrix.shard }}
+          path: |
+            .cache/exploratory/shard/shard-*.json
+            .cache/exploratory/shard/lanes-*/*.log
+          retention-days: 2
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  exploratory-testing-report:
+    name: exploratory-testing:report
+    needs: [exploratory-testing-plan, exploratory-testing-explore]
+    if: always() && needs.exploratory-testing-plan.outputs.shards != '' && needs.exploratory-testing-plan.outputs.shards != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun
+          generate: runtime
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exploration-plan
+          path: .cache/exploratory/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: exploration-shard-*
+          path: .cache/exploratory/shards
+      - name: Merge what the runners found
+        run: bun run --silent exploratory merge --input .cache/exploratory/plan/input.json --state .cache/exploratory/plan/state.json --shards .cache/exploratory/shards --out .cache/exploratory/out
+      - name: Save the exploration for the next generation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-state
+          path: .cache/exploratory/out/state.json
+          retention-days: 7
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Hand over the findings
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-findings
+          path: |
+            .cache/exploratory/out/findings.json
+            .cache/exploratory/out/generation.json
+          retention-days: 7
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
+
+  exploratory-testing-findings:
+    name: exploratory-testing:findings
+    needs: exploratory-testing-report
+    if: always() && needs.exploratory-testing-report.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: exploratory-findings
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      issues: write # file new findings and count known ones; this job explores nothing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exploration-findings
+          path: .cache/exploratory/findings
+      - name: Turn findings into issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts file .cache/exploratory/findings/findings.json
+
+  exploratory-testing-continue:
+    name: exploratory-testing:continue
+    needs: exploratory-testing-report
+    if: "!cancelled() && needs.exploratory-testing-report.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # start the next generation; a token may dispatch workflows but not trigger them otherwise
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exploration-findings
+          path: .cache/exploratory/findings
+      - name: Decide whether to go on
+        id: next
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run --silent exploratory next --generation .cache/exploratory/findings/generation.json
+      - name: Start the next generation
+        if: steps.next.outputs.continue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run exploratory-testing.yml --repo "$GITHUB_REPOSITORY" --ref main -f continuation=true
