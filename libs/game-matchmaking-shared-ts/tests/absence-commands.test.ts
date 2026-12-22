@@ -218,7 +218,9 @@ test('someone already in another game cannot take their old seat back', async ()
   await startTable();
   await roundPlayed();
   await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
-  await startGame('pair', { whiteId: ME, blackId: 'erin' }, 'counting/5+0');
+  await db().run(sql`INSERT INTO chess_multiplayer_games
+    (id, white_id, black_id, outcome)
+    VALUES (${'pair'}, ${ME}, ${'erin'}, ${'ongoing'})`);
   await expect(
     takeSeatBackMutation.run(at(START_MS + 6_000), asked('return'))
   ).rejects.toThrow('You are already playing another multiplayer game.');
@@ -231,9 +233,9 @@ test('someone looking for a new opponent cannot take their old seat back', async
   await db().run(
     sql`UPDATE matchmaking_owners SET current_id = ${'search'} WHERE id = ${ME}`
   );
-  await db().run(
-    sql`INSERT INTO matchmaking_waiting (id, owner_id) VALUES (${'search'}, ${ME})`
-  );
+  await db().run(sql`INSERT INTO matchmaking_waiting
+    (id, owner_id, data, formulas, joined_at)
+    VALUES (${'search'}, ${ME}, ${'{}'}, ${'[]'}, ${START_MS + 5_500})`);
   await expect(
     takeSeatBackMutation.run(at(START_MS + 6_000), asked('return'))
   ).rejects.toThrow('You are already looking for an opponent.');
@@ -311,9 +313,9 @@ test('an opponent who stays away for a minute loses to the person who waited', a
   await expect(
     claim(START_MS + MATCH_AWAY_CLAIM_MS - 1, 'early', rooms)
   ).rejects.toThrow(refusal);
-  await expect(
-    claim(START_MS + MATCH_AWAY_CLAIM_MS, 'unseen')
-  ).rejects.toThrow(refusal);
+  await expect(claim(START_MS + MATCH_AWAY_CLAIM_MS, 'unseen')).rejects.toThrow(
+    refusal
+  );
   await claim(START_MS + MATCH_AWAY_CLAIM_MS, 'claim', rooms);
   expect(await saved('pair')).toMatchObject({
     outcome: 'white',

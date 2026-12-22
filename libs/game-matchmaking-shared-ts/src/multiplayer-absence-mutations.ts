@@ -73,11 +73,12 @@ async function returnToSeat(
   game: MultiplayerGame,
   nowMs: number
 ): Promise<MultiplayerGame> {
-  await requireFreeToReturn(ctx.tx, ctx.env.actorId, nowMs);
-  return takeSeatBack(game, ctx.env.actorId, {
+  const back = takeSeatBack(game, ctx.env.actorId, {
     nowMs,
     rules: requireTurnGames(ctx.env),
   });
+  await requireFreeToReturn(ctx.tx, ctx.env.actorId, nowMs);
+  return back;
 }
 
 export function ownTurnBack(
