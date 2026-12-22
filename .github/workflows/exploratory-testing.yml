@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 on:
-  schedule: # picks exploration up again whenever no run started the next one
+  schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
