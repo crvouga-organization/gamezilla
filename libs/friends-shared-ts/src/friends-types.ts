@@ -33,14 +33,3 @@ export type FriendRequest = {
 export type Friend = FriendProfile & {
   readonly friendsSince: string;
 };
-
-export type EnrichedFriendRequest = FriendRequest & {
-  readonly otherUser: FriendProfile;
-};
-
-export type FriendRequestsSummary = {
-  readonly incoming: readonly EnrichedFriendRequest[];
-  readonly outgoing: readonly EnrichedFriendRequest[];
-};
-
-export const FRIEND_REQUEST_RESEND_COOLDOWN_MS = 24 * 60 * 60 * 1000;

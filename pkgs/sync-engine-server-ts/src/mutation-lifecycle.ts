@@ -16,11 +16,9 @@ export type CommittedMutations = {
   readonly captures?: readonly WriteCaptureSnapshot[];
 };
 
-export type CommittedMutationListener = (
-  batch: CommittedMutations
-) => Promise<void>;
+type CommittedMutationListener = (batch: CommittedMutations) => Promise<void>;
 
-export type SettleCommitted = (followOn: () => Promise<void>) => Promise<void>;
+type SettleCommitted = (followOn: () => Promise<void>) => Promise<void>;
 
 export type MutationLifecycle = {
   readonly settleCommitted?: SettleCommitted;

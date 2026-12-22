@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 
-export const TAGS = [
+const TAGS = [
   'div',
   'span',
   'button',
@@ -13,11 +13,11 @@ export const TAGS = [
   'select',
 ] as const;
 
-export type Tag = (typeof TAGS)[number];
+type Tag = (typeof TAGS)[number];
 
-export const HIDES = ['shown', 'hidden', 'display', 'inert', 'aria'] as const;
+const HIDES = ['shown', 'hidden', 'display', 'inert', 'aria'] as const;
 
-export type Hide = (typeof HIDES)[number];
+type Hide = (typeof HIDES)[number];
 
 export type NodeSpec = {
   readonly tag: Tag;

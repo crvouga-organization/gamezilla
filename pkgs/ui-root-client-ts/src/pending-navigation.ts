@@ -13,9 +13,7 @@ import {
   type PendingOperation,
 } from './pending-navigation-state';
 
-export const PendingNavigationContext = createContext<PendingNavigation | null>(
-  null
-);
+const PendingNavigationContext = createContext<PendingNavigation | null>(null);
 
 type OperationScope = Pick<
   PendingNavigation,

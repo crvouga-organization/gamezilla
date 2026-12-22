@@ -1,53 +1,11 @@
 import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
-import {
-  ChangeGameSession,
-  gameSessionChangeAnswer,
-} from '@libs/game-session-shared-ts/game-session-commands';
+import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
 
 type Acknowledged = { commandId: string; choice: GameSessionChoice };
 const acknowledged = new WeakMap<ProductHarness, Map<string, Acknowledged>>();
-
-export function gameSessionAcknowledgementTip(
-  s: ProductHarness,
-  spaceId: string
-): number {
-  return (
-    s.harness.roomNode.exportTopic(`space:${spaceId}`)?.entries.at(-1)?.seq ?? 0
-  );
-}
-
-export async function rememberGameSessionAcknowledgement(
-  s: ProductHarness,
-  spaceId: string,
-  choice: GameSessionChoice,
-  afterSequence: number
-): Promise<void> {
-  for (let turn = 0; turn < 1000; turn += 1) {
-    const returned = s.harness.roomNode
-      .exportTopic(`space:${spaceId}`)
-      ?.entries.filter((entry) => entry.seq > afterSequence)
-      .map((entry) => gameSessionChangeAnswer(entry.event))
-      .findLast((answer) => answer !== null);
-    if (returned != null) {
-      let rooms = acknowledged.get(s);
-      if (rooms === undefined) {
-        rooms = new Map();
-        acknowledged.set(s, rooms);
-      }
-      rooms.set(spaceId, {
-        commandId: returned.commandId,
-        choice,
-      });
-      return;
-    }
-    await s.session.advanceTime(0);
-    await s.harness.drainServerFetch();
-  }
-  throw new Error('No Game Session acknowledgement was returned');
-}
 
 export const repeatGameSessionAcknowledgement = scenarioAction({
   name: 'repeatGameSessionAcknowledgement',

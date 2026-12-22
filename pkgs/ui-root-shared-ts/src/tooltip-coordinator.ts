@@ -26,7 +26,3 @@ export function claimActiveTooltip(hide: TooltipHide): void {
 export function releaseActiveTooltip(hide: TooltipHide): void {
   tooltips.release(hide);
 }
-
-export function resetActiveTooltip(): void {
-  tooltips.reset();
-}

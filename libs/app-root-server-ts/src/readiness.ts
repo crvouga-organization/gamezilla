@@ -13,7 +13,7 @@ export const HEALTH_HEADERS = {
   'cache-control': 'no-store',
 } as const;
 
-export type HealthStatus = 'pass' | 'fail';
+type HealthStatus = 'pass' | 'fail';
 
 export type HealthCheckResult = {
   readonly componentType: 'datastore' | 'component';
@@ -70,7 +70,7 @@ async function withDeadline<T>(
   }
 }
 
-export async function probePostgres(
+async function probePostgres(
   deps: HealthAppDeps,
   db: SqlClient
 ): Promise<HealthCheckResult> {

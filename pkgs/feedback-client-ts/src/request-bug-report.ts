@@ -17,7 +17,7 @@ export function requestBugReport(
   );
 }
 
-export function requestBugReportPicker(target: EventTarget = document): void {
+function requestBugReportPicker(target: EventTarget = document): void {
   target.dispatchEvent(new CustomEvent(BUG_REPORT_PICK_EVENT));
 }
 

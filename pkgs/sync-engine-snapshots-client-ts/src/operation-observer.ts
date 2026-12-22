@@ -21,7 +21,7 @@ export type OperationWatch<R> = {
   readonly subscribe: (listener: () => void) => () => void;
 };
 
-export type HydratedSource<T> = {
+type HydratedSource<T> = {
   readonly getSnapshot: () => T;
   readonly getHydrated: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;

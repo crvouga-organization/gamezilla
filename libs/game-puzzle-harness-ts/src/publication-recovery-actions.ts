@@ -53,7 +53,7 @@ export const chooseOfflinePackPublication = defineAction({
   act: arrangeOfflinePublication,
 });
 
-export async function withdrawChosenPuzzleFor(
+async function withdrawChosenPuzzleFor(
   s: ContentHarness,
   title: string
 ): Promise<void> {
@@ -95,7 +95,7 @@ export const arrangeRefusedPackPublication = defineAction({
   },
 });
 
-export async function prepareChosenPuzzleFor(
+async function prepareChosenPuzzleFor(
   s: ContentHarness,
   clientId: string,
   title: string
@@ -131,7 +131,7 @@ async function republishChosenPuzzleFor(
     );
 }
 
-export const republishRecoveryPuzzle = defineAction({
+const republishRecoveryPuzzle = defineAction({
   name: 'republishRecoveryPuzzle',
   act: republishChosenPuzzleFor,
 });
@@ -151,7 +151,7 @@ export const republishChosenRecoveryPuzzle = defineAction({
   },
 });
 
-export const setupPublicationRecovery = defineAction({
+const setupPublicationRecovery = defineAction({
   name: 'setupPublicationRecovery',
   act: (s: ContentHarness) =>
     arrangeRecoveryPack(s, {
@@ -160,7 +160,7 @@ export const setupPublicationRecovery = defineAction({
     }),
 });
 
-export const chooseRecoveryPublication = defineAction({
+const chooseRecoveryPublication = defineAction({
   name: 'chooseRecoveryPublication',
   act: async (s: ContentHarness) => {
     await selectPackEditor(s, 'alice:phone');

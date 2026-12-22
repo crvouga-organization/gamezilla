@@ -9,7 +9,7 @@ import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inh
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 
-export const HARNESS_SERVER_URL = 'https://harness-api.invalid';
+const HARNESS_SERVER_URL = 'https://harness-api.invalid';
 
 export type HarnessClientEnvOptions = {
   readonly seed?: number | bigint | string | undefined;

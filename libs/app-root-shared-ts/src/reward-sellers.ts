@@ -4,7 +4,7 @@ export function mobileSeller(unit: string | undefined) {
     ? googleSeller(match[1] ?? '')
     : null;
 }
-export function googleSeller(id: string) {
+function googleSeller(id: string) {
   return 'google.com, ' + id + ', DIRECT, f08c47fec0942fa0';
 }
 export function webSeller(client: string | undefined) {

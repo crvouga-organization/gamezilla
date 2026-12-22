@@ -22,7 +22,7 @@ function cellOf(transform: string): { x: number; y: number } | null {
   return { x: Number(m[1]) / 12.5, y: Number(m[2]) / 12.5 };
 }
 
-export function squareOfTransform(
+function squareOfTransform(
   transform: string,
   orientation: BoardOrientation
 ): string {

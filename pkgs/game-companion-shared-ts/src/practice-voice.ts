@@ -26,8 +26,8 @@ export const SETBACK = {
   lesson: { struggle: 'lessonStruggle', stuck: 'lessonStuck' },
 } as const;
 
-export const STRUGGLE_MISSES = 2;
-export const STUCK_MISSES = 3;
+const STRUGGLE_MISSES = 2;
+const STUCK_MISSES = 3;
 
 export type PracticeVoice = {
   readonly query: DialogueQuery;
@@ -108,7 +108,7 @@ export function lessonSetback(lesson: {
   return QUIET;
 }
 
-export const EASY_RATING_MARGIN = 250;
+const EASY_RATING_MARGIN = 250;
 
 export function easyRatedPuzzle(puzzle: {
   readonly solverMoves: number;

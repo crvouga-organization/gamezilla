@@ -29,7 +29,7 @@ export function friendIdsForMemberIncludingTombstonesSql(
   `;
 }
 
-export function actorVisibleSpaceIdsSql(
+function actorVisibleSpaceIdsSql(
   actorId: string
 ): Sql<{ readonly id: string }> {
   return sql<{ readonly id: string }>`
@@ -58,7 +58,7 @@ export function actorVisibleSpacesPredicateSql(
   `;
 }
 
-export function actorVisibleLiveSpaceIdsSql(
+function actorVisibleLiveSpaceIdsSql(
   actorId: string
 ): Sql<{ readonly id: string }> {
   return sql<{ readonly id: string }>`

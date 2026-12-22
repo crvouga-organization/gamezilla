@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-export const BOARD_SIZE = 10;
+
+const BOARD_SIZE = 10;
 const COLUMN_LETTERS = 'abcdefghijkl';
 export const SHIP_IDS = [
   'carrier',
@@ -37,7 +38,7 @@ export const HULLS: readonly Ship[] = [
 ];
 export const FLEET_CELL_COUNT = 17;
 
-export function cellAt(column: number, row: number): string {
+function cellAt(column: number, row: number): string {
   return `${COLUMN_LETTERS[column]}${row + 1}`;
 }
 export const CELLS: readonly string[] = Array.from(
@@ -66,10 +67,6 @@ export function cellCoordinates(cell: string): CellCoordinates | null {
 }
 export function isCell(cell: string): boolean {
   return CELL_COORDS.has(cell);
-}
-export function cellIndex(cell: string): number | null {
-  const at = CELL_COORDS.get(cell);
-  return at === undefined ? null : at.row * BOARD_SIZE + at.column;
 }
 export function cellLabel(cell: string): string {
   return cell.toUpperCase();

@@ -38,7 +38,7 @@ export function PerfSamplerProvider(
   );
 }
 
-export function usePerfSampler(): PerfSampler {
+function usePerfSampler(): PerfSampler {
   return PerfSamplerContext.useOptional() ?? createNoopPerfSampler();
 }
 

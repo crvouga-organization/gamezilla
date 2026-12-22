@@ -202,7 +202,7 @@ function hasCssDeclaration(
   return false;
 }
 
-export function launchCanvasIssues(html: string): string[] {
+function launchCanvasIssues(html: string): string[] {
   const issues: string[] = [];
   for (const scheme of ['dark', 'light'] as const) {
     const selector = scheme === 'dark' ? ':root' : ':root[data-theme="light"]';

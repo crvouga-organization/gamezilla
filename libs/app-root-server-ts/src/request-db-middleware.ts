@@ -217,7 +217,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
   }
 }
 
-export const READINESS_PATH = '/api/health/ready';
+const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
 export const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
 const SMALL_QUERY_BATCH_MAX = 6;

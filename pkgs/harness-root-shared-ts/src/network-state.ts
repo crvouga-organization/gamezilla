@@ -2,7 +2,6 @@ import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { Scheduler } from './scheduler';
 import type { TraceRecorder } from './trace';
 
-export type NodeId = string;
 export type EndpointId = string;
 export type FlowKey = string;
 export type Deliver = (payload: unknown) => void | Promise<void>;
@@ -52,7 +51,7 @@ export type Network = {
   readonly partitions: () => readonly (readonly [EndpointId, EndpointId])[];
 };
 
-export type HeldMessage = {
+type HeldMessage = {
   readonly from: EndpointId;
   readonly to: EndpointId;
   readonly payload: unknown;
@@ -73,7 +72,7 @@ export type NetworkState = {
   inFlight: number;
 };
 
-export function edgeKey(a: EndpointId, b: EndpointId): string {
+function edgeKey(a: EndpointId, b: EndpointId): string {
   return a < b ? `${a}\0${b}` : `${b}\0${a}`;
 }
 

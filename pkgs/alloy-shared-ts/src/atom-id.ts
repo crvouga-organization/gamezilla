@@ -1,4 +1,4 @@
-export const ATOM_PREFIX = 'atom_';
+const ATOM_PREFIX = 'atom_';
 
 export function alloyAtomId(id: string): string {
   let out = ATOM_PREFIX;

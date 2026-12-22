@@ -58,7 +58,7 @@ function assertOptionalPersistedState(raw: Record<string, unknown>): void {
   }
 }
 
-export function parseLegacyPersistedBlob(raw: unknown): LegacyPersisted {
+function parseLegacyPersistedBlob(raw: unknown): LegacyPersisted {
   if (!isPlainRecord(raw)) return emptyLegacy();
   const events = readLegacyEvents(raw);
   assertOptionalPersistedState(raw);

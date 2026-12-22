@@ -32,7 +32,7 @@ function readStyle(style: string): TypographyParts {
   };
 }
 
-export const textStyleNames: readonly string[] = tokenNames(typography);
+const textStyleNames: readonly string[] = tokenNames(typography);
 
 export const textStyles: Readonly<Record<string, TypographyParts>> =
   Object.fromEntries(textStyleNames.map((name) => [name, readStyle(name)]));

@@ -34,7 +34,7 @@ function tuningFromPartial(
   };
 }
 
-export function buildReplicaMatchmaking(args: {
+function buildReplicaMatchmaking(args: {
   readonly sqlClient: SqlClient;
   readonly clock: ReplicaClock;
   readonly rng: SeededRng;

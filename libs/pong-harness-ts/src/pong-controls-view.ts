@@ -2,7 +2,7 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { PONG_BOARD, type PongPaddle, readPongScoreboard } from './pong-view';
 
-export const PONG_HISTORY_BOARD = 'game-history-board';
+const PONG_HISTORY_BOARD = 'game-history-board';
 export const PONG_MATCH_BOARD = 'multiplayer-board';
 
 export async function pongBoardId(s: ProductHarness, actor: string) {

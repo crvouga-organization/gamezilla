@@ -3,7 +3,6 @@ import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
-import type { Context } from 'hono';
 
 export type BillingNotify = (
   accountId: string,
@@ -19,7 +18,3 @@ export type BillingRouteDeps = {
   readonly log: Logger;
   readonly notifyUser: BillingNotify;
 };
-
-export function billingNotConfigured(c: Context): Response {
-  return c.json({ error: 'Billing is not configured' }, 503);
-}

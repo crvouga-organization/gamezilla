@@ -5,7 +5,7 @@ import type {
 
 import { classifySqlStatement, splitSqlStatements } from './sql-tokenize';
 
-export type SqlRowsResult = {
+type SqlRowsResult = {
   readonly kind: 'rows';
   readonly sql: string;
   readonly columns: readonly string[];
@@ -13,7 +13,7 @@ export type SqlRowsResult = {
   readonly truncated: boolean;
 };
 
-export type SqlChangesResult = {
+type SqlChangesResult = {
   readonly kind: 'changes';
   readonly sql: string;
   readonly changes: number;
@@ -76,7 +76,7 @@ function statementResult(result: SqlStatementOutput): SqlStatementResult {
   };
 }
 
-export function columnsFromRows(
+function columnsFromRows(
   rows: readonly Record<string, unknown>[]
 ): readonly string[] {
   const seen = new Set<string>();

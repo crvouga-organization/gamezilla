@@ -32,7 +32,7 @@ export function restoreNetworkForIdle(surface: SyncHarnessBase): void {
   network.clearNodeFaults();
 }
 
-export async function ensureServerUp(surface: SyncHarnessBase): Promise<void> {
+async function ensureServerUp(surface: SyncHarnessBase): Promise<void> {
   try {
     await surface.node('server').restart({ preserveLocalDb: true });
   } catch (error: unknown) {
@@ -48,7 +48,7 @@ export function isExpectedRestartFault(error: unknown): boolean {
   );
 }
 
-export async function restartClientWithRetry(
+async function restartClientWithRetry(
   surface: SyncHarnessBase,
   clientId: string,
   opts?: { readonly preserveLocalDb?: boolean }

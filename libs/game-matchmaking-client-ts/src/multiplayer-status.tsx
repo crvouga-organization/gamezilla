@@ -36,7 +36,7 @@ import { timeControlText } from './time-control-name';
 import type { LowOnTime } from './use-low-on-time';
 import { useShownName } from './use-shown-name';
 
-export type MultiplayerStatusProps = {
+type MultiplayerStatusProps = {
   readonly game: MultiplayerGame;
   readonly viewer: MultiplayerViewer;
   /** The winner's name, for a watcher or another participant. */

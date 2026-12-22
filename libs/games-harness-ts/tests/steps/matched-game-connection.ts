@@ -27,10 +27,7 @@ export async function rememberLastKnownBoard(w: HarnessWorld, actor: string) {
   if (game !== null) w.memo.set(lastKnownKey(actor), game);
 }
 
-export function lastKnownBoard(
-  w: HarnessWorld,
-  actor: string
-): MultiplayerGame {
+function lastKnownBoard(w: HarnessWorld, actor: string): MultiplayerGame {
   const game: unknown = w.memo.get(lastKnownKey(actor));
   if (!isMultiplayerGame(game))
     throw new Error(`${actor}'s device knew no board`);

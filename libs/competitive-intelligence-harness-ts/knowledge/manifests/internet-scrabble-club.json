@@ -1,0 +1,130 @@
+{
+  "competitor": "internet-scrabble-club",
+  "mask": [".username"],
+  "journeys": [
+    {
+      "id": "first-visit",
+      "title": "First visit",
+      "game": "word-tiles",
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://isc.ro/"
+        },
+        {
+          "do": "wait",
+          "ms": 15000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Loaded client",
+          "screen": "home",
+          "describes": "While the web client loads, a language picker with eight languages overlays a page stating live player and game counts and listing computer opponents, game review and watching."
+        },
+        {
+          "do": "goto",
+          "url": "https://isc.ro/en/help"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "help",
+          "title": "Help",
+          "screen": "guide",
+          "describes": "The public help index covers connecting, starting, playing and observing games, finding players, chat, ratings, commands and troubleshooting."
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "title": "Connect as a visitor",
+      "game": "word-tiles",
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://isc.ro/"
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "OK"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "connect",
+          "title": "Connect screen",
+          "screen": "sign-in",
+          "describes": "After choosing a language the client shows an empty board and demands an ISC name and password, or sign-up or Google; there is no guest option."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Cancel"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "disconnected",
+          "title": "Board before connecting",
+          "screen": "board",
+          "describes": "Cancelling leaves a 15 by 15 board with lettered rows and numbered columns, a seven-slot rack with shuffle, and Start a game, Match and Observe buttons."
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.814,
+            "y": 0.027
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Settings",
+          "screen": "settings",
+          "describes": "Interface settings open without an account: shuffle order, tile and board styles, tile font size, board width, language, and switches for premove, score preview, pictures and sound."
+        },
+        {
+          "do": "click",
+          "text": "Game settings"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "game-settings",
+          "title": "Game settings",
+          "screen": "game-setup",
+          "describes": "Game settings expose initial minutes, per-play increment and numeric levels for chatter suppression and challenge acceptance."
+        }
+      ]
+    }
+  ]
+}

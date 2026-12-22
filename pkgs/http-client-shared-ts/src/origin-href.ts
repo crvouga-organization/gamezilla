@@ -12,11 +12,6 @@ export function tryParseUrl(href: string): URL | null {
   }
 }
 
-export function sameOrigin(href: string, origin: string): boolean {
-  const url = tryParseUrl(href);
-  return url !== null && url.origin === origin;
-}
-
 export function hrefEquals(left: string, right: string): boolean {
   const a = tryParseUrl(left);
   const b = tryParseUrl(right);

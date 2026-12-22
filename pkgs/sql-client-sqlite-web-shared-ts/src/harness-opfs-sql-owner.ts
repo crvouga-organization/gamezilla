@@ -1,5 +1,4 @@
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared-ts/impl-emulates-sqlite';
 import type { ClientSlot } from './owner-cleanup';
 import { disconnectSlot } from './owner-cleanup';
@@ -118,8 +117,4 @@ export function createHarnessOpfsSqlOwner(args: {
     },
     resetStore: () => resetHarnessStore(ctx),
   };
-}
-
-export function isHarnessOpfsSqlClient(client: SqlClient): boolean {
-  return client instanceof SqlClientImplEmulatesSqlite;
 }

@@ -98,7 +98,7 @@ export async function sendConnectionWelcome(args: {
   });
 }
 
-export async function sendWelcomeFrame(args: {
+async function sendWelcomeFrame(args: {
   readonly storage: RoomStorage;
   readonly topic: string;
   readonly fromSeq: number;
@@ -161,7 +161,7 @@ export function broadcastToConnections<
   sendToEachConnection(connections, () => payload, accepts);
 }
 
-export function sendToEachConnection<
+function sendToEachConnection<
   T extends { readonly id: string; readonly send: Sender },
 >(
   connections: Map<string, T>,

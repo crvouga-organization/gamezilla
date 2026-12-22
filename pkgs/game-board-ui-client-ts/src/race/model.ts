@@ -42,7 +42,7 @@ export type RacePreferences = {
   readonly riderSize: 'automatic' | 'regular' | 'large';
   readonly turnPreview: boolean;
 };
-export type RaceSummary = {
+type RaceSummary = {
   readonly title: string;
   readonly detail?: string | undefined;
 };

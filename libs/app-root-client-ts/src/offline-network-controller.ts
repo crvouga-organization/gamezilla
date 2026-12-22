@@ -7,7 +7,7 @@ const OFFLINE_ROW_KEY = asKeyword('app.prefs/work-offline');
 const OFFLINE_VALUE_ATTR = asKeyword('app.prefs/value');
 const OFFLINE_CODEC = booleanKvCodec(OFFLINE_VALUE_ATTR);
 
-export async function readOfflineNetworkPreference(kv: Kv): Promise<boolean> {
+async function readOfflineNetworkPreference(kv: Kv): Promise<boolean> {
   const record = await kv.get(OFFLINE_ROW_KEY);
   return record === null ? false : (OFFLINE_CODEC.decode(record) ?? false);
 }

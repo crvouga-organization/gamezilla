@@ -1,0 +1,455 @@
+{
+  "id": "armagetron",
+  "name": "Armagetron Advanced",
+  "url": "https://www.armagetronad.org/",
+  "summary": "An open source 3D light cycle game with community servers.",
+  "category": "single-game",
+  "games": ["light-cycles"],
+  "platforms": ["windows", "macos", "linux"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 2,
+    "innovation": 3,
+    "reason": "The longest-running dedicated light cycle game."
+  },
+  "access": {
+    "images": "repository",
+    "imageReason": "The interface is published under the GPL, so captures may be kept here with attribution.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Tutorials isolate one technique each, including a forgiving survival task.",
+    "Latency fairness is designed into the rules through ping-dependent rubber.",
+    "Computer players have distinct ability profiles."
+  ],
+  "weaknesses": [
+    "Desktop install only, with no browser or touch path found.",
+    "Deep configuration and a dated site raise the barrier for casual players."
+  ],
+  "evidence": [
+    {
+      "id": "armagetron.doc.ai",
+      "title": "Computer player definitions",
+      "description": "Named computer players have separate scores for reaction, view range, wall tracing, close combat, pathfinding and encircling.",
+      "url": "https://gitlab.com/armagetronad/armagetronad/-/blob/trunk/config/aiplayers.cfg.in",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "light-cycles",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.doc.game",
+      "title": "Game loop and menus",
+      "description": "Holds a four second prepare time with spoken three, two, one, go, the Play Game menu with tutorials, single player, multiplayer and settings, and warm-up ready checks.",
+      "url": "https://gitlab.com/armagetronad/armagetronad/-/blob/trunk/src/tron/gGame.cpp",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "light-cycles",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.doc.settings",
+      "title": "Server settings file",
+      "description": "Defines four driving directions, turn delay, speed, wall acceleration, braking, rubber with a ping bonus, and match limits of score 100, ten rounds or thirty minutes.",
+      "url": "https://gitlab.com/armagetronad/armagetronad/-/blob/trunk/config/settings.cfg",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "light-cycles",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.doc.setup",
+      "title": "First start setup",
+      "description": "The first run asks for connection type, a key layout among cursor, WASD, single-hand and other presets, and a cycle colour.",
+      "url": "https://gitlab.com/armagetronad/armagetronad/-/blob/trunk/src/tron/gArmagetron.cpp",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "light-cycles",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.doc.site",
+      "title": "Project home page",
+      "description": "Describes a free multiplayer 3D light cycle game with downloads, maps, server list, forums and a wiki.",
+      "url": "https://www.armagetronad.org/",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.doc.strings",
+      "title": "English interface strings",
+      "description": "Lists tutorial names and instructions, split-screen viewport setup, spectator mode, LAN and online multiplayer and vote or silence tools.",
+      "url": "https://gitlab.com/armagetronad/armagetronad/-/blob/trunk/language/english_base.txt",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "light-cycles",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "armagetron.screenshots-desktop.gallery",
+      "title": "Official screenshot gallery",
+      "description": "The project screenshot page shows the 3D chase view in two graphics styles and a fortress mode, with winner and new-match text drawn over the arena and a zone meter HUD.",
+      "url": "https://www.armagetronad.org/screenshots.php",
+      "capturedAt": "2026-12-22T00:22:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "screenshots-desktop.gallery",
+      "landmarks": [
+        "heading: 'CTF' Gamemode",
+        "heading: 'Fortress' Gamemode",
+        "heading: 'Moviepack' Graphics",
+        "heading: 'Sumo' Gamemode",
+        "heading: ArmagetronAdvanced",
+        "heading: Screenshots",
+        "heading: Standard Graphics",
+        "heading: navigation"
+      ],
+      "image": {
+        "storage": "repository",
+        "path": "docs/competitive-intelligence/images/armagetron-6b69c6ba4f08a7df.webp",
+        "sha256": "6b69c6ba4f08a7dfe2006bb256c04005c83f950b078fc06c8a665398d027e5ac",
+        "dhash": "e8f86464c4c4c4c4"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "armagetron.computer-opponent.light-cycles",
+      "feature": "computer-opponent",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Single player runs local rounds against computer players with the same rules.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "armagetron.doc.game",
+        "armagetron.doc.ai",
+        "armagetron.screenshots-desktop.gallery"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.computer-personalities.light-cycles",
+      "feature": "computer-personalities",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each computer player is a named profile (named after well-known programs) with ten ability values and a few behaviour settings, so they differ in reaction, tracing, trapping and escaping.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.ai"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.computer-difficulty.light-cycles",
+      "feature": "computer-difficulty",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Difficulty is an AI intelligence setting for single player, with options to adjust it and the number of computer players automatically.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.strings", "armagetron.doc.settings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.pass-and-play.light-cycles",
+      "feature": "pass-and-play",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Viewport setup splits one screen so several people play on the same computer, each viewport assigned to a player.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.strings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.rules-teaching.light-cycles",
+      "feature": "rules-teaching",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Built-in tutorials each isolate one skill with its own arena and animation: navigation to a goal zone, thirty seconds of survival with training wheels, wall grinding, fortress conquest, team start, double grind, speed kill and speed kill defense.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.strings", "armagetron.doc.game"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Read in source; the tutorials were not run."],
+      "history": []
+    },
+    {
+      "id": "armagetron.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "First start asks for connection type, key layout and colour; until tutorials are completed they are listed above single player and multiplayer in the Play Game menu, and move below them once done.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.setup", "armagetron.doc.game"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Menu order is inferred from source, where items added first are drawn lowest."
+      ],
+      "history": []
+    },
+    {
+      "id": "armagetron.arcade-controls.light-cycles",
+      "feature": "arcade-controls",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Keyboard turning at right angles on a four-direction grid with braking; first-run presets include cursor keys, WASD, a single-hand layout and others. No touch input was found in the files read.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.setup", "armagetron.doc.settings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.realtime-responsiveness.light-cycles",
+      "feature": "realtime-responsiveness",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Fairness over the network is a game rule: rubber lets a cycle creep toward a wall before dying, with a separate bonus for high-ping players, on top of lag compensation of the game clock.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.settings", "armagetron.doc.game"],
+      "observedAt": "2026-12-21",
+      "limitations": ["Feel was not tested; this is configuration and code."],
+      "history": []
+    },
+    {
+      "id": "armagetron.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rounds begin after four seconds with a spoken three, two, one and go, and the winner is announced over the arena.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "armagetron.doc.game",
+        "armagetron.screenshots-desktop.gallery"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.rule-variants.light-cycles",
+      "feature": "rule-variants",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Settings expose speed, acceleration near walls, braking, rubber, teams, score and time limits and game modes, including a fortress zone mode.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "armagetron.doc.settings",
+        "armagetron.screenshots-desktop.gallery"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.arcade-power-ups.light-cycles",
+      "feature": "arcade-power-ups",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No pickups appear in the files read: wall proximity accelerates a cycle, and braking is the other speed lever.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.settings", "armagetron.doc.strings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.player-counts.light-cycles",
+      "feature": "player-counts",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Teams with configurable sizes and counts, AI balancing and spectators are supported.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.strings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.private-game.light-cycles",
+      "feature": "private-game",
+      "game": "light-cycles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "LAN and online multiplayer menus lead to local or community servers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["armagetron.doc.strings", "armagetron.doc.site"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.live-spectating.light-cycles",
+      "feature": "live-spectating",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A spectator mode setting lets a player stay connected as a spectator, with its own chat behaviour.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["armagetron.doc.strings"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "armagetron.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Desktop downloads for a GPL game; there is no browser version on the site pages read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["armagetron.doc.site"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "armagetron.flow.learn",
+      "journey": "learn-the-rules",
+      "title": "Learn through tutorials",
+      "objective": "Learn steering, survival and wall acceleration before facing opponents.",
+      "game": "light-cycles",
+      "features": ["rules-teaching", "onboarding-guidance"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Choose a key layout on first start",
+          "result": "Controls bound to a preset",
+          "evidence": ["armagetron.doc.setup"]
+        },
+        {
+          "actor": "player",
+          "action": "Open tutorials from the Play Game menu",
+          "result": "Short tasks with instructions and an animation",
+          "evidence": ["armagetron.doc.game", "armagetron.doc.strings"]
+        }
+      ],
+      "branches": [],
+      "completion": "Each tutorial ends by reaching its goal.",
+      "recovery": [],
+      "strengths": [
+        "Each task teaches exactly one technique, and survival forgives wall touches."
+      ],
+      "friction": ["Requires installing a desktop program first."],
+      "verification": "documented",
+      "evidence": [
+        "armagetron.doc.game",
+        "armagetron.doc.setup",
+        "armagetron.doc.strings"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["Reconstructed from source; nothing was run."]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "armagetron.gap.play",
+      "subject": "Actual play feel, menus on screen and online servers.",
+      "reason": "not-yet-explored",
+      "detail": "The desktop program was not installed or run; behaviour comes from the public source and site.",
+      "features": [
+        "realtime-responsiveness",
+        "phone-layout",
+        "reconnect-recovery"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

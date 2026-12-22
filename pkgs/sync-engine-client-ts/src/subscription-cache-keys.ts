@@ -32,7 +32,7 @@ type ScopeBasis = {
   readonly last_hash: string | null;
 };
 
-export async function loadScopeBasis(
+async function loadScopeBasis(
   db: SqlClient,
   scope: string
 ): Promise<ScopeBasis> {
@@ -50,13 +50,13 @@ export async function loadScopeBasis(
   };
 }
 
-export type ResultRequestBasis = {
+type ResultRequestBasis = {
   readonly lastHash?: string;
   readonly checkpoint?: string;
   readonly sources: readonly string[];
 };
 
-export async function resultRequestBasis(
+async function resultRequestBasis(
   db: SqlClient,
   scope: string
 ): Promise<ResultRequestBasis> {
@@ -187,7 +187,7 @@ export async function requestCacheKeys(
   return holds ? { lastHash: basis.last_hash, ...checkpoint } : checkpoint;
 }
 
-export const SYNC_METADATA_TABLES: ReadonlySet<string> = new Set([
+const SYNC_METADATA_TABLES: ReadonlySet<string> = new Set([
   'sync_engine_query_snapshots',
   'sync_engine_scope_meta',
 ]);

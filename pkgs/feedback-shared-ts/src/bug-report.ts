@@ -20,11 +20,11 @@ export const MAX_ATTACHMENTS = 4;
 export const MAX_ATTACHMENT_MB = 25;
 export const MAX_ATTACHMENT_BYTES = MAX_ATTACHMENT_MB * 1024 * 1024;
 export const MAX_VIDEO_SOURCE_BYTES = 250 * 1024 * 1024;
-export const MAX_ATTACHMENT_NAME_LENGTH = 120;
+const MAX_ATTACHMENT_NAME_LENGTH = 120;
 export const MAX_ANNOTATIONS = 8;
-export const MAX_ANNOTATION_NOTE = 500;
+const MAX_ANNOTATION_NOTE = 500;
 export const UNKNOWN_ATTACHMENT_TYPE = 'application/octet-stream';
-export const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
+const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
   'bug',
   'ui',
   'idea',

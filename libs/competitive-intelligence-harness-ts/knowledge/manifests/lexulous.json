@@ -1,0 +1,128 @@
+{
+  "competitor": "lexulous",
+  "mask": [".username"],
+  "journeys": [
+    {
+      "id": "first-visit",
+      "title": "First visit",
+      "game": "word-tiles",
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.lexulous.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Landing",
+          "screen": "landing",
+          "describes": "The landing page offers sign-in, Facebook or email sign-up, and a quick play button that works without signing up, over a sample board."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.lexulous.com/v2/gameresources"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "resources",
+          "title": "Resources",
+          "screen": "guide",
+          "describes": "The public resources page has word acceptability checkers for UK and US lists, an encyclopedia lookup and curated word lists."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.lexulous.com/resources/mobile"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "mobile",
+          "title": "Mobile page",
+          "screen": "landing",
+          "describes": "The mobile page links the three app stores and lists solitaire, robot levels, pass and play and continuing email games."
+        }
+      ]
+    },
+    {
+      "id": "quick-play",
+      "title": "Quick play without signing up",
+      "game": "word-tiles",
+      "features": ["guest-play", "computer-opponent"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.lexulous.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "selector": "#quickPlayLex"
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "quick-start",
+          "title": "Quick play start overlay",
+          "screen": "board",
+          "describes": "Quick play without an account opens a blurred practice board behind a button to start playing."
+        },
+        {
+          "do": "click",
+          "text": "Click here to play"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "quick-ad",
+          "title": "Video advert before practice",
+          "screen": "board",
+          "describes": "After pressing start, a third-party video advert covers the middle of the practice board before any tile can be placed."
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "quick-board",
+          "title": "Quick play board",
+          "screen": "board",
+          "describes": "The practice board against a level 1 robot: eight rack tiles with shuffle, pass and swap controls, unseen tile count with vowel share, a first-move tip, a word definition box and a permanent list of two-letter words."
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@ export const CONFORMANCE_AREAS = [
 ] as const;
 export type ConformanceArea = (typeof CONFORMANCE_AREAS)[number];
 
-export const GAME_TRAITS = {
+const GAME_TRAITS = {
   'two seats': (game: HarnessGame) =>
     gameSides(game.shared.registration.rules).length === 2,
   'more than two seats': (game: HarnessGame) =>
@@ -71,7 +71,7 @@ export const GAME_TRAITS = {
       (fixture) => fixture.wonAnotherWay !== undefined
     ) === true,
 } as const satisfies Readonly<Record<string, (game: HarnessGame) => boolean>>;
-export type GameTrait = keyof typeof GAME_TRAITS;
+type GameTrait = keyof typeof GAME_TRAITS;
 
 export type ConformanceNeed = GameCapability | GameTrait;
 
@@ -100,7 +100,7 @@ export const SHARED_SPECIFICATION_KINDS = [
   '.openslo.yaml',
 ] as const;
 
-export function sharedSpecificationStem(specUri: string): string {
+function sharedSpecificationStem(specUri: string): string {
   const file = specUri.replace(/^.*\//, '');
   const kind = SHARED_SPECIFICATION_KINDS.find((ending) =>
     file.endsWith(ending)
@@ -213,7 +213,7 @@ function isNeed(need: string): need is ConformanceNeed {
   return GAME_CAPABILITY_NAMES.includes(need) || isTrait(need);
 }
 
-export type ConformanceCell =
+type ConformanceCell =
   | { readonly status: 'unsupported' }
   | { readonly status: 'bound'; readonly suites: readonly string[] }
   | { readonly status: 'missing' };
@@ -341,7 +341,7 @@ export function emptySuiteProblems(
   });
 }
 
-export function missingEvidenceProblems(
+function missingEvidenceProblems(
   rows: readonly ConformanceRow[]
 ): readonly string[] {
   return rows.flatMap((row) =>

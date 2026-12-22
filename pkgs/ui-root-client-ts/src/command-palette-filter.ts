@@ -7,7 +7,7 @@ import { commandSearchText, isCommandVisible } from './types';
 export const RECENT_SECTION_TITLE = 'Recent';
 export const DEFAULT_CATEGORY = 'Commands';
 
-export type PaletteHeaderRow = {
+type PaletteHeaderRow = {
   kind: 'header';
   key: string;
   title: string;

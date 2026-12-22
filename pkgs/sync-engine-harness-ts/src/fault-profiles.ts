@@ -18,7 +18,7 @@ export type BoundaryFault =
   | 'pushDuplicated'
   | 'liveDisconnect';
 
-export const BOUNDARY_FAULTS: readonly BoundaryFault[] = [
+const BOUNDARY_FAULTS: readonly BoundaryFault[] = [
   'serverError',
   'rateLimited',
   'unauthorized',

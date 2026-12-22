@@ -1,0 +1,1094 @@
+{
+  "id": "20261222002403-all-2423081",
+  "startedAt": "2026-12-22T00:24:03Z",
+  "finishedAt": "2026-12-22T00:54:13Z",
+  "scope": "every recorded manifest",
+  "units": [
+    {
+      "id": "armagetron.screenshots-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleship-game-org.open-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleship-game-org.play-friend-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleship-online.open-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleship-online.play-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleships-io.daily-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "battleships-io.daily-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.battleship-page",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.catalog",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.chess-page",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.connectfour-page",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.hearts-page",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.landing",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.languages",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.play-wall",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.premium",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.quoridor-page",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "board-game-arena.tournaments",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.four-tac-toe",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-panels",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.seabattle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.bots-preset",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.guest-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.phone-entry",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "connect-four-solver.about-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "connect-four-solver.analyse-desktop",
+      "status": "done",
+      "attempts": 2,
+      "detail": ""
+    },
+    {
+      "id": "connect-four-solver.play-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "connect-four-solver.versus-desktop",
+      "status": "failed",
+      "attempts": 6,
+      "detail": "{\"do\":\"click\",\"selector\":\"#hide_solution_link\"}: click: Timeout 15000ms exceeded. Call log:"
+    },
+    {
+      "id": "connect-four-solver.win-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.friends-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.landing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.landing-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.search-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.two-player-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.with-friends-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.advanced-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.bot-match-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.bots-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.create-room-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.invite-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.join-room-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.landing-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.landing-phone",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.menu-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.phone-anyway",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.practice-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "curve-fever.private-room-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "geoguessr.guest-landing",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "geoguessr.phone-landing",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "hearts-247.bots-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "hearts-247.bots-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "internet-scrabble-club.connect",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "internet-scrabble-club.first-visit",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lexulous.first-visit",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lexulous.quick-play",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.leaderboard",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.not-found",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.play-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.play-computer-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.play-friend-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.preferences",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.tournaments",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "lidraughts.watch-tv",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "mitxela-pong.landing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "mitxela-pong.landing-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "mitxela-pong.match-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "netgames.party-on-phones",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ours.bad-links-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/not/a/page\"}: robots.txt disallows /not/a/page"
+    },
+    {
+      "id": "ours.battleship-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.battleship-phone",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.chess-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.chess-puzzle-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.connect-four-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.find-opponent-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.first-visit-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.first-visit-phone",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.friend-link-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.guest-record-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.hearts-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.hearts-phone",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.learn-rules-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.light-cycles-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.numberlink-early-start-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.numberlink-puzzle-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.pong-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.quoridor-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.settings-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/more\"}: robots.txt disallows /more"
+    },
+    {
+      "id": "ours.sokoban-puzzle-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "ours.word-tiles-computer-desktop",
+      "status": "skipped",
+      "attempts": 1,
+      "detail": "{\"do\":\"goto\",\"url\":\"ours:/\"}: robots.txt disallows /"
+    },
+    {
+      "id": "papergames.friend-connect-four",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-battleship",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-chess",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-connect-four",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.surfaces",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "plato.games",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "plato.web-play",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playing-cards-io.phone-join",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playing-cards-io.room-two-players",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playok.guest-chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playok.guest-hearts-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playok.guest-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playquoridor-online.play-computer-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "playquoridor-online.play-computer-phone",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "playquoridor-online.play-friend-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "playquoridor-online.solve-puzzle-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.blind-mode-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.leaderboard",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.not-found",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.play-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.play-computer-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.preferences",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.tournaments",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "playstrategy.watch-tv",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.chess-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.landing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.landing-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.search-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "poki.two-player-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ponggame-org.landing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ponggame-org.landing-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ponggame-org.one-player-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ponggame-org.options-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "ponggame-org.phone-play",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "powerline.landing-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "powerline.landing-phone",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "powerline.settings-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "powerline.spectate-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "powerline.spectate-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "puzz-link.editor-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "puzz-link.menus-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "puzz-link.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "puzz-link.solve-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "puzz-link.tools-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.not-found",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.play-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.play-computer-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.play-friend-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.preferences",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "pychess.variants",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "quoridor-ai.play-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "quoridor-ai.play-computer-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.phone-room",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.private-round",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.reload-mid-game",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-info.deadlock-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-info.restart-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-info.scores-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-info.solve-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-info.solve-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.advent-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.adventure-settings-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.arrive-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.deadlock-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.finish-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.help-build-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.solve-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "sokoban-online.solve-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "tabletopia.catalog-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "trickster-cards.guest-entry-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "trickster-cards.guest-entry-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "trickster-cards.guest-gate-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "woogles.analysis-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "woogles.lobby-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "woogles.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "woogles.puzzle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "woogles.sections-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "world-of-card-games.bots-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "world-of-card-games.bots-phone",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    },
+    {
+      "id": "world-of-card-games.menu-desktop",
+      "status": "done",
+      "attempts": 4,
+      "detail": ""
+    }
+  ]
+}

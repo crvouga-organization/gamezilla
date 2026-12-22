@@ -146,7 +146,7 @@ export function ListItem(props: ListItemProps): JSX.Element {
 
 export type TimelineTone = 'neutral' | 'brand' | 'success' | 'warning' | 'info';
 
-export type TimelineDensity = 'comfortable' | 'compact';
+type TimelineDensity = 'comfortable' | 'compact';
 
 export type TimelineProps = {
   /** Names the timeline landmark for assistive technology. */

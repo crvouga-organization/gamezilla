@@ -20,7 +20,7 @@ import {
 } from '@libs/games-harness-ts/game-conformance';
 import { CONFORMANCE_GAMES } from '../conformance-world';
 
-export function suiteArea(suiteFile: string): ConformanceArea {
+function suiteArea(suiteFile: string): ConformanceArea {
   const area = basename(dirname(suiteFile));
   const known = CONFORMANCE_AREAS.find((candidate) => candidate === area);
   if (known === undefined)
@@ -30,11 +30,11 @@ export function suiteArea(suiteFile: string): ConformanceArea {
   return known;
 }
 
-export function suiteName(suiteFile: string): string {
+function suiteName(suiteFile: string): string {
   return basename(suiteFile).replace(/\.test\.tsx?$/, '');
 }
 
-export function suiteId(suiteFile: string): string {
+function suiteId(suiteFile: string): string {
   return `conformance/${suiteArea(suiteFile)}/${suiteName(suiteFile)}`;
 }
 

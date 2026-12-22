@@ -81,7 +81,7 @@ export type ContentHarnessGame = {
   readonly packs?: (content: PuzzleContent) => readonly BundledPuzzlePack[];
 };
 
-export const COUNTING_GAME: ContentHarnessGame = {
+const COUNTING_GAME: ContentHarnessGame = {
   id: 'counting',
   title: 'Counting',
   client: countingContentClient,

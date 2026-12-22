@@ -27,7 +27,7 @@ const SearchResultsList = deferredComponent(
   'SearchResultsList'
 );
 
-export type PeopleSearchState = {
+type PeopleSearchState = {
   readonly searching: boolean;
   readonly needsConnection: boolean;
   readonly failed: boolean;

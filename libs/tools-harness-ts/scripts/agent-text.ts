@@ -22,7 +22,10 @@ const FORBIDDEN_DIRS: readonly RegExp[] = [
 ];
 
 const ALLOWED_DOCS_ASSET =
-  /^docs\/ui-inspo\/(?:screenshots\.json|[^/]+\.(?:png|mov))$/;
+  /^docs\/(?:ui-inspo\/[^/]+\.(?:png|mov)|competitive-intelligence\/images\/[^/]+\.webp)$/;
+
+const GENERATED_DOC =
+  /^docs\/competitive-intelligence\/(?:(?:rivals|games)\/)?[A-Z0-9_]+\.md$/;
 
 export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'AGENTS.md': 2560,
@@ -174,7 +177,8 @@ const DANGLING_DOC_PATTERNS: readonly RegExp[] = [
 ];
 
 export function forbiddenPath(path: string): boolean {
-  if (Object.hasOwn(ALLOWED_MARKDOWN_BYTES, path)) return false;
+  if (Object.hasOwn(ALLOWED_MARKDOWN_BYTES, path) || GENERATED_DOC.test(path))
+    return false;
   if (FORBIDDEN_DIRS.some((pattern) => pattern.test(path))) return true;
   if (path.startsWith('docs/'))
     return !ALLOWED_DOCS_ASSET.test(path) && !AUDIT_DATA.has(path);
@@ -303,6 +307,7 @@ function lineDanglingDocRefs(line: string): readonly string[] {
       const found = match[0];
       if (
         found === 'docs/STEPS_CATALOG.md' ||
+        GENERATED_DOC.test(found) ||
         Object.hasOwn(ALLOWED_MARKDOWN_BYTES, found)
       )
         continue;

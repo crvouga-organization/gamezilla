@@ -20,7 +20,7 @@ async function fixtureCsv(name: string): Promise<string> {
 
 export const RATING_CSV = await fixtureCsv('chess-puzzles-rating.harness.csv');
 
-export const MOTIF_CSV = await fixtureCsv('chess-puzzles-motifs.harness.csv');
+const MOTIF_CSV = await fixtureCsv('chess-puzzles-motifs.harness.csv');
 
 export type NamedPuzzle = {
   readonly id: string;

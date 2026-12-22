@@ -19,7 +19,7 @@ import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-cap
 
 const MAX_OUTBOUND_LIVE = 256;
 
-export type OptimisticFanoutPayload = {
+type OptimisticFanoutPayload = {
   readonly pushSeq: '0';
   readonly optimistic: true;
   readonly tables?: readonly string[];
@@ -102,11 +102,11 @@ async function publishItems(
   );
 }
 
-export type PublishOptimisticFanoutArgs = BuildOptimisticFanoutArgs & {
+type PublishOptimisticFanoutArgs = BuildOptimisticFanoutArgs & {
   readonly pubsub: PubSub;
 };
 
-export async function publishOptimisticFanout(
+async function publishOptimisticFanout(
   args: PublishOptimisticFanoutArgs
 ): Promise<void> {
   if (args.pubsub.status() !== 'connected') return;

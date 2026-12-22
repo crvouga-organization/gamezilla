@@ -40,7 +40,7 @@ export const DISCOVERY_NOW_MS = Date.parse('2026-12-01T00:00:00.000Z');
 export const MINUTE_MS = 60_000;
 export const DAY_MS = 24 * 60 * MINUTE_MS;
 
-export type ProviderSubscription = {
+type ProviderSubscription = {
   readonly id: string;
   readonly customerId: string;
   readonly accountId: string | null;
@@ -50,7 +50,7 @@ export type ProviderSubscription = {
 
 const unused = () => Promise.reject(new Error('outside this fixture'));
 
-export class ScriptedProvider implements MembershipBilling {
+class ScriptedProvider implements MembershipBilling {
   readonly provider = 'stub';
   readonly subscriptions = new Map<string, ProviderSubscription>();
   readonly reads: string[] = [];
@@ -161,7 +161,7 @@ export class ScriptedProvider implements MembershipBilling {
   }
 }
 
-export type Projection = {
+type Projection = {
   readonly account_id: string | null;
   readonly provider_subscription_id: string;
   readonly status: string;

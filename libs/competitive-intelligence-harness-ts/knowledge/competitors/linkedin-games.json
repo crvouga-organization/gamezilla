@@ -1,0 +1,231 @@
+{
+  "id": "linkedin-games",
+  "name": "LinkedIn Games",
+  "url": "https://www.linkedin.com/games",
+  "summary": "Short daily puzzles tied to a professional network, including the path puzzle Zip.",
+  "category": "daily-games",
+  "games": ["numberlink"],
+  "platforms": ["web", "ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 4,
+    "reason": "A path puzzle with daily habit and comparison against people you know."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "manual-only",
+    "note": "The robots rules disallow all automated clients, so no page on the main site was visited. Facts come from the newsroom and third parties."
+  },
+  "strengths": [
+    "A single daily puzzle tied to a network of known people; LinkedIn reports 84 percent next day return."
+  ],
+  "weaknesses": [
+    "Streaks and comparison, the reasons to return, require an account, and a guest score lasts only 30 minutes according to a third party guide."
+  ],
+  "evidence": [
+    {
+      "id": "linkedin-games.press.zip",
+      "title": "LinkedIn newsroom announcement of Zip",
+      "description": "LinkedIn announced Zip in March 2025 as its fifth game and stated that 84 percent of people who play on one day play again the next and 80 percent are still playing a week later.",
+      "url": "https://news.linkedin.com/2025/linkedin-announces-zip-",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "linkedin-games.guide.zip",
+      "title": "Third party guide to Zip",
+      "description": "A third party guide, citing LinkedIn help pages, describes hint, undo, reset and haptics controls, drag back to erase, a results page with streak, analytics, reminder and leaderboards, and guest play limited to a score kept for 30 minutes.",
+      "url": "https://www.lilachbullock.com/linkedin-zip/",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Third party summary; the help pages it cites were not opened because the site disallows automated access."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "linkedin-games.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Zip and seven other games can be played from the hub without an account, but the guest score is kept for 30 minutes and guests get no streak, leaderboard or alerts.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "One shared puzzle per game each day; LinkedIn states most players return the next day.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip", "linkedin-games.press.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Daily wins build a streak shown on the results page; guests do not accumulate one.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Signed in players see a leaderboard of connections on the results page, plus company or school boards when eligible.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.puzzle-hints.numberlink",
+      "feature": "puzzle-hints",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Hint trims the path back to the first mistake and shows the next correct step.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Undo reverses the last move and reset clears the grid.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.path-drawing-tolerance.numberlink",
+      "feature": "path-drawing-tolerance",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Dragging back to an earlier cell erases everything drawn after it, so a wrong turn is corrected within the same stroke.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.puzzle-completion-feedback.numberlink",
+      "feature": "puzzle-completion-feedback",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The results page shows the streak, game analytics, a reminder option for the next puzzle and leaderboards, then points to other unplayed games.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Finished scores can be shared; guests can copy the score text but not post it to the network.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Vibration on mobile can be switched off in settings.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [],
+  "gaps": [
+    {
+      "id": "linkedin-games.gap.play",
+      "subject": "Guest play of Zip and the other games: intro, drawing, completion, sharing and sign in prompts",
+      "reason": "robots-disallowed",
+      "detail": "The main site robots rules disallow every automated user agent not on its list and its notice forbids automated access without permission.",
+      "features": [
+        "guest-play",
+        "puzzle-completion-feedback",
+        "shareable-result",
+        "onboarding-guidance",
+        "dark-appearance",
+        "screen-reader-play",
+        "keyboard-play",
+        "colour-independence",
+        "paywall-timing"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

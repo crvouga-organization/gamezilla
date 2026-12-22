@@ -44,14 +44,14 @@ export function stepperBound(
   return null;
 }
 
-export function stepperPartTestId(
+function stepperPartTestId(
   testId: string | undefined,
   part: 'decrease' | 'increase' | 'value'
 ): string | undefined {
   return testId === undefined ? undefined : `${testId}-${part}`;
 }
 
-export function describedByIds(
+function describedByIds(
   ...ids: readonly (string | undefined)[]
 ): string | undefined {
   const present = ids.filter((id): id is string => id !== undefined);

@@ -16,7 +16,7 @@ function validateMemberPayload(p: unknown): p is { readonly memberId: string } {
   return isPlainRecord(p) && isNonEmptyString(p['memberId']);
 }
 
-export type SpaceSeat = {
+type SpaceSeat = {
   readonly joinedAt: string;
 };
 
@@ -180,13 +180,6 @@ export function spaceMembersRestricted(
     .some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 }
 
-export function spaceMemberAwaySince(
-  state: RoomState,
-  memberId: string
-): number | null {
-  return SpaceMembersRoomAttr.away.from(state)[memberId] ?? null;
-}
-
 export function nextSpaceAway(
   state: RoomState,
   present: readonly string[],
@@ -213,8 +206,4 @@ export function spaceSeatMemberIds(state: RoomState): readonly string[] {
   return Object.keys(readSeats(state)).sort((a, b) =>
     a < b ? -1 : a > b ? 1 : 0
   );
-}
-
-export function spaceSeatCount(state: RoomState): number {
-  return spaceSeatMemberIds(state).length;
 }

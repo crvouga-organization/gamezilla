@@ -87,7 +87,7 @@ function useCrashCopy(copyError: (text: string) => Promise<void>): {
   return { copying, copy };
 }
 
-export function crashCopyText(args: {
+function crashCopyText(args: {
   readonly title: string;
   readonly message: string;
   readonly reference: string | undefined;

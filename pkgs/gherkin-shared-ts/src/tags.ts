@@ -9,7 +9,7 @@ export function tagFilter(expression: string | undefined): TagFilter {
   return (tags) => parsed.evaluate([...tags]);
 }
 
-export const DOMAIN_TAG = '@domain:';
+const DOMAIN_TAG = '@domain:';
 
 export const SYNTHETIC_TAG = '@synthetic';
 

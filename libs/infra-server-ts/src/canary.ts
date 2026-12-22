@@ -6,6 +6,7 @@ export type CanaryPolicy = {
   readonly canaryPercentage: number;
   readonly baselineSamples: number;
   readonly canarySamples: number;
+  readonly canaryWarmupSamples: number;
   readonly sampleIntervalMs: number;
   readonly probeTimeoutMs: number;
   readonly settleMs: number;
@@ -36,6 +37,7 @@ export const DEFAULT_CANARY_POLICY: CanaryPolicy = {
   canaryPercentage: 10,
   baselineSamples: 2,
   canarySamples: 4,
+  canaryWarmupSamples: 1,
   sampleIntervalMs: 500,
   probeTimeoutMs: 5000,
   settleMs: 6000,
@@ -218,16 +220,17 @@ function percentile95(sorted: readonly number[]): number {
   return sorted[index] ?? 0;
 }
 
-export async function measureWindow(
-  ports: CanaryPorts,
-  urls: readonly string[],
-  options: {
-    readonly samples: number;
-    readonly intervalMs: number;
-    readonly probeTimeoutMs: number;
-    readonly headers?: ProbeHeaders;
-  }
-): Promise<ProbeWindow> {
+type WindowOptions = {
+  readonly samples: number;
+  readonly intervalMs: number;
+  readonly probeTimeoutMs: number;
+  readonly warmupSamples?: number;
+  readonly headers?: ProbeHeaders;
+};
+
+type ProbeResult = { readonly ok: boolean; readonly elapsed: number };
+
+function requireWindow(urls: readonly string[], options: WindowOptions): void {
   if (
     urls.length === 0 ||
     !Number.isSafeInteger(options.samples) ||
@@ -235,7 +238,43 @@ export async function measureWindow(
   ) {
     throw new Error('Canary requires a non-empty probe window');
   }
+  const warmup = options.warmupSamples ?? 0;
+  if (
+    !Number.isSafeInteger(warmup) ||
+    warmup < 0 ||
+    warmup >= options.samples
+  ) {
+    throw new Error('Canary warm-up must leave at least one measured sample');
+  }
+}
+
+async function probeRound(
+  ports: CanaryPorts,
+  urls: readonly string[],
+  options: WindowOptions
+): Promise<readonly ProbeResult[]> {
   const now = ports.now ?? (() => Number.NaN);
+  return Promise.all(
+    urls.map(async (url) => {
+      const started = now();
+      const ok = await ports
+        .probe(url, options.probeTimeoutMs, options.headers)
+        .catch(() => false);
+      const elapsed = now() - started;
+      return Number.isFinite(elapsed) && elapsed >= 0
+        ? { ok, elapsed }
+        : { ok: false, elapsed: options.probeTimeoutMs };
+    })
+  );
+}
+
+export async function measureWindow(
+  ports: CanaryPorts,
+  urls: readonly string[],
+  options: WindowOptions
+): Promise<ProbeWindow> {
+  requireWindow(urls, options);
+  const warmupSamples = options.warmupSamples ?? 0;
   const latenciesMs: number[] = [];
   let total = 0;
   let failures = 0;
@@ -243,22 +282,11 @@ export async function measureWindow(
     if (sample > 0 && options.intervalMs > 0) {
       await ports.sleep(options.intervalMs);
     }
-    const round = await Promise.all(
-      urls.map(async (url) => {
-        const started = now();
-        const ok = await ports
-          .probe(url, options.probeTimeoutMs, options.headers)
-          .catch(() => false);
-        const elapsed = now() - started;
-        return Number.isFinite(elapsed) && elapsed >= 0
-          ? { ok, elapsed }
-          : { ok: false, elapsed: options.probeTimeoutMs };
-      })
-    );
-    for (const result of round) {
-      total += 1;
-      if (!result.ok) failures += 1;
-      latenciesMs.push(result.elapsed);
+    const round = await probeRound(ports, urls, options);
+    total += round.length;
+    failures += round.filter((result) => !result.ok).length;
+    if (sample >= warmupSamples) {
+      latenciesMs.push(...round.map((result) => result.elapsed));
     }
   }
   const sorted = [...latenciesMs].sort((a, b) => a - b);
@@ -302,7 +330,7 @@ export function compareCanaryToBaseline(
   if (canary.p95Ms > budgetMs && slowProbes > policy.toleratedSlowProbes) {
     return {
       ok: false,
-      reason: `p95 latency ${String(canary.p95Ms)}ms exceeded budget ${String(budgetMs)}ms (baseline ${String(baseline.p95Ms)}ms; ${String(slowProbes)} of ${String(canary.total)} probes over budget)`,
+      reason: `p95 latency ${String(canary.p95Ms)}ms exceeded budget ${String(budgetMs)}ms (baseline ${String(baseline.p95Ms)}ms; ${String(slowProbes)} of ${String(canary.latenciesMs.length)} measured probes over budget)`,
     };
   }
   return {

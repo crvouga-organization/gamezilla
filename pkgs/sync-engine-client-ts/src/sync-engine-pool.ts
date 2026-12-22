@@ -1,7 +1,7 @@
 // @io-wall-ok dynamic
 import type { SyncEngine } from './sync-engine-port';
 
-export type SyncEnginePool = {
+type SyncEnginePool = {
   readonly ready: Map<string, SyncEngine>;
   readonly pending: Map<string, Promise<SyncEngine>>;
   activeName: string | null;

@@ -20,7 +20,7 @@ import type { SpaceGameAction } from '../space-types';
 import { spaceDataSet } from '../space-types';
 import styles from './space-in-game-template.module.css';
 
-export const SPACE_ACTION_BAR_MAX = 3;
+const SPACE_ACTION_BAR_MAX = 3;
 
 export function spaceActionBarSplit(actions: readonly SpaceGameAction[]): {
   shown: readonly SpaceGameAction[];

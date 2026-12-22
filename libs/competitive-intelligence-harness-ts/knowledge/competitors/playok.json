@@ -1,0 +1,490 @@
+{
+  "id": "playok",
+  "name": "PlayOK",
+  "url": "https://www.playok.com/",
+  "summary": "A lean server of board and card games with thousands of players online, guest entry and numbered tables.",
+  "category": "game-platform",
+  "games": ["chess", "hearts"],
+  "platforms": ["web", "ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 2,
+    "popularity": 4,
+    "innovation": 1,
+    "reason": "Large live population with a minimal interface."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Instant guest entry and a large live population across many games."
+  ],
+  "weaknesses": [
+    "Dense dated lobby, adverts, no shareable invite link seen and a desktop layout on phones."
+  ],
+  "evidence": [
+    {
+      "id": "playok.guest-chess-desktop.entry",
+      "title": "Game page with guest entry",
+      "description": "A game page puts two buttons first, log in, which unfolds username and password, and guest, which enters at once, with rules on a third-party site and an advert below.",
+      "url": "https://www.playok.com/en/chess/",
+      "capturedAt": "2026-12-22T00:29:25Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-home",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-chess-desktop.entry",
+      "landmarks": [
+        "guest ▸",
+        "heading: chess multiplayer game",
+        "heading: chess online free",
+        "log in ▾"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "a87ae85ee0854c157f45cd2dcf17de08b3219238bf33bd6f37c5129a83d21afc",
+        "dhash": "3b13133b33333b3b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-chess-desktop.home",
+      "title": "Front page",
+      "description": "The front page is a plain text list of games with live player counts for each, a total online figure, a language selector and a log in link.",
+      "url": "https://www.playok.com/",
+      "capturedAt": "2026-12-22T00:29:21Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "catalog",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-chess-desktop.home",
+      "landmarks": ["heading: free online games, play against live opponents"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "60e51aa2264ee740ff7b10f2f5b286e3834040da547e7c1e337b7a275dfbb7e0",
+        "dhash": "3b13525253566000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-hearts-phone.lobby",
+      "title": "Phone hearts lobby",
+      "description": "The guest hearts lobby with the same toolbar, table and user lists masked in full.",
+      "url": "https://www.playok.com/en/hearts/",
+      "capturedAt": "2026-12-22T00:29:39Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "matchmaking",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "guest-hearts-phone.lobby",
+      "landmarks": ["## dublin", "more...", "new game table", "tables"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "dfbddde9c747bf71246bc0b1f7a4c4cd080607cc4033dc0f4a308d85e30fd794",
+        "dhash": "4111010101010107"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-hearts-phone.table",
+      "title": "Phone new hearts table",
+      "description": "A new hearts table: four numbered seats with scores and clocks, a red select place prompt on the felt and the same side tabs.",
+      "url": "https://www.playok.com/en/hearts/",
+      "capturedAt": "2026-12-22T00:29:44Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "room",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "guest-hearts-phone.table",
+      "landmarks": ["boot", "chat", "history", "invite", "settings", "users"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "adcabe57bce39b585169a38e1e10bfd29f56ccf6fd2a09c7aee6029b2772cc09",
+        "dhash": "0f17060004000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-phone.home",
+      "title": "Phone front page",
+      "description": "The front page on a 390 pixel screen.",
+      "url": "https://www.playok.com/",
+      "capturedAt": "2026-12-22T00:29:50Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "catalog",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-phone.home",
+      "landmarks": ["heading: free online games, play against live opponents"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "6500ed0dd5c3b73fbd8c533c8ee72b3f1f0d098022a9ba16836f1a2a5efc2d16",
+        "dhash": "53d3d10000000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-phone.lobby",
+      "title": "Phone chess lobby",
+      "description": "The guest chess lobby: new game table, a named-room selector and table tabs on top; the table list and user list are masked in full to keep other players out. The desktop layout is scaled to the phone.",
+      "url": "https://www.playok.com/en/chess/",
+      "capturedAt": "2026-12-22T00:30:03Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "matchmaking",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-phone.lobby",
+      "landmarks": ["## agra", "more...", "new game table", "tables"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "2a3e8d94de7f8d7e1044df31cdbf97f6c68dbd002f5764b0adf87fef58acd3c4",
+        "dhash": "4911010101010107"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-phone.settings",
+      "title": "Phone table settings",
+      "description": "Operator settings of the table: a public or private selector, a non-rated checkbox, game time of 10 minutes, added time, no undo and sounds, in very small controls.",
+      "url": "https://www.playok.com/en/chess/",
+      "capturedAt": "2026-12-22T00:30:10Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-phone.settings",
+      "landmarks": [
+        "boot",
+        "chat",
+        "draw",
+        "history",
+        "invite",
+        "resign",
+        "settings",
+        "undo",
+        "users"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "6e11604c8739e8c1bd2d45eda623369b1185f3d407ff355c401266df9e66625f",
+        "dhash": "2d1f480000000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playok.guest-phone.table",
+      "title": "Phone new table",
+      "description": "A new chess table created by the guest, scaled down on a phone: two numbered seats, a red select place prompt, clocks, draw, resign, undo and tabs; the chat shows only system lines naming the guest as operator.",
+      "url": "https://www.playok.com/en/chess/",
+      "capturedAt": "2026-12-22T00:30:07Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "guest-phone.table",
+      "landmarks": [
+        "boot",
+        "chat",
+        "draw",
+        "history",
+        "invite",
+        "resign",
+        "settings",
+        "undo",
+        "users"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "7bc43a95243805949b45be485988329621721543e45b2f82acc739aef3686d05",
+        "dhash": "2d1d480000000000"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "playok.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each game page has a guest button that enters the lobby at once under a generated name.",
+      "quality": {
+        "rating": 4,
+        "reason": "One press with no form, though the game page also carries adverts."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playok.guest-chess-desktop.entry",
+        "playok.guest-phone.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playok.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The front page is a text list of about forty board and card games with a live player count beside each.",
+      "quality": {
+        "rating": 3,
+        "reason": "Counts show where opponents are, but nothing explains or pictures a game."
+      },
+      "verification": "verified",
+      "evidence": ["playok.guest-chess-desktop.home"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playok.public-open-games.chess",
+      "feature": "public-open-games",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The guest lobby has a new game table button, a named-room selector and table tabs; the table list itself is masked in the captures.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["playok.guest-phone.lobby"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The list is masked in the stored capture.",
+        "Table rows are masked, so how open games are listed and joined is not visible."
+      ],
+      "history": []
+    },
+    {
+      "id": "playok.public-open-games.hearts",
+      "feature": "public-open-games",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Hearts uses the same lobby toolbar as chess, and a new table has four seats.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "playok.guest-hearts-phone.lobby",
+        "playok.guest-hearts-phone.table"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No hearts game was played.",
+        "Table rows are masked, so how open games are listed and joined is not visible."
+      ],
+      "history": []
+    },
+    {
+      "id": "playok.private-game.chess",
+      "feature": "private-game",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The creator becomes table operator, is told they can boot users, and has a public or private selector in the table settings. No link to hand a friend was seen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Control exists, but there is no invite link to hand a friend."
+      },
+      "verification": "verified",
+      "evidence": ["playok.guest-phone.table", "playok.guest-phone.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Neither inviting nor entering a private table was tried."
+      ],
+      "history": []
+    },
+    {
+      "id": "playok.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Operator settings choose game minutes, added time per move, rated or not and whether undo is allowed.",
+      "quality": {
+        "rating": 3,
+        "reason": "Full options in very small dropdowns."
+      },
+      "verification": "verified",
+      "evidence": ["playok.guest-phone.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playok.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every table has a chat tab, with a notice that insults lead to blocking.",
+      "quality": {
+        "rating": 3,
+        "reason": "Moderation is stated where people type."
+      },
+      "verification": "verified",
+      "evidence": ["playok.guest-phone.table"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playok.phone-layout.chess",
+      "feature": "phone-layout",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The lobby and table are the desktop layout scaled to the phone, with tiny text, tabs and checkboxes.",
+      "quality": {
+        "rating": 2,
+        "reason": "The board is usable but the controls beside it are hard to hit."
+      },
+      "verification": "verified",
+      "evidence": ["playok.guest-phone.table", "playok.guest-phone.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playok.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The front page has a language selector, shown set to English.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "playok.guest-chess-desktop.home",
+        "playok.guest-phone.home"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The list of languages was not opened."],
+      "history": []
+    },
+    {
+      "id": "playok.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "The entry and lobby screens advertise live opponents only.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "playok.guest-chess-desktop.entry",
+        "playok.guest-phone.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "playok.flow.guest-table",
+      "journey": "first-game-as-guest",
+      "title": "Enter as a guest and open a table",
+      "objective": "Reach a seat without an account.",
+      "game": "chess",
+      "features": ["guest-play", "public-open-games", "private-game"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Presses guest on the chess page.",
+          "result": "A lobby with a new game table button appears.",
+          "evidence": ["playok.guest-phone.lobby"]
+        },
+        {
+          "actor": "guest",
+          "action": "Presses new game table.",
+          "result": "An empty table with two seats and a select place prompt.",
+          "evidence": ["playok.guest-phone.table"]
+        },
+        {
+          "actor": "guest",
+          "action": "Opens settings and leaves with X.",
+          "result": "Visibility, rating, time and undo options are shown.",
+          "evidence": ["playok.guest-phone.settings"]
+        }
+      ],
+      "branches": [],
+      "completion": "A table is ready for a second player; none was awaited.",
+      "recovery": [],
+      "strengths": ["No account and very little waiting."],
+      "friction": ["No explanation for newcomers and tiny phone controls."],
+      "verification": "verified",
+      "evidence": [
+        "playok.guest-phone.lobby",
+        "playok.guest-phone.table",
+        "playok.guest-phone.settings"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "playok.gap.play",
+      "subject": "Actual play, results, rematch, disconnects and ratings.",
+      "reason": "opponent-required",
+      "detail": "Playing would mean a real stranger at the table, which the rules forbid.",
+      "features": ["rematch", "disconnect-handling", "skill-rating"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

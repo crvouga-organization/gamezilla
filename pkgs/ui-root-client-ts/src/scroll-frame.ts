@@ -16,13 +16,7 @@ import type { ScreenRefreshHandler } from './pull-to-refresh/index';
 
 export type ScrollMaxHeight = 'sm' | 'md' | 'lg';
 
-export type ScrollRole =
-  | 'region'
-  | 'group'
-  | 'list'
-  | 'listbox'
-  | 'tablist'
-  | 'tree';
+type ScrollRole = 'region' | 'group' | 'list' | 'listbox' | 'tablist' | 'tree';
 
 export type ScrollFrameProps = FlexItemProps & {
   /** Cap the scroller height; it scrolls past it. */

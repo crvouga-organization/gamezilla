@@ -30,7 +30,7 @@ export async function isDbOpen(db: SqlClient): Promise<boolean> {
   }
 }
 
-export async function checkSeqMonotonicity(
+async function checkSeqMonotonicity(
   db: SqlClient
 ): Promise<InvariantViolation | null> {
   const rows = await db.query(sql<{
@@ -52,7 +52,7 @@ export async function checkSeqMonotonicity(
       };
 }
 
-export async function checkRejectedNotPending(
+async function checkRejectedNotPending(
   db: SqlClient
 ): Promise<InvariantViolation | null> {
   const rows = await db.query(sql<{ mutation_id: string }>`

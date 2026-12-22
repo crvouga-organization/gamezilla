@@ -16,7 +16,7 @@ import { scrollFlush, scrollFrameClass, scrollHandlers } from '../scroll-frame';
 import type { SpacingProps } from '../space-classes';
 import { spacingClass } from '../space-classes';
 
-export type { ScrollMaxHeight, ScrollRole } from '../scroll-frame';
+export type { ScrollMaxHeight } from '../scroll-frame';
 
 export type ScrollViewProps = ScrollFrameProps &
   SpacingProps & {

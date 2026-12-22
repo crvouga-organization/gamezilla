@@ -77,7 +77,3 @@ export function threatTo(fen: string): Threat | null {
     [...loose, ...outgunned].filter((attack) => !answered(position, attack))
   );
 }
-
-export function mateIsOn(fen: string): boolean {
-  return new Chess(fen).moves().some((san) => san.endsWith('#'));
-}

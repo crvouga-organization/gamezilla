@@ -14,9 +14,9 @@ import {
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 
-export const MEMBERSHIP_SHOWN_CONSUMER = 'billing-membership-shown';
+const MEMBERSHIP_SHOWN_CONSUMER = 'billing-membership-shown';
 
-export const membershipShown = createMessageNamespace('billing', 'membership')(
+const membershipShown = createMessageNamespace('billing', 'membership')(
   'shown',
   (value): value is { readonly lagMs: number | null } =>
     isPlainRecord(value) &&

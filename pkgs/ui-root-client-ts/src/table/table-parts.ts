@@ -2,9 +2,9 @@ import { collator as intlCollator } from '@pkgs/intl-format-client-ts/intl-forma
 import type { JSX } from '@solidjs/web';
 import { spaced } from '../layout-classes';
 
-export type TableAlign = 'start' | 'center' | 'end';
+type TableAlign = 'start' | 'center' | 'end';
 
-export type TableSortDirection = 'ascending' | 'descending';
+type TableSortDirection = 'ascending' | 'descending';
 
 export type TableSort = {
   readonly key: string;

@@ -1,0 +1,697 @@
+{
+  "competitor": "sokoban-online",
+  "mask": [".name", "a.who", ".byface", ".avatar"],
+  "journeys": [
+    {
+      "id": "arrive-desktop",
+      "title": "From the home page to a puzzle pack",
+      "game": "sokoban",
+      "features": [
+        "guest-play",
+        "primary-navigation",
+        "game-catalog",
+        "puzzle-library",
+        "time-to-first-move"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Home page",
+          "screen": "home",
+          "describes": "Four large tiles for playing, building, social and shop, an announcement of the running advent event, and a small first-visit question about turning music on."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=browse-packs]"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "packs",
+          "title": "Puzzle packs",
+          "screen": "puzzle-select",
+          "describes": "The play page offers packs as large pictures with their puzzle counts, rows of never-solved and top-rated puzzles with rendered board thumbnails, and a random puzzle button."
+        }
+      ]
+    },
+    {
+      "id": "solve-desktop",
+      "title": "Play a level with tap-to-walk, undo and restart",
+      "game": "sokoban",
+      "features": [
+        "keyboard-play",
+        "sokoban-tap-to-move",
+        "sokoban-undo",
+        "motion-and-feedback"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Puzzle board",
+          "screen": "puzzle",
+          "describes": "A canvas board with steps, pushes, time, personal best and world best in one header, undo, redo, restart and peek in a side rail, and a bar naming the next puzzle."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas.board",
+          "at": {
+            "x": 0.419,
+            "y": 0.684
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "tap-walk",
+          "title": "Tap a square to walk",
+          "screen": "puzzle",
+          "describes": "One click on a far floor square walks the character there by a path, counting three steps."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=restart]"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "restart-confirm",
+          "title": "Restart asks in place",
+          "screen": "puzzle",
+          "describes": "The restart icon turns into a short confirmation word in the same spot, so a second press is needed before progress is lost."
+        }
+      ]
+    },
+    {
+      "id": "deadlock-desktop",
+      "title": "Push a box into a dead corner",
+      "game": "sokoban",
+      "features": ["error-clarity", "motion-and-feedback"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 600
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "corner",
+          "title": "Box stuck in a corner",
+          "screen": "puzzle",
+          "describes": "After pushing a box into a corner off any goal, which makes the level unwinnable, nothing warns the player; only undo and restart are available."
+        }
+      ]
+    },
+    {
+      "id": "finish-desktop",
+      "title": "Solve a level and see the result",
+      "game": "sokoban",
+      "features": [
+        "puzzle-completion-feedback",
+        "solution-scoring",
+        "shareable-result",
+        "leaderboards"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 350
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "solved",
+          "title": "Puzzle solved",
+          "screen": "puzzle-result",
+          "describes": "The finish panel compares the player's step count with the world best, offers share, love and rating buttons, a rankings link, a login note, and three large tiles for puzzle select, replay and next puzzle."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=info-button]"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "info",
+          "title": "Puzzle details",
+          "screen": "puzzle",
+          "describes": "The details view lists type and size, pack position, world best, play and solve counts, rating and how many people love the puzzle, with share and next buttons."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=ranks-button]"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "rankings",
+          "title": "Rankings grouped by step count",
+          "screen": "stats",
+          "describes": "Solutions are grouped into ranks by step count, with trophies for the best three and the number of players holding each (names masked)."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=rank-row]"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "rank-times",
+          "title": "Players in one rank ordered by time",
+          "screen": "stats",
+          "describes": "Opening a rank lists everyone with that step count fastest first, with solve time and date (names masked)."
+        }
+      ]
+    },
+    {
+      "id": "advent-desktop",
+      "title": "Daily advent calendar and a snowman puzzle",
+      "game": "sokoban",
+      "features": ["daily-puzzle", "rule-variants", "puzzle-modes"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/advent"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "calendar",
+          "title": "Advent calendar",
+          "screen": "puzzle-select",
+          "describes": "A dated event grid of 24 doors states how many are cleared and open, counts down to the next door, marks ice doors apart from snowman doors and keeps missed doors open until the month ends."
+        },
+        {
+          "do": "click",
+          "role": "link",
+          "name": "Cave out"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "snowman",
+          "title": "Snowman door puzzle",
+          "screen": "puzzle",
+          "describes": "An event puzzle adds a patrolling snowman and coloured suit boxes with matching goals, introduced by a one-line banner warning above the board."
+        }
+      ]
+    },
+    {
+      "id": "adventure-settings-desktop",
+      "title": "Adventure map and settings",
+      "game": "sokoban",
+      "features": [
+        "achievements",
+        "board-appearance",
+        "reduced-motion",
+        "sound-and-haptics"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/adventure"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "map",
+          "title": "Adventure world map",
+          "screen": "puzzle-select",
+          "describes": "The adventure pack is a scrolling world where a character on a bike stands on a road beside factory buildings, with numbered world tabs and later ones blacked out."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=rail-settings]"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Quick settings popover",
+          "screen": "settings",
+          "describes": "A small popover toggles play animations and grid, and links to character, graphics and control remapping."
+        }
+      ]
+    },
+    {
+      "id": "help-build-desktop",
+      "title": "Scoring rules and builder gate",
+      "game": "sokoban",
+      "features": ["solution-scoring", "puzzle-creation", "rules-teaching"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/help"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "scoring",
+          "title": "Scoring explained",
+          "screen": "guide",
+          "describes": "The help page sets out points per solve, extra points for gold, silver and bronze trophies and says trophies can be lost when beaten."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/build"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "build-gate",
+          "title": "Builder asks for an account",
+          "screen": "sign-in",
+          "describes": "A guest sees one sentence about designing and publishing puzzles and a button to log in; no editor is shown."
+        }
+      ]
+    },
+    {
+      "id": "solve-phone",
+      "title": "Play a level on a phone",
+      "game": "sokoban",
+      "features": [
+        "phone-layout",
+        "board-direct-manipulation",
+        "sokoban-tap-to-move"
+      ],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.sokobanonline.com/play/web-archive/david-w-skinner/microban/761_microban-1"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Puzzle on a phone",
+          "screen": "puzzle",
+          "describes": "The board fills the phone width, stats sit under the title and undo, redo, restart, peek and pause form a thumb bar at the bottom."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas.board",
+          "at": {
+            "x": 0.254,
+            "y": 0.718
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "tap-walk",
+          "title": "Tap to walk on a phone",
+          "screen": "puzzle",
+          "describes": "Tapping a floor square walks the character there and the step counter advances."
+        },
+        {
+          "do": "click",
+          "selector": "[data-test=undo]"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "undo",
+          "title": "Undo from the thumb bar",
+          "screen": "puzzle",
+          "describes": "The undo button in the bottom bar steps the walk back."
+        }
+      ]
+    }
+  ]
+}

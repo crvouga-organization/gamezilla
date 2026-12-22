@@ -30,18 +30,18 @@ type Arena = Course & {
   readonly storm?: number | undefined;
 };
 
-export type CourseBlock = LightCyclesCell & {
+type CourseBlock = LightCyclesCell & {
   readonly width: number;
   readonly height: number;
 };
 
-export type PortalPair = {
+type PortalPair = {
   readonly id: 'A' | 'B';
   readonly a: LightCyclesCell;
   readonly b: LightCyclesCell;
 };
 
-export type SpeedPad = {
+type SpeedPad = {
   readonly x: number;
   readonly y: number;
   readonly width: number;

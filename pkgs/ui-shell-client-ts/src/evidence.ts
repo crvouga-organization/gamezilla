@@ -168,7 +168,7 @@ async function normalizeImageFile(
   }
 }
 
-export function browserImageNormalizationPort(
+function browserImageNormalizationPort(
   document: Document
 ): ImageNormalizationPort {
   return {
@@ -489,7 +489,7 @@ export function loadCanvasImage(
   };
 }
 
-export type EvidenceScreenshot = {
+type EvidenceScreenshot = {
   readonly id: string;
   readonly url: string | null;
   readonly annotated?: boolean | undefined;

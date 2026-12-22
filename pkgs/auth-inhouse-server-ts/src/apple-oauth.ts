@@ -29,7 +29,7 @@ export type AppleProviderConfig = {
 const CLIENT_SECRET_LIFETIME_S = 60 * 60;
 const MAX_FUTURE_IAT_S = 5 * 60;
 
-export async function appleClientSecret(
+async function appleClientSecret(
   apple: AppleProviderConfig,
   nowMs: number
 ): Promise<string> {
@@ -45,7 +45,7 @@ export async function appleClientSecret(
     .sign(key);
 }
 
-export function buildAppleAuthorizationUrl(args: {
+function buildAppleAuthorizationUrl(args: {
   readonly apple: AppleProviderConfig;
   readonly redirectUri: string;
   readonly state: string;
@@ -62,7 +62,7 @@ export function buildAppleAuthorizationUrl(args: {
   return url.toString();
 }
 
-export function appleUserName(raw: string | null): string | null {
+function appleUserName(raw: string | null): string | null {
   if (raw === null) return null;
   try {
     const name = fieldOf(JSON.parse(raw), 'name');
@@ -109,7 +109,7 @@ function identityFromClaims(
   };
 }
 
-export async function exchangeAppleAuthorizationCode(args: {
+async function exchangeAppleAuthorizationCode(args: {
   readonly http: HttpClient;
   readonly clock: Clock;
   readonly apple: AppleProviderConfig;

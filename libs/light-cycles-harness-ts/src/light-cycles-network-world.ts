@@ -40,7 +40,7 @@ export type LightCyclesPeerId =
   | typeof LIGHT_CYCLES_SPECTATOR
   | typeof LIGHT_CYCLES_LATE_SPECTATOR;
 
-export type LightCyclesView = {
+type LightCyclesView = {
   readonly position: string | null;
   readonly paused: boolean;
   readonly stale: boolean;
@@ -64,7 +64,7 @@ export type LightCyclesAbsence = {
   returnedAtMs: number | null;
 };
 
-export type ForgedCommand = {
+type ForgedCommand = {
   readonly kind: string;
   readonly seat: LightCyclesSeat;
   readonly sequence: number;

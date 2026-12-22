@@ -3,7 +3,7 @@ export type YamlLocation = {
   readonly column: number;
 };
 
-export type YamlDiagnostic = {
+type YamlDiagnostic = {
   readonly code:
     | 'YAML_SYNTAX_ERROR'
     | 'YAML_TAG_FORBIDDEN'

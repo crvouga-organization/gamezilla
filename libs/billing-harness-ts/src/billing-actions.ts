@@ -345,7 +345,7 @@ export const switchPaymentProvider = scenarioAction({
   },
 });
 
-export const repeatProviderNews = scenarioAction({
+const repeatProviderNews = scenarioAction({
   name: 'repeatProviderNews',
   act: async (s, actorId: string, providerId: string, news: EarlierNews) => {
     const accountId = await accountIdOf(s, actorId);
@@ -355,7 +355,7 @@ export const repeatProviderNews = scenarioAction({
   },
 });
 
-export const advanceBillingClock = scenarioAction({
+const advanceBillingClock = scenarioAction({
   name: 'advanceBillingClock',
   act: async (s, _actorId: string, ms: number) => {
     requireVirtualTime(s);

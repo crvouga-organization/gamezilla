@@ -60,13 +60,13 @@ type RulesFixtures = {
   readonly knownDeal?: KnownDeal;
 };
 
-export type PuzzleFixtureObligation<C> = 'puzzles' extends keyof C
+type PuzzleFixtureObligation<C> = 'puzzles' extends keyof C
   ? undefined extends C['puzzles' & keyof C]
     ? { readonly puzzles?: KnownPuzzles; readonly morePuzzles?: MorePuzzles }
     : { readonly puzzles: KnownPuzzles; readonly morePuzzles?: MorePuzzles }
   : { readonly puzzles?: never; readonly morePuzzles?: never };
 
-export type MorePuzzles = readonly PuzzleFixture[];
+type MorePuzzles = readonly PuzzleFixture[];
 
 export type GameFixtures<
   C extends TurnGameCapabilities = TurnGameCapabilities,

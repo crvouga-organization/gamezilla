@@ -68,13 +68,6 @@ export async function isPuzzleBoardInteractive(
   return (await readPuzzleBoardProbe(s, actorId))?.interactive ?? false;
 }
 
-export async function readPuzzleBoardOrientationProbe(
-  s: ProductHarness,
-  actorId: string
-): Promise<'white' | 'black' | null> {
-  return (await readPuzzleBoardProbe(s, actorId))?.orientation ?? null;
-}
-
 export async function dragPuzzleUci(
   s: ProductHarness,
   actorId: string,
@@ -121,14 +114,6 @@ export async function readPuzzleBoardDestinations(
       return square === undefined ? [] : [checkedSquare(square, token)];
     })
     .sort();
-}
-
-export async function readPuzzlePromotionPending(
-  s: ProductHarness,
-  actorId: string
-): Promise<{ from: string; to: string; color: 'w' | 'b' } | null> {
-  const probe = await readPuzzleBoardProbe(s, actorId);
-  return probe?.promotion ?? null;
 }
 
 export async function pickPuzzlePromotion(

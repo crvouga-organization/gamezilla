@@ -41,12 +41,7 @@ async function visible(
   return (await actorUi(s, actorId)).get(testId).isVisible();
 }
 
-export type PuzzleKeyboardControl =
-  | 'hint'
-  | 'retry'
-  | 'solution'
-  | 'skip'
-  | 'next';
+type PuzzleKeyboardControl = 'hint' | 'retry' | 'solution' | 'skip' | 'next';
 
 async function showSolutionWithKeyboard(
   s: ProductHarness,
@@ -101,7 +96,7 @@ export const usePuzzleControlWithKeyboard = scenarioAction({
   },
 });
 
-export type PuzzleResultHeard = {
+type PuzzleResultHeard = {
   readonly words: string;
   readonly problems: readonly string[];
 };

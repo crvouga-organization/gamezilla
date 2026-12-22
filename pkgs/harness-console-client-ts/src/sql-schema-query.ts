@@ -36,7 +36,7 @@ export async function listProductHarnessTables(
   `);
 }
 
-export async function loadColumnNames(
+async function loadColumnNames(
   sqlClient: SqlClient,
   tableName: string
 ): Promise<readonly string[]> {

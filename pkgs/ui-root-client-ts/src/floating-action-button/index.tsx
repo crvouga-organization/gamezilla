@@ -42,7 +42,7 @@ const PHASE_LABEL: Record<
   loading: (labels) => labels.loadingLabel ?? labels.label,
 };
 
-export function fabLabelForPhase(
+function fabLabelForPhase(
   phase: ButtonPhase,
   labels: FabLabels
 ): JSX.Element | undefined {

@@ -54,10 +54,7 @@ type SearchInput = MultiplayerControlArgs & {
   readonly spaceId: string;
 };
 
-export function requireOfferedMatchChoice(
-  id: string,
-  rules: TurnGames
-): MatchChoice {
+function requireOfferedMatchChoice(id: string, rules: TurnGames): MatchChoice {
   const control =
     offeredMatchChoices(rules).find((offered) => offered.id === id) ?? null;
   if (control === null)

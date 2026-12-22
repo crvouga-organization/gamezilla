@@ -1,4 +1,4 @@
-export type StoryIndexEntry = {
+type StoryIndexEntry = {
   id: string;
   type: string;
   importPath: string;

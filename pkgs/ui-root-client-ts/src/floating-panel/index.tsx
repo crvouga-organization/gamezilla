@@ -4,11 +4,11 @@ import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { Show } from 'solid-js';
 
-export type FloatingPanelSize = 'auto' | 'window';
+type FloatingPanelSize = 'auto' | 'window';
 
-export type FloatingPanelOffset = { readonly x: number; readonly y: number };
+type FloatingPanelOffset = { readonly x: number; readonly y: number };
 
-export type FloatingPanelDrag = {
+type FloatingPanelDrag = {
   readonly down: (event: PointerEvent) => void;
   readonly move: (event: PointerEvent) => void;
   readonly up: (event: PointerEvent) => void;
@@ -53,7 +53,7 @@ const dragHandle = definePrimitive({
 });
 const { Root: PanelHandle } = createParts(dragHandle, { root: 'button' });
 
-export type FloatingPanelProps = {
+type FloatingPanelProps = {
   /** Accessible name of the panel. */
   label: string;
   children?: JSX.Element | undefined;

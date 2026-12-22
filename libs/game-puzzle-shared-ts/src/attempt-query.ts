@@ -83,7 +83,7 @@ async function loadAttemptDetails(
   };
 }
 
-export const contentAttemptParams = z
+const contentAttemptParams = z
   .object({
     gameId: contentId,
     beforeOrder: z

@@ -21,23 +21,21 @@ import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
 
-export type AlertDismissalClaims = {
+type AlertDismissalClaims = {
   readonly claimed: Accessor<boolean>;
   readonly claim: (onDismiss?: () => void) => () => void;
   readonly dismissAll: () => void;
 };
 
-export const InToastStackContext = createContext(false);
+const InToastStackContext = createContext(false);
 
-export const AlertDismissalContext = createContext<AlertDismissalClaims | null>(
-  null
-);
+const AlertDismissalContext = createContext<AlertDismissalClaims | null>(null);
 
 export function useInToastStack(): boolean {
   return useContext(InToastStackContext);
 }
 
-export function createAlertDismissalClaims(): AlertDismissalClaims {
+function createAlertDismissalClaims(): AlertDismissalClaims {
   const [count, setCount] = createSignal(0);
   const handlers = new Set<() => void>();
   return {

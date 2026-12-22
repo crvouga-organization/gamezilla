@@ -14,8 +14,8 @@ import { createEffect, Show, untrack } from 'solid-js';
 import { CheckIcon } from '../icons';
 import { VirtualList } from '../virtual-list/index';
 
-export const COMBOBOX_OPTION_MIN_HEIGHT = 44;
-export const COMBOBOX_OPTION_ESTIMATE = 52;
+const COMBOBOX_OPTION_MIN_HEIGHT = 44;
+const COMBOBOX_OPTION_ESTIMATE = 52;
 const COMBOBOX_OPTION_GAP = 4;
 
 export function comboboxOptionId(listboxId: string, index: number): string {

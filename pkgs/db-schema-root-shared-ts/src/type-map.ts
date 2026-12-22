@@ -26,7 +26,7 @@ export const SQLITE_TYPE_SQL: Record<ColumnType, SqlitePhysicalType> = {
   date: 'TEXT',
 };
 
-export const PG_UDT_TO_TOKEN: Readonly<Record<string, ColumnType>> = {
+const PG_UDT_TO_TOKEN: Readonly<Record<string, ColumnType>> = {
   uuid: 'uuid',
   text: 'text',
   int8: 'integer',
@@ -85,7 +85,7 @@ export function normalizeSqliteType(
   }
   return null;
 }
-export const PG_PHYSICAL_ALIASES: Readonly<Record<string, string>> = {
+const PG_PHYSICAL_ALIASES: Readonly<Record<string, string>> = {
   int8: 'bigint',
   float8: 'double precision',
   bool: 'boolean',

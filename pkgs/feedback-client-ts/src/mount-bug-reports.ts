@@ -28,7 +28,7 @@ import { createBugReportSender } from './sender';
 import { BugReportStorage } from './storage';
 import { installThreeFingerPress } from './three-finger-press';
 
-export type BugReportSurfaceModule = {
+type BugReportSurfaceModule = {
   readonly renderBugReportSurface: typeof renderBugReportSurface;
 };
 

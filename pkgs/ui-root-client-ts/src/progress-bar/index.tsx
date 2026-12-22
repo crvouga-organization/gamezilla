@@ -7,15 +7,15 @@ import { For, Show } from 'solid-js';
 import { spaced } from '../layout-classes';
 import styles from './progress-bar.module.css';
 
-export type ProgressBarTone = 'tint' | 'success' | 'destructive';
+type ProgressBarTone = 'tint' | 'success' | 'destructive';
 
-export type ProgressBarSize = 'sm' | 'md';
+type ProgressBarSize = 'sm' | 'md';
 
 export type ProgressSegmentState = 'done' | 'current' | 'open';
 
 const MAX_SEGMENTS = 40;
 
-export function condenseSegments(
+function condenseSegments(
   segments: readonly ProgressSegmentState[]
 ): readonly ProgressSegmentState[] {
   if (segments.length <= MAX_SEGMENTS) return segments;

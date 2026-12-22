@@ -13,7 +13,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
-export const INLINE_OPERATION_BUDGET_MS = 2_000;
+const INLINE_OPERATION_BUDGET_MS = 2_000;
 
 type OperationRunDueOptions = {
   readonly maintenance?: boolean;

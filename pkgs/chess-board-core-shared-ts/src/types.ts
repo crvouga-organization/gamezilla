@@ -78,7 +78,7 @@ export type CellHighlight = {
   ring?: boolean;
 };
 
-export type BoardArrowPalette = {
+type BoardArrowPalette = {
   primary: string;
   secondary: string;
   alt: string;

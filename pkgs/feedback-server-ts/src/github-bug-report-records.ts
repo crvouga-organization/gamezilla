@@ -11,7 +11,7 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { type BugReportIssueOptions, bugReportIssue } from './issue-body';
 import { isRecord } from './json-records';
 
-export const BUG_REPORT_LABELS: readonly string[] = ['bug', 'bug-report'];
+const BUG_REPORT_LABELS: readonly string[] = ['bug', 'bug-report'];
 
 const GITHUB_API_ORIGIN = 'https://api.github.com';
 const MAX_ISSUE_BODY = 65_536;

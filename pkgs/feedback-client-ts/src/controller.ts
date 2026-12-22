@@ -17,11 +17,7 @@ import * as draftFiles from './draft-files';
 import { RetrySchedule } from './retry-schedule';
 import type { Draft } from './storage';
 
-export type {
-  BugReportControllerOptions,
-  BugReportPhase,
-  BugReportState,
-} from './controller-support';
+export type { BugReportState } from './controller-support';
 
 export const SCREENSHOT_DEADLINE_MS = 2500;
 export const DRAFT_SAVE_DEBOUNCE_MS = 250;

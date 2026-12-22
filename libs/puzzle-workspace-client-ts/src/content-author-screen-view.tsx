@@ -35,9 +35,9 @@ import {
   ContentAuthorPublishView,
 } from './content-author-place-views';
 
-export type ContentAuthorStatus = 'loading' | 'gone' | 'missing' | 'ready';
+type ContentAuthorStatus = 'loading' | 'gone' | 'missing' | 'ready';
 
-export type ContentDraftSave = {
+type ContentDraftSave = {
   readonly saving: boolean;
   readonly dirty: boolean;
   readonly error: string | null;

@@ -1,6 +1,6 @@
 import type { Clock } from './types';
 
-export type SettableClockState = {
+type SettableClockState = {
   readonly now: number;
   readonly frozen: boolean;
   readonly offsetMs: number;

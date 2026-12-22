@@ -140,7 +140,7 @@ const BROWSER_STORAGE_SOURCE = BROWSER_STORAGE_FUNCTIONS.map((fn) =>
   fn.toString()
 ).join('\n');
 
-export const BROWSER_FAILURE_STORAGE = `(() => {
+const BROWSER_FAILURE_STORAGE = `(() => {
 ${BROWSER_STORAGE_SOURCE}
 return captureBrowserStorageEvidence({
   pathname: location.pathname,

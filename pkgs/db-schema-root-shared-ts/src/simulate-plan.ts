@@ -10,7 +10,7 @@ import type {
   IntrospectedIndex,
 } from './types';
 
-export type PlanViolation = {
+type PlanViolation = {
   readonly index: number;
   readonly kind: ServerOperation['kind'];
   readonly message: string;

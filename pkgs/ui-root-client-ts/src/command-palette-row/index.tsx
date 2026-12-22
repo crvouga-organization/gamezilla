@@ -13,7 +13,7 @@ import { Spinner } from '../spinner/index';
 import type { RegisteredCommand } from '../types';
 import { isCommandEnabled, normalizeShortcut } from '../types';
 
-export const COMMAND_PALETTE_ROW_MIN_HEIGHT = 44;
+const COMMAND_PALETTE_ROW_MIN_HEIGHT = 44;
 
 export type CommandPaletteRowProps = {
   id: string;

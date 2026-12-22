@@ -26,7 +26,7 @@ export type FloatingMenuItemRow = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type FloatingMenuDividerRow = {
+type FloatingMenuDividerRow = {
   type: 'divider';
   id: string;
 };

@@ -7,13 +7,13 @@ import {
 import type { JSX } from '@solidjs/web';
 import type { GamePreferencesTarget } from './game-preferences';
 
-export type GameSettingsGroup = {
+type GameSettingsGroup = {
   readonly kind: 'group';
   readonly subtitle?: (() => JSX.Element) | undefined;
   readonly rows: readonly GameSettingsRow[];
 };
 
-export type GameSettingsTarget = GameSettingsGroup | GamePreferencesTarget;
+type GameSettingsTarget = GameSettingsGroup | GamePreferencesTarget;
 
 export type GameSettingsRow = {
   readonly key: string;
@@ -33,7 +33,7 @@ export const GAME_SETTINGS_ROOT = 'settings';
 
 const KEY = /^[a-z][a-z0-9-]{0,63}$/;
 
-export type GameSettingsStage = 'open';
+type GameSettingsStage = 'open';
 
 export type GameSettingsPlace = { readonly screen: string };
 

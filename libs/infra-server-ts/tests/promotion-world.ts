@@ -37,6 +37,7 @@ export const REQUEST = {
     canaryPercentage: 10,
     baselineSamples: 2,
     canarySamples: 2,
+    canaryWarmupSamples: 0,
     sampleIntervalMs: 0,
     probeTimeoutMs: 5000,
     settleMs: 0,

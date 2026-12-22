@@ -6,10 +6,7 @@ export type SoundThemeId = (typeof SOUND_THEME_IDS)[number];
 
 export type SoundBus = 'interface' | 'effects' | 'ambience';
 
-export type SoundRepeatPolicy =
-  | 'no-immediate-repeat'
-  | 'round-robin'
-  | 'single';
+type SoundRepeatPolicy = 'no-immediate-repeat' | 'round-robin' | 'single';
 
 export const SOUND_PRESET_NAMES = [
   'contact',
@@ -22,7 +19,7 @@ export const SOUND_PRESET_NAMES = [
 
 export type SoundPresetName = (typeof SOUND_PRESET_NAMES)[number];
 
-export type SoundEditRecipe = {
+type SoundEditRecipe = {
   readonly trimThresholdDb: number;
   readonly fadeInMs: number;
   readonly fadeOutMs: number;
@@ -161,7 +158,7 @@ export const SOUND_PRESETS: Readonly<Record<SoundPresetName, SoundPreset>> = {
   },
 };
 
-export type SoundVariantRef = {
+type SoundVariantRef = {
   readonly slot: number;
   readonly url: string;
   readonly durationMs: number;

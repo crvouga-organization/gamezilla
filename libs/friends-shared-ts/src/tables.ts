@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const friendsRequests = defineTable({
+const friendsRequests = defineTable({
   domain: 'friends',
   name: 'friends_requests',
   columns: {
@@ -16,7 +16,7 @@ export const friendsRequests = defineTable({
   ],
 });
 
-export const friendsFriendships = defineTable({
+const friendsFriendships = defineTable({
   domain: 'friends',
   name: 'friends_friendships',
   columns: {

@@ -11,7 +11,7 @@ function assertTableName(table: string): void {
   assert.ok(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table), `bad table: ${table}`);
 }
 
-export async function selectFanoutRows(
+async function selectFanoutRows(
   db: SqlClient,
   affected: Readonly<Record<string, readonly string[]>>
 ): Promise<Record<string, QueryRow[]>> {

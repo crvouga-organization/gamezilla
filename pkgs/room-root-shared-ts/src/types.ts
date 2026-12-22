@@ -54,7 +54,7 @@ export type RoomError =
   | { type: typeof ROOM_ERROR_TYPE.rateLimited }
   | { type: typeof ROOM_ERROR_TYPE.internal; reason?: string };
 
-export const SESSION_EXPIRED_REASON = 'session expired';
+const SESSION_EXPIRED_REASON = 'session expired';
 
 export function sessionExpired(): RoomError {
   return { type: ROOM_ERROR_TYPE.unauthorized, reason: SESSION_EXPIRED_REASON };
@@ -72,7 +72,7 @@ export type HandleResult<E extends RoomEvent = RoomEvent> =
   | { ok: true; events: E[]; effects?: readonly RoomEffect[] }
   | { ok: false; error: RoomError };
 
-export const ROOM_MODULE_NAME_REGEX = /^[a-z]+(?:-[a-z]+)*$/;
+const ROOM_MODULE_NAME_REGEX = /^[a-z]+(?:-[a-z]+)*$/;
 
 declare const roomModuleNameBrand: unique symbol;
 

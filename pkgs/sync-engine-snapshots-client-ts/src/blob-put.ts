@@ -21,7 +21,7 @@ import {
   stagedBytes,
 } from './staged-blobs';
 
-export type BlobPutOptions = { readonly contentType: string };
+type BlobPutOptions = { readonly contentType: string };
 
 export type BlobPut = (
   source: BlobSource,

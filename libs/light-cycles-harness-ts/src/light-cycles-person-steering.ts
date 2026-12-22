@@ -24,7 +24,7 @@ const LETTERS: Readonly<Record<string, DriverKey>> = {
   A: 'letterA',
 };
 
-export type LightCyclesSteeringWay =
+type LightCyclesSteeringWay =
   | 'turn'
   | { readonly arrow: string }
   | { readonly letter: string };

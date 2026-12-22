@@ -10,7 +10,7 @@ import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { MatchSimulationControl as ControlProof } from './simulation-match-input';
 
-export const MATCH_CONTROL_REFRESH_MS = 250;
+const MATCH_CONTROL_REFRESH_MS = 250;
 
 function roomPresence(
   state: RoomState,

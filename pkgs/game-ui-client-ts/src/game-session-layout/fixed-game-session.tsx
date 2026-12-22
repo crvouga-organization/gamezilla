@@ -38,7 +38,7 @@ import {
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
 
-export type GameSessionAllMoves = {
+type GameSessionAllMoves = {
   readonly label: JSX.Element;
   readonly onPress: () => void;
   readonly testId: string;

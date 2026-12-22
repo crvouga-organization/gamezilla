@@ -33,6 +33,7 @@
     "ci:technology-footprint": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts @libs/tools-harness-ts#ci:technology-footprint",
     "ci:workspace-lifecycle": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts @libs/tools-harness-ts#ci:workspace-lifecycle",
     "cloc": "turbo run //#task:cloc --",
+    "competitive": "bun run --silent libs/competitive-intelligence-harness-ts/scripts/competitive.ts",
     "companion:generate": "turbo run //#task:companion:generate --",
     "conformance": "turbo run //#task:conformance --",
     "db:migrate": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate --only --",

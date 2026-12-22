@@ -99,7 +99,7 @@ function originIsAllowed(
   return allowedOrigins.has(origin);
 }
 
-export function corsHeadersForOrigin(
+function corsHeadersForOrigin(
   origin: string | null | undefined,
   allowedOrigins?: ReadonlySet<string> | null
 ): Record<string, string> {
@@ -157,7 +157,7 @@ function writeCorsHeaders(
   headers.set('Access-Control-Expose-Headers', EXPOSE_HEADERS);
 }
 
-export function buildPreflightResponse(
+function buildPreflightResponse(
   origin: string | null | undefined,
   requestHeaders: string | null | undefined,
   allowedOrigins?: ReadonlySet<string> | null

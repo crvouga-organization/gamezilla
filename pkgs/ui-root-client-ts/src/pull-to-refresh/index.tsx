@@ -29,9 +29,7 @@ import { usePullToRefresh as useRawPullToRefresh } from './use-pull-to-refresh';
 
 export type { ScreenRefreshHandler } from './state';
 export type {
-  PullToRefreshContentAttrs,
   PullToRefreshHandle,
-  PullToRefreshHostAttrs,
   UsePullToRefreshOptions,
 } from './use-pull-to-refresh';
 

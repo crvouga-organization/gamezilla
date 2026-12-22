@@ -8,7 +8,7 @@ export async function center(cell: Locator) {
   if (!box) throw new Error('Missing cell');
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
-export async function snapshot(grid: Locator, info: TestInfo, name: string) {
+async function snapshot(grid: Locator, info: TestInfo, name: string) {
   await info.attach(name + '-box', {
     body: JSON.stringify(await grid.boundingBox()),
     contentType: 'application/json',

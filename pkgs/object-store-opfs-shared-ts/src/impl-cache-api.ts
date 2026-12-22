@@ -27,7 +27,7 @@ export type ObjectStoreImplCacheApiOptions = {
   readonly caches: CacheStorageLike;
 };
 
-export class ObjectStoreImplCacheApi implements ObjectStore {
+class ObjectStoreImplCacheApi implements ObjectStore {
   private readonly baseDir: string;
   private readonly caches: CacheStorageLike;
   private cachePromise: Promise<CacheLike> | null = null;

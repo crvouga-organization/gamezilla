@@ -19,7 +19,7 @@ export const API_PATH_PREFIX = '/api';
 
 export const WEB_CLIENT_ORIGIN_BINDING = 'WEB_CLIENT_ORIGIN';
 
-export const WEB_CLIENT_APEX_ORIGIN_BINDING = 'WEB_CLIENT_APEX_ORIGIN';
+const WEB_CLIENT_APEX_ORIGIN_BINDING = 'WEB_CLIENT_APEX_ORIGIN';
 
 async function readOptional(
   secretStore: SecretStore,

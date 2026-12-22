@@ -5,7 +5,7 @@ import { Show } from 'solid-js';
 import { Tabs } from '../tabs/index';
 import { useLayoutMode } from '../use-layout-mode';
 
-export type InspectionTool = {
+type InspectionTool = {
   readonly key: string;
   readonly label: string;
   readonly content: JSX.Element;

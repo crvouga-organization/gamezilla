@@ -28,7 +28,7 @@ import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { render } from '@solidjs/testing-library';
 import { silentOfflineLogger } from './offline-test-logger';
 
-export const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
+const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 export const GUEST_ID = '22222222-2222-4222-8222-222222222222';
 
 type SignOutFixtureOptions = {

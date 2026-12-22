@@ -62,7 +62,7 @@ const WAIT_FOR_POSTGRES_MAX_ATTEMPTS = Math.ceil(
   WAIT_FOR_POSTGRES_MS / WAIT_FOR_POSTGRES_RETRY_MS
 );
 
-export type MigratePhase = 'all' | 'schema' | 'indexes' | 'packs';
+type MigratePhase = 'all' | 'schema' | 'indexes' | 'packs';
 
 export type MigratePostgresAppOptions = {
   readonly wait?: boolean;

@@ -8,7 +8,7 @@ import { isActionBarAvatarItem } from './action-bar-logic';
 import { EllipsisIcon } from './create-icon/index';
 import type { OverflowMenuAction } from './overflow-menu-button/index';
 
-export function actionBarItemToOverflowAction(
+function actionBarItemToOverflowAction(
   item: ActionBarItem,
   onClose: () => void
 ): OverflowMenuAction {
@@ -36,7 +36,7 @@ export function actionBarItemToOverflowAction(
   };
 }
 
-export function textActionsToOverflow(
+function textActionsToOverflow(
   actions: readonly ActionBarTextAction[],
   onClose: () => void
 ): OverflowMenuAction[] {

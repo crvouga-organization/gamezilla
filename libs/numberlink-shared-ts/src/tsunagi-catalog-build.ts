@@ -22,7 +22,7 @@ import {
   type TsunagiSize,
 } from './tsunagi-sources';
 
-export type TsunagiCatalogPack = {
+type TsunagiCatalogPack = {
   readonly id: string;
   readonly title: string;
   readonly description: string;

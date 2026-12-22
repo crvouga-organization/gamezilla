@@ -28,5 +28,3 @@ export type AssistantAction =
       readonly reason: 'budget' | 'cooldown' | 'no-candidate' | 'gate';
       readonly ttlMs: number;
     };
-
-export type AssistantSpeakAction = Extract<AssistantAction, { kind: 'speak' }>;

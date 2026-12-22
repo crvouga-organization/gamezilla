@@ -7,7 +7,7 @@ import type {
   Violation,
 } from './types';
 
-export const EMPTY_CANVAS_INK_THRESHOLD = 0.05;
+const EMPTY_CANVAS_INK_THRESHOLD = 0.05;
 const INK_DIFF_TOLERANCE = 14;
 const MAX_SHORT_BUTTON_CHARS = 28;
 const RAGGED_KV_MAX_SHARE = 0.35;

@@ -26,7 +26,7 @@ import type { SignOutConfirmationModalProps } from './sign-out-confirmation-moda
 import { useSignIn } from './use-sign-in';
 import { useSignOut } from './use-sign-out';
 
-export type AuthModals = {
+type AuthModals = {
   signInModalOpen: Accessor<boolean>;
   openSignInModal: () => void;
   closeSignInModal: () => void;
@@ -166,7 +166,7 @@ function useSignInModalConnection(args: {
   };
 }
 
-export function useAuthModals(): AuthModals {
+function useAuthModals(): AuthModals {
   return useContext(Ctx);
 }
 

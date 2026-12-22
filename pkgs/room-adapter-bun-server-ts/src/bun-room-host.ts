@@ -49,9 +49,9 @@ export type BunRoomHostDeps = {
   >['authorize'];
 };
 
-export type BunRoomCloseFn = (code?: number, reason?: string) => void;
+type BunRoomCloseFn = (code?: number, reason?: string) => void;
 
-export type BunRoomAdmitResult =
+type BunRoomAdmitResult =
   | { readonly ok: true; readonly data: BunRoomSocketData }
   | { readonly ok: false; readonly status: 400 | 403; readonly error: string };
 

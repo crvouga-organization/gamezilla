@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore, StoredObject } from './interface';
 import { assertLogicalObjectKey } from './namespace-guard';
 
-export function normalizeObjectStorePrefix(prefix: string): string {
+function normalizeObjectStorePrefix(prefix: string): string {
   if (prefix.length === 0) {
     throw new Error('ObjectStoreWithPrefix: prefix must be non-empty');
   }

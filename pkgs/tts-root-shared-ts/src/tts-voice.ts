@@ -55,25 +55,15 @@ export const Voices = {
 
 export type Voice = (typeof Voices)[keyof typeof Voices];
 
-export type VoiceProvider = Voice['provider'];
-export type VoiceName = Voice['name'];
+type VoiceName = Voice['name'];
 
 export const DEFAULT_TTS_VOICE: Voice = Voices.Companion;
-
-export const VOICE_PROVIDERS = ['eleven-labs'] as const satisfies readonly [
-  VoiceProvider,
-  ...VoiceProvider[],
-];
 
 export const VOICE_NAMES: readonly VoiceName[] = Object.values(Voices).map(
   (v): VoiceName => v.name
 );
 
 export const VOICES: readonly Voice[] = Object.values(Voices);
-
-export function voiceNamed(name: VoiceName): Voice {
-  return VOICES.find((voice) => voice.name === name) ?? DEFAULT_TTS_VOICE;
-}
 
 export function ttsProviderIdForVoice(voice: Voice): string {
   if (voice.provider === 'eleven-labs') return 'elevenlabs';

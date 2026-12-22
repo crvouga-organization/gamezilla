@@ -55,7 +55,7 @@ export class SyncApiAuthError extends Error {
   }
 }
 
-export type SyncHttpClientPaths = {
+type SyncHttpClientPaths = {
   readonly query: string;
   readonly mutations: string;
   readonly blobs?: string;

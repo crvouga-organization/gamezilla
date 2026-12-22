@@ -22,7 +22,7 @@ import { Empty, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
-export type ContentPackCandidate = {
+type ContentPackCandidate = {
   readonly id: string;
   readonly title: string;
   readonly caption: string;

@@ -2,134 +2,21 @@ export const SAMPLE_RATE = 44100;
 
 export type Samples = Float32Array;
 
-const NYQUIST_MARGIN = 0.9;
 const LOUDNESS_WINDOW_MS = 200;
 
-export function samplesFor(milliseconds: number): number {
+function samplesFor(milliseconds: number): number {
   return Math.max(1, Math.round((milliseconds * SAMPLE_RATE) / 1000));
 }
 
-export function millisecondsFor(sampleCount: number): number {
-  return (sampleCount * 1000) / SAMPLE_RATE;
-}
-
-export function blank(milliseconds: number): Samples {
-  return new Float32Array(samplesFor(milliseconds));
-}
-
-export function sampleAt(samples: Samples, index: number): number {
+function sampleAt(samples: Samples, index: number): number {
   return samples[index] ?? 0;
 }
 
-export function decibelsToGain(decibels: number): number {
+function decibelsToGain(decibels: number): number {
   return 10 ** (decibels / 20);
 }
 
-export function gainToDecibels(gain: number): number {
-  return 20 * Math.log10(Math.max(gain, 1e-9));
-}
-
-export function createNoise(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return (((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296) * 2 - 1;
-  };
-}
-
-export type TonePartial = {
-  readonly ratio: number;
-  readonly gain: number;
-  readonly decayMs: number;
-};
-
-export type AdditiveTone = {
-  readonly frequencyHz: number;
-  readonly partials: readonly TonePartial[];
-  readonly durationMs: number;
-  readonly attackMs: number;
-};
-
-function attackRamp(seconds: number, attackSeconds: number): number {
-  return attackSeconds <= 0 ? 1 : Math.min(1, seconds / attackSeconds);
-}
-
-function renderPartial(
-  tone: AdditiveTone,
-  partial: TonePartial,
-  output: Samples
-): void {
-  const frequency = tone.frequencyHz * partial.ratio;
-  if (frequency >= (SAMPLE_RATE / 2) * NYQUIST_MARGIN) return;
-  const angular = (2 * Math.PI * frequency) / SAMPLE_RATE;
-  const decaySeconds = partial.decayMs / 1000;
-  const attackSeconds = tone.attackMs / 1000;
-  for (let index = 0; index < output.length; index += 1) {
-    const seconds = index / SAMPLE_RATE;
-    const envelope =
-      Math.exp(-seconds / decaySeconds) * attackRamp(seconds, attackSeconds);
-    output[index] =
-      sampleAt(output, index) +
-      partial.gain * envelope * Math.sin(angular * index);
-  }
-}
-
-export function additive(tone: AdditiveTone): Samples {
-  const output = blank(tone.durationMs);
-  for (const partial of tone.partials) {
-    renderPartial(tone, partial, output);
-  }
-  return output;
-}
-
-export type GlideTone = {
-  readonly fromHz: number;
-  readonly toHz: number;
-  readonly glideMs: number;
-  readonly durationMs: number;
-  readonly decayMs: number;
-  readonly attackMs: number;
-};
-
-export function glide(tone: GlideTone): Samples {
-  const output = blank(tone.durationMs);
-  const glideSeconds = tone.glideMs / 1000;
-  const decaySeconds = tone.decayMs / 1000;
-  const attackSeconds = tone.attackMs / 1000;
-  let phase = 0;
-  for (let index = 0; index < output.length; index += 1) {
-    const seconds = index / SAMPLE_RATE;
-    const progress = Math.min(1, seconds / glideSeconds);
-    const eased = 1 - (1 - progress) ** 3;
-    const frequency = tone.fromHz + (tone.toHz - tone.fromHz) * eased;
-    phase += (2 * Math.PI * frequency) / SAMPLE_RATE;
-    output[index] =
-      Math.sin(phase) *
-      Math.exp(-seconds / decaySeconds) *
-      attackRamp(seconds, attackSeconds);
-  }
-  return output;
-}
-
-export type NoiseBurst = {
-  readonly durationMs: number;
-  readonly decayMs: number;
-  readonly seed: number;
-};
-
-export function noiseBurst(burst: NoiseBurst): Samples {
-  const output = blank(burst.durationMs);
-  const noise = createNoise(burst.seed);
-  const decaySeconds = burst.decayMs / 1000;
-  for (let index = 0; index < output.length; index += 1) {
-    output[index] = noise() * Math.exp(-index / SAMPLE_RATE / decaySeconds);
-  }
-  return output;
-}
-
-export type FilterKind = 'lowpass' | 'highpass' | 'bandpass';
+type FilterKind = 'lowpass' | 'highpass' | 'bandpass';
 
 type BiquadCoefficients = {
   readonly b0: number;
@@ -163,7 +50,7 @@ function biquadCoefficients(
   };
 }
 
-export function filter(
+function filter(
   input: Samples,
   kind: FilterKind,
   cutoffHz: number,
@@ -187,28 +74,6 @@ export function filter(
   return output;
 }
 
-export type Layer = {
-  readonly samples: Samples;
-  readonly offsetMs: number;
-  readonly gain: number;
-};
-
-export function mix(layers: readonly Layer[]): Samples {
-  const lengths = layers.map(
-    (layer) => samplesFor(layer.offsetMs) - 1 + layer.samples.length
-  );
-  const output = new Float32Array(Math.max(1, ...lengths));
-  for (const layer of layers) {
-    const start = samplesFor(layer.offsetMs) - 1;
-    for (let index = 0; index < layer.samples.length; index += 1) {
-      output[start + index] =
-        sampleAt(output, start + index) +
-        sampleAt(layer.samples, index) * layer.gain;
-    }
-  }
-  return output;
-}
-
 export function peakOf(samples: Samples): number {
   let peak = 0;
   for (let index = 0; index < samples.length; index += 1) {
@@ -217,7 +82,7 @@ export function peakOf(samples: Samples): number {
   return peak;
 }
 
-export function windowedRms(samples: Samples): number {
+function windowedRms(samples: Samples): number {
   const windowLength = samplesFor(LOUDNESS_WINDOW_MS);
   const squares = new Float64Array(samples.length + 1);
   for (let index = 0; index < samples.length; index += 1) {
@@ -260,7 +125,7 @@ export function scale(samples: Samples, gain: number): Samples {
   return output;
 }
 
-export function fadeEdges(
+function fadeEdges(
   samples: Samples,
   fadeInMs: number,
   fadeOutMs: number
@@ -283,47 +148,6 @@ export function softLimit(samples: Samples, ceilingDecibels: number): Samples {
   const output = new Float32Array(samples.length);
   for (let index = 0; index < samples.length; index += 1) {
     output[index] = ceiling * Math.tanh(sampleAt(samples, index) / ceiling);
-  }
-  return output;
-}
-
-export function warmRoom(samples: Samples, wetGain = 0.16): Samples {
-  const taps: readonly (readonly [number, number])[] = [
-    [13, 0.45],
-    [23, 0.34],
-    [37, 0.24],
-    [53, 0.16],
-    [71, 0.1],
-  ];
-  const extra = samplesFor(85);
-  const wet = new Float32Array(samples.length + extra);
-  for (const [delayMs, gain] of taps) {
-    const offset = samplesFor(delayMs);
-    for (let index = 0; index < samples.length; index += 1) {
-      wet[index + offset] =
-        sampleAt(wet, index + offset) + sampleAt(samples, index) * gain;
-    }
-  }
-  const damped = filter(wet, 'lowpass', 2900, 0.7);
-  const output = new Float32Array(damped.length);
-  for (let index = 0; index < damped.length; index += 1) {
-    output[index] =
-      sampleAt(samples, index) + sampleAt(damped, index) * wetGain;
-  }
-  return output;
-}
-
-export function resample(samples: Samples, ratio: number): Samples {
-  if (ratio <= 0 || Math.abs(ratio - 1) < 1e-4)
-    return Float32Array.from(samples);
-  const length = Math.max(1, Math.round(samples.length / ratio));
-  const output = new Float32Array(length);
-  for (let index = 0; index < length; index += 1) {
-    const pos = index * ratio;
-    const base = Math.floor(pos);
-    const frac = pos - base;
-    output[index] =
-      sampleAt(samples, base) * (1 - frac) + sampleAt(samples, base + 1) * frac;
   }
   return output;
 }
@@ -369,7 +193,7 @@ export function finishLoop(
   return softLimit(scale(blocked, gain), target.ceilingDecibels);
 }
 
-export function toPcm16(samples: Samples): Buffer {
+function toPcm16(samples: Samples): Buffer {
   const buffer = Buffer.alloc(samples.length * 2);
   for (let index = 0; index < samples.length; index += 1) {
     const clamped = Math.max(-1, Math.min(1, sampleAt(samples, index)));

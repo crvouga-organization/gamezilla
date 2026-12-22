@@ -596,7 +596,6 @@
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
-        "@pkgs/secret-store-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
         "@pkgs/sql-root-shared-ts": "workspace:*",
         "@pkgs/sync-engine-shared-ts": "workspace:*",
@@ -1511,6 +1510,37 @@
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/competitive-intelligence-harness-ts": {
+      "name": "@libs/competitive-intelligence-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/competitive-intelligence-shared-ts": "workspace:*",
+        "@libs/games-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/fs-server-ts": "workspace:*",
+        "@playwright/test": "catalog:",
+        "sharp": "0.35.5",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/competitive-intelligence-shared-ts": {
+      "name": "@libs/competitive-intelligence-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
@@ -3976,7 +4006,6 @@
       "devDependencies": {
         "@libs/spaces-harness-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
-        "@pkgs/quint-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -7204,7 +7233,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
-        "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@xmldom/xmldom": "catalog:",
       },
@@ -10005,6 +10033,10 @@
     "@libs/chess-rules-shared-ts": ["@libs/chess-rules-shared-ts@workspace:libs/chess-rules-shared-ts"],
 
     "@libs/chess-study-client-ts": ["@libs/chess-study-client-ts@workspace:libs/chess-study-client-ts"],
+
+    "@libs/competitive-intelligence-harness-ts": ["@libs/competitive-intelligence-harness-ts@workspace:libs/competitive-intelligence-harness-ts"],
+
+    "@libs/competitive-intelligence-shared-ts": ["@libs/competitive-intelligence-shared-ts@workspace:libs/competitive-intelligence-shared-ts"],
 
     "@libs/connect-four-client-ts": ["@libs/connect-four-client-ts@workspace:libs/connect-four-client-ts"],
 

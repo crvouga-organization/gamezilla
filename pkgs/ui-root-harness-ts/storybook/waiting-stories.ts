@@ -1,4 +1,4 @@
-export const WAITING_STORY =
+const WAITING_STORY =
   /(?:^|-)(?:loading|downloading|reading|fetching|connecting|checking)(?:-|$)/;
 
 type StoryEntry = {

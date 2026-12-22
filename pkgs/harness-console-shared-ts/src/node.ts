@@ -1,4 +1,4 @@
-export const HARNESS_NODE_KINDS = [
+const HARNESS_NODE_KINDS = [
   'client',
   'lb',
   'server',
@@ -9,7 +9,7 @@ export const HARNESS_NODE_KINDS = [
 
 export type HarnessNodeKind = (typeof HARNESS_NODE_KINDS)[number];
 
-export const HARNESS_CHROME_KINDS = [
+const HARNESS_CHROME_KINDS = [
   'client',
   'lb',
   'server',
@@ -19,9 +19,7 @@ export const HARNESS_CHROME_KINDS = [
 
 export type HarnessChromeKind = (typeof HARNESS_CHROME_KINDS)[number];
 
-export const HARNESS_NODE_KIND_ALIASES: Readonly<
-  Record<string, HarnessNodeKind>
-> = {
+const HARNESS_NODE_KIND_ALIASES: Readonly<Record<string, HarnessNodeKind>> = {
   api: 'server',
   pubsub: 'events',
   actor: 'room',
@@ -29,7 +27,7 @@ export const HARNESS_NODE_KIND_ALIASES: Readonly<
   loadbalancer: 'lb',
 };
 
-export const HARNESS_NODE_LABELS: Readonly<Record<HarnessNodeKind, string>> = {
+const HARNESS_NODE_LABELS: Readonly<Record<HarnessNodeKind, string>> = {
   client: 'client',
   lb: 'balancer',
   server: 'server',
@@ -46,7 +44,7 @@ function isHarnessChromeKind(value: string): value is HarnessChromeKind {
   return HARNESS_CHROME_KINDS.some((kind) => kind === value);
 }
 
-export function coerceHarnessNodeKind(
+function coerceHarnessNodeKind(
   raw: string | null | undefined
 ): HarnessNodeKind | null {
   if (raw === null || raw === undefined) return null;
@@ -105,32 +103,4 @@ function looksLikeUuid(value: string): boolean {
 
 function shortId(value: string): string {
   return value.length <= 10 ? value : `${value.slice(0, 8)}…`;
-}
-
-export type FallbackReportNode = {
-  readonly id: string;
-  readonly kind: HarnessNodeKind;
-  readonly attributes: readonly string[];
-};
-
-export function fallbackReportNodes(
-  actorIds: readonly string[]
-): readonly FallbackReportNode[] {
-  const out: FallbackReportNode[] = [
-    { id: 'lb', kind: 'lb', attributes: ['round-robin', 'ingress', 'egress'] },
-    {
-      id: 'server-a',
-      kind: 'server',
-      attributes: ['sqlite', 'ingress', 'egress'],
-    },
-    { id: 'events', kind: 'events', attributes: ['ingress', 'egress'] },
-  ];
-  for (const id of actorIds) {
-    out.push({
-      id,
-      kind: 'client',
-      attributes: ['html', 'sqlite', 'ingress', 'egress'],
-    });
-  }
-  return out;
 }

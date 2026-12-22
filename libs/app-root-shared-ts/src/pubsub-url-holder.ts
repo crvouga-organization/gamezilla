@@ -13,13 +13,6 @@ export function pubsubUrlHolderFor(databaseName: string): PubSubUrlHolder {
   return holder;
 }
 
-export function setPubSubUrlForDatabase(
-  databaseName: string,
-  url: string | null
-): void {
-  pubsubUrlHolderFor(databaseName).url = url;
-}
-
 export function releasePubSubUrlForDatabase(databaseName: string): void {
   holders.delete(databaseName);
 }

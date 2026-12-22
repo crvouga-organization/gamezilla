@@ -49,8 +49,6 @@ export function browserTimers(
   };
 }
 
-export type DisplayFrames = ReturnType<typeof displayFrames>;
-
 export function displayFrames(timers: Timers, now: () => number, hz: number) {
   assert.positive(hz, 'display refresh rate hz must be positive');
   const interval = 1000 / hz;

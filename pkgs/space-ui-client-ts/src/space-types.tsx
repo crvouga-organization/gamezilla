@@ -29,7 +29,7 @@ export type SpacePersonStatus =
   | 'turn'
   | 'away';
 
-export type SpacePersonKind = 'person' | 'bot' | 'openSeat' | 'remote';
+type SpacePersonKind = 'person' | 'bot' | 'openSeat' | 'remote';
 
 export type SpacePersonData = {
   swatch?: GameSeatLook | undefined;
@@ -83,7 +83,7 @@ export type SpaceGameSeat = {
   data?: SpacePersonData | undefined;
 };
 
-export type SpaceGameSetup = {
+type SpaceGameSetup = {
   settings: readonly GameOptionFieldProps[];
   personData?:
     | ((person: SpacePerson) => SpacePersonData | undefined)

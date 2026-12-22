@@ -5,7 +5,7 @@ import type { Component as SolidComponent } from 'solid-js';
 
 import type { HarnessCheckpoint } from './checkpoint';
 
-export type ProductHarnessLogLevel = 'debug' | 'info' | 'warn' | 'error';
+type ProductHarnessLogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export type ProductHarnessLogEntry = {
   readonly at: number;
@@ -20,7 +20,7 @@ export type ProductHarnessLogBuffer = {
   readonly append: (entry: ProductHarnessLogEntry) => void;
 };
 
-export type ProductHarnessNode = {
+type ProductHarnessNode = {
   readonly id: string;
   readonly address: string;
   readonly logs: ProductHarnessLogBuffer;
@@ -59,7 +59,7 @@ export type ProductHarnessActor = ProductHarnessSqlNode & {
   readonly view: ProductHarnessActorView;
 };
 
-export type ProductHarnessRoomSnapshot = {
+type ProductHarnessRoomSnapshot = {
   readonly topic: string;
   readonly committedState: unknown;
   readonly roster: readonly {
@@ -75,7 +75,7 @@ export type ProductHarnessRoomNode = ProductHarnessNode & {
   inspect(): ProductHarnessRoomSnapshot | null;
 };
 
-export type ProductHarnessPubSubTopicStat = {
+type ProductHarnessPubSubTopicStat = {
   readonly topic: string;
   readonly subscriberCount: number;
   readonly instanceCount: number;
@@ -93,7 +93,7 @@ export type ProductHarnessLoadBalancerRoute = {
   readonly path: string;
 };
 
-export type ProductHarnessLoadBalancerBackend = {
+type ProductHarnessLoadBalancerBackend = {
   readonly id: string;
   readonly reachable: boolean;
   readonly requests: number;
@@ -113,7 +113,7 @@ export type ProductHarnessLoadBalancerNode = ProductHarnessNode & {
   inspect(): ProductHarnessLoadBalancerSnapshot;
 };
 
-export type ProductHarnessCommandContext = {
+type ProductHarnessCommandContext = {
   readonly serverSql: SqlClient;
   readonly now: () => number;
   readonly createId: () => string;
@@ -173,7 +173,7 @@ export type ProductHarnessSnapshotManifest = {
   };
 };
 
-export type ProductHarnessClock = {
+type ProductHarnessClock = {
   readonly now: () => number;
   readonly advance: (ms: number) => void;
   readonly reset: (ms: number) => void;

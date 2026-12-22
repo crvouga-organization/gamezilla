@@ -1,6 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
-import { printBackfillExpression } from '@pkgs/db-schema-root-shared-ts/backfill-expression';
 import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations';
 import type {
@@ -14,7 +13,7 @@ import type {
   RetiredColumn,
 } from '@pkgs/db-schema-root-shared-ts/types';
 
-export const NAMES = [
+const NAMES = [
   'id',
   'created_at',
   'updated_at',
@@ -125,7 +124,7 @@ export function nameOf(index: number): string {
   return name;
 }
 
-export function indexOfName(name: string): number {
+function indexOfName(name: string): number {
   const index = NAMES.indexOf(name);
   if (index < 0) throw new Error(`no column named ${name}`);
   return index;
@@ -197,7 +196,7 @@ function sqlShape(expr: ExprJson): FoldShape<ExprJson, string> {
   }
 }
 
-export function exprSql(expr: ExprJson): string {
+function exprSql(expr: ExprJson): string {
   return foldTree(expr, sqlShape, EXPR_STEP_LIMIT);
 }
 
@@ -265,7 +264,7 @@ function jsonShape(
   }
 }
 
-export function exprJson(expr: BackfillExpression): ExprJson {
+function exprJson(expr: BackfillExpression): ExprJson {
   return foldTree(expr, jsonShape, EXPR_STEP_LIMIT);
 }
 
@@ -437,7 +436,7 @@ export function indexKeysOf(
   return keys;
 }
 
-export function postColumn(col: IntrospectedColumn | undefined): string {
+function postColumn(col: IntrospectedColumn | undefined): string {
   if (col === undefined) return '-';
   const physical = col.physical.toLowerCase();
   const narrow = physical === 'int2' || physical === 'int4';
@@ -464,8 +463,4 @@ export function postIndexSummary(catalog: IntrospectedCatalog): {
     else plain.push(`${ix.invalid === true ? 'i' : 'v'}:${cols.join(',')}`);
   }
   return { uniques, plain };
-}
-
-export function describeExpression(expr: BackfillExpression): string {
-  return printBackfillExpression(expr, 'postgres');
 }

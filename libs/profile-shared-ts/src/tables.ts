@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const profile = defineTable({
+const profile = defineTable({
   domain: 'profile',
   name: 'profile',
   columns: {
@@ -13,7 +13,7 @@ export const profile = defineTable({
   uniqueIndexes: [['username_norm']],
 });
 
-export const profileDetails = defineTable({
+const profileDetails = defineTable({
   domain: 'profile',
   name: 'profile_details',
   columns: {
@@ -36,7 +36,7 @@ export const profileDetails = defineTable({
   uniqueIndexes: [['owner_id']],
 });
 
-export const profilePrivacySettings = defineTable({
+const profilePrivacySettings = defineTable({
   domain: 'profile',
   name: 'profile_privacy_settings',
   columns: {
@@ -60,7 +60,7 @@ export const profilePrivacySettings = defineTable({
   uniqueIndexes: [['owner_id']],
 });
 
-export const profileActivityPosts = defineTable({
+const profileActivityPosts = defineTable({
   domain: 'profile',
   name: 'profile_activity_posts',
   columns: {
@@ -73,7 +73,7 @@ export const profileActivityPosts = defineTable({
   indexes: [['author_id', 'created_at']],
 });
 
-export const profileActivityReactions = defineTable({
+const profileActivityReactions = defineTable({
   domain: 'profile',
   name: 'profile_activity_reactions',
   columns: {

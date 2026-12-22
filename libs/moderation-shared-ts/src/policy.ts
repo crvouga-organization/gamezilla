@@ -125,7 +125,7 @@ function textKindChecks(
   ];
 }
 
-export function moderationPolicy(rules: readonly TeamRule[]) {
+function moderationPolicy(rules: readonly TeamRule[]) {
   return defineModerationPolicy<ContentKind>({
     username: {
       checks: textKindChecks(unicodeSafety, rules, 'username', [

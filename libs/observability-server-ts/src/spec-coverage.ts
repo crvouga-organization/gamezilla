@@ -1,7 +1,7 @@
 import type { SyntheticCheck } from './synthetic-checks';
 import { SYNTHETIC_CHECKS } from './synthetic-checks';
 
-export type ContextCoverage =
+type ContextCoverage =
   | { readonly kind: 'watched'; readonly checks: readonly SyntheticCheck[] }
   | { readonly kind: 'exempt'; readonly why: string }
   | { readonly kind: 'unwatched'; readonly why: string };
@@ -31,7 +31,7 @@ const GAME_JOURNEYS: readonly SyntheticCheck[] = [
   'journeys.word-tiles-start',
 ];
 
-export const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
+const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
   auth: watched('auth.sign-in', 'journeys.critical-journeys'),
   billing: watched('billing.payments', 'journeys.critical-journeys'),
   chess: watched(
@@ -97,7 +97,7 @@ export const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
   ),
 };
 
-export function derivedChecks(context: string): readonly SyntheticCheck[] {
+function derivedChecks(context: string): readonly SyntheticCheck[] {
   return SYNTHETIC_CHECKS.filter(
     (check) =>
       check.startsWith(`${context}.`) ||

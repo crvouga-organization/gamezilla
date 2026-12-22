@@ -9,7 +9,7 @@ import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-c
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createSignal } from 'solid-js';
 
-export type ContentPlayFailure = {
+type ContentPlayFailure = {
   readonly revisionId: string;
   readonly packRevisionId: string | null;
   readonly message: string;

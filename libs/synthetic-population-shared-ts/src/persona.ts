@@ -5,21 +5,16 @@ import { localHourAt } from './daily-schedule';
 import { HOME_REGIONS } from './persona-regions';
 import { provisionUsername } from './persona-usernames';
 
-export const SKILL_LEVELS = [
-  'beginner',
-  'casual',
-  'intermediate',
-  'strong',
-] as const;
-export const skillLevelSchema = z.enum(SKILL_LEVELS);
+const SKILL_LEVELS = ['beginner', 'casual', 'intermediate', 'strong'] as const;
+const skillLevelSchema = z.enum(SKILL_LEVELS);
 export type SkillLevel = z.infer<typeof skillLevelSchema>;
 
-export const dailyScheduleSchema = z.object({
+const dailyScheduleSchema = z.object({
   timeZone: z.string().min(1).max(64),
   startHour: z.number().int().min(0).max(23),
   endHour: z.number().int().min(0).max(23),
 });
-export type DailySchedule = z.infer<typeof dailyScheduleSchema>;
+type DailySchedule = z.infer<typeof dailyScheduleSchema>;
 
 export const personaSchema = z.object({
   schemaVersion: z.literal(2),
@@ -38,7 +33,7 @@ export const personaSchema = z.object({
 });
 export type Persona = z.infer<typeof personaSchema>;
 
-export const PERSONA_AVATAR_STYLES = [
+const PERSONA_AVATAR_STYLES = [
   'adventurer',
   'avataaars',
   'lorelei',

@@ -24,7 +24,7 @@ function nonEmptyRows(
   return Object.keys(rows).length > 0 ? rows : undefined;
 }
 
-export async function readAuthUserRow(
+async function readAuthUserRow(
   db: Pick<SqlClient, 'query'>,
   userId: string
 ): Promise<readonly QueryRow[]> {

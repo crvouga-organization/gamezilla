@@ -75,7 +75,7 @@ export type ReplayTxnHooks = {
   ) => Promise<void>;
 };
 
-export async function claimAppliedInTxn(args: {
+async function claimAppliedInTxn(args: {
   readonly txc: Pick<SqlClient, 'query' | 'run'>;
   readonly deps: Pick<ReplayMutationDeps, 'now' | 'createId' | 'auth'>;
   readonly m: MutationRow;

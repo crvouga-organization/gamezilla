@@ -277,7 +277,7 @@ function markOf(marks: PuzzleBoardProps['marks'], cell: string): string {
   return '';
 }
 
-export const COUNTING_RACE_SOUNDS = {
+const COUNTING_RACE_SOUNDS = {
   count: soundPrimaryUrlForEvent('game.move') ?? '',
   finish: soundPrimaryUrlForEvent('game.win') ?? '',
 } as const;

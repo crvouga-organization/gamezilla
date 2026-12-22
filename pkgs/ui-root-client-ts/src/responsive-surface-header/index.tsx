@@ -14,7 +14,7 @@ export type ResponsiveSurfaceHeaderProps = {
   closeDataSet?: ComponentDataSet | undefined;
 };
 
-export function hasSurfaceTitle(title: JSX.Element | undefined): boolean {
+function hasSurfaceTitle(title: JSX.Element | undefined): boolean {
   return title !== undefined && title !== null && title !== '';
 }
 

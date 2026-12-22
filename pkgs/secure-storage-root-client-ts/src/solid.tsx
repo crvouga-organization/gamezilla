@@ -17,14 +17,6 @@ export const SecureStorageProvider: (
   props: SecureStorageProviderProps
 ) => JSX.Element = SecureStorageContext.Provider;
 
-export function useSecureStorage(): SecureStorage {
-  return SecureStorageContext.use();
-}
-
-export function useSecureStorageOptional(): SecureStorage | undefined {
-  return SecureStorageContext.useOptional();
-}
-
 const SecureStorageStoreContext =
   defineContext<SecureStorageStore>('SecureStorageStore');
 
@@ -40,9 +32,7 @@ export function useSecureStorageStore(): SecureStorageStore {
   return SecureStorageStoreContext.use();
 }
 
-export function useSecureStorageStoreOptional():
-  | SecureStorageStore
-  | undefined {
+function useSecureStorageStoreOptional(): SecureStorageStore | undefined {
   return SecureStorageStoreContext.useOptional();
 }
 

@@ -30,9 +30,9 @@ function createLineFit(): (line: HTMLElement) => void {
   };
 }
 
-export type GameTurnPillTone = 'neutral' | 'success' | 'warning';
+type GameTurnPillTone = 'neutral' | 'success' | 'warning';
 
-export type GameTurnPillEmphasis = 'yours' | 'thinking' | 'neutral';
+type GameTurnPillEmphasis = 'yours' | 'thinking' | 'neutral';
 
 export type GameTurnPillProps = {
   title: JSX.Element;

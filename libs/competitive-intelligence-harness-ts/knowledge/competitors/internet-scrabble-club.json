@@ -1,0 +1,664 @@
+{
+  "id": "internet-scrabble-club",
+  "name": "Internet Scrabble Club",
+  "url": "https://www.isc.ro/",
+  "summary": "A long-running free server for live word tile games.",
+  "category": "single-game",
+  "games": ["word-tiles"],
+  "platforms": ["web", "windows", "ios", "android"],
+  "priority": {
+    "relevance": 3,
+    "quality": 2,
+    "popularity": 3,
+    "innovation": 1,
+    "reason": "A large loyal population despite an old interface."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Documented depth for serious players: seek graph, computer players, several official word lists and adjournment."
+  ],
+  "weaknesses": [
+    "Nothing can be played or watched without logging in.",
+    "Dated desktop-era interface with a command line and numeric option codes."
+  ],
+  "evidence": [
+    {
+      "id": "internet-scrabble-club.connect.connect",
+      "title": "Connect screen",
+      "description": "After choosing a language the client shows an empty board and demands an ISC name and password, or sign-up or Google; there is no guest option.",
+      "url": "https://isc.ro/",
+      "capturedAt": "2026-12-22T00:27:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "connect.connect",
+      "landmarks": [
+        "Cancel",
+        "Connect",
+        "Connect with Google",
+        "Sign Up",
+        "save password"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "94df0b8921c59c5346b284f0abd5ab62442ed128d778279062d16f09da647659",
+        "dhash": "25af665eae7e5cae"
+      },
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.connect.disconnected",
+      "title": "Board before connecting",
+      "description": "Cancelling leaves a 15 by 15 board with lettered rows and numbered columns, a seven-slot rack with shuffle, and Start a game, Match and Observe buttons.",
+      "url": "https://isc.ro/",
+      "capturedAt": "2026-12-22T00:27:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "connect.disconnected",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c3b36bbcb86de1ac7a8ae9c9d0d5520e8754df0a411ece01c85078246920c172",
+        "dhash": "25ad5c5cac5c5cae"
+      },
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.connect.game-settings",
+      "title": "Game settings",
+      "description": "Game settings expose initial minutes, per-play increment and numeric levels for chatter suppression and challenge acceptance.",
+      "url": "https://isc.ro/",
+      "capturedAt": "2026-12-22T00:27:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "connect.game-settings",
+      "landmarks": [
+        "enable premove",
+        "hide DUPLICATE button",
+        "hide pictures",
+        "hide score preview",
+        "noescape (disconnect = adjudication after a few minutes?)",
+        "private (hide tiles from observers?)",
+        "rated",
+        "sound"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "f5c7011b7e71e3786d06a043a2dbc3d0df6dfcd0cbac9f287b0deb577e64aed8",
+        "dhash": "19ab5b5bae5c59a9"
+      },
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.connect.settings",
+      "title": "Settings",
+      "description": "Interface settings open without an account: shuffle order, tile and board styles, tile font size, board width, language, and switches for premove, score preview, pictures and sound.",
+      "url": "https://isc.ro/",
+      "capturedAt": "2026-12-22T00:27:33Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "settings",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "connect.settings",
+      "landmarks": [
+        "enable premove",
+        "hide DUPLICATE button",
+        "hide pictures",
+        "hide score preview",
+        "sound"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9ffd0d9ea71bdeecee3d631ff09457ba50b05f45b4e6f5914d103f5edf7fd162",
+        "dhash": "19ab5b5bae5c52ac"
+      },
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.doc.adjudication",
+      "title": "Adjudication and adjourn help",
+      "description": "How disconnected games are adjudicated or adjourned, and how abort works.",
+      "url": "https://isc.ro/en/commands/adjudication.html",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.doc.computers",
+      "title": "Computer players help page",
+      "description": "Lists named computer players at expert, intermediate and beginner levels sharing one engine.",
+      "url": "https://isc.ro/en/commands/computers.html",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.doc.dictionaries",
+      "title": "Dictionaries help page",
+      "description": "Lists the word lists available on the server with their sizes and where each is used.",
+      "url": "https://isc.ro/en/commands/dictionaries.html",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.doc.help",
+      "title": "Public help pages",
+      "description": "Help index text on connecting, seeking and accepting games, computer players, playing, observing, finding players and ratings.",
+      "url": "https://isc.ro/en/help/",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.first-visit.help",
+      "title": "Help",
+      "description": "The public help index covers connecting, starting, playing and observing games, finding players, chat, ratings, commands and troubleshooting.",
+      "url": "https://isc.ro/en/help/",
+      "capturedAt": "2026-12-22T00:28:00Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "first-visit.help",
+      "landmarks": [
+        "Communicate on ISC",
+        "Connect to ISC",
+        "Contact us",
+        "Email address (registered with this account)",
+        "Find a player",
+        "ISC commands",
+        "ISC handle",
+        "ISC password",
+        "Message",
+        "Observe a game",
+        "Play a game",
+        "Send message",
+        "Start a game",
+        "Subject",
+        "The rating system",
+        "Troubleshooting",
+        "heading: Contact us",
+        "heading: Send us a message"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0bbac9ef1112025a0de9f48c676c990b7bf4f094543094cb4f5018d71ea7bb8e",
+        "dhash": "0c0d0d0d0d0d0900"
+      },
+      "limitations": []
+    },
+    {
+      "id": "internet-scrabble-club.first-visit.landing",
+      "title": "Loaded client",
+      "description": "While the web client loads, a language picker with eight languages overlays a page stating live player and game counts and listing computer opponents, game review and watching.",
+      "url": "https://isc.ro/",
+      "capturedAt": "2026-12-22T00:27:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "home",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "first-visit.landing",
+      "landmarks": [
+        "English (UK)",
+        "English (USA)",
+        "Español",
+        "Français",
+        "Italiano",
+        "Nederlands",
+        "OK",
+        "Polskie",
+        "Romana",
+        "heading: The best place to play live Scrabble online!",
+        "heading: Welcome to the Internet Scrabble Club"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "8c91cbc724ab6180a1b904434c8e0c9cb9c456bbcb4710635612fc66abf20ff3",
+        "dhash": "07dccc9e96170000"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "internet-scrabble-club.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "The web client demands an ISC name and password, or sign-up or a Google connection, before any game; no guest entry is offered.",
+      "quality": {
+        "rating": 2,
+        "reason": "A modal login over an empty board is the first thing after a language choice."
+      },
+      "verification": "verified",
+      "evidence": ["internet-scrabble-club.connect.connect"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Name and password with an optional saved password, a sign-up button, Google connection and a choice of main or backup server.",
+      "quality": {
+        "rating": 3,
+        "reason": "Google is offered, though server selection is exposed to every player."
+      },
+      "verification": "verified",
+      "evidence": ["internet-scrabble-club.connect.connect"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A language picker appears on arrival with English (US and UK), French, Romanian, Spanish, Italian, Dutch and Polish.",
+      "quality": {
+        "rating": 3,
+        "reason": "Choice is immediate, at the price of one more dialog before anything else."
+      },
+      "verification": "verified",
+      "evidence": ["internet-scrabble-club.first-visit.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.computer-opponent.word-tiles",
+      "feature": "computer-opponent",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Computer players run all the time and are listed with a C mark; some can be matched by name and start at once with the proposed time and word list, and free ones also post their own seeks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "internet-scrabble-club.doc.help",
+        "internet-scrabble-club.doc.computers"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.computer-difficulty.word-tiles",
+      "feature": "computer-difficulty",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Named computer players cover expert, intermediate and beginner tiers that share one engine and differ in how they choose among plays.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.computers"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.quick-pairing.word-tiles",
+      "feature": "quick-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A seek sends a challenge to everyone with rating range, initial minutes, increment, single or double challenge and rated switch; a seek graph plots open requests by speed and rating and a click accepts one.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.help"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.clock-options.word-tiles",
+      "feature": "clock-options",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Initial minutes per game plus an increment in minutes added after each play.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "internet-scrabble-club.connect.game-settings",
+        "internet-scrabble-club.doc.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.premove-or-queue.word-tiles",
+      "feature": "premove-or-queue",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "An interface switch, off by default, enables premove.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.connect.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The switch was seen; no game was played to see what premove does."
+      ],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.word-validation.word-tiles",
+      "feature": "word-validation",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A score preview appears in the corner as tiles are placed and can be hidden by a setting.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "internet-scrabble-club.doc.help",
+        "internet-scrabble-club.connect.settings"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Clicking a start square sets an arrow with direction, the word is typed, blanks are cycled by clicking and Enter or Done submits.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.help"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.tile-tracking.word-tiles",
+      "feature": "tile-tracking",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The status bar shows tiles left, lists them when fewer than 40 remain including the opponent's, and a pool command shows them at any time.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.help"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.dictionary-choice.word-tiles",
+      "feature": "dictionary-choice",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "North American, Collins and French official lists among others are chosen per game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "internet-scrabble-club.doc.dictionaries",
+        "internet-scrabble-club.first-visit.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.draw-resign-abort.word-tiles",
+      "feature": "draw-resign-abort",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "An action button offers resign (a fixed 200 point spread), abort, free before both have played and by agreement after, and adjourn by agreement with the saved game kept three days.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "internet-scrabble-club.doc.help",
+        "internet-scrabble-club.doc.adjudication"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.disconnect-handling.word-tiles",
+      "feature": "disconnect-handling",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "With the no-escape option on, a disconnect starts adjudication and after a few minutes a connected player who is ahead wins, otherwise no rating change; with it off the game is adjourned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "internet-scrabble-club.doc.help",
+        "internet-scrabble-club.doc.adjudication"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Settings open before login and offer tile and board styles (stone by default), tile font size, board width and rack shuffle order.",
+      "quality": {
+        "rating": 2,
+        "reason": "Raw numeric sizes and terse dropdown labels make appearance guesswork."
+      },
+      "verification": "verified",
+      "evidence": ["internet-scrabble-club.connect.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.live-spectating.word-tiles",
+      "feature": "live-spectating",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Any game in progress can be observed by player name or from a filtered game list, with observer chat.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.help"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "A buddies list shows who is online and what they are doing and notifies on join and leave.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["internet-scrabble-club.doc.help"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "internet-scrabble-club.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Board and rack on the left, a tabbed column on the right for console, players, seek, settings and help, with a command line beneath.",
+      "quality": {
+        "rating": 2,
+        "reason": "A typed command box and icon-only tabs keep a terminal-era structure around the board."
+      },
+      "verification": "verified",
+      "evidence": [
+        "internet-scrabble-club.connect.disconnected",
+        "internet-scrabble-club.connect.settings"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "internet-scrabble-club.flow.first-visit",
+      "journey": "first-game-as-guest",
+      "title": "Arrive and try to play",
+      "objective": "Reach a first game from the public address.",
+      "game": "word-tiles",
+      "features": ["guest-play", "language-support", "board-appearance"],
+      "preconditions": ["No account is signed in."],
+      "entryPoints": ["The isc.ro home page."],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Opened the site",
+          "result": "A language picker covered a loading page with live player counts.",
+          "evidence": ["internet-scrabble-club.first-visit.landing"]
+        },
+        {
+          "actor": "guest",
+          "action": "Confirmed English",
+          "result": "The board client appeared under a login dialog with no guest choice.",
+          "evidence": ["internet-scrabble-club.connect.connect"]
+        },
+        {
+          "actor": "guest",
+          "action": "Cancelled and opened the settings tab and game settings",
+          "result": "Appearance, premove and timing options were available without logging in.",
+          "evidence": [
+            "internet-scrabble-club.connect.disconnected",
+            "internet-scrabble-club.connect.settings",
+            "internet-scrabble-club.connect.game-settings"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "Stops at login.",
+      "recovery": ["Cancel leaves the board and settings usable."],
+      "strengths": ["Settings can be inspected before registering."],
+      "friction": ["No play, watch or practice without credentials."],
+      "verification": "verified",
+      "evidence": [
+        "internet-scrabble-club.first-visit.landing",
+        "internet-scrabble-club.connect.connect",
+        "internet-scrabble-club.connect.disconnected",
+        "internet-scrabble-club.connect.settings",
+        "internet-scrabble-club.connect.game-settings"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "internet-scrabble-club.gap.account-only",
+      "subject": "Lobby, seeking, computer games, move entry, challenge, results, history and native apps in use.",
+      "reason": "account-required",
+      "detail": "The client requires a name and password or Google before connecting, and no account was made.",
+      "features": [
+        "computer-opponent",
+        "quick-pairing",
+        "word-validation",
+        "game-history",
+        "phone-layout"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

@@ -1,0 +1,2262 @@
+{
+  "id": "papergames",
+  "name": "papergames.io",
+  "url": "https://papergames.io/en/",
+  "summary": "Instant two-player classics with link and QR invites, robot opponents, rankings and private tournaments, funded by heavy advertising and coin cosmetics.",
+  "category": "game-platform",
+  "games": ["chess", "connect-four", "battleship"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 5,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 3,
+    "reason": "Overlaps three games and shares the idea of instant play with a friend."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Guest to playing game takes a button and a nickname.",
+    "Link plus QR invite with the code prefilled works without accounts.",
+    "Series score and one-press rematch keep a pair playing.",
+    "Private tournaments can be set up without login with a clear preview."
+  ],
+  "weaknesses": [
+    "Very heavy advertising, including a floating video on phone screens.",
+    "No move list, replay or analysis offered after a game in the screens seen.",
+    "The board is replaced by a reward and upsell card seconds after the win.",
+    "Battleship against the robot gave no chance to arrange the fleet."
+  ],
+  "evidence": [
+    {
+      "id": "papergames.friend-connect-four.board",
+      "title": "Two-guest board",
+      "description": "Two guests seated: names, avatars, level badges, match score and per-player clocks above an empty 7 by 6 board, Abort game below, an emoji button and a free text box.",
+      "url": "https://papergames.io/en/r/2xm56yH74/687",
+      "capturedAt": "2026-12-22T00:28:58Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.board",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "05c8eec120bd211f5d6dd45377620101bc1e25f92cdf89e946f5e15c277cfe81",
+        "dhash": "4d060e848e0e0e20"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.join",
+      "title": "Invited player's first screen",
+      "description": "Invited guest opening the link: a line naming the inviter, the secret code already filled from the link and one Play button; a nickname is asked next.",
+      "url": "https://papergames.io/en/r/2xm56yH74/687",
+      "capturedAt": "2026-12-22T00:28:47Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.join",
+      "landmarks": [
+        "Close",
+        "Leave room",
+        "Play",
+        "Remove ads",
+        "Secret code",
+        "heading: Visitor# wants to play with you!"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "a98efc112d0e61c4a9a60dc82bad7d2ecf8374ca5a6928fe929cb1ac190a3584",
+        "dhash": "001608c8c8080820"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.reactions",
+      "title": "Reaction tray",
+      "description": "Reaction tray opened from the emoji button showing six free preset emojis (wave, thumbs up, cool, wink, crying, sleepy) beside the free text field.",
+      "url": "https://papergames.io/en/r/2xm56yH74/687",
+      "capturedAt": "2026-12-22T00:29:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.reactions",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d6370b8e753fde2b79d021c2d5a6a835a4bcf043056789e1f7b6f7e262d4bb38",
+        "dhash": "4d060e848e0e0c21"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.rematch",
+      "title": "Rematch",
+      "description": "Rematch in the same room: match score kept at 0-1, level badges updated, empty board with a ghost disc and highlighted column under the pointer.",
+      "url": "https://papergames.io/en/r/2xm56yH74",
+      "capturedAt": "2026-12-22T00:29:39Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.rematch",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "dbafe0650a66ee3e51cd2909269f8f397f53490a0e6e87cdf6016929a25150ce",
+        "dhash": "4d0eccccce0c2861"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.result",
+      "title": "Result card",
+      "description": "Result card that replaces the board a few seconds after the win: an ad-removal upsell naming both players, level bar, coin reward, Play again and a Leave room button counting down.",
+      "url": "https://papergames.io/en/r/2xm56yH74",
+      "capturedAt": "2026-12-22T00:29:31Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.result",
+      "landmarks": [
+        "Close",
+        "Get Plus · from $# a month",
+        "Leave room",
+        "Leave room (#)",
+        "Play again!",
+        "Remove ads",
+        "Send message"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "bef162aeb30c2e0f95353dbbaee3bbd09610800f67c156d9d9c18a96971cf747",
+        "dhash": "cdcccccccccce861"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.share",
+      "title": "Friend link and QR code",
+      "description": "Friend room for the host: a share link ending in a numeric code and a QR code, with side, centre, bottom and floating video ads around them.",
+      "url": "https://papergames.io/en/r/2xm56yH74",
+      "capturedAt": "2026-12-22T00:28:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.share",
+      "landmarks": ["Close", "Leave room", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d3ea143fca7482298ffcb339980564662565fdb26f0560f1d8c4c07b489bcb4f",
+        "dhash": "960ecccccc4c0ccc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.friend-connect-four.winning-line",
+      "title": "Winning line",
+      "description": "Finished game: the four winning discs carry star marks and the match score reads 0-1 while the board is still shown.",
+      "url": "https://papergames.io/en/r/2xm56yH74",
+      "capturedAt": "2026-12-21T23:20:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "friend-connect-four.winning-line",
+      "landmarks": ["Close", "Remove ads", "Resign", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "4fb3a260b69bb29140eb31c1493a6776bc10c557ad84983cd9ceb18eca71cfc1",
+        "dhash": "cdcedcd4d6d4c861"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.owner.battleship-menu-mobile",
+      "title": "battleship menu mobile",
+      "description": "Phone Battleship page: one-line goal, friend and robot buttons each with a settings gear, tournament button, a prominent random-opponent button, then a ranked list, with a video ad and banner over its lower part.",
+      "url": "https://papergames.io/en/battleship",
+      "capturedAt": "2026-11-30",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/papergames-battleship-menu-mobile.png",
+        "sha256": "0bbd5350a206031549576cdef89fd73c9a15a0989f4373ebf4841f08cd6c4a4a",
+        "dhash": "9676bda75b616573"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.owner.chess-menu-mobile",
+      "title": "chess menu mobile",
+      "description": "Phone chess page: friend, robot, tournament and puzzle buttons above a filled green random-opponent button, followed by a numbered ranking list with flags and online dots.",
+      "url": "https://papergames.io/en/chess",
+      "capturedAt": "2026-11-30",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/papergames-chess-menu-mobile.png",
+        "sha256": "94322799b8f900fb9272dbe969302b80a2f472c8e749753fd6e1f93d18ba20fe",
+        "dhash": "cc4e3dbc277b397d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.owner.connect-four-menu-desktop",
+      "title": "connect four menu desktop",
+      "description": "Desktop Connect 4 page: side navigation, four stacked entry buttons with friend and robot gears, a ranking list, app store badges and a floating video ad.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-11-30",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/papergames-connect-four-menu-desktop.png",
+        "sha256": "626096ef804b1567b0d806213b4c6e160bb45b70a6709941f18725a33d8a67e5",
+        "dhash": "93b3bc989ab83823"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.owner.connect-four-menu-mobile",
+      "title": "connect four menu mobile",
+      "description": "Phone Connect 4 page covered by a nickname dialog asking who the visitor is, with a Continue button disabled until a name is typed.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-11-30",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/papergames-connect-four-menu-mobile.png",
+        "sha256": "4114aecd7ac5814d74e74a71c8a0aacbe9d2590b1b14d282b4a7620dfe55dff0",
+        "dhash": "1612b08ea2991d99"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.owner.home-desktop",
+      "title": "home desktop",
+      "description": "Desktop catalog: left navigation with shop, tournaments, pricing and a game list beside large game tiles with drawn previews, plus a banner and floating video ad.",
+      "url": "https://papergames.io/en/",
+      "capturedAt": "2026-11-30",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/papergames-home-desktop.png",
+        "sha256": "88e4397cdf708a2bb6bdee419d2ca8df90fa480588a2c7fa257d567e3d9e0c6c",
+        "dhash": "b5351537179c9cf4"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.phone.board",
+      "title": "Phone board",
+      "description": "Phone Connect 4 game: board spans the width, clocks and score in one header row, Resign, settings and emoji at the bottom, and a floating video ad below the board.",
+      "url": "https://papergames.io/en/r/uCuIX8OP8",
+      "capturedAt": "2026-12-22T00:30:14Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone.board",
+      "landmarks": ["Close", "Resign"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "bf509b30e619301044f2f3907c9f2937bfa423cf994e0fa2adf1c074b8ca5840",
+        "dhash": "966810610b0cc422"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.phone.chess-board",
+      "title": "Phone chess board",
+      "description": "Phone chess: the board uses the full width with a floating video ad directly below it, its close button touching the bottom rank.",
+      "url": "https://papergames.io/en/r/okpjNOi8k",
+      "capturedAt": "2026-12-22T00:30:29Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone.chess-board",
+      "landmarks": ["Abort game", "Close"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "33f4b0c0c92c90551155ab6747148d5c98cd06faa0a686eef60587a6c6b6bd17",
+        "dhash": "966a8e4ab861a34a"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.phone.game-home",
+      "title": "Phone game page",
+      "description": "Phone Connect 4 page: entry buttons fill the width; the ranking below is masked.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-12-22T00:29:51Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone.game-home",
+      "landmarks": [
+        "Close",
+        "Login",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "RANKA",
+        "heading: At the start of the game",
+        "heading: Blocking columns",
+        "heading: Can I play Connect # against the computer?",
+        "heading: Can I play Connect # on a bigger board?",
+        "heading: Connect # Online",
+        "heading: Connect # multiplayer",
+        "heading: Connect # online rules",
+        "heading: Does the first player have an advantage in Connect #?",
+        "heading: Frequently asked questions",
+        "heading: Giant Connect #",
+        "heading: How do you play Connect # with # players online?",
+        "heading: How do you win at Connect #?",
+        "heading: How to beat a novice",
+        "heading: Is Connect # free on papergames.io?",
+        "heading: Play Connect # against the computer",
+        "heading: Similar games",
+        "heading: Strategies and tactics to win at Connect # online",
+        "heading: The double line",
+        "heading: What are the rules of Connect #?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c30acf8595d5fe5b960e49a8dd7e862677ad86ba8d42f7e82797dba856648532",
+        "dhash": "524bbd2361050001"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.phone.home",
+      "title": "Phone catalog",
+      "description": "Phone catalog: two-column game tiles under a menu button, with a floating video ad and bottom banner covering part of the grid.",
+      "url": "https://papergames.io/en/",
+      "capturedAt": "2026-12-22T00:29:46Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone.home",
+      "landmarks": [
+        "Backgammon",
+        "Battleship",
+        "Checkers",
+        "Chess",
+        "Close",
+        "Connect #",
+        "Cribbage",
+        "Dots and Boxes",
+        "Gin Rummy",
+        "Gomoku",
+        "Login",
+        "Mancala",
+        "Reversi",
+        "Sudoku",
+        "Tic Tac Toe",
+        "heading: # Player Games, Paper Games and IO Games Online",
+        "heading: A unique gaming platform",
+        "heading: Backgammon",
+        "heading: Battleship",
+        "heading: Checkers",
+        "heading: Chess",
+        "heading: Connect #",
+        "heading: Cribbage",
+        "heading: Dots and Boxes",
+        "heading: Free online board games for two players",
+        "heading: Games to play with friends online",
+        "heading: Gin Rummy",
+        "heading: Gomoku",
+        "heading: Mancala",
+        "heading: Remove ads to play in a safe environment",
+        "heading: Reversi",
+        "heading: Sudoku",
+        "heading: Tic Tac Toe",
+        "heading: Tournaments with friends"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "70da9380c1dad49ba96578295724f6ca3ba311c06ff9049b398c13e7ad447271",
+        "dhash": "acac19aa7568454d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-battleship.fleet",
+      "title": "Fleet at game start",
+      "description": "Battleship against the robot begins with the fleet already placed: two boards, an attack banner and four weapon buttons with remaining counts; no placement step was shown.",
+      "url": "https://papergames.io/en/r/xbxVreJy2",
+      "capturedAt": "2026-12-22T00:30:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "robot-battleship.fleet",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "15102a550f31032ebc8100fbbeafc9ab6407186ab7e4dd3fb61ac1cde9099d9e",
+        "dhash": "cdc7d7d697c4e061"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-battleship.shots",
+      "title": "Shooting phase",
+      "description": "After several shots: misses marked as dots on both boards, a red question mark on a target cell, weapon counts below and the clocks running.",
+      "url": "https://papergames.io/en/r/xbxVreJy2",
+      "capturedAt": "2026-12-22T00:31:22Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "robot-battleship.shots",
+      "landmarks": ["Close", "Remove ads", "Resign", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "170563c3163f1d4139159fea09ce509fac75f2d5c8a3be42a4eeb404cdd5a010",
+        "dhash": "cdc7d7f6d7c4c0cc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-chess.mid-game",
+      "title": "Chess in progress",
+      "description": "Chess middlegame: captured material and point difference above the board, last move tinted, Resign button and an ad on every side.",
+      "url": "https://papergames.io/en/r/QFSv7TWlf",
+      "capturedAt": "2026-12-22T00:32:27Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "robot-chess.mid-game",
+      "landmarks": ["Close", "Remove ads", "Resign", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c8282882ae5a514abc39c111b1cbe0698a9a7d512f14721cfcc8ffb827f79800",
+        "dhash": "cdd6c4c6ced4c861"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-chess.resign",
+      "title": "Resign confirmation",
+      "description": "Resign confirmation over the chess board with Cancel and Resign.",
+      "url": "https://papergames.io/en/r/QFSv7TWlf",
+      "capturedAt": "2026-12-22T00:32:30Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "robot-chess.resign",
+      "landmarks": [
+        "Cancel",
+        "Close",
+        "Remove ads",
+        "Resign",
+        "Send message",
+        "heading:"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "27accd1371d08fb6a3630ff2350ee84b59183462b3c92e146ae0424e4f8c55ba",
+        "dhash": "4d96966860968e20"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-chess.result",
+      "title": "Chess result",
+      "description": "After confirming resignation the guest is back on the chess page, where Game progress shows a level and a 0 wins, 1 loss, 0 draws record.",
+      "url": "https://papergames.io/en/chess",
+      "capturedAt": "2026-12-22T00:32:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "robot-chess.result",
+      "landmarks": [
+        "Close",
+        "Game progress",
+        "History",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "Point booster # hour #",
+        "RANKA",
+        "Remove ads",
+        "Shop",
+        "Visitor# #",
+        "heading: Can I play chess against the computer?",
+        "heading: Can I play chess with a clock?",
+        "heading: Castling",
+        "heading: Chess Online",
+        "heading: Chess tournament",
+        "heading: Control of the center",
+        "heading: French Defense",
+        "heading: Frequently asked questions",
+        "heading: How do I get better at chess?",
+        "heading: How do I play chess online with a friend?",
+        "heading: How do you set up a chess board?",
+        "heading: How the pieces move on the Chess board",
+        "heading: Is chess free on papergames.io?",
+        "heading: Italian Game",
+        "heading: King's Gambit",
+        "heading: Opening moves in Chess",
+        "heading: Pawn Promotion",
+        "heading: Play chess against the computer",
+        "heading: Play chess online with friends",
+        "heading: Queen's Gambit",
+        "heading: Rules of Chess",
+        "heading: Ruy Lopez (also known as the Spanish Game)",
+        "heading: Similar games",
+        "heading: Strategies and tactics",
+        "heading: The Chess board and start position",
+        "heading: The Game of Chess",
+        "heading: What are the rules of chess?",
+        "heading: When you begin"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "50d042cc72224ce6fb5fe7d95d56b2d98c7543ce5ab86a1fae1ea26d0fe6b611",
+        "dhash": "b2a49c949c1818e1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-chess.start",
+      "title": "Chess start",
+      "description": "Chess against the robot at the start, guest playing black with the board flipped, last move squares tinted, per-player elapsed seconds and Abort game.",
+      "url": "https://papergames.io/en/r/QFSv7TWlf",
+      "capturedAt": "2026-12-22T00:31:42Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "robot-chess.start",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0a260712bc449d5032dba2677c18d69ed033b84031f07787a067ebe9aed3d71d",
+        "dhash": "cdcec4ccd6dce861"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-connect-four.mid-game",
+      "title": "Robot game in progress",
+      "description": "Several turns in: the last move has a dot, the hovered column is shaded with a ghost disc where it would land, and Abort game has become Resign.",
+      "url": "https://papergames.io/en/r/UFJHB_AbU",
+      "capturedAt": "2026-12-22T00:33:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "robot-connect-four.mid-game",
+      "landmarks": ["Close", "Remove ads", "Resign", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9875d2cb7a169808533dd5d3dd7a75b028a5fa13ec73e30ed5699d7c4b89d1a4",
+        "dhash": "cdc6c4dcdcdcc8cc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-connect-four.nickname",
+      "title": "Nickname prompt",
+      "description": "Nickname dialog that appears on the first press of a play button; a name is the only thing asked before the game starts.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-12-22T00:32:48Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "robot-connect-four.nickname",
+      "landmarks": [
+        "Close",
+        "Continue",
+        "Login",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "RANKA",
+        "Remove ads",
+        "heading: At the start of the game",
+        "heading: Blocking columns",
+        "heading: Can I play Connect # against the computer?",
+        "heading: Can I play Connect # on a bigger board?",
+        "heading: Connect # Online",
+        "heading: Connect # multiplayer",
+        "heading: Connect # online rules",
+        "heading: Does the first player have an advantage in Connect #?",
+        "heading: Frequently asked questions",
+        "heading: Giant Connect #",
+        "heading: How do you play Connect # with # players online?",
+        "heading: How do you win at Connect #?",
+        "heading: How to beat a novice",
+        "heading: Is Connect # free on papergames.io?",
+        "heading: Play Connect # against the computer",
+        "heading: Similar games",
+        "heading: Strategies and tactics to win at Connect # online",
+        "heading: The double line",
+        "heading: What are the rules of Connect #?",
+        "heading: Who are you?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "4fb0703bdfd94cac5e742a7783ea270a5ee311d1ea49439d765523ba48bc0d84",
+        "dhash": "1333f96939999898"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-connect-four.resign",
+      "title": "Resign control",
+      "description": "Confirmation dialog after pressing Resign, with Cancel and a red Resign button.",
+      "url": "https://papergames.io/en/r/UFJHB_AbU",
+      "capturedAt": "2026-12-22T00:33:17Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "robot-connect-four.resign",
+      "landmarks": [
+        "Cancel",
+        "Close",
+        "Remove ads",
+        "Resign",
+        "Send message",
+        "heading:"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0f05a36378fb07d2f56c97c63c3e1bf47f8f46379ce357cbf70c55b26b381382",
+        "dhash": "0d0c2868609e8c20"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.robot-connect-four.start",
+      "title": "Robot game start",
+      "description": "Robot game just started: the robot opponent named Paper Man, four-minute clocks, its first disc marked with a dot and an Abort game button.",
+      "url": "https://papergames.io/en/r/UFJHB_AbU",
+      "capturedAt": "2026-12-22T00:32:56Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "robot-connect-four.start",
+      "landmarks": ["Abort game", "Close", "Remove ads", "Send message"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c6b0f96da350b9ed33cc5390f5b385ea2aa6537dcb276867d68f72b6e556ffe9",
+        "dhash": "cddeccdccecce8cc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.custom",
+      "title": "Custom options",
+      "description": "Custom options: board size, time per turn, minutes per player and custom time control selectors.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-12-22T00:33:33Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.custom",
+      "landmarks": [
+        "Close",
+        "Custom time control",
+        "Login",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "RANKA",
+        "Remove ads",
+        "Remove ads for you and your opponentPlus",
+        "Save settings",
+        "heading: At the start of the game",
+        "heading: Blocking columns",
+        "heading: Can I play Connect # against the computer?",
+        "heading: Can I play Connect # on a bigger board?",
+        "heading: Connect # Online",
+        "heading: Connect # multiplayer",
+        "heading: Connect # online rules",
+        "heading: Does the first player have an advantage in Connect #?",
+        "heading: Frequently asked questions",
+        "heading: Game settings",
+        "heading: Giant Connect #",
+        "heading: How do you play Connect # with # players online?",
+        "heading: How do you win at Connect #?",
+        "heading: How to beat a novice",
+        "heading: Is Connect # free on papergames.io?",
+        "heading: Play Connect # against the computer",
+        "heading: Similar games",
+        "heading: Strategies and tactics to win at Connect # online",
+        "heading: The double line",
+        "heading: What are the rules of Connect #?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "6a64f7392e801a74fb0b20b15da6ea886468f5e94cbfcc77b2af635c1d346367",
+        "dhash": "7b79f97939999999"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.game-home",
+      "title": "Game page and leaderboard",
+      "description": "Connect 4 page for a fresh visitor: four entry buttons and a login link; the ranking area is masked.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-12-22T00:33:24Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.game-home",
+      "landmarks": [
+        "Close",
+        "Login",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "RANKA",
+        "Remove ads",
+        "heading: At the start of the game",
+        "heading: Blocking columns",
+        "heading: Can I play Connect # against the computer?",
+        "heading: Can I play Connect # on a bigger board?",
+        "heading: Connect # Online",
+        "heading: Connect # multiplayer",
+        "heading: Connect # online rules",
+        "heading: Does the first player have an advantage in Connect #?",
+        "heading: Frequently asked questions",
+        "heading: Giant Connect #",
+        "heading: How do you play Connect # with # players online?",
+        "heading: How do you win at Connect #?",
+        "heading: How to beat a novice",
+        "heading: Is Connect # free on papergames.io?",
+        "heading: Play Connect # against the computer",
+        "heading: Similar games",
+        "heading: Strategies and tactics to win at Connect # online",
+        "heading: The double line",
+        "heading: What are the rules of Connect #?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "029992aadcfea7809b99b134da70753db7a5f56047253f455a89fd6084655ffc",
+        "dhash": "12b29494989818e1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.pricing",
+      "title": "Pricing page",
+      "description": "Pricing link opens a sales page for Gruppo, the team tournament product, pitched at online meetings, with a Start playing now button and no price on this first screen.",
+      "url": "https://papergames.io/en/pricing/gruppo",
+      "capturedAt": "2026-12-22T00:33:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.pricing",
+      "landmarks": [
+        "Close",
+        "Get Gruppo",
+        "heading: A personal letter from the founder.",
+        "heading: An easy and fun way to spark collaboration in your next online meeting",
+        "heading: Backgammon",
+        "heading: Battleship",
+        "heading: Checkers",
+        "heading: Chess",
+        "heading: Choose between # thrilling tournament modes",
+        "heading: Connect #",
+        "heading: Cribbage",
+        "heading: Dots and Boxes",
+        "heading: Double elimination",
+        "heading: Games at work?",
+        "heading: Gin Rummy",
+        "heading: Gomoku",
+        "heading: Gruppo",
+        "heading: Gruppo is the all-in-one game solution",
+        "heading: Join the #+ companies & schools on papergames.io",
+        "heading: Leaderboard",
+        "heading: Mancala",
+        "heading: Not just a cheesy gimmick—a proven and effective way to bring everyone",
+        "heading: Premium games for competitive fun",
+        "heading: Pricing",
+        "heading: Questions and answers",
+        "heading: Reversi",
+        "heading: Round robin",
+        "heading: Simple setup—no technical knowledge required",
+        "heading: Single elimination",
+        "heading: Tic Tac Toe",
+        "heading: What do I get?",
+        "heading: What our subscribers say?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "93b4212d925fa976d64fa16f136755ef87bf800ef051c055edee6aa62657653b",
+        "dhash": "008e0f164c076c68"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.pricing-lower",
+      "title": "Pricing details",
+      "description": "Lower sales page: a picture of the tournament mode menu explaining leaderboard and single elimination modes, followed by a testimonial.",
+      "url": "https://papergames.io/en/pricing/gruppo",
+      "capturedAt": "2026-12-22T00:33:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.pricing-lower",
+      "landmarks": [
+        "Close",
+        "Get Gruppo",
+        "heading: A personal letter from the founder.",
+        "heading: An easy and fun way to spark collaboration in your next online meeting",
+        "heading: Backgammon",
+        "heading: Battleship",
+        "heading: Checkers",
+        "heading: Chess",
+        "heading: Choose between # thrilling tournament modes",
+        "heading: Connect #",
+        "heading: Cribbage",
+        "heading: Dots and Boxes",
+        "heading: Double elimination",
+        "heading: Games at work?",
+        "heading: Gin Rummy",
+        "heading: Gomoku",
+        "heading: Gruppo",
+        "heading: Gruppo is the all-in-one game solution",
+        "heading: Join the #+ companies & schools on papergames.io",
+        "heading: Leaderboard",
+        "heading: Mancala",
+        "heading: Not just a cheesy gimmick—a proven and effective way to bring everyone",
+        "heading: Premium games for competitive fun",
+        "heading: Pricing",
+        "heading: Questions and answers",
+        "heading: Reversi",
+        "heading: Round robin",
+        "heading: Simple setup—no technical knowledge required",
+        "heading: Single elimination",
+        "heading: Tic Tac Toe",
+        "heading: What do I get?",
+        "heading: What our subscribers say?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "df1d266058e640e7ded05784dab40cb5a7d1b0836a4671a01cd627ba28b9fa6e",
+        "dhash": "d8cccecc0d809e96"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.puzzles",
+      "title": "Chess puzzles",
+      "description": "Chess puzzles page: puzzle rating, a daily puzzle in three difficulties with a streak, rated puzzle button and five difficulty bands by rating range.",
+      "url": "https://papergames.io/en/chess/puzzles",
+      "capturedAt": "2026-12-22T00:34:17Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.puzzles",
+      "landmarks": [
+        "Close",
+        "Daily puzzle, Monday # December, Easy, Play",
+        "Daily puzzle, Monday # December, Hard, Play",
+        "Daily puzzle, Monday # December, Medium, Play",
+        "Login",
+        "Play rated puzzles",
+        "Remove ads",
+        "heading: Are the chess puzzles free?",
+        "heading: Can I see the solution to a chess puzzle?",
+        "heading: Can I skip a puzzle?",
+        "heading: Checkmates",
+        "heading: Checkmates#",
+        "heading: Chess Puzzles",
+        "heading: Chess tactics training that keeps up with you",
+        "heading: Difficulty levels",
+        "heading: Do I need an account to keep my puzzle rating?",
+        "heading: Fifteen puzzle themes",
+        "heading: Five difficulty levels",
+        "heading: Free, with no sign-up",
+        "heading: Frequently asked questions",
+        "heading: How does the puzzle rating work?",
+        "heading: How to solve a chess puzzle",
+        "heading: Openings and endgames",
+        "heading: Openings and endgames#",
+        "heading: Tactics",
+        "heading: Tactics#",
+        "heading: The daily chess puzzle",
+        "heading: Themes",
+        "heading: What is the difference between chess puzzles and chess problems?",
+        "heading: Where do the puzzles come from?",
+        "heading: Where the puzzles come from"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e9f9611a47b2eecf4fc5f2da3f5813b64c22ea995a5d0efb96004e7304d75ab6",
+        "dhash": "39a08998b8a8a8cc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.settings",
+      "title": "Friend game settings",
+      "description": "Settings dialog before a game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line.",
+      "url": "https://papergames.io/en/connect4",
+      "capturedAt": "2026-12-22T00:33:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.settings",
+      "landmarks": [
+        "Close",
+        "Custom options",
+        "Login",
+        "Play online with a random player",
+        "Play vs robot",
+        "Play with a friend",
+        "RANKA",
+        "Remove ads",
+        "Remove ads for you and your opponentPlus",
+        "Save settings",
+        "Set unlimited time",
+        "heading: At the start of the game",
+        "heading: Blocking columns",
+        "heading: Can I play Connect # against the computer?",
+        "heading: Can I play Connect # on a bigger board?",
+        "heading: Connect # Online",
+        "heading: Connect # multiplayer",
+        "heading: Connect # online rules",
+        "heading: Does the first player have an advantage in Connect #?",
+        "heading: Frequently asked questions",
+        "heading: Game settings",
+        "heading: Giant Connect #",
+        "heading: How do you play Connect # with # players online?",
+        "heading: How do you win at Connect #?",
+        "heading: How to beat a novice",
+        "heading: Is Connect # free on papergames.io?",
+        "heading: Play Connect # against the computer",
+        "heading: Similar games",
+        "heading: Strategies and tactics to win at Connect # online",
+        "heading: The double line",
+        "heading: What are the rules of Connect #?"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "3df49e392f4ceaa361100689e388a9237cd796412e8c6f17b1c6991b224decb4",
+        "dhash": "1379f9793999999e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.shop",
+      "title": "Shop",
+      "description": "Shop with four categories: coins, monster avatars, emojis and boosters.",
+      "url": "https://papergames.io/en/shop",
+      "capturedAt": "2026-12-22T00:34:04Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.shop",
+      "landmarks": [
+        "Close",
+        "Login",
+        "heading: Boosters",
+        "heading: Coins",
+        "heading: Emojis",
+        "heading: Monsters"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fa9b0ad875969eabfb9b4179e206f9a8011b4ad27fde02c0148d365982ebf5eb",
+        "dhash": "a09fd795da9888cc"
+      },
+      "limitations": []
+    },
+    {
+      "id": "papergames.surfaces.tournament",
+      "title": "Tournament creation",
+      "description": "Private tournament form without login: suggested names, game chips, board sizes, Leaderboard or Bracket mode, a live preview card with best of 3, 4 minutes, up to 256 players and a setup progress bar.",
+      "url": "https://papergames.io/en/t/create-tournament",
+      "capturedAt": "2026-12-22T00:33:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "tournament",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "surfaces.tournament",
+      "landmarks": [
+        "#x#(classic)",
+        "+ Add a description",
+        "+ Customize",
+        "+ More games",
+        "Bracket",
+        "Close",
+        "Connect #",
+        "Connect # Friday Cup",
+        "Connect # Showdown",
+        "Create and share",
+        "Leaderboard",
+        "Login",
+        "More info",
+        "Office Connect # Open",
+        "Tournament name",
+        "heading: Tournament creation"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d781014b77d4cf382ef3685c34fb1efab62890cae9685b31c686fb3e2a23de2c",
+        "dhash": "18239939a1b898cc"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "papergames.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A visitor presses a play button, types only a nickname in one dialog and is in a game against the robot or a friend room. The guest gets coins, a level and a win/loss record without registering.",
+      "quality": {
+        "rating": 4,
+        "reason": "One nickname field is the whole gate, and guest progress is visible straight away."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.nickname",
+        "papergames.robot-connect-four.start",
+        "papergames.robot-chess.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "From a game page it takes two actions to start against the robot: Play vs robot, then nickname plus Continue. There is no side, difficulty or time prompt on the way; those sit behind a gear.",
+      "quality": {
+        "rating": 4,
+        "reason": "Defaults are applied and options are kept behind a gear, so play starts almost at once."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.nickname",
+        "papergames.robot-connect-four.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A Login button sits at the top of the side navigation; which sign-in methods it offers was not opened.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.game-home"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Desktop has a collapsible left rail with home, shop, create and my tournaments, pricing and every game; guests with a nickname also see messaging, friends and history. Phones hide it behind a menu button.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.owner.home-desktop",
+        "papergames.robot-chess.result",
+        "papergames.phone.home"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The home page is a grid of large tiles, each a drawn miniature of the game and its name, with no further filtering on the screens seen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Tiles are recognisable and quick, but give no player count or duration."
+      },
+      "verification": "verified",
+      "evidence": ["papergames.owner.home-desktop", "papergames.phone.home"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A gear beside Friend and Robot opens a dialog with game, board size (Connect 4 default 7x6), seconds per turn (40), minutes per player (4), first mover (random), an unlimited time button and a custom time control, then Save settings.",
+      "quality": {
+        "rating": 4,
+        "reason": "A short summary with expandable custom options keeps choices out of the way but complete."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.surfaces.settings",
+        "papergames.surfaces.custom"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The settings dialog has a Save settings button; the Connect 4 defaults shown are 4 minutes per player and 40 seconds per turn.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Whether saved settings survive a return visit was not tested."
+      ],
+      "history": []
+    },
+    {
+      "id": "papergames.computer-opponent.connect-four",
+      "feature": "computer-opponent",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A robot opponent called Paper Man starts from the game page and answers moves within seconds; a match score and clocks are kept as in a human game.",
+      "quality": {
+        "rating": 3,
+        "reason": "Starts fast and plays, but has no personality or feedback."
+      },
+      "verification": "verified",
+      "evidence": ["papergames.robot-connect-four.mid-game"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.computer-opponent.battleship",
+      "feature": "computer-opponent",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A robot opponent called Paper Man starts from the game page and answers moves within seconds; a match score and clocks are kept as in a human game.",
+      "quality": {
+        "rating": 3,
+        "reason": "Starts fast and plays, but has no personality or feedback."
+      },
+      "verification": "verified",
+      "evidence": ["papergames.robot-battleship.shots"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A robot opponent called Paper Man starts from the game page and answers moves within seconds; a match score and clocks are kept as in a human game.",
+      "quality": {
+        "rating": 3,
+        "reason": "Starts fast and plays, but has no personality or feedback."
+      },
+      "verification": "verified",
+      "evidence": ["papergames.robot-chess.mid-game"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.computer-difficulty.connect-four",
+      "feature": "computer-difficulty",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The settings dialog includes a robot strength selector.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The range of strengths was not opened."],
+      "history": []
+    },
+    {
+      "id": "papergames.computer-personalities",
+      "feature": "computer-personalities",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "The only computer opponent seen is one robot avatar with a fixed name in all three games, with no style or dialogue.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "papergames.robot-connect-four.start",
+        "papergames.robot-chess.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.invite-by-link.connect-four",
+      "feature": "invite-by-link",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Play with a friend creates a room immediately and shows a link ending in a numeric secret code plus a QR code. The invitee sees who invited them with the code prefilled and presses Play; a nickname is the only thing asked.",
+      "quality": {
+        "rating": 5,
+        "reason": "Link plus QR, the inviter named and the code prefilled make joining nearly effortless."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.share",
+        "papergames.friend-connect-four.join",
+        "papergames.robot-connect-four.nickname",
+        "papergames.friend-connect-four.winning-line"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.invite-without-account.connect-four",
+      "feature": "invite-without-account",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The invited second browser joined with only a nickname.",
+      "quality": {
+        "rating": 4,
+        "reason": "One screen and one field between the link and the board."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.join",
+        "papergames.friend-connect-four.winning-line"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.private-game.connect-four",
+      "feature": "private-game",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A friend room is shared by a generated link that ends in a secret code, also offered as a QR code.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.friend-connect-four.share"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.quick-pairing.connect-four",
+      "feature": "quick-pairing",
+      "game": "connect-four",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A large green Play online button pairs with a random player from every game page. It was not pressed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["papergames.owner.connect-four-menu-desktop"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.rematch.connect-four",
+      "feature": "rematch",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Both players press Play again on the result card and a new board opens in the same room, keeping the running match score. A Leave room button counts down about 30 seconds and then closes the room.",
+      "quality": {
+        "rating": 4,
+        "reason": "One press each with a kept series score; the countdown can end a slow player's session."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.result",
+        "papergames.friend-connect-four.rematch"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.draw-resign-abort.connect-four",
+      "feature": "draw-resign-abort",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Before play begins the button reads Abort game; after moves it becomes Resign and asks for confirmation with Cancel and Resign. No draw offer was seen.",
+      "quality": {
+        "rating": 4,
+        "reason": "The label changes with the state and destructive action is confirmed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.start",
+        "papergames.robot-connect-four.resign"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.clock-options",
+      "feature": "clock-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Connect 4 friend and robot games default to 40 seconds per turn and 4 minutes per player with an unlimited time option and custom control; robot chess showed elapsed seconds counting up.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.surfaces.settings",
+        "papergames.robot-chess.mid-game"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.disconnect-handling",
+      "feature": "disconnect-handling",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "A game abandoned by closing the other browser ended on time-up, announced by a notice naming the winner.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["papergames.friend-connect-four.board"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Seen in a manual probe without a capture of the notice."
+      ],
+      "history": []
+    },
+    {
+      "id": "papergames.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Game screens have a free text box and an emoji button. The button opens a tray of six preset faces and gestures: wave, thumbs up, cool, wink, crying and sleepy. The shop sells more emojis for coins.",
+      "quality": {
+        "rating": 4,
+        "reason": "Six friendly reactions sit one press away beside free text, so a greeting needs no typing."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-chess.resign",
+        "papergames.robot-connect-four.resign",
+        "papergames.surfaces.shop",
+        "papergames.friend-connect-four.reactions"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "Game screens have a free text box and an emoji button, and the shop sells emojis for coins. The reaction tray was not captured and nothing was sent.",
+          "reason": "A later capture showed the reaction tray itself."
+        }
+      ]
+    },
+    {
+      "id": "papergames.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Game pages show a ranked list with scores; finished games raise a per-game level and show a wins, losses and draws count.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.owner.connect-four-menu-desktop",
+        "papergames.robot-chess.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each game page carries a ranked list of players with scores.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.owner.battleship-menu-mobile",
+        "papergames.owner.chess-menu-mobile"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A guest sees only a level and wins, losses and draws per game.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.robot-chess.result"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A History entry appears in the navigation once a nickname exists; it was not opened.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.robot-chess.result"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Friends and Messaging entries appear for a nicknamed guest; neither was opened.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.robot-chess.result"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Results advance a level bar and award coins, 1,000 in the captured result.",
+      "quality": {
+        "rating": 3,
+        "reason": "A visible reward after each game, though it replaces the final position."
+      },
+      "verification": "verified",
+      "evidence": ["papergames.friend-connect-four.result"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.player-made-tournaments.connect-four",
+      "feature": "player-made-tournaments",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Anyone can fill a tournament form without logging in: name with suggestions, description, one or more games, board size, leaderboard or bracket mode; the preview shows best of 3, 4 minutes per player, 15-point penalty and up to 256 players, shared by unique link.",
+      "quality": {
+        "rating": 4,
+        "reason": "A live preview and progress bar turn event setup into a single short form; it was not submitted."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.surfaces.tournament",
+        "papergames.surfaces.pricing-lower"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["No tournament was created."],
+      "history": []
+    },
+    {
+      "id": "papergames.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Chess has a puzzle page with rated puzzles, five difficulty bands from under 1000 to over 2200 and themed sets such as checkmates.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No puzzle was solved."],
+      "history": []
+    },
+    {
+      "id": "papergames.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A daily puzzle in easy, medium and hard keeps a streak.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The daily puzzle states that any level solved each day keeps the streak.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.puzzle-adaptive-difficulty.chess",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Rated puzzles are chosen near the player puzzle rating, which a solve raises and a miss lowers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["papergames.surfaces.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Connect 4 takes a single press on a column; battleship takes a press on a target cell; chess takes a press on origin then destination.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.mid-game",
+        "papergames.robot-battleship.shots",
+        "papergames.robot-chess.mid-game"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Connect 4 shades the hovered column and previews the landing disc. No selected chess piece was captured, so chess destination marks are unknown.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear preview in Connect 4; chess selection was not captured."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.rematch",
+        "papergames.robot-chess.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The last move is dotted or tinted and winning discs get stars.",
+      "quality": {
+        "rating": 4,
+        "reason": "Last move and winning line are unmistakable without relying on colour alone."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.mid-game",
+        "papergames.friend-connect-four.winning-line"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Winning discs get star marks and the Battleship catalog artwork shows skulls on sunk ships, but the two Connect 4 players differ only by disc colour.",
+      "quality": {
+        "rating": 3,
+        "reason": "Key outcomes use shapes; ordinary discs do not."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.winning-line",
+        "papergames.owner.home-desktop"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "In the robot game the fleet was placed automatically and play started with no drag, rotate or shuffle step. Placement under other settings or in friend games was not seen.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["papergames.robot-battleship.fleet"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Alongside the normal bomb there are three special weapons with limited counts (two nuclear strikes at the start, others at zero), and question-mark cells appear on the target board.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-battleship.fleet",
+        "papergames.robot-battleship.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "What the question marks and special weapons do was not confirmed."
+      ],
+      "history": []
+    },
+    {
+      "id": "papergames.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "Addresses carry a language segment and pages are served in English under it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["papergames.owner.home-desktop"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On phones menus stack full width and Connect 4 and chess boards fill the width; a floating video ad sits below the board and covers part of the catalog grid.",
+      "quality": {
+        "rating": 3,
+        "reason": "The layout is good and the boards stay visible, but a floating video ad takes the lower screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.phone.board",
+        "papergames.phone.chess-board",
+        "papergames.phone.home"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Game pages link to Google Play and App Store apps.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["papergames.owner.connect-four-menu-desktop"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free play shows a left skyscraper, bottom banner and floating video ad during live games, a central ad in the friend share room, and an ad-removal upsell on the result card.",
+      "quality": {
+        "rating": 2,
+        "reason": "Three ad placements surround a live board and are noticeable every game, though they do not cover it."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.share",
+        "papergames.robot-chess.mid-game",
+        "papergames.phone.chess-board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "papergames.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Plus removes ads for both the subscriber and their opponent, advertised from 5.75 dollars a month; coins buy avatars, emojis and point boosters.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "papergames.friend-connect-four.result",
+        "papergames.surfaces.settings",
+        "papergames.surfaces.shop"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["No purchase flow was opened."],
+      "history": []
+    },
+    {
+      "id": "papergames.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "Play is never blocked; the upsell appears beside ads, in the settings dialog and on the result card.",
+      "quality": {
+        "rating": 3,
+        "reason": "The offer itself is unobtrusive and play is never blocked, while the ads it removes are heavy."
+      },
+      "verification": "verified",
+      "evidence": [
+        "papergames.surfaces.settings",
+        "papergames.friend-connect-four.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "papergames.flow.guest-robot",
+      "journey": "play-computer",
+      "title": "Guest plays Connect 4 against the robot",
+      "objective": "Start a game with as little as possible.",
+      "game": "connect-four",
+      "features": ["computer-opponent", "guest-play"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "visitor",
+          "action": "Press Play vs robot on the Connect 4 page",
+          "result": "A nickname dialog appears.",
+          "evidence": ["papergames.robot-connect-four.nickname"]
+        },
+        {
+          "actor": "visitor",
+          "action": "Type a nickname and continue",
+          "result": "The board opens with clocks and the robot moving.",
+          "evidence": ["papergames.robot-connect-four.start"]
+        },
+        {
+          "actor": "visitor",
+          "action": "Press columns to drop discs",
+          "result": "Hover preview and last-move dot confirm each turn.",
+          "evidence": ["papergames.robot-connect-four.mid-game"]
+        },
+        {
+          "actor": "visitor",
+          "action": "Press Resign",
+          "result": "A confirmation asks before ending.",
+          "evidence": ["papergames.robot-connect-four.resign"]
+        }
+      ],
+      "branches": [],
+      "completion": "The game is playable within two actions of the game page.",
+      "recovery": [],
+      "strengths": ["No account or setup screen before playing."],
+      "friction": ["Ads on all sides during the game."],
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-connect-four.nickname",
+        "papergames.robot-connect-four.start",
+        "papergames.robot-connect-four.mid-game",
+        "papergames.robot-connect-four.resign"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "papergames.flow.friend-link",
+      "journey": "play-friend-by-link",
+      "title": "Two guests play by link to a result and rematch",
+      "objective": "Invite someone and play a full game.",
+      "game": "connect-four",
+      "features": ["invite-by-link", "rematch"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Press Play with a friend",
+          "result": "A room with link and QR code appears.",
+          "evidence": ["papergames.friend-connect-four.share"]
+        },
+        {
+          "actor": "friend",
+          "action": "Open the link and press Play",
+          "result": "The code is prefilled and a nickname is asked.",
+          "evidence": [
+            "papergames.friend-connect-four.join",
+            "papergames.robot-connect-four.nickname"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Join the board",
+          "result": "Both see names, clocks and match score.",
+          "evidence": ["papergames.friend-connect-four.winning-line"]
+        },
+        {
+          "actor": "host",
+          "action": "Alternate column presses until four align",
+          "result": "Winning discs are starred.",
+          "evidence": ["papergames.friend-connect-four.winning-line"]
+        },
+        {
+          "actor": "host",
+          "action": "Wait a few seconds",
+          "result": "A reward card with Play again replaces the board.",
+          "evidence": ["papergames.friend-connect-four.result"]
+        },
+        {
+          "actor": "host",
+          "action": "Both press Play again",
+          "result": "A new board opens with the score kept.",
+          "evidence": ["papergames.friend-connect-four.rematch"]
+        }
+      ],
+      "branches": [],
+      "completion": "A full game, result and rematch with two guest browsers.",
+      "recovery": [],
+      "strengths": [
+        "Joining takes one press plus a nickname.",
+        "Series score persists across rematches."
+      ],
+      "friction": [
+        "The final position disappears behind the reward card with no replay or review control.",
+        "The result card has a leave countdown of about 30 seconds."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "papergames.friend-connect-four.share",
+        "papergames.friend-connect-four.join",
+        "papergames.friend-connect-four.winning-line",
+        "papergames.friend-connect-four.result",
+        "papergames.friend-connect-four.rematch",
+        "papergames.robot-connect-four.nickname"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "papergames.flow.chess-robot",
+      "journey": "finish-and-rematch",
+      "title": "Guest plays chess and resigns",
+      "objective": "End a chess game and see what remains.",
+      "game": "chess",
+      "features": ["draw-resign-abort"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "visitor",
+          "action": "Start Play vs robot on the chess page",
+          "result": "Board opens, guest side at the bottom.",
+          "evidence": ["papergames.robot-chess.start"]
+        },
+        {
+          "actor": "visitor",
+          "action": "Make several moves",
+          "result": "Captured material and last move are shown.",
+          "evidence": ["papergames.robot-chess.mid-game"]
+        },
+        {
+          "actor": "visitor",
+          "action": "Press Resign and confirm",
+          "result": "The game page returns with a level and record.",
+          "evidence": [
+            "papergames.robot-chess.resign",
+            "papergames.robot-chess.result"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The guest ends back on the chess page with a loss recorded.",
+      "recovery": [],
+      "strengths": [],
+      "friction": ["No analysis or move list was offered after the game."],
+      "verification": "verified",
+      "evidence": [
+        "papergames.robot-chess.start",
+        "papergames.robot-chess.mid-game",
+        "papergames.robot-chess.resign",
+        "papergames.robot-chess.result"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "papergames.flow.tournament-setup",
+      "journey": "join-a-tournament",
+      "title": "Set up a private tournament",
+      "objective": "Prepare an event for a group.",
+      "game": null,
+      "features": ["player-made-tournaments"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "visitor",
+          "action": "Open Create tournament",
+          "result": "A form with presets and live preview appears.",
+          "evidence": ["papergames.surfaces.tournament"]
+        }
+      ],
+      "branches": [],
+      "completion": "The form was reviewed but not submitted.",
+      "recovery": [],
+      "strengths": ["Preview card shows the rules that will apply."],
+      "friction": [],
+      "verification": "verified",
+      "evidence": ["papergames.surfaces.tournament"],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "papergames.gap.random-pairing",
+      "subject": "Random-opponent matchmaking and spectating",
+      "reason": "opponent-required",
+      "detail": "Pairing would put a real stranger into a game, so Play online was not pressed and no waiting screen was seen.",
+      "features": ["quick-pairing", "waiting-experience", "live-spectating"],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "papergames.gap.purchases",
+      "subject": "Paid Plus and coin purchases",
+      "reason": "payment-required",
+      "detail": "No checkout was opened; prices beyond the advertised monthly starting price are unknown.",
+      "features": ["paid-tier"],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "papergames.gap.history-social",
+      "subject": "History, friends, messaging and accounts",
+      "reason": "not-yet-explored",
+      "detail": "Navigation entries exist for guests but were not opened; login methods were not inspected.",
+      "features": [
+        "game-history",
+        "friends-list",
+        "sign-in-methods",
+        "replay-viewer"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

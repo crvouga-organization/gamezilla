@@ -28,7 +28,7 @@ type SpaceHostRow = {
 
 export const spaceIdArgs = z.object({ spaceId: z.string().min(1) });
 
-export function spaceActorId(env: MutationEnv): string {
+function spaceActorId(env: MutationEnv): string {
   const id = env.accountId ?? env.actorId;
   if (id.length === 0) {
     throw new MutationError('SPACE_NOT_SIGNED_IN', 'Sign in to manage spaces.');
@@ -123,27 +123,6 @@ export async function writeOpenSession(
       space_id = excluded.space_id,
       device_id = excluded.device_id
   `);
-}
-
-export async function openSession(
-  tx: MutationDb,
-  env: MutationEnv,
-  spaceId: string,
-  joinAnnounced = false
-): Promise<void> {
-  const access = await tx.query(sql<{
-    readonly participation_revision: number;
-  }>`
-    SELECT participation_revision FROM spaces_users
-    WHERE space_id = ${spaceId} AND user_id = ${memberId(env)} AND deleted_at IS NULL
-  `);
-  const revision = access[0]?.participation_revision;
-  if (revision === undefined)
-    throw new MutationError(
-      'SPACE_MEMBERSHIP_MISSING',
-      'Choose Join to enter this space.'
-    );
-  await writeOpenSession(tx, env, { spaceId, joinAnnounced, revision });
 }
 
 export async function closeSession(

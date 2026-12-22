@@ -7,12 +7,7 @@ import { CompactTable } from './table-compact';
 import { sortRows, type TableColumn, type TableSort } from './table-parts';
 import { type TableBodyProps, WideTable } from './table-wide';
 
-export type {
-  TableAlign,
-  TableColumn,
-  TableSort,
-  TableSortDirection,
-} from './table-parts';
+export type { TableColumn, TableSort } from './table-parts';
 
 export type TableProps<R> = {
   columns: readonly TableColumn<R>[];

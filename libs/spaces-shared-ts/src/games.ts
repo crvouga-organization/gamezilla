@@ -37,10 +37,6 @@ export const GamesRoomAttr = {
   screen: gamesRoomNs.text('screen', readGameScreen),
 } as const;
 
-import { SPACE_RECENT_ACTIONS_KEY } from './space-open-rooms-pending';
-
-export { SPACE_RECENT_ACTIONS_KEY };
-
 function validateSelectGamePayload(
   payload: unknown
 ): payload is { game: SelectedGameId } {
@@ -70,9 +66,9 @@ export const GameScreenShown = gamesEvtNs(
   validateShowGameScreenPayload
 );
 
-export const SPACE_HELD_REASON = 'the space stays on the game under way';
+const SPACE_HELD_REASON = 'the space stays on the game under way';
 
-export function heldGameScreen(
+function heldGameScreen(
   modules: readonly GameDefinition[],
   state: RoomState
 ): string | null {

@@ -21,7 +21,7 @@ export type HarnessSubscription = Disposable & {
   readonly ready: Promise<void>;
 };
 
-export type HarnessRejection = {
+type HarnessRejection = {
   readonly id: string;
   readonly mutationId: string;
   readonly code: string;

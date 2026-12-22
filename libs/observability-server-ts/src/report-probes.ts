@@ -10,7 +10,7 @@ const METRIC_OF: Readonly<Record<ReportSource, string>> = {
   background: OUTBOX_DRAIN_RUNS_METRIC.name,
 };
 
-export const REPORT_WINDOW = '1d';
+const REPORT_WINDOW = '1d';
 
 export function reportQuery(source: ReportSource, environment: string): string {
   const [series] = seriesNamesOf(emittedMetric(METRIC_OF[source]));

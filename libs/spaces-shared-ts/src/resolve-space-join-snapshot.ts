@@ -1,6 +1,6 @@
 import { isSpaceStopped } from './space-participation-policy';
 
-export type SpaceJoinSnapshotStatus =
+type SpaceJoinSnapshotStatus =
   | 'loading'
   | 'live'
   | 'stopped'

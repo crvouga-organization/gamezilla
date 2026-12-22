@@ -26,7 +26,7 @@ type HealthJob = {
   readonly url: string;
 };
 
-export type FailingCheck = {
+type FailingCheck = {
   readonly job: string;
   readonly environment: string | null;
   readonly conclusion: string;
@@ -45,8 +45,8 @@ export type OpenAlerts = {
   readonly failingChecks: readonly FailingCheck[];
 };
 
-export const OBJECTIVES_JOB = 'health:objectives';
-export const RUNS_SEARCHED = 20;
+const OBJECTIVES_JOB = 'health:objectives';
+const RUNS_SEARCHED = 20;
 const FAILED = new Set(['failure', 'timed_out', 'startup_failure']);
 
 function isHealthRun(value: unknown): value is HealthRun {
@@ -71,7 +71,7 @@ function isHealthJob(value: unknown): value is HealthJob {
   );
 }
 
-export function listHealthRuns(gh: GhPort): readonly HealthRun[] {
+function listHealthRuns(gh: GhPort): readonly HealthRun[] {
   const runs = checkedItems(
     parseJson(
       gh([

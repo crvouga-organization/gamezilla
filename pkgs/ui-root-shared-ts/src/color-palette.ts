@@ -7,7 +7,6 @@ export type { ColorScheme } from './colors-types';
 export {
   COLOR_PALETTE,
   COLOR_REFERENCES,
-  type ColorReference,
   LIGHT_COLOR_OVERRIDES,
 } from './palette-values.ts';
 export function isColorTokenName(name: string): name is ColorTokenName {

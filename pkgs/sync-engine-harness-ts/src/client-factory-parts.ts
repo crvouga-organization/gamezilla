@@ -95,7 +95,7 @@ async function wipeIdentityDb(db: SqlClient): Promise<void> {
   );
 }
 
-export function withHarnessAuthRetry<T>(
+function withHarnessAuthRetry<T>(
   auth: HarnessAuthControl | undefined,
   fn: () => Promise<T>
 ): Promise<T> {

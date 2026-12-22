@@ -21,7 +21,7 @@ export const RANKS = [
   'K',
   'A',
 ] as const;
-export type Rank = (typeof RANKS)[number];
+type Rank = (typeof RANKS)[number];
 export type Card = `${Rank}${Suit}`;
 
 export const DECK: readonly Card[] = SUITS.flatMap((suit) =>

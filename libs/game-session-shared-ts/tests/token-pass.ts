@@ -115,7 +115,7 @@ const holder8 = (hidden: Hidden): GameSide =>
     'SIDES[hidden.hands.findIndex((hand) => hand.includes(8))]'
   );
 
-export const tokenPassHands: DealtHandsRules = {
+const tokenPassHands: DealtHandsRules = {
   deal: (_position, random) => {
     const tokens = [1, 2, 3, 4, 5, 6, 7, 8];
     for (let i = tokens.length - 1; i > 0; i--) {

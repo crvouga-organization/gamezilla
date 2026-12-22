@@ -91,7 +91,7 @@ export async function readPuzzleBoardFacing(
   }
 }
 
-export type PuzzleSuggestionSeen = {
+type PuzzleSuggestionSeen = {
   readonly by: string;
   readonly from: string;
   readonly to: string;
@@ -140,13 +140,6 @@ export async function readPuzzleWatch(
   } catch {
     return null;
   }
-}
-
-export async function readPuzzleStatusKind(
-  s: ProductHarness,
-  actorId: string
-): Promise<string | null> {
-  return (await readPuzzleWatch(s, actorId))?.statusKind ?? null;
 }
 
 export async function readPickField(

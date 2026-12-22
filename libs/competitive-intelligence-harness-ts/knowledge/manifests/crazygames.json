@@ -1,0 +1,342 @@
+{
+  "competitor": "crazygames",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "landing-desktop",
+      "title": "First arrival",
+      "game": null,
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Portal home with mood shortcuts and offline banner",
+          "screen": "landing",
+          "describes": "A search bar and icon rail above mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and ranked rows of games."
+        }
+      ]
+    },
+    {
+      "id": "landing-phone",
+      "title": "First arrival on a phone",
+      "game": null,
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone home with tab bar",
+          "screen": "landing",
+          "describes": "Mood cards, a dismissible offline app banner, an autoplaying featured game and a bottom bar of home, search, my games and login."
+        }
+      ]
+    },
+    {
+      "id": "chess-desktop",
+      "title": "Open a chess game",
+      "game": "chess",
+      "features": ["time-to-first-move", "ad-interruption"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "loading",
+          "title": "Board ready almost immediately",
+          "screen": "board",
+          "describes": "Within a few seconds the chess game already shows a board against a named computer opponent, with a dismissible sign-up banner over it and ads around."
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Daily bonus popup over the game",
+          "screen": "menu",
+          "describes": "After a few more seconds a six-day daily reward calendar covers the game and must be closed."
+        }
+      ]
+    },
+    {
+      "id": "search-desktop",
+      "title": "Search for pong",
+      "game": null,
+      "features": ["global-search", "game-catalog"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "selector": "input[placeholder*=Search]"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder*=Search] >> visible=true",
+          "value": "pong"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "search",
+          "title": "Search overlay for pong",
+          "screen": "catalog",
+          "describes": "A full-screen overlay shows a result count and titled cards with genre; matches include clicker, soccer, defence and unrelated titles rather than a classic Pong."
+        }
+      ]
+    },
+    {
+      "id": "two-player-desktop",
+      "title": "Browse two player games",
+      "game": null,
+      "features": ["game-catalog", "pass-and-play"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/multiplayer?tab=2-player"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "two-player",
+          "title": "Multiplayer mode chooser",
+          "screen": "catalog",
+          "describes": "A two-player link first asks which kind of multiplayer: online against random players, online with friends on separate devices, or local on one device."
+        }
+      ]
+    },
+    {
+      "id": "chess-phone",
+      "title": "Open a chess game on a phone",
+      "game": "chess",
+      "features": ["phone-layout", "time-to-first-move"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "chess",
+          "title": "Phone game page",
+          "screen": "game-home",
+          "describes": "On a phone the game page is a card with rating, a Play now button, a separate Play with friends button and like, save and share actions."
+        }
+      ]
+    },
+    {
+      "id": "with-friends-desktop",
+      "title": "Choose online with friends",
+      "game": null,
+      "features": ["invite-by-link", "game-catalog"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/multiplayer?tab=2-player"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "text": "Online with friends"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "list",
+          "title": "Online with friends list",
+          "screen": "catalog",
+          "describes": "The friends tab lists games with player limits and genre, mode tabs on top and a how to play with friends link."
+        }
+      ]
+    },
+    {
+      "id": "computer-desktop",
+      "title": "Start a game against the computer",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "ad-interruption",
+        "time-to-first-move"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 14000
+        },
+        {
+          "do": "capture",
+          "id": "bonus",
+          "title": "Reward popup offering an ad to double",
+          "screen": "menu",
+          "describes": "A popup grants coins and offers to double them by watching a video."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.579,
+            "y": 0.265
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.914,
+            "y": 0.093
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Second reward popup over the board",
+          "screen": "menu",
+          "describes": "After closing the calendar another coin popup appears over the started board, again offering to double it with a video."
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.383,
+            "y": 0.286
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.579,
+            "y": 0.265
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "computer-setup",
+          "title": "Game against the computer",
+          "screen": "board",
+          "describes": "The board shows the computer move, move list, opponent name, flip, undo and hint buttons with video icons, resign and emotes."
+        }
+      ]
+    },
+    {
+      "id": "friends-desktop",
+      "title": "Open friends as a guest",
+      "game": null,
+      "features": ["friends-list", "sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "button[class*=headerFriendsButton]"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "friends",
+          "title": "Friends panel for a guest",
+          "screen": "social",
+          "describes": "The header friends button opens a side panel that asks for a free account to add friends, compare scores and invite others."
+        }
+      ]
+    }
+  ]
+}

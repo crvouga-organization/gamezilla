@@ -1,0 +1,831 @@
+{
+  "id": "skribbl",
+  "name": "skribbl.io",
+  "url": "https://skribbl.io/",
+  "summary": "A drawing and guessing party game joined by link.",
+  "category": "social-play",
+  "games": [],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 3,
+    "quality": 4,
+    "popularity": 5,
+    "innovation": 3,
+    "reason": "The simplest successful private room by link."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "One card and one link take a group from nothing to a drawing turn without accounts.",
+    "Waiting states name the player and show a countdown.",
+    "The podium and live point changes give a small game a clear result moment."
+  ],
+  "weaknesses": [
+    "A refresh loses the seat and score, and can end the game.",
+    "Advertisements cover controls during timed turns.",
+    "No resume or grace period for a dropped player."
+  ],
+  "evidence": [
+    {
+      "id": "skribbl.phone-room.lobby",
+      "title": "Phone lobby",
+      "description": "On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:34:43Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-room.lobby",
+      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "f481150a39988089336e8ee93443092cc07e69b1c4f3b34fe0b9668d9604309a",
+        "dhash": "e267848f18b8181c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.choosing",
+      "title": "Waiting for the word choice",
+      "description": "While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:35:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.choosing",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "6859fc8032922616f3fe0eb4ca70968d18109982f63a70ed5d665ef239e65e7e",
+        "dhash": "f026262636363616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.drawing",
+      "title": "Drawer view while drawing",
+      "description": "The drawer sees the word at the top while drawing; in this visit a large dismissible banner advertisement covered the lower board and the drawing toolbar.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:35:40Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.drawing",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e5f75dc8c7354d8203ef83da8dc7233704afdfa80fc9b76991fe26a55b0541d7",
+        "dhash": "f2cacacad4cb3535"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.friend-lobby",
+      "title": "Guest view of the lobby",
+      "description": "The invited guest sees the same settings greyed out with start disabled and their own row marked; a large dismissible banner advertisement covered the invite row.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:35:12Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.friend-lobby",
+      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "557d05693839c9d28a457bbef5567c53a44633ce58f214f49273d7dde7dad770",
+        "dhash": "f21e1a1eded33535"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.guessing",
+      "title": "Guesser view while drawing",
+      "description": "The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:35:40Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.guessing",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9583746d24e0363b7dbb7b5178520cb630be6d3a696315541c5035ff6ab9f46c",
+        "dhash": "f2cacacad4dadac2"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.landing",
+      "title": "Landing with name and avatar",
+      "description": "One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:34:53Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.landing",
+      "landmarks": [
+        "Create Private Room",
+        "Play!",
+        "heading: About",
+        "heading: How to play",
+        "heading: News"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d2b1e326a5ce6763c8eab6f9d34636b8d96a82f7714e05b99ea68ea97fb2ad20",
+        "dhash": "96b4769e76739686"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.lobby",
+      "title": "Host lobby with settings",
+      "description": "The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:35:00Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.lobby",
+      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "a2b561b9bfd9e5eff837f3ea7076b6b7b83758bc1da6a58a025d29e5187721aa",
+        "dhash": "f21a1a1adecac2c6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.private-round.turn-end",
+      "title": "Turn end and next word choice",
+      "description": "After a correct guess the word is announced in the log, points appear beside both names and the next drawer is offered three words over the dimmed last drawing.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:36:16Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "private-round.turn-end",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "5b7f40c721e3eb5b756a3e57cb5df5ff587976158539c0b43684ff090af790ce",
+        "dhash": "f026260637363616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.reload-mid-game.left-notice",
+      "title": "What the host sees",
+      "description": "The guest's reload counts as leaving: with one player left the game ends at once, showing the host a podium and a log line that the guest left.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:36:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "reload-mid-game.left-notice",
+      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d2b589b07666e6723aa70f8b3a28498e04feb2c407a700edfd5ae07e7b4bf12f",
+        "dhash": "f026363636263616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.reload-mid-game.rejoin",
+      "title": "Rejoining the same room",
+      "description": "Pressing play again returns the guest to the same room lobby as a new player with zero points.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:37:04Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "reload-mid-game.rejoin",
+      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "5dbc5233870e70dfa0db572e9f176b6b80ff76b0783eb9215f8fbc687e284f93",
+        "dhash": "f21e1a1eded2c6c6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.reload-mid-game.reloaded",
+      "title": "Guest after reloading",
+      "description": "Reloading the invite address mid-game drops the guest back on the start page with the name remembered; nothing offers to resume the seat.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T00:36:58Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "reload-mid-game.reloaded",
+      "landmarks": [
+        "Create Private Room",
+        "Play!",
+        "heading: About",
+        "heading: How to play",
+        "heading: News"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "791bdba61aa3247db96db0d50dccc4922a0a82fc7fc81eeadee39c0ab22fee53",
+        "dhash": "9694311630739686"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "skribbl.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No accounts appear anywhere: the landing card asks for an optional name, offers an avatar builder, a language choice, a public Play button and Create Private Room.",
+      "quality": {
+        "rating": 5,
+        "reason": "The whole product is one card; a private room is one click from first load."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Host: type a name, press Create Private Room, share the link, press Start. Guest: open link, type a name, press Play.",
+      "quality": {
+        "rating": 5,
+        "reason": "Two inputs for anyone to be in the room."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.lobby",
+        "skribbl.private-round.friend-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.invite-by-link",
+      "feature": "invite-by-link",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The private lobby has a bottom row with a hidden-until-hover invite link, a Copy button and Start. Opening the link shows the normal landing, where Play joins that room.",
+      "quality": {
+        "rating": 4,
+        "reason": "Link and Copy sit beside Start; hiding the address protects streamers, but the guest landing does not say which room they are joining."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.lobby",
+        "skribbl.private-round.friend-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A second browser joined with only a name through the link and played a turn.",
+      "quality": {
+        "rating": 5,
+        "reason": "Nothing stands between the link and the room beyond a name and one button."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.friend-lobby",
+        "skribbl.private-round.drawing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Private rooms are separate from the public Play button, and the host settings include a player limit.",
+      "quality": {
+        "rating": 4,
+        "reason": "Public and private are two distinct buttons, so there is no risk of picking the wrong mode."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The host sets players, language, draw time, rounds, game mode, number of word choices, hints and a custom word list, all as plain dropdowns and one text box on the lobby screen.",
+      "quality": {
+        "rating": 4,
+        "reason": "Everything about a party is adjusted in place with good defaults, without a separate settings screen."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The lobby opens ready to start with defaults of 8 players, 80 seconds and 3 rounds; choices are not offered as named presets.",
+      "quality": {
+        "rating": 3,
+        "reason": "Good defaults, but no one-press quick or long game."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A game mode dropdown, shown set to Normal, and a custom word list that can replace the built-in words.",
+      "quality": {
+        "rating": 3,
+        "reason": "Custom words let a group make the game their own; the other modes were not opened."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only the normal mode was played."],
+      "history": []
+    },
+    {
+      "id": "skribbl.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Invited people land in the same lobby and see the host settings greyed out, with only the owner able to start.",
+      "quality": {
+        "rating": 4,
+        "reason": "One link gathers the group and stays usable for another game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.friend-lobby",
+        "skribbl.private-round.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Live settings updates and the return to the lobby after a full game were seen in a probe only."
+      ],
+      "history": []
+    },
+    {
+      "id": "skribbl.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A side list shows each player's avatar, name, rank and points with a crown on the owner and a pencil on the drawer; joins and departures are written into the log.",
+      "quality": {
+        "rating": 4,
+        "reason": "Role, turn and score are all readable from one list; there is no away state."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.guessing",
+        "skribbl.private-round.friend-lobby",
+        "skribbl.reload-mid-game.left-notice"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.waiting-experience",
+      "feature": "waiting-experience",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Before a turn, everyone else sees who is choosing with that person's avatar and a countdown, while the chooser gets three words.",
+      "quality": {
+        "rating": 5,
+        "reason": "The wait is named, timed and given a face."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.choosing",
+        "skribbl.private-round.turn-end"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Strokes appear for the guesser, the word shows as blanks with its length, a correct guess is announced in green and points appear beside names; the game ends on a podium with a large avatar.",
+      "quality": {
+        "rating": 4,
+        "reason": "Clear, playful feedback at each step; the podium makes a small group's result feel like an event."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.guessing",
+        "skribbl.private-round.turn-end",
+        "skribbl.reload-mid-game.left-notice"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Hint letters being revealed were not captured."],
+      "history": []
+    },
+    {
+      "id": "skribbl.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Reloading during a game dropped the guest to the start page with only the name kept. The host was told they left, and with one player remaining the game ended at once; pressing Play again joined the room with zero points.",
+      "quality": {
+        "rating": 1,
+        "reason": "An accidental refresh ends a two-player game and erases score, with no resume path."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.reload-mid-game.reloaded",
+        "skribbl.reload-mid-game.left-notice",
+        "skribbl.reload-mid-game.rejoin"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The three-player score loss was seen in an exploratory session that left no capture.",
+        "A loss of points after reloading in a three-player round was noted in a probe and is not captured."
+      ],
+      "history": []
+    },
+    {
+      "id": "skribbl.disconnect-handling",
+      "feature": "disconnect-handling",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A leaver is removed from the list immediately and logged; a two-player game is ended and the remaining player is declared winner even with zero points.",
+      "quality": {
+        "rating": 2,
+        "reason": "Ending instantly gives no grace period for a brief drop and crowns a winner who scored nothing."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.reload-mid-game.left-notice"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A large dismissible bottom banner advertisement covers the lower board and drawing toolbar during a turn, and the invite row in the lobby, until dismissed.",
+      "quality": {
+        "rating": 2,
+        "reason": "Advertisements cover game controls during a timed turn until closed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.drawing",
+        "skribbl.private-round.friend-lobby",
+        "skribbl.private-round.choosing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The video advertisement was seen once outside the captures and did not appear on every rejoin.",
+        "A video advertisement before one rejoin was noted in a probe and is not captured."
+      ],
+      "history": []
+    },
+    {
+      "id": "skribbl.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "The page markup offers kick and ban for the room owner and votekick, mute and report for players; the site news lists the same.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["skribbl.private-round.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The controls were not opened or used."],
+      "history": []
+    },
+    {
+      "id": "skribbl.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a phone the lobby settings fold into two columns above the invite row, with players and log side by side.",
+      "quality": {
+        "rating": 3,
+        "reason": "The lobby fits a narrow screen; a turn was not seen on a phone."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.phone-room.lobby"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Phone drawing was tried in an exploratory session and only the lobby is captured.",
+        "The phone drawing and guessing screens were not captured."
+      ],
+      "history": []
+    },
+    {
+      "id": "skribbl.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "An illustrated how-to on the landing page shows the game being played; nothing teaches during play.",
+      "quality": {
+        "rating": 3,
+        "reason": "Enough for a party game, easy to miss below the play card."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.rematch",
+      "feature": "rematch",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "After the podium the room returns to the lobby with the same players and invite link, so Start begins another game.",
+      "quality": {
+        "rating": 4,
+        "reason": "One press for another game without re-inviting."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.reload-mid-game.left-notice",
+        "skribbl.reload-mid-game.rejoin"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The return to the lobby was seen in an exploratory full game, not in the captures.",
+        "Starting a second game after a full game was not captured."
+      ],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "skribbl.flow.private-round",
+      "journey": "play-friend-by-link",
+      "title": "Host a private room and play turns with a guest",
+      "objective": "Gather a friend by link and play.",
+      "game": null,
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "shared-room",
+        "waiting-experience",
+        "motion-and-feedback"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Create Private Room on the landing card."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Enter a name and press Create Private Room",
+          "result": "Lobby with settings and invite link",
+          "evidence": [
+            "skribbl.private-round.landing",
+            "skribbl.private-round.lobby"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Open the link, enter a name, press Play",
+          "result": "Same lobby, settings read-only",
+          "evidence": ["skribbl.private-round.friend-lobby"]
+        },
+        {
+          "actor": "host",
+          "action": "Lower draw time and rounds, add ten neutral custom words, press Start",
+          "result": "Everyone sees who is choosing",
+          "evidence": ["skribbl.private-round.choosing"]
+        },
+        {
+          "actor": "friend",
+          "action": "Choose a word and draw a shape",
+          "result": "Strokes appear live for the guesser",
+          "evidence": [
+            "skribbl.private-round.drawing",
+            "skribbl.private-round.guessing"
+          ]
+        },
+        {
+          "actor": "host",
+          "action": "Type guesses",
+          "result": "Correct guess scores both and the next turn begins",
+          "evidence": ["skribbl.private-round.turn-end"]
+        }
+      ],
+      "branches": [],
+      "completion": "A full turn is played and scored by two people who never signed in.",
+      "recovery": [],
+      "strengths": [
+        "Invite, settings and start share one screen.",
+        "Every wait names who the room is waiting for."
+      ],
+      "friction": [
+        "Banner advertisements cover controls.",
+        "The start press was intermittently ignored in automated runs right after someone joined."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.lobby",
+        "skribbl.private-round.friend-lobby",
+        "skribbl.private-round.choosing",
+        "skribbl.private-round.drawing",
+        "skribbl.private-round.guessing",
+        "skribbl.private-round.turn-end"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "skribbl.flow.reload",
+      "journey": "resume-unfinished",
+      "title": "Refresh during a game",
+      "objective": "See whether a guest can get back.",
+      "game": null,
+      "features": ["reconnect-recovery", "disconnect-handling"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "friend",
+          "action": "Reload the invite address mid-game",
+          "result": "Start page, no resume offer",
+          "evidence": ["skribbl.reload-mid-game.reloaded"]
+        },
+        {
+          "actor": "host",
+          "action": "Watch the room",
+          "result": "Departure logged and a podium ends the two-player game",
+          "evidence": ["skribbl.reload-mid-game.left-notice"]
+        },
+        {
+          "actor": "friend",
+          "action": "Press Play again",
+          "result": "Back in the lobby with zero points",
+          "evidence": ["skribbl.reload-mid-game.rejoin"]
+        }
+      ],
+      "branches": [],
+      "completion": "The guest is back in the room but the game and score are gone.",
+      "recovery": ["Only rejoining the same link as a new player."],
+      "strengths": [],
+      "friction": ["No seat is held and no score is restored."],
+      "verification": "verified",
+      "evidence": [
+        "skribbl.reload-mid-game.reloaded",
+        "skribbl.reload-mid-game.left-notice",
+        "skribbl.reload-mid-game.rejoin"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "skribbl.gap.public",
+      "subject": "Public matchmaking was not entered",
+      "reason": "not-yet-explored",
+      "detail": "The public Play button joins strangers, which the research rules exclude.",
+      "features": [
+        "quick-pairing",
+        "low-population-fallback",
+        "safety-controls"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

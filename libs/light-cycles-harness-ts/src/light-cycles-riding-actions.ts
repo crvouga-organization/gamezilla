@@ -146,7 +146,7 @@ type Toward = {
   readonly cells: number;
 };
 
-export function nearestEdge(rider: {
+function nearestEdge(rider: {
   readonly column: number;
   readonly row: number;
   readonly heading: LightCyclesDirection;

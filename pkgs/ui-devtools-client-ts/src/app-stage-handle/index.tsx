@@ -5,7 +5,7 @@ import { createSignal } from 'solid-js';
 import styles from '../app-stage/app-stage.module.css';
 import { type StagePosition, StageSwitcher } from './stage-switcher';
 
-export const APP_STAGE_HANDLE_SIZE = 44;
+const APP_STAGE_HANDLE_SIZE = 44;
 const EDGE = 10;
 const TAP_SLOP = 8;
 type Point = { readonly x: number; readonly y: number };

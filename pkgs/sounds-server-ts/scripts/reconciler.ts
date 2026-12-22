@@ -30,9 +30,9 @@ import {
   slotTargetedForReplace,
 } from './reconciler-slot';
 
-export type { ReconcileIssue, ReconcileMode, ReconcilerDeps, ReconcileScope };
+export type { ReconcileMode, ReconcilerDeps, ReconcileScope };
 
-export type ReconcileSummary = {
+type ReconcileSummary = {
   readonly requiredSlots: number;
   readonly sharedBindings: number;
   readonly reused: number;

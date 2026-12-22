@@ -60,7 +60,7 @@ export type SpaceFeedEvent =
     }
   | { readonly kind: 'game-cancelled' };
 
-export type SpaceFeedKind = SpaceFeedEvent['kind'];
+type SpaceFeedKind = SpaceFeedEvent['kind'];
 
 export type SpaceFeedItem = {
   readonly id: string;
@@ -100,7 +100,7 @@ export function spaceFeedAboutPeople(event: SpaceFeedEvent): boolean {
   return PEOPLE.has(event.kind);
 }
 
-export type SpaceFeedStep = (entry: LogEntry) => readonly SpaceFeedEvent[];
+type SpaceFeedStep = (entry: LogEntry) => readonly SpaceFeedEvent[];
 export type SpaceFeedProjector = () => SpaceFeedStep;
 
 function awayChanges(
@@ -167,7 +167,7 @@ function changes(): Telling {
   };
 }
 
-export const spaceFeedProjector: SpaceFeedProjector = () => {
+const spaceFeedProjector: SpaceFeedProjector = () => {
   const tellings = [comings(), steppingOut(), changes()];
   return (entry) => {
     for (const telling of tellings) {

@@ -39,7 +39,7 @@ export type LayoutProps = SpacingProps &
     children?: JSX.Element | undefined;
   };
 
-export type SurfaceKind = 'canvas' | 'panel' | 'well' | 'frame' | 'mark';
+type SurfaceKind = 'canvas' | 'panel' | 'well' | 'frame' | 'mark';
 
 export type PaintProps = {
   /**

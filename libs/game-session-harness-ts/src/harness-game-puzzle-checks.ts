@@ -2,7 +2,7 @@ import { offeredCapabilities } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { PuzzleSoundKind, TurnHarnessGame } from './harness-game';
 import { assertKnownPuzzles, assertMorePuzzles } from './known-puzzles';
 
-export const HEARD_PUZZLE_SOUNDS: readonly PuzzleSoundKind[] = ['move', 'end'];
+const HEARD_PUZZLE_SOUNDS: readonly PuzzleSoundKind[] = ['move', 'end'];
 
 export function assertPuzzlesAgree(
   game: TurnHarnessGame,

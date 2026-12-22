@@ -10,7 +10,7 @@ import { reconcileVerifiedChange } from './reconcile-verified-change';
 
 export const BILLING_EVENT_SOURCE_PREFIX = 'billing:';
 
-export const UNLINKED_CUSTOMER_RETRY_MS = 60_000;
+const UNLINKED_CUSTOMER_RETRY_MS = 60_000;
 
 const DONE: ExternalEventOutcome = { kind: 'done' };
 

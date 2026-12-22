@@ -8,7 +8,7 @@ import {
   type BottomActionBarProps,
 } from '../bottom-action-bar-parts/index';
 
-export const BOTTOM_ACTION_BAR_MIN_HEIGHT = 56;
+const BOTTOM_ACTION_BAR_MIN_HEIGHT = 56;
 
 function BottomActionBarSlot(props: {
   item: BottomActionBarItem;

@@ -1,7 +1,4 @@
-import {
-  contentClient,
-  sendContentMutation,
-} from '@libs/game-puzzle-harness-ts/content-actions';
+import { sendContentMutation } from '@libs/game-puzzle-harness-ts/content-actions';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import { solveSokoban } from '@libs/sokoban-shared-ts/sokoban-solver';
 import { deviceLibrary, waitFor } from './sokoban-screen';
@@ -45,7 +42,7 @@ export async function createSokobanDraft(
   return { documentId, draftId };
 }
 
-export function witnessFor(definition: string): readonly string[] {
+function witnessFor(definition: string): readonly string[] {
   const board = decodeSokobanBoard(definition);
   if (!board.valid) throw new Error('A fixture board must be readable');
   const solution = solveSokoban(board.value, { maxStates: 200_000 });
@@ -144,7 +141,7 @@ export async function arrangePublishedPack(
   return draftId;
 }
 
-export async function awaitEdition(
+async function awaitEdition(
   s: SokobanHarness,
   clientId: string,
   revisionId: string
@@ -178,8 +175,4 @@ export async function startAttemptByMutation(
   accepted(s, clientId, 'Starting the attempt');
   s.playSelections.set(clientId, { attemptId, positionId });
   return attemptId;
-}
-
-export function deviceDb(s: SokobanHarness, clientId: string) {
-  return contentClient(s, clientId).db;
 }

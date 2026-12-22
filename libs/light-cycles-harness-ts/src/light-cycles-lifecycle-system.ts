@@ -49,7 +49,7 @@ export type ResourceSample = {
   readonly pendingCommands: number;
 };
 
-export type LifecycleRecord = {
+type LifecycleRecord = {
   readonly mode: LifecycleMode;
   readonly games: string[];
   readonly running: ResourceSample[];

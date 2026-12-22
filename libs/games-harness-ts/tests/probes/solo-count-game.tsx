@@ -20,7 +20,7 @@ import { createEffect, For, untrack } from 'solid-js';
 import { countRules } from './count-rules';
 import { probeAutomation, probePresentation } from './probe-parts';
 
-export const SOLO_COUNT_RULES = countRules({
+const SOLO_COUNT_RULES = countRules({
   id: 'solo-count',
   steps: { one: 1, two: 2, three: 3, stay: 0 },
   finish: 7,

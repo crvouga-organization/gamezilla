@@ -6,7 +6,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { ident } from '@pkgs/sql-root-shared-ts/sql';
 import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
 
-export const permissionQuotaLedger = defineTable({
+const permissionQuotaLedger = defineTable({
   domain: 'permissions',
   name: 'permissions_quota_ledger',
   columns: {

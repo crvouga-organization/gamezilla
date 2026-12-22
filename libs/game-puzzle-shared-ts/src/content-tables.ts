@@ -68,7 +68,7 @@ export const puzzleContentRevisions = defineTable({
   indexes: ['owner_id', ['document_id', 'edition']],
 });
 
-export const puzzleContentPackItems = defineTable({
+const puzzleContentPackItems = defineTable({
   domain: 'puzzle_content',
   name: 'puzzle_content_pack_items',
   columns: {

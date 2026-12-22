@@ -11,7 +11,7 @@ export type GamePlayers = {
   readonly modes?: Readonly<Partial<Record<FrameSeatCount, string>>>;
 };
 
-export type GameOptionChoice = {
+type GameOptionChoice = {
   readonly value: string;
   readonly label: () => string;
 };

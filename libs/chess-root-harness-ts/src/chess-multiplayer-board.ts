@@ -88,7 +88,7 @@ async function movePly(
   throw new Error(`${actor}'s multiplayer move list has no move ${san}`);
 }
 
-export const chooseMultiplayerMove = scenarioAction({
+const chooseMultiplayerMove = scenarioAction({
   name: 'chooseMultiplayerMove',
   act: async (s, actor: string, move: string | number) => {
     await openChessMatches(s, actor);

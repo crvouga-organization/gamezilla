@@ -6,7 +6,7 @@ import type { ProductHarness } from '@libs/harness-ts/harness';
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const DAY_SECONDS = 86_400;
 
-export type CopiedGameRecord = {
+type CopiedGameRecord = {
   readonly white: string | null;
   readonly black: string | null;
   readonly result: string | null;
@@ -48,7 +48,7 @@ function movesText(text: string, result: string | null): string {
   return trimmed.slice(0, -result.length).trim();
 }
 
-export function readGameRecord(record: string): CopiedGameRecord | null {
+function readGameRecord(record: string): CopiedGameRecord | null {
   if (!record.startsWith('[')) return null;
   const lines = record.split('\n').map((line) => line.trim());
   const tags = readTags(lines);

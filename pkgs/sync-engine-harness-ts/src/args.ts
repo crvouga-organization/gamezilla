@@ -10,9 +10,6 @@ export type SyncArgs = {
   readonly sessionQuery?: HarnessSessionQuery;
 };
 
-export const arbSeed = (): fc.Arbitrary<number> =>
-  fc.integer({ min: 1, max: 1_000_000 });
-
 export function arbSyncArgs(): fc.Arbitrary<SyncArgs> {
   return fc.record({
     rowImageFanout: fc.boolean(),

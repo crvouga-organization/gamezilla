@@ -17,14 +17,6 @@ export const ZERO_PORTAL_HOST_FRAME: PortalHostFrame = Object.freeze({
 
 export type LayoutRect = PortalHostFrame;
 
-export function subtractHostOrigin(
-  x: number,
-  y: number,
-  host: PortalHostFrame
-): { x: number; y: number } {
-  return { x: x - host.x, y: y - host.y };
-}
-
 export function windowRectToHostLocal(
   rect: LayoutRect,
   host: PortalHostFrame
@@ -37,7 +29,7 @@ export function windowRectToHostLocal(
   };
 }
 
-export function portalHostFramesEqual(
+function portalHostFramesEqual(
   a: PortalHostFrame,
   b: PortalHostFrame
 ): boolean {

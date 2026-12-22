@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { test } from '../../../storybook/browser-test';
 
-export const diagnosticRun = (): boolean =>
+const diagnosticRun = (): boolean =>
   test.info().config.updateSnapshots !== 'none';
 
 export function logSummary(tag: string, value: unknown): void {
@@ -14,7 +14,7 @@ export function logSummary(tag: string, value: unknown): void {
 
 const CHUNK = 16_000;
 
-export function logMedia(name: string, bytes: Uint8Array): void {
+function logMedia(name: string, bytes: Uint8Array): void {
   const data = Buffer.from(bytes).toString('base64');
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const of = Math.max(1, Math.ceil(data.length / CHUNK));

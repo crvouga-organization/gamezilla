@@ -50,7 +50,7 @@ type PlayProps = MultiplayerPlaceFrame & {
   readonly canCommand: boolean;
 };
 
-export function multiplayerHasCommands(
+function multiplayerHasCommands(
   game: MultiplayerGameView,
   stage: MultiplayerStage
 ): boolean {

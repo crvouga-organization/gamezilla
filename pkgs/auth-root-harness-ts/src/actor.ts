@@ -19,7 +19,7 @@ import {
 } from './relying-party';
 import type { ActorOutcome, ActorState, AuthStore } from './types';
 
-export const OFFLINE_ERROR = 'Failed to fetch (offline)';
+const OFFLINE_ERROR = 'Failed to fetch (offline)';
 
 export function startActor(args: {
   readonly id: string;
@@ -71,7 +71,7 @@ export function startActor(args: {
   });
 }
 
-export function classify(error: unknown): ActorOutcome {
+function classify(error: unknown): ActorOutcome {
   if (error instanceof AuthLinkRequiredError) {
     return { kind: 'link_required', token: error.token };
   }

@@ -3,10 +3,7 @@ import { markAppUsable } from '@pkgs/observability-root-client-ts/experience-lau
 import { createScreenTiming } from '@pkgs/observability-root-client-ts/experience-rules';
 import { installInteractionTiming } from '@pkgs/observability-root-client-ts/interaction-timing';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import {
-  currentCorrelation,
-  deserializeTraceContext,
-} from '@pkgs/observability-root-shared-ts/correlation';
+import { deserializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
 import { addEvent, EVENT } from '@pkgs/observability-root-shared-ts/events';
 import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import { recordStructuredError } from '@pkgs/observability-root-shared-ts/log';
@@ -286,8 +283,4 @@ export function installBrowserObservabilityBoundaries(args: {
     window.removeEventListener('unhandledrejection', onUnhandledRejection);
     window.removeEventListener('vite:preloadError', onPreloadError);
   };
-}
-
-export function currentBrowserTraceId(): string | undefined {
-  return currentCorrelation().traceId;
 }

@@ -52,7 +52,7 @@ export function readLocalPuzzleStartLedger(
   `);
 }
 
-export function unnamedKnownPuzzleId(game: TurnHarnessGame): string | null {
+function unnamedKnownPuzzleId(game: TurnHarnessGame): string | null {
   const named = theKnownPuzzle(game).record.id;
   return (
     knownPuzzlesOf(game).find((fixture) => fixture.record.id !== named)?.record
@@ -152,7 +152,7 @@ async function writeEarlierStarts(
   });
 }
 
-export function readMsUntilNextUtcDay(s: ProductHarness): number {
+function readMsUntilNextUtcDay(s: ProductHarness): number {
   const now = s.harness.clock.now();
   return DAY_MS - (now % DAY_MS);
 }

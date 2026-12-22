@@ -51,7 +51,7 @@ export function useDocumentShortcuts(options: {
   });
 }
 
-export const KEY_PRESS_PULSE_MS = 140;
+const KEY_PRESS_PULSE_MS = 140;
 
 const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
@@ -114,7 +114,7 @@ function normalizedEventKey(event: KeyboardEvent): string {
   return event.key.toLowerCase();
 }
 
-export function matchesExactShortcut(
+function matchesExactShortcut(
   spec: string,
   event: KeyboardEvent,
   allowRepeat = false
@@ -134,7 +134,7 @@ export function matchesExactShortcut(
   return key === parsed.mainKey;
 }
 
-export function isEditableTarget(target: EventTarget | null): boolean {
+function isEditableTarget(target: EventTarget | null): boolean {
   return (
     target instanceof Element && target.closest(EDITABLE_SELECTOR) !== null
   );
@@ -146,7 +146,7 @@ function activeDialogsIn(doc: Document): Element[] {
   );
 }
 
-export function isBlockedByModal(
+function isBlockedByModal(
   element: Element | undefined,
   surfaceStack: SurfaceStackApi | null,
   doc: Document
@@ -174,7 +174,7 @@ type KeyEntry = {
   timer: unknown;
 };
 
-export type KeyPressTracker<T extends string = string> = {
+type KeyPressTracker<T extends string = string> = {
   readonly active: Accessor<ReadonlySet<T>>;
   readonly press: (id: T) => void;
   readonly release: (id: T) => void;
@@ -191,7 +191,7 @@ function cancelEntryTimer(
   }
 }
 
-export function createKeyPressTracker<
+function createKeyPressTracker<
   T extends string = string,
 >(): KeyPressTracker<T> {
   const timers = useOptionalTimers();

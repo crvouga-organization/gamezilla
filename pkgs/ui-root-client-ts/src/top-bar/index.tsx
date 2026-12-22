@@ -4,8 +4,8 @@ import type { JSX } from '@solidjs/web';
 import { children, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
 
-export type TopBarCenterAlign = 'start' | 'center' | 'end';
-export type TopBarCenterPosition = 'absolute' | 'flex';
+type TopBarCenterAlign = 'start' | 'center' | 'end';
+type TopBarCenterPosition = 'absolute' | 'flex';
 
 export type TopBarProps = {
   /** Slot pinned to the left edge (typically back/home + identity). */

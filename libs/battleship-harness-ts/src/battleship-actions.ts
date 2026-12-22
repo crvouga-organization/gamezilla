@@ -77,10 +77,7 @@ async function press(
   else await node.tap();
 }
 
-export async function openFleetSetup(
-  s: ProductHarness,
-  actor: string
-): Promise<void> {
+async function openFleetSetup(s: ProductHarness, actor: string): Promise<void> {
   await closeGameSessionSheets(s, actor);
 }
 
@@ -106,7 +103,7 @@ async function chooseShip(
   await s.session.waitForIdle();
 }
 
-export type ShipPlacement = Parameters<typeof placeShipOnSetupBoard>[2];
+type ShipPlacement = Parameters<typeof placeShipOnSetupBoard>[2];
 
 export const placeBattleshipShip = scenarioAction<
   [actor: string, placement: ShipPlacement, keyboard?: boolean]
@@ -147,7 +144,7 @@ export const rotateBattleshipShip = scenarioAction<
   },
 });
 
-export const arrangeBattleshipFleet = scenarioAction({
+const arrangeBattleshipFleet = scenarioAction({
   name: 'arrangeBattleshipFleet',
   act: async (s, actor: string, fleet: string) => {
     const ui = await setupBoard(s, actor);

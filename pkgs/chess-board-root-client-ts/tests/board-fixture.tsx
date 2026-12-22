@@ -73,7 +73,7 @@ function staticMotion(): BoardMotionEnvironment {
   };
 }
 
-export type PointerInit = {
+type PointerInit = {
   readonly square?: Square;
   readonly at?: { readonly x: number; readonly y: number };
   readonly button?: number;

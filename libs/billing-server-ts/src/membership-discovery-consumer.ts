@@ -48,9 +48,9 @@ import {
   readReconciliationProgress,
 } from './reconciliation-progress';
 
-export const MEMBERSHIP_DISCOVERY_CONSUMER = 'billing-membership-discovery';
+const MEMBERSHIP_DISCOVERY_CONSUMER = 'billing-membership-discovery';
 
-export const RECONCILIATION_OBLIGATION_CONSUMERS: readonly string[] = [
+const RECONCILIATION_OBLIGATION_CONSUMERS: readonly string[] = [
   CHECKOUT_SETTLEMENT_CONSUMER,
   MEMBERSHIP_RECHECK_CONSUMER,
 ];
@@ -243,7 +243,7 @@ async function scanPages(
   return { ...tally, unavailable: false, progress };
 }
 
-export async function discoverMemberships(
+async function discoverMemberships(
   ctx: OutboxConsumerCtx,
   provider: MembershipBilling,
   limits: DiscoveryLimits = DISCOVERY_LIMITS,

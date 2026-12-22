@@ -58,7 +58,7 @@ function packTitles(
   );
 }
 
-export async function workingPackTitles(
+async function workingPackTitles(
   s: ContentHarness,
   clientId: string
 ): Promise<readonly string[]> {
@@ -97,7 +97,7 @@ export async function packDraftDetails(
       };
 }
 
-export async function keptPackOrders(
+async function keptPackOrders(
   s: ContentHarness
 ): Promise<readonly (readonly string[])[]> {
   const library = await readContentLibrary(contentClient(s, 'alice:phone').db);

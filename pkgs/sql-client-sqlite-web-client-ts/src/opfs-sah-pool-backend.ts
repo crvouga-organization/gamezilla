@@ -42,12 +42,12 @@ export const OPFS_SAH_POOL_ROOT = '/sqlite-web';
 
 const INITIAL_POOL_CAPACITY = 6;
 
-export function opfsSahPoolDirectory(dbName: string): string {
+function opfsSahPoolDirectory(dbName: string): string {
   assertDatabaseName(dbName);
   return `${OPFS_SAH_POOL_ROOT}/${dbName}`;
 }
 
-export function opfsSahPoolVfsName(dbName: string): string {
+function opfsSahPoolVfsName(dbName: string): string {
   assertDatabaseName(dbName);
   return `sahpool-${dbName}`;
 }

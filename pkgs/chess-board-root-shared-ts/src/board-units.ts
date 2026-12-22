@@ -16,7 +16,7 @@ export function squareOrigin(
   return { x, y };
 }
 
-export function displayCell(
+function displayCell(
   square: Square,
   orientation: BoardOrientation
 ): { col: number; row: number } {

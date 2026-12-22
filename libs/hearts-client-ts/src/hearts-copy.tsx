@@ -66,7 +66,7 @@ export function cardName(card: Card): string {
   return suits[suitOf(card)];
 }
 
-export function passInstruction(direction: PassDirection): string {
+function passInstruction(direction: PassDirection): string {
   const instructions: Readonly<Record<PassDirection, string>> = {
     left: t`Pass three cards to the left.`,
     right: t`Pass three cards to the right.`,
@@ -150,7 +150,7 @@ export function passInstructionTo(
   return instructions[direction];
 }
 
-export function passAction(direction: PassDirection): string {
+function passAction(direction: PassDirection): string {
   const actions: Readonly<Record<PassDirection, string>> = {
     left: t`Pass left`,
     right: t`Pass right`,

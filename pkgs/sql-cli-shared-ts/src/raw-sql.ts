@@ -9,7 +9,7 @@ function isResultReturning(userInput: string): boolean {
   return RESULT_RETURNING.test(userInput);
 }
 
-export async function executeRawSql(
+async function executeRawSql(
   client: SqlClient,
   userInput: string
 ): Promise<SqlCliResult> {

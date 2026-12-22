@@ -21,9 +21,9 @@ import { spacingClass } from '../space-classes';
 import type { UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 
-export type PressableCurrent = 'page' | 'step' | 'location' | 'date' | 'time';
+type PressableCurrent = 'page' | 'step' | 'location' | 'date' | 'time';
 
-export type PressablePopup = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
+type PressablePopup = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
 
 export type PressableProps = SpacingProps &
   FlexItemProps &
@@ -79,7 +79,7 @@ export type PressableProps = SpacingProps &
     'aria-haspopup'?: PressablePopup | undefined;
   };
 
-export type PressableShape = CornerShape;
+type PressableShape = CornerShape;
 
 function pressableClass(region: PressableProps): string {
   const disabled = region.disabled === true;

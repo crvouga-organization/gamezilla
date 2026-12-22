@@ -16,7 +16,7 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { claimBlobRefs } from './blob-claims';
 import { insertOperation, readOperation } from './operation-store';
 
-export type AcceptanceAuth = {
+type AcceptanceAuth = {
   readonly actorId: string;
   readonly deviceId: string;
   readonly accountId: string | null;

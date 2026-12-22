@@ -1,4 +1,4 @@
-export const SONIC_LAYER_NAMES = [
+const SONIC_LAYER_NAMES = [
   'touch',
   'control',
   'play',
@@ -43,10 +43,4 @@ export const SONIC_MASTER = {
   tailFloorDecibels: -50,
   encoderPaddingMs: 14,
   sampleRateHz: 44100,
-} as const;
-
-export const SONIC_KEY = {
-  root: 'D',
-  scale: 'major-pentatonic',
-  notes: ['D', 'E', 'F#', 'A', 'B'],
 } as const;

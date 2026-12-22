@@ -72,23 +72,6 @@ export function deriveOutcomeScore(
   return 0;
 }
 
-export function deriveRecentlyAttemptedPuzzleIds(
-  interactions: readonly PuzzleInteractionRow[],
-  limit: number
-): readonly string[] {
-  const sorted = [...interactions].sort((a, b) => compareCodeUnit(b.at, a.at));
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const row of sorted) {
-    if (row.kind !== PUZZLE_INTERACTION_KIND.started) continue;
-    if (seen.has(row.puzzleId)) continue;
-    seen.add(row.puzzleId);
-    out.push(row.puzzleId);
-    if (out.length >= limit) break;
-  }
-  return out;
-}
-
 export function deriveCurrentStreak(
   interactions: readonly PuzzleInteractionRow[]
 ): number {

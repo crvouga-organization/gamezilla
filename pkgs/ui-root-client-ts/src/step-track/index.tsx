@@ -8,7 +8,7 @@ import { CheckIcon, ChevronRightIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
 import styles from './step-track.module.css';
 
-export type StepTrackState = 'done' | 'current' | 'upcoming';
+type StepTrackState = 'done' | 'current' | 'upcoming';
 
 export type StepTrackStep = {
   readonly key: string;

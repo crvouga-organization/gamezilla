@@ -1,0 +1,1469 @@
+{
+  "id": "curve-fever",
+  "name": "Curve Fever Pro",
+  "url": "https://curvefever.pro/",
+  "summary": "A competitive trail arena game with powers and team modes.",
+  "category": "single-game",
+  "games": ["light-cycles"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 4,
+    "innovation": 4,
+    "reason": "The leading trail arena game in the browser."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A guest is in a scored match two presses after landing, taught by two picture cards and labels on the craft itself.",
+    "Scoring feedback is unusually legible: points at the death point, a crown for the leader and results as a race to a finish line.",
+    "Bots are ordinary room seats, so any room can be topped up or filled with one click.",
+    "Room settings layer a short dialog over a deep advanced column."
+  ],
+  "weaknesses": [
+    "Phones are effectively unsupported: a warning followed by a shrunken desktop page.",
+    "The first lobby is dominated by dozens of level-locked powers.",
+    "Rooms are not addressable by URL, and private rooms require a password.",
+    "Eliminated players only wait until the round ends."
+  ],
+  "evidence": [
+    {
+      "id": "curve-fever.advanced-desktop.advanced",
+      "title": "Advanced room settings",
+      "description": "An expanded dialog adds anonymity, spectators, rank range, power set and count, pickups, turrets, map size, target score, scoring formula and modifiers.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:46:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "advanced-desktop.advanced",
+      "landmarks": [
+        "# powers",
+        "Access",
+        "Add local player",
+        "Allowed",
+        "Anonymous",
+        "Battle pass",
+        "CREATE ROOM",
+        "Camp",
+        "Challenges#h #m #s",
+        "Changelog",
+        "Classic FFA",
+        "Custom",
+        "Disabled",
+        "Enabled",
+        "FFA",
+        "Flat",
+        "Flattened",
+        "Gamemode",
+        "High",
+        "Information and registration on Discord",
+        "Invite friends",
+        "JOIN ROOM",
+        "Locker",
+        "Low",
+        "MAX",
+        "MIN",
+        "Map size",
+        "Modifiers",
+        "More videos",
+        "NORMAL",
+        "Name",
+        "None",
+        "Normal",
+        "PLAY WITH BOTS",
+        "Percentage",
+        "Pickups",
+        "Power amount",
+        "Powers",
+        "Private",
+        "Protected",
+        "Public",
+        "QUICKPLAY",
+        "Rank boundary",
+        "Ranked",
+        "Scoring",
+        "Shop",
+        "Show item #",
+        "Spectators",
+        "TEAMS",
+        "Target score",
+        "Top #",
+        "Turrets",
+        "Unranked",
+        "XL",
+        "XP",
+        "XS"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d8639f7f007b9f913b757202fd0b80779073d6c5c037bb3c9ee79ba70765218b",
+        "dhash": "6ed8f8c9c9d0713b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.bot-match-desktop.add-slot",
+      "title": "Bot seated in one step",
+      "description": "A computer player occupies a seat, marked with a robot icon, a star rank and a ready tick, and the chat records that it joined.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T01:09:34Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "bot-match-desktop.add-slot",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "350122449416c1becfe7f21f7882cb4f8fa8d4e3903975cdfa27bef5b6ccf6a8",
+        "dhash": "26623239722627bf"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.bot-match-desktop.countdown",
+      "title": "Loading with start countdown",
+      "description": "After Start a loading screen says assets are loading and counts down to the match with an animated ring.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T01:09:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "bot-match-desktop.countdown",
+      "landmarks": [
+        "Battle pass",
+        "Challenges#h #m #s",
+        "Locker",
+        "Shop",
+        "Top #",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "6df67bdad392813c046ea211550a9bffcaf05c90405686c4867c66e68335075d",
+        "dhash": "eef1b3f1313131bf"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.bot-match-desktop.later",
+      "title": "Goal banner at first round",
+      "description": "The first round opens on the arena with a banner giving the goal, first to 100 wins, and a one-line instruction to survive and steal points; each craft is named, your own is ringed in its colour with its key hints below, and the score list and room chat stay at the side.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T01:09:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "bot-match-desktop.later",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "b6d2ef5ca394fc7bf221877fce5716c5b1a9d37e1a5fab3fae2595022e9d1727",
+        "dhash": "21383838383c303f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.bot-match-desktop.match",
+      "title": "Everyone ready",
+      "description": "Seats are arranged around the arena with each player craft and powers visible, your own with a change button, and a single Start button once all are ready.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T01:09:45Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "bot-match-desktop.match",
+      "landmarks": [
+        "Battle pass",
+        "Challenges#h #m #s",
+        "Change",
+        "Invite",
+        "Locker",
+        "ONOFF",
+        "START",
+        "Shop",
+        "Top #",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "32a6f683fd7fa5a102537bbc19bd2f547e9d36d56a55346ec769d0560964e863",
+        "dhash": "26252333131633bd"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.bots-desktop.bots",
+      "title": "Play with bots fills a room",
+      "description": "Choosing Play with bots, although drawn dimmed in the menu, opens a lobby already seated with five computer players of differing ranks.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:48:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "bots-desktop.bots",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "close",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "18f0541afd925a1c8096313054fef4069f01fe509048bc6dbda0813d015b02a0",
+        "dhash": "662232797226273f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.create-room-desktop.room",
+      "title": "Basic room settings",
+      "description": "Room settings ask for a name already filled in, access as public, protected or private, mode as free-for-all, teams or one against one with variants, and ranked or unranked.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:49:14Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "create-room-desktop.room",
+      "landmarks": [
+        "Access",
+        "Add local player",
+        "Battle pass",
+        "CREATE ROOM",
+        "Camp",
+        "Challenges#h #m #s",
+        "Changelog",
+        "Classic FFA",
+        "FFA",
+        "Gamemode",
+        "Information and registration on Discord",
+        "Invite friends",
+        "JOIN ROOM",
+        "Locker",
+        "More videos",
+        "Name",
+        "PLAY WITH BOTS",
+        "Private",
+        "Protected",
+        "Public",
+        "QUICKPLAY",
+        "Ranked",
+        "Shop",
+        "Show item #",
+        "TEAMS",
+        "Top #",
+        "Unranked",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "58e4b375fb7e841b1ef18e4254d96b6ab19442a8a34cded4336f8fae4a68f438",
+        "dhash": "6e7231717171213b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.invite-desktop.friend-arrives",
+      "title": "Second guest opening the room address",
+      "description": "A second browser opening the address shown in the lobby reaches the ordinary first-visit screen, because the room is not part of the address.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:50:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "landing",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "invite-desktop.friend-arrives",
+      "landmarks": ["PLAY"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fa71d88a8c873f5b7a29222a14a2187179e7febf55f5fe14d7b7b652a616c352",
+        "dhash": "f1b3f1b3f3f1b133"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.invite-desktop.invite",
+      "title": "Invite control in the lobby",
+      "description": "A small person-plus control under the seat list is labelled Invite by a tooltip.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:50:06Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "invite-desktop.invite",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9cb90adcb79e6db745e042fe5f68b72de57368738ba86d6dc4868be1d56ca96d",
+        "dhash": "26623279722627bf"
+      },
+      "limitations": [
+        "The control was pressed once and only its tooltip was seen; the invite link itself was not observed."
+      ]
+    },
+    {
+      "id": "curve-fever.join-room-desktop.join",
+      "title": "Room browser",
+      "description": "A table of rooms split into waiting and playing, with rank badge, mode, rule icons, score progress, seat meter, region, spectate and rating-gated join, plus search.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:50:52Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "matchmaking",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "join-room-desktop.join",
+      "landmarks": [
+        "Add local player",
+        "Battle pass",
+        "CREATE ROOM",
+        "Challenges#h #m #s",
+        "Changelog",
+        "Information and registration on Discord",
+        "Invite friends",
+        "JOIN",
+        "JOIN ROOM",
+        "Locker",
+        "More videos",
+        "PLAY WITH BOTS",
+        "QUICKPLAY",
+        "Shop",
+        "Show item #",
+        "Top #",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c557f4b88dc947c5e16e34e2e94a94452da6a5bfe9c313b61f02131f094294b6",
+        "dhash": "e0d0d4d8d840693b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.landing-desktop.landing",
+      "title": "First visit on desktop",
+      "description": "A single centred card with a pre-filled random guest name, one large Play button for a practice match, a link that skips to the menu and a sign-in link.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:50:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "landing-desktop.landing",
+      "landmarks": ["PLAY"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "8bdc6f1794b8ff8e30de8834b9858669f27ad53276a839d7b19b44afc2a7d723",
+        "dhash": "f1b3f1b3f3f1b133"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.landing-phone.landing",
+      "title": "Phone warning screen",
+      "description": "On a phone viewport the site first says it is designed for desktop keyboards and offers one button to continue anyway.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:51:07Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "landing-phone.landing",
+      "landmarks": ["PLAY", "Play anyway", "heading: Best played on desktop"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "20c7b63c7aa6009fae5638528fc82cd42bd057a07819dd74cfb7b80c3cb5628b",
+        "dhash": "ffedf0f2f0f1ffff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.menu-desktop.menu",
+      "title": "Guest main menu",
+      "description": "The guest menu lists Quickplay, Join room, Create room and a dimmed Play with bots entry beside tournament, video and update cards, with profile and shop bar on top.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:51:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "menu-desktop.menu",
+      "landmarks": [
+        "Add local player",
+        "Battle pass",
+        "CREATE ROOM",
+        "Challenges#h #m #s",
+        "Changelog",
+        "Information and registration on Discord",
+        "Invite friends",
+        "JOIN ROOM",
+        "Locker",
+        "More videos",
+        "PLAY WITH BOTS",
+        "QUICKPLAY",
+        "Shop",
+        "Show item #",
+        "Top #",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "03a27bd814d9eb147b6a382af0cc74b3955c025a929583db27ae28967b18dae8",
+        "dhash": "9e262af573692139"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.phone-anyway.board",
+      "title": "Phone practice tutorial",
+      "description": "Pressing Play on a phone opens the same desktop tutorial cards, scaled so small that they are hard to read.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:51:51Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "phone-anyway.board",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "I got it!",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "20a37a7052e8ba92ec4819cb1134f905fbedaaed2c31c32f02b8a4db13b3269c",
+        "dhash": "eaf2dfffffffffff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.phone-anyway.entry",
+      "title": "Phone entry after continuing",
+      "description": "After continuing on a phone, the desktop layout is scaled down into the top quarter of the screen, so text and controls are tiny.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:51:44Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "phone-anyway.entry",
+      "landmarks": ["PLAY"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "5f532d09d4f78c90c95d990e360c05b12d43c527a1ca580e95048facd8e1d1eb",
+        "dhash": "f373effeffffffff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.after",
+      "title": "Trails, gaps and a death marker",
+      "description": "Mid-round, trails have small gaps, a popup at a death point shows the points awarded to survivors, and the eliminated player sees a small side panel.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:53:01Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.after",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c170007581934db479f9f5a7fca65783f2368ca9a5a19ee5837f27db408a1433",
+        "dhash": "24707c787c2c2c3f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.end",
+      "title": "Round results race track",
+      "description": "Between rounds an overlay ranks players with points gained and totals drawn as bars toward a chequered goal line, then counts down to the next round.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:53:23Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.end",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "2385fd9633e69733b4c5ac342abc0923826257e3b7b5c630f25384d8cbdae86c",
+        "dhash": "6c786460e02c2c3d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.intro",
+      "title": "Two-card scoring tutorial",
+      "description": "Before the practice match two picture cards explain surviving for points and reaching the goal score, with callouts naming the equipped powers and the play button.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:52:14Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.intro",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "I got it!",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "09760813e84748b74b6991733698b8ac503c215a1cabd934be74d3ecd7fbe0e8",
+        "dhash": "f6e969e1eab2f3ff"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.later",
+      "title": "Countdown of a later round",
+      "description": "The next round restarts with a countdown, each craft now labelled by its running score and a crown over the leader.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:52:40Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.later",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "21fbdeb25bd464793cfebc05366cf561621df005da8a2bcd62a36092ecbb96cf",
+        "dhash": "6c6c6c78642c2c3f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.playing",
+      "title": "Round countdown",
+      "description": "A large number counts down in the middle of the arena while each craft shows its owner badge and two power icons.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:52:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.playing",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9c90e1f1f8df92ad27fb0330d5cf872f77b2303dcbb80368cc1553bf9f6b85f8",
+        "dhash": "2c7c74786c2c2c3f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.practice-desktop.start",
+      "title": "Round start highlight",
+      "description": "At round one the arena is empty, a coloured ring marks your own craft with arrow-key hints for both powers, and the side list shows round, goal and every score.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:52:19Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "practice-desktop.start",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "9aff73fdab27fc9fd18afd33335770c77a65fb74d89b05aac5eba0e6fbd2df3f",
+        "dhash": "2c74746c6c2c7cdf"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.private-room-desktop.lobby",
+      "title": "Private room lobby",
+      "description": "The lobby shows eight seats, rule icons, a spectator switch, an invite control, a grid of powers mostly locked behind player level and one large Play button.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:54:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "private-room-desktop.lobby",
+      "landmarks": [
+        "ADD SKINS",
+        "Battle pass",
+        "Challenges#h #m #s",
+        "HomingUnequipEquip downInfo",
+        "Invite",
+        "JumpUnequipEquip upInfo",
+        "Level #InfoBuy#",
+        "Locker",
+        "ONOFF",
+        "PLAY",
+        "RandomEquip upEquip downInfo",
+        "Shop",
+        "Top #",
+        "XP",
+        "heading: Powers"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "3e891f61477b4a8693ad0dba9cb5d99cb81109fe1c4cd962eaf6df8814f8e24e",
+        "dhash": "266232797226273f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "curve-fever.private-room-desktop.setup",
+      "title": "Private room needs a password",
+      "description": "Choosing private access adds a password field before the room can be created.",
+      "url": "https://curvefever.pro/",
+      "capturedAt": "2026-12-22T00:54:01Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "private-room-desktop.setup",
+      "landmarks": [
+        "Access",
+        "Add local player",
+        "Battle pass",
+        "CREATE ROOM",
+        "Camp",
+        "Challenges#h #m #s",
+        "Changelog",
+        "Classic FFA",
+        "FFA",
+        "Gamemode",
+        "Information and registration on Discord",
+        "Invite friends",
+        "JOIN ROOM",
+        "Locker",
+        "More videos",
+        "Name",
+        "PLAY WITH BOTS",
+        "Password",
+        "Private",
+        "Protected",
+        "Public",
+        "QUICKPLAY",
+        "Ranked",
+        "Shop",
+        "Show item #",
+        "TEAMS",
+        "Top #",
+        "Unranked",
+        "XP"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "1811146e242ab8549e6330739c7d409c82c47f7a455b4fd1aebec207e142de3c",
+        "dhash": "6e7229717171213b"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "curve-fever.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A first visit needs no account: a random guest name is pre-filled, one Play button starts a practice match against computer players, and the same guest reaches the menu, room list and private rooms. Sign in is a small link.",
+      "quality": {
+        "rating": 5,
+        "reason": "One press from landing to a match, with the only optional decision (the name) already made for the player."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.landing-desktop.landing",
+        "curve-fever.practice-desktop.start",
+        "curve-fever.menu-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Landing, Play, a two-card tutorial dismissed with one button, then a countdown: two presses to steering, with no form, mode picker or ad on the way.",
+      "quality": {
+        "rating": 4,
+        "reason": "Very short: one press to the tutorial and one to the countdown."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.landing-desktop.landing",
+        "curve-fever.practice-desktop.intro",
+        "curve-fever.practice-desktop.playing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Before the practice match two picture cards teach the only two rules (survive to earn points, reach the goal to win) and callouts point at equipped powers. At round start a coloured ring and arrow-key caps mark your own craft.",
+      "quality": {
+        "rating": 4,
+        "reason": "Teaches with two pictures and labels the controls on the player craft, though some callouts float over empty space."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.practice-desktop.intro",
+        "curve-fever.practice-desktop.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.computer-opponent.light-cycles",
+      "feature": "computer-opponent",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Three routes: the first-visit practice match, Play with bots from the menu which seats five bots at once, and a plus control in any room that adds one bot with its own rank stars.",
+      "quality": {
+        "rating": 4,
+        "reason": "Bots are ordinary seats so any room can be topped up, but the menu entry is drawn as if disabled."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.practice-desktop.start",
+        "curve-fever.bots-desktop.bots",
+        "curve-fever.bot-match-desktop.add-slot"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.private-game.light-cycles",
+      "feature": "private-game",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A guest can create a private room; choosing Private requires a password first. The host is marked, has eight seats, can add bots, toggle spectators and start when all are ready.",
+      "quality": {
+        "rating": 3,
+        "reason": "Full room control for guests, at the price of inventing a password before there is anything to share."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.private-room-desktop.setup",
+        "curve-fever.private-room-desktop.lobby",
+        "curve-fever.bot-match-desktop.match"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.invite-by-link.light-cycles",
+      "feature": "invite-by-link",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The lobby has an Invite control, but the browser address stays at the site root: a second browser opening it lands on the first-visit screen, not the room. What the Invite control shares was not observed.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.invite-desktop.invite",
+        "curve-fever.invite-desktop.friend-arrives"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No share link was seen; only the tooltip of the Invite control appeared."
+      ],
+      "history": []
+    },
+    {
+      "id": "curve-fever.public-open-games.light-cycles",
+      "feature": "public-open-games",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Join room opens a table split into waiting and playing rooms with average rank, mode, rule icons, score progress such as 42 of 150, seats, region and a lock or rating requirement, plus search by player or room.",
+      "quality": {
+        "rating": 4,
+        "reason": "Progress and seat meters let a player judge a room before entering it."
+      },
+      "verification": "verified",
+      "evidence": ["curve-fever.join-room-desktop.join"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.quick-pairing.light-cycles",
+      "feature": "quick-pairing",
+      "game": "light-cycles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Quickplay sits first in the menu and above the room table. It was not pressed because it would enter a match with strangers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "curve-fever.menu-desktop.menu",
+        "curve-fever.join-room-desktop.join"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.live-spectating.light-cycles",
+      "feature": "live-spectating",
+      "game": "light-cycles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Rooms in progress show an eye button in the room table, and hosts can allow or disable spectators.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "curve-fever.join-room-desktop.join",
+        "curve-fever.advanced-desktop.advanced"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.arcade-power-ups.light-cycles",
+      "feature": "arcade-power-ups",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each player equips two powers, fired with the up and down arrows; a new guest has Homing and Jump plus a Random option, and dozens more unlock at player levels 2 to 58. Hosts can set powers normal, none or custom, two or three per player, pickups and turrets.",
+      "quality": {
+        "rating": 4,
+        "reason": "Deep and host-configurable, but a wall of locked tiles dominates the first lobby a newcomer sees."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.private-room-desktop.lobby",
+        "curve-fever.advanced-desktop.advanced",
+        "curve-fever.practice-desktop.start"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.rule-variants.light-cycles",
+      "feature": "rule-variants",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Room settings offer free-for-all, teams and one against one with variants such as Classic and Camp, ranked or unranked, map sizes from six steps, target score normal, high or low, three scoring formulas and custom modifiers.",
+      "quality": {
+        "rating": 5,
+        "reason": "Two tiers: four choices for most hosts, a second column of fine rules only for those who expand it."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.create-room-desktop.room",
+        "curve-fever.advanced-desktop.advanced"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.player-counts.light-cycles",
+      "feature": "player-counts",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rooms show eight seats by default and can add more with a plus control; team and one against one modes exist.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.private-room-desktop.lobby",
+        "curve-fever.create-room-desktop.room"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "How the goal score scales with the number of players was not established."
+      ],
+      "history": []
+    },
+    {
+      "id": "curve-fever.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Countdown numbers open every round, a popup at each death shows the points survivors gain, the leader wears a crown and results animate as a race toward a goal line with a next-round countdown.",
+      "quality": {
+        "rating": 5,
+        "reason": "Scoring is shown where it happens and again as distance to the finish, so standings need no reading."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.practice-desktop.playing",
+        "curve-fever.practice-desktop.after",
+        "curve-fever.practice-desktop.end"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.arcade-controls.light-cycles",
+      "feature": "arcade-controls",
+      "game": "light-cycles",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Keyboard is the designed input: left and right steer and up and down fire the two powers, with keys drawn on the craft and in the lobby. The site says it is meant for desktop keyboards. Touch steering was not observed.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.landing-phone.landing",
+        "curve-fever.practice-desktop.start",
+        "curve-fever.private-room-desktop.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A phone first gets a best-on-desktop warning. Continuing shows the desktop interface shrunk into a fraction of the screen, with tiny unreadable tutorial text.",
+      "quality": {
+        "rating": 1,
+        "reason": "Honest warning, but the fallback is an unscaled desktop page that cannot realistically be played."
+      },
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.landing-phone.landing",
+        "curve-fever.phone-anyway.entry",
+        "curve-fever.phone-anyway.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The top bar offers a Top 100 ranking next to battle pass, XP, daily challenges with a countdown, locker and shop.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["curve-fever.menu-desktop.menu"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "The guest top bar shows two currencies, a battle pass and a shop, and locked skins and powers; a Steam edition is promoted in the menu and lobby. Nothing was bought or priced.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "curve-fever.menu-desktop.menu",
+        "curve-fever.private-room-desktop.lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.scheduled-tournaments.light-cycles",
+      "feature": "scheduled-tournaments",
+      "game": "light-cycles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The menu advertises an official dated team tournament with registration handled on a chat server.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["curve-fever.menu-desktop.menu"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "curve-fever.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rooms and matches carry a text chat panel, and system lines record joins, countdown and match start. Nothing was typed.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.private-room-desktop.lobby",
+        "curve-fever.practice-desktop.start",
+        "curve-fever.bot-match-desktop.countdown"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "curve-fever.flow.first-practice",
+      "journey": "first-game-as-guest",
+      "title": "Guest practice match",
+      "objective": "Go from first visit to playing a scored match without giving any personal detail.",
+      "game": "light-cycles",
+      "features": ["guest-play", "onboarding-guidance", "computer-opponent"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the site and keep the suggested guest name",
+          "result": "One card with Play",
+          "evidence": ["curve-fever.landing-desktop.landing"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Play",
+          "result": "Two tutorial cards and callouts appear",
+          "evidence": ["curve-fever.practice-desktop.intro"]
+        },
+        {
+          "actor": "player",
+          "action": "Press I got it",
+          "result": "Round one counts down with own craft ringed and keys shown",
+          "evidence": [
+            "curve-fever.practice-desktop.start",
+            "curve-fever.practice-desktop.playing"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Tap left once and wait",
+          "result": "Deaths award points, round results animate and the next round starts by itself",
+          "evidence": [
+            "curve-fever.practice-desktop.after",
+            "curve-fever.practice-desktop.end",
+            "curve-fever.practice-desktop.later"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "Rounds repeat automatically until one player reaches the goal score.",
+      "recovery": [],
+      "strengths": [
+        "Two presses to a live match.",
+        "No step between rounds: results count down into the next one."
+      ],
+      "friction": [
+        "An eliminated player waits for the round to end with little to do."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.landing-desktop.landing",
+        "curve-fever.practice-desktop.after",
+        "curve-fever.practice-desktop.end",
+        "curve-fever.practice-desktop.intro",
+        "curve-fever.practice-desktop.later",
+        "curve-fever.practice-desktop.playing",
+        "curve-fever.practice-desktop.start"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "The run stopped during the fourth round; the match result screen was not reached.",
+        "That the practice opponents are computer players is inferred from the practice label."
+      ]
+    },
+    {
+      "id": "curve-fever.flow.private-room",
+      "journey": "play-friend-by-link",
+      "title": "Host a private room",
+      "objective": "Create a room that only invited people can join and fill it.",
+      "game": "light-cycles",
+      "features": ["private-game", "invite-by-link", "invite-without-account"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Skip to the menu and choose Create room",
+          "result": "Short settings dialog",
+          "evidence": [
+            "curve-fever.menu-desktop.menu",
+            "curve-fever.create-room-desktop.room"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Choose Private and type a throwaway password",
+          "result": "Password required, then the room is created",
+          "evidence": ["curve-fever.private-room-desktop.setup"]
+        },
+        {
+          "actor": "player",
+          "action": "Look for the invite control",
+          "result": "Person-plus control with an Invite tooltip",
+          "evidence": [
+            "curve-fever.private-room-desktop.lobby",
+            "curve-fever.invite-desktop.invite"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Open the same address in a second browser",
+          "result": "First-visit screen, not the room",
+          "evidence": ["curve-fever.invite-desktop.friend-arrives"]
+        }
+      ],
+      "branches": [],
+      "completion": "The host lobby exists but the second guest never joined it.",
+      "recovery": [],
+      "strengths": [
+        "Guests can host with full settings.",
+        "Lobby shows every seat, power and rule on one screen."
+      ],
+      "friction": [
+        "Private needs a password before anything can be shared.",
+        "The address bar does not identify the room."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.create-room-desktop.room",
+        "curve-fever.invite-desktop.friend-arrives",
+        "curve-fever.invite-desktop.invite",
+        "curve-fever.menu-desktop.menu",
+        "curve-fever.private-room-desktop.lobby",
+        "curve-fever.private-room-desktop.setup"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "The share mechanism behind Invite was not seen, so joining by link is unproven either way."
+      ]
+    },
+    {
+      "id": "curve-fever.flow.bot-match",
+      "journey": "play-computer",
+      "title": "Add a bot and start",
+      "objective": "Play a private match against one computer player.",
+      "game": "light-cycles",
+      "features": ["computer-opponent", "player-counts", "rule-variants"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press the plus under the seats, then the robot icon",
+          "result": "A ranked bot takes a seat and is ready",
+          "evidence": ["curve-fever.bot-match-desktop.add-slot"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Play",
+          "result": "Seats shown around the arena with an everyone-is-ready Start button",
+          "evidence": ["curve-fever.bot-match-desktop.match"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Start",
+          "result": "A loading screen counts down to the match",
+          "evidence": ["curve-fever.bot-match-desktop.countdown"]
+        }
+      ],
+      "branches": ["Play with bots from the menu seats five bots at once."],
+      "completion": "The countdown to the match began; the first round was not captured.",
+      "recovery": [],
+      "strengths": [
+        "Bots are added in place without leaving the lobby.",
+        "Ready state of each seat is visible."
+      ],
+      "friction": [
+        "Play and then Start is a double confirmation for a solo host."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "curve-fever.bot-match-desktop.add-slot",
+        "curve-fever.bot-match-desktop.countdown",
+        "curve-fever.bot-match-desktop.match"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "curve-fever.gap.invite-link",
+      "subject": "What the Invite control shares and whether a guest can join by it.",
+      "reason": "not-yet-explored",
+      "detail": "The control showed only a tooltip under automation and the room is absent from the address bar.",
+      "features": ["invite-by-link", "invite-without-account"],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "curve-fever.gap.public-play",
+      "subject": "Quickplay, ranked rooms and spectating a live room.",
+      "reason": "opponent-required",
+      "detail": "They involve strangers; no public match was entered and no room was spectated.",
+      "features": [
+        "quick-pairing",
+        "skill-based-pairing",
+        "live-spectating",
+        "disconnect-handling"
+      ],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "curve-fever.gap.account",
+      "subject": "Profile, friends, saved settings, ratings, battle pass, shop and tournaments.",
+      "reason": "account-required",
+      "detail": "Persistent progress and social features were not opened, since no account may be created.",
+      "features": [
+        "friends-list",
+        "player-profile",
+        "skill-rating",
+        "cross-device-sync",
+        "guest-to-account-carryover"
+      ],
+      "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "curve-fever.gap.latency",
+      "subject": "Netcode behaviour and any latency compensation claims.",
+      "reason": "not-yet-explored",
+      "detail": "No in-product ping display or latency statement was found on the screens visited; public wiki pages were not read.",
+      "features": ["realtime-responsiveness", "reconnect-recovery"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

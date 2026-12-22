@@ -1,0 +1,349 @@
+{
+  "competitor": "playing-cards-io",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "room-two-players",
+      "title": "Create a room, join by link and move cards",
+      "game": "hearts",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "shared-room",
+        "room-presence",
+        "private-game",
+        "reconnect-recovery",
+        "board-direct-manipulation",
+        "onboarding-guidance",
+        "live-spectating"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playingcards.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Landing with room code box",
+          "screen": "landing",
+          "describes": "The landing page puts a room code field and join button in the top bar, explains the create-and-share steps in prose and lists featured games."
+        },
+        {
+          "do": "goto",
+          "url": "https://playingcards.io/game/hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "game-page",
+          "title": "Game page before starting",
+          "screen": "game-home",
+          "describes": "The game page shows a preview of the table, player count, play time and complexity, and one start game button with no sign-in."
+        },
+        {
+          "do": "click",
+          "text": "Start Game"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url"
+        },
+        {
+          "do": "capture",
+          "id": "splash",
+          "title": "Room entry card with code",
+          "screen": "room",
+          "describes": "A new room opens behind a card with its short code, QR and copy buttons, an arrow telling the host to share the code, enter and spectate choices and a rotating tip."
+        },
+        {
+          "do": "click",
+          "selector": ".SplashDynamicArea__enter"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "goto",
+          "url": "{room}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".SplashDynamicArea__enter",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "actor": "host",
+          "selector": ".Table__board",
+          "at": {
+            "x": 0.32928802588996764,
+            "y": 0.6093143596377749
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "dealt",
+          "title": "Dealt table",
+          "screen": "board",
+          "describes": "One press of the deal button puts thirteen face-down cards on each of four seats and the counts show beside every pile; the bottom strip is a private hand."
+        },
+        {
+          "do": "drag",
+          "actor": "friend",
+          "selector": ".Table__board",
+          "path": [
+            {
+              "x": 0.44983818770226536,
+              "y": 0.41009055627425617
+            },
+            {
+              "x": 0.5307443365695793,
+              "y": 0.5394566623544631
+            }
+          ]
+        },
+        {
+          "do": "capture",
+          "id": "cursor",
+          "title": "Other player's pointer",
+          "screen": "board",
+          "describes": "Just after the other person drags on the table, their pointer is still visible here as a small coloured ring that fades."
+        },
+        {
+          "do": "drag",
+          "actor": "friend",
+          "selector": ".Table__board",
+          "path": [
+            {
+              "x": 0.3300970873786408,
+              "y": 0.41009055627425617
+            },
+            {
+              "x": 0.20711974110032363,
+              "y": 0.908150064683053
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "drag",
+          "actor": "friend",
+          "selector": ".Table__board",
+          "path": [
+            {
+              "x": 0.3300970873786408,
+              "y": 0.41009055627425617
+            },
+            {
+              "x": 0.0784789644012945,
+              "y": 0.6170763260025873
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "actor": "friend",
+          "selector": ".Table__board",
+          "at": {
+            "x": 0.20711974110032363,
+            "y": 0.908150064683053
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "private-hand",
+          "title": "Card in own hand",
+          "screen": "board",
+          "describes": "A card dragged into the bottom strip and tapped turns face up for its holder only, while the source pile count drops from thirteen.",
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "shared-view",
+          "title": "The same moment on the other screen",
+          "screen": "board",
+          "describes": "The other screen shows the lower pile count and the discarded card face down, and the other player's hand strip stays empty here."
+        },
+        {
+          "do": "click",
+          "selector": ".MenuBar__button",
+          "nth": 2,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "participants",
+          "title": "Participants panel",
+          "screen": "social",
+          "describes": "The participants panel lists each person with a menu, offers host controls for hands, editing and locking, and an invite players button."
+        },
+        {
+          "do": "tap-at",
+          "actor": "host",
+          "selector": ".Table__board",
+          "at": {
+            "x": 0.7734627831715211,
+            "y": 0.888745148771022
+          }
+        },
+        {
+          "do": "click",
+          "selector": ".MenuBar__hamburger",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Room menu",
+          "screen": "menu",
+          "describes": "The room menu keeps the code and QR at the top, with rename, copy, delete, import and export, share and help entries; no undo entry is listed."
+        },
+        {
+          "do": "goto",
+          "actor": "friend",
+          "url": "{room}"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".SplashDynamicArea__enter",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "after-reload",
+          "title": "Hand after reloading",
+          "screen": "board",
+          "describes": "After a reload and pressing enter again, the same face-up card is still in the hand strip and the table is unchanged.",
+          "actor": "friend"
+        }
+      ]
+    },
+    {
+      "id": "phone-join",
+      "title": "Join a room on a phone",
+      "game": "hearts",
+      "features": ["phone-layout", "invite-by-link"],
+      "viewport": "phone",
+      "actors": ["host", "guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playingcards.io/game/hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "text": "Start Game"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url"
+        },
+        {
+          "do": "goto",
+          "url": "{room}",
+          "actor": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "guest"
+        },
+        {
+          "do": "capture",
+          "id": "splash",
+          "title": "Phone entry card",
+          "screen": "room",
+          "describes": "The phone entry card shows the room code, QR and copy buttons with enter and spectate.",
+          "actor": "guest"
+        },
+        {
+          "do": "click",
+          "selector": ".SplashDynamicArea__enter",
+          "actor": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "guest"
+        },
+        {
+          "do": "capture",
+          "id": "table",
+          "title": "Table on a phone",
+          "screen": "board",
+          "describes": "The whole table is scaled to the narrow width, leaving large empty bands above and below and cards and score buttons only a few millimetres wide, with the menu moved to a bottom bar.",
+          "actor": "guest"
+        }
+      ]
+    }
+  ]
+}

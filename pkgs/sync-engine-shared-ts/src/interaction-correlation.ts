@@ -1,4 +1,4 @@
-export type InteractionOutcome = 'mutation' | 'request';
+type InteractionOutcome = 'mutation' | 'request';
 
 type PendingInteraction = {
   readonly traceparent: string;

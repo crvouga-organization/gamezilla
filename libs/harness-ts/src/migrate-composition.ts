@@ -35,9 +35,7 @@ async function reconcileHarnessSchemas(
   }
 }
 
-export function migrateCompositionPostgres(
-  app: ComposedSubs
-): MigrateHarnessPostgres {
+function migrateCompositionPostgres(app: ComposedSubs): MigrateHarnessPostgres {
   return async (args) => {
     await reconcileHarnessSchemas(args.sqlClient, app, args.now);
   };

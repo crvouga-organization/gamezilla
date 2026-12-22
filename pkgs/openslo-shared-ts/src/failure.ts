@@ -7,7 +7,7 @@ export type BurnReading = {
   readonly events: number;
 };
 
-export type FailedCheck =
+type FailedCheck =
   | { readonly kind: 'objective'; readonly objective: string }
   | {
       readonly kind: 'alert';
@@ -42,7 +42,7 @@ export function failureWhere(
     : `[${environment}] ${specUri}`;
 }
 
-export function responseText(response: AlertResponse | null): string {
+function responseText(response: AlertResponse | null): string {
   if (response === null) return '';
   return ` Owner: ${response.owner}. Runbook: ${response.runbook}. Investigate with: ${response.command}`;
 }
