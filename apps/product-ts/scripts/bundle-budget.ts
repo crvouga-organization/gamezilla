@@ -203,7 +203,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   },
   {
     name: 'navigation code: additional decoded JS and CSS staged for the first interaction',
-    maxBytes: 1_700_000,
+    maxBytes: 1_450_000,
     measure: (files, html) =>
       additionalCodeBytes(
         files,

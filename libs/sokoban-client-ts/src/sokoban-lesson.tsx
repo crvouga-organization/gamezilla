@@ -1,7 +1,11 @@
 import {
   type GameLesson,
+  type LessonStep,
   puzzleLessonStep,
 } from '@libs/how-to-play-client-ts/lesson';
+import { reviewSokobanDeadlock } from '@libs/sokoban-shared-ts/sokoban-cues';
+import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
+import { decodeSokobanPosition } from '@libs/sokoban-shared-ts/sokoban-position';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
 import { t } from '@lingui/core/macro';
@@ -25,7 +29,56 @@ const aroundCorner = starter('sokoban-starter-2');
 const twoCrates = starter('sokoban-starter-3');
 const planAhead = starter('sokoban-starter-4');
 
-const step = (p: Parameters<typeof puzzleLessonStep>[2]) =>
+const longWalk = JSON.stringify({
+  format: 1,
+  rows: ['########', '#@ #   #', '#  # $.#', '#      #', '########'],
+});
+const wallTrap = JSON.stringify({
+  format: 1,
+  rows: ['#######', '#     #', '# @$ .#', '#     #', '#######'],
+});
+
+function readLesson(definition: string, state: string) {
+  const board = decodeSokobanBoard(definition);
+  if (!board.valid) return null;
+  const position = decodeSokobanPosition(board.value, state);
+  return position.valid
+    ? { board: board.value, position: position.value }
+    : null;
+}
+
+function isStuck(definition: string, state: string): boolean {
+  const read = readLesson(definition, state);
+  return (
+    read !== null &&
+    reviewSokobanDeadlock(read.board, read.position).report.deadlocked
+  );
+}
+
+function walkPrompt(state: string): string {
+  const worker = readLesson(longWalk, state)?.position.worker;
+  return worker?.x === 4 && worker.y === 2
+    ? t`Tap the crate to push it onto the goal.`
+    : t`Tap the empty square behind the crate, on its left. The worker finds the way.`;
+}
+
+function moveWithoutTrapping(
+  definition: string,
+  state: string,
+  action: string
+) {
+  const change = rules.apply(definition, state, action);
+  return change.accepted && !isStuck(definition, change.state)
+    ? change.state
+    : null;
+}
+
+const UNDO = 'undo';
+
+const step = (
+  p: Parameters<typeof puzzleLessonStep>[2],
+  options: { readonly undo?: boolean } = {}
+) =>
   puzzleLessonStep(
     rules,
     (props) => (
@@ -35,6 +88,7 @@ const step = (p: Parameters<typeof puzzleLessonStep>[2]) =>
         state={props.state}
         disabled={props.disabled}
         onAction={props.onAction}
+        onUndo={options.undo ? () => props.onAction(UNDO) : undefined}
         pathPreview={props.pathPreview}
         context={props.context}
         onReturnToLibrary={props.onLeave}
@@ -42,6 +96,42 @@ const step = (p: Parameters<typeof puzzleLessonStep>[2]) =>
     ),
     p
   );
+
+function stuckPrompt(count: number): string {
+  return count === 0
+    ? t`This crate was pushed against the top wall, and no goal is on that wall. Press Step back to undo the push.`
+    : t`The crate can move again. Walk around to its left side and push it right, onto the goal.`;
+}
+
+const stuckCrate: Parameters<typeof puzzleLessonStep>[2] = {
+  definition: wallTrap,
+  id: 'free-a-stuck-crate',
+  objective: () => t`Take back a push that can never be mended.`,
+  title: () => t`Free a stuck crate`,
+  explanation: () =>
+    t`A crate against a wall can only slide along it, because you can never get behind it to push it away. With no goal on that wall, the puzzle is lost. The warning names the stuck crate, and undo takes back as many moves as you like.`,
+  prompt: () => stuckPrompt(0),
+  nextPrompt: (_state, count) => stuckPrompt(count),
+  mistakePrompt: (_action, _state, count) =>
+    count === 0
+      ? t`No move can free this crate now. Press Step back to undo the push.`
+      : t`That would trap the crate against a wall again. Push it from its left side.`,
+  reachedGoal: (state) => rules.complete(wallTrap, state),
+  success: () =>
+    t`Solved. Before each push, check that the crate can still reach a goal. If it cannot, undo.`,
+};
+
+function stuckCrateLesson(): LessonStep {
+  const freed = step({ ...stuckCrate, before: ['d', 'r'] }).initial;
+  return {
+    ...step({ ...stuckCrate, before: ['d', 'r', 'u'] }, { undo: true }),
+    play: (state, action) => {
+      if (!isStuck(wallTrap, state))
+        return moveWithoutTrapping(wallTrap, state, action);
+      return action === UNDO ? freed() : null;
+    },
+  };
+}
 
 export const sokobanLesson: GameLesson = [
   step({
@@ -69,6 +159,24 @@ export const sokobanLesson: GameLesson = [
     prompt: () => t`Move right into the crate to push it onto the goal.`,
     success: () => t`Every crate is on a goal. You solved First push.`,
   }),
+  {
+    ...step({
+      definition: longWalk,
+      id: 'walk-by-tapping',
+      objective: () => t`Cross the warehouse with one tap.`,
+      title: () => t`Walk by tapping`,
+      explanation: () =>
+        t`Tap any square the worker can reach and the worker walks there by the shortest way around the walls and crates. Tap a crate beside the worker to push it, or drag a crate to where you want it. Swipes and arrow keys move one square at a time.`,
+      prompt: () => walkPrompt(''),
+      nextPrompt: walkPrompt,
+      mistakePrompt: () =>
+        t`That would push the crate against a wall. Get to its left side first.`,
+      reachedGoal: (state) => rules.complete(longWalk, state),
+      success: () =>
+        t`One tap to walk and one to push. The worker never pushes a crate on the way.`,
+    }),
+    play: (state, action) => moveWithoutTrapping(longWalk, state, action),
+  },
   step({
     definition: aroundCorner.definition,
     id: 'push-around-a-corner',
@@ -83,6 +191,7 @@ export const sokobanLesson: GameLesson = [
     success: () =>
       t`Nice steering! Changing direction means leaving room to step behind the crate on its new side.`,
   }),
+  stuckCrateLesson(),
   step({
     definition: twoCrates.definition,
     id: 'push-two-crates',
