@@ -158,6 +158,46 @@ const HUB_HELD: readonly (readonly [RegExp, Stage])[] = [
   ],
 ];
 
+async function leaveAttemptProgress(
+  device: ContentJourneyDevice,
+  homeId: string
+): Promise<void> {
+  const { ui } = device;
+  await ui.get(Handles.navBack).tap(device);
+  await ui.get(PLACES.progress.mark).wait('hidden', {
+    ...device,
+    visibleOr: [homeId, 'game-result-close'],
+  });
+}
+
+async function showAttemptHub(
+  device: ContentJourneyDevice,
+  homeId: string
+): Promise<void> {
+  const { ui } = device;
+  const home = ui.get(homeId);
+  if (await ui.get(PLACES.progress.mark).isVisible()) {
+    await leaveAttemptProgress(device, homeId);
+  } else {
+    await home.wait('visible', {
+      ...device,
+      visibleOr: [PLACES.progress.mark, 'game-result-close'],
+    });
+    if (await ui.get(PLACES.progress.mark).isVisible()) {
+      await leaveAttemptProgress(device, homeId);
+    }
+  }
+  if (await home.isVisible()) return;
+  await home.wait('visible', {
+    ...device,
+    visibleOr: ['game-result-close'],
+  });
+  if (await ui.get('game-result-close').isVisible()) {
+    await ui.get('game-result-close').tap(device);
+  }
+  await home.expect.visible(device);
+}
+
 async function showHub(
   device: ContentJourneyDevice,
   stage: Stage
@@ -167,25 +207,7 @@ async function showHub(
     if (await ui.get(stage.home).isVisible()) return;
     await waitUntilSaved(device, stage);
     if (stage.root === ATTEMPT.root) {
-      const home = ui.get(stage.home);
-      if (await ui.get(PLACES.progress.mark).isVisible()) {
-        await ui.get(Handles.navBack).tap(device);
-      }
-      await home.wait('visible', {
-        ...device,
-        visibleOr: [PLACES.progress.mark, 'game-result-close'],
-      });
-      if (await home.isVisible()) return;
-      if (await ui.get(PLACES.progress.mark).isVisible())
-        await ui.get(Handles.navBack).tap(device);
-      await home.wait('visible', {
-        ...device,
-        visibleOr: ['game-result-close'],
-      });
-      if (await ui.get('game-result-close').isVisible()) {
-        await ui.get('game-result-close').tap(device);
-      }
-      await home.expect.visible(device);
+      await showAttemptHub(device, stage.home);
       return;
     }
     const nestedPreview =

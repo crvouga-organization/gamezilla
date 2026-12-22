@@ -318,3 +318,33 @@ test('toggling density adds no visible guidance paragraph and stays steady acros
     byTestId('density-steady-view-panels').getAttribute('data-selected')
   ).toBe('target');
 });
+
+test('density stays mounted and review stays hidden while a seated player’s shot is in flight', () => {
+  const [interactive, setInteractive] = createSignal(true);
+  const view = renderBoard(
+    () => (
+      <BattleshipBoard
+        position={MIDGAME}
+        orientation="white"
+        interactive={interactive()}
+        sound={false}
+        syncKey={0}
+        setup={FLEET}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        testId="density-inflight"
+        onAction={() => undefined}
+      />
+    ),
+    390
+  );
+
+  expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+
+  setInteractive(false);
+  flush();
+  expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+});

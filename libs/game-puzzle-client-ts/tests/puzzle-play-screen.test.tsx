@@ -163,3 +163,19 @@ test('while solving, the title carries no rating', () => {
   mountPlay();
   expect(screen.queryByTestId('chess-puzzle-summary-rating')).toBeNull();
 });
+
+test('when solved, the allowance stays ahead of the puzzle rating inside PuzzleInfo so it never shifts right', () => {
+  mountPlay({
+    ...SOLVED,
+    allowanceLabel: '4 rated puzzles remaining today',
+    result: {
+      ...VIEW.result,
+      puzzleRating: 1520,
+    },
+  });
+  const allowance = screen.getByTestId('chess-puzzle-remaining-today');
+  const rating = screen.getByTestId('chess-puzzle-board-elo');
+  expect(
+    allowance.compareDocumentPosition(rating) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});

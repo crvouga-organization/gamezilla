@@ -83,6 +83,41 @@ test('a builder control on another screen is reached by Back to the board, and l
   expect(device.screen()).toBe('creations');
 });
 
+test('leaving an attempt from progress waits for progress to hide instead of double-tapping Back into the builder', async () => {
+  const device = journeyScreensDriver({
+    start: 'progress',
+    screens: {
+      progress: [
+        'content-attempt',
+        'content-attempt-progress',
+        'content-position-save-status',
+      ],
+      leavingProgress: [
+        'content-attempt',
+        'content-attempt-progress',
+        'content-position-save-status',
+      ],
+      attempt: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+      ],
+      builder: ['content-author', 'content-author-stage'],
+    },
+    leads: {
+      'progress:nav-back': 'leavingProgress',
+      'leavingProgress:nav-back': 'builder',
+      'attempt:nav-back': 'builder',
+    },
+    arrives: {
+      leavingProgress: 'attempt',
+    },
+  });
+  await leaveContentStage({ ui: device.ui, timeoutMs: 100 });
+  expect(device.taps).toEqual(['nav-back', 'nav-back']);
+  expect(device.screen()).toBe('builder');
+});
+
 test('each control is held by one small screen or section; shell and home controls by none', () => {
   const held = (id: string) => contentPlaceOf(id);
   const section = (id: string) => contentSectionOf(id);
