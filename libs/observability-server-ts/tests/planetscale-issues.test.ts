@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
+  agentFailuresFromApi,
   agentHealthFromApi,
   MAX_OPEN_PLANETSCALE_ISSUES,
   namedIndex,
@@ -156,6 +157,37 @@ test('the newest finished run of each type decides whether the agent is healthy'
     ).toBe('failing');
 });
 
+test('the agent issue names each failed run type and its reason, safely', () => {
+  const failures = agentFailuresFromApi({
+    data: [
+      {
+        run_type: 'slow_query',
+        state: 'failed',
+        created_at: '2026-12-12T00:00:00Z',
+        failure_message:
+          'GitHub repo `old/old` <b>not</b> found @someone\n\nretry',
+      },
+      {
+        run_type: 'branch_tuning',
+        state: 'completed',
+        created_at: '2026-12-12T00:00:00Z',
+      },
+      {
+        run_type: 'Bad Type!',
+        state: 'failed',
+        created_at: '2026-12-12T00:00:00Z',
+      },
+    ],
+  });
+  expect(failures).toEqual([
+    {
+      runType: 'slow_query',
+      reason: 'GitHub repo old/old b not /b found someone retry',
+    },
+    { runType: 'unknown', reason: '' },
+  ]);
+});
+
 test('a repaired issue rests for a week and a declined one is never raised again', () => {
   const body = raised().body;
   const closed = (ageMs: number, declined: boolean) => [
@@ -198,4 +230,17 @@ test('text from PlanetScale cannot mention people, forge a marker or leave its c
   expect(item.body.match(/```/g)).toHaveLength(2);
   expect(recommendationFromApi(apiRow({ state: 'dismissed' }))).toBeNull();
   expect(recommendationFromApi({ number: 'x' })).toBeNull();
+});
+
+test('a failing agent issue lists the reason PlanetScale gave', () => {
+  const item = raised({
+    recommendations: [],
+    agent: 'failing',
+    agentFailures: [
+      { runType: 'slow_query', reason: 'repository not found' },
+      { runType: 'branch_tuning', reason: '' },
+    ],
+  });
+  expect(item.body).toContain('- `slow_query`: repository not found');
+  expect(item.body).toContain('- `branch_tuning`: PlanetScale gave no reason');
 });
