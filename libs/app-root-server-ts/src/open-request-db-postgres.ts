@@ -1,13 +1,13 @@
 // @api-wall-ok
 
 import type { RequestDb } from '@libs/app-root-shared-ts/open-request-db';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { observeSync } from '@pkgs/observability-root-shared-ts/span';
 import {
   adaptPgClientAsPool,
   type OpenPgClientResult,
   openPgClientWithReadLanes,
-  type PgConnectionRole,
 } from '@pkgs/sql-client-postgres-server-ts/connect';
 import type {
   PostgresSqlClient,
@@ -116,20 +116,15 @@ function judgeStorage(
 
 async function openJudgedConnection(args: {
   readonly open: () => Promise<OpenPgClientResult>;
-  readonly role: PgConnectionRole;
   readonly onStatement?: (() => void) | undefined;
-  readonly now: () => number;
+  readonly onRawOpened: (
+    client: OpenPgClientResult['client'],
+    sqlClient: SqlClient
+  ) => void;
 }): Promise<OpenPgClientResult> {
-  const startedAt = args.now();
-  const waitedMs = () => (args.role === 'primary' ? args.now() - startedAt : 0);
-  try {
-    const { client, sqlClient } = await args.open();
-    return { client, sqlClient: judgeStorage(sqlClient, args.onStatement) };
-  } catch (error) {
-    if (args.role === 'primary')
-      beginSyncMeasurement('database', waitedMs())(false);
-    throw error;
-  }
+  const { client, sqlClient } = await args.open();
+  args.onRawOpened(client, sqlClient);
+  return { client, sqlClient: judgeStorage(sqlClient, args.onStatement) };
 }
 
 export async function openRequestDb(
@@ -140,31 +135,45 @@ export async function openRequestDb(
     readonly connections?: number;
     readonly onStatement?: () => void;
     readonly expectedReads?: number | undefined;
+    readonly hedgeOpenAfterMs?: number | undefined;
+    readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'> | undefined;
   }
 ): Promise<RequestDb & { readonly ping: () => Promise<void> }> {
-  let unjudged: SqlClient | undefined;
-  const { client, sqlClient } = await openPgClientWithReadLanes({
-    connectionString,
-    dbScope,
-    skipDefaultPublicPin: true,
-    clientOptions: WORKER_PG_CLIENT_OPTIONS,
-    observeOpen: (stage, run) => observeSync(stage, run),
-    connections: options.connections ?? 1,
-    ...(options.expectedReads === undefined
-      ? {}
-      : { expectedReads: options.expectedReads }),
-    observeConnection: (open, role) =>
-      openJudgedConnection({
-        open: async () => {
-          const opened = await open();
-          if (role === 'primary') unjudged = opened.sqlClient;
-          return opened;
-        },
-        role,
-        now: options.now,
-        onStatement: options.onStatement,
-      }),
-  });
+  const rawByClient = new WeakMap<OpenPgClientResult['client'], SqlClient>();
+  const startedAt = options.now();
+  let client: OpenPgClientResult['client'];
+  let sqlClient: PostgresSqlClient;
+  try {
+    const opened = await openPgClientWithReadLanes({
+      connectionString,
+      dbScope,
+      skipDefaultPublicPin: true,
+      clientOptions: WORKER_PG_CLIENT_OPTIONS,
+      observeOpen: (stage, run) => observeSync(stage, run),
+      connections: options.connections ?? 1,
+      ...(options.expectedReads === undefined
+        ? {}
+        : { expectedReads: options.expectedReads }),
+      ...(options.hedgeOpenAfterMs === undefined
+        ? {}
+        : { hedgeOpenAfterMs: options.hedgeOpenAfterMs }),
+      ...(options.timers === undefined ? {} : { timers: options.timers }),
+      observeConnection: (open) =>
+        openJudgedConnection({
+          open,
+          onStatement: options.onStatement,
+          onRawOpened: (openedClient, rawSql) => {
+            rawByClient.set(openedClient, rawSql);
+          },
+        }),
+    });
+    client = opened.client;
+    sqlClient = opened.sqlClient;
+  } catch (error) {
+    beginSyncMeasurement('database', options.now() - startedAt)(false);
+    throw error;
+  }
+  const unjudged = rawByClient.get(client);
   const ping = async () => {
     await unjudged?.query(sql<{ alive: number }>`SELECT 1 AS alive`);
   };
