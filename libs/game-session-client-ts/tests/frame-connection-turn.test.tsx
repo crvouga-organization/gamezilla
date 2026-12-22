@@ -111,15 +111,14 @@ test('a game a departure ended early says so in its status and history', () => {
     endedAt: null,
     matched: false,
   };
-  const description =
-    'The game ended because a player resigned or left. Nobody won.';
+  const description = 'Ended early when a player resigned or left';
   renderPendingFrame(() => {
     const label = useGameRecordLabel();
     const ending = useGameRecordEnding();
     const status = useFrameStatus(fixture.model);
     expect(status()?.description).toBe(description);
     expect(label(record)).toBe(description);
-    expect(ending(record)).toBe('Ended early when a player resigned or left');
+    expect(ending(record)).toBe(description);
     expect(label({ ...record, reason: 'agreement' })).toBe(
       'Game drawn by agreement.'
     );

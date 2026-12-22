@@ -47,12 +47,9 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
         ? t`Cancelled before the first move`
         : t`Ended before a result`;
     if (record.result === 'draw') {
-      if (record.reason === 'timeout')
-        return t`Ended early when a player ran out of time`;
-      if (record.reason === 'participant withdrew')
-        return t`Ended early when a player resigned or left`;
       if (record.reason === 'agreement') return t`Drawn by agreement`;
       return (
+        endedEarly(record.reason) ??
         rulesDrawDetail(
           record.position,
           record.reason,
@@ -70,11 +67,14 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
 
 export function drawnDescription(reason: string): string {
   if (reason === 'agreement') return t`Game drawn by agreement.`;
-  if (reason === 'timeout')
-    return t`The game ended because a player ran out of time. Nobody won.`;
-  if (reason === 'participant withdrew')
-    return t`The game ended because a player resigned or left. Nobody won.`;
-  return t`Game drawn.`;
+  return endedEarly(reason) ?? t`Game drawn.`;
+}
+
+function endedEarly(reason: string): string | null {
+  if (reason === 'timeout') return t`Ended early when a player ran out of time`;
+  return reason === 'participant withdrew'
+    ? t`Ended early when a player resigned or left`
+    : null;
 }
 
 function ending(reason: string, label: (value: string) => string): string {

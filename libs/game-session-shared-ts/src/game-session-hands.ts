@@ -14,7 +14,6 @@ import type {
   GameSessions,
 } from './game-session-state';
 import {
-  creatorAloneInGameSession,
   GAME_SESSION_SIDES,
   gameSessionPersonSide,
 } from './game-session-state';
@@ -220,6 +219,12 @@ export function ownGameSessionHand(
 ): string | null {
   const side = gameSessionPersonSide(game, person);
   return side === null ? null : gameSessionHand(state, game, side);
+}
+
+export function creatorAloneInGameSession(game: GameSession): boolean {
+  return game.sides.every(
+    (side) => game[side].person === '' || game[side].person === game.creator
+  );
 }
 
 export function gameSessionHandEvents(

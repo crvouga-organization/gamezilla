@@ -8,14 +8,14 @@ import {
   PlayGameSessionBot,
 } from './game-session-commands';
 import { rematchPosition } from './game-session-configuration';
-import { gameSessionHand, gameSessionHandsRules } from './game-session-hands';
-import { gameSessionBots } from './game-session-position';
-import type { GameSession } from './game-session-state';
 import {
   creatorAloneInGameSession,
-  GameSessionsAttr,
-  gameSessionTerminal,
-} from './game-session-state';
+  gameSessionHand,
+  gameSessionHandsRules,
+} from './game-session-hands';
+import { gameSessionBots } from './game-session-position';
+import type { GameSession } from './game-session-state';
+import { GameSessionsAttr, gameSessionTerminal } from './game-session-state';
 
 export function soloGameSession(
   game: GameSession | null,
