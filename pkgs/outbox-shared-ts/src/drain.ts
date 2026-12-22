@@ -72,6 +72,7 @@ export type DrainOutboxDeps = {
   readonly afterDelivery?: (result: DrainOutboxResult) => Promise<void>;
   readonly scheduleAfterCommit?: (run: () => Promise<void>) => void;
   readonly wrapConsumerTx?: (tx: SqlTx, consumer: OutboxConsumerDef) => SqlTx;
+  readonly onLeaseReleaseFailed?: (claims: readonly ClaimRow[]) => void;
   readonly objectStore?: ObjectStore;
 };
 
@@ -150,12 +151,14 @@ export async function drainOutbox(
       delivered += together.length;
     }
   } catch (error) {
-    await releaseLeases(deps.db, claims.slice(delivered)).catch(
-      () => undefined
-    );
+    const unreleased = claims.slice(delivered);
+    await releaseLeases(deps.db, unreleased).catch(() => {
+      if (unreleased.length > 0) deps.onLeaseReleaseFailed?.(unreleased);
+    });
     throw error;
+  } finally {
+    await settleRememberedPassOns();
   }
-  await settleRememberedPassOns();
 
   return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
 }
