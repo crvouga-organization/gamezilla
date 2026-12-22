@@ -2,7 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
+import { isFinished, stakesOf, standInSides } from './game-state';
 import { matchChoiceOf } from './match-choice';
 import { rateMultiplayerRound } from './multiplayer-rating';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
@@ -20,6 +20,17 @@ function scoreOf(
   return outcome === opponent ? 0 : 0.5;
 }
 
+export function pairScore(
+  game: Pick<MultiplayerGame, 'outcome' | 'stand_ins'>,
+  side: GameSide,
+  opponent: GameSide
+): Score | null {
+  const left = standInSides(game);
+  if (left.includes(side)) return left.includes(opponent) ? null : 0;
+  if (left.includes(opponent)) return 1;
+  return scoreOf(game.outcome, side, opponent);
+}
+
 export async function rateFinishedGame(
   tx: SqlTx,
   game: MultiplayerGame,
@@ -29,6 +40,18 @@ export async function rateFinishedGame(
   if (control === null || !isFinished(game.outcome)) return game;
   const ratings = new MultiplayerRatingRepository(tx);
   const sides = multiplayerSides(game);
+  if (stakesOf(game) === 'casual') {
+    await Promise.all(
+      sides.map((side) =>
+        ratings.countCasual(
+          multiplayerOwner(game, side),
+          control.ratingPool,
+          nowMs
+        )
+      )
+    );
+    return game;
+  }
   const prior = await Promise.all(
     sides.map((side) =>
       ratings.read(multiplayerOwner(game, side), control.ratingPool)
@@ -40,12 +63,10 @@ export async function rateFinishedGame(
     const player = present(prior[index], 'prior[index]');
     const results = sides.flatMap((opponent, other) => {
       if (other === index) return [];
-      return [
-        {
-          opponent: present(prior[other], 'prior[other]'),
-          score: scoreOf(game.outcome, side, opponent),
-        },
-      ];
+      const score = pairScore(game, side, opponent);
+      return score === null
+        ? []
+        : [{ opponent: present(prior[other], 'prior[other]'), score }];
     });
     const next = rateMultiplayerRound(player, results);
     writes.push(

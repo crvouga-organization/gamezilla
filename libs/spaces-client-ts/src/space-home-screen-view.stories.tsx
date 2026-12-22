@@ -158,7 +158,7 @@ export const Viewpoint: Story = {
     if (!viewpoint.can.chooseGame) await expect(shortcuts).toBeNull();
     else if (!viewpoint.online) {
       await expect(shortcuts).toBeVisible();
-      await expect(shortcuts).not.toHaveTextContent(/Rated match|With friends/);
+      await expect(shortcuts).not.toHaveTextContent(/Find a match|With friends/);
     }
   },
 };

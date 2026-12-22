@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
 import { SpacePersonAvatar } from '@libs/spaces-client-ts/space-person-view';
 import { AVERY, JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
@@ -84,6 +85,8 @@ export const STORY_GAME: MultiplayerGameView = {
   timeControl: '5+0',
   players: 2,
   leave: 'resign',
+  seat: 'plain',
+  opponent: 'here',
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
@@ -113,6 +116,8 @@ export function storyCommands(): MultiplayerGameCommands {
     acceptRematch: resolved(),
     declineRematch: resolved(),
     newOpponent: resolved(),
+    takeSeatBack: resolved(),
+    claimWin: resolved(),
     ask: fn(),
     flip: fn(),
     chooseMove: fn(),
@@ -305,6 +310,8 @@ export const STORY_PARAMETERS = {
       'search',
       'searchBoard',
       'searchStats',
+      'waitingHelp',
+      'waitingCrowd',
       'you',
       'ratings',
       'game',
@@ -328,6 +335,7 @@ export function storyArgs(): MatchmakingScreenViewProps {
     online: true,
     find: { players: 2, timed: false, timeControl: '5+0' },
     onChooseTimeControl: fn(),
+    onChooseStakes: fn(),
     onFind: resolved(),
     search: null,
     onStop: resolved(),
@@ -382,6 +390,7 @@ export function StoryPlaces(
   const props = merge(() => input.match, input);
 
   const [chosen, setChosen] = createSignal<string | null>(null);
+  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
   const [asked, setAsked] = createSignal<MultiplayerConfirm | null>(null);
   return (
     <MatchmakingScreenView
@@ -402,6 +411,8 @@ export function StoryPlaces(
       search={props.search}
       searchBoard={props.searchBoard}
       searchStats={props.searchStats}
+      waitingHelp={props.waitingHelp}
+      waitingCrowd={props.waitingCrowd}
       onStop={props.onStop}
       you={props.you}
       ratings={props.ratings}
@@ -427,10 +438,15 @@ export function StoryPlaces(
       find={{
         ...props.find,
         timeControl: chosen() ?? props.find.timeControl,
+        stakes: stakes() ?? props.find.stakes,
       }}
       onChooseTimeControl={(timeControl) => {
         props.onChooseTimeControl(timeControl);
         setChosen(timeControl);
+      }}
+      onChooseStakes={(next) => {
+        props.onChooseStakes(next);
+        setStakes(next);
       }}
     />
   );

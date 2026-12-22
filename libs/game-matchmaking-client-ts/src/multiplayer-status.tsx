@@ -3,7 +3,9 @@ import {
   awaitingSetups,
   bothHaveMoved,
   setupReadySides,
+  standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { stayedPeople } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
 import {
   MULTIPLAYER_SIDES,
@@ -23,14 +25,16 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import {
-  Status,
-  Supplement,
-} from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
+import type { MultiplayerGameView } from './multiplayer-game-view';
 import type { MultiplayerViewer } from './multiplayer-seat';
+import {
+  MultiplayerRatingChange,
+  MultiplayerResultReason,
+} from './multiplayer-status-result';
 import { FirstMoveCountdown, timeLeftWords } from './multiplayer-time-left';
 import { timeControlText } from './time-control-name';
 import type { LowOnTime } from './use-low-on-time';
@@ -49,12 +53,17 @@ type MultiplayerStatusProps = {
    * turn words, so nothing is written around the board that could move it.
    */
   readonly boardLine?: string | null | undefined;
+  /** Whether the only opponent is gone, and how long. */
+  readonly opponent?: MultiplayerGameView['opponent'] | undefined;
 };
 
 type StatusProps = MultiplayerStatusProps;
 
 const ownSide = (props: StatusProps) =>
   multiplayerSideOf(props.game, props.viewer.myId) ?? 'white';
+
+const seatLeft = (props: StatusProps): boolean =>
+  props.viewer.participant && standInSides(props.game).includes(ownSide(props));
 
 function useFrameTurnStatus(props: StatusProps): () => string | null {
   const presentation = useGamePresentation();
@@ -272,11 +281,16 @@ function PlayerHeadline(props: { readonly match: StatusProps }): JSX.Element {
           turnName={turnName}
         />
       </Supplement>
-      <PlayerTurnLine
-        match={props.match}
-        turnStatus={turnStatus}
-        turnName={turnName}
-      />
+      <Show
+        when={!seatLeft(props.match)}
+        fallback={<Trans>A computer player has your side.</Trans>}
+      >
+        <PlayerTurnLine
+          match={props.match}
+          turnStatus={turnStatus}
+          turnName={turnName}
+        />
+      </Show>
     </Show>
   );
 }
@@ -402,108 +416,6 @@ function LowOnTimeWords(props: { readonly match: StatusProps }): JSX.Element {
   );
 }
 
-function Reason(props: { readonly game: MultiplayerGame }): JSX.Element {
-  const gameSideLabel = useGameSideLabel();
-  const presentation = useGamePresentation();
-  const flagged = () =>
-    gameSideLabel(
-      props.game.fen,
-      multiplayerSides(props.game).find(
-        (side) => props.game[`${side}_ms`] === 0
-      ) ?? 'white'
-    );
-  return (
-    <Switch>
-      <Match when={props.game.reason === 'participant withdrew'}>
-        <Trans>A player left the round.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'resignation'}>
-        <Trans>By resignation.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'timeout'}>
-        <Trans>{flagged()} ran out of time.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'timeout vs insufficient material'}>
-        {presentation(props.game.fen).timeoutDrawDescription?.(
-          multiplayerSides(props.game).find(
-            (side) => props.game[`${side}_ms`] === 0
-          ) ?? 'white'
-        )}
-      </Match>
-      <Match when={props.game.reason === 'agreement'}>
-        <Trans>Drawn by agreement.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'abort'}>
-        <Trans>Nobody won; the game was stopped before it was under way.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'first move missed'}>
-        <Trans>The first move wasn't made in time.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'setup missed'}>
-        <Trans>Private setup wasn't finished in time.</Trans>
-      </Match>
-      <Match when={props.game.reason === 'account deletion'}>
-        <Trans>An account was deleted.</Trans>
-      </Match>
-      <Match when={props.game.reason !== null}>
-        {presentation(props.game.fen).endingDescription(
-          props.game.reason ?? ''
-        )}
-      </Match>
-    </Switch>
-  );
-}
-
-function RatingChange(props: { readonly match: StatusProps }): JSX.Element {
-  const diff = () =>
-    props.match.game[`${ownSide(props.match)}_rating_diff`] ?? null;
-  const nextRating = (): number | null => {
-    const delta = diff();
-    if (delta === null) return null;
-    const prior = Number.parseInt(
-      props.match.game[`${ownSide(props.match)}_rating`] ?? '',
-      10
-    );
-    return Number.isFinite(prior) ? prior + delta : null;
-  };
-  return (
-    <Show when={props.match.viewer.participant && diff() !== null}>
-      <Status
-        subject="result"
-        meaning={
-          (diff() ?? 0) > 0
-            ? 'success'
-            : (diff() ?? 0) < 0
-              ? 'destructive'
-              : 'neutral'
-        }
-        label={
-          <Show
-            when={(diff() ?? 0) !== 0}
-            fallback={
-              <Trans>
-                <Supplement purpose="description">Your </Supplement>Rating
-                unchanged
-                <Supplement purpose="description">.</Supplement>
-              </Trans>
-            }
-          >
-            <Trans>
-              <Supplement purpose="description">Your </Supplement>Rating
-              <Supplement purpose="description"> changed by</Supplement>{' '}
-              {(diff() ?? 0) > 0 ? '+' : ''}
-              {diff() ?? 0}
-              <Show when={nextRating() !== null}> ({nextRating()})</Show>
-              <Supplement purpose="description">.</Supplement>
-            </Trans>
-          </Show>
-        }
-        dataSet={{ testid: 'multiplayer-rating-change' }}
-      />
-    </Show>
-  );
-}
-
 function drawStatusOf(props: StatusProps) {
   return multiplayerOfferStatus({
     game: props.game,
@@ -511,6 +423,7 @@ function drawStatusOf(props: StatusProps) {
     actorId: props.viewer.myId,
     offerBy: props.game.draw_offer_by,
     votes: props.game.draw_votes,
+    people: stayedPeople(props.game),
   });
 }
 
@@ -590,9 +503,33 @@ function RematchOfferWords(props: {
   );
 }
 
+const opponentGone = (props: StatusProps): boolean =>
+  props.game.outcome === 'ongoing' && (props.opponent ?? 'here') !== 'here';
+
+function AwayWords(props: { readonly match: StatusProps }): JSX.Element {
+  return (
+    <Show when={opponentGone(props.match)}>
+      <Show
+        when={props.match.opponent === 'claimable'}
+        fallback={
+          <Trans>
+            {props.match.viewer.opponentName} is away. After a minute you may
+            claim the win.
+          </Trans>
+        }
+      >
+        <Trans>
+          {props.match.viewer.opponentName} is away. You may claim the win.
+        </Trans>
+      </Show>{' '}
+    </Show>
+  );
+}
+
 function Offers(props: { readonly match: StatusProps }): JSX.Element {
   return (
     <>
+      <AwayWords match={props.match} />
       <DrawOfferWords match={props.match} />
       <RematchOfferWords match={props.match} />
     </>
@@ -609,25 +546,24 @@ export function MultiplayerStatusDetail(
   return (
     <>
       <Show when={props.game.outcome !== 'ongoing'}>
-        <Reason game={props.game} />{' '}
+        <MultiplayerResultReason game={props.game} />{' '}
+        <Show when={seatLeft(props) && props.game.outcome !== 'aborted'}>
+          <Trans>You left before the end, so it counts as a loss.</Trans>{' '}
+        </Show>
       </Show>
       <Offers match={props} />
       <Show when={props.withoutRating !== true}>
-        <RatingChange match={props} />
+        <MultiplayerRatingChange game={props.game} viewer={props.viewer} />
       </Show>
     </>
   );
-}
-
-/** What the game did to the person's rating, as its own badge. */
-export function MultiplayerRatingChange(props: StatusProps): JSX.Element {
-  return <RatingChange match={props} />;
 }
 
 export function multiplayerStatusHasDetail(props: StatusProps): boolean {
   const game = props.game;
   if (game.outcome !== 'ongoing') return true;
   if (!props.viewer.participant) return false;
+  if (opponentGone(props)) return true;
   const draw = drawStatusOf(props).state;
   const rematch = rematchStatusOf(props).state;
   return (
@@ -651,7 +587,8 @@ const ownClockLow = (props: StatusProps): boolean =>
 function nextActor(props: StatusProps): NextActor {
   if (props.game.outcome !== 'ongoing' || !props.viewer.participant)
     return 'none';
-  if (props.game.turn === props.viewer.myId) return 'viewer';
+  if (props.game.turn === props.viewer.myId && !seatLeft(props))
+    return 'viewer';
   return awaitingFirstMoves(props) ? 'none' : 'opponent';
 }
 
@@ -711,6 +648,7 @@ function createTitleWords(props: StatusProps): () => string {
       props.winnerName,
       props.viewer.participant ? props.viewer.opponentName : '',
       props.lowOnTime?.side ?? '',
+      String(seatLeft(props)),
     ].join('|')
   );
 }
@@ -777,6 +715,7 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
             winnerName={props.winnerName}
             lowOnTime={props.lowOnTime}
             boardLine={props.boardLine}
+            opponent={props.opponent}
           />
         ) : undefined
       }

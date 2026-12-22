@@ -57,3 +57,21 @@ test('a live result the durable game lacks is settled now, not at the next sweep
     )
   ).toBeNull();
 });
+
+test('a game from before turns had a time asks the server to start one', () => {
+  const now = 1_717_200_000_000;
+  const cards = { ...liveGame('ongoing'), turn: 'bob' };
+  expect(multiplayerSettleDue(cards, cards, now)).toBeNull();
+  expect(multiplayerSettleDue(cards, cards, now, true)).toBe('live-match');
+  const timed = {
+    ...cards,
+    turn_due_ms: now + 1_000,
+    turn_due_revision: cards.revision,
+  };
+  expect(multiplayerSettleDue(timed, timed, now, true)).toBeNull();
+  expect(multiplayerSettleDue(timed, timed, now + 1_000, true)).toBe(
+    'live-match'
+  );
+  const paused = { ...cards, paused_at_ms: now };
+  expect(multiplayerSettleDue(paused, paused, now, true)).toBeNull();
+});

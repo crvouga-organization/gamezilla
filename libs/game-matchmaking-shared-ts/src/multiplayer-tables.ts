@@ -38,6 +38,10 @@ export const multiplayerGames = defineTable({
     red_rating_diff: 'integer',
     blue_rating_diff: 'integer',
     setup_ready: 'text',
+    turn_due_ms: 'integer',
+    turn_due_revision: 'integer',
+    stand_ins: 'text',
+    stakes: 'text',
   },
   uniqueIndexes: ['match_id'],
   indexes: ['white_id', 'black_id', 'red_id', 'blue_id'],
@@ -53,6 +57,7 @@ export const multiplayerRatings = defineTable({
     rating_deviation: 'integer',
     volatility_micros: 'integer',
     games: 'integer',
+    casual_games: 'integer',
   },
   uniqueIndexes: [['owner_id', 'speed']],
 });
@@ -77,6 +82,7 @@ export const opponentSearches = defineTable({
     observed_at_ms: 'integer',
     formulas: 'json',
     time_control: 'text',
+    stakes: 'text',
   },
   uniqueIndexes: ['owner_id'],
 });

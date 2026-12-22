@@ -1,6 +1,7 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
+import { PLAY_STAKES, stakesOf } from './game-state';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
 import { beginOpponentSearch, readSearchGates } from './opponent-search';
 
@@ -13,6 +14,7 @@ export const findNewOpponentMutation = defineMutation({
     spaceControl: multiplayerSpaceControl.optional(),
     requestId: z.string().min(1),
     gameId: z.string().min(1),
+    stakes: z.enum(PLAY_STAKES).optional(),
   }),
   async run(ctx, args) {
     const [game, gates] = await Promise.all([
@@ -27,6 +29,7 @@ export const findNewOpponentMutation = defineMutation({
       {
         requestId: args.requestId,
         timeControl: game.time_control ?? '',
+        stakes: args.stakes ?? stakesOf(game),
         spaceId: args.spaceId,
         spaceControl: args.spaceControl,
       },

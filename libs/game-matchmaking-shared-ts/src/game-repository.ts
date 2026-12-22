@@ -8,11 +8,12 @@ import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
-import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { MULTIPLAYER_GAME_COLUMNS, standInSides } from './game-state';
+import { computerPlays, stayedPeople } from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
-import { multiplayerPeople } from './multiplayer-roster';
+import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { rateFinishedGame } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
@@ -23,6 +24,11 @@ export type MultiplayerOwnerFacts = {
   readonly unfinished: number;
   readonly colourBalance: number;
 };
+
+type SeatedGame = Pick<
+  MultiplayerGame,
+  'white_id' | 'black_id' | 'red_id' | 'blue_id' | 'stand_ins'
+>;
 
 type MultiplayerCommandReceipt = {
   readonly game_id: string;
@@ -77,6 +83,7 @@ function updateGameRow(
       red_ms = ${game.red_ms ?? null}, blue_ms = ${game.blue_ms ?? null},
       red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
+      turn_due_ms = ${game.turn_due_ms ?? null}, turn_due_revision = ${game.turn_due_revision ?? null}, stand_ins = ${game.stand_ins ?? null},
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
 }
 
@@ -91,17 +98,18 @@ export class MultiplayerGameRepository {
   constructor(private readonly tx: SqlTx) {}
 
   async unfinishedCount(ownerId: string): Promise<number> {
-    const rows = await this.tx.query(sql<{
-      id: string;
-    }>`SELECT id FROM chess_multiplayer_games
+    const rows = await this.tx.query(sql<SeatedGame>`
+      SELECT white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
       WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId}) AND outcome = 'ongoing' AND deleted_at IS NULL`);
-    return rows.length;
+    return rows.filter((row) => !computerPlays(row, ownerId)).length;
   }
 
   async searchLimits(ownerId: string) {
     const rows = await this.tx.query(begunGamesSql(ownerId));
     return {
-      unfinished: rows.filter((row) => row.outcome === 'ongoing').length,
+      unfinished: rows.filter(
+        (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
+      ).length,
       startedAt: rows.map((row) => row.created_at),
     };
   }
@@ -119,14 +127,10 @@ export class MultiplayerGameRepository {
     );
     if (facts.size === 0) return facts;
     const owners: readonly string[] = [...facts.keys()];
-    const rows = await this.tx.query(sql<{
-      white_id: string;
-      black_id: string;
-      red_id: string | null;
-      blue_id: string | null;
-      outcome: string;
-    }>`
-      SELECT white_id, black_id, red_id, blue_id, outcome FROM chess_multiplayer_games
+    const rows = await this.tx.query(sql<
+      SeatedGame & { readonly outcome: string }
+    >`
+      SELECT white_id, black_id, red_id, blue_id, stand_ins, outcome FROM chess_multiplayer_games
       WHERE (white_id IN (${join(owners)}) OR black_id IN (${join(owners)})
         OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND deleted_at IS NULL
       ORDER BY updated_at DESC, id DESC
@@ -139,7 +143,8 @@ export class MultiplayerGameRepository {
           )
         )
           continue;
-        if (row.outcome === 'ongoing') fact.unfinished += 1;
+        if (row.outcome === 'ongoing' && !computerPlays(row, ownerId))
+          fact.unfinished += 1;
         if (['white', 'black', 'draw'].includes(row.outcome))
           fact.colourBalance += pairColourBalance(row, ownerId);
       }
@@ -202,16 +207,17 @@ export class MultiplayerGameRepository {
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
+    const decided = { ...after, stakes: before.stakes ?? null };
     const game =
       server && ended
         ? await rateFinishedGame(
             this.tx,
-            stopMultiplayerClock(before, after, nowMs),
+            stopMultiplayerClock(before, decided, nowMs),
             nowMs
           )
         : ended
-          ? stopMultiplayerClock(before, after, nowMs)
-          : after;
+          ? stopMultiplayerClock(before, decided, nowMs)
+          : decided;
     const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
     if (!server) {
       await written;
@@ -264,13 +270,7 @@ export class MultiplayerGameRepository {
           ? {}
           : { synthetic: options.synthetic }),
       }),
-      options.ended
-        ? changeAvailabilities(this.tx, {
-            ownerIds: multiplayerPeople(game),
-            available: true,
-            nowMs,
-          })
-        : Promise.resolve(),
+      this.freePeople(before, game, nowMs, options.ended),
       scheduleMultiplayerDeadline(this.tx, game, nowMs),
       scheduleMultiplayerNotices(
         this.tx,
@@ -279,6 +279,30 @@ export class MultiplayerGameRepository {
         options.serverNow
       ),
     ]);
+  }
+
+  private async freePeople(
+    before: MultiplayerGame,
+    game: MultiplayerGame,
+    nowMs: number,
+    ended: boolean
+  ): Promise<void> {
+    const was = standInSides(before);
+    const now = standInSides(game);
+    const left = now.filter((side) => !was.includes(side));
+    const returned = was.filter((side) => !now.includes(side));
+    await changeAvailabilities(this.tx, {
+      ownerIds: ended
+        ? stayedPeople(before)
+        : left.map((side) => multiplayerOwner(game, side)),
+      available: true,
+      nowMs,
+    });
+    await changeAvailabilities(this.tx, {
+      ownerIds: returned.map((side) => multiplayerOwner(game, side)),
+      available: false,
+      nowMs,
+    });
   }
 
   async readReceipt(

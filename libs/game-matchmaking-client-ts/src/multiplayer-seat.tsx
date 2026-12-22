@@ -5,6 +5,7 @@ import type {
 import {
   awaitingSetups,
   setupReadySides,
+  standInSides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { AccountAutomationLabel } from '@libs/profile-client-ts/account-automation-label';
@@ -23,7 +24,7 @@ import {
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { MultiplayerClock } from './multiplayer-clocks';
+import { SeatClock } from './multiplayer-clocks';
 
 export type MultiplayerViewer = {
   readonly myId: string;
@@ -173,6 +174,14 @@ function SeatTags(
       >
         {(fact) => <Status meaning="neutral" label={fact} />}
       </For>
+      <Show when={standInSides(props.match.game).includes(props.match.side)}>
+        <Status
+          subject="seat-event"
+          meaning="warning"
+          label={<Trans>Stand-in bot</Trans>}
+          dataSet={{ testid: `multiplayer-seat-${props.match.side}-stand-in` }}
+        />
+      </Show>
     </>
   );
 }
@@ -244,15 +253,11 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
       participation={seatState(frame(), props.position, props.side)}
       facts={<SeatTags match={props} profileId={profileId()} />}
       time={
-        <Show
-          when={props.game.white_ms !== null && props.game.black_ms !== null}
-        >
-          <MultiplayerClock
-            game={props.game}
-            side={props.side}
-            disconnected={props.connected === false}
-          />
-        </Show>
+        <SeatClock
+          game={props.game}
+          side={props.side}
+          disconnected={props.connected === false}
+        />
       }
       testId={seatTestId(props)}
       side={props.side}

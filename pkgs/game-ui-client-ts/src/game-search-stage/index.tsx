@@ -200,15 +200,20 @@ export function GameSearchFallbackBoard(props: {
   );
 }
 
-/** Wraps a game's initial board inert behind the searching loading overlay. */
+/**
+ * Wraps the board of a search: a game's initial board, inert behind the
+ * searching overlay, or a live one to practice on in the same place.
+ */
 export function GameSearchPreviewBoard(props: {
+  readonly live?: boolean | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <div
       class={styles['previewBoard']}
-      inert
-      aria-hidden="true"
+      inert={props.live !== true}
+      aria-hidden={props.live === true ? undefined : 'true'}
+      data-live={String(props.live === true)}
       data-game-slot="search-board-preview"
     >
       {props.children}

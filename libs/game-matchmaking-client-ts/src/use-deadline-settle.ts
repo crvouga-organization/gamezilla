@@ -115,6 +115,7 @@ export function useDeadlineSettle(args: {
   readonly game: Accessor<MultiplayerGame | null>;
   readonly stored: Accessor<MultiplayerGame | null>;
   readonly online: Accessor<boolean>;
+  readonly turnLimited?: Accessor<boolean>;
   readonly settle: (gameId: string) => Promise<void>;
   readonly refresh: () => Promise<void>;
 }): void {
@@ -125,7 +126,12 @@ export function useDeadlineSettle(args: {
     (now) => {
       resume();
       return args.online()
-        ? multiplayerSettleDue(args.game(), args.stored(), now)
+        ? multiplayerSettleDue(
+            args.game(),
+            args.stored(),
+            now,
+            args.turnLimited?.()
+          )
         : null;
     },
     (value) => {

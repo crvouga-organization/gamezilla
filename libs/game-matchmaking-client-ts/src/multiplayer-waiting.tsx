@@ -1,5 +1,7 @@
 import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import type { PracticeStanding } from '@libs/game-matchmaking-shared-ts/waiting-practice';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {
@@ -16,6 +18,11 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
+import {
+  SLOW_SEARCH_SECONDS,
+  type WaitingCrowd,
+  WaitingLine,
+} from './waiting-help-view';
 
 export type MultiplayerSearchStats = MatchmakingStatsResult;
 
@@ -26,6 +33,7 @@ export type MultiplayerSearchView = {
   readonly gameId: string;
   readonly goal?: string | undefined;
   readonly timeControl: string | null;
+  readonly stakes?: PlayStakes | undefined;
   readonly seconds: number;
   readonly rating?: string | undefined;
   readonly range?: OpponentSearchRange | undefined;
@@ -337,15 +345,23 @@ export function searchStatItems(
 
 /**
  * What happens next, under the wait: the game opens on this screen by
- * itself, and nothing ends the search but the person or a match.
+ * itself, and nothing ends the search but the person or a match. Once the
+ * wait is long it says why instead.
  */
 export function MultiplayerSearchOutlook(props: {
-  readonly players: number;
+  readonly search: MultiplayerSearchView;
+  readonly crowd: WaitingCrowd | null;
+  readonly practice: PracticeStanding | null;
 }): JSX.Element {
   return (
-    <Narrative purpose="guidance" testId="multiplayer-waiting-outlook">
+    <WaitingLine
+      slow={props.search.seconds >= SLOW_SEARCH_SECONDS}
+      players={props.search.players}
+      crowd={props.crowd}
+      practice={props.practice}
+    >
       <Show
-        when={props.players > 2}
+        when={props.search.players > 2}
         fallback={
           <Trans>
             The game starts here as soon as an opponent is found. The search
@@ -358,7 +374,7 @@ export function MultiplayerSearchOutlook(props: {
           waits until you stop it.
         </Trans>
       </Show>
-    </Narrative>
+    </WaitingLine>
   );
 }
 

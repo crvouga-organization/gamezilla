@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 
 type MultiplayerMoveShown = {
@@ -34,6 +35,9 @@ export type MultiplayerGameView = {
   readonly target?: string | undefined;
   readonly players: number;
   readonly leave: MultiplayerConfirm | null;
+  readonly seat: 'plain' | 'kept' | 'left';
+  readonly stakes?: PlayStakes | undefined;
+  readonly opponent: 'here' | 'away' | 'claimable';
   readonly draw: MultiplayerOffer;
   readonly drawVotes?: MultiplayerOfferVotes | undefined;
   readonly rematch: MultiplayerOffer;
@@ -45,6 +49,8 @@ export type MultiplayerGameView = {
 };
 
 export type MultiplayerGameCommands = {
+  readonly takeSeatBack: () => Promise<void>;
+  readonly claimWin: () => Promise<void>;
   readonly offerDraw: () => Promise<void>;
   readonly acceptDraw: () => Promise<void>;
   readonly declineDraw: () => Promise<void>;

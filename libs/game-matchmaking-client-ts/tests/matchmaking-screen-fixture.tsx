@@ -8,6 +8,7 @@ import type {
   MultiplayerGameView,
 } from '@libs/game-matchmaking-client-ts/multiplayer-game-view';
 import type { MultiplayerStage } from '@libs/game-matchmaking-client-ts/use-multiplayer-stage';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -24,6 +25,8 @@ const accepted = () => mock(() => Promise.resolve());
 export const GAME: MultiplayerGameView = {
   players: 2,
   leave: 'resign',
+  seat: 'plain',
+  opponent: 'here',
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
@@ -57,6 +60,8 @@ function commands(): MultiplayerGameCommands {
     acceptRematch: accepted(),
     declineRematch: accepted(),
     newOpponent: accepted(),
+    takeSeatBack: accepted(),
+    claimWin: accepted(),
     ask: mock(() => undefined),
     flip: mock(() => undefined),
     chooseMove: mock(() => undefined),
@@ -78,6 +83,7 @@ function base(): Omit<MatchmakingScreenViewProps, 'stage'> {
     online: true,
     find: { players: 2, timed: false, timeControl: '5+0' },
     onChooseTimeControl: mock(() => undefined),
+    onChooseStakes: mock(() => undefined),
     onFind: accepted(),
     search: {
       players: 2,
@@ -124,6 +130,8 @@ function Screen(props: {
   readonly stage: MultiplayerStage;
   readonly chosen: string | null;
   readonly setChosen: (value: string) => void;
+  readonly stakes: PlayStakes | null;
+  readonly setStakes: (value: PlayStakes) => void;
 }): JSX.Element {
   return (
     <MatchmakingScreenView
@@ -141,6 +149,8 @@ function Screen(props: {
       search={props.screen.search}
       searchBoard={props.screen.searchBoard}
       searchStats={props.screen.searchStats}
+      waitingHelp={props.screen.waitingHelp}
+      waitingCrowd={props.screen.waitingCrowd}
       onStop={props.screen.onStop}
       you={props.screen.you}
       ratings={props.screen.ratings}
@@ -156,8 +166,10 @@ function Screen(props: {
       find={{
         ...props.screen.find,
         timeControl: props.chosen ?? props.screen.find.timeControl,
+        stakes: props.stakes ?? props.screen.find.stakes,
       }}
       onChooseTimeControl={props.setChosen}
+      onChooseStakes={props.setStakes}
       board={fixtureBoard}
       status={<Observation testId="slot-status">status</Observation>}
       setup={{
@@ -179,6 +191,7 @@ export function mountScreen(options: {
   const [stage, setStage] = createSignal(options.stage);
   const [props, setProps] = createSignal({ ...base(), ...options.props });
   const [chosen, setChosen] = createSignal<string | null>(null);
+  const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: options.width ?? 390, height: 900 }}>
@@ -187,6 +200,8 @@ export function mountScreen(options: {
           stage={stage()}
           chosen={chosen()}
           setChosen={setChosen}
+          stakes={stakes()}
+          setStakes={setStakes}
         />
       </TaskContext>
     </ClockProvider>

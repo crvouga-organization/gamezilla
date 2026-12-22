@@ -140,6 +140,7 @@ async function startRematch(
       id: rematchIdForGame(game.id),
       ...rotatedSeatOwners(game, seats),
       timeControl: game.time_control ?? '',
+      stakes: game.stakes ?? null,
       rematchOf: game.id,
       nowMs,
       ...(ctx.env.serverNow === undefined

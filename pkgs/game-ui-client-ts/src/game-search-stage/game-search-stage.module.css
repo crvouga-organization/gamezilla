@@ -101,6 +101,9 @@
 .previewBoard {
   width: 100%;
   min-width: 0;
+}
+
+.previewBoard[data-live="false"] {
   pointer-events: none;
   user-select: none;
   filter: saturate(0.75);

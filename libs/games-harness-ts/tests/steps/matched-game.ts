@@ -2,6 +2,7 @@ import {
   abortedByFirst,
   acceptedMoves,
   drawnByAgreement,
+  type Pairing,
   pairMatchedGame,
   pairOf,
   refusal,
@@ -51,13 +52,15 @@ export async function pairedAt(
   w: HarnessWorld,
   first: string,
   second: string,
-  clock?: string
+  clock?: string,
+  stakes?: Pairing['stakes']
 ) {
   const game = await pairMatchedGame(w, {
     people: readyPeople,
     first,
     second,
     timeControl: timeControlFor(w, clock),
+    stakes,
   });
   for (const actor of [first, second])
     await w.s.apply(openFindingAnOpponent, actor, gameOf(w).shared.id);

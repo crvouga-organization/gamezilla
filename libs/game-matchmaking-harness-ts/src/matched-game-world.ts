@@ -1,7 +1,10 @@
 import { expect } from 'bun:test';
 import { isDeepStrictEqual } from 'node:util';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type {
+  MultiplayerGame,
+  PlayStakes,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { playerIdOf } from '@libs/harness-ts/identity';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
@@ -32,6 +35,7 @@ export type Pairing = {
   readonly first: string;
   readonly second: string;
   readonly timeControl: string;
+  readonly stakes?: readonly [PlayStakes, PlayStakes] | undefined;
 };
 
 export function inMatchedGame(w: HarnessWorld): boolean {
@@ -78,9 +82,22 @@ export async function searchFor(
 export async function pairMatchedGame(w: HarnessWorld, pairing: Pairing) {
   const { first, second, timeControl } = pairing;
   await pairing.people(w, [first, second]);
-  await w.s.apply(givenOpponentSearch, first, timeControl);
+  const [firstStakes, secondStakes] = pairing.stakes ?? [];
+  await w.s.apply(
+    givenOpponentSearch,
+    first,
+    timeControl,
+    undefined,
+    firstStakes
+  );
   await w.s.advanceTime(1);
-  await w.s.apply(givenOpponentSearch, second, timeControl);
+  await w.s.apply(
+    givenOpponentSearch,
+    second,
+    timeControl,
+    undefined,
+    secondStakes
+  );
   await w.s.apply(awaitGameMatch, first, second, true);
   await w.s.until((s) => multiplayerGameCaughtUp(s, first));
   await sameBoards(w, first, second);

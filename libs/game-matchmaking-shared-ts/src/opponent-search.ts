@@ -4,6 +4,7 @@ import {
   OPPONENT_RATING_KEY,
   OPPONENT_SEARCH_FORMULAS,
   OPPONENT_SEARCH_SCHEMA,
+  OPPONENT_STAKES_KEY,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
   opponentPoolSignature,
@@ -27,7 +28,7 @@ import {
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
-import type { MultiplayerGame } from './game-state';
+import type { MultiplayerGame, PlayStakes } from './game-state';
 import type { MatchChoice } from './match-choice';
 import { offeredMatchChoices } from './match-choice';
 import {
@@ -51,6 +52,7 @@ import { searchRating } from './synthetic-search-rating';
 type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
   readonly timeControl: string;
+  readonly stakes?: PlayStakes | undefined;
   readonly spaceId: string;
 };
 
@@ -104,13 +106,16 @@ async function searchedRatingFor(
 function searchData(
   control: MatchChoice,
   rules: TurnGames,
-  searchedRating: number
+  asked: { readonly rating: number; readonly stakes: PlayStakes }
 ) {
   return asKeywordRecord(
     {
       [OPPONENT_POOL_KEY]: opponentPool(control.id, rules),
-      [OPPONENT_RATING_KEY]: searchedRating,
+      [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
+      ...(asked.stakes === 'casual'
+        ? { [OPPONENT_STAKES_KEY]: asked.stakes }
+        : {}),
     },
     'opponent search'
   );
@@ -147,7 +152,10 @@ async function queueSearch(
   }).begin({
     ownerId: ctx.env.actorId,
     requestId: input.requestId,
-    data: searchData(control, rules, searchedRating),
+    data: searchData(control, rules, {
+      rating: searchedRating,
+      stakes: input.stakes ?? 'rated',
+    }),
     formulas: OPPONENT_SEARCH_FORMULAS,
     groupSize: gameSides(rules.forControl(control.id)).length,
   });
@@ -274,6 +282,7 @@ export async function beginOpponentSearch(
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,
           timeControl: control.id,
+          stakes: input.stakes ?? 'rated',
         }),
     new Outbox(ctx).send({
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,

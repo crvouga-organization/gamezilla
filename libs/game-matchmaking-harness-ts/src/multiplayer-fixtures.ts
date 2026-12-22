@@ -1,6 +1,7 @@
 import { OPPONENT_SEARCH_RADIUS } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { scheduleMultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
@@ -18,21 +19,27 @@ import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 
 export const givenOpponentSearch = scenarioAction<
-  [actor: string, timeControl: string, requestId?: string]
+  [actor: string, timeControl: string, requestId?: string, stakes?: PlayStakes]
 >({
   name: 'givenOpponentSearch',
   act: async (
     s,
     actor: string,
     timeControl: string,
-    requestId = s.session.ports.createId()
+    requestId = s.session.ports.createId(),
+    stakes?: PlayStakes
   ) => {
     await holdOpponentPool(s);
     const spaceId = await multiplayerSpaceId(s, actor);
     return multiplayerFixture(s, actor, async (tx, env) => {
       await findOpponentMutation.run(
         { tx, env },
-        { requestId, timeControl, spaceId: spaceId ?? 'no-space' }
+        {
+          requestId,
+          timeControl,
+          stakes,
+          spaceId: spaceId ?? 'no-space',
+        }
       );
       return [env.actorId];
     });

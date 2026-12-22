@@ -1,5 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerLinkRoute } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import {
   multiplayerOwner,
@@ -44,8 +45,13 @@ export type UnfinishedGame =
       readonly gameId: string;
       readonly daily: DailyMatchPreview | null;
       readonly live?: LiveMatchPreview | undefined;
+      readonly seatLeft?: boolean;
       readonly href: string;
     };
+
+export function holdsBack(game: UnfinishedGame | null): boolean {
+  return game !== null && !(game.kind === 'matched' && game.seatLeft === true);
+}
 
 type SeatRow = { readonly space_id: string };
 type MatchedRow = Pick<
@@ -58,6 +64,7 @@ type MatchedRow = Pick<
   | 'black_id'
   | 'red_id'
   | 'blue_id'
+  | 'stand_ins'
 >;
 
 type DailyContext = {
@@ -131,7 +138,7 @@ function useSeatRows(myId: Accessor<string>) {
 function useMatchedRows(myId: Accessor<string>) {
   const matched = createQuery(
     () => sql<MatchedRow>`
-      SELECT g.fen, g.pgn, g.time_control, g.turn, g.white_id, g.black_id, g.red_id, g.blue_id FROM chess_multiplayer_games AS g
+      SELECT g.fen, g.pgn, g.time_control, g.turn, g.white_id, g.black_id, g.red_id, g.blue_id, g.stand_ins FROM chess_multiplayer_games AS g
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       WHERE p.owner_id = ${myId()} AND p.deleted_at IS NULL
         AND g.deleted_at IS NULL AND g.outcome = ${'ongoing'}
@@ -163,6 +170,7 @@ function matchedGame(row: MatchedRow, context: DailyContext): UnfinishedGame {
     gameId,
     daily: dailyPreview(row, context),
     live: livePreview(row, context),
+    seatLeft: computerPlays(row, context.me),
     href: multiplayerLinkRoute(gameId),
   };
 }

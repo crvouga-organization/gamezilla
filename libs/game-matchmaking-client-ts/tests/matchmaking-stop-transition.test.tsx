@@ -27,6 +27,8 @@ const NOOP_COMMANDS: MatchmakingScreenViewProps['commands'] = {
   acceptRematch: noopAsync,
   declineRematch: noopAsync,
   newOpponent: noopAsync,
+  takeSeatBack: noopAsync,
+  claimWin: noopAsync,
   ask: () => undefined,
   flip: () => undefined,
   chooseMove: () => undefined,
@@ -51,6 +53,7 @@ function makeStopTransitionProps(
     online: true,
     find: { players: 2, timed: false, timeControl: '5+0' },
     onChooseTimeControl: () => undefined,
+    onChooseStakes: () => undefined,
     onFind: noopAsync,
     get search() {
       return searching()

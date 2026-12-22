@@ -20,9 +20,10 @@ export type MultiplayerRatingView = {
   readonly pool: MultiplayerRatingPool | 'game';
   readonly rating: number;
   readonly games: number;
+  readonly casualGames?: number | undefined;
 };
 
-const NEW_RATING = { rating: 1500, games: 0 };
+const NEW_RATING = { rating: 1500, games: 0, casual_games: 0 };
 
 export function useMultiplayerRatings(
   gameId: Accessor<string>,
@@ -39,7 +40,12 @@ export function useMultiplayerRatings(
         rows().find(
           (candidate) => candidate.speed === gameSpeed(prefix, pool)
         ) ?? NEW_RATING;
-      return { pool, rating: row.rating, games: row.games };
+      return {
+        pool,
+        rating: row.rating,
+        games: row.games,
+        casualGames: row.casual_games ?? 0,
+      };
     });
   });
 }

@@ -2,7 +2,7 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
-import { GameFact, GameFacts } from './game-facts/index';
+import { MatchTerms } from './game-facts/index';
 import { GameScreen, playPolicy } from './game-screen/index';
 import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
@@ -87,6 +87,8 @@ type Play =
       name: JSX.Element;
       clock: string | undefined;
       target: string | undefined;
+      /** Whether the match moves ratings; rated unless it says otherwise. */
+      stakes?: 'casual' | 'rated' | undefined;
     }
   | { activity: 'study'; name: JSX.Element; finish: () => void }
   | { activity: 'practice'; startMove: number; review: () => void };
@@ -125,23 +127,11 @@ function playSource(req: Play) {
 function factsFor(request: Play): JSX.Element {
   if (request.activity === 'match')
     return (
-      <GameFacts>
-        <GameFact label={<Trans>Rated</Trans>} />
-        <Show
-          when={request.clock}
-          fallback={
-            <Show when={request.target}>
-              {(target) => (
-                <GameFact label={target()} testId="multiplayer-target" />
-              )}
-            </Show>
-          }
-        >
-          {(clock) => (
-            <GameFact label={clock()} testId="multiplayer-time-control" />
-          )}
-        </Show>
-      </GameFacts>
+      <MatchTerms
+        clock={request.clock}
+        target={request.target}
+        stakes={request.stakes}
+      />
     );
   return 'facts' in request ? request.facts : undefined;
 }

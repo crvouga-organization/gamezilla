@@ -12,6 +12,7 @@ import {
   resignGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
+import { claimWin, type MatchPresence } from './match-presence';
 import type { MatchRoomGame } from './match-room';
 import { multiplayerHandsRules } from './multiplayer-hands';
 import { multiplayerSideOf } from './multiplayer-roster';
@@ -22,6 +23,7 @@ const simpleKinds = z.enum([
   'offer-draw',
   'accept-draw',
   'decline-draw',
+  'claim-win',
   'sync',
 ]);
 const simpleDecision = z.object({ kind: simpleKinds });
@@ -72,6 +74,7 @@ export function decideMatchIntent(
     readonly started: boolean;
     readonly nowMs: number;
     readonly rules: TurnGames;
+    readonly presence?: MatchPresence;
   }
 ): MultiplayerGame {
   requireIntentParticipant(game, intent);
@@ -98,6 +101,11 @@ export function decideMatchIntent(
       return acceptDraw(game, intent.actorId);
     case 'decline-draw':
       return declineDraw(game, intent.actorId);
+    case 'claim-win':
+      return claimWin(game, intent.actorId, {
+        presence: context.presence ?? {},
+        nowMs: context.nowMs,
+      });
     case 'sync':
       return game;
   }
@@ -132,6 +140,10 @@ export function multiplayerGameFromRoom(game: MatchRoomGame): MultiplayerGame {
     draw_votes: nullIfAbsent(game.draw_votes),
     rematch_votes: nullIfAbsent(game.rematch_votes),
     setup_ready: nullIfAbsent(game.setup_ready),
+    turn_due_ms: nullIfAbsent(game.turn_due_ms),
+    turn_due_revision: nullIfAbsent(game.turn_due_revision),
+    stand_ins: nullIfAbsent(game.stand_ins),
+    stakes: nullIfAbsent(game.stakes),
   };
 }
 

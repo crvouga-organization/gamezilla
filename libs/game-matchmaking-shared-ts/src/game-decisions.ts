@@ -7,6 +7,7 @@ import {
   otherPerson,
   requireUnfinished,
 } from './game-state';
+import { stayedPeople } from './match-turn-limit';
 import {
   multiplayerPeople,
   multiplayerSides,
@@ -75,7 +76,7 @@ function consentToDraw(
   prior: readonly string[]
 ): MultiplayerGame {
   const votes = [...new Set([...prior, actorId])];
-  return multiplayerPeople(game).every((person) => votes.includes(person))
+  return stayedPeople(game).every((person) => votes.includes(person))
     ? drawByAgreement(game)
     : { ...game, draw_votes: JSON.stringify(votes) };
 }

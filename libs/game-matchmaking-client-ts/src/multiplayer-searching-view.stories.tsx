@@ -1,6 +1,7 @@
+import { ConnectFourStoryBoard } from '@libs/game-session-client-ts/connect-four-story-board.example';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
 import {
@@ -9,6 +10,8 @@ import {
   STORY_PARAMETERS,
   storyArgs,
 } from './matchmaking-screen-view.example';
+
+const PRACTICE = { standing: null, start: fn(), stop: fn() } as const;
 
 const meta = {
   id: 'screens-matchmaking-searching',
@@ -37,6 +40,8 @@ const meta = {
       activeGames: 9,
       typicalWaitSeconds: 18,
     },
+    waitingHelp: { practice: PRACTICE },
+    waitingCrowd: { others: 3, here: 3 },
   },
 } satisfies Meta<typeof MatchmakingScreenView>;
 export default meta;
@@ -61,7 +66,7 @@ export const Searching: Story = {
     await expect(
       canvas.getByTestId('multiplayer-waiting-outlook')
     ).toHaveTextContent(
-      'The game starts here as soon as an opponent is found.'
+      'Others are looking too, but nobody close to your rating yet.'
     );
     await expect(
       canvas.getByRole('button', { name: 'Stop searching' })
@@ -133,6 +138,74 @@ export const JustStarted: Story = {
       rating: '1623',
       range: { radius: 90, maxRadius: 400, widest: false },
     },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent(
+      'The game starts here as soon as an opponent is found.'
+    );
+  },
+};
+
+/** An empty queue says so after half a minute, in the room the line held. */
+export const NobodyElse: Story = {
+  args: { waitingCrowd: { others: 0, here: 0 } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent('Nobody else is looking for this game right now.');
+  },
+};
+
+/** What fills the wait: practice here, or the clock where others wait. */
+export const WhileYouWait: Story = {
+  args: {
+    waitingCrowd: { others: 2, here: 0 },
+    waitingHelp: {
+      practice: PRACTICE,
+      otherClock: {
+        name: '10+0',
+        searching: 2,
+        choose: fn(() => Promise.resolve()),
+      },
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-while-waiting')
+    );
+    const sheet = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(
+      await sheet.findByText('Search at 10+0 instead')
+    ).toBeVisible();
+    await expect(
+      sheet.getByText('2 players are looking there now.')
+    ).toBeVisible();
+    await expect(args.onStop).not.toHaveBeenCalled();
+  },
+};
+
+/** A practice game on the search's own board, while the search goes on. */
+export const Practicing: Story = {
+  args: {
+    waitingHelp: { practice: { ...PRACTICE, standing: 'mine' } },
+    searchBoard: {
+      board: <ConnectFourStoryBoard moves={[3, 3]} interactive />,
+      live: true,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent('Practice game: your turn. Your search goes on.');
+    await expect(
+      canvas.getByRole('button', { name: 'Stop searching' })
+    ).toBeVisible();
   },
 };
 

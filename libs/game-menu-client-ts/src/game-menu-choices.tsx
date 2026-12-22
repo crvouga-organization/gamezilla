@@ -356,7 +356,7 @@ function matchmakingChoice(offers: Offers): GameChoiceItem[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
-      title: () => <Trans>Find rated match</Trans>,
+      title: () => <Trans>Find a match</Trans>,
       status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
     },
   ];

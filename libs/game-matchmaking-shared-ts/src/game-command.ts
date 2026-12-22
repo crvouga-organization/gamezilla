@@ -29,6 +29,7 @@ import {
   isMatchIntentKind,
   type MatchDecision,
 } from './match-intent';
+import { computerPlays, matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
@@ -98,6 +99,8 @@ export type GameCommandInput = GameCommandArgs &
           | 'offer-draw'
           | 'accept-draw'
           | 'decline-draw'
+          | 'claim-win'
+          | 'take-seat-back'
           | 'settle';
       }
   );
@@ -167,6 +170,22 @@ function requireGameNotPaused(stored: MultiplayerGame): void {
     );
 }
 
+const SEATED_COMMANDS: ReadonlySet<GameCommandInput['kind']> = new Set<
+  GameCommandInput['kind']
+>(['abort', 'offer-draw', 'accept-draw', 'decline-draw']);
+
+function requireOwnSeat(
+  stored: MultiplayerGame,
+  kind: GameCommandInput['kind'],
+  actorId: string
+): void {
+  if (SEATED_COMMANDS.has(kind) && computerPlays(stored, actorId))
+    throw new MutationError(
+      'CHESS_SEAT_LEFT',
+      'A computer player is already playing your side.'
+    );
+}
+
 async function decideCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -178,6 +197,7 @@ async function decideCommand(
   }
 ): Promise<MultiplayerGame> {
   const { nowMs, rules, decide } = deciding;
+  requireOwnSeat(stored, args.kind, ctx.env.actorId);
   const kind = commandKind(args);
   if (isSimulationCommand(stored, rules, kind)) {
     const rooms = ctx.env.rooms;
@@ -239,6 +259,19 @@ async function assertDeviceControl(
   if (!result.ok) throw result.error;
 }
 
+function alreadySettled(args: {
+  readonly command: GameCommandInput;
+  readonly stored: MultiplayerGame;
+  readonly decided: MultiplayerGame;
+  readonly rules: TurnGames;
+}): boolean {
+  return (
+    args.command.kind === 'settle' &&
+    args.decided === args.stored &&
+    matchTurnLimit(args.stored, args.rules) !== null
+  );
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
@@ -249,6 +282,15 @@ async function persistGameCommand(args: {
   readonly rules: TurnGames;
 }): Promise<void> {
   const { ctx, command, repository, stored, decided, nowMs, rules } = args;
+  if (alreadySettled(args)) {
+    await repository.remember(
+      ctx.env.actorId,
+      command.requestId,
+      command.gameId,
+      command.kind
+    );
+    return;
+  }
   const ended = stored.outcome === 'ongoing' && decided.outcome !== 'ongoing';
   const turnTime =
     command.kind === 'move' && rules.turnsForPosition(stored.fen)

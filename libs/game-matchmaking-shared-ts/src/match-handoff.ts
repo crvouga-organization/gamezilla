@@ -1,5 +1,6 @@
 import {
   OPPONENT_SEARCH_RADIUS,
+  OPPONENT_STAKES_KEY,
   OPPONENT_TIME_CONTROL_KEY,
   opponentPoolSignature,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
@@ -24,6 +25,7 @@ import {
   MultiplayerGameRepository,
   type MultiplayerOwnerFacts,
 } from './game-repository';
+import { agreedStakes, type PlayStakes, stakesOf } from './game-state';
 import { offeredMatchChoices } from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
 import { projectFormedOpponentSearches } from './search-projection';
@@ -57,6 +59,15 @@ function timeControlOf(fact: MatchFormation): string {
   ];
   assert.ok(typeof control === 'string', 'a game match has a time control');
   return control;
+}
+
+function formedStakes(fact: MatchFormation): PlayStakes {
+  return agreedStakes(
+    fact.participants.map((person) => {
+      const asked = person.data[asKeyword(OPPONENT_STAKES_KEY)];
+      return stakesOf({ stakes: typeof asked === 'string' ? asked : null });
+    })
+  );
 }
 
 function colours(
@@ -160,6 +171,7 @@ async function writeAcceptedMatch(args: {
         id: fact.matchId,
         ...owners,
         timeControl,
+        stakes: formedStakes(fact),
         rematchOf: null,
         nowMs: ports.nowMs,
         ...(ports.serverNow === undefined

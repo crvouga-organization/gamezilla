@@ -14,6 +14,7 @@ import {
   saveMultiplayerHands,
 } from './multiplayer-hands';
 import { readMultiplayerSetups } from './multiplayer-setup';
+import { ownTurnBack } from './take-seat-back-mutation';
 
 export const playMultiplayerMoveMutation = defineMutation({
   name: 'playMultiplayerMove',
@@ -30,8 +31,9 @@ export const playMultiplayerMoveMutation = defineMutation({
     runGameCommand(
       ctx,
       { ...args, kind: 'move' },
-      async (game, actorId, nowMs, tx) => {
+      async (stored, actorId, nowMs, tx) => {
         const rules = requireTurnGames(ctx.env);
+        const game = await ownTurnBack(ctx, stored, nowMs);
         const [, setups, hidden] = await Promise.all([
           rules.turnsForPosition(game.fen)?.prepare?.() ?? Promise.resolve(),
           game.setup_ready === null

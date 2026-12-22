@@ -10,7 +10,10 @@ import {
   type OptimisticSearchRow,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
 import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import type {
+  MultiplayerGame,
+  PlayStakes,
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
@@ -122,7 +125,11 @@ async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
     ctx.setRawGame(makeGame({ id: 'matched-1', outcome: 'ongoing' }));
     return;
   }
-  ctx.state.search = searchRow(id, 'waiting', readTimeControl(args));
+  ctx.state.search = {
+    ...searchRow(id, 'waiting', readTimeControl(args)),
+    ...('stakes' in args &&
+      typeof args.stakes === 'string' && { stakes: args.stakes }),
+  };
   if (ctx.options.syncOnFind === true) ctx.syncLocal();
 }
 
@@ -241,8 +248,12 @@ export function createRaceHarness(options: RaceOptions) {
       commands,
       optimistic,
       calls: state.calls,
-      begin: (requestId: string, timeControl: string) =>
-        runOptimisticBegin(reads, commands, { requestId, timeControl }),
+      begin: (requestId: string, timeControl: string, stakes?: PlayStakes) =>
+        runOptimisticBegin(reads, commands, {
+          requestId,
+          timeControl,
+          stakes,
+        }),
       syncLocal,
       receive: (row: OptimisticSearchRow) => receive(ctx, row),
       search: () =>

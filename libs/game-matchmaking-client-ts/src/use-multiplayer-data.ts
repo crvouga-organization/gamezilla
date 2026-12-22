@@ -4,6 +4,7 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
@@ -34,6 +35,7 @@ export type MultiplayerSearchRow = {
   readonly match_id?: string | null;
   readonly standing: string;
   readonly time_control: string | null;
+  readonly stakes?: string | null;
   readonly joined_at_ms: number | null;
 };
 
@@ -41,6 +43,7 @@ export type MultiplayerRatingRow = {
   readonly speed: string;
   readonly rating: number;
   readonly games: number;
+  readonly casual_games?: number | null;
 };
 
 const GAME_COLUMNS = idents(
@@ -66,14 +69,14 @@ export function useMultiplayerScopeQueries(
   );
   const searches = createQuery(
     () => sql<MultiplayerSearchRow>`
-    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.joined_at_ms
+    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms
     FROM chess_opponent_searches AS c
     JOIN spaces AS s ON s.host_member_id = c.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
       AND c.deleted_at IS NULL`
   );
   const ratings = createQuery(
-    () => sql<MultiplayerRatingRow>`SELECT speed, rating, games FROM chess_multiplayer_ratings
+    () => sql<MultiplayerRatingRow>`SELECT speed, rating, games, casual_games FROM chess_multiplayer_ratings
     WHERE owner_id = ${myId()} AND deleted_at IS NULL`
   );
   return { spaces, games, searches, ratings };
@@ -217,6 +220,12 @@ export function useMultiplayerData(
       ? null
       : withRoom(row, roomGame.game());
   };
+  const heldGame = () => {
+    const current = rawGame();
+    return current?.outcome === 'ongoing' && computerPlays(current, myId())
+      ? null
+      : current;
+  };
   const rawSearch = () => searches.rows()[0] ?? null;
   useOptimisticReconcile(rawSearch, rawGame, optimistic);
   const current = () =>
@@ -225,7 +234,7 @@ export function useMultiplayerData(
     current,
     (match) => !seeksForSpace() && multiplayerSideOf(match, myId()) === null
   );
-  const search = useUnmatchedSearch(rawSearch, rawGame, optimistic);
+  const search = useUnmatchedSearch(rawSearch, heldGame, optimistic);
   return {
     gameId,
     myId,
@@ -236,6 +245,7 @@ export function useMultiplayerData(
     rawGame,
     stored: ownGame,
     room: roomGame.room,
+    presence: roomGame.presence,
     execution: () =>
       matchingMultiplayerRoomGame(ownGame(), roomGame.game())?.execution,
     search,

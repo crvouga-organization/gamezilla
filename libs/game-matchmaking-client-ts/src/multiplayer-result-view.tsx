@@ -249,6 +249,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
       stage={props.stage}
       clock={props.clock}
       target={props.target}
+      stakes={props.stakes}
       title={props.title}
     >
       <PlaySession

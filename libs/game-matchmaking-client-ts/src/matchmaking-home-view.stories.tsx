@@ -229,7 +229,30 @@ export const HowItWorks: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: /How it works/ })
     );
-    await expect(await canvas.findByText('Every match is rated')).toBeVisible();
+    await expect(
+      await canvas.findByText('Casual or rated, you choose')
+    ).toBeVisible();
+  },
+};
+
+/** What a new player sees first: casual chosen, and what that means. */
+export const Casual: Story = {
+  args: { ...TIMED, find: { ...TIMED.find, stakes: 'casual' } },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('radio', { name: 'Casual' })
+    ).toBeChecked();
+    await expect(
+      canvas.getByTestId('multiplayer-stakes-note')
+    ).toHaveTextContent('Your rating stays the same, win or lose.');
+    await userEvent.click(canvas.getByRole('radio', { name: 'Rated' }));
+    await expect(args.onChooseStakes).toHaveBeenCalledWith('rated');
+    await expect(
+      canvas.getByTestId('multiplayer-stakes-note')
+    ).toHaveTextContent(
+      'Your rating changes if your opponent also chose Rated.'
+    );
   },
 };
 

@@ -1,5 +1,6 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
+import { PLAY_STAKES } from './game-state';
 import { multiplayerSpaceControl } from './multiplayer-device-control';
 import { beginOpponentSearch } from './opponent-search';
 
@@ -12,6 +13,7 @@ export const findOpponentMutation = defineMutation({
     spaceControl: multiplayerSpaceControl.optional(),
     requestId: z.string().min(1),
     timeControl: z.string().min(1).max(32),
+    stakes: z.enum(PLAY_STAKES).optional(),
   }),
   prefetchTopics: (_args, auth) => [
     {

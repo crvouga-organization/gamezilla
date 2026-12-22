@@ -22,6 +22,22 @@ export const limitations: Readonly<Record<string, Limitation>> = {
     'deployment',
     'The production payment boundary must be audited separately. Walkthroughs use only local test payments.'
   ),
+  'games/finding-an-opponent-slow-search': needs(
+    'journey',
+    'No recording waits half a minute with an empty queue yet. The specification and the waiting stories cover each state.'
+  ),
+  'games/matched-game-away-claim': needs(
+    'journey',
+    'No recording keeps an opponent away for a whole minute yet. The specification and the live match stories cover each state.'
+  ),
+  'games/matched-game-casual': needs(
+    'journey',
+    'No recording chooses a casual game before the search yet. The specification and the result stories cover each state.'
+  ),
+  'hearts/hearts-matched-turn-limit': needs(
+    'journey',
+    'No recording leaves a matched Hearts table yet. The specification and the live match stories cover each state.'
+  ),
   'runtime/connected-services': needs(
     'deployment',
     'External service availability is an independent environment check.'

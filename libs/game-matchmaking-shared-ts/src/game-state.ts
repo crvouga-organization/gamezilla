@@ -43,7 +43,24 @@ export type MultiplayerGame = {
   readonly red_rating_diff?: number | null;
   readonly blue_rating_diff?: number | null;
   readonly setup_ready: string | null;
+  readonly turn_due_ms?: number | null;
+  readonly turn_due_revision?: number | null;
+  readonly stand_ins?: string | null;
+  readonly stakes?: string | null;
 };
+
+export const PLAY_STAKES = ['casual', 'rated'] as const;
+export type PlayStakes = (typeof PLAY_STAKES)[number];
+
+export function stakesOf(
+  of: { readonly stakes?: string | null | undefined } | null | undefined
+): PlayStakes {
+  return of?.stakes === 'casual' ? 'casual' : 'rated';
+}
+
+export function agreedStakes(asked: readonly PlayStakes[]): PlayStakes {
+  return asked.every((stakes) => stakes === 'rated') ? 'rated' : 'casual';
+}
 
 export const MULTIPLAYER_GAME_COLUMNS = [
   'id',
@@ -78,18 +95,34 @@ export const MULTIPLAYER_GAME_COLUMNS = [
   'red_rating_diff',
   'blue_rating_diff',
   'setup_ready',
+  'turn_due_ms',
+  'turn_due_revision',
+  'stand_ins',
+  'stakes',
 ] as const;
 
 export type MultiplayerSide = GameSide;
 
-export function setupReadySides(
-  game: Pick<MultiplayerGame, 'setup_ready'>
+function storedSides(
+  stored: string | null | undefined
 ): readonly MultiplayerSide[] {
-  return (game.setup_ready ?? '')
+  return (stored ?? '')
     .split(',')
     .filter((side): side is MultiplayerSide =>
       ['white', 'black', 'red', 'blue'].includes(side)
     );
+}
+
+export function setupReadySides(
+  game: Pick<MultiplayerGame, 'setup_ready'>
+): readonly MultiplayerSide[] {
+  return storedSides(game.setup_ready);
+}
+
+export function standInSides(
+  game: Pick<MultiplayerGame, 'stand_ins'>
+): readonly MultiplayerSide[] {
+  return storedSides(game.stand_ins);
 }
 
 export function awaitingSetups(

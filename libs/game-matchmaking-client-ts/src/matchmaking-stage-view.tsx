@@ -151,6 +151,55 @@ function DrawOfferedAction(props: {
   );
 }
 
+function SeatLeftActions(props: {
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
+}): JSX.Element {
+  return (
+    <Show when={props.match.game.seat === 'left'}>
+      <GameCommand
+        intent="reclaim"
+        run={props.match.commands.takeSeatBack}
+        disabled={!props.match.canCommand}
+        label={<Trans>Take back my side</Trans>}
+        dataSet={{ testid: 'multiplayer-take-seat-back' }}
+      />
+      <GameCommand
+        intent="find-opponent"
+        rematchOffered
+        run={props.match.commands.newOpponent}
+        disabled={!props.match.canCommand}
+        label={
+          <Trans>
+            <Supplement purpose="description">Find </Supplement>New players
+          </Trans>
+        }
+        dataSet={{ testid: 'multiplayer-new-opponent' }}
+      />
+    </Show>
+  );
+}
+
+function ClaimWinAction(props: {
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        props.match.game.opponent === 'claimable' &&
+        props.match.game.draw !== 'answer'
+      }
+    >
+      <GameCommand
+        intent="claim-win"
+        run={props.match.commands.claimWin}
+        disabled={!props.match.canCommand}
+        label={<Trans>Claim the win</Trans>}
+        dataSet={{ testid: 'multiplayer-claim-win' }}
+      />
+    </Show>
+  );
+}
+
 type QuickProps = {
   match: PlayProps;
   response: { more: boolean; leave: MultiplayerGameView['leave'] };
@@ -252,6 +301,8 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
       name={t`Game actions`}
       dataSet={{ answering: String(props.match.game.draw === 'answer') }}
     >
+      <SeatLeftActions match={props.match} />
+      <ClaimWinAction match={props.match} />
       <DrawAcceptAction match={props.match} />
       <DrawDeclineAction match={props.match} />
       <MatchDecisions
@@ -324,6 +375,7 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
       stage={props.stage}
       clock={props.clock}
       target={props.target}
+      stakes={props.stakes}
       title={props.title}
     >
       <PlaySession

@@ -2,7 +2,6 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   type GameRules,
   type GameSetups,
-  type GameSide,
   type GameWinner,
   gameSides,
   type PlayedPosition,
@@ -14,7 +13,9 @@ import {
   awaitingSetups,
   endMultiplayerGame,
   requireUnfinished,
+  standInSides,
 } from './game-state';
+import { matchTurnLimit, stayedSides, withTurnDue } from './match-turn-limit';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,
@@ -55,14 +56,18 @@ function recordedAction(
 }
 
 function matchedOutcome(
-  winner: GameWinner | null,
-  sides: readonly GameSide[]
+  game: MultiplayerGame,
+  played: PlayedPosition,
+  rules: TurnGames
 ): MultiplayerGame['outcome'] {
-  if (winner === null) return 'ongoing';
-  const plain = plainWinner(winner, sides);
-  if (typeof plain !== 'string')
-    throw new Error('matched games record one winner or a draw');
-  return plain;
+  if (played.winner === null) return 'ongoing';
+  const limit = matchTurnLimit(game, rules);
+  const winner: GameWinner =
+    limit === null || standInSides(game).length === 0
+      ? played.winner
+      : limit.winners(played.position, stayedSides(game));
+  const plain = plainWinner(winner, gameSides(rules.forPosition(game.fen)));
+  return typeof plain === 'string' ? plain : 'draw';
 }
 
 export type MultiplayerMove = {
@@ -134,10 +139,7 @@ function movedGame(
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {
     ...spendMultiplayerClock(game, input.nowMs),
-    outcome: matchedOutcome(
-      played.winner,
-      gameSides(rules.forPosition(game.fen))
-    ),
+    outcome: matchedOutcome(game, played, rules),
     reason: played.reason,
     fen: played.position,
     pgn: played.history,
@@ -146,9 +148,10 @@ function movedGame(
     draw_votes: offerWasMine ? (game.draw_votes ?? null) : null,
     turn: multiplayerOwner(game, played.turn),
   };
-  return moved.outcome === 'ongoing'
-    ? moved
-    : endMultiplayerGame(moved, moved.outcome, moved.reason ?? '');
+  if (moved.outcome !== 'ongoing')
+    return endMultiplayerGame(moved, moved.outcome, moved.reason ?? '');
+  const limit = matchTurnLimit(game, rules);
+  return limit === null ? moved : withTurnDue(moved, limit, input.nowMs);
 }
 
 export function playMultiplayerMove(

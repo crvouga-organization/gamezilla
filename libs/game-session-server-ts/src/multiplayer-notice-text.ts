@@ -1,4 +1,8 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  EVERYONE_LEFT,
+  STAYED_AWAY,
+} from '@libs/game-matchmaking-shared-ts/match-endings';
 import type { MultiplayerNoticeResult } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import type {
   GameNoticeText,
@@ -25,6 +29,8 @@ const REASONS: Readonly<Record<string, string>> = {
   resignation: 'By resignation.',
   'participant withdrew': 'A player left the round.',
   agreement: 'Drawn by agreement.',
+  [EVERYONE_LEFT]: 'Everyone else left.',
+  [STAYED_AWAY]: 'The other player stayed away.',
   'first move missed': "The first move wasn't made in time.",
   'account deletion': 'An account was deleted.',
 };

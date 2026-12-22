@@ -8,10 +8,8 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isDoAuthoritativeTurnGame } from './match-intent';
-import {
-  multiplayerDeadlineMs,
-  settleMultiplayerClock,
-} from './multiplayer-clock';
+import { settleMatchedGame } from './match-stand-in';
+import { multiplayerDeadlineMs } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
@@ -95,7 +93,12 @@ export async function settleDueGame(
   }
   const projection = { stored, nowMs, ...publish };
   const current = await playedSoFar(tx, projection, rules, rooms);
-  const settled = settleMultiplayerClock(current, nowMs, rules);
+  const settled = await settleMatchedGame(current, {
+    tx,
+    nowMs,
+    createId,
+    rules,
+  });
   if (settled !== current)
     await repository.save(current, settled, nowMs, { server: true, publish });
   return settled === stored ? [] : multiplayerPeople(stored);

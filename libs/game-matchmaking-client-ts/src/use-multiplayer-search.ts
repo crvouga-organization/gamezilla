@@ -1,4 +1,5 @@
 import { opponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { stakesOf } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   formatMultiplayerRating,
@@ -78,6 +79,7 @@ export function useMultiplayerSearch(
         timeControlOf(row.time_control) === null
           ? null
           : timeControlText(row.time_control),
+      stakes: stakesOf(row),
       seconds: waited,
       rating: ratingForSearch(row.time_control, ratings?.()),
       range: opponentSearchRange(waited),

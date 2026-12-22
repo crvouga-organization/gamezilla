@@ -1,6 +1,7 @@
 import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { offeredMatchChoices } from './match-choice';
+import { computerPlays } from './match-turn-limit';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import type {
@@ -16,6 +17,7 @@ import { type ClockSpeed, MULTIPLAYER_SPEEDS } from './time-control';
 
 export type FinishedMatch = MultiplayerRoster & {
   readonly outcome: string;
+  readonly stand_ins?: string | null;
   readonly time_control: string | null;
   readonly fen: string;
 };
@@ -33,6 +35,7 @@ export function finishedMatchOf(
     red_id: nullableText(row['red_id']),
     blue_id: nullableText(row['blue_id']),
     outcome: String(row['outcome'] ?? ''),
+    stand_ins: nullableText(row['stand_ins']),
     time_control: nullableText(row['time_control']),
     fen: String(row['fen'] ?? ''),
   };
@@ -61,9 +64,10 @@ export function matchSpeedOf(rules: TurnGames) {
 }
 
 export function matchResultFor(
-  match: Pick<FinishedMatch, 'outcome' | keyof MultiplayerRoster>,
+  match: Pick<FinishedMatch, 'outcome' | 'stand_ins' | keyof MultiplayerRoster>,
   viewer: string
 ): MatchActivityEntry['result'] {
+  if (computerPlays(match, viewer)) return 'lost';
   if (match.outcome === 'draw') return 'draw';
   const side = multiplayerSides(match).find((each) => each === match.outcome);
   return side !== undefined && multiplayerOwner(match, side) === viewer

@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/game-state';
 import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
 import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
@@ -10,6 +11,8 @@ export type MultiplayerPlaceFrame = {
   readonly clock?: string | undefined;
   /** What an untimed game is played to (`First to 11`), where the clock would be. */
   readonly target?: string | undefined;
+  /** Whether the match moves ratings; rated unless it says otherwise. */
+  readonly stakes?: PlayStakes | undefined;
   /** The connection, and a refusal that is not a move on the live board. */
   readonly notices: JSX.Element;
 };
@@ -67,7 +70,7 @@ export function MultiplayerLobbyPlace(
 
 /**
  * A stage or a result: the game's own screen, around its board, under the
- * game's name and what is played for (`Rated · 5+0`, `Rated · First to
+ * game's name and what is played for (`Rated · 5+0`, `Casual · First to
  * 11`).
  */
 export function MultiplayerStagePlace(
@@ -82,6 +85,7 @@ export function MultiplayerStagePlace(
       stage={props.stage}
       clock={props.clock}
       target={props.target}
+      stakes={props.stakes}
       name={props.title}
     >
       {props.children}
