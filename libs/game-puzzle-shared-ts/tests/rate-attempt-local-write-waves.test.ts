@@ -326,6 +326,21 @@ test('client-side choosePuzzleContentDraft and publishPuzzleContent coalesce int
   }
 });
 
+async function seedEmptyPack(db: SqlTx): Promise<void> {
+  await db.run(sql`
+    INSERT INTO puzzle_content_documents
+      (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status)
+    VALUES (${'pack-1'}, ${'alice'}, ${'counter'}, ${'pack'}, ${'pack-draft-1'}, ${null}, ${0}, ${'draft'})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_drafts
+      (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
+        validation_status, validation_issues, validation_solution)
+    VALUES (${'pack-draft-1'}, ${'pack-1'}, ${'alice'}, ${null}, ${'Pack 1'}, ${''}, ${'easy'}, ${'{"items":[]}'}, ${false},
+      ${'unchecked'}, ${'[]'}, ${null})
+  `);
+}
+
 test('client-side withdrawPuzzleContent and createPuzzleFromPack coalesce into at most 2 waves without LocalWriteReplay', async () => {
   const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
   const env: MutationEnv = {
@@ -339,6 +354,7 @@ test('client-side withdrawPuzzleContent and createPuzzleFromPack coalesce into a
   };
   try {
     await seedAuthoringDrafts(db);
+    await seedEmptyPack(db);
     expect(
       await runCoalesced(db, env, (tx, coalescedEnv) =>
         withdrawPuzzleContentMutation.run(
@@ -347,20 +363,6 @@ test('client-side withdrawPuzzleContent and createPuzzleFromPack coalesce into a
         )
       )
     ).toBeLessThanOrEqual(2);
-
-    await db.run(sql`
-      INSERT INTO puzzle_content_documents
-        (id, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status)
-      VALUES (${'pack-1'}, ${'alice'}, ${'counter'}, ${'pack'}, ${'pack-draft-1'}, ${null}, ${0}, ${'draft'})
-    `);
-    await db.run(sql`
-      INSERT INTO puzzle_content_drafts
-        (id, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted,
-          validation_status, validation_issues, validation_solution)
-      VALUES (${'pack-draft-1'}, ${'pack-1'}, ${'alice'}, ${null}, ${'Pack 1'}, ${''}, ${'easy'}, ${'{"items":[]}'}, ${false},
-        ${'unchecked'}, ${'[]'}, ${null})
-    `);
-
     expect(
       await runCoalesced(db, env, (tx, coalescedEnv) =>
         createPuzzleFromPackMutation(CATALOG).run(
@@ -381,6 +383,73 @@ test('client-side withdrawPuzzleContent and createPuzzleFromPack coalesce into a
         )
       )
     ).toBeLessThanOrEqual(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function authorEnv(): MutationEnv {
+  return {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'dev-1',
+    isAnon: false,
+    now: () => new Date('2026-12-20T00:01:00.000Z'),
+    createId: () => 'id-1',
+    contentRules: createAppModeration(SHIPPED_TEAM_RULES),
+  };
+}
+
+test('createPuzzleFromPack rejects invalid or duplicate pack targets and retries existing puzzle identities', async () => {
+  const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
+  const env = authorEnv();
+  const body = {
+    title: 'Puzzle 1',
+    description: '',
+    difficulty: 'easy' as const,
+    definition: 'def-1',
+  };
+  const mutation = createPuzzleFromPackMutation(CATALOG);
+  try {
+    await seedAuthoringDrafts(db);
+    await seedEmptyPack(db);
+    await expect(
+      mutation.run(
+        { tx: db, env },
+        {
+          packId: 'doc-1',
+          parentId: 'draft-1',
+          packDraftId: 'pack-draft-bad',
+          puzzleId: 'pack-puzzle-2',
+          puzzleDraftId: 'pack-puzzle-draft-2',
+          body,
+        }
+      )
+    ).rejects.toThrow('Open a readable pack draft before creating a puzzle.');
+    await mutation.run(
+      { tx: db, env },
+      {
+        packId: 'pack-1',
+        parentId: 'pack-draft-1',
+        packDraftId: 'pack-draft-2',
+        puzzleId: 'doc-1',
+        puzzleDraftId: 'draft-1',
+        body,
+      }
+    );
+    await expect(
+      mutation.run(
+        { tx: db, env },
+        {
+          packId: 'pack-1',
+          parentId: 'pack-draft-2',
+          packDraftId: 'pack-draft-3',
+          puzzleId: 'doc-1',
+          puzzleDraftId: 'draft-1',
+          body,
+        }
+      )
+    ).rejects.toThrow('That puzzle is already in the pack.');
   } finally {
     await db.disconnect();
   }
