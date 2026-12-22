@@ -42,6 +42,11 @@ const RESULT_ACTION_IDS = [
   'game-session-new',
   'game-session-review-start',
   'game-session-back',
+  'game-session-accept-rematch',
+  'game-session-decline-rematch',
+  'game-session-rematch-offered',
+  'game-session-rematch-closed',
+  'game-session-standings',
 ] as const;
 
 const RESULT_ACTION_SELECTOR = RESULT_ACTION_IDS.map(
@@ -136,7 +141,7 @@ test('storybook integration: closing the literal two-line outcome reveals the fi
 }) => {
   await open(page, 'result--you-placed-second', { width: 390, height: 844 });
   await expect(page.getByTestId('game-session-outcome')).toContainText(
-    'Host starts the rematch.'
+    'A rematch starts when you both agree.'
   );
   const board = page.getByTestId('game-session-board');
   const before = await box(board);

@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
-import { gameSessionDrawReason } from '@libs/game-session-client-ts/game-frame-result';
 import type {
   FramePlay,
   FrameStatus,
@@ -89,7 +88,7 @@ test('a finished game withdraws the draw offer together with resigning', () => {
   expect(frame.play().heldOfferDraw).toBe(false);
 });
 
-test('a departure draw covers both leaving and removal in the result, status and history', () => {
+test('a game a departure ended early says so in its status and history', () => {
   const fixture = pendingFrameModel();
   const reason = 'participant withdrew';
   const game = {
@@ -112,21 +111,21 @@ test('a departure draw covers both leaving and removal in the result, status and
     endedAt: null,
     matched: false,
   };
-  const description = 'Game drawn because a player left or was removed.';
+  const description =
+    'The game ended because a player resigned or left. Nobody won.';
   renderPendingFrame(() => {
     const label = useGameRecordLabel();
     const ending = useGameRecordEnding();
     const status = useFrameStatus(fixture.model);
     expect(status()?.description).toBe(description);
-    expect(gameSessionDrawReason(game)).toBe(
-      'Drawn because a player left or was removed.'
-    );
     expect(label(record)).toBe(description);
-    expect(ending(record)).toBe('Drawn when a player left or was removed');
+    expect(ending(record)).toBe('Ended early when a player resigned or left');
     expect(label({ ...record, reason: 'agreement' })).toBe(
       'Game drawn by agreement.'
     );
-    expect(ending({ ...record, reason: 'timeout' })).toBe('Drawn on time');
+    expect(ending({ ...record, reason: 'timeout' })).toBe(
+      'Ended early when a player ran out of time'
+    );
     return null;
   });
 });

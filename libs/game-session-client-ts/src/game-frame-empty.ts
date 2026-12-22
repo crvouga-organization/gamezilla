@@ -25,4 +25,5 @@ export const FRAME_NO_NEXT: FrameNext = {
   plays: false,
   canCreate: false,
   reviewable: false,
+  rematch: null,
 };

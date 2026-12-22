@@ -8,9 +8,15 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
 import { FrameOutcomeCard } from './game-frame-outcome-card';
+import {
+  DeclineRematch,
+  RematchAction,
+  RematchClosed,
+  RematchLead,
+} from './game-frame-rematch-readiness';
 import { FrameStage } from './game-frame-stage';
 import {
   FrameConnectionNotice,
@@ -25,10 +31,11 @@ type Props = FramePlayProps;
 
 function DoneButton(props: {
   readonly session: Pick<Props, 'onBack'>;
+  readonly quiet?: boolean | undefined;
 }): JSX.Element {
   return (
     <Action
-      purpose="primary"
+      purpose={props.quiet ? 'alternative' : 'primary'}
       label={<Trans>Done</Trans>}
       task="return"
       run={() => props.session.onBack()}
@@ -37,85 +44,151 @@ function DoneButton(props: {
   );
 }
 
-function useStartsNextGame(props: Props): () => boolean {
-  const session = useSpaceSessionStatus();
-  return () => !session?.readOnly && props.next.plays && props.next.canCreate;
-}
-
-function FinishedGameActions(props: {
-  readonly session: Pick<Props, 'phase' | 'error' | 'onChoose'>;
+function NewGameButton(props: {
+  readonly session: Pick<Props, 'mode' | 'onChoose'>;
+  readonly quiet?: boolean | undefined;
 }): JSX.Element {
   return (
     <GameCommand
-      intent="rematch"
-      cancelled={props.session.phase === 'cancelled'}
-      label={
-        <Show
-          when={props.session.error !== ''}
-          fallback={<Trans>Rematch</Trans>}
-        >
-          <Trans>Retry rematch</Trans>
-        </Show>
+      intent="new-game"
+      cancelled={props.quiet !== true}
+      label={<Trans>New game</Trans>}
+      dataSet={{ testid: 'game-session-new' }}
+      run={() =>
+        props.session.onChoose({
+          operation: 'create',
+          mode: props.session.mode,
+        })
       }
-      dataSet={{ testid: 'game-session-rematch' }}
-      run={() => props.session.onChoose({ operation: 'rematch' })}
     />
   );
 }
 
-function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
-  const startsNextGame = useStartsNextGame(props.session);
+function StandingsButton(props: { readonly open: () => void }): JSX.Element {
+  return (
+    <Action
+      purpose="primary"
+      label={<Trans>Standings</Trans>}
+      name={t`Tournament standings`}
+      task="list"
+      run={() => props.open()}
+      dataSet={{ testid: 'game-session-standings' }}
+    />
+  );
+}
+
+function useNextGame(props: Props) {
+  const session = useSpaceSessionStatus();
+  const plays = () => !session?.readOnly && props.next.plays;
+  const standings = () =>
+    session?.readOnly ? undefined : props.next.standings;
+  const creates = () => plays() && props.next.canCreate;
+  const rematch = () =>
+    plays() && standings() === undefined ? props.next.rematch : null;
+  const untouched = () => (rematch()?.state ?? 'offer') === 'offer';
+  return {
+    standings,
+    creates,
+    rematch,
+    calledOff: () => props.phase === 'cancelled' && creates() && untouched(),
+    organizes: () =>
+      creates() && rematch() === null && props.viewerSide === null,
+    closed: () => {
+      const state = rematch()?.state;
+      return state === 'declined' || (state === 'left' && !creates());
+    },
+  };
+}
+
+function SetUpRematch(props: { readonly session: Props }): JSX.Element {
+  return (
+    <RematchAction
+      session={props.session}
+      label={<Trans>Set up a rematch</Trans>}
+    />
+  );
+}
+
+function NewGameOrDone(props: {
+  readonly session: Props;
+  readonly creates: boolean;
+  readonly quiet?: boolean | undefined;
+}): JSX.Element {
   return (
     <Show
-      when={startsNextGame()}
-      fallback={<DoneButton session={props.session} />}
+      when={props.creates}
+      fallback={<DoneButton session={props.session} quiet={props.quiet} />}
     >
-      <Show
-        when={props.session.phase === 'cancelled'}
-        fallback={<FinishedGameActions session={props.session} />}
-      >
-        <GameCommand
-          intent="new-game"
-          cancelled={props.session.phase === 'cancelled'}
-          label={<Trans>New game</Trans>}
-          dataSet={{ testid: 'game-session-new' }}
-          run={() =>
-            props.session.onChoose({
-              operation: 'create',
-              mode: props.session.mode,
-            })
-          }
-        />
-      </Show>
+      <NewGameButton session={props.session} quiet={props.quiet} />
     </Show>
   );
 }
 
-function NextActions(props: { readonly session: Props }): JSX.Element {
-  const startsNextGame = useStartsNextGame(props.session);
+function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
+  const next = useNextGame(props.session);
+  const plain = () => (
+    <NewGameOrDone session={props.session} creates={next.creates()} />
+  );
   return (
-    <TurnActions scope="result" name={t`What next`}>
-      <Show when={startsNextGame()}>
-        <Show
-          when={props.session.phase === 'cancelled'}
-          fallback={
-            <GameCommand
-              intent="new-game"
-              cancelled={props.session.phase === 'cancelled'}
-              label={<Trans>New game</Trans>}
-              dataSet={{ testid: 'game-session-new' }}
-              run={() =>
-                props.session.onChoose({
-                  operation: 'create',
-                  mode: props.session.mode,
-                })
-              }
-            />
-          }
-        >
-          <FinishedGameActions session={props.session} />
-        </Show>
-      </Show>
+    <Switch fallback={plain()}>
+      <Match when={next.standings()}>
+        {(open) => <StandingsButton open={open()} />}
+      </Match>
+      <Match when={next.calledOff()}>
+        <NewGameButton session={props.session} />
+      </Match>
+      <Match when={next.rematch()}>
+        {(rematch) => (
+          <RematchLead
+            session={props.session}
+            rematch={rematch()}
+            setUp={
+              next.creates() ? (
+                <SetUpRematch session={props.session} />
+              ) : (
+                plain()
+              )
+            }
+            over={plain()}
+          />
+        )}
+      </Match>
+      <Match when={next.organizes()}>
+        <SetUpRematch session={props.session} />
+      </Match>
+    </Switch>
+  );
+}
+
+function SecondAction(props: { readonly session: Props }): JSX.Element {
+  const next = useNextGame(props.session);
+  return (
+    <Switch>
+      <Match when={next.standings()}>{null}</Match>
+      <Match when={next.calledOff()}>
+        <RematchAction session={props.session} quiet />
+      </Match>
+      <Match when={next.rematch()?.state === 'answer'}>
+        <DeclineRematch session={props.session} />
+      </Match>
+      <Match when={next.closed()}>
+        <RematchClosed />
+      </Match>
+      <Match when={next.rematch() !== null || next.organizes()}>
+        <NewGameOrDone session={props.session} creates={next.creates()} quiet />
+      </Match>
+    </Switch>
+  );
+}
+
+function NextActions(props: { readonly session: Props }): JSX.Element {
+  const phase = (): Record<string, string> => {
+    const state = props.session.next.rematch?.state;
+    return state === undefined ? {} : { phase: state };
+  };
+  return (
+    <TurnActions scope="result" name={t`What next`} dataSet={phase()}>
+      <SecondAction session={props.session} />
       <Show when={props.session.next.reviewable}>
         <Action
           purpose="alternative"

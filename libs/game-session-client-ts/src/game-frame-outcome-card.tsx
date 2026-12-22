@@ -10,6 +10,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { CompanionReviewStatus, reviewRead } from './companion-review-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
+import { rematchLine } from './game-frame-rematch-readiness';
 import { FrameResultView } from './game-frame-result-view';
 import type {
   FramePeople,
@@ -40,6 +41,7 @@ function sessionVerdict(session: Props): SessionVerdict {
   if (session.phase === 'cancelled') return 'cancelled';
   if (session.result === null) return 'pending';
   if (session.result.team) return 'observed';
+  if (session.result.stopped) return 'stopped';
   const own = session.result.standings.find((row) => row.you);
   if (drawn(session.result)) return own ? 'drawn' : 'observedDraw';
   if (!own) return 'observed';
@@ -50,6 +52,7 @@ function outcomeReason(props: Props): string {
   if (props.phase === 'cancelled')
     return t`Nobody won; the game was stopped before it finished.`;
   if (props.result === null) return '';
+  if (props.result.stopped) return props.result.reason ?? '';
   const description = props.status?.description ?? '';
   if (!drawn(props.result)) return description;
   if (props.result.reason) return props.result.reason;
@@ -78,7 +81,8 @@ function duelists(
   const [one, two] = [...result.standings].sort(
     (a, b) => Number(b.you) - Number(a.you)
   );
-  if (!one || !two || result.standings.length !== 2) return null;
+  if (!one || !two || result.standings.length !== 2 || result.stopped)
+    return null;
   const tied = one.place === two.place;
   const player = (standing: FrameStanding): Competitor => ({
     id: standing.id,
@@ -188,6 +192,7 @@ export function FrameOutcomeCard(props: {
       testId="game-session-outcome"
       players={duelists(contest(), props.session.people)}
       review={<OutcomeReview session={props.session} verdict={verdict()} />}
+      offer={rematchLine(props.session.next)}
       standings={
         <Show when={contest()}>
           {(result) => (

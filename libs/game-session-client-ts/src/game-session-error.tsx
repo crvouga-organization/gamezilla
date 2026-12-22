@@ -16,6 +16,16 @@ function agreementMessages() {
   };
 }
 
+function rematchMessages() {
+  return {
+    'no finished game': t`Finish a game before asking for a rematch.`,
+    'rematch declined': t`A player declined the rematch. Only they can offer it again.`,
+    'rematch unavailable': t`This rematch is no longer available. Start a new game instead.`,
+    'a player left the space': t`A player left the space, so not everyone can play again.`,
+    'only the host creates a Game Session': t`Only the person hosting the space can start a new game.`,
+  };
+}
+
 function setupMessages() {
   return {
     'every side chooses first': t`Every side makes its secret choice before play goes on.`,
@@ -80,7 +90,7 @@ function errorText(reason: string): string {
     'offer again after moving': t`You may offer a draw again after your next move.`,
     'may still return': t`The other participant may still return. Wait before claiming the win.`,
     'no invitation': t`There is no invitation for that side.`,
-    'no finished game': t`Finish a game before asking for a rematch.`,
+    ...rematchMessages(),
     ...setupMessages(),
   };
   return messages[reason] ?? t`The choice could not be confirmed. Try again.`;

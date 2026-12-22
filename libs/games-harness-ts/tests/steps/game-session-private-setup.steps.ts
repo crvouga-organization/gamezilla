@@ -3,10 +3,11 @@ import {
   arrangeGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
 } from '@libs/game-session-harness-ts/game-session-private-setup';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
 import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
 import { restoreNetwork } from '@libs/harness-ts/actions';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { Given, Then } from '@libs/harness-ts/define';
 import { chosen, settingUp, toldOf } from './game-session-set-up-world';
 import { setupGameSession, sideOf, view } from './game-world';
 import { INCOMPLETE } from './private-setup-world';
@@ -34,21 +35,9 @@ Given(
   async (w, host: string, other: string) => {
     await setupGameSession(w, { host, first: host, second: other });
     await chosen(w, host, { operation: 'resign' });
-    await chosen(w, host, { operation: 'rematch' });
-    await chosen(w, host, { operation: 'ready' });
-    await chosen(w, other, { operation: 'ready' });
-    await chosen(w, host, { operation: 'start' });
+    await w.s.apply(agreeToRematch, host, other);
     await w.s.apply(arrangeGameSessionPrivateSetup, host, null);
     await w.s.apply(arrangeGameSessionPrivateSetup, other, null);
-  }
-);
-
-When(
-  '{actor} and {actor} start the rematch game session',
-  async (w, host: string, other: string) => {
-    await chosen(w, host, { operation: 'ready' });
-    await chosen(w, other, { operation: 'ready' });
-    await chosen(w, host, { operation: 'start' });
   }
 );
 

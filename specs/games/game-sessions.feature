@@ -40,7 +40,7 @@ Feature: Game sessions of every game
 
     Scenario: A rematch starts a new game session with the sides swapped
       Given Alice has a finished game session
-      When Alice asks for a rematch
+      When Alice and Bob agree to a rematch
       Then the new game session has the sides swapped and no moves
       And the earlier game session is unchanged in the history
 

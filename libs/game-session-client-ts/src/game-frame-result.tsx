@@ -3,11 +3,12 @@ import {
   type GameSession,
   gameSessionSharesBoard,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { t } from '@lingui/core/macro';
+import type { GameSessionEarlyEnd } from '@libs/game-session-shared-ts/game-session-withdrawal';
+import { plural, t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { formatOrdinal } from '@pkgs/intl-format-client-ts/intl-format';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
-import type { GameResultSummary } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameWinner } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
@@ -17,11 +18,14 @@ import {
   frameHeadlineText,
   frameStandingRows,
 } from './game-frame-headline';
-import { gameSessionRematchReadiness } from './game-frame-rematch-readiness';
-import type { FrameResult } from './game-frame-view-types';
+import type { FrameResult, FrameStanding } from './game-frame-view-types';
 import { useSeatNames } from './game-session-status';
+import type { TournamentAward } from './tournament-award';
 import { holderOf } from './use-frame-seats';
-import type { GameSessionScreenModel } from './use-game-session-screen';
+import type {
+  GameSessionFrameModel,
+  GameSessionScreenModel,
+} from './use-game-session-screen';
 
 export function gameSessionWinner(game: GameSession): GameWinner | null {
   if (game.status !== 'completed') return null;
@@ -38,10 +42,6 @@ export function gameSessionDrawReason(
   >
 ): string | null {
   if (game.status !== 'completed' || game.outcome !== 'draw') return null;
-  if (game.outcomeReason === 'timeout')
-    return t`Drawn because a participant ran out of time.`;
-  if (game.outcomeReason === 'participant withdrew')
-    return t`Drawn because a player left or was removed.`;
   if (game.outcomeReason === 'agreement') return t`Drawn by agreement.`;
   return (
     rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
@@ -49,54 +49,109 @@ export function gameSessionDrawReason(
   );
 }
 
-function useResultSummary(
-  model: GameSessionScreenModel
-): Accessor<GameResultSummary | null> {
-  const presentation = useGamePresentation();
-  return createMemo(() => {
-    const game = model.current();
-    const winner = game === null ? null : gameSessionWinner(game);
-    if (game === null || winner === null) return null;
-    return presentation(game.fen).frame.result(game.fen, winner);
-  });
+type SeatName = (side: GameSession['sides'][number]) => string;
+
+function earlyHeadline(
+  early: GameSessionEarlyEnd,
+  viewer: GameSession['sides'][number] | null,
+  nameOf: SeatName
+): string {
+  if (early.side === null || early.how === 'withdrew')
+    return t`The game ended early`;
+  const mine = early.side === viewer;
+  const name = nameOf(early.side);
+  switch (early.how) {
+    case 'resigned':
+      return mine ? t`You resigned` : t`${name} resigned`;
+    case 'timeout':
+      return mine ? t`You ran out of time` : t`${name} ran out of time`;
+    case 'removed':
+      return t`${name} was removed`;
+    case 'left':
+      return t`${name} left the game`;
+  }
+}
+
+function earlyMark(
+  early: GameSessionEarlyEnd,
+  side: GameSession['sides'][number]
+): FrameStanding['readiness'] {
+  if (early.side !== side) return null;
+  const labels = {
+    resigned: t`Resigned`,
+    timeout: t`Out of time`,
+    removed: t`Removed`,
+    left: t`Left`,
+    withdrew: t`Left`,
+  };
+  return { label: labels[early.how], ready: false };
+}
+
+function awardNote(award: TournamentAward | null, locale: string) {
+  if (award === null) return null;
+  const { points, total } = award;
+  const place = formatOrdinal(award.rank, locale);
+  if (points === null)
+    return t`This game does not count. You stay ${place} with ${plural(total, { one: '# point', other: '# points' })}.`;
+  return t`You earned ${plural(points, { one: '# point', other: '# points' })}. You are ${place} with ${plural(total, { one: '# point', other: '# points' })}.`;
+}
+
+function endedEarly(
+  early: GameSessionEarlyEnd,
+  scoreLabel: string | null
+): string {
+  if (early.side === null)
+    return t`A player resigned, left or was removed. Nobody wins.`;
+  return scoreLabel === null
+    ? t`Nobody wins this game.`
+    : t`Nobody wins. This is where the game stood.`;
 }
 
 export function useFrameResult(
-  model: GameSessionScreenModel
+  model: GameSessionFrameModel & Pick<GameSessionScreenModel, 'aftermath'>
 ): Accessor<FrameResult | null> {
   const { i18n } = useLingui();
   const presentation = useGamePresentation();
-  const summary = useResultSummary(model);
   const names = useSeatNames(model);
-  const readiness = gameSessionRematchReadiness(model.current);
-  return createMemo(() => {
-    const result = summary();
+  return createMemo((): FrameResult | null => {
     const game = model.current();
-    if (result === null || game === null) return null;
+    const winner = game === null ? null : gameSessionWinner(game);
+    if (game === null || winner === null) return null;
     const view = presentation(game.fen);
+    const early = model.aftermath.earlyEnd();
+    const result = view.frame.result(game.fen, early === null ? winner : null);
     const shared = gameSessionSharesBoard(game);
     const viewer = shared ? null : model.mySide();
-    const nameOf = (side: GameSession['sides'][number]) =>
+    const nameOf: SeatName = (side) =>
       shared ? view.sideLabel(side) : names[side]();
     const teamLabel =
-      game.outcome === 'draw' ? view.teamResultLabel?.(game.fen) : undefined;
+      early === null && game.outcome === 'draw'
+        ? view.teamResultLabel?.(game.fen)
+        : undefined;
+    const decided = () =>
+      frameHeadlineText(
+        frameHeadline(result.standings, viewer),
+        nameOf,
+        i18n().locale
+      );
     return {
       team: teamLabel !== undefined,
+      stopped: early !== null,
       headline:
-        teamLabel ??
-        frameHeadlineText(
-          frameHeadline(result.standings, viewer),
-          nameOf,
-          i18n().locale
-        ),
-      reason: gameSessionDrawReason(game, view),
-      note: model.canCreate() ? null : readiness.note(),
+        early === null
+          ? (teamLabel ?? decided())
+          : earlyHeadline(early, viewer, nameOf),
+      reason:
+        early === null
+          ? gameSessionDrawReason(game, view)
+          : endedEarly(early, result.scoreLabel),
+      note: awardNote(model.aftermath.award(), i18n().locale),
       scoreLabel: result.scoreLabel,
       standings: frameStandingRows(result.standings, viewer, nameOf).map(
         (row) => ({
           ...row,
           holder: holderOf(game[row.id], undefined),
-          readiness: readiness.of(row.id),
+          readiness: early === null ? null : earlyMark(early, row.id),
         })
       ),
     };

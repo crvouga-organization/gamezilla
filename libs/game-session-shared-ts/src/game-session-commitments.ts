@@ -6,13 +6,13 @@ import type { GameCommitments } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
 import { rememberPrivateChoice } from './game-session-hands';
-import { creatorAloneInGameSession } from './game-session-solo';
 import type {
   GameSession,
   GameSessionSide,
   GameSessions,
 } from './game-session-state';
 import {
+  creatorAloneInGameSession,
   GAME_SESSION_SIDES,
   gameSessionPersonSide,
 } from './game-session-state';

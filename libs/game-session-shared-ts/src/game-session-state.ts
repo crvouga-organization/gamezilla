@@ -384,3 +384,9 @@ export function rotatedGameSessionSide(
     'game.sides[ (game.sides.indexOf(side) + game.sides.length - 1) % game.sides.leng'
   );
 }
+
+export function creatorAloneInGameSession(game: GameSession): boolean {
+  return game.sides.every(
+    (side) => game[side].person === '' || game[side].person === game.creator
+  );
+}

@@ -12,7 +12,6 @@ import {
   gameSessionUnderWay,
   type PlayMode,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionChoiceWaits } from '@libs/game-session-shared-ts/game-session-waiting-move';
 import type { AppPermission } from '@libs/permissions-shared-ts/permission-catalog';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
@@ -32,6 +31,7 @@ import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { type Accessor, createMemo } from 'solid-js';
+import { gameSessionChoiceWaits } from './game-session-waiting-move';
 import { useGameSessionCan } from './use-game-session-can';
 import { useGameSessionChoices } from './use-game-session-choices';
 import { useGameSessionCommand } from './use-game-session-command';
@@ -39,6 +39,10 @@ import { useGameSessionCommitment } from './use-game-session-commitment';
 import { useGameSessionHand } from './use-game-session-hand';
 import { useGameSessionPrivateSetup } from './use-game-session-private-setup';
 import { useRoomSimulation } from './use-room-simulation';
+import {
+  type SessionAftermath,
+  useSessionAftermath,
+} from './use-session-aftermath';
 import { useVisibleGameSessions } from './use-visible-game-sessions';
 
 type SelectedGameSessions = GameSessions & {
@@ -105,7 +109,8 @@ export function followsSessionResult(
 
 function useShownGameSessions(
   visible: Accessor<GameSessions>,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  rematch: SessionAftermath['rematch']
 ): {
   readonly shown: Accessor<GameSessions>;
   readonly dismiss: (id: string) => void;
@@ -116,6 +121,7 @@ function useShownGameSessions(
     if (value === null) return null;
     const finished = gameSessionTerminal(value);
     if (finished && followsSessionResult(value, myId())) return value;
+    if (finished && rematch()?.state === 'answer') return value;
     return visit.shows(value.id, finished) ? value : null;
   });
   return {
@@ -127,14 +133,24 @@ function useShownGameSessions(
 function useGameSessionSelection(
   gameId: Accessor<string>,
   mode: PlayMode,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  following: Accessor<boolean>
 ) {
   const roomGames = useSpaceRoomSelector(GameSessionsAttr.from);
   const visible = useVisibleGameSessions(roomGames);
-  const { shown, dismiss } = useShownGameSessions(visible, myId);
+  const aftermath = useSessionAftermath(
+    () => visible().current,
+    myId,
+    following
+  );
+  const { shown, dismiss } = useShownGameSessions(
+    visible,
+    myId,
+    aftermath.rematch
+  );
   const games = useSelectedGameSessions(shown, gameId, mode);
   const current = createMemo(() => games().current);
-  return { roomGames, visible, games, current, dismiss };
+  return { roomGames, visible, games, current, dismiss, aftermath };
 }
 
 function useCanSubmit(
@@ -279,6 +295,19 @@ function leavingSetup(leaving: {
   };
 }
 
+function puttingAway(
+  rematch: SessionAftermath['rematch'],
+  choose: (input: { readonly operation: 'declineRematch' }) => Promise<void>,
+  dismiss: (id: string) => void
+) {
+  return (id: string): void => {
+    const state = rematch()?.state;
+    if (state === 'answer' || state === 'offered')
+      void choose({ operation: 'declineRematch' }).catch(() => undefined);
+    dismiss(id);
+  };
+}
+
 function useSpaceConnected(): Accessor<boolean> {
   return useSpaceRoomStatusField('isSynced');
 }
@@ -379,7 +408,7 @@ function useSessionState(args: {
   readonly following: Accessor<boolean>;
 }) {
   const { mode, gameId, myId, scope, following } = args;
-  const selection = useGameSessionSelection(gameId, mode, myId);
+  const selection = useGameSessionSelection(gameId, mode, myId, following);
   const { current, games, visible } = selection;
   const presence = useGameSessionPresence(current);
   const permissions = useGameSessionPermissions(
@@ -418,14 +447,18 @@ export function useGameSessionScreen(
   mode: PlayMode,
   back: () => void,
   gameId: Accessor<string>,
-  openHistory?: () => void
+  elsewhere: {
+    readonly history: (() => void) | undefined;
+    readonly standings: (() => void) | undefined;
+  }
 ) {
   const myId = useMyId();
   const session = useSpaceSessionStatus();
   const following = () => session?.following === true;
   const scope = useGameSessionScope();
   const s = useSessionState({ mode, gameId, myId, scope, following });
-  const { roomGames, visible, games, current, dismiss } = s.selection;
+  const { roomGames, visible, games, current, dismiss, aftermath } =
+    s.selection;
   const { simulation, command, privateSetup, choices } = s.workflow;
   return {
     myId,
@@ -433,6 +466,8 @@ export function useGameSessionScreen(
     visible,
     current,
     dismiss,
+    putAway: puttingAway(aftermath.rematch, choices.choose, dismiss),
+    aftermath,
     ...s.overview,
     ...s.presence,
     canSubmit: s.canSubmit,
@@ -455,6 +490,7 @@ export function useGameSessionScreen(
       canCancel: s.permissions.canCancel,
       cancel: () => choices.choose({ operation: 'cancel' }),
     }),
-    openHistory,
+    openHistory: elsewhere.history,
+    openStandings: elsewhere.standings,
   };
 }
