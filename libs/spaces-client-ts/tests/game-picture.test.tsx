@@ -20,8 +20,7 @@ function meanwhile(game: string): HTMLElement {
 const picture = (page: Element) =>
   page.querySelector('[data-component="GameTile"]');
 
-/** Another test in this package may have loaded the pictures already. */
-async function beforeAnyPicture() {
+async function unloadedGamePictures() {
   for (const path of Object.keys(require.cache))
     if (path.endsWith('/src/game-picture/index.tsx'))
       delete require.cache[path];
@@ -29,7 +28,7 @@ async function beforeAnyPicture() {
 }
 
 test('a picture on its way holds its square, or shows the printed one', async () => {
-  const fresh = await beforeAnyPicture();
+  const fresh = await unloadedGamePictures();
   const { container } = render(() => (
     <TaskContext scope="content" viewport={PHONE}>
       <fresh.GamePicture game="first" />
