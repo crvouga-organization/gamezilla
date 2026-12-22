@@ -10,10 +10,9 @@ import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
 } from '@libs/spaces-client-ts/use-space-room-selector';
-import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { createEffect, onCleanup } from 'solid-js';
+import { type SeatsNoteDue, useSendSeatsNote } from './use-send-seats-note';
 
 export function GameSessionSeatsNote(): null {
   const games = useSpaceRoomSelector(GameSessionsAttr.from);
@@ -22,34 +21,18 @@ export function GameSessionSeatsNote(): null {
   const sync = useSyncEngine();
   const client = useMutationClient();
   const myId = useMyId();
-  const timers = useOptionalTimers();
-  let noted = '';
-  createEffect(
-    () => {
-      const id = spaceId();
-      return id && synced() && sync.status().online
-        ? gameSessionSeatsNote(id, games())
-        : null;
-    },
-    (note) => {
-      if (note === null) return;
-      const key = JSON.stringify(note);
-      if (key === noted) return;
-      const send = () => {
-        noted = key;
-        void client.mutate(noteGameSessionSeatsMutation, note);
-      };
-      const current = games();
-      const game = current.current ?? current.history.at(-1);
-      const lead =
-        game === undefined ? undefined : gameSessionSeatedPeople(game)[0];
-      if (timers === undefined || lead === undefined || lead === myId()) {
-        send();
-        return;
-      }
-      const handle = timers.setTimeout(send, 1_500);
-      onCleanup(() => timers.clearTimeout(handle));
-    }
-  );
+  const latest = (): SeatsNoteDue | null => {
+    const id = spaceId();
+    if (!id || !synced() || !sync.status().online) return null;
+    const { current, history } = games();
+    const note = gameSessionSeatsNote(id, games());
+    const game = current ?? history.at(-1);
+    if (note === null || game === undefined) return null;
+    const lead = gameSessionSeatedPeople(game)[0];
+    return { note, leads: lead === undefined || lead === myId() };
+  };
+  useSendSeatsNote(latest, (note) => {
+    void client.mutate(noteGameSessionSeatsMutation, note);
+  });
   return null;
 }
