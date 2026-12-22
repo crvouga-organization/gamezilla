@@ -10,7 +10,10 @@ import {
   isGuestUser,
 } from '@libs/auth-shared-ts/anon-user-service';
 import { DeviceWriteRepository } from '@libs/auth-shared-ts/ensure-device-write';
-import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
+import {
+  BILLING_CUSTOMER_LINK_PREFIX,
+  billingCustomerLinkProvider,
+} from '@libs/auth-shared-ts/external-account-providers';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import { ownAccountDevices } from '@libs/auth-shared-ts/own-account-devices-query';
 import { ownDevices } from '@libs/auth-shared-ts/own-devices-query';
@@ -120,6 +123,26 @@ async function fixture() {
     [Symbol.asyncDispose]: () => db.disconnect(),
   };
 }
+
+test('an account lists its own linked customers and nothing else', async () => {
+  await using f = await fixture();
+  for (const [userId, externalId] of [
+    ['alice', 'customer'],
+    ['bob', 'someone-else'],
+  ] as const)
+    await f.links.insertExternalAccountIfAbsent({
+      ...f.time,
+      userId,
+      provider: billingCustomerLinkProvider('sample'),
+      externalId,
+    });
+  const linked = (userId: string) =>
+    f.links.listExternalAccountsByPrefix(userId, BILLING_CUSTOMER_LINK_PREFIX);
+  expect(await linked('alice')).toEqual([
+    { provider: 'billing:sample', externalId: 'customer' },
+  ]);
+  expect(await linked('carol')).toEqual([]);
+});
 
 test('export is owner scoped, withdrawal queues only the primary identity and erasure preserves other accounts', async () => {
   await using f = await fixture();
