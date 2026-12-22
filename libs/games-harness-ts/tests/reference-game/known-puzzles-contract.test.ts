@@ -92,6 +92,24 @@ test('the known puzzles include one of two solver moves, and no two share an id'
   ).toThrow('two known puzzles share an id');
 });
 
+test('every known puzzle is easier than a solver who starts, so a wrong move on it lowers the rating', () => {
+  const [first, ...rest] = known;
+  expect(() =>
+    assertHarnessGame({
+      ...COUNTING_RACE_GAME,
+      fixtures: {
+        ...rulesFixtures,
+        puzzles: [
+          { ...first, record: { ...first.record, rating: 1500 } },
+          ...rest,
+        ],
+      },
+    })
+  ).toThrow(
+    `counting race: the known puzzle ${first.record.id} is rated 1500, not below the 1500 a solver starts with`
+  );
+});
+
 test('the reference game keeps the contract', () => {
   expect(assertHarnessGame(COUNTING_RACE_GAME)).toBe(COUNTING_RACE_GAME);
 });
