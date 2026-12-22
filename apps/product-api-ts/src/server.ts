@@ -1,6 +1,7 @@
 import '@libs/app-root-server-ts/install-native-als';
 
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import { readDeploymentProtection } from '@libs/app-root-shared-ts/env';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -15,6 +16,7 @@ import {
 } from './placed-schedule';
 import {
   corsAllowedOriginsForEnv,
+  handleHealthRequest,
   preflightResponse,
 } from './worker-route-responses';
 
@@ -27,6 +29,21 @@ function isRootHealthRequest(pathname: string, method: string): boolean {
     return method === 'GET';
   }
   return false;
+}
+
+function isProductionUntracedHealth(
+  request: Request,
+  pathname: string,
+  env: ApiWorkerEnv
+): boolean {
+  if (pathname !== '/api/health' || request.headers.has('traceparent')) {
+    return false;
+  }
+  try {
+    return readDeploymentProtection(env) === 'production';
+  } catch {
+    return false;
+  }
 }
 
 async function runPlacedRound(
@@ -42,6 +59,32 @@ async function runPlacedRound(
   return new Response(null, { status: PLACED_ROUND_STATUS });
 }
 
+async function dispatchRootHealth(
+  request: Request,
+  pathname: string,
+  env: ApiWorkerEnv,
+  ctx: ExecutionContext
+): Promise<Response> {
+  if (isProductionUntracedHealth(request, pathname, env)) {
+    const liveness = handleHealthRequest(request, pathname, env);
+    if (liveness !== null) return liveness;
+  }
+  if (pathname === '/api/health/ready') {
+    const dbModule = import('./readiness-db');
+    void dbModule.catch(() => undefined);
+    const { handleRootHealth } = await import('./root-health-boot');
+    return handleRootHealth({
+      request,
+      pathname,
+      env,
+      ctx,
+      preloadDb: () => dbModule,
+    });
+  }
+  const { handleRootHealth } = await import('./root-health-boot');
+  return handleRootHealth({ request, pathname, env, ctx });
+}
+
 export default {
   async fetch(
     request: Request,
@@ -51,8 +94,7 @@ export default {
     if (isPlacedRoundRequest(request)) return runPlacedRound(env, ctx);
     const { pathname } = new URL(request.url);
     if (isRootHealthRequest(pathname, request.method)) {
-      const { handleRootHealth } = await import('./root-health-boot');
-      return handleRootHealth(request, pathname, env, ctx);
+      return dispatchRootHealth(request, pathname, env, ctx);
     }
     if (pathname === BUG_REPORT_PATH && request.method === 'POST') {
       const { countedBugReportSend } = await import('./root-bug-report-boot');

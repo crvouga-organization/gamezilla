@@ -94,17 +94,23 @@ export async function mintRoomTicket({
   );
   const shouldCleanup = shouldRunCleanup('issued', nowMs);
   await sqlClient.transaction(async (tx) => {
+    const writes: Promise<unknown>[] = [];
     if (shouldCleanup) {
-      await tx.run(sql`
-        DELETE FROM auth_issued_room_tickets
-        WHERE auth_issued_room_tickets.expires_at <= ${retainedThrough}
-      `);
-      lastTicketCleanupMs.set('issued', nowMs);
+      writes.push(
+        tx.run(sql`
+          DELETE FROM auth_issued_room_tickets
+          WHERE auth_issued_room_tickets.expires_at <= ${retainedThrough}
+        `)
+      );
     }
-    await tx.run(sql`
-      INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
-      VALUES (${jti}, ${deviceId}, ${expiresAt})
-    `);
+    writes.push(
+      tx.run(sql`
+        INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
+        VALUES (${jti}, ${deviceId}, ${expiresAt})
+      `)
+    );
+    await Promise.all(writes);
+    if (shouldCleanup) lastTicketCleanupMs.set('issued', nowMs);
   }, ROOM_TICKET_TRANSACTION_MODE);
   return `${payload}.${encodeBase64Url(new Uint8Array(signature))}`;
 }
@@ -142,6 +148,7 @@ function validClaims(
 
 async function consumeRoomTicket(
   claims: RoomTicketClaims,
+  deviceId: string,
   nowMs: number
 ): Promise<boolean> {
   const { sqlClient } = requireRequestStore();
@@ -151,19 +158,26 @@ async function consumeRoomTicket(
   const expiresAt = new Date(claims.expiresAtMs).toISOString();
   const shouldCleanup = shouldRunCleanup('consumed', nowMs);
   return sqlClient.transaction(async (tx) => {
-    if (shouldCleanup) {
-      await tx.run(sql`
-        DELETE FROM auth_consumed_room_tickets
-        WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
-      `);
-      lastTicketCleanupMs.set('consumed', nowMs);
-    }
-    const inserted = await tx.query(sql<{ id: string }>`
+    const cleanup = shouldCleanup
+      ? tx.run(sql`
+          DELETE FROM auth_consumed_room_tickets
+          WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
+        `)
+      : undefined;
+    const insert = tx.query(sql<{ id: string }>`
       INSERT INTO auth_consumed_room_tickets (id, expires_at)
-      VALUES (${claims.jti}, ${expiresAt})
+      SELECT ${claims.jti}, ${expiresAt}
+      WHERE EXISTS (
+        SELECT 1
+        FROM auth_issued_room_tickets
+        WHERE id = ${claims.jti}
+          AND device_id = ${deviceId}
+      )
       ON CONFLICT (id) DO NOTHING
       RETURNING id
     `);
+    const [, inserted] = await Promise.all([cleanup, insert]);
+    if (shouldCleanup) lastTicketCleanupMs.set('consumed', nowMs);
     return inserted.length === 1;
   }, ROOM_TICKET_TRANSACTION_MODE);
 }
@@ -202,14 +216,10 @@ export async function verifyRoomTicket(
 ): Promise<RoomTicketIdentity | null> {
   if (!isUuid(deviceId)) return null;
   const claims = await readSignedClaims(ticket);
-  const { clock, sqlClient } = requireRequestStore();
+  const { clock } = requireRequestStore();
   const nowMs = clock.now();
   if (!validClaims(claims, topic, nowMs)) return null;
-  const [issued] = await sqlClient.query(sql<{ device_id: string }>`
-    SELECT device_id FROM auth_issued_room_tickets WHERE id = ${claims.jti}
-  `);
-  if (issued?.device_id !== deviceId) return null;
-  if (!(await consumeRoomTicket(claims, nowMs))) return null;
+  if (!(await consumeRoomTicket(claims, deviceId, nowMs))) return null;
   return claims.expiresAtMs > clock.now()
     ? { accountId: claims.accountId, deviceId }
     : null;

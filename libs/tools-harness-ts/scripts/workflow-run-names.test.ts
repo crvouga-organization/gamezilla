@@ -79,6 +79,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Competitive Intelligence',
     jobs: 'competitive-intelligence',
   },
+  'pr-checks.yml': { name: 'PR Checks', jobs: 'pr-checks' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
   'ui-quality.yml': { name: 'UI Quality', jobs: 'ui-quality' },
   'walkthroughs.yml': { name: 'Experience Walkthroughs', jobs: 'walkthroughs' },
