@@ -3317,6 +3317,7 @@
       "dependencies": {
         "@libs/game-session-harness-ts": "workspace:*",
         "@libs/game-session-shared-ts": "workspace:*",
+        "@libs/realtime-scenarios-harness-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",

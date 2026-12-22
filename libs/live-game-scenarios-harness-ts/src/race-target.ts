@@ -17,6 +17,7 @@ import { recoverAll } from '@pkgs/room-root-harness-ts/room-actions';
 import { acceptsRaceStep, RACE_ACTIONS } from './race-actions';
 import { RACE_INVARIANTS } from './race-invariants';
 import { RACE_PLAYERS, RACE_SIDES } from './race-record';
+import { RACE_RESOURCE_INVARIANTS } from './race-resource-invariants';
 import type { RaceParts, RaceWorld } from './race-world';
 import { openRaceWorld, raceIn } from './race-world';
 
@@ -96,7 +97,7 @@ export function raceTarget(parts: RaceParts = {}): ScenarioTarget {
       'Three devices run the production live game client against the production room over in-memory sockets that keep order and fall silent after a loss. Screens refresh in virtual time.',
     system: raceSystemOf('live.games', parts),
     faults: FAULTS,
-    invariants: RACE_INVARIANTS,
+    invariants: [...RACE_INVARIANTS, ...RACE_RESOURCE_INVARIANTS],
     networks: { ordinary: [FAR_AWAY] },
     accepts: acceptsRaceStep,
     observe: observeRace,

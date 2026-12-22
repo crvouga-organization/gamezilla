@@ -68,11 +68,12 @@ function resolveKitPorts(args: {
   readonly mildFaults?: boolean;
   readonly delivery: RoomDelivery;
   readonly healthyNetwork?: NetworkFaults;
+  readonly alarmTimers?: RoomHarnessRuntimeDeps['timers'];
 }): {
   readonly deps: RoomHarnessRuntimeDeps;
   readonly network: HarnessRoomNetwork;
 } {
-  const { session, mildFaults, delivery, healthyNetwork } = args;
+  const { session, mildFaults, delivery, healthyNetwork, alarmTimers } = args;
   const node = session.fork('server');
   const rng = asSeededRng(node.ports.rng);
   const scheduler = session.scheduler.underlying;
@@ -82,6 +83,7 @@ function resolveKitPorts(args: {
       clock: session.ports.clock,
       scheduler,
       timers: session.ports.timers,
+      alarmTimers: alarmTimers ?? session.ports.timers,
       rng,
       createId: node.ports.createId,
     },
@@ -127,7 +129,7 @@ function createBootSchedule<
 }): BoundSchedule {
   return createTimerScheduleStack({
     clock: args.deps.clock,
-    timers: args.deps.timers,
+    timers: args.deps.alarmTimers ?? args.deps.timers,
     createId: args.deps.createId,
     topic: args.topic,
     enqueueWake: (work) => {
@@ -295,7 +297,7 @@ async function recreateKitServer<
 >(k: RoomKernel<S, C, E>, boot: KernelBootArgs<S, C, E>): Promise<void> {
   const schedule = createTimerScheduleStack({
     clock: k.clock,
-    timers: k.timers,
+    timers: boot.alarmTimers ?? k.timers,
     createId: k.createId,
     topic: k.topic,
     enqueueWake: (work) => {

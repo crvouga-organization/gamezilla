@@ -7,6 +7,7 @@
         "@libs/game-session-harness-ts#src",
         "@libs/game-session-shared-ts#src",
         "@libs/game-simulation-shared-ts#src",
+        "@libs/realtime-scenarios-harness-ts#src",
         "@libs/spaces-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",

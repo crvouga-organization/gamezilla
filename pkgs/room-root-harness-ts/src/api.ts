@@ -33,6 +33,7 @@ export type RoomHarnessRuntimeDeps = {
   readonly clock: Clock;
   readonly scheduler: VirtualScheduler;
   readonly timers: Timers;
+  readonly alarmTimers?: Timers;
   readonly rng: SeededRng;
   readonly createId: CreateId;
 };
@@ -112,6 +113,7 @@ export type RoomHarnessServerPorts<
   readonly authorize?: NonNullable<
     RoomServerConfig<S, C, E, string>['authorize']
   >;
+  readonly alarmTimers?: Timers;
 };
 
 export type OpenRoomHarnessArgs<

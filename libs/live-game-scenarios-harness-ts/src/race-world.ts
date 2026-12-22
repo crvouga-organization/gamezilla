@@ -1,4 +1,5 @@
 import type {
+  DisplayFrames,
   NetworkSurface,
   RaceRoomModule,
 } from '@libs/game-session-harness-ts/live-network-system';
@@ -12,7 +13,7 @@ import {
   SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { NEARBY } from '@pkgs/room-root-harness-ts/connection-faults';
@@ -22,12 +23,15 @@ import type {
   LiveRoomRuntime,
 } from '@pkgs/room-root-shared-ts/runtime';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import type { RaceLoops } from './race-loops';
+import { createRaceLoops } from './race-loops';
 import type { RaceRecord } from './race-record';
 import { createRaceRecord } from './race-record';
 
 export type RaceWorld = RoomHarness & {
   readonly race: Omit<NetworkSurface, 'session' | 'kit'>;
   readonly record: RaceRecord;
+  readonly loops: RaceLoops;
 };
 
 const UNDER_WAY_MS = 400;
@@ -37,6 +41,8 @@ type StartRuntime = NonNullable<RaceRoomModule['live']>['start'];
 export type RaceParts = {
   readonly game?: GameRegistration;
   readonly module?: (production: RaceRoomModule) => RaceRoomModule;
+  readonly alarmTimers?: (production: Timers) => Timers;
+  readonly framesOf?: (production: DisplayFrames) => DisplayFrames;
 };
 
 export function withRuntime(
@@ -76,11 +82,15 @@ function listening(
 function recorded(
   module: RaceRoomModule,
   clock: Clock,
-  record: RaceRecord
+  { record, loops }: Pick<RaceWorld, 'record' | 'loops'>
 ): RaceRoomModule {
   return withRuntime(module, (start) => (ports) => {
     const runtime = passingOn(
-      start({ ...ports, broadcast: listening(ports.broadcast, record) })
+      start({
+        ...ports,
+        timers: loops.watched('room', ports.timers),
+        broadcast: listening(ports.broadcast, record),
+      })
     );
     return {
       ...runtime,
@@ -90,10 +100,9 @@ function recorded(
         return runtime.receiveSignal(signal, identity, actor);
       },
       presenceChanged: (actors) => {
-        record.present(
-          actors.map(({ id }) => id),
-          clock.now()
-        );
+        const people = actors.map(({ id }) => id);
+        record.present(people, clock.now());
+        loops.present(people);
         runtime.presenceChanged(actors);
       },
       stateChanged: (state) => {
@@ -110,15 +119,30 @@ function recorded(
 
 export async function openRaceWorld(
   session: Session,
-  { module = (production) => production, ...parts }: RaceParts = {}
+  {
+    module = (production) => production,
+    alarmTimers = (production) => production,
+    framesOf = (production) => production,
+    ...parts
+  }: RaceParts = {}
 ): Promise<RaceWorld> {
   const record = createRaceRecord();
-  const { clock } = session.ports;
+  const loops = createRaceLoops();
+  const { clock, timers } = session.ports;
   const opened: { race: NetworkSurface | null } = { race: null };
   const { kit, ...race } = await createNetworkSurface(session, 'race-1', {
     ...parts,
-    room: { delivery: 'socket', healthyNetwork: NEARBY, carryOnAfterMs: 0 },
-    module: (production) => recorded(module(production), clock, record),
+    room: {
+      delivery: 'socket',
+      healthyNetwork: NEARBY,
+      carryOnAfterMs: 0,
+      alarmTimers: alarmTimers(loops.watched('alarm', timers)),
+    },
+    timersOf: (viewer) => loops.watched(viewer, timers),
+    framesOf: (viewer, screen) =>
+      framesOf(loops.watchedScreen(viewer, screen, session.ports)),
+    module: (production) =>
+      recorded(module(production), clock, { record, loops }),
     accepted: (viewer, { tick, state }) =>
       record.confirmed(viewer, { tick, state }),
     sent: (viewer, message) => {
@@ -147,6 +171,7 @@ export async function openRaceWorld(
     },
     race,
     record,
+    loops,
   };
 }
 
