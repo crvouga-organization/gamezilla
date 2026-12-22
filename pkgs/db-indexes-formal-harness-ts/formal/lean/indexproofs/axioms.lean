@@ -14,3 +14,10 @@ import indexproofs
 #print axioms indexproofs.prune_covers
 #print axioms indexproofs.prune_necessary
 #print axioms indexproofs.candidate_not_pk_led
+#print axioms indexproofs.settled_sound
+#print axioms indexproofs.settled_necessary
+#print axioms indexproofs.no_owned_index_is_redundant
+#print axioms indexproofs.survivors_not_pk_led
+#print axioms indexproofs.drops_keep_every_lookup_served
+#print axioms indexproofs.drop_stays_safe
+#print axioms indexproofs.narrowest_first_visit_exists
