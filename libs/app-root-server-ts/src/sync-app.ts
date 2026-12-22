@@ -6,6 +6,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { deferredPopulationOwnershipLock } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -14,6 +15,7 @@ import { PubSubNotSupportedError } from '@pkgs/pubsub-root-shared-ts/pubsub-not-
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import type { CreateSyncAppDeps } from '@pkgs/sync-engine-server-ts/create-sync-app';
@@ -235,6 +237,33 @@ type SyncEngineRequestSettings = Omit<
   'executors' | 'composed' | 'onOperationsAccepted' | 'onCommittedMutations'
 >;
 
+function wrapMutationBatchClient(
+  db: SqlClient,
+  timestampColumns: ReadonlySet<string>
+): SqlClient {
+  deferredPopulationOwnershipLock.defer(db);
+  const batched = withPostgresReadBatching(db, {
+    timestampColumns,
+    lanes: 1,
+    fallbackIndividually: false,
+  });
+  return propagateRequestMeta(batched, {
+    ...('dbScope' in batched && batched.dbScope !== undefined
+      ? { dbScope: batched.dbScope }
+      : {}),
+    connect: () => batched.connect(),
+    disconnect: () => batched.disconnect(),
+    prepare: (query) => batched.prepare(query),
+    query: (query) => batched.query(query),
+    run: (query) => {
+      const result = batched.run(query);
+      deferredPopulationOwnershipLock.flush(batched);
+      return result;
+    },
+    transaction: (fn, mode) => batched.transaction(fn, mode),
+  });
+}
+
 function syncEngineRequestSettings(
   deps: SyncAppDeps,
   mutations: SyncEngineRequestSettings['mutations'],
@@ -280,12 +309,7 @@ function syncEngineRequestSettings(
         timestampColumns,
         lanes: options?.lanes ?? queryBatchConnectionCount(options?.batchSize),
       }),
-    wrapMutationBatchDb: (db) =>
-      withPostgresReadBatching(db, {
-        timestampColumns,
-        lanes: 1,
-        fallbackIndividually: false,
-      }),
+    wrapMutationBatchDb: (db) => wrapMutationBatchClient(db, timestampColumns),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
       createLogger({ name: 'sync:query', now: deps.now })

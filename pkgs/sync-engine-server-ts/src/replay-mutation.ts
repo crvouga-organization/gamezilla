@@ -24,10 +24,15 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MutationTxWrapper } from './mutation-lifecycle';
 import {
+  type PreparedMutationInput,
+  preparseMutationInput,
   type ReplayTxnHooks,
   recordRejectedInTxn,
   replayMutationCore,
 } from './replay-mutation-engine';
+
+export type { PreparedMutationInput };
+export { preparseMutationInput };
 
 export type MutationRow = {
   readonly id: string;
@@ -59,6 +64,11 @@ type SettledReplayDeps = Omit<ReplayMutationDeps, 'auth'> & {
 
 export type ReplayMutationDeps = {
   readonly serverDb: SqlClient;
+  readonly runInSavepoint?: <T>(
+    prepare: (tx: SqlClient) => void,
+    body: (tx: SqlClient) => Promise<T>
+  ) => Promise<T>;
+  readonly preparsedInput?: PreparedMutationInput;
   readonly rewind: () => Promise<unknown>;
   readonly holdRecord?: (write: Promise<void>) => void;
   readonly registry: MutationRegistry;
