@@ -46,13 +46,20 @@ const EXPLAINS_THE_MISS = new Set<PuzzleCommentary['kind']>([
   'knight fork',
 ]);
 
-function whyBetter(line: PuzzleCommentary, solution: SolutionMove): string {
-  if (EXPLAINS_THE_MISS.has(line.kind)) return line.text;
+const LONGEST_MESSAGE = 130;
+
+function whyBetter(miss: string, solution: SolutionMove): string {
   const purpose = purposeOf(
     meritsOf({ before: solution.position, uci: solution.action })
   );
   if (purpose !== '') return purpose;
-  return solution.continues ? t`The rest of the line shows why.` : '';
+  return solution.continues && miss === ''
+    ? t`The rest of the line shows why.`
+    : '';
+}
+
+function joined(sentences: readonly string[]): string {
+  return sentences.filter((words) => words !== '').join(' ');
 }
 
 export function tellBetterMove(
@@ -62,10 +69,13 @@ export function tellBetterMove(
   if (line.kind === 'unavailable' || line.purpose !== 'wrong') return line;
   const san = playedOn(solution.position, solution.action)?.move.san;
   if (san === undefined) return line;
-  const said = [
-    t`${san} was better.`,
-    whyBetter(line, solution),
-    t`Another try is unrated.`,
-  ];
-  return { ...line, text: said.filter((words) => words !== '').join(' ') };
+  const miss = EXPLAINS_THE_MISS.has(line.kind) ? line.text : '';
+  const better = t`${san} was better.`;
+  const again = t`Another try is unrated.`;
+  const full = joined([miss, better, whyBetter(miss, solution), again]);
+  return {
+    ...line,
+    text:
+      full.length <= LONGEST_MESSAGE ? full : joined([miss, better, again]),
+  };
 }

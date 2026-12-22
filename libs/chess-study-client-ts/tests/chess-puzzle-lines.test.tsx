@@ -71,11 +71,20 @@ describe('after a miss', () => {
   test('the better move is named, with its reason and the free second try', () => {
     const { text } = afterMiss(
       { position: FORK, action: 'b5c7', continues: false },
+      'e1d1'
+    );
+    expect(text).toBe(
+      'Nc7+ was better. It attacks the king and the rook at once. Another try is unrated.'
+    );
+  });
+
+  test('what the miss gave away is said before the better move, never about it', () => {
+    const { text } = afterMiss(
+      { position: FORK, action: 'b5c7', continues: true },
       'b5a3'
     );
-    expect(text).toContain('Nc7+ was better.');
-    expect(text).toContain('at once');
-    expect(text).toEndWith('Another try is unrated.');
+    expect(text).toStartWith('That hangs your knight on a3');
+    expect(text).toEndWith('Nc7+ was better. Another try is unrated.');
     expect(text.length).toBeLessThanOrEqual(130);
   });
 
