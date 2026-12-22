@@ -15,14 +15,16 @@ import {
 import { multiplayerPeople } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
+type Projection = {
+  stored: MultiplayerGame;
+  nowMs: number;
+  serverNow?: () => Date;
+  createId: () => string;
+};
+
 async function projectLiveMatch(
   tx: SqlTx,
-  deadline: {
-    stored: MultiplayerGame;
-    nowMs: number;
-    serverNow?: () => Date;
-    createId: () => string;
-  },
+  deadline: Projection,
   rules: TurnGames,
   rooms: RoomServicePort | undefined
 ): Promise<MultiplayerGame> {
@@ -42,6 +44,20 @@ async function projectLiveMatch(
     env,
     { nowMs: env.now().getTime(), requestId: `projection:${deadline.nowMs}` }
   );
+}
+
+function playedSoFar(
+  tx: SqlTx,
+  projection: Projection,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): MultiplayerGame | Promise<MultiplayerGame> {
+  if (
+    rooms === undefined ||
+    !isDoAuthoritativeTurnGame(projection.stored, rules)
+  )
+    return projection.stored;
+  return projectLiveMatch(tx, projection, rules, rooms);
 }
 
 function deadlinePublish(
@@ -77,10 +93,8 @@ export async function settleDueGame(
     await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms);
     return multiplayerPeople(stored);
   }
-  const current =
-    rooms !== undefined && isDoAuthoritativeTurnGame(stored, rules)
-      ? await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms)
-      : stored;
+  const projection = { stored, nowMs, ...publish };
+  const current = await playedSoFar(tx, projection, rules, rooms);
   const settled = settleMultiplayerClock(current, nowMs, rules);
   if (settled !== current)
     await repository.save(current, settled, nowMs, { server: true, publish });
