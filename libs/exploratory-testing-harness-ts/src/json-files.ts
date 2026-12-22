@@ -1,5 +1,6 @@
 // @io-wall-ok filesystem
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 
 export function readJsonFile(path: string): unknown {
@@ -11,6 +12,7 @@ export function readJsonIfPresent(path: string): unknown {
 }
 
 export function writeJsonFile(path: string, value: unknown): void {
+  mkdirSync(dirname(path), { recursive: true });
   const next = `${path}.next`;
   writeFileSync(next, JSON.stringify(value));
   renameReplacing(next, path);

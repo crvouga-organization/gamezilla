@@ -28,6 +28,13 @@ export type Mechanism = (typeof MECHANISMS)[number];
 export const FIDELITIES = ['in-process', 'localhost'] as const;
 export type Fidelity = (typeof FIDELITIES)[number];
 
+export function fidelityNamed(name: string): Fidelity {
+  const fidelity = FIDELITIES.find((known) => known === name);
+  if (fidelity === undefined)
+    throw new Error(`a fidelity is one of ${FIDELITIES.join(', ')}`);
+  return fidelity;
+}
+
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 

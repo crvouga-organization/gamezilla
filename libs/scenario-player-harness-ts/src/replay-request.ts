@@ -12,6 +12,22 @@ export const REPLAY_VERDICTS = [
 ] as const;
 export type ReplayVerdict = (typeof REPLAY_VERDICTS)[number];
 
+const EXIT_CODES: Readonly<Record<ReplayVerdict, number>> = {
+  passes: 0,
+  'fails-as-recorded': 1,
+  'fails-differently': 1,
+  incompatible: 2,
+  unsupported: 2,
+};
+
+export function exitCodeOf({
+  verdict,
+}: {
+  readonly verdict: ReplayVerdict;
+}): number {
+  return EXIT_CODES[verdict];
+}
+
 export type ReplayedOutcome = Pick<
   ScenarioOutcome,
   'scenario' | 'failure' | 'commands'

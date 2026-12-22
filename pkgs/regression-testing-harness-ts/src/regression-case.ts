@@ -1,10 +1,7 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
 import type { ScenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import {
   IncompatibleReplay,
   readReplay,
-  scenarioReplay,
 } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
@@ -20,7 +17,7 @@ export type RegressionCase = {
   readonly invariant: string | null;
   readonly issue: number | null;
   readonly failedAt: string;
-  readonly stepsBeforeFailure: number;
+  readonly minimumSteps: number;
   readonly supersededBy: string | null;
   readonly replay: ScenarioReplay;
 };
@@ -71,32 +68,19 @@ export function parseRegressionCase(value: unknown): RegressionCase {
     invariant: optionalText(source, 'invariant'),
     issue: source['issue'] === null ? null : wholeNumber(source, 'issue'),
     failedAt: text(source, 'failedAt', COMMIT),
-    stepsBeforeFailure: wholeNumber(source, 'stepsBeforeFailure'),
+    minimumSteps: wholeNumber(source, 'minimumSteps'),
     supersededBy: optionalText(source, 'supersededBy'),
     replay,
   };
 }
 
-export type RegressionIdentity = Pick<
-  RegressionCase,
-  'id' | 'summary' | 'issue' | 'failedAt'
->;
-
-export function regressionCaseFrom(
-  { id, summary, issue, failedAt }: RegressionIdentity,
-  { scenario, failure, commands }: ScenarioOutcome
+export function regressionCase(
+  fields: Omit<RegressionCase, 'schema' | 'version' | 'supersededBy'>
 ): RegressionCase {
-  assert.ok(failure !== null, 'a regression case records a failing scenario');
   return parseRegressionCase({
     schema: REGRESSION_CASE_SCHEMA,
     version: REGRESSION_CASE_VERSION,
-    id,
-    summary,
-    invariant: failure.invariant,
-    issue,
-    failedAt,
-    stepsBeforeFailure: Math.min(failure.step, commands.applied),
+    ...fields,
     supersededBy: null,
-    replay: scenarioReplay(scenario, failure.fingerprint),
   });
 }

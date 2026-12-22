@@ -1,0 +1,131 @@
+import { expect, test } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readFindingsFile } from '@libs/exploratory-findings-server-ts/findings-file';
+import { readExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
+import {
+  readJsonFile,
+  writeJsonFile,
+} from '@libs/exploratory-testing-harness-ts/json-files';
+import { mergeCommand } from '../src/merge-command';
+import { planCommand } from '../src/plan-command';
+import { answered, fakeGitHub, workflowRun } from './fake-github';
+import { leakyPurseLane } from './leaky-purse';
+import { NOW, recordedSurroundings } from './surroundings';
+
+function scratch(): string {
+  return mkdtempSync(join(tmpdir(), 'exploratory-operations-'));
+}
+
+function quietGitHub(answers: Readonly<Record<string, unknown>> = {}) {
+  return fakeGitHub((args) => {
+    const path = args.find((part) => part.startsWith('repos/')) ?? '';
+    const found = Object.entries(answers).find(([part]) => path.includes(part));
+    if (found !== undefined) return answered(found[1]);
+    if (path.includes('/artifacts?')) return answered({ artifacts: [] });
+    if (path.includes('/runs?')) return answered({ workflow_runs: [] });
+    return path.includes('/issues?') ? answered([[]]) : null;
+  });
+}
+
+test('a first generation starts fresh, on every runner, with a seed of its own', async () => {
+  const folder = scratch();
+  const { surroundings, outputs } = recordedSurroundings(quietGitHub().access);
+  expect(
+    await planCommand(
+      ['--out', folder, '--shards', '3', '--minutes', '10'],
+      surroundings
+    )
+  ).toBe(0);
+  expect(outputs['shards']).toBe('[1,2,3]');
+  expect(readJsonFile(join(folder, 'input.json'))).toMatchObject({
+    campaign: '77-1',
+    profile: 'standard',
+    minutes: 10,
+    shards: 3,
+    known: [],
+    corpus: [],
+    startedAt: new Date(NOW).toISOString(),
+  });
+});
+
+test('a generation plans no runner while other work waits', async () => {
+  const waiting = [3, 4, 5].map((ago) =>
+    workflowRun({
+      path: '.github/workflows/verify-pr.yml',
+      status: 'queued',
+      conclusion: null,
+      created_at: new Date(NOW - ago * 60_000).toISOString(),
+    })
+  );
+  const { surroundings, outputs } = recordedSurroundings(
+    quietGitHub({ 'status=queued': { workflow_runs: waiting } }).access
+  );
+  await planCommand(['--out', scratch()], surroundings);
+  expect(outputs['shards']).toBe('[]');
+});
+
+test('only a state that main saved is trusted', async () => {
+  const artifact = (id: number, changes: object) => ({
+    expired: false,
+    created_at: `2026-12-22T0${String(id)}:00:00Z`,
+    workflow_run: {
+      id,
+      repository_id: 5,
+      head_repository_id: 5,
+      head_branch: 'main',
+      ...changes,
+    },
+  });
+  const { access, calls } = quietGitHub({
+    '/artifacts?': {
+      artifacts: [
+        artifact(1, {}),
+        artifact(2, {}),
+        artifact(3, { head_repository_id: 6 }),
+        artifact(4, { head_branch: 'someone/branch' }),
+      ],
+    },
+  });
+  await expect(
+    planCommand(['--out', scratch()], recordedSurroundings(access).surroundings)
+  ).rejects.toThrow('no answer for run download 2');
+  expect(calls.some((call) => call.startsWith('run download 3'))).toBe(false);
+});
+
+test('what the runners found becomes a state and findings that the publisher accepts', async () => {
+  const folder = scratch();
+  const { surroundings } = recordedSurroundings(quietGitHub().access);
+  await planCommand(['--out', folder, '--shards', '2'], surroundings);
+  const input = join(folder, 'input.json');
+  const lane = await leakyPurseLane(readJsonFile(input));
+  expect(lane.findings).toHaveLength(1);
+  writeJsonFile(join(folder, 'shards/exploration-shard-1/shard-1.json'), {
+    schema: 'gamezilla.exploration-shard',
+    version: 1,
+    sha: 'c'.repeat(40),
+    shard: '1',
+    startedAt: lane.startedAt,
+    endedAt: lane.endedAt,
+    yielded: false,
+    lanes: [lane],
+  });
+  const merged = recordedSurroundings(null);
+  const out = join(folder, 'merged');
+  await mergeCommand(
+    ['--input', input, '--shards', join(folder, 'shards'), '--out', out],
+    merged.surroundings
+  );
+  const file = readFindingsFile(readJsonFile(join(out, 'findings.json')));
+  expect(file.rejected).toEqual([]);
+  expect(file.findings.map(({ report }) => report.target)).toEqual([
+    'services/purse',
+  ]);
+  const state = readExplorationState(readJsonFile(join(out, 'state.json')));
+  expect(state).toMatchObject({ generation: 1, candidates: [{}] });
+  expect(Object.keys(state.sightings)).toEqual([
+    file.findings[0]?.fingerprint ?? '',
+  ]);
+  expect(merged.printed.join('\n')).toContain('1 runners sent no report');
+});

@@ -1,39 +1,25 @@
-import * as z from 'zod';
-
-const RUNS = z.array(
-  z.object({
-    path: z.string(),
-    status: z.string().nullable(),
-    created_at: z.iso.datetime(),
-  })
-);
-
-export type ObservedRun = z.infer<typeof RUNS>[number];
+import type { WorkflowRun } from './workflow-runs';
+import { EXPLORATORY_WORKFLOW, isRunOf } from './workflow-runs';
 
 export type Capacity = {
   readonly shards: number;
   readonly why: string;
 };
 
-export const EXPLORATION_WORKFLOW = '.github/workflows/exploratory-testing.yml';
 const MINUTE_MS = 60_000;
 const PATIENCE_MS = MINUTE_MS;
 const ABANDONED_MS = 60 * MINUTE_MS;
 const BUSY_RUNS = 30;
 
-export function readRuns(value: unknown): readonly ObservedRun[] {
-  return RUNS.parse(value);
-}
-
 export function waitingRuns(
-  runs: readonly ObservedRun[],
+  runs: readonly WorkflowRun[],
   now: number
-): readonly ObservedRun[] {
-  return runs.filter(({ path, status, created_at: createdAt }) => {
-    const age = now - Date.parse(createdAt);
+): readonly WorkflowRun[] {
+  return runs.filter((run) => {
+    const age = now - Date.parse(run.created_at);
     return (
-      status === 'queued' &&
-      !path.startsWith(EXPLORATION_WORKFLOW) &&
+      run.status === 'queued' &&
+      !isRunOf(run, EXPLORATORY_WORKFLOW) &&
       age > PATIENCE_MS &&
       age < ABANDONED_MS
     );
@@ -41,14 +27,13 @@ export function waitingRuns(
 }
 
 export function capacityFor(
-  runs: readonly ObservedRun[],
+  runs: readonly WorkflowRun[],
   now: number,
   maxShards: number
 ): Capacity {
   const waiting = waitingRuns(runs, now).length;
   const active = runs.filter(
-    ({ path, status }) =>
-      status === 'in_progress' && !path.startsWith(EXPLORATION_WORKFLOW)
+    (run) => run.status === 'in_progress' && !isRunOf(run, EXPLORATORY_WORKFLOW)
   ).length;
   if (waiting > 2)
     return {

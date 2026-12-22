@@ -1,3 +1,4 @@
+import type { ScenarioOutcome } from '@pkgs/deterministic-scenario-shared-ts/outcome';
 import {
   IncompatibleReplay,
   replayScenario,
@@ -20,12 +21,36 @@ export type RegressionVerdict = {
   readonly detail: string;
 };
 
+export function judgeRegression(
+  { id, summary, replay, minimumSteps }: RegressionCase,
+  { failure, commands }: Pick<ScenarioOutcome, 'failure' | 'commands'>
+): RegressionVerdict {
+  if (failure?.kind === 'generator')
+    return { id, status: 'incompatible', detail: failure.message };
+  if (failure !== null)
+    return {
+      id,
+      status:
+        failure.fingerprint === replay.fingerprint
+          ? 'returned'
+          : 'broken-differently',
+      detail: `${failure.invariant ?? failure.kind}: ${failure.message}`,
+    };
+  return commands.applied >= minimumSteps
+    ? { id, status: 'holds', detail: summary }
+    : {
+        id,
+        status: 'drifted',
+        detail: `only ${String(commands.applied)} of the ${String(minimumSteps)} steps that must run still do, so it no longer exercises what it did`,
+      };
+}
+
 export async function replayRegressionCase(
   regression: RegressionCase,
   targets: readonly ScenarioTarget[],
   limits: ExecutionLimits | null
 ): Promise<RegressionVerdict> {
-  const { id, replay, stepsBeforeFailure } = regression;
+  const { id, replay } = regression;
   const target = targets.find((known) => known.id === replay.scenario.target);
   if (target === undefined)
     return {
@@ -34,29 +59,10 @@ export async function replayRegressionCase(
       detail: `no target is named ${replay.scenario.target}`,
     };
   try {
-    const { failure, commands } = await replayScenario(
-      target,
-      replay.scenario,
-      limits
+    return judgeRegression(
+      regression,
+      await replayScenario(target, replay.scenario, limits)
     );
-    if (failure?.kind === 'generator')
-      return { id, status: 'incompatible', detail: failure.message };
-    if (failure !== null)
-      return {
-        id,
-        status:
-          failure.fingerprint === replay.fingerprint
-            ? 'returned'
-            : 'broken-differently',
-        detail: `${failure.invariant ?? failure.kind}: ${failure.message}`,
-      };
-    return commands.applied >= stepsBeforeFailure
-      ? { id, status: 'holds', detail: regression.summary }
-      : {
-          id,
-          status: 'drifted',
-          detail: `only ${String(commands.applied)} of the ${String(stepsBeforeFailure)} steps that led to the failure still run, so it no longer exercises what it did`,
-        };
   } catch (error) {
     if (!(error instanceof IncompatibleReplay)) throw error;
     return { id, status: 'incompatible', detail: error.message };

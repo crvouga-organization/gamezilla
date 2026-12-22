@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { EXPLORATORY_LABELS, LABELS } from '../src/finding-labels';
-import type { GhResult } from '../src/github-issue-tracker';
-import {
-  ensureLabels,
-  GitHubRateLimited,
-  githubIssueTracker,
-} from '../src/github-issue-tracker';
+import type { GhResult } from '../src/gh-command';
+import { GitHubRateLimited } from '../src/gh-command';
+import { ensureLabels, githubIssueTracker } from '../src/github-issue-tracker';
 
 const NOW = '2026-12-01T10:00:00Z';
 

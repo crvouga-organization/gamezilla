@@ -6,12 +6,8 @@ import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { fileFindings, filingSummary } from '../src/file-findings';
 import { EXPLORATORY_LABELS } from '../src/finding-labels';
 import { readFindingsFile } from '../src/findings-file';
-import { ghAccess } from '../src/gh-command';
-import {
-  ensureLabels,
-  GitHubRateLimited,
-  githubIssueTracker,
-} from '../src/github-issue-tracker';
+import { GitHubRateLimited, ghAccess } from '../src/gh-command';
+import { ensureLabels, githubIssueTracker } from '../src/github-issue-tracker';
 import {
   readEvidenceFile,
   resolutionSummary,

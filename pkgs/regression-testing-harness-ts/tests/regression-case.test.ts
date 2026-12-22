@@ -16,7 +16,7 @@ const CASE = {
   invariant: null,
   issue: null,
   failedAt: 'a'.repeat(40),
-  stepsBeforeFailure: 1,
+  minimumSteps: 1,
   supersededBy: null,
   replay: {
     schema: 'gamezilla.scenario-replay',
@@ -66,7 +66,7 @@ test.each<[string, Record<string, unknown>]>([
   ['id', { id: 'Till Owes Money' }],
   ['summary', { summary: ' ' }],
   ['failedAt', { failedAt: 'main' }],
-  ['stepsBeforeFailure', { stepsBeforeFailure: -1 }],
+  ['minimumSteps', { minimumSteps: -1 }],
   ['fingerprint', { replay: { ...CASE.replay, fingerprint: null } }],
 ])('a case with a bad %s is refused', (field, changes) => {
   expect(() => parseRegressionCase({ ...CASE, ...changes })).toThrow(field);

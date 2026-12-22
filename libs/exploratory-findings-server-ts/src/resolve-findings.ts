@@ -28,6 +28,16 @@ export function readEvidenceFile(value: unknown): EvidenceFile {
   return EVIDENCE_FILE.parse(value);
 }
 
+export function evidenceFile(
+  content: Omit<EvidenceFile, 'schema' | 'version'>
+): EvidenceFile {
+  return readEvidenceFile({
+    schema: EVIDENCE_SCHEMA,
+    version: EVIDENCE_VERSION,
+    ...content,
+  });
+}
+
 export async function resolveFindings(
   tracker: IssueTracker,
   file: EvidenceFile

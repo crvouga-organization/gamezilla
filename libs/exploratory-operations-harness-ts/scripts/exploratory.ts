@@ -1,0 +1,102 @@
+#!/usr/bin/env bun
+// @io-wall-ok filesystem process environment
+import { appendFileSync } from 'node:fs';
+import {
+  GitHubRateLimited,
+  ghAccess,
+} from '@libs/exploratory-findings-server-ts/gh-command';
+import { originRepository } from '@libs/scenario-player-harness-ts/checkout';
+import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
+import type { Command, CommandSurroundings } from '../src/command';
+
+const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
+
+  bun run --silent exploratory run        explore on this machine; exits with 1 when it finds a failure
+      [--target <id or prefix>]...          only these targets (default: all)
+      [--changed]                           only targets whose packages changed since origin/main
+      [--minutes 1] [--lanes 2] [--profile quick|standard|deep] [--seed <text>]
+  bun run --silent exploratory replay --issue <n>
+      [--fidelity in-process|localhost]     play it where it was found, or closer to production
+      [--original]                          play it on the commit where it was found
+  bun run --silent exploratory classify --issue <n> --finding <kind> --reason "<evidence>"
+      [--basis <file>] [--intended]         record what the finding turned out to be
+  bun run --silent exploratory report     what exploratory testing found, fixed and costs
+
+The workflow exploratory-testing.yml uses: plan, shard, merge, next. The health workflow uses: health.
+`;
+
+const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
+  run: async () => (await import('../src/run-command')).runCommand,
+  replay: async () => (await import('../src/replay-command')).replayCommand,
+  classify: async () =>
+    (await import('../src/classify-command')).classifyCommand,
+  report: async () => (await import('../src/health-command')).reportCommand,
+  health: async () => (await import('../src/health-command')).healthCommand,
+  plan: async () => (await import('../src/plan-command')).planCommand,
+  shard: async () => (await import('../src/shard-command')).shardCommand,
+  merge: async () => (await import('../src/merge-command')).mergeCommand,
+  next: async () => (await import('../src/next-command')).nextCommand,
+};
+
+const WAIT_FOR_GITHUB = ['plan', 'next'];
+
+function print(text: string): void {
+  process.stdout.write(`${text}\n`);
+}
+
+function appendTo(variable: string, text: string): void {
+  const path = process.env[variable];
+  if (path !== undefined && path !== '') appendFileSync(path, text);
+}
+
+function surroundings(): CommandSurroundings {
+  const { env } = process;
+  const stop = { requested: false };
+  for (const signal of ['SIGINT', 'SIGTERM'] as const)
+    process.on(signal, () => {
+      stop.requested = true;
+    });
+  const repository = env['GITHUB_REPOSITORY'];
+  const run = env['GITHUB_RUN_ID'] ?? `local-${String(wallClock.now())}`;
+  return {
+    clock: wallClock,
+    timers: wallTimers,
+    stopRequested: () => stop.requested,
+    github: () => ghAccess(repository ?? originRepository()),
+    workflow: {
+      campaign: `${run}-${env['GITHUB_RUN_ATTEMPT'] ?? '1'}`,
+      branch: env['GITHUB_REF_NAME'] ?? '',
+      url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository ?? 'local/run'}/actions/runs/${run}`,
+    },
+    print,
+    summarize: (markdown) => {
+      print(markdown);
+      appendTo('GITHUB_STEP_SUMMARY', `${markdown}\n`);
+    },
+    output: (values) => {
+      for (const [name, value] of Object.entries(values)) {
+        print(`${name}=${value}`);
+        appendTo('GITHUB_OUTPUT', `${name}=${value}\n`);
+      }
+    },
+  };
+}
+
+async function run(): Promise<number> {
+  const [name = '', ...args] = process.argv.slice(2);
+  const load = COMMANDS[name];
+  if (load === undefined) {
+    print(USAGE);
+    return name === '' || name === 'help' || name === '--help' ? 0 : 2;
+  }
+  const command = await load();
+  try {
+    return await command(args, surroundings());
+  } catch (error) {
+    if (!(error instanceof GitHubRateLimited)) throw error;
+    print(`::warning title=Exploratory Testing::${error.message}`);
+    return WAIT_FOR_GITHUB.includes(name) ? 0 : 1;
+  }
+}
+
+process.exitCode = await run();

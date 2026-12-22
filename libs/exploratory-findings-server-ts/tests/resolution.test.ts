@@ -11,6 +11,7 @@ import {
   readEvidenceFile,
   resolveFindings,
 } from '../src/resolve-findings';
+import { alreadyTracked } from '../src/tracked-finding';
 import { file, findingsIn, RUN_URL } from './filing';
 import type { MemoryTracker } from './memory-tracker';
 import { memoryTracker } from './memory-tracker';
@@ -294,4 +295,24 @@ test('metrics separate product bugs, noise and pending findings', async () => {
     reproductionRate: 1,
     verifiedFixRate: 1,
   });
+});
+
+test('exploration keeps looking for a defect that was fixed, and not for one that is known or intended', async () => {
+  const { issues, finding, held } = await closedAs(BUG);
+  const known = async () => alreadyTracked(await findingsIn(issues));
+  expect(await known()).toEqual([]);
+  await verify(issues, [evidence('passes', held)]);
+  expect(await known()).toEqual([]);
+  issues.edit(1, { state: 'open', closedAt: null });
+  expect(await known()).toEqual([finding.fingerprint]);
+  const intended = await closedAs({
+    finding: 'false-positive',
+    reason: 'The rules say that the purse keeps one coin as a fee.',
+    basis: 'specs/purse/purse.feature',
+    intended: true,
+  });
+  await verify(intended.issues, [evidence('passes')]);
+  expect(alreadyTracked(await findingsIn(intended.issues))).toEqual([
+    finding.fingerprint,
+  ]);
 });

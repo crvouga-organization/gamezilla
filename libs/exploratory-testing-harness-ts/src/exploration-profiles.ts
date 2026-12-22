@@ -4,6 +4,13 @@ import { EXPLORATION_STRATEGIES } from '@pkgs/exploratory-testing-shared-ts/stra
 export const PROFILES = ['quick', 'standard', 'deep'] as const;
 export type ProfileName = (typeof PROFILES)[number];
 
+export function profileNamed(name: string): ProfileName {
+  const profile = PROFILES.find((known) => known === name);
+  if (profile === undefined)
+    throw new Error(`a profile is one of ${PROFILES.join(', ')}`);
+  return profile;
+}
+
 export type ExplorationProfile = {
   readonly strategies: readonly ExplorationStrategy[];
   readonly batchMs: number;

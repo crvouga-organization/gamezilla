@@ -14,6 +14,7 @@ const RUN = {
   startedAt: '2026-12-22T00:00:00.000Z',
   endedAt: '2026-12-22T00:30:00.000Z',
   url: 'https://example.test/runs/1',
+  lostRunners: 0,
 } as const;
 
 function scenario(seed: number) {

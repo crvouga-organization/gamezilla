@@ -9,11 +9,15 @@ import {
 } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import {
+  FIDELITIES,
+  fidelityNamed,
+} from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import { formatFiles } from '../src/format-files';
+import { playAtRevision } from '../src/play-at-revision';
 import { playReplays } from '../src/play-replays';
 import { startPlayer } from '../src/player-process';
-import type { ReplayVerdict } from '../src/replay-request';
+import { exitCodeOf } from '../src/replay-request';
 import { withScratchFolder } from '../src/scratch-folder';
 
 const USAGE = `Scenario targets, shared by exploratory and regression testing.
@@ -21,26 +25,14 @@ const USAGE = `Scenario targets, shared by exploratory and regression testing.
   bun run --silent scenario list                 every target, its commands and invariants
   bun run --silent scenario show <target>        one target: commands, faults, invariants
   bun run --silent scenario replay <file|->      play one recorded scenario
-      [--fidelity ${FIDELITIES.join('|')}]
+      [--fidelity ${FIDELITIES.join('|')}] [--revision <commit>]
   bun run --silent scenario record               write down what the targets cover now
 
 replay exits with 0 when it passes, 1 when it fails and 2 when it cannot run here.
 `;
 
-const EXIT: Readonly<Record<ReplayVerdict, number>> = {
-  passes: 0,
-  'fails-as-recorded': 1,
-  'fails-differently': 1,
-  incompatible: 2,
-  unsupported: 2,
-};
-
 function print(text: string): void {
   process.stdout.write(`${text}\n`);
-}
-
-function isFidelity(value: string): value is Fidelity {
-  return FIDELITIES.some((known) => known === value);
 }
 
 function list(): void {
@@ -82,17 +74,21 @@ function show(id: string): void {
   throw new Error(`no target is named ${id}`);
 }
 
-async function replay(path: string, fidelity: string | null): Promise<number> {
-  if (fidelity !== null && !isFidelity(fidelity)) throw new Error(USAGE);
+async function replay(
+  path: string,
+  { fidelity, revision }: { fidelity: Fidelity | null; revision: string | null }
+): Promise<number> {
   const recorded: unknown = JSON.parse(
     readFileSync(path === '-' ? 0 : path, 'utf8')
   );
-  const [result] = await withScratchFolder((folder) =>
-    playReplays([{ key: path, replay: recorded, fidelity }], folder)
-  );
-  if (result === undefined) throw new Error('the replay gave no result');
-  print(result.text);
-  return EXIT[result.verdict];
+  const requested = { key: path, replay: recorded, fidelity };
+  return withScratchFolder(async (folder) => {
+    if (revision !== null) return playAtRevision(revision, requested, folder);
+    const [result] = await playReplays([requested], folder);
+    if (result === undefined) throw new Error('the replay gave no result');
+    print(result.text);
+    return exitCodeOf(result);
+  });
 }
 
 async function record(): Promise<number> {
@@ -119,12 +115,16 @@ async function record(): Promise<number> {
 async function run(): Promise<number> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { fidelity: { type: 'string' } },
+    options: { fidelity: { type: 'string' }, revision: { type: 'string' } },
   });
   const [command, subject] = positionals;
   if (command === 'record') return record();
   if (command === 'replay' && subject !== undefined)
-    return replay(subject, values.fidelity ?? null);
+    return replay(subject, {
+      fidelity:
+        values.fidelity === undefined ? null : fidelityNamed(values.fidelity),
+      revision: values.revision ?? null,
+    });
   if (command === 'list') list();
   else if (command === 'show' && subject !== undefined) show(subject);
   else print(USAGE);

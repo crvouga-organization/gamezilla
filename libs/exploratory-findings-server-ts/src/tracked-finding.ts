@@ -83,3 +83,27 @@ export function resolutionOf({ issue, record }: TrackedFinding): {
     ? null
     : { as: labelled, at: issue.closedAt ?? issue.createdAt };
 }
+
+const SETTLED: readonly Resolution[] = [
+  'expected-behavior',
+  'false-positive',
+  'duplicate',
+];
+
+export function alreadyTracked(
+  tracked: readonly TrackedFinding[]
+): readonly string[] {
+  return [
+    ...new Set(
+      tracked
+        .filter((finding) => {
+          const resolution = resolutionOf(finding);
+          return (
+            finding.issue.state === 'open' ||
+            (resolution !== null && SETTLED.includes(resolution.as))
+          );
+        })
+        .flatMap(({ record }) => record.fingerprints)
+    ),
+  ].sort();
+}

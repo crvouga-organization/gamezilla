@@ -31,6 +31,7 @@ export const GENERATION = z.object({
   endedAt: INSTANT,
   url: z.string(),
   lanes: AMOUNTS,
+  lostRunners: AMOUNT,
   yielded: AMOUNT,
   volume: VOLUME,
   coverage: AMOUNTS,
@@ -144,6 +145,7 @@ export type GenerationRun = {
   readonly startedAt: string;
   readonly endedAt: string;
   readonly url: string;
+  readonly lostRunners: number;
 };
 
 export function summarizeGeneration(args: {
@@ -173,8 +175,13 @@ export function summarizeGeneration(args: {
       novel: args.novel,
     },
     coverage: coverageCounts(unique.values()),
-    problems: lanes.flatMap(({ lane, problem }) =>
-      problem === null ? [] : [`${lane}: ${problem}`]
-    ),
+    problems: [
+      ...(args.run.lostRunners === 0
+        ? []
+        : [`${String(args.run.lostRunners)} runners sent no report`]),
+      ...lanes.flatMap(({ lane, problem }) =>
+        problem === null ? [] : [`${lane}: ${problem}`]
+      ),
+    ],
   };
 }

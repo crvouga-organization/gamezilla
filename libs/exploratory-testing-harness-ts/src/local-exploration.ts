@@ -67,6 +67,7 @@ export async function exploreLocally(
     startedAt,
     endedAt: new Date(clock.now()).toISOString(),
     url: 'local',
+    lostRunners: 0,
   });
   return { ...merged, summary: generationSummary(merged.generation, [shard]) };
 }
