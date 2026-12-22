@@ -9,7 +9,7 @@ import {
   newestPuzzleInteractions,
 } from '@libs/game-puzzle-shared-ts/interactions-query';
 import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { empty } from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import {
@@ -196,11 +196,17 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
   };
 }
 
-export function usePuzzleAllInteractions(): {
-  rows: Accessor<PuzzleInteractionRow[]>;
-  isLoading: Accessor<boolean>;
-} {
-  const myId = useMyId();
+type InteractionHistory = {
+  readonly rows: Accessor<PuzzleInteractionRow[]>;
+  readonly isLoading: Accessor<boolean>;
+};
+
+const { solved, failed, abandoned } = PUZZLE_INTERACTION_KIND;
+
+function useInteractionHistory(
+  ownerId: Accessor<string>,
+  kinds: 'every' | 'outcome'
+): InteractionHistory {
   const { namespace } = usePuzzleGame();
   const query = () => sql<InteractionSqlRow>`
       SELECT
@@ -213,16 +219,28 @@ export function usePuzzleAllInteractions(): {
         puzzle_rating,
         "at"
       FROM chess_puzzle_interactions
-      WHERE owner_id = ${myId()}
+      WHERE owner_id = ${ownerId()}
         AND ${puzzleNamespaceCondition(namespace, 'puzzle_id')}
+        ${kinds === 'outcome' ? sql<void>`AND kind IN (${solved}, ${failed}, ${abandoned})` : empty}
       ORDER BY ${newestPuzzleInteractions}, id ASC
       LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {
     rows: createMemo(() => rows().map(interactionRowFromSql)),
-    isLoading: createMemo(() => myId().length > 0 && isLoading()),
+    isLoading: createMemo(() => ownerId().length > 0 && isLoading()),
   };
+}
+
+export function usePuzzleAllInteractions(): InteractionHistory {
+  return useInteractionHistory(useMyId(), 'every');
+}
+
+export function usePuzzleOutcomes(
+  wanted: Accessor<boolean>
+): InteractionHistory {
+  const myId = useMyId();
+  return useInteractionHistory(() => (wanted() ? myId() : ''), 'outcome');
 }
 
 export function usePuzzleEntityAndInteractions(puzzleId: Accessor<string>): {
