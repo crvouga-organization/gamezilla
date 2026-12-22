@@ -78,6 +78,10 @@ test('release data skips bulky documentation while integrity scans the full tree
     expect(inputs?.['sparse-checkout-cone-mode']).toBe(false);
     expect(
       requireString(inputs?.['sparse-checkout'], id).trim().split('\n')
-    ).toEqual(['/*', '!/docs/ui-inspo/', '!/docs/audits/bdd/evidence/']);
+    ).toEqual([
+      '/*',
+      '!/docs/competitive-intelligence/images/',
+      '!/docs/audits/bdd/evidence/',
+    ]);
   }
 });

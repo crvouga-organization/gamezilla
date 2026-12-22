@@ -2,118 +2,126 @@
 
 # Battleship
 
-[Index](../INDEX.md) · rivals: [Battleship (battleship-game.org)](../rivals/BATTLESHIP_GAME_ORG.md), [Battleship Online](../rivals/BATTLESHIP_ONLINE.md), [Battleships.io](../rivals/BATTLESHIPS_IO.md), [Board Game Arena](../rivals/BOARD_GAME_ARENA.md), [BuddyBoardGames](../rivals/BUDDY_BOARD_GAMES.md), [CardGames.io](../rivals/CARDGAMES_IO.md), [CrazyGames](../rivals/CRAZYGAMES.md), [papergames.io](../rivals/PAPERGAMES.md), [Plato](../rivals/PLATO.md), [Poki](../rivals/POKI.md)
+[Index](../INDEX.md) · rivals: [Board Game Arena](../rivals/BOARD_GAME_ARENA.md), [CardGames.io](../rivals/CARDGAMES_IO.md), [CrazyGames](../rivals/CRAZYGAMES.md), [Plato](../rivals/PLATO.md), [Poki](../rivals/POKI.md), [Sea Battle 2](../rivals/SEA_BATTLE_2.md), [2 Player Games : Offline Games](../rivals/TWO_PLAYER_GAMES.md), [Fleet Battle](../rivals/FLEET_BATTLE.md), [GamePigeon](../rivals/GAME_PIGEON.md), [papergames.io](../rivals/PAPERGAMES.md)
 
 ## Largest gaps
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 5 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
-| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [battleships-io.daily-puzzle](../rivals/BATTLESHIPS_IO.md#battleships-iodaily-puzzle) 5/5 | 2 |
-| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [battleship-game-org.guest-play](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgguest-play) 5/5 | 9 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 4 |
-| Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 3 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
-| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [battleship-game-org.invite-by-link.battleship](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orginvite-by-linkbattleship) 5/5 | 4 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 5 |
-| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 2 |
-| Teaching the rules | incomplete | [partial 3/5](../OURS.md#oursrules-teachingbattleship) | [plato.rules-teaching](../rivals/PLATO.md#platorules-teaching) 3/5 | 2 |
-| Fleet placement | behind | [present 4/5](../OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](../rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 5 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](../rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 7 |
+| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
+| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 8 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
+| Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 6 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 8 |
+| Teaching the rules | incomplete | [partial 3/5](../OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](../rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 10 |
+| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 6 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [battleship-game-org.guest-play](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgguest-play) 5/5 | 9 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
-| First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | incomplete | [partial 3/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 2 |
-| Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
-| Same state on every device | unmatched | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
-| Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [board-game-arena.primary-navigation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaprimary-navigation) | 2 |
-| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
-| Return to unfinished play | unmatched | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 5 |
-| Configurable game setup | level | [present 4/5](../OURS.md#oursgame-setup-optionsbattleship) | [papergames.game-setup-options](../rivals/PAPERGAMES.md#papergamesgame-setup-options) 4/5 | 1 |
-| One-press presets | unrated | [present 4/5](../OURS.md#ourssetup-presetsbattleship) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) | 1 |
-| Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.battleship](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentbattleship) 4/5 | 4 |
-| Graded computer difficulty | unmatched | [present 4/5](../OURS.md#ourscomputer-difficultybattleship) |  | 1 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 1 |
-| Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 3 |
-| Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-playbattleship) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) | 1 |
-| Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [battleship-game-org.invite-by-link.battleship](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orginvite-by-linkbattleship) 5/5 | 4 |
-| Guests can accept an invitation | unmatched | [present 3/5](../OURS.md#oursinvite-without-account) |  | 1 |
-| Private game | unmatched | [present 3/5](../OURS.md#oursprivate-game) |  | 0 |
-| Open games to join | unmatched | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 0 |
-| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 2 |
-| Rematch | unmatched | [present 2/5](../OURS.md#oursrematch) |  | 0 |
-| Ending early | unmatched | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 1 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 2 |
-| Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [plato.quick-pairing](../rivals/PLATO.md#platoquick-pairing) | 1 |
-| Pairing by skill | unmatched | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 0 |
-| Waiting for an opponent | unmatched | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
-| Fallback when nobody is there | unmatched | [partial 3/5](../OURS.md#ourslow-population-fallback) |  | 0 |
-| Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) | 3 |
-| Player profile | unmatched | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
-| Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 2 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 1 |
-| Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [board-game-arena.safety-controls](../rivals/BOARD_GAME_ARENA.md#board-game-arenasafety-controls) | 2 |
-| Shared room | unmatched | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unrated | [present 3/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 1 |
-| Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 1 |
-| Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [board-game-arena.live-spectating](../rivals/BOARD_GAME_ARENA.md#board-game-arenalive-spectating) | 1 |
-| Replay a finished game | unrated | [present 3/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
-| Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) | 2 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [papergames.leaderboards](../rivals/PAPERGAMES.md#papergamesleaderboards) | 2 |
-| Casual or rated choice | unmatched | [partial 2/5](../OURS.md#oursunrated-choice) |  | 0 |
-| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
-| Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 1 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) | 1 |
-| Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 3 |
-| Teaching the rules | incomplete | [partial 3/5](../OURS.md#oursrules-teachingbattleship) | [plato.rules-teaching](../rivals/PLATO.md#platorules-teaching) 3/5 | 2 |
-| Lessons | unmatched | [present 3/5](../OURS.md#oursstructured-lessonsbattleship) |  | 0 |
-| Computer analysis | unmatched | [partial 3/5](../OURS.md#oursgame-analysisbattleship) |  | 0 |
-| Explained review | unmatched | [partial 3/5](../OURS.md#oursplain-language-reviewbattleship) |  | 0 |
-| Guide during play | behind | [present 3/5](../OURS.md#oursin-game-assistantbattleship) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 1 |
-| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [battleships-io.daily-puzzle](../rivals/BATTLESHIPS_IO.md#battleships-iodaily-puzzle) 5/5 | 2 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [battleships-io.streaks](../rivals/BATTLESHIPS_IO.md#battleships-iostreaks) 3/5 | 3 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [papergames.achievements](../rivals/PAPERGAMES.md#papergamesachievements) 3/5 | 1 |
-| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 3/5 | 2 |
-| Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [cardgames-io.sound-and-haptics](../rivals/CARDGAMES_IO.md#cardgames-iosound-and-haptics) 3/5 | 1 |
-| Dark appearance | unrated | [present 4/5](../OURS.md#oursdark-appearance) | [cardgames-io.dark-appearance](../rivals/CARDGAMES_IO.md#cardgames-iodark-appearance) | 1 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 4 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 5 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
-| Keyboard play | unmatched | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
-| Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 0 |
-| Colour independence | ahead | [present 4/5](../OURS.md#ourscolour-independence) | [papergames.colour-independence](../rivals/PAPERGAMES.md#papergamescolour-independence) 3/5 | 1 |
-| Reduced motion | unmatched | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 3 |
-| Recovery after interruption | unmatched | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unmatched | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
-| Clear errors | unmatched | [present 4/5](../OURS.md#ourserror-clarity) |  | 0 |
-| Phone layout | level | [present 4/5](../OURS.md#oursphone-layout) | [battleships-io.phone-layout.battleship](../rivals/BATTLESHIPS_IO.md#battleships-iophone-layoutbattleship) 4/5 | 7 |
-| Desktop use of space | unmatched | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
-| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [cardgames-io.native-app](../rivals/CARDGAMES_IO.md#cardgames-ionative-app) | 4 |
-| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [cardgames-io.ad-interruption](../rivals/CARDGAMES_IO.md#cardgames-ioad-interruption) 3/5 | 6 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 3 |
-| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [papergames.paywall-timing](../rivals/PAPERGAMES.md#papergamespaywall-timing) 3/5 | 1 |
-| Direct manipulation | unrated | [present 4/5](../OURS.md#oursboard-direct-manipulationbattleship) | [papergames.board-direct-manipulation](../rivals/PAPERGAMES.md#papergamesboard-direct-manipulation) | 1 |
-| Legal move guidance | ahead | [present 4/5](../OURS.md#ourslegal-move-guidancebattleship) | [papergames.legal-move-guidance](../rivals/PAPERGAMES.md#papergameslegal-move-guidance) 3/5 | 1 |
-| Slip prevention | unmatched | [present 4/5](../OURS.md#oursmove-confirmationbattleship) |  | 0 |
-| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackbattleship) | [battleship-game-org.motion-and-feedback.battleship](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgmotion-and-feedbackbattleship) 5/5 | 5 |
-| Moving ahead of the turn | unmatched | [present 4/5](../OURS.md#ourspremove-or-queuebattleship) |  | 0 |
-| Clock choices | unrated | [present 4/5](../OURS.md#oursclock-optionsbattleship) | [papergames.clock-options](../rivals/PAPERGAMES.md#papergamesclock-options) | 1 |
-| Rule variants | level | [present 4/5](../OURS.md#oursrule-variantsbattleship) | [battleships-io.rule-variants.battleship](../rivals/BATTLESHIPS_IO.md#battleships-iorule-variantsbattleship) 4/5 | 4 |
-| Fleet placement | behind | [present 4/5](../OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](../rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 5 |
-| Shot rules | behind | [present 4/5](../OURS.md#oursbattleship-turn-rulesbattleship) | [cardgames-io.battleship-turn-rules.battleship](../rivals/CARDGAMES_IO.md#cardgames-iobattleship-turn-rulesbattleship) 5/5 | 4 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
+| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
+| First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 6 |
+| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 7 |
+| Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 6 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 8 |
+| Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](../rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 8 |
+| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 6 |
+| Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 7 |
+| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 10 |
+| Configurable game setup | behind | [present 4/5](../OURS.md#oursgame-setup-optionsbattleship) | [fleet-battle.game-setup-options](../rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 6 |
+| One-press presets | level | [present 4/5](../OURS.md#ourssetup-presetsbattleship) | [fleet-battle.setup-presets](../rivals/FLEET_BATTLE.md#fleet-battlesetup-presets) 4/5 | 3 |
+| Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.battleship](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentbattleship) 4/5 | 9 |
+| Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultybattleship) | [fleet-battle.computer-difficulty.battleship](../rivals/FLEET_BATTLE.md#fleet-battlecomputer-difficultybattleship) 4/5 | 5 |
+| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 3 |
+| Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 6 |
+| Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-playbattleship) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 6 |
+| Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [crazygames.invite-by-link](../rivals/CRAZYGAMES.md#crazygamesinvite-by-link) | 6 |
+| Guests can accept an invitation | unrated | [present 3/5](../OURS.md#oursinvite-without-account) | [crazygames.invite-without-account](../rivals/CRAZYGAMES.md#crazygamesinvite-without-account) | 4 |
+| Private game | unrated | [present 2/5](../OURS.md#oursprivate-game) | [crazygames.private-game](../rivals/CRAZYGAMES.md#crazygamesprivate-game) | 6 |
+| Open games to join | incomplete | [partial 2/5](../OURS.md#ourspublic-open-games) | [board-game-arena.public-open-games](../rivals/BOARD_GAME_ARENA.md#board-game-arenapublic-open-games) | 6 |
+| Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 4 |
+| Rematch | unrated | [present 2/5](../OURS.md#oursrematch) | [fleet-battle.rematch.battleship](../rivals/FLEET_BATTLE.md#fleet-battlerematchbattleship) | 2 |
+| Ending early | level | [present 4/5](../OURS.md#oursdraw-resign-abort) | [fleet-battle.draw-resign-abort.battleship](../rivals/FLEET_BATTLE.md#fleet-battledraw-resign-abortbattleship) 4/5 | 2 |
+| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 6 |
+| Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 6 |
+| Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [board-game-arena.skill-based-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-based-pairing) | 5 |
+| Waiting for an opponent | ahead | [present 4/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 3 |
+| Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 4 |
+| Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 7 |
+| Player profile | level | [present 4/5](../OURS.md#oursplayer-profile) | [fleet-battle.player-profile](../rivals/FLEET_BATTLE.md#fleet-battleplayer-profile) 4/5 | 6 |
+| Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 7 |
+| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 6 |
+| Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](../rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 8 |
+| Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [crazygames.shared-room](../rivals/CRAZYGAMES.md#crazygamesshared-room) | 3 |
+| Presence | unrated | [present 3/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 5 |
+| Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 6 |
+| Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [papergames.live-spectating](../rivals/PAPERGAMES.md#papergameslive-spectating) 3/5 | 3 |
+| Replay a finished game | unrated | [present 3/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 3 |
+| Share a result | unrated | [partial 2/5](../OURS.md#oursshareable-result) | [cardgames-io.shareable-result](../rivals/CARDGAMES_IO.md#cardgames-ioshareable-result) | 4 |
+| Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 6 |
+| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 8 |
+| Casual or rated choice | behind | [partial 2/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
+| Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 5 |
+| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 4 |
+| Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 6 |
+| Teaching the rules | incomplete | [partial 3/5](../OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](../rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
+| Lessons | behind | [present 3/5](../OURS.md#oursstructured-lessonsbattleship) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 6 |
+| Computer analysis | unrated | [partial 3/5](../OURS.md#oursgame-analysisbattleship) | [game-pigeon.game-analysis](../rivals/GAME_PIGEON.md#game-pigeongame-analysis) | 3 |
+| Explained review | unmatched | [partial 3/5](../OURS.md#oursplain-language-reviewbattleship) |  | 1 |
+| Guide during play | behind | [present 3/5](../OURS.md#oursin-game-assistantbattleship) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 3 |
+| Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
+| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 5 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [fleet-battle.achievements](../rivals/FLEET_BATTLE.md#fleet-battleachievements) 4/5 | 8 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 7 |
+| Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 8 |
+| Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 8 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 8 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](../rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 7 |
+| Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [cardgames-io.keyboard-play](../rivals/CARDGAMES_IO.md#cardgames-iokeyboard-play) | 5 |
+| Screen reader play | unrated | [partial 3/5](../OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 7 |
+| Colour independence | level | [present 4/5](../OURS.md#ourscolour-independence) | [fleet-battle.colour-independence](../rivals/FLEET_BATTLE.md#fleet-battlecolour-independence) 4/5 | 6 |
+| Reduced motion | level | [present 4/5](../OURS.md#oursreduced-motion) | [cardgames-io.reduced-motion](../rivals/CARDGAMES_IO.md#cardgames-ioreduced-motion) 4/5 | 6 |
+| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 7 |
+| Recovery after interruption | ahead | [present 4/5](../OURS.md#oursreconnect-recovery) | [cardgames-io.reconnect-recovery](../rivals/CARDGAMES_IO.md#cardgames-ioreconnect-recovery) 1/5 | 4 |
+| Perceived load speed | unrated | [present](../OURS.md#oursperceived-load-speed) | [cardgames-io.perceived-load-speed](../rivals/CARDGAMES_IO.md#cardgames-ioperceived-load-speed) 5/5 | 6 |
+| Clear errors | behind | [present 4/5](../OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](../rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 8 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 10 |
+| Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [board-game-arena.wide-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenawide-layout) 3/5 | 7 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [cardgames-io.native-app](../rivals/CARDGAMES_IO.md#cardgames-ionative-app) | 10 |
+| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [fleet-battle.ad-interruption](../rivals/FLEET_BATTLE.md#fleet-battlead-interruption) 4/5 | 10 |
+| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 10 |
+| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 8 |
+| Direct manipulation | level | [present 4/5](../OURS.md#oursboard-direct-manipulationbattleship) | [cardgames-io.board-direct-manipulation](../rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 7 |
+| Legal move guidance | level | [present 4/5](../OURS.md#ourslegal-move-guidancebattleship) | [fleet-battle.legal-move-guidance](../rivals/FLEET_BATTLE.md#fleet-battlelegal-move-guidance) 4/5 | 3 |
+| Slip prevention | ahead | [present 4/5](../OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](../rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
+| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackbattleship) | [cardgames-io.motion-and-feedback](../rivals/CARDGAMES_IO.md#cardgames-iomotion-and-feedback) 4/5 | 8 |
+| Moving ahead of the turn | unmatched | [present 4/5](../OURS.md#ourspremove-or-queuebattleship) |  | 2 |
+| Clock choices | level | [present 4/5](../OURS.md#oursclock-optionsbattleship) | [papergames.clock-options](../rivals/PAPERGAMES.md#papergamesclock-options) 4/5 | 5 |
+| Rule variants | behind | [present 4/5](../OURS.md#oursrule-variantsbattleship) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 7 |
+| Fleet placement | behind | [present 4/5](../OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](../rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 8 |
+| Shot rules | behind | [present 4/5](../OURS.md#oursbattleship-turn-rulesbattleship) | [cardgames-io.battleship-turn-rules.battleship](../rivals/CARDGAMES_IO.md#cardgames-iobattleship-turn-rulesbattleship) 5/5 | 9 |
 
 ## Flows
 
 - [ours.flow.find-opponent](../OURS.md#oursflowfind-opponent) Search for a stranger and stop (3 steps)
-- [battleship-game-org.flow.friend](../rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgflowfriend) Play a friend from a copied link (4 steps)
-- [battleship-online.flow.computer](../rivals/BATTLESHIP_ONLINE.md#battleship-onlineflowcomputer) Place a fleet and shoot at the computer (3 steps)
-- [battleships-io.flow.daily](../rivals/BATTLESHIPS_IO.md#battleships-ioflowdaily) Play the daily hunt (2 steps)
 - [cardgames-io.flow.sea-battle](../rivals/CARDGAMES_IO.md#cardgames-ioflowsea-battle) Place a fleet and exchange shots (3 steps)
+- [poki.flow.battleship](../rivals/POKI.md#pokiflowbattleship) Place a fleet and fire (4 steps)
+- [sea-battle-2.flow.arena](../rivals/SEA_BATTLE_2.md#sea-battle-2flowarena) From an arena stake to a battle (4 steps)
+- [fleet-battle.flow.first-visit](../rivals/FLEET_BATTLE.md#fleet-battleflowfirst-visit) From the site to the first battle (6 steps)
+- [fleet-battle.flow.computer](../rivals/FLEET_BATTLE.md#fleet-battleflowcomputer) Custom game against the computer (4 steps)
+- [fleet-battle.flow.change-portrait](../rivals/FLEET_BATTLE.md#fleet-battleflowchange-portrait) Change portrait and sound (3 steps)
+- [fleet-battle.flow.tutorial](../rivals/FLEET_BATTLE.md#fleet-battleflowtutorial) Take the offered tutorial (3 steps)
+- [fleet-battle.flow.daily-battles](../rivals/FLEET_BATTLE.md#fleet-battleflowdaily-battles) Read the Daily Battles offer (1 steps)
+- [fleet-battle.flow.retreat](../rivals/FLEET_BATTLE.md#fleet-battleflowretreat) Give up a computer game (2 steps)
+- [fleet-battle.flow.register-entry](../rivals/FLEET_BATTLE.md#fleet-battleflowregister-entry) Meet the account question (1 steps)
+- [fleet-battle.flow.quick-match-entry](../rivals/FLEET_BATTLE.md#fleet-battleflowquick-match-entry) Up to the quick match button (1 steps)
+- [papergames.flow.battleship-phone](../rivals/PAPERGAMES.md#papergamesflowbattleship-phone) Battleship against the robot on a phone (2 steps)

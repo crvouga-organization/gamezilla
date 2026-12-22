@@ -4,27 +4,38 @@
 
 [Index](../INDEX.md) · [https://www.linkedin.com/games](https://www.linkedin.com/games) · daily-games · web, ios, android · games: numberlink
 
-Short daily puzzles tied to a professional network, including the path puzzle Zip.
+Eight short daily puzzles tied to a professional network, including the path puzzle Zip, compared among colleagues and connections.
 
 Relevance 4, quality 4, popularity 5, innovation 4 (1 to 5). A path puzzle with daily habit and comparison against people you know.
 
-**Access.** manual-only. The robots rules disallow all automated clients, so no page on the main site was visited. Facts come from the newsroom and third parties. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** manual-only. The robots rules disallow all automated clients, so no page on the main site was visited. Facts come from the newsroom and third parties.
 
 ## Strengths
 
 - A single daily puzzle tied to a network of known people; LinkedIn reports 84 percent next day return.
+- A hint that rolls the path back to the first mistake teaches more than revealing a line.
+- Streak freezes forgive a missed day automatically.
+- Company and school rankings give even casual players a team to play for.
 
 ## Weaknesses
 
 - Streaks and comparison, the reasons to return, require an account, and a guest score lasts only 30 minutes according to a third party guide.
+- One puzzle a day and no archive leave nothing to do for a player who wants more.
+- Difficulty is set by the weekday, not by the player.
 
 ## Not known
 
 #### linkedin-games.gap.play
 
-**Guest play of Zip and the other games: intro, drawing, completion, sharing and sign in prompts** robots-disallowed
+**What Zip and the other games look and feel like in use today** robots-disallowed
 
-The main site robots rules disallow every automated user agent not on its list and its notice forbids automated access without permission.
+The main site robots rules shut out automated agents that are not on its list. The newsroom, which has no such rule, publishes a few pictures of Zip from March 2025; the running games, their other states and the current version were not seen.
+
+#### linkedin-games.gap.network
+
+**Sign-in, profile, achievements, history and people features behind an account** account-required
+
+These belong to the member area of the network, which needs an account and is also closed to automation.
 
 ## Observations
 
@@ -46,19 +57,19 @@ Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesg
 
 #### linkedin-games.streaks
 
-account-required · claim, reported · not rated · observed 2026-12-21 · review by 2027-02-04
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
 
-Daily wins build a streak shown on the results page; guests do not accumulate one.
+Daily wins build a streak per game with milestones. Every five wins earns a freeze, up to two are stored, and one is used automatically when a day is missed. Guests keep no streak.
 
-Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.press.zip-streak](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-streak), [linkedin-games.search.help-extracts](../rivals/LINKEDIN_GAMES.md#linkedin-gamessearchhelp-extracts)
 
 #### linkedin-games.leaderboards
 
-account-required · claim, reported · not rated · observed 2026-12-21 · review by 2027-03-21
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Signed in players see a leaderboard of connections on the results page, plus company or school boards when eligible.
+Signed in players are ranked against their connections in each game, and a second board ranks the top 50 companies and schools by the average score of their people.
 
-Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+Evidence: [linkedin-games.search.help-extracts](../rivals/LINKEDIN_GAMES.md#linkedin-gamessearchhelp-extracts), [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
 
 #### linkedin-games.puzzle-hints.numberlink
 
@@ -90,7 +101,7 @@ available · claim, reported · not rated · observed 2026-12-21 · review by 20
 
 The results page shows the streak, game analytics, a reminder option for the next puzzle and leaderboards, then points to other unplayed games.
 
-Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens), [linkedin-games.press.zip-streak](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-streak)
 
 #### linkedin-games.shareable-result
 
@@ -108,7 +119,190 @@ Vibration on mobile can be switched off in settings.
 
 Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
 
+#### linkedin-games.game-catalog
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Eight daily games are offered in one hub: Pinpoint, Queens, Crossclimb, Tango, Zip, Mini Sudoku, Patches and Wend. The results page of each points to the ones not yet played that day.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.games](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidegames)
+
+#### linkedin-games.time-to-first-move
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+There is nothing to choose: one puzzle per game per day, reached from the games hub, the network page or search, and played by dragging from cell 1.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.mechanics](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidemechanics)
+
+#### linkedin-games.primary-navigation
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Games live inside the wider network: a games hub, a card in the right sidebar, the My Network page and site search all lead to Zip, and a settings menu sits at the top right of the game.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.activity-setting](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguideactivity-setting)
+
+#### linkedin-games.onboarding-guidance
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Difficulty follows the week instead of the player: Monday puzzles are the easiest and Sunday the hardest.
+
+Evidence: [linkedin-games.search.help-extracts](../rivals/LINKEDIN_GAMES.md#linkedin-gamessearchhelp-extracts)
+
+#### linkedin-games.puzzle-library.numberlink
+
+not-offered · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+There is no back catalogue. Each puzzle expires at midnight Pacific time when its successor appears, and earlier ones cannot be played.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.games](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidegames)
+
+#### linkedin-games.puzzle-adaptive-difficulty.numberlink
+
+not-offered · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Everyone gets the same puzzle; difficulty rises from Monday to Sunday rather than with the strength of the solver.
+
+Evidence: [linkedin-games.search.help-extracts](../rivals/LINKEDIN_GAMES.md#linkedin-gamessearchhelp-extracts)
+
+#### linkedin-games.personal-statistics
+
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The results page sets a score beside the averages of all members, the player's company and chief executives, and shows streak and game analytics.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.friends-list
+
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+There is no separate friends list for games: professional connections are the circle a player is compared with.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.games](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidegames)
+
+#### linkedin-games.activity-feed
+
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Connections can see that someone played. A setting inside the game chooses who sees this and can hide the score while still showing the visit.
+
+Evidence: [linkedin-games.guide.activity-setting](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguideactivity-setting)
+
+#### linkedin-games.turn-notifications
+
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Players can subscribe to alerts for new puzzles and set a reminder from the results page. Guests get neither.
+
+Evidence: [linkedin-games.search.help-extracts](../rivals/LINKEDIN_GAMES.md#linkedin-gamessearchhelp-extracts), [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.in-game-chat
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+There is no chat in a puzzle, but a daily discussion post is linked from the results page for comparing routes.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.rule-variants
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Zip changes the familiar rule: one path visits numbered cells in order and fills the whole grid, and bold lines between cells are walls that block it. Diagonal steps and crossings are not allowed.
+
+Evidence: [linkedin-games.guide.mechanics](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidemechanics), [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.board-direct-manipulation
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Press and hold on cell 1 and drag through the grid with mouse or finger. Dragging or clicking back to an earlier cell removes everything after it.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.guest-to-account-carryover
+
+not-offered · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A guest score is deleted after 30 minutes, so the advice given is to sign in before starting a puzzle rather than after.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
+#### linkedin-games.native-app
+
+available · claim, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The games are part of the network's iPhone and Android apps and also run in desktop and mobile browsers. Drawing is the same everywhere; only the vibration setting is limited to the apps.
+
+Evidence: [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip), [linkedin-games.guide.games](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidegames)
+
+#### linkedin-games.paid-tier
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Guides describe the games as free to members at no cost, and none mentions a paid extra.
+
+Evidence: [linkedin-games.guide.mechanics](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidemechanics), [linkedin-games.guide.games](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidegames)
+
+#### linkedin-games.phone-layout.numberlink
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The square grid fills the width of the phone with the timer and Clear above and two wide buttons, Undo and Hint, below. The rules sit in a panel under them that can be folded away.
+
+Evidence: [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens)
+
+#### linkedin-games.rules-teaching
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A panel under the Zip board explains the two rules with small drawings, and a help page exists for each game.
+
+Evidence: [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens), [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip)
+
 ## Flows
+
+### linkedin-games.flow.daily-zip
+
+**Solve the daily Zip and compare**
+
+return-daily · numberlink · reported · 5 steps · 2026-12-22
+
+Finish today's path and see how others did
+
+**Entry points**
+
+- Games hub of the network.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | solver | Open Zip from the games hub | A start screen shows the streak, connections who have played and one button to solve | [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip) [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens) |
+| 2 | solver | Press the solve button | Today's grid with numbered cells and a running timer appears, with the two rules in a panel below | [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens) |
+| 3 | solver | Drag from 1 through every cell in order | Dragging back erases a wrong turn; Undo, Hint and Clear are beside the grid | [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip) [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens) |
+| 4 | solver | Finish the last cell | A result page shows a score card to share, statistics, the streak and leaderboards | [linkedin-games.guide.zip](../rivals/LINKEDIN_GAMES.md#linkedin-gamesguidezip) [linkedin-games.press.zip-screens](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens) |
+| 5 | solver | Read the streak panel | The week is marked day by day, a freeze protects one missed or lost day and a reminder can be switched on | [linkedin-games.press.zip-streak](../rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-streak) |
+
+**Complete when.** A reminder can be set for the next puzzle.
+
+**Recovery**
+
+- Undo, drag back, hint and reset.
+- A streak freeze is used by itself on a missed day.
+
+**What works**
+
+- Every result leads to another game or another day.
+
+**Friction**
+
+- Guests lose the score after 30 minutes.
+
+**Limits**
+
+- Described by a third party guide and by two publisher pictures of March 2025; not walked here.
 
 ## Evidence
 
@@ -129,3 +323,61 @@ document · anonymous · player · public-document · 2026-12-21 · [source](htt
 A third party guide, citing LinkedIn help pages, describes hint, undo, reset and haptics controls, drag back to erase, a results page with streak, analytics, reminder and leaderboards, and guest play limited to a score kept for 30 minutes.
 
 **Limits.** Third party summary; the help pages it cites were not opened because the site disallows automated access.
+
+#### linkedin-games.guide.games
+
+**Independent overview of all the games**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://beebom.com/puzzle/all-linkedin-games-explained/)
+
+An October 2026 article lists eight daily games, says members and non-members can play, that comparing scores needs a sign-in, that puzzles change at midnight Pacific time and that no archive of past puzzles exists.
+
+#### linkedin-games.guide.mechanics
+
+**Independent rule guide for the eight games**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.thewordfinder.com/blog/?p=1993)
+
+A word game site explains the exact rules of each game, including the fill every cell condition in Zip, and says each puzzle can be played once.
+
+#### linkedin-games.guide.activity-setting
+
+**Third party walkthrough of the activity setting**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.guideflow.com/tutorial/how-to-set-zip-activity-to-be-visible-to-connections-without-score-on-linkedin)
+
+A step list opens Zip from the right sidebar, then its settings menu, then the question of who can see game activity, and selects showing that one played without a score.
+
+#### linkedin-games.search.help-extracts
+
+**Search extracts of the official help pages**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.linkedin.com/help/linkedin/answer/a6863543)
+
+Search results quote the help pages: streak milestones, freezes earned every five wins with two stored per game, a connections leaderboard, a top 50 of companies and schools, optional game alerts, and Mondays easiest to Sundays hardest.
+
+**Limits.** Read only as extracts in search results; the page itself was not opened because its robots rules exclude us.
+
+#### linkedin-games.press.zip-screens
+
+**Zip start, board and result, newsroom picture**
+
+document · 1280×720 · anonymous · player · public-document · 2026-12-22 · [source](https://news.linkedin.com/2025/linkedin-announces-zip-)
+
+Three phones. The start screen has the streak, connections who played and one button to solve. The board has numbered cells, a timer, Clear, Undo, Hint and an open how to play panel. The result has a score card to share, statistics and a five day streak.
+
+![Zip start, board and result, newsroom picture](../../../docs/competitive-intelligence/images/linkedin-games-08591df73455f4e7.webp)
+
+**Limits.** Made by the publisher for its announcement of March 2025, so it shows intent and an early version.
+
+#### linkedin-games.press.zip-streak
+
+**Zip streak freeze, newsroom picture**
+
+document · 1280×720 · anonymous · player · public-document · 2026-12-22 · [source](https://news.linkedin.com/2025/linkedin-announces-zip-)
+
+Two phones. A sheet explains a streak freeze: earned after five wins in a row, two at most, used by itself. The result page behind shows statistics, a week of check marks, badges for longer runs and a reminder switch.
+
+![Zip streak freeze, newsroom picture](../../../docs/competitive-intelligence/images/linkedin-games-296f1b29bd33312a.webp)
+
+**Limits.** Made by the publisher for its announcement of March 2025, so it shows intent and an early version.

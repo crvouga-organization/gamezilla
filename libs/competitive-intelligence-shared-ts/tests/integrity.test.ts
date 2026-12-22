@@ -76,17 +76,17 @@ test('duplicate records, lost images and changed images are rejected', () => {
       rival({
         evidence: [
           evidence({
-            image: { storage: 'repository', path, sha256, dhash: null },
+            image: { path, sha256, dhash: null },
           }),
         ],
       })
     );
-  expect(image('docs/ui-inspo/missing.png', 'a'.repeat(64))).toContain(
-    'is missing'
-  );
-  expect(image('docs/ui-inspo/board.png', 'b'.repeat(64))).toContain(
-    'differs from its recorded digest'
-  );
+  expect(
+    image('docs/competitive-intelligence/images/missing.webp', 'a'.repeat(64))
+  ).toContain('is missing');
+  expect(
+    image('docs/competitive-intelligence/images/board.webp', 'b'.repeat(64))
+  ).toContain('differs from its recorded digest');
 });
 
 test('opportunities must cite records that exist', () => {
@@ -97,6 +97,16 @@ test('opportunities must cite records that exist', () => {
       },
     })
   ).toContain('rival.invented');
+});
+
+test('a rival needs an audience, or a recorded reason to be kept', () => {
+  const audience = { ...competitor().audience, storeRatings: 3 };
+  expect(problems(rival({ audience }))).toContain('too small an audience');
+  expect(problems(rival({ audience: { ...audience, siteRank: 900 } }))).toBe(
+    ''
+  );
+  const exception = 'The most used product of a game nobody serves well.';
+  expect(problems(rival({ audience: { ...audience, exception } }))).toBe('');
 });
 
 test('repository growth is limited', () => {
@@ -179,10 +189,11 @@ test('documentation is the same for the same knowledge and has no dead links', (
     ...recordPages(knowledge()),
   ];
   const pages = render();
+  const isImage = (path: string) => path.endsWith('.webp');
   expect(render()).toEqual(pages);
-  expect(brokenLinks(pages, () => false)).toEqual([]);
+  expect(brokenLinks(pages, isImage)).toEqual([]);
   const [first] = pages;
   if (first === undefined) throw new Error('an index page');
   const dead = { ...first, text: `${first.text}[gone](GONE.md) [no](#none)` };
-  expect(brokenLinks([dead, ...pages.slice(1)], () => false)).toHaveLength(2);
+  expect(brokenLinks([dead, ...pages.slice(1)], isImage)).toHaveLength(2);
 });

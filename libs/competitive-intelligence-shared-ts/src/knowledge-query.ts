@@ -2,7 +2,6 @@ import type {
   Competitor,
   Feature,
   Knowledge,
-  Observation,
   Procedure,
   Taxonomy,
 } from './knowledge-model';
@@ -19,20 +18,30 @@ export function featuresFor(
   );
 }
 
-function answered(
-  feature: Feature,
-  observations: readonly Observation[]
-): boolean {
-  return observations.some((entry) => entry.feature === feature.id);
-}
+export type FeatureCoverage = {
+  readonly applicable: number;
+  readonly observed: number;
+  readonly explained: number;
+  readonly open: readonly Feature[];
+};
 
-export function unansweredFeatures(
+export function featureCoverage(
   taxonomy: Taxonomy,
-  competitor: Competitor
-): Feature[] {
-  return featuresFor(taxonomy, competitor.games).filter(
-    (feature) => !answered(feature, competitor.observations)
+  competitor: Pick<Competitor, 'games' | 'observations' | 'gaps'>
+): FeatureCoverage {
+  const applicable = featuresFor(taxonomy, competitor.games);
+  const observed = new Set(
+    competitor.observations.map((entry) => entry.feature)
   );
+  const explained = new Set(competitor.gaps.flatMap((gap) => gap.features));
+  const unobserved = applicable.filter((entry) => !observed.has(entry.id));
+  const open = unobserved.filter((entry) => !explained.has(entry.id));
+  return {
+    applicable: applicable.length,
+    observed: applicable.length - unobserved.length,
+    explained: unobserved.length - open.length,
+    open,
+  };
 }
 
 export function procedureLines(procedure: Procedure): string[] {
@@ -65,13 +74,12 @@ export function briefLines(
   competitor: Competitor,
   taxonomy: Taxonomy
 ): string[] {
-  const open = unansweredFeatures(taxonomy, competitor);
+  const { open } = featureCoverage(taxonomy, competitor);
   return [
     `${competitor.name} (${competitor.id}) ${competitor.url}`,
     competitor.summary,
     `Games: ${competitor.games.join(', ')}`,
     `Automation: ${competitor.access.automation}. ${competitor.access.note}`,
-    `Images: ${competitor.access.images}. ${competitor.access.imageReason}`,
     `Known: ${String(competitor.evidence.length)} evidence, ${String(competitor.observations.length)} observations, ${String(competitor.flows.length)} flows`,
     '',
     'Open gaps',

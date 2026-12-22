@@ -570,7 +570,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/docs/ui-inspo/
+            !/docs/competitive-intelligence/images/
             !/docs/audits/bdd/evidence/
       - if: steps.order.outputs.superseded != 'true'
         name: Install runtime tools (mise.toml)

@@ -4,7 +4,7 @@
 
 [Index](INDEX.md)
 
-Images of proprietary products are withheld from this public repository. `bun run competitive gallery` builds a local page with every image cached on the machine that captured it.
+Every screenshot on record, most used rivals first. Pictures of rival products belong to their owners and are kept here for comparison and commentary.
 
 ## Landing
 
@@ -16,55 +16,223 @@ Images of proprietary products are withheld from this public repository. `bun ru
 
 [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) Front page on a phone
 
-![First visit](../../docs/competitive-intelligence/images/quoridor-ai-5b693fc36d74fd61.webp)
+![Visitor landing page](../../docs/competitive-intelligence/images/board-game-arena-57e4e67d36858f63.webp)
 
-[quoridor-ai.play-computer-desktop.about](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-desktopabout) First visit
+[board-game-arena.landing.landing](rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding) Visitor landing page
 
-Withheld: [battleship-online.open-phone.page](rivals/BATTLESHIP_ONLINE.md#battleship-onlineopen-phonepage), [battleship-online.play-computer-desktop.page](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktoppage), [battleships-io.daily-desktop.home](rivals/BATTLESHIPS_IO.md#battleships-iodaily-desktophome), [battleships-io.daily-phone.home](rivals/BATTLESHIPS_IO.md#battleships-iodaily-phonehome), [board-game-arena.landing.landing](rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding), [board-game-arena.phone.landing](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonelanding), [colonist.guest-desktop.landing](rivals/COLONIST.md#colonistguest-desktoplanding), [colonist.phone-entry.landing](rivals/COLONIST.md#colonistphone-entrylanding), [crazygames.landing-desktop.landing](rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding), [crazygames.landing-phone.landing](rivals/CRAZYGAMES.md#crazygameslanding-phonelanding), [curve-fever.invite-desktop.friend-arrives](rivals/CURVE_FEVER.md#curve-feverinvite-desktopfriend-arrives), [curve-fever.landing-desktop.landing](rivals/CURVE_FEVER.md#curve-feverlanding-desktoplanding), [curve-fever.landing-phone.landing](rivals/CURVE_FEVER.md#curve-feverlanding-phonelanding), [curve-fever.phone-anyway.entry](rivals/CURVE_FEVER.md#curve-feverphone-anywayentry), [geoguessr.guest-landing.landing](rivals/GEOGUESSR.md#geoguessrguest-landinglanding), [geoguessr.guest-landing.modes](rivals/GEOGUESSR.md#geoguessrguest-landingmodes), [geoguessr.phone-landing.landing](rivals/GEOGUESSR.md#geoguessrphone-landinglanding), [hearts-247.bots-desktop.landing](rivals/HEARTS_247.md#hearts-247bots-desktoplanding), [hearts-247.bots-phone.landing](rivals/HEARTS_247.md#hearts-247bots-phonelanding), [lexulous.first-visit.landing](rivals/LEXULOUS.md#lexulousfirst-visitlanding), [lexulous.first-visit.mobile](rivals/LEXULOUS.md#lexulousfirst-visitmobile), [mitxela-pong.landing-desktop.landing](rivals/MITXELA_PONG.md#mitxela-ponglanding-desktoplanding), [mitxela-pong.landing-phone.landing](rivals/MITXELA_PONG.md#mitxela-ponglanding-phonelanding), [netgames.party-on-phones.landing](rivals/NETGAMES.md#netgamesparty-on-phoneslanding), [plato.web-play.home](rivals/PLATO.md#platoweb-playhome), [playing-cards-io.room-two-players.landing](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playerslanding), [playquoridor-online.play-computer-desktop.home](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-desktophome), [playquoridor-online.play-computer-phone.home](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-phonehome), [poki.landing-desktop.landing](rivals/POKI.md#pokilanding-desktoplanding), [poki.landing-phone.landing](rivals/POKI.md#pokilanding-phonelanding), [ponggame-org.landing-desktop.landing](rivals/PONGGAME_ORG.md#ponggame-orglanding-desktoplanding), [ponggame-org.landing-phone.landing](rivals/PONGGAME_ORG.md#ponggame-orglanding-phonelanding), [powerline.landing-desktop.landing](rivals/POWERLINE.md#powerlinelanding-desktoplanding), [powerline.landing-phone.landing](rivals/POWERLINE.md#powerlinelanding-phonelanding), [skribbl.private-round.landing](rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.reload-mid-game.reloaded](rivals/SKRIBBL.md#skribblreload-mid-gamereloaded)
+![Phone landing](../../docs/competitive-intelligence/images/board-game-arena-796fa9f96c0387b4.webp)
+
+[board-game-arena.phone.landing](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonelanding) Phone landing
+
+![Chess.com - Play and Learn, store screenshot 1](../../docs/competitive-intelligence/images/chess-com-10745522d3552301.webp)
+
+[chess-com.store.329218549.screen-1](rivals/CHESS_COM.md#chess-comstore329218549screen-1) Chess.com - Play and Learn, store screenshot 1
+
+![Portal home with mood shortcuts and offline banner](../../docs/competitive-intelligence/images/crazygames-787cc720d1c4842b.webp)
+
+[crazygames.landing-desktop.landing](rivals/CRAZYGAMES.md#crazygameslanding-desktoplanding) Portal home with mood shortcuts and offline banner
+
+![Phone home with tab bar](../../docs/competitive-intelligence/images/crazygames-afc52b51988fc861.webp)
+
+[crazygames.landing-phone.landing](rivals/CRAZYGAMES.md#crazygameslanding-phonelanding) Phone home with tab bar
+
+![Phone landing](../../docs/competitive-intelligence/images/discord-activities-449aeff847c4b610.webp)
+
+[discord-activities.phone.landing](rivals/DISCORD_ACTIVITIES.md#discord-activitiesphonelanding) Phone landing
+
+![Signed-out landing](../../docs/competitive-intelligence/images/discord-activities-654f25fa9e939a0a.webp)
+
+[discord-activities.site.landing](rivals/DISCORD_ACTIVITIES.md#discord-activitiessitelanding) Signed-out landing
+
+![Signed-out landing](../../docs/competitive-intelligence/images/geoguessr-af8415ec3ee57458.webp)
+
+[geoguessr.guest-landing.landing](rivals/GEOGUESSR.md#geoguessrguest-landinglanding) Signed-out landing
+
+![Mode pitch below the fold](../../docs/competitive-intelligence/images/geoguessr-f8ad7343b2d1fb4a.webp)
+
+[geoguessr.guest-landing.modes](rivals/GEOGUESSR.md#geoguessrguest-landingmodes) Mode pitch below the fold
+
+![Phone landing](../../docs/competitive-intelligence/images/geoguessr-d08657c1b9e86948.webp)
+
+[geoguessr.phone-landing.landing](rivals/GEOGUESSR.md#geoguessrphone-landinglanding) Phone landing
+
+![Free play page](../../docs/competitive-intelligence/images/geoguessr-aa569123c286fcc5.webp)
+
+[geoguessr.plans.free](rivals/GEOGUESSR.md#geoguessrplansfree) Free play page
+
+![groups desktop](../../docs/competitive-intelligence/images/plato-7e9c1db594761a76.webp)
+
+[plato.owner.groups-desktop](rivals/PLATO.md#platoownergroups-desktop) groups desktop
+
+![home mobile](../../docs/competitive-intelligence/images/plato-55ff0ccdc4cb1d95.webp)
+
+[plato.owner.home-mobile](rivals/PLATO.md#platoownerhome-mobile) home mobile
+
+![Phone home](../../docs/competitive-intelligence/images/plato-761c6fc0afbb7e9b.webp)
+
+[plato.phone.home](rivals/PLATO.md#platophonehome) Phone home
+
+![Home](../../docs/competitive-intelligence/images/plato-4bc3d3467a0ea45d.webp)
+
+[plato.web-play.home](rivals/PLATO.md#platoweb-playhome) Home
+
+![Portal home as a wall of tiles](../../docs/competitive-intelligence/images/poki-94d99522b5370684.webp)
+
+[poki.landing-desktop.landing](rivals/POKI.md#pokilanding-desktoplanding) Portal home as a wall of tiles
+
+![Phone home grid](../../docs/competitive-intelligence/images/poki-597cd1c3c72a335c.webp)
+
+[poki.landing-phone.landing](rivals/POKI.md#pokilanding-phonelanding) Phone home grid
+
+![Browser landing](../../docs/competitive-intelligence/images/scrabble-go-72b9077b860f644e.webp)
+
+[scrabble-go.web-computer-desktop.landing](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktoplanding) Browser landing
+
+![Phone browser landing](../../docs/competitive-intelligence/images/scrabble-go-a2f5d110f26e94d9.webp)
+
+[scrabble-go.web-computer-phone.phone-landing](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-phonephone-landing) Phone browser landing
+
+![Landing with name and avatar](../../docs/competitive-intelligence/images/skribbl-1d1e3595980c1a8e.webp)
+
+[skribbl.private-round.landing](rivals/SKRIBBL.md#skribblprivate-roundlanding) Landing with name and avatar
+
+![Guest after reloading](../../docs/competitive-intelligence/images/skribbl-39813db86c556fab.webp)
+
+[skribbl.reload-mid-game.reloaded](rivals/SKRIBBL.md#skribblreload-mid-gamereloaded) Guest after reloading
+
+![Desktop landing](../../docs/competitive-intelligence/images/colonist-d6e4bad3031854bc.webp)
+
+[colonist.guest-desktop.landing](rivals/COLONIST.md#colonistguest-desktoplanding) Desktop landing
+
+![Phone landing](../../docs/competitive-intelligence/images/colonist-a5175475a40fa510.webp)
+
+[colonist.phone-entry.landing](rivals/COLONIST.md#colonistphone-entrylanding) Phone landing
+
+![Title artwork, store screenshot](../../docs/competitive-intelligence/images/dot-link-eec640a9a45335cc.webp)
+
+[dot-link.store.6444312485.screen-7](rivals/DOT_LINK.md#dot-linkstore6444312485screen-7) Title artwork, store screenshot
+
+![Play page on a phone](../../docs/competitive-intelligence/images/fleet-battle-8ded501256aee123.webp)
+
+[fleet-battle.open-phone.play](rivals/FLEET_BATTLE.md#fleet-battleopen-phoneplay) Play page on a phone
+
+![Product home page](../../docs/competitive-intelligence/images/fleet-battle-cada743c84cf4d6a.webp)
+
+[fleet-battle.site-desktop.home](rivals/FLEET_BATTLE.md#fleet-battlesite-desktophome) Product home page
+
+![Official site](../../docs/competitive-intelligence/images/game-pigeon-b02a21459873f9c8.webp)
+
+[game-pigeon.site.landing](rivals/GAME_PIGEON.md#game-pigeonsitelanding) Official site
+
+![Screenshots lower on the site](../../docs/competitive-intelligence/images/game-pigeon-6fdec0e2ffd8f6b6.webp)
+
+[game-pigeon.site.lower](rivals/GAME_PIGEON.md#game-pigeonsitelower) Screenshots lower on the site
 
 ## Home
 
-![Home with a seasonal banner](../../docs/ui-inspo/chess-com-home-1.png)
+![Front page with an unfinished game](../../docs/competitive-intelligence/images/ours-da0cf59893ae893a.webp)
+
+[ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game) Front page with an unfinished game
+
+![Front page with one open space](../../docs/competitive-intelligence/images/ours-76b1a52a3cbd0b51.webp)
+
+[ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome) Front page with one open space
+
+![Front page on a phone with one open space](../../docs/competitive-intelligence/images/ours-9d16b5a635bcb449.webp)
+
+[ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome) Front page on a phone with one open space
+
+![Home with a seasonal banner](../../docs/competitive-intelligence/images/chess-com-e00bce15ca35f546.webp)
 
 [chess-com.owner.home-1](rivals/CHESS_COM.md#chess-comownerhome-1) Home with a seasonal banner
 
-![Home without the banner](../../docs/ui-inspo/chess-com-home-2.png)
+![Home without the banner](../../docs/competitive-intelligence/images/chess-com-8203a43f56e225a4.webp)
 
 [chess-com.owner.home-2](rivals/CHESS_COM.md#chess-comownerhome-2) Home without the banner
 
-![Lobby](../../docs/competitive-intelligence/images/lidraughts-6d63885736eedf18.webp)
+![Chess menu](../../docs/competitive-intelligence/images/crazygames-3ab47fd5c5578057.webp)
 
-[lidraughts.play-computer-desktop.lobby](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktoplobby) Lobby
+[crazygames.chess-menu-desktop.menu](rivals/CRAZYGAMES.md#crazygameschess-menu-desktopmenu) Chess menu
 
-![Phone lobby](../../docs/competitive-intelligence/images/lidraughts-f5c327d7cf787d5b.webp)
+![App home](../../docs/competitive-intelligence/images/crazygames-52d17905d69f2f1e.webp)
 
-[lidraughts.play-computer-phone.lobby](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-phonelobby) Phone lobby
+[crazygames.store.1636658567.screen-8](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-8) App home
 
-![Phone lobby](../../docs/competitive-intelligence/images/playstrategy-c0a388194bdcbac9.webp)
+![Main menu, store screenshot](../../docs/competitive-intelligence/images/flow-free-e9b8a2b58559cf0f.webp)
 
-[playstrategy.play-computer-phone.lobby](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-phonelobby) Phone lobby
+[flow-free.store.526641427.screen-2](rivals/FLOW_FREE.md#flow-freestore526641427screen-2) Main menu, store screenshot
 
-![Lobby](../../docs/competitive-intelligence/images/pychess-bab66bef6909cb5b.webp)
+![GeoGuessr, store screenshot 2](../../docs/competitive-intelligence/images/geoguessr-27115c7ffd2c8492.webp)
 
-[pychess.play-computer-desktop.lobby](rivals/PYCHESS.md#pychessplay-computer-desktoplobby) Lobby
+[geoguessr.store.1049876497.screen-2](rivals/GEOGUESSR.md#geoguessrstore1049876497screen-2) GeoGuessr, store screenshot 2
 
-![Phone lobby](../../docs/competitive-intelligence/images/pychess-cedbfb3e21e5ff5b.webp)
+![Lichess, store screenshot 1](../../docs/competitive-intelligence/images/lichess-219078bc18bd00c0.webp)
 
-[pychess.play-computer-phone.lobby](rivals/PYCHESS.md#pychessplay-computer-phonelobby) Phone lobby
+[lichess.store.1662361230.screen-1](rivals/LICHESS.md#lichessstore1662361230screen-1) Lichess, store screenshot 1
 
-![Guest lobby](../../docs/competitive-intelligence/images/woogles-5ac42c6937c5dd31.webp)
+![NYT Games: Wordle & Crossword, store screenshot 2](../../docs/competitive-intelligence/images/nyt-games-4eefe1dfb6874f46.webp)
 
-[woogles.lobby-desktop.lobby](rivals/WOOGLES.md#woogleslobby-desktoplobby) Guest lobby
+[nyt-games.store.307569751.screen-2](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-2) NYT Games: Wordle & Crossword, store screenshot 2
 
-![Phone lobby](../../docs/competitive-intelligence/images/woogles-0a02719c69a69ad6.webp)
+![Polish front page](../../docs/competitive-intelligence/images/playok-6827f3b09014b0ea.webp)
 
-[woogles.phone.phone-lobby](rivals/WOOGLES.md#wooglesphonephone-lobby) Phone lobby
+[playok.site-pages.polish](rivals/PLAYOK.md#playoksite-pagespolish) Polish front page
 
-![Home with games in progress](../../docs/ui-inspo/words-with-friends-in-progress-games.png)
+![Port city](../../docs/competitive-intelligence/images/sea-battle-2-baef134fa223a98e.webp)
+
+[sea-battle-2.store.913173849.screen-4](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-4) Port city
+
+![Main menu in winter dress, store screenshot](../../docs/competitive-intelligence/images/unblock-me-9c0d22c7121e1aaa.webp)
+
+[unblock-me.store.315019111.screen-1](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-1) Main menu in winter dress, store screenshot
+
+![Daily reward dialog, store screenshot](../../docs/competitive-intelligence/images/unblock-me-de97301906fd956c.webp)
+
+[unblock-me.store.315019111.screen-8](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-8) Daily reward dialog, store screenshot
+
+![Home with games in progress](../../docs/competitive-intelligence/images/words-with-friends-25f5cc83021782a0.webp)
 
 [words-with-friends.owner.in-progress-games](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerin-progress-games) Home with games in progress
 
-Withheld: [internet-scrabble-club.first-visit.landing](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubfirst-visitlanding), [sokoban-online.arrive-desktop.home](rivals/SOKOBAN_ONLINE.md#sokoban-onlinearrive-desktophome), [tabletopia.catalog-desktop.landing](rivals/TABLETOPIA.md#tabletopiacatalog-desktoplanding)
+![Start screen](../../docs/competitive-intelligence/images/chess-optime-70f7c158a76e839a.webp)
+
+[chess-optime.store.311395856.screen-2](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-2) Start screen
+
+![Classic Words (solo word game), store screenshot 4](../../docs/competitive-intelligence/images/classic-words-f74f5820330ad4ef.webp)
+
+[classic-words.store.670587290.screen-4](rivals/CLASSIC_WORDS.md#classic-wordsstore670587290screen-4) Classic Words (solo word game), store screenshot 4
+
+![Home, store screenshot](../../docs/competitive-intelligence/images/dot-knot-4bcf0f4cf88d085f.webp)
+
+[dot-knot.store.1044534198.screen-4](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-4) Home, store screenshot
+
+![Home with rank, store screenshot](../../docs/competitive-intelligence/images/dot-link-2551ee7b8f1cf43d.webp)
+
+[dot-link.store.6444312485.screen-5](rivals/DOT_LINK.md#dot-linkstore6444312485screen-5) Home with rank, store screenshot
+
+![Home with quick match](../../docs/competitive-intelligence/images/fleet-battle-8caffd16cc1f46bc.webp)
+
+[fleet-battle.play-computer-desktop.home](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktophome) Home with quick match
+
+![After retreating](../../docs/competitive-intelligence/images/fleet-battle-c7bc88eac5e372a7.webp)
+
+[fleet-battle.retreat-desktop.after](rivals/FLEET_BATTLE.md#fleet-battleretreat-desktopafter) After retreating
+
+![Home carousel](../../docs/competitive-intelligence/images/fleet-battle-b892eaeed1bd4e7e.webp)
+
+[fleet-battle.store.904275738.screen-2](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-2) Home carousel
+
+![Hearts+, store screenshot 2](../../docs/competitive-intelligence/images/hearts-plus-401bbe6ab4861744.webp)
+
+[hearts-plus.store.398890666.screen-2](rivals/HEARTS_PLUS.md#hearts-plusstore398890666screen-2) Hearts+, store screenshot 2
+
+![Start screen](../../docs/competitive-intelligence/images/real-chess-3d-4cf03f0a3b3572ae.webp)
+
+[real-chess-3d.store.1351939098.screen-3](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-3) Start screen
+
+![Wordfeud - Word Game, store screenshot 2](../../docs/competitive-intelligence/images/wordfeud-d787bb4f53a7c2e5.webp)
+
+[wordfeud.store.428312806.screen-2](rivals/WORDFEUD.md#wordfeudstore428312806screen-2) Wordfeud - Word Game, store screenshot 2
 
 ## Game catalog
 
@@ -76,7 +244,117 @@ Withheld: [internet-scrabble-club.first-visit.landing](rivals/INTERNET_SCRABBLE_
 
 [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) Game picker on a phone
 
-Withheld: [board-game-arena.catalog.filters](rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogfilters), [board-game-arena.catalog.list](rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist), [board-game-arena.catalog.search](rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogsearch), [board-game-arena.phone.catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonecatalog), [crazygames.search-desktop.search](rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch), [crazygames.two-player-desktop.two-player](rivals/CRAZYGAMES.md#crazygamestwo-player-desktoptwo-player), [crazygames.with-friends-desktop.list](rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist), [geoguessr.guest-landing.seterra](rivals/GEOGUESSR.md#geoguessrguest-landingseterra), [papergames.phone.home](rivals/PAPERGAMES.md#papergamesphonehome), [plato.games.catalog](rivals/PLATO.md#platogamescatalog), [plato.games.catalog-lower](rivals/PLATO.md#platogamescatalog-lower), [playok.guest-chess-desktop.home](rivals/PLAYOK.md#playokguest-chess-desktophome), [playok.guest-phone.home](rivals/PLAYOK.md#playokguest-phonehome), [poki.search-desktop.search](rivals/POKI.md#pokisearch-desktopsearch), [poki.two-player-desktop.two-player](rivals/POKI.md#pokitwo-player-desktoptwo-player), [tabletopia.catalog-desktop.catalog](rivals/TABLETOPIA.md#tabletopiacatalog-desktopcatalog), [trickster-cards.guest-entry-desktop.catalog](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-desktopcatalog), [trickster-cards.guest-entry-phone.catalog](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-phonecatalog)
+![Catalog filters](../../docs/competitive-intelligence/images/board-game-arena-29d45a1b33f29d10.webp)
+
+[board-game-arena.catalog.filters](rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogfilters) Catalog filters
+
+![Game list](../../docs/competitive-intelligence/images/board-game-arena-16018eb48dfe7708.webp)
+
+[board-game-arena.catalog.list](rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist) Game list
+
+![Search for chess](../../docs/competitive-intelligence/images/board-game-arena-3d97010e3236117f.webp)
+
+[board-game-arena.catalog.search](rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogsearch) Search for chess
+
+![Phone catalog](../../docs/competitive-intelligence/images/board-game-arena-587c30944464af83.webp)
+
+[board-game-arena.phone.catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonecatalog) Phone catalog
+
+![Home page](../../docs/competitive-intelligence/images/cardgames-io-34afe12db303bb3c.webp)
+
+[cardgames-io.home-desktop.home](rivals/CARDGAMES_IO.md#cardgames-iohome-desktophome) Home page
+
+![Home page on a phone](../../docs/competitive-intelligence/images/cardgames-io-d5cddaedf0e2a8fc.webp)
+
+[cardgames-io.home-phone.home](rivals/CARDGAMES_IO.md#cardgames-iohome-phonehome) Home page on a phone
+
+![CardGames.io, store screenshot 1](../../docs/competitive-intelligence/images/cardgames-io-ac61059c35f4f3be.webp)
+
+[cardgames-io.store.1496007149.screen-1](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-1) CardGames.io, store screenshot 1
+
+![Leaderboard games](../../docs/competitive-intelligence/images/crazygames-912c09ec0b4d6a04.webp)
+
+[crazygames.leaderboards-desktop.page](rivals/CRAZYGAMES.md#crazygamesleaderboards-desktoppage) Leaderboard games
+
+![Search overlay for pong](../../docs/competitive-intelligence/images/crazygames-5fcd9a3673934262.webp)
+
+[crazygames.search-desktop.search](rivals/CRAZYGAMES.md#crazygamessearch-desktopsearch) Search overlay for pong
+
+![Grid of games on a phone](../../docs/competitive-intelligence/images/crazygames-662c557a929539b3.webp)
+
+[crazygames.store.1636658567.screen-1](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-1) Grid of games on a phone
+
+![Choosing games for offline play](../../docs/competitive-intelligence/images/crazygames-97144559ec90964c.webp)
+
+[crazygames.store.1636658567.screen-2](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-2) Choosing games for offline play
+
+![Multiplayer mode chooser](../../docs/competitive-intelligence/images/crazygames-bd7c2a76e3b00195.webp)
+
+[crazygames.two-player-desktop.two-player](rivals/CRAZYGAMES.md#crazygamestwo-player-desktoptwo-player) Multiplayer mode chooser
+
+![Online with friends list](../../docs/competitive-intelligence/images/crazygames-4a731a2d9f8e912f.webp)
+
+[crazygames.with-friends-desktop.list](rivals/CRAZYGAMES.md#crazygameswith-friends-desktoplist) Online with friends list
+
+![Activities address signed out](../../docs/competitive-intelligence/images/discord-activities-19cc86b6938a1ac5.webp)
+
+[discord-activities.activity-pages.activities](rivals/DISCORD_ACTIVITIES.md#discord-activitiesactivity-pagesactivities) Activities address signed out
+
+![Separate map quiz hub](../../docs/competitive-intelligence/images/geoguessr-87d7780711fd83e4.webp)
+
+[geoguessr.guest-landing.seterra](rivals/GEOGUESSR.md#geoguessrguest-landingseterra) Separate map quiz hub
+
+![Games list](../../docs/competitive-intelligence/images/plato-a87e780cc73d22f7.webp)
+
+[plato.games.catalog](rivals/PLATO.md#platogamescatalog) Games list
+
+![More games](../../docs/competitive-intelligence/images/plato-b8d10d3fae0ad1a8.webp)
+
+[plato.games.catalog-lower](rivals/PLATO.md#platogamescatalog-lower) More games
+
+![Phone games list](../../docs/competitive-intelligence/images/plato-4433530842bda30f.webp)
+
+[plato.phone.games](rivals/PLATO.md#platophonegames) Phone games list
+
+![Plato: Fun Multiplayer Games, store screenshot 1](../../docs/competitive-intelligence/images/plato-9837428160af6efd.webp)
+
+[plato.store.1054747306.screen-1](rivals/PLATO.md#platostore1054747306screen-1) Plato: Fun Multiplayer Games, store screenshot 1
+
+![Front page](../../docs/competitive-intelligence/images/playok-ea208362e0f3d845.webp)
+
+[playok.guest-chess-desktop.home](rivals/PLAYOK.md#playokguest-chess-desktophome) Front page
+
+![Phone front page](../../docs/competitive-intelligence/images/playok-6c446efec18f4e71.webp)
+
+[playok.guest-phone.home](rivals/PLAYOK.md#playokguest-phonehome) Phone front page
+
+![Search overlay for pong](../../docs/competitive-intelligence/images/poki-93e64fa32e115a0b.webp)
+
+[poki.search-desktop.search](rivals/POKI.md#pokisearch-desktopsearch) Search overlay for pong
+
+![Two player category](../../docs/competitive-intelligence/images/poki-277d05a7d6fc11e0.webp)
+
+[poki.two-player-desktop.two-player](rivals/POKI.md#pokitwo-player-desktoptwo-player) Two player category
+
+![Grid of games](../../docs/competitive-intelligence/images/two-player-games-6ffa859f6be373a3.webp)
+
+[two-player-games.store.1465731199.screen-1](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-1) Grid of games
+
+![GamePigeon, store screenshot 1](../../docs/competitive-intelligence/images/game-pigeon-959ed934c14d9530.webp)
+
+[game-pigeon.store.1124197642.screen-1](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-1) GamePigeon, store screenshot 1
+
+![home desktop](../../docs/competitive-intelligence/images/papergames-3e3cd271d78aef84.webp)
+
+[papergames.owner.home-desktop](rivals/PAPERGAMES.md#papergamesownerhome-desktop) home desktop
+
+![Phone catalog](../../docs/competitive-intelligence/images/papergames-731f6151f87ba47f.webp)
+
+[papergames.phone.home](rivals/PAPERGAMES.md#papergamesphonehome) Phone catalog
+
+![App home with games and shop offers](../../docs/competitive-intelligence/images/papergames-a9b0c3a35d9080c1.webp)
+
+[papergames.store.6532603630.screen-1](rivals/PAPERGAMES.md#papergamesstore6532603630screen-1) App home with games and shop offers
 
 ## Game home
 
@@ -84,23 +362,149 @@ Withheld: [board-game-arena.catalog.filters](rivals/BOARD_GAME_ARENA.md#board-ga
 
 [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) Chess mode menu
 
+![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-18748466a1cf56f5.webp)
+
+[ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) Quoridor menu on a phone
+
 ![Sokoban menu](../../docs/competitive-intelligence/images/ours-f0763f5538b60da6.webp)
 
 [ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) Sokoban menu
 
-![Play menu, collapsed](../../docs/ui-inspo/chess-com-main-menu-1.png)
+![battleship game page details](../../docs/competitive-intelligence/images/board-game-arena-5f6c1bc5076e1014.webp)
+
+[board-game-arena.battleship-page.battleship-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-lower) battleship game page details
+
+![battleship game page](../../docs/competitive-intelligence/images/board-game-arena-7907c584964013b0.webp)
+
+[board-game-arena.battleship-page.battleship-top](rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-top) battleship game page
+
+![chess game page details](../../docs/competitive-intelligence/images/board-game-arena-771e7a25763d30eb.webp)
+
+[board-game-arena.chess-page.chess-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-lower) chess game page details
+
+![chess game page](../../docs/competitive-intelligence/images/board-game-arena-258da1f179ab58b5.webp)
+
+[board-game-arena.chess-page.chess-top](rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top) chess game page
+
+![connectfour game page details](../../docs/competitive-intelligence/images/board-game-arena-9a60e768c949a870.webp)
+
+[board-game-arena.connectfour-page.connectfour-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-lower) connectfour game page details
+
+![connectfour game page](../../docs/competitive-intelligence/images/board-game-arena-c88ebafcbee36269.webp)
+
+[board-game-arena.connectfour-page.connectfour-top](rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-top) connectfour game page
+
+![hearts game page details](../../docs/competitive-intelligence/images/board-game-arena-4f4407db9b58d8d6.webp)
+
+[board-game-arena.hearts-page.hearts-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenahearts-pagehearts-lower) hearts game page details
+
+![hearts game page](../../docs/competitive-intelligence/images/board-game-arena-2ef00641f77ee064.webp)
+
+[board-game-arena.hearts-page.hearts-top](rivals/BOARD_GAME_ARENA.md#board-game-arenahearts-pagehearts-top) hearts game page
+
+![Phone game page](../../docs/competitive-intelligence/images/board-game-arena-7c37e953be92c121.webp)
+
+[board-game-arena.phone.game](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonegame) Phone game page
+
+![quoridor game page details](../../docs/competitive-intelligence/images/board-game-arena-83a13bf770edd54f.webp)
+
+[board-game-arena.quoridor-page.quoridor-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenaquoridor-pagequoridor-lower) quoridor game page details
+
+![quoridor game page](../../docs/competitive-intelligence/images/board-game-arena-084231fa7e0211b5.webp)
+
+[board-game-arena.quoridor-page.quoridor-top](rivals/BOARD_GAME_ARENA.md#board-game-arenaquoridor-pagequoridor-top) quoridor game page
+
+![Play menu, collapsed](../../docs/competitive-intelligence/images/chess-com-ada7880e4a9b7090.webp)
 
 [chess-com.owner.main-menu-1](rivals/CHESS_COM.md#chess-comownermain-menu-1) Play menu, collapsed
 
-![Play menu, expanded](../../docs/ui-inspo/chess-com-main-menu-2.png)
+![Play menu, expanded](../../docs/competitive-intelligence/images/chess-com-1f8f38c8ca473af7.webp)
 
 [chess-com.owner.main-menu-2](rivals/CHESS_COM.md#chess-comownermain-menu-2) Play menu, expanded
 
-![Play menu on a later visit](../../docs/ui-inspo/chess-com-main-menu-3.png)
+![Play menu on a later visit](../../docs/competitive-intelligence/images/chess-com-d630b33e5232bf00.webp)
 
 [chess-com.owner.main-menu-3](rivals/CHESS_COM.md#chess-comownermain-menu-3) Play menu on a later visit
 
-Withheld: [battleship-online.play-computer-desktop.title](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktoptitle), [board-game-arena.battleship-page.battleship-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-lower), [board-game-arena.battleship-page.battleship-top](rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-top), [board-game-arena.chess-page.chess-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-lower), [board-game-arena.chess-page.chess-top](rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.connectfour-page.connectfour-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-lower), [board-game-arena.connectfour-page.connectfour-top](rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-top), [board-game-arena.hearts-page.hearts-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenahearts-pagehearts-lower), [board-game-arena.hearts-page.hearts-top](rivals/BOARD_GAME_ARENA.md#board-game-arenahearts-pagehearts-top), [board-game-arena.phone.game](rivals/BOARD_GAME_ARENA.md#board-game-arenaphonegame), [board-game-arena.quoridor-page.quoridor-lower](rivals/BOARD_GAME_ARENA.md#board-game-arenaquoridor-pagequoridor-lower), [board-game-arena.quoridor-page.quoridor-top](rivals/BOARD_GAME_ARENA.md#board-game-arenaquoridor-pagequoridor-top), [crazygames.chess-phone.chess](rivals/CRAZYGAMES.md#crazygameschess-phonechess), [netgames.party-on-phones.game-page](rivals/NETGAMES.md#netgamesparty-on-phonesgame-page), [papergames.phone.game-home](rivals/PAPERGAMES.md#papergamesphonegame-home), [papergames.surfaces.game-home](rivals/PAPERGAMES.md#papergamessurfacesgame-home), [plato.games.battle](rivals/PLATO.md#platogamesbattle), [plato.games.four](rivals/PLATO.md#platogamesfour), [playing-cards-io.room-two-players.game-page](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersgame-page), [playok.guest-chess-desktop.entry](rivals/PLAYOK.md#playokguest-chess-desktopentry), [poki.chess-phone.chess](rivals/POKI.md#pokichess-phonechess), [tabletopia.catalog-desktop.game-page](rivals/TABLETOPIA.md#tabletopiacatalog-desktopgame-page), [trickster-cards.guest-entry-desktop.modes](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-desktopmodes)
+![Battleship page](../../docs/competitive-intelligence/images/crazygames-ba529fb45d27dcd1.webp)
+
+[crazygames.battleship-desktop.loaded](rivals/CRAZYGAMES.md#crazygamesbattleship-desktoploaded) Battleship page
+
+![Game page while loading](../../docs/competitive-intelligence/images/crazygames-e84e4c0b1bc407f0.webp)
+
+[crazygames.chess-desktop.loading](rivals/CRAZYGAMES.md#crazygameschess-desktoploading) Game page while loading
+
+![Phone game page](../../docs/competitive-intelligence/images/crazygames-ca9d85a44eae3201.webp)
+
+[crazygames.chess-phone.chess](rivals/CRAZYGAMES.md#crazygameschess-phonechess) Phone game page
+
+![Sea battle page](../../docs/competitive-intelligence/images/plato-60b85d82009147a4.webp)
+
+[plato.games.battle](rivals/PLATO.md#platogamesbattle) Sea battle page
+
+![Four in a row page](../../docs/competitive-intelligence/images/plato-49494a944b5939fa.webp)
+
+[plato.games.four](rivals/PLATO.md#platogamesfour) Four in a row page
+
+![Phone four in a row page](../../docs/competitive-intelligence/images/plato-8ea0925e726c2257.webp)
+
+[plato.phone.four](rivals/PLATO.md#platophonefour) Phone four in a row page
+
+![Game page with guest entry](../../docs/competitive-intelligence/images/playok-1a7208f18d1c78a3.webp)
+
+[playok.guest-chess-desktop.entry](rivals/PLAYOK.md#playokguest-chess-desktopentry) Game page with guest entry
+
+![Chess on a phone](../../docs/competitive-intelligence/images/poki-e281cc5d870dc34d.webp)
+
+[poki.chess-phone.chess](rivals/POKI.md#pokichess-phonechess) Chess on a phone
+
+![Four in a row page](../../docs/competitive-intelligence/images/poki-dba8c68b6f1942ed.webp)
+
+[poki.connect-four-desktop.loaded](rivals/POKI.md#pokiconnect-four-desktoploaded) Four in a row page
+
+![Table tennis page](../../docs/competitive-intelligence/images/poki-691cacd36efe6ba9.webp)
+
+[poki.pong-desktop.loaded](rivals/POKI.md#pokipong-desktoploaded) Table tennis page
+
+![Phone Battleship page](../../docs/competitive-intelligence/images/papergames-bfc4398c7fa76a26.webp)
+
+[papergames.battleship-phone.entry](rivals/PAPERGAMES.md#papergamesbattleship-phoneentry) Phone Battleship page
+
+![After resigning a friend game](../../docs/competitive-intelligence/images/papergames-0a53fa2b6ef6f7c2.webp)
+
+[papergames.friend-recovery-desktop.resigned](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopresigned) After resigning a friend game
+
+![battleship menu mobile](../../docs/competitive-intelligence/images/papergames-7ef876308866b09b.webp)
+
+[papergames.owner.battleship-menu-mobile](rivals/PAPERGAMES.md#papergamesownerbattleship-menu-mobile) battleship menu mobile
+
+![chess menu mobile](../../docs/competitive-intelligence/images/papergames-2e0322d1734aec96.webp)
+
+[papergames.owner.chess-menu-mobile](rivals/PAPERGAMES.md#papergamesownerchess-menu-mobile) chess menu mobile
+
+![connect four menu desktop](../../docs/competitive-intelligence/images/papergames-880bd23930f23ec4.webp)
+
+[papergames.owner.connect-four-menu-desktop](rivals/PAPERGAMES.md#papergamesownerconnect-four-menu-desktop) connect four menu desktop
+
+![connect four menu mobile](../../docs/competitive-intelligence/images/papergames-7a3a66861adcb9fb.webp)
+
+[papergames.owner.connect-four-menu-mobile](rivals/PAPERGAMES.md#papergamesownerconnect-four-menu-mobile) connect four menu mobile
+
+![Phone game page](../../docs/competitive-intelligence/images/papergames-56449e4d994ce558.webp)
+
+[papergames.phone.game-home](rivals/PAPERGAMES.md#papergamesphonegame-home) Phone game page
+
+![After the watcher presses Resign](../../docs/competitive-intelligence/images/papergames-e3e0259718447af2.webp)
+
+[papergames.spectate-desktop.left](rivals/PAPERGAMES.md#papergamesspectate-desktopleft) After the watcher presses Resign
+
+![Chess page with rating and rank](../../docs/competitive-intelligence/images/papergames-64047ae2c4b401c6.webp)
+
+[papergames.store.6532603630.screen-8](rivals/PAPERGAMES.md#papergamesstore6532603630screen-8) Chess page with rating and rank
+
+![Game page and leaderboard](../../docs/competitive-intelligence/images/papergames-d534e946870ad290.webp)
+
+[papergames.surfaces.game-home](rivals/PAPERGAMES.md#papergamessurfacesgame-home) Game page and leaderboard
 
 ## Game setup
 
@@ -115,6 +519,10 @@ Withheld: [battleship-online.play-computer-desktop.title](rivals/BATTLESHIP_ONLI
 ![Connect Four setup](../../docs/competitive-intelligence/images/ours-7b4bc6f12a1357ce.webp)
 
 [ours.connect-four-computer-desktop.setup](OURS.md#oursconnect-four-computer-desktopsetup) Connect Four setup
+
+![Connect Four setup on a phone](../../docs/competitive-intelligence/images/ours-e3f87f3fe34d7d27.webp)
+
+[ours.connect-four-phone.setup](OURS.md#oursconnect-four-phonesetup) Connect Four setup on a phone
 
 ![Chess setup against the computer](../../docs/competitive-intelligence/images/ours-c083efa8588064f9.webp)
 
@@ -156,103 +564,213 @@ Withheld: [battleship-online.play-computer-desktop.title](rivals/BATTLESHIP_ONLI
 
 [ours.light-cycles-computer-desktop.setup](OURS.md#ourslight-cycles-computer-desktopsetup) Light Cycles setup
 
+![Light Cycles setup on a phone](../../docs/competitive-intelligence/images/ours-823b20a488a7ff43.webp)
+
+[ours.light-cycles-phone.setup](OURS.md#ourslight-cycles-phonesetup) Light Cycles setup on a phone
+
 ![Pong setup](../../docs/competitive-intelligence/images/ours-a85a0c9e6f405a98.webp)
 
 [ours.pong-computer-desktop.setup](OURS.md#ourspong-computer-desktopsetup) Pong setup
+
+![Pong setup on a phone](../../docs/competitive-intelligence/images/ours-91c9dca09bdd5132.webp)
+
+[ours.pong-phone.setup](OURS.md#ourspong-phonesetup) Pong setup on a phone
 
 ![Quoridor setup](../../docs/competitive-intelligence/images/ours-435b7667f91f6c92.webp)
 
 [ours.quoridor-computer-desktop.setup](OURS.md#oursquoridor-computer-desktopsetup) Quoridor setup
 
+![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-51e5e39484a6f6c0.webp)
+
+[ours.quoridor-phone.setup](OURS.md#oursquoridor-phonesetup) Quoridor setup on a phone
+
+![Setting up the tournament game](../../docs/competitive-intelligence/images/ours-7baca99e6d92f0ab.webp)
+
+[ours.space-tournament-desktop.pairing](OURS.md#oursspace-tournament-desktoppairing) Setting up the tournament game
+
 ![Word Tiles setup](../../docs/competitive-intelligence/images/ours-b1379b69e883c990.webp)
 
 [ours.word-tiles-computer-desktop.setup](OURS.md#oursword-tiles-computer-desktopsetup) Word Tiles setup
 
-![Choose Time sheet with twelve presets](../../docs/ui-inspo/chess-com-choose-time-1.png)
+![Word Tiles setup on a phone](../../docs/competitive-intelligence/images/ours-1cba17825f6cc37f.webp)
+
+[ours.word-tiles-phone.setup](OURS.md#oursword-tiles-phonesetup) Word Tiles setup on a phone
+
+![Three chess opponents](../../docs/competitive-intelligence/images/cardgames-io-c941bede976a0db6.webp)
+
+[cardgames-io.chess-opponents.opponents](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents) Three chess opponents
+
+![Phone opponent choice](../../docs/competitive-intelligence/images/cardgames-io-afebf2049f2e7cc7.webp)
+
+[cardgames-io.chess-phone.opponents](rivals/CARDGAMES_IO.md#cardgames-iochess-phoneopponents) Phone opponent choice
+
+![Opponent choice on the sister site](../../docs/competitive-intelligence/images/cardgames-io-effeb09617c2c710.webp)
+
+[cardgames-io.four-tac-toe.opponents](rivals/CARDGAMES_IO.md#cardgames-iofour-tac-toeopponents) Opponent choice on the sister site
+
+![Fleet placement](../../docs/competitive-intelligence/images/cardgames-io-8927af4087592912.webp)
+
+[cardgames-io.seabattle-desktop.placement](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement) Fleet placement
+
+![Phone fleet placement](../../docs/competitive-intelligence/images/cardgames-io-84f8951e04f3bb20.webp)
+
+[cardgames-io.seabattle-phone.placement](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-phoneplacement) Phone fleet placement
+
+![Choose Time sheet with twelve presets](../../docs/competitive-intelligence/images/chess-com-69b1daa29656156a.webp)
 
 [chess-com.owner.choose-time-1](rivals/CHESS_COM.md#chess-comownerchoose-time-1) Choose Time sheet with twelve presets
 
-![Choose Time sheet on a later visit](../../docs/ui-inspo/chess-com-choose-time-2.png)
+![Choose Time sheet on a later visit](../../docs/competitive-intelligence/images/chess-com-c00626ebb296d11b.webp)
 
 [chess-com.owner.choose-time-2](rivals/CHESS_COM.md#chess-comownerchoose-time-2) Choose Time sheet on a later visit
 
-![Monthly bot challenge introduction](../../docs/ui-inspo/chess-com-game-session-bot-challenge-modal-1.png)
+![Monthly bot challenge introduction](../../docs/competitive-intelligence/images/chess-com-eaa19c511e42e578.webp)
 
 [chess-com.owner.game-session-bot-challenge-modal-1](rivals/CHESS_COM.md#chess-comownergame-session-bot-challenge-modal-1) Monthly bot challenge introduction
 
-![Bot game options expanded](../../docs/ui-inspo/chess-com-game-session-bot-options-1.png)
+![Bot game options expanded](../../docs/competitive-intelligence/images/chess-com-a05706352e12726c.webp)
 
 [chess-com.owner.game-session-bot-options-1](rivals/CHESS_COM.md#chess-comownergame-session-bot-options-1) Bot game options expanded
 
-![Bot picker with a beginner selected](../../docs/ui-inspo/chess-com-game-session-choose-bot-1.png)
+![Bot picker with a beginner selected](../../docs/competitive-intelligence/images/chess-com-72755a3c827a61f2.webp)
 
 [chess-com.owner.game-session-choose-bot-1](rivals/CHESS_COM.md#chess-comownergame-session-choose-bot-1) Bot picker with a beginner selected
 
-![Bot picker with a themed bot selected](../../docs/ui-inspo/chess-com-game-session-choose-bot-2.png)
+![Bot picker with a themed bot selected](../../docs/competitive-intelligence/images/chess-com-4324dc7ecb3e0fd8.webp)
 
 [chess-com.owner.game-session-choose-bot-2](rivals/CHESS_COM.md#chess-comownergame-session-choose-bot-2) Bot picker with a themed bot selected
 
-![Bot picker with the easiest bot selected](../../docs/ui-inspo/chess-com-game-session-choose-bot-3.png)
+![Bot picker with the easiest bot selected](../../docs/competitive-intelligence/images/chess-com-f7869a58a54ad1db.webp)
 
 [chess-com.owner.game-session-choose-bot-3](rivals/CHESS_COM.md#chess-comownergame-session-choose-bot-3) Bot picker with the easiest bot selected
 
-![Custom game form](../../docs/ui-inspo/chess-com-game-session-setup-1.png)
+![Custom game form](../../docs/competitive-intelligence/images/chess-com-778f8b0adad42ab5.webp)
 
 [chess-com.owner.game-session-setup-1](rivals/CHESS_COM.md#chess-comownergame-session-setup-1) Custom game form
 
-![Guided game setup](../../docs/ui-inspo/chess-com-play-coach-1.png)
+![Guided game setup](../../docs/competitive-intelligence/images/chess-com-ee43a37669cd1142.webp)
 
 [chess-com.owner.play-guide-1](rivals/CHESS_COM.md#chess-comownerplay-guide-1) Guided game setup
 
-![Play with the computer dialog](../../docs/competitive-intelligence/images/lidraughts-b6e1f3063a2d96c5.webp)
+![Chess.com - Play and Learn, store screenshot 8](../../docs/competitive-intelligence/images/chess-com-2d9c066e5156a7f1.webp)
 
-[lidraughts.play-computer-desktop.setup](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktopsetup) Play with the computer dialog
+[chess-com.store.329218549.screen-8](rivals/CHESS_COM.md#chess-comstore329218549screen-8) Chess.com - Play and Learn, store screenshot 8
 
-![Computer setup on a phone](../../docs/competitive-intelligence/images/lidraughts-acbe2fa0b4740a7c.webp)
+![One device for two](../../docs/competitive-intelligence/images/crazygames-992a3ec381b22d41.webp)
 
-[lidraughts.play-computer-phone.setup](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-phonesetup) Computer setup on a phone
+[crazygames.chess-menu-desktop.together](rivals/CRAZYGAMES.md#crazygameschess-menu-desktoptogether) One device for two
 
-![Play with a friend dialog](../../docs/competitive-intelligence/images/lidraughts-4d8f338d07c377c1.webp)
+![Computer opponents](../../docs/competitive-intelligence/images/crazygames-a2a50b49dee051a9.webp)
 
-[lidraughts.play-friend-desktop.setup](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopsetup) Play with a friend dialog
+[crazygames.chess-opponents-desktop.opponents](rivals/CRAZYGAMES.md#crazygameschess-opponents-desktopopponents) Computer opponents
 
-![Clock presets](../../docs/competitive-intelligence/images/playstrategy-594ddf828c4f5388.webp)
+![After Play now](../../docs/competitive-intelligence/images/plato-d1f8daf9352b0df7.webp)
 
-[playstrategy.play-computer-desktop.clock](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopclock) Clock presets
+[plato.web-play.entry](rivals/PLATO.md#platoweb-playentry) After Play now
 
-![Opponent choices and computer levels](../../docs/competitive-intelligence/images/playstrategy-f1b145a8aa349944.webp)
+![Phone table settings](../../docs/competitive-intelligence/images/playok-3213286cabc8864c.webp)
 
-[playstrategy.play-computer-desktop.opponents](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopopponents) Opponent choices and computer levels
+[playok.guest-phone.settings](rivals/PLAYOK.md#playokguest-phonesettings) Phone table settings
 
-![Start a game dialog](../../docs/competitive-intelligence/images/playstrategy-d5e77ddbe299471b.webp)
+![Phone new table](../../docs/competitive-intelligence/images/playok-798ae6d0138041af.webp)
 
-[playstrategy.play-computer-desktop.setup](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopsetup) Start a game dialog
+[playok.guest-phone.table](rivals/PLAYOK.md#playokguest-phonetable) Phone new table
 
-![Opponent picker on a phone](../../docs/competitive-intelligence/images/playstrategy-26f65af3aab9994d.webp)
+![Battleship difficulty](../../docs/competitive-intelligence/images/poki-4d94411789268181.webp)
 
-[playstrategy.play-computer-phone.setup](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-phonesetup) Opponent picker on a phone
+[poki.battleship-desktop.loaded](rivals/POKI.md#pokibattleship-desktoploaded) Battleship difficulty
 
-![Play with AI dialog](../../docs/competitive-intelligence/images/pychess-37f115f1fab5319d.webp)
+![Fleet placement](../../docs/competitive-intelligence/images/poki-ed0d2c66af174391.webp)
 
-[pychess.play-computer-desktop.setup](rivals/PYCHESS.md#pychessplay-computer-desktopsetup) Play with AI dialog
+[poki.battleship-desktop.next](rivals/POKI.md#pokibattleship-desktopnext) Fleet placement
 
-![Computer setup on a phone](../../docs/competitive-intelligence/images/pychess-f5f5142f64d9650e.webp)
+![Chess page ready to play](../../docs/competitive-intelligence/images/poki-cd0ac7481d16656e.webp)
 
-[pychess.play-computer-phone.setup](rivals/PYCHESS.md#pychessplay-computer-phonesetup) Computer setup on a phone
+[poki.chess-desktop.loaded](rivals/POKI.md#pokichess-desktoploaded) Chess page ready to play
 
-![Play with a friend dialog](../../docs/competitive-intelligence/images/pychess-eea025b7684bf099.webp)
+![Friend tab](../../docs/competitive-intelligence/images/poki-3d683691ee095ef8.webp)
 
-[pychess.play-friend-desktop.setup](rivals/PYCHESS.md#pychessplay-friend-desktopsetup) Play with a friend dialog
+[poki.chess-modes-desktop.friend](rivals/POKI.md#pokichess-modes-desktopfriend) Friend tab
 
-![Choose AI level](../../docs/competitive-intelligence/images/quoridor-ai-7ffc2b5473f9b2a6.webp)
+![Opponent choice](../../docs/competitive-intelligence/images/poki-870d9e8c43c6b387.webp)
 
-[quoridor-ai.play-computer-desktop.levels](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-desktoplevels) Choose AI level
+[poki.connect-four-desktop.menu](rivals/POKI.md#pokiconnect-four-desktopmenu) Opponent choice
 
-![Analysis new game options](../../docs/competitive-intelligence/images/woogles-f2274f9c08f75932.webp)
+![Game modes](../../docs/competitive-intelligence/images/poki-5c2e5e0ec15210bf.webp)
 
-[woogles.analysis-desktop.analysis-new](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-new) Analysis new game options
+[poki.pong-desktop.modes](rivals/POKI.md#pokipong-desktopmodes) Game modes
 
-Withheld: [battleship-game-org.open-phone.setup](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgopen-phonesetup), [battleship-game-org.play-friend-desktop.setup](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopsetup), [battleship-online.play-computer-desktop.mode](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktopmode), [cardgames-io.four-tac-toe.opponents](rivals/CARDGAMES_IO.md#cardgames-iofour-tac-toeopponents), [cardgames-io.seabattle-desktop.placement](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement), [colonist.bots-preset.bots](rivals/COLONIST.md#colonistbots-presetbots), [connect-four-solver.versus-desktop.auto-on](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverversus-desktopauto-on), [curve-fever.advanced-desktop.advanced](rivals/CURVE_FEVER.md#curve-feveradvanced-desktopadvanced), [curve-fever.create-room-desktop.room](rivals/CURVE_FEVER.md#curve-fevercreate-room-desktoproom), [curve-fever.private-room-desktop.setup](rivals/CURVE_FEVER.md#curve-feverprivate-room-desktopsetup), [hearts-247.bots-desktop.difficulty](rivals/HEARTS_247.md#hearts-247bots-desktopdifficulty), [internet-scrabble-club.connect.game-settings](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubconnectgame-settings), [mitxela-pong.match-desktop.join](rivals/MITXELA_PONG.md#mitxela-pongmatch-desktopjoin), [papergames.robot-connect-four.nickname](rivals/PAPERGAMES.md#papergamesrobot-connect-fournickname), [papergames.surfaces.custom](rivals/PAPERGAMES.md#papergamessurfacescustom), [papergames.surfaces.settings](rivals/PAPERGAMES.md#papergamessurfacessettings), [plato.web-play.entry](rivals/PLATO.md#platoweb-playentry), [playok.guest-phone.settings](rivals/PLAYOK.md#playokguest-phonesettings), [playok.guest-phone.table](rivals/PLAYOK.md#playokguest-phonetable), [playquoridor-online.play-friend-desktop.create](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-friend-desktopcreate), [poki.chess-desktop.loaded](rivals/POKI.md#pokichess-desktoploaded), [ponggame-org.one-player-desktop.controls](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktopcontrols), [ponggame-org.one-player-desktop.difficulty](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktopdifficulty), [ponggame-org.phone-play.game-area](rivals/PONGGAME_ORG.md#ponggame-orgphone-playgame-area), [trickster-cards.guest-entry-desktop.practice-presets](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-desktoppractice-presets), [trickster-cards.guest-entry-desktop.rules-play](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-desktoprules-play), [trickster-cards.guest-entry-desktop.rules-scoring](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-entry-desktoprules-scoring), [world-of-card-games.menu-desktop.play-menu](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesmenu-desktopplay-menu)
+![Computer game setup with difficulty list open](../../docs/competitive-intelligence/images/scrabble-go-fc600eb1b7e4a01c.webp)
+
+[scrabble-go.web-computer-desktop.setup-difficulty](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopsetup-difficulty) Computer game setup with difficulty list open
+
+![Phone computer game setup](../../docs/competitive-intelligence/images/scrabble-go-07162f8c5eab751b.webp)
+
+[scrabble-go.web-finish-phone.setup](rivals/SCRABBLE_GO.md#scrabble-goweb-finish-phonesetup) Phone computer game setup
+
+![Friend game setup](../../docs/competitive-intelligence/images/scrabble-go-1a4083d7e385e97b.webp)
+
+[scrabble-go.web-friend-desktop.friend-setup](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-setup) Friend game setup
+
+![Arena with stake and reward](../../docs/competitive-intelligence/images/sea-battle-2-8cc5c6ed8c8f0636.webp)
+
+[sea-battle-2.store.913173849.screen-7](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-7) Arena with stake and reward
+
+![Words With Friends Word Game, store screenshot 4](../../docs/competitive-intelligence/images/words-with-friends-08c1453888df2ca6.webp)
+
+[words-with-friends.store.1196764367.screen-4](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-4) Words With Friends Word Game, store screenshot 4
+
+![One player setup](../../docs/competitive-intelligence/images/chess-optime-42a0e454859e7c42.webp)
+
+[chess-optime.store.311395856.screen-6](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-6) One player setup
+
+![Two player setup](../../docs/competitive-intelligence/images/chess-optime-6138a2abc14b956c.webp)
+
+[chess-optime.store.311395856.screen-7](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-7) Two player setup
+
+![Island map](../../docs/competitive-intelligence/images/chess-universe-4424d8f642a669fc.webp)
+
+[chess-universe.store.1487204900.screen-5](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-5) Island map
+
+![Bot game presets](../../docs/competitive-intelligence/images/colonist-2b2605f7fa1522dd.webp)
+
+[colonist.bots-preset.bots](rivals/COLONIST.md#colonistbots-presetbots) Bot game presets
+
+![Colonist.io - Catan Inspired, store screenshot 5](../../docs/competitive-intelligence/images/colonist-92ba0e4d5adafdb5.webp)
+
+[colonist.store.6444831129.screen-5](rivals/COLONIST.md#coloniststore6444831129screen-5) Colonist.io - Catan Inspired, store screenshot 5
+
+![Choice of teacher](../../docs/competitive-intelligence/images/dr-wolf-aa2ea60ac94ed8e3.webp)
+
+[dr-wolf.store.1353041020.screen-5](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-5) Choice of teacher
+
+![Difficulty choice](../../docs/competitive-intelligence/images/fleet-battle-d985a1b467ccdd88.webp)
+
+[fleet-battle.play-computer-desktop.difficulty](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopdifficulty) Difficulty choice
+
+![Rules for a computer game](../../docs/competitive-intelligence/images/fleet-battle-3f27127dfe8601cd.webp)
+
+[fleet-battle.play-computer-desktop.rules](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktoprules) Rules for a computer game
+
+![Shot rule choice](../../docs/competitive-intelligence/images/fleet-battle-16af9400977b64a5.webp)
+
+[fleet-battle.play-computer-desktop.shot-rules](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopshot-rules) Shot rule choice
+
+![Versus the hard computer](../../docs/competitive-intelligence/images/fleet-battle-5ccb64ebbe4e4b0a.webp)
+
+[fleet-battle.store.904275738.screen-3](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-3) Versus the hard computer
+
+![Nickname prompt](../../docs/competitive-intelligence/images/papergames-7b979f91a5922e73.webp)
+
+[papergames.robot-connect-four.nickname](rivals/PAPERGAMES.md#papergamesrobot-connect-fournickname) Nickname prompt
+
+![Custom options](../../docs/competitive-intelligence/images/papergames-c3533bbf3b66fadd.webp)
+
+[papergames.surfaces.custom](rivals/PAPERGAMES.md#papergamessurfacescustom) Custom options
+
+![Robot game settings](../../docs/competitive-intelligence/images/papergames-62c6582b7d8fb68e.webp)
+
+[papergames.surfaces.settings](rivals/PAPERGAMES.md#papergamessurfacessettings) Robot game settings
 
 ## Finding an opponent
 
@@ -268,39 +786,41 @@ Withheld: [battleship-game-org.open-phone.setup](rivals/BATTLESHIP_GAME_ORG.md#b
 
 [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) Searching for an opponent
 
-![Searching for a one minute game](../../docs/ui-inspo/chess-com-matchmaking-searching-1.png)
+![Multiplayer asks for a display name](../../docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp)
+
+[cardgames-io.hearts-panels.multiplayer-name](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name) Multiplayer asks for a display name
+
+![Searching for a one minute game](../../docs/competitive-intelligence/images/chess-com-efdaaaf1dbf48d01.webp)
 
 [chess-com.owner.matchmaking-searching-1](rivals/CHESS_COM.md#chess-comownermatchmaking-searching-1) Searching for a one minute game
 
-![Searching for a three plus two game](../../docs/ui-inspo/chess-com-matchmaking-searching-2.png)
+![Searching for a three plus two game](../../docs/competitive-intelligence/images/chess-com-75adae911c599b13.webp)
 
 [chess-com.owner.matchmaking-searching-2](rivals/CHESS_COM.md#chess-comownermatchmaking-searching-2) Searching for a three plus two game
 
-![Opponent found, playing white](../../docs/ui-inspo/chess-com-matchmaking-vs-1.png)
+![Opponent found, playing white](../../docs/competitive-intelligence/images/chess-com-7c1be49180fb2fe2.webp)
 
 [chess-com.owner.matchmaking-vs-1](rivals/CHESS_COM.md#chess-comownermatchmaking-vs-1) Opponent found, playing white
 
-![Opponent found, playing black](../../docs/ui-inspo/chess-com-matchmaking-vs-2.png)
+![Opponent found, playing black](../../docs/competitive-intelligence/images/chess-com-0a4e06789c5d9647.webp)
 
 [chess-com.owner.matchmaking-vs-2](rivals/CHESS_COM.md#chess-comownermatchmaking-vs-2) Opponent found, playing black
 
-![Invitation waiting page](../../docs/competitive-intelligence/images/lidraughts-19126ed48399fdbc.webp)
+![NYT Crossplay: Word Games, store screenshot 4](../../docs/competitive-intelligence/images/nyt-crossplay-117fbcf16cbc85a2.webp)
 
-[lidraughts.play-friend-desktop.invite](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopinvite) Invitation waiting page
+[nyt-crossplay.store.6615086509.screen-4](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-4) NYT Crossplay: Word Games, store screenshot 4
 
-![What the invited friend sees](../../docs/competitive-intelligence/images/lidraughts-204ac114d2912778.webp)
+![Phone hearts lobby](../../docs/competitive-intelligence/images/playok-e3a1589bfc908b9e.webp)
 
-[lidraughts.play-friend-desktop.join](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopjoin) What the invited friend sees
+[playok.guest-hearts-phone.lobby](rivals/PLAYOK.md#playokguest-hearts-phonelobby) Phone hearts lobby
 
-![Invitation page](../../docs/competitive-intelligence/images/pychess-2ac6e7bd77001bd3.webp)
+![Phone chess lobby](../../docs/competitive-intelligence/images/playok-e02e977693db91e0.webp)
 
-[pychess.play-friend-desktop.invite](rivals/PYCHESS.md#pychessplay-friend-desktopinvite) Invitation page
+[playok.guest-phone.lobby](rivals/PLAYOK.md#playokguest-phonelobby) Phone chess lobby
 
-![What the invited friend sees](../../docs/competitive-intelligence/images/pychess-b1e279a90ea5e66d.webp)
+![Invited person is told to wait](../../docs/competitive-intelligence/images/scrabble-go-26cd56eb743e911f.webp)
 
-[pychess.play-friend-desktop.join](rivals/PYCHESS.md#pychessplay-friend-desktopjoin) What the invited friend sees
-
-Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopwaiting), [cardgames-io.hearts-panels.multiplayer-name](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name), [curve-fever.join-room-desktop.join](rivals/CURVE_FEVER.md#curve-feverjoin-room-desktopjoin), [playok.guest-hearts-phone.lobby](rivals/PLAYOK.md#playokguest-hearts-phonelobby), [playok.guest-phone.lobby](rivals/PLAYOK.md#playokguest-phonelobby), [playquoridor-online.play-friend-desktop.waiting](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-friend-desktopwaiting)
+[scrabble-go.web-friend-desktop.friend-waits](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-waits) Invited person is told to wait
 
 ## Board in play
 
@@ -356,6 +876,10 @@ Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GA
 
 [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game) Connect Four after three drops each
 
+![Connect Four game on a phone](../../docs/competitive-intelligence/images/ours-7b518e6de1ed7e9c.webp)
+
+[ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard) Connect Four game on a phone
+
 ![First chess board](../../docs/competitive-intelligence/images/ours-cbe974154b7b9a85.webp)
 
 [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) First chess board
@@ -392,6 +916,10 @@ Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GA
 
 [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start) Light Cycles at the start of a round
 
+![Light Cycles arena on a phone](../../docs/competitive-intelligence/images/ours-7a59ad8dcf9b5497.webp)
+
+[ours.light-cycles-phone.board](OURS.md#ourslight-cycles-phoneboard) Light Cycles arena on a phone
+
 ![Pong a moment after starting](../../docs/competitive-intelligence/images/ours-7de64b5b243d0139.webp)
 
 [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off) Pong a moment after starting
@@ -400,6 +928,10 @@ Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GA
 
 [ours.pong-computer-desktop.mid-game](OURS.md#ourspong-computer-desktopmid-game) Pong a few seconds in
 
+![Pong court on a phone](../../docs/competitive-intelligence/images/ours-b2dc5abf11dacece.webp)
+
+[ours.pong-phone.board](OURS.md#ourspong-phoneboard) Pong court on a phone
+
 ![After the wall is placed](../../docs/competitive-intelligence/images/ours-b2fba85a59f3ce06.webp)
 
 [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed) After the wall is placed
@@ -407,6 +939,14 @@ Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GA
 ![Wall preview before confirming](../../docs/competitive-intelligence/images/ours-a4c1c5b568856e02.webp)
 
 [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview) Wall preview before confirming
+
+![Quoridor wall preview on a phone](../../docs/competitive-intelligence/images/ours-ee96d4b4b8b5e7f3.webp)
+
+[ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard) Quoridor wall preview on a phone
+
+![Chess game reopened from the front page](../../docs/competitive-intelligence/images/ours-1b09fff8fab85309.webp)
+
+[ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed) Chess game reopened from the front page
 
 ![Word Tiles before pressing Hint](../../docs/competitive-intelligence/images/ours-37e24e54ef37733c.webp)
 
@@ -420,193 +960,715 @@ Withheld: [battleship-game-org.play-friend-desktop.waiting](rivals/BATTLESHIP_GA
 
 [ours.word-tiles-computer-desktop.live-check](OURS.md#oursword-tiles-computer-desktoplive-check) Two tentative tiles checked before playing
 
-![Live ranked game on a phone](../../docs/ui-inspo/barricade-matchmaking-1.png)
+![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-6495e3de21df1ea7.webp)
 
-[barricade.owner.matchmaking-1](rivals/BARRICADE.md#barricadeownermatchmaking-1) Live ranked game on a phone
+[ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard) Word Tiles board on a phone
 
-![Bot board after resigning](../../docs/ui-inspo/chess-com-game-session-bot-1.png)
+![Move list beside the board](../../docs/competitive-intelligence/images/cardgames-io-7c8022cfe04a257c.webp)
+
+[cardgames-io.chess-desktop.history](rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory) Move list beside the board
+
+![Legal squares after picking a piece](../../docs/competitive-intelligence/images/cardgames-io-a4ea605d7fbb13f7.webp)
+
+[cardgames-io.chess-desktop.targets](rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets) Legal squares after picking a piece
+
+![After Undo](../../docs/competitive-intelligence/images/cardgames-io-a9c7ae639cb39b38.webp)
+
+[cardgames-io.chess-desktop.undo](rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo) After Undo
+
+![Tapping a piece of the other side](../../docs/competitive-intelligence/images/cardgames-io-de9b5590b411662d.webp)
+
+[cardgames-io.chess-desktop.wrong-piece](rivals/CARDGAMES_IO.md#cardgames-iochess-desktopwrong-piece) Tapping a piece of the other side
+
+![Hearts opens on the table](../../docs/competitive-intelligence/images/cardgames-io-75688d562c6bc5a8.webp)
+
+[cardgames-io.hearts-desktop.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding) Hearts opens on the table
+
+![A hand in progress](../../docs/competitive-intelligence/images/cardgames-io-f82266b00a4aec8a.webp)
+
+[cardgames-io.hearts-desktop.mid-hand](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand) A hand in progress
+
+![Three cards picked to pass](../../docs/competitive-intelligence/images/cardgames-io-b656229dde965f3c.webp)
+
+[cardgames-io.hearts-desktop.pass-select](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoppass-select) Three cards picked to pass
+
+![After passing](../../docs/competitive-intelligence/images/cardgames-io-4498a7823a0baebc.webp)
+
+[cardgames-io.hearts-desktop.received](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopreceived) After passing
+
+![An illegal tap explains itself](../../docs/competitive-intelligence/images/cardgames-io-830a6fd7cec0e4e7.webp)
+
+[cardgames-io.hearts-desktop.refusal](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal) An illegal tap explains itself
+
+![Phone table before the deal](../../docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp)
+
+[cardgames-io.hearts-phone.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding) Phone table before the deal
+
+![Phone passing step](../../docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp)
+
+[cardgames-io.hearts-phone.pass](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass) Phone passing step
+
+![Phone with three cards picked](../../docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp)
+
+[cardgames-io.hearts-phone.pass-picked](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass-picked) Phone with three cards picked
+
+![Phone trick play](../../docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp)
+
+[cardgames-io.hearts-phone.play](rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay) Phone trick play
+
+![After loading the page again](../../docs/competitive-intelligence/images/cardgames-io-e5e771a78698bc5d.webp)
+
+[cardgames-io.hearts-reload.after](rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadafter) After loading the page again
+
+![A hand under way](../../docs/competitive-intelligence/images/cardgames-io-82712b9e155fa2df.webp)
+
+[cardgames-io.hearts-reload.before](rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadbefore) A hand under way
+
+![Tapping a card that breaks the rules](../../docs/competitive-intelligence/images/cardgames-io-54641139f8f0450f.webp)
+
+[cardgames-io.hearts-reload.wrong-suit](rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit) Tapping a card that breaks the rules
+
+![Table with the renamed opponent](../../docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp)
+
+[cardgames-io.opponents-desktop.named](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) Table with the renamed opponent
+
+![Table without the holiday theme](../../docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp)
+
+[cardgames-io.opponents-desktop.plain](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain) Table without the holiday theme
+
+![Dark theme](../../docs/competitive-intelligence/images/cardgames-io-86fd45c909fe4648.webp)
+
+[cardgames-io.rules-desktop.dark](rivals/CARDGAMES_IO.md#cardgames-iorules-desktopdark) Dark theme
+
+![Shots on both grids](../../docs/competitive-intelligence/images/cardgames-io-251cb5e2d9b2bc07.webp)
+
+[cardgames-io.seabattle-desktop.firing](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfiring) Shots on both grids
+
+![The first shot](../../docs/competitive-intelligence/images/cardgames-io-03115fea0b4dfa53.webp)
+
+[cardgames-io.seabattle-desktop.first-shot](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfirst-shot) The first shot
+
+![Sound choice on the first start](../../docs/competitive-intelligence/images/cardgames-io-8db4a88638767ed9.webp)
+
+[cardgames-io.seabattle-desktop.sound-prompt](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopsound-prompt) Sound choice on the first start
+
+![Phone battle](../../docs/competitive-intelligence/images/cardgames-io-ed90be59f87f1e07.webp)
+
+[cardgames-io.seabattle-phone.battle](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-phonebattle) Phone battle
+
+![CardGames.io, store screenshot 10](../../docs/competitive-intelligence/images/cardgames-io-56f89ed9c374dd65.webp)
+
+[cardgames-io.store.1496007149.screen-10](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-10) CardGames.io, store screenshot 10
+
+![CardGames.io, store screenshot 2](../../docs/competitive-intelligence/images/cardgames-io-41ab28a52f1dc760.webp)
+
+[cardgames-io.store.1496007149.screen-2](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-2) CardGames.io, store screenshot 2
+
+![CardGames.io, store screenshot 3](../../docs/competitive-intelligence/images/cardgames-io-4682aa52b501bda3.webp)
+
+[cardgames-io.store.1496007149.screen-3](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-3) CardGames.io, store screenshot 3
+
+![CardGames.io, store screenshot 4](../../docs/competitive-intelligence/images/cardgames-io-cb07205c95eed05b.webp)
+
+[cardgames-io.store.1496007149.screen-4](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-4) CardGames.io, store screenshot 4
+
+![CardGames.io, store screenshot 5](../../docs/competitive-intelligence/images/cardgames-io-35922395bca74519.webp)
+
+[cardgames-io.store.1496007149.screen-5](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-5) CardGames.io, store screenshot 5
+
+![CardGames.io, store screenshot 6](../../docs/competitive-intelligence/images/cardgames-io-eba63d8657f3f905.webp)
+
+[cardgames-io.store.1496007149.screen-6](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-6) CardGames.io, store screenshot 6
+
+![CardGames.io, store screenshot 8](../../docs/competitive-intelligence/images/cardgames-io-97591d892a7fb8db.webp)
+
+[cardgames-io.store.1496007149.screen-8](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-8) CardGames.io, store screenshot 8
+
+![CardGames.io, store screenshot 9](../../docs/competitive-intelligence/images/cardgames-io-d22297f6547d5e12.webp)
+
+[cardgames-io.store.1496007149.screen-9](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-9) CardGames.io, store screenshot 9
+
+![Bot board after resigning](../../docs/competitive-intelligence/images/chess-com-626a897c73d4cf6e.webp)
 
 [chess-com.owner.game-session-bot-1](rivals/CHESS_COM.md#chess-comownergame-session-bot-1) Bot board after resigning
 
-![Bot board before the first move](../../docs/ui-inspo/chess-com-game-session-bot-2.png)
+![Bot board before the first move](../../docs/competitive-intelligence/images/chess-com-fbb14f0dd8ed9e74.webp)
 
 [chess-com.owner.game-session-bot-2](rivals/CHESS_COM.md#chess-comownergame-session-bot-2) Bot board before the first move
 
-![Bot board after the first exchange](../../docs/ui-inspo/chess-com-game-session-bot-3.png)
+![Bot board after the first exchange](../../docs/competitive-intelligence/images/chess-com-ad6eb822b6cb95b6.webp)
 
 [chess-com.owner.game-session-bot-3](rivals/CHESS_COM.md#chess-comownergame-session-bot-3) Bot board after the first exchange
 
-![Board after losing on time](../../docs/ui-inspo/chess-com-matchmaking-endgame-board-1.png)
+![Board after losing on time](../../docs/competitive-intelligence/images/chess-com-00d4f03f65e497c1.webp)
 
 [chess-com.owner.matchmaking-endgame-board-1](rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-board-1) Board after losing on time
 
-![One minute game with seconds left](../../docs/ui-inspo/chess-com-matchmaking-playing-1.png)
+![One minute game with seconds left](../../docs/competitive-intelligence/images/chess-com-04ffd4f02e44205c.webp)
 
 [chess-com.owner.matchmaking-playing-1](rivals/CHESS_COM.md#chess-comownermatchmaking-playing-1) One minute game with seconds left
 
-![Blitz game in the opening, playing black](../../docs/ui-inspo/chess-com-matchmaking-playing-2.png)
+![Blitz game in the opening, playing black](../../docs/competitive-intelligence/images/chess-com-763f73cefb26541f.webp)
 
 [chess-com.owner.matchmaking-playing-2](rivals/CHESS_COM.md#chess-comownermatchmaking-playing-2) Blitz game in the opening, playing black
 
-![Legal move dots under time pressure](../../docs/ui-inspo/chess-com-matchmaking-playing-3.png)
+![Legal move dots under time pressure](../../docs/competitive-intelligence/images/chess-com-81d98d108b080914.webp)
 
 [chess-com.owner.matchmaking-playing-3](rivals/CHESS_COM.md#chess-comownermatchmaking-playing-3) Legal move dots under time pressure
 
-![Same position with under two seconds left](../../docs/ui-inspo/chess-com-matchmaking-playing-4.png)
+![Same position with under two seconds left](../../docs/competitive-intelligence/images/chess-com-ff66764b5a20942e.webp)
 
 [chess-com.owner.matchmaking-playing-4](rivals/CHESS_COM.md#chess-comownermatchmaking-playing-4) Same position with under two seconds left
 
-![Guided game before the first move](../../docs/ui-inspo/chess-com-play-coach-2.png)
+![Guided game before the first move](../../docs/competitive-intelligence/images/chess-com-08571dda01624b20.webp)
 
 [chess-com.owner.play-guide-2](rivals/CHESS_COM.md#chess-comownerplay-guide-2) Guided game before the first move
 
-![Guided game naming an opening](../../docs/ui-inspo/chess-com-play-coach-3.png)
+![Guided game naming an opening](../../docs/competitive-intelligence/images/chess-com-823ac4d93628ed66.webp)
 
 [chess-com.owner.play-guide-3](rivals/CHESS_COM.md#chess-comownerplay-guide-3) Guided game naming an opening
 
-![Selected piece](../../docs/competitive-intelligence/images/lidraughts-116e0d46de60a7d1.webp)
+![Chess.com - Play and Learn, store screenshot 2](../../docs/competitive-intelligence/images/chess-com-8595e751f6ea3d33.webp)
 
-[lidraughts.play-computer-desktop.legal](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktoplegal) Selected piece
+[chess-com.store.329218549.screen-2](rivals/CHESS_COM.md#chess-comstore329218549screen-2) Chess.com - Play and Learn, store screenshot 2
 
-![After one move each](../../docs/competitive-intelligence/images/lidraughts-6a56530d400508d2.webp)
+![Chess.com - Play and Learn, store screenshot 6](../../docs/competitive-intelligence/images/chess-com-01d6ac5aeca7a037.webp)
 
-[lidraughts.play-computer-desktop.midgame](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktopmidgame) After one move each
+[chess-com.store.329218549.screen-6](rivals/CHESS_COM.md#chess-comstore329218549screen-6) Chess.com - Play and Learn, store screenshot 6
 
-![Resign confirmation](../../docs/competitive-intelligence/images/lidraughts-90a5e2a2a201a5e7.webp)
+![Leaving a running game](../../docs/competitive-intelligence/images/crazygames-9f31a54fea8aefc2.webp)
 
-[lidraughts.play-computer-desktop.resign-confirm](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktopresign-confirm) Resign confirmation
+[crazygames.chess-menu-desktop.leave](rivals/CRAZYGAMES.md#crazygameschess-menu-desktopleave) Leaving a running game
 
-![Takeback against the computer](../../docs/competitive-intelligence/images/lidraughts-7ca19029956df386.webp)
+![Phone chess board](../../docs/competitive-intelligence/images/crazygames-b1bdbb2e5bf0a31c.webp)
 
-[lidraughts.play-computer-desktop.takeback](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktoptakeback) Takeback against the computer
+[crazygames.chess-play-phone.board](rivals/CRAZYGAMES.md#crazygameschess-play-phoneboard) Phone chess board
 
-![Game on a phone](../../docs/competitive-intelligence/images/lidraughts-4c3b957e7f54a335.webp)
+![Game against the computer](../../docs/competitive-intelligence/images/crazygames-5401866aaa8137b1.webp)
 
-[lidraughts.play-computer-phone.board](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-phoneboard) Game on a phone
+[crazygames.computer-desktop.computer-setup](rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup) Game against the computer
 
-![A man selected while a capture is compulsory](../../docs/competitive-intelligence/images/lidraughts-379533bb551cb65a.webp)
+![After an answer](../../docs/competitive-intelligence/images/geoguessr-598cf96f54e48bb4.webp)
 
-[lidraughts.play-friend-desktop.forced](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopforced) A man selected while a capture is compulsory
+[geoguessr.map-quiz.answer](rivals/GEOGUESSR.md#geoguessrmap-quizanswer) After an answer
 
-![Friend after one move each](../../docs/competitive-intelligence/images/lidraughts-896333fd00401d9d.webp)
+![Map quiz under way](../../docs/competitive-intelligence/images/geoguessr-660c278a550951ce.webp)
 
-[lidraughts.play-friend-desktop.friend-board](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopfriend-board) Friend after one move each
+[geoguessr.map-quiz.start](rivals/GEOGUESSR.md#geoguessrmap-quizstart) Map quiz under way
 
-![Host after one move each](../../docs/competitive-intelligence/images/lidraughts-1ff38644f341cd27.webp)
+![GeoGuessr, store screenshot 1](../../docs/competitive-intelligence/images/geoguessr-14d7ddbc4a7feea0.webp)
 
-[lidraughts.play-friend-desktop.host-board](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktophost-board) Host after one move each
+[geoguessr.store.1049876497.screen-1](rivals/GEOGUESSR.md#geoguessrstore1049876497screen-1) GeoGuessr, store screenshot 1
 
-![The friend has left the game page](../../docs/competitive-intelligence/images/lidraughts-60a4d2d75398023e.webp)
+![NYT Crossplay: Word Games, store screenshot 1](../../docs/competitive-intelligence/images/nyt-crossplay-72c6aa5e751ea307.webp)
 
-[lidraughts.play-friend-desktop.opponent-gone](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopopponent-gone) The friend has left the game page
+[nyt-crossplay.store.6615086509.screen-1](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-1) NYT Crossplay: Word Games, store screenshot 1
 
-![Rematch started](../../docs/competitive-intelligence/images/lidraughts-13bc7e8f9a155b5b.webp)
+![NYT Crossplay: Word Games, store screenshot 2](../../docs/competitive-intelligence/images/nyt-crossplay-4c437f9224d6f19e.webp)
 
-[lidraughts.play-friend-desktop.rematch-start](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktoprematch-start) Rematch started
+[nyt-crossplay.store.6615086509.screen-2](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-2) NYT Crossplay: Word Games, store screenshot 2
 
-![Friend back in the same seat](../../docs/competitive-intelligence/images/lidraughts-c47f4a63ac11224f.webp)
+![NYT Crossplay: Word Games, store screenshot 3](../../docs/competitive-intelligence/images/nyt-crossplay-88a301d90add799a.webp)
 
-[lidraughts.play-friend-desktop.returned](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopreturned) Friend back in the same seat
+[nyt-crossplay.store.6615086509.screen-3](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-3) NYT Crossplay: Word Games, store screenshot 3
 
-![Text version of a game](../../docs/competitive-intelligence/images/playstrategy-6cf3671c06dfda37.webp)
+![Plato: Fun Multiplayer Games, store screenshot 2](../../docs/competitive-intelligence/images/plato-0cd3acdf1e5966a5.webp)
 
-[playstrategy.blind-mode-desktop.game](rivals/PLAYSTRATEGY.md#playstrategyblind-mode-desktopgame) Text version of a game
+[plato.store.1054747306.screen-2](rivals/PLATO.md#platostore1054747306screen-2) Plato: Fun Multiplayer Games, store screenshot 2
 
-![Legal move dots](../../docs/competitive-intelligence/images/playstrategy-25def112503af4de.webp)
+![Plato: Fun Multiplayer Games, store screenshot 5](../../docs/competitive-intelligence/images/plato-f30b4c38b6413419.webp)
 
-[playstrategy.play-computer-desktop.legal-moves](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktoplegal-moves) Legal move dots
+[plato.store.1054747306.screen-5](rivals/PLATO.md#platostore1054747306screen-5) Plato: Fun Multiplayer Games, store screenshot 5
 
-![Three moves in](../../docs/competitive-intelligence/images/playstrategy-c207e3b514a886e3.webp)
+![Move history tab](../../docs/competitive-intelligence/images/playok-a662c8d04d7985cc.webp)
 
-[playstrategy.play-computer-desktop.midgame](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopmidgame) Three moves in
+[playok.private-table-phone.history](rivals/PLAYOK.md#playokprivate-table-phonehistory) Move history tab
 
-![Same game after a reload](../../docs/competitive-intelligence/images/playstrategy-1f806b9d062f87c6.webp)
+![Seat taken](../../docs/competitive-intelligence/images/playok-6164e541adadd2c7.webp)
 
-[playstrategy.play-computer-desktop.reload](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopreload) Same game after a reload
+[playok.private-table-phone.seated](rivals/PLAYOK.md#playokprivate-table-phoneseated) Seat taken
 
-![Rematch against a bot stalls](../../docs/competitive-intelligence/images/playstrategy-0cb35c3f3e30724b.webp)
+![Shooting phase](../../docs/competitive-intelligence/images/poki-4a3944e7752c42dd.webp)
 
-[playstrategy.play-computer-desktop.rematch](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktoprematch) Rematch against a bot stalls
+[poki.battleship-desktop.battle](rivals/POKI.md#pokibattleship-desktopbattle) Shooting phase
 
-![Resign asks for confirmation](../../docs/competitive-intelligence/images/playstrategy-24fd91816ce5d833.webp)
+![After a shot](../../docs/competitive-intelligence/images/poki-c9ed88dd212a89cd.webp)
 
-[playstrategy.play-computer-desktop.resign-confirm](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopresign-confirm) Resign asks for confirmation
+[poki.battleship-desktop.shot](rivals/POKI.md#pokibattleship-desktopshot) After a shot
 
-![New game against the computer](../../docs/competitive-intelligence/images/playstrategy-8c0076730191373d.webp)
+![Reply played](../../docs/competitive-intelligence/images/poki-4cadb9e33841fcbd.webp)
 
-[playstrategy.play-computer-desktop.start](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopstart) New game against the computer
+[poki.chess-desktop.moved](rivals/POKI.md#pokichess-desktopmoved) Reply played
 
-![Game in progress on a phone](../../docs/competitive-intelligence/images/playstrategy-bd557c4f77be3eb3.webp)
+![Legal squares shown](../../docs/competitive-intelligence/images/poki-5f11abae22a91440.webp)
 
-[playstrategy.play-computer-phone.board](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-phoneboard) Game in progress on a phone
+[poki.chess-desktop.selected](rivals/POKI.md#pokichess-desktopselected) Legal squares shown
 
-![Selected pawn](../../docs/competitive-intelligence/images/pychess-321dea123bbd0afe.webp)
+![Game against the 400 bot](../../docs/competitive-intelligence/images/poki-163a5067e22f7ca6.webp)
 
-[pychess.play-computer-desktop.legal](rivals/PYCHESS.md#pychessplay-computer-desktoplegal) Selected pawn
+[poki.chess-desktop.started](rivals/POKI.md#pokichess-desktopstarted) Game against the 400 bot
 
-![Two moves in](../../docs/competitive-intelligence/images/pychess-604af59ba9ffb312.webp)
+![Chess game at phone width](../../docs/competitive-intelligence/images/poki-f8d0fa7a950c32f6.webp)
 
-[pychess.play-computer-desktop.midgame](rivals/PYCHESS.md#pychessplay-computer-desktopmidgame) Two moves in
+[poki.chess-play-phone.board](rivals/POKI.md#pokichess-play-phoneboard) Chess game at phone width
 
-![Same game after a reload](../../docs/competitive-intelligence/images/pychess-bc2808f975b4c351.webp)
+![After a reload in mid-game](../../docs/competitive-intelligence/images/poki-090554e703c10f4b.webp)
 
-[pychess.play-computer-desktop.reload](rivals/PYCHESS.md#pychessplay-computer-desktopreload) Same game after a reload
+[poki.chess-result-desktop.reloaded](rivals/POKI.md#pokichess-result-desktopreloaded) After a reload in mid-game
 
-![Rematch against the computer](../../docs/competitive-intelligence/images/pychess-0390c1d4db419d9f.webp)
+![Resign pressed](../../docs/competitive-intelligence/images/poki-f0bc9fb94bbc8a0a.webp)
 
-[pychess.play-computer-desktop.rematch](rivals/PYCHESS.md#pychessplay-computer-desktoprematch) Rematch against the computer
+[poki.chess-result-desktop.resign](rivals/POKI.md#pokichess-result-desktopresign) Resign pressed
 
-![Resign confirmation](../../docs/competitive-intelligence/images/pychess-6f028d45cf8ea88a.webp)
+![Board](../../docs/competitive-intelligence/images/poki-f72c90a5aa0aa19e.webp)
 
-[pychess.play-computer-desktop.resign-confirm](rivals/PYCHESS.md#pychessplay-computer-desktopresign-confirm) Resign confirmation
+[poki.connect-four-desktop.board](rivals/POKI.md#pokiconnect-four-desktopboard) Board
 
-![Game on a phone](../../docs/competitive-intelligence/images/pychess-5bc36421a95aedbb.webp)
+![After one disc](../../docs/competitive-intelligence/images/poki-1773b818d9fb95e8.webp)
 
-[pychess.play-computer-phone.board](rivals/PYCHESS.md#pychessplay-computer-phoneboard) Game on a phone
+[poki.connect-four-desktop.moved](rivals/POKI.md#pokiconnect-four-desktopmoved) After one disc
 
-![Friend after one move each](../../docs/competitive-intelligence/images/pychess-bacddeee526e9776.webp)
+![Match ready to serve](../../docs/competitive-intelligence/images/poki-05785b690971b3d0.webp)
 
-[pychess.play-friend-desktop.friend-board](rivals/PYCHESS.md#pychessplay-friend-desktopfriend-board) Friend after one move each
+[poki.pong-desktop.next](rivals/POKI.md#pokipong-desktopnext) Match ready to serve
 
-![Host after one move each](../../docs/competitive-intelligence/images/pychess-0683f84bd299162c.webp)
+![Scrabble® GO – Fun with Words!, store screenshot 2](../../docs/competitive-intelligence/images/scrabble-go-d2620a5d733a0752.webp)
 
-[pychess.play-friend-desktop.host-board](rivals/PYCHESS.md#pychessplay-friend-desktophost-board) Host after one move each
+[scrabble-go.store.1215933788.screen-2](rivals/SCRABBLE_GO.md#scrabble-gostore1215933788screen-2) Scrabble® GO – Fun with Words!, store screenshot 2
 
-![The friend has left the game](../../docs/competitive-intelligence/images/pychess-d4e3c66cad223013.webp)
+![Scrabble® GO – Fun with Words!, store screenshot 5](../../docs/competitive-intelligence/images/scrabble-go-a01fd325ce5f7fc6.webp)
 
-[pychess.play-friend-desktop.opponent-gone](rivals/PYCHESS.md#pychessplay-friend-desktopopponent-gone) The friend has left the game
+[scrabble-go.store.1215933788.screen-5](rivals/SCRABBLE_GO.md#scrabble-gostore1215933788screen-5) Scrabble® GO – Fun with Words!, store screenshot 5
 
-![Friend reopens the joined address](../../docs/competitive-intelligence/images/pychess-f972a36dfedb3093.webp)
+![Game after reloading the page](../../docs/competitive-intelligence/images/scrabble-go-b4a30cfd370b3813.webp)
 
-[pychess.play-friend-desktop.returned](rivals/PYCHESS.md#pychessplay-friend-desktopreturned) Friend reopens the joined address
+[scrabble-go.web-computer-desktop.after-reload](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopafter-reload) Game after reloading the page
 
-![Opening position](../../docs/competitive-intelligence/images/quoridor-ai-bbe440d55cb51864.webp)
+![Live game against the computer](../../docs/competitive-intelligence/images/scrabble-go-f5a577e38a8966b7.webp)
 
-[quoridor-ai.play-computer-desktop.start](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-desktopstart) Opening position
+[scrabble-go.web-computer-desktop.live-game](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktoplive-game) Live game against the computer
 
-![Four walls placed](../../docs/competitive-intelligence/images/quoridor-ai-e70a062d1f97865f.webp)
+![Resign confirmation](../../docs/competitive-intelligence/images/scrabble-go-d5be6d62369ddf68.webp)
 
-[quoridor-ai.play-computer-desktop.walls](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-desktopwalls) Four walls placed
+[scrabble-go.web-computer-desktop.resign-confirm](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopresign-confirm) Resign confirmation
 
-![Phone opening position](../../docs/competitive-intelligence/images/quoridor-ai-e15801c67d4f736a.webp)
+![Swap dialog](../../docs/competitive-intelligence/images/scrabble-go-d4880b84c5b352e1.webp)
 
-[quoridor-ai.play-computer-phone.start](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-phonestart) Phone opening position
+[scrabble-go.web-computer-desktop.swap-dialog](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopswap-dialog) Swap dialog
 
-![Wall confirmed](../../docs/competitive-intelligence/images/quoridor-ai-234f85841f9a3944.webp)
+![Tiles typed onto the board](../../docs/competitive-intelligence/images/scrabble-go-e8255605287935ae.webp)
 
-[quoridor-ai.play-computer-phone.wall-placed](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-phonewall-placed) Wall confirmed
+[scrabble-go.web-computer-desktop.typed-tiles](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktoptyped-tiles) Tiles typed onto the board
 
-![Touch wall preview](../../docs/competitive-intelligence/images/quoridor-ai-9e333e96fde9f53a.webp)
+![Phone browser game](../../docs/competitive-intelligence/images/scrabble-go-81e6ccaa6cef7cb4.webp)
 
-[quoridor-ai.play-computer-phone.wall-preview](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-phonewall-preview) Touch wall preview
+[scrabble-go.web-computer-phone.phone-game](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-phonephone-game) Phone browser game
 
-![Game board on a new game](../../docs/ui-inspo/words-with-friends-play.png)
+![Dark board in a running game](../../docs/competitive-intelligence/images/scrabble-go-9b99c8211939bbd1.webp)
+
+[scrabble-go.web-dark-board-desktop.dark-board](rivals/SCRABBLE_GO.md#scrabble-goweb-dark-board-desktopdark-board) Dark board in a running game
+
+![Friend game board](../../docs/competitive-intelligence/images/scrabble-go-a753973e1000f666.webp)
+
+[scrabble-go.web-friend-desktop.friend-board](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-board) Friend game board
+
+![Online battle on squared paper](../../docs/competitive-intelligence/images/sea-battle-2-829966164f7da027.webp)
+
+[sea-battle-2.store.913173849.screen-1](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-1) Online battle on squared paper
+
+![Bomber attack](../../docs/competitive-intelligence/images/sea-battle-2-255bc86aa8b499ba.webp)
+
+[sea-battle-2.store.913173849.screen-2](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-2) Bomber attack
+
+![Customised fleet and grids](../../docs/competitive-intelligence/images/sea-battle-2-5742910f0630c01e.webp)
+
+[sea-battle-2.store.913173849.screen-3](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-3) Customised fleet and grids
+
+![Second round under way](../../docs/competitive-intelligence/images/skribbl-1c6f75bab6a42e0c.webp)
+
+[skribbl.full-game.round-two](rivals/SKRIBBL.md#skribblfull-gameround-two) Second round under way
+
+![Drawer's phone during a turn](../../docs/competitive-intelligence/images/skribbl-a8b4d6354a2183fe.webp)
+
+[skribbl.phone-game.friend](rivals/SKRIBBL.md#skribblphone-gamefriend) Drawer's phone during a turn
+
+![Guesser's phone during a turn](../../docs/competitive-intelligence/images/skribbl-79b1d6407da8393f.webp)
+
+[skribbl.phone-game.host](rivals/SKRIBBL.md#skribblphone-gamehost) Guesser's phone during a turn
+
+![Waiting for the word choice](../../docs/competitive-intelligence/images/skribbl-ad7987c0565723b5.webp)
+
+[skribbl.private-round.choosing](rivals/SKRIBBL.md#skribblprivate-roundchoosing) Waiting for the word choice
+
+![Drawer view while drawing](../../docs/competitive-intelligence/images/skribbl-5b7d01c5e0e5ad62.webp)
+
+[skribbl.private-round.drawing](rivals/SKRIBBL.md#skribblprivate-rounddrawing) Drawer view while drawing
+
+![Guesser view while drawing](../../docs/competitive-intelligence/images/skribbl-7b782080f4002883.webp)
+
+[skribbl.private-round.guessing](rivals/SKRIBBL.md#skribblprivate-roundguessing) Guesser view while drawing
+
+![Turn end and next word choice](../../docs/competitive-intelligence/images/skribbl-5ff250999c5225d3.webp)
+
+[skribbl.private-round.turn-end](rivals/SKRIBBL.md#skribblprivate-roundturn-end) Turn end and next word choice
+
+![Table tennis](../../docs/competitive-intelligence/images/two-player-games-877b1bdc3435542e.webp)
+
+[two-player-games.store.1465731199.screen-2](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-2) Table tennis
+
+![Popping game](../../docs/competitive-intelligence/images/two-player-games-2e412a8f3414cc40.webp)
+
+[two-player-games.store.1465731199.screen-3](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-3) Popping game
+
+![Hippo game](../../docs/competitive-intelligence/images/two-player-games-c20ae7e62b502c2b.webp)
+
+[two-player-games.store.1465731199.screen-4](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-4) Hippo game
+
+![Pool](../../docs/competitive-intelligence/images/two-player-games-a613176789b4bafb.webp)
+
+[two-player-games.store.1465731199.screen-5](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-5) Pool
+
+![Hand slapping](../../docs/competitive-intelligence/images/two-player-games-bf2f2098b274c879.webp)
+
+[two-player-games.store.1465731199.screen-6](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-6) Hand slapping
+
+![Penalty kicks](../../docs/competitive-intelligence/images/two-player-games-9be52f3787eae1ff.webp)
+
+[two-player-games.store.1465731199.screen-7](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-7) Penalty kicks
+
+![Sea battle](../../docs/competitive-intelligence/images/two-player-games-8d85506264142c82.webp)
+
+[two-player-games.store.1465731199.screen-8](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-8) Sea battle
+
+![Chess](../../docs/competitive-intelligence/images/two-player-games-ce23f897d5986e0a.webp)
+
+[two-player-games.store.1465731199.screen-9](rivals/TWO_PLAYER_GAMES.md#two-player-gamesstore1465731199screen-9) Chess
+
+![Game board on a new game](../../docs/competitive-intelligence/images/words-with-friends-92a9149d40b14e57.webp)
 
 [words-with-friends.owner.play](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsownerplay) Game board on a new game
 
-Withheld: [battleship-game-org.play-friend-desktop.midgame](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopmidgame), [battleship-game-org.play-friend-desktop.midgame-host](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopmidgame-host), [battleship-game-org.play-friend-desktop.started](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopstarted), [battleship-online.play-computer-desktop.shooting](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktopshooting), [battleship-online.play-computer-desktop.shots](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktopshots), [battleship-online.play-computer-desktop.shuffled](rivals/BATTLESHIP_ONLINE.md#battleship-onlineplay-computer-desktopshuffled), [cardgames-io.chess-desktop.history](rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.chess-desktop.targets](rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.chess-desktop.undo](rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo), [cardgames-io.hearts-desktop.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-desktop.mid-hand](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.hearts-desktop.pass-select](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoppass-select), [cardgames-io.hearts-desktop.received](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopreceived), [cardgames-io.hearts-desktop.refusal](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal), [cardgames-io.hearts-phone.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding), [cardgames-io.hearts-phone.pass](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass), [cardgames-io.hearts-phone.pass-picked](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass-picked), [cardgames-io.hearts-phone.play](rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay), [cardgames-io.seabattle-desktop.firing](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfiring), [cardgames-io.seabattle-desktop.sound-prompt](rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopsound-prompt), [connect-four-solver.analyse-desktop.start](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solveranalyse-desktopstart), [connect-four-solver.analyse-desktop.two-moves](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solveranalyse-desktoptwo-moves), [connect-four-solver.play-phone.start](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverplay-phonestart), [connect-four-solver.versus-desktop.reply](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverversus-desktopreply), [connect-four-solver.versus-desktop.take-back](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverversus-desktoptake-back), [connect-four-solver.win-desktop.shared-position](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverwin-desktopshared-position), [crazygames.chess-desktop.loading](rivals/CRAZYGAMES.md#crazygameschess-desktoploading), [crazygames.computer-desktop.computer-setup](rivals/CRAZYGAMES.md#crazygamescomputer-desktopcomputer-setup), [curve-fever.bot-match-desktop.countdown](rivals/CURVE_FEVER.md#curve-feverbot-match-desktopcountdown), [curve-fever.bot-match-desktop.later](rivals/CURVE_FEVER.md#curve-feverbot-match-desktoplater), [curve-fever.practice-desktop.after](rivals/CURVE_FEVER.md#curve-feverpractice-desktopafter), [curve-fever.practice-desktop.later](rivals/CURVE_FEVER.md#curve-feverpractice-desktoplater), [curve-fever.practice-desktop.playing](rivals/CURVE_FEVER.md#curve-feverpractice-desktopplaying), [curve-fever.practice-desktop.start](rivals/CURVE_FEVER.md#curve-feverpractice-desktopstart), [hearts-247.bots-desktop.later](rivals/HEARTS_247.md#hearts-247bots-desktoplater), [hearts-247.bots-desktop.pass](rivals/HEARTS_247.md#hearts-247bots-desktoppass), [hearts-247.bots-desktop.pass-picked](rivals/HEARTS_247.md#hearts-247bots-desktoppass-picked), [hearts-247.bots-desktop.received](rivals/HEARTS_247.md#hearts-247bots-desktopreceived), [hearts-247.bots-desktop.trick](rivals/HEARTS_247.md#hearts-247bots-desktoptrick), [internet-scrabble-club.connect.disconnected](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubconnectdisconnected), [lexulous.quick-play.quick-ad](rivals/LEXULOUS.md#lexulousquick-playquick-ad), [lexulous.quick-play.quick-board](rivals/LEXULOUS.md#lexulousquick-playquick-board), [lexulous.quick-play.quick-start](rivals/LEXULOUS.md#lexulousquick-playquick-start), [netgames.party-on-phones.rejoin](rivals/NETGAMES.md#netgamesparty-on-phonesrejoin), [netgames.party-on-phones.reveal](rivals/NETGAMES.md#netgamesparty-on-phonesreveal), [netgames.party-on-phones.round](rivals/NETGAMES.md#netgamesparty-on-phonesround), [papergames.friend-connect-four.board](rivals/PAPERGAMES.md#papergamesfriend-connect-fourboard), [papergames.friend-connect-four.reactions](rivals/PAPERGAMES.md#papergamesfriend-connect-fourreactions), [papergames.friend-connect-four.rematch](rivals/PAPERGAMES.md#papergamesfriend-connect-fourrematch), [papergames.phone.board](rivals/PAPERGAMES.md#papergamesphoneboard), [papergames.phone.chess-board](rivals/PAPERGAMES.md#papergamesphonechess-board), [papergames.robot-battleship.fleet](rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet), [papergames.robot-battleship.shots](rivals/PAPERGAMES.md#papergamesrobot-battleshipshots), [papergames.robot-chess.mid-game](rivals/PAPERGAMES.md#papergamesrobot-chessmid-game), [papergames.robot-chess.resign](rivals/PAPERGAMES.md#papergamesrobot-chessresign), [papergames.robot-chess.start](rivals/PAPERGAMES.md#papergamesrobot-chessstart), [papergames.robot-connect-four.mid-game](rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.robot-connect-four.resign](rivals/PAPERGAMES.md#papergamesrobot-connect-fourresign), [papergames.robot-connect-four.start](rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [playing-cards-io.phone-join.table](rivals/PLAYING_CARDS_IO.md#playing-cards-iophone-jointable), [playing-cards-io.room-two-players.after-reload](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersafter-reload), [playing-cards-io.room-two-players.cursor](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playerscursor), [playing-cards-io.room-two-players.dealt](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersdealt), [playing-cards-io.room-two-players.private-hand](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersprivate-hand), [playing-cards-io.room-two-players.shared-view](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersshared-view), [playquoridor-online.play-computer-desktop.board](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-desktopboard), [playquoridor-online.play-computer-desktop.wall](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-desktopwall), [playquoridor-online.play-computer-phone.board](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-phoneboard), [playquoridor-online.play-computer-phone.wall](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-phonewall), [poki.chess-desktop.moved](rivals/POKI.md#pokichess-desktopmoved), [poki.chess-desktop.selected](rivals/POKI.md#pokichess-desktopselected), [poki.chess-desktop.started](rivals/POKI.md#pokichess-desktopstarted), [ponggame-org.one-player-desktop.rally](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktoprally), [ponggame-org.one-player-desktop.serve](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktopserve), [ponggame-org.phone-play.board](rivals/PONGGAME_ORG.md#ponggame-orgphone-playboard), [ponggame-org.phone-play.later](rivals/PONGGAME_ORG.md#ponggame-orgphone-playlater), [skribbl.private-round.choosing](rivals/SKRIBBL.md#skribblprivate-roundchoosing), [skribbl.private-round.drawing](rivals/SKRIBBL.md#skribblprivate-rounddrawing), [skribbl.private-round.guessing](rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.private-round.turn-end](rivals/SKRIBBL.md#skribblprivate-roundturn-end), [world-of-card-games.bots-desktop.hint](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktophint), [world-of-card-games.bots-desktop.landing](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktoplanding), [world-of-card-games.bots-desktop.legal-marked](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktoplegal-marked), [world-of-card-games.bots-desktop.mid-hand](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktopmid-hand), [world-of-card-games.bots-desktop.pass-picked](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktoppass-picked), [world-of-card-games.bots-phone.pass](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-phonepass), [world-of-card-games.bots-phone.play](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-phoneplay)
+![Words With Friends Word Game, store screenshot 1](../../docs/competitive-intelligence/images/words-with-friends-b1396ecc6c084701.webp)
+
+[words-with-friends.store.1196764367.screen-1](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-1) Words With Friends Word Game, store screenshot 1
+
+![Words With Friends Word Game, store screenshot 2](../../docs/competitive-intelligence/images/words-with-friends-58dc09c368a4eaf3.webp)
+
+[words-with-friends.store.1196764367.screen-2](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-2) Words With Friends Word Game, store screenshot 2
+
+![Words With Friends Word Game, store screenshot 5](../../docs/competitive-intelligence/images/words-with-friends-77258cf38053410d.webp)
+
+[words-with-friends.store.1196764367.screen-5](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-5) Words With Friends Word Game, store screenshot 5
+
+![New game](../../docs/competitive-intelligence/images/chess-optime-ba07c8589f92859d.webp)
+
+[chess-optime.store.311395856.screen-1](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-1) New game
+
+![Online game, left half](../../docs/competitive-intelligence/images/chess-universe-83f57cdace9c62ce.webp)
+
+[chess-universe.store.1487204900.screen-1](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-1) Online game, left half
+
+![Online game, right half](../../docs/competitive-intelligence/images/chess-universe-ba9b37d6654045de.webp)
+
+[chess-universe.store.1487204900.screen-2](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-2) Online game, right half
+
+![Timed game against the computer](../../docs/competitive-intelligence/images/chess-universe-58a0bb013269b821.webp)
+
+[chess-universe.store.1487204900.screen-8](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-8) Timed game against the computer
+
+![Classic Words (solo word game), store screenshot 1](../../docs/competitive-intelligence/images/classic-words-54de4ddb7924fc86.webp)
+
+[classic-words.store.670587290.screen-1](rivals/CLASSIC_WORDS.md#classic-wordsstore670587290screen-1) Classic Words (solo word game), store screenshot 1
+
+![Classic Words (solo word game), store screenshot 2](../../docs/competitive-intelligence/images/classic-words-e2463c9f7e05342a.webp)
+
+[classic-words.store.670587290.screen-2](rivals/CLASSIC_WORDS.md#classic-wordsstore670587290screen-2) Classic Words (solo word game), store screenshot 2
+
+![Classic Words (solo word game), store screenshot 3](../../docs/competitive-intelligence/images/classic-words-78a7124eed923dca.webp)
+
+[classic-words.store.670587290.screen-3](rivals/CLASSIC_WORDS.md#classic-wordsstore670587290screen-3) Classic Words (solo word game), store screenshot 3
+
+![Colonist.io - Catan Inspired, store screenshot 1](../../docs/competitive-intelligence/images/colonist-f1c1fdbaebf84001.webp)
+
+[colonist.store.6444831129.screen-1](rivals/COLONIST.md#coloniststore6444831129screen-1) Colonist.io - Catan Inspired, store screenshot 1
+
+![Colonist.io - Catan Inspired, store screenshot 2](../../docs/competitive-intelligence/images/colonist-515995b679e3d59a.webp)
+
+[colonist.store.6444831129.screen-2](rivals/COLONIST.md#coloniststore6444831129screen-2) Colonist.io - Catan Inspired, store screenshot 2
+
+![Colonist.io - Catan Inspired, store screenshot 3](../../docs/competitive-intelligence/images/colonist-8014434036e5170f.webp)
+
+[colonist.store.6444831129.screen-3](rivals/COLONIST.md#coloniststore6444831129screen-3) Colonist.io - Catan Inspired, store screenshot 3
+
+![Teachered game](../../docs/competitive-intelligence/images/dr-wolf-7abe301e1af5a0a9.webp)
+
+[dr-wolf.store.1353041020.screen-1](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-1) Teachered game
+
+![Praise linked to a lesson](../../docs/competitive-intelligence/images/dr-wolf-24ccc121e8f5f078.webp)
+
+[dr-wolf.store.1353041020.screen-4](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-4) Praise linked to a lesson
+
+![Battle against the computer](../../docs/competitive-intelligence/images/fleet-battle-b61799dea1dd1b50.webp)
+
+[fleet-battle.play-computer-desktop.battle](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopbattle) Battle against the computer
+
+![Fleet placed by Auto](../../docs/competitive-intelligence/images/fleet-battle-8dbb030efb6b7866.webp)
+
+[fleet-battle.play-computer-desktop.placement](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopplacement) Fleet placed by Auto
+
+![Retreat question](../../docs/competitive-intelligence/images/fleet-battle-3e69d9f123b9f6d5.webp)
+
+[fleet-battle.play-computer-desktop.retreat](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopretreat) Retreat question
+
+![After several shots](../../docs/competitive-intelligence/images/fleet-battle-02db30b2d94c5f3c.webp)
+
+[fleet-battle.play-computer-desktop.shots](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopshots) After several shots
+
+![Battle board](../../docs/competitive-intelligence/images/fleet-battle-ae7c8a5b433f9ebc.webp)
+
+[fleet-battle.store.904275738.screen-1](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-1) Battle board
+
+![Sinking close-up](../../docs/competitive-intelligence/images/fleet-battle-0e68971e204e734e.webp)
+
+[fleet-battle.store.904275738.screen-5](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-5) Sinking close-up
+
+![Your turn against the easy computer](../../docs/competitive-intelligence/images/four-in-a-row-classic-f96129806ca5e879.webp)
+
+[four-in-a-row-classic.store.604921715.screen-1](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-1) Your turn against the easy computer
+
+![Late game against medium](../../docs/competitive-intelligence/images/four-in-a-row-classic-4057542da6c2ea09.webp)
+
+[four-in-a-row-classic.store.604921715.screen-4](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-4) Late game against medium
+
+![Winning diagonal](../../docs/competitive-intelligence/images/four-in-a-row-classic-ada7a5176bdb8730.webp)
+
+[four-in-a-row-classic.store.604921715.screen-7](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-7) Winning diagonal
+
+![GamePigeon, store screenshot 2](../../docs/competitive-intelligence/images/game-pigeon-8a107cf823b282b8.webp)
+
+[game-pigeon.store.1124197642.screen-2](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-2) GamePigeon, store screenshot 2
+
+![GamePigeon, store screenshot 3](../../docs/competitive-intelligence/images/game-pigeon-90e6c9aaaa3be514.webp)
+
+[game-pigeon.store.1124197642.screen-3](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-3) GamePigeon, store screenshot 3
+
+![GamePigeon, store screenshot 4](../../docs/competitive-intelligence/images/game-pigeon-606e813e1d1fb6b2.webp)
+
+[game-pigeon.store.1124197642.screen-4](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-4) GamePigeon, store screenshot 4
+
+![GamePigeon, store screenshot 5](../../docs/competitive-intelligence/images/game-pigeon-832b275c843a1edf.webp)
+
+[game-pigeon.store.1124197642.screen-5](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-5) GamePigeon, store screenshot 5
+
+![GamePigeon, store screenshot 6](../../docs/competitive-intelligence/images/game-pigeon-5a7c683d5c4d1905.webp)
+
+[game-pigeon.store.1124197642.screen-6](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-6) GamePigeon, store screenshot 6
+
+![GamePigeon, store screenshot 7](../../docs/competitive-intelligence/images/game-pigeon-2da353a437021d88.webp)
+
+[game-pigeon.store.1124197642.screen-7](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-7) GamePigeon, store screenshot 7
+
+![GamePigeon, store screenshot 8](../../docs/competitive-intelligence/images/game-pigeon-58cc4eb6957fc6e6.webp)
+
+[game-pigeon.store.1124197642.screen-8](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-8) GamePigeon, store screenshot 8
+
+![GamePigeon, store screenshot 9](../../docs/competitive-intelligence/images/game-pigeon-d52bcedc690ae2b5.webp)
+
+[game-pigeon.store.1124197642.screen-9](rivals/GAME_PIGEON.md#game-pigeonstore1124197642screen-9) GamePigeon, store screenshot 9
+
+![Hearts - Card Game Classic, store screenshot 1](../../docs/competitive-intelligence/images/hearts-fiogonia-a85fe47040e3bfea.webp)
+
+[hearts-fiogonia.store.1357131935.screen-1](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniastore1357131935screen-1) Hearts - Card Game Classic, store screenshot 1
+
+![Hearts - Card Game Classic, store screenshot 2](../../docs/competitive-intelligence/images/hearts-fiogonia-0e47c868313708e2.webp)
+
+[hearts-fiogonia.store.1357131935.screen-2](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniastore1357131935screen-2) Hearts - Card Game Classic, store screenshot 2
+
+![Hearts - Card Game Classic, store screenshot 5](../../docs/competitive-intelligence/images/hearts-fiogonia-2622c64b5c52ef61.webp)
+
+[hearts-fiogonia.store.1357131935.screen-5](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniastore1357131935screen-5) Hearts - Card Game Classic, store screenshot 5
+
+![Hearts: Card Game, store screenshot 2](../../docs/competitive-intelligence/images/hearts-mobilityware-dc17dcc4a58e8e18.webp)
+
+[hearts-mobilityware.store.1466297045.screen-2](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-2) Hearts: Card Game, store screenshot 2
+
+![Hearts: Card Game, store screenshot 3](../../docs/competitive-intelligence/images/hearts-mobilityware-147421e0eda7a509.webp)
+
+[hearts-mobilityware.store.1466297045.screen-3](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-3) Hearts: Card Game, store screenshot 3
+
+![Hearts: Card Game, store screenshot 4](../../docs/competitive-intelligence/images/hearts-mobilityware-ef6151193680b457.webp)
+
+[hearts-mobilityware.store.1466297045.screen-4](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-4) Hearts: Card Game, store screenshot 4
+
+![Hearts+, store screenshot 1](../../docs/competitive-intelligence/images/hearts-plus-9bda7baf56e57158.webp)
+
+[hearts-plus.store.398890666.screen-1](rivals/HEARTS_PLUS.md#hearts-plusstore398890666screen-1) Hearts+, store screenshot 1
+
+![Hearts+, store screenshot 3](../../docs/competitive-intelligence/images/hearts-plus-9c921cb3e3a14b3a.webp)
+
+[hearts-plus.store.398890666.screen-3](rivals/HEARTS_PLUS.md#hearts-plusstore398890666screen-3) Hearts+, store screenshot 3
+
+![Hearts+, store screenshot 5](../../docs/competitive-intelligence/images/hearts-plus-0bbb928ea07b8110.webp)
+
+[hearts-plus.store.398890666.screen-5](rivals/HEARTS_PLUS.md#hearts-plusstore398890666screen-5) Hearts+, store screenshot 5
+
+![London arena, store screenshot 1](../../docs/competitive-intelligence/images/ping-pong-fury-f882d38fcae318cd.webp)
+
+[ping-pong-fury.store.1484641433.screen-1](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-1) London arena, store screenshot 1
+
+![Rio arena, store screenshot 2](../../docs/competitive-intelligence/images/ping-pong-fury-c791912bf1414d5b.webp)
+
+[ping-pong-fury.store.1484641433.screen-2](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-2) Rio arena, store screenshot 2
+
+![Berlin arena, store screenshot 3](../../docs/competitive-intelligence/images/ping-pong-fury-1d9748784aa8089e.webp)
+
+[ping-pong-fury.store.1484641433.screen-3](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-3) Berlin arena, store screenshot 3
+
+![Miami arena, store screenshot 4](../../docs/competitive-intelligence/images/ping-pong-fury-903003a35667e9f2.webp)
+
+[ping-pong-fury.store.1484641433.screen-4](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-4) Miami arena, store screenshot 4
+
+![Delhi arena, store screenshot 5](../../docs/competitive-intelligence/images/ping-pong-fury-e7f214d828d11ab7.webp)
+
+[ping-pong-fury.store.1484641433.screen-5](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-5) Delhi arena, store screenshot 5
+
+![New York arena, store screenshot 6](../../docs/competitive-intelligence/images/ping-pong-fury-9b83952c850a2328.webp)
+
+[ping-pong-fury.store.1484641433.screen-6](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-6) New York arena, store screenshot 6
+
+![Tokyo arena, store screenshot 7](../../docs/competitive-intelligence/images/ping-pong-fury-df2bd40add79cf01.webp)
+
+[ping-pong-fury.store.1484641433.screen-7](rivals/PING_PONG_FURY.md#ping-pong-furystore1484641433screen-7) Tokyo arena, store screenshot 7
+
+![Game with the last move outlined](../../docs/competitive-intelligence/images/real-chess-3d-4bca1db53df40944.webp)
+
+[real-chess-3d.store.1351939098.screen-1](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-1) Game with the last move outlined
+
+![Check shown by a red line](../../docs/competitive-intelligence/images/real-chess-3d-693dc3acc07a928a.webp)
+
+[real-chess-3d.store.1351939098.screen-2](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-2) Check shown by a red line
+
+![Selected piece](../../docs/competitive-intelligence/images/real-chess-3d-36be7ba1e3e1319d.webp)
+
+[real-chess-3d.store.1351939098.screen-4](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-4) Selected piece
+
+![Another board and piece set](../../docs/competitive-intelligence/images/real-chess-3d-dfb5473a90e0983d.webp)
+
+[real-chess-3d.store.1351939098.screen-5](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-5) Another board and piece set
+
+![Possible squares in green](../../docs/competitive-intelligence/images/real-chess-3d-e65231b7ed009dfc.webp)
+
+[real-chess-3d.store.1351939098.screen-7](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-7) Possible squares in green
+
+![View from the dark side](../../docs/competitive-intelligence/images/real-chess-3d-05aea4508bb355f1.webp)
+
+[real-chess-3d.store.1351939098.screen-8](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-8) View from the dark side
+
+![Wordfeud - Word Game, store screenshot 1](../../docs/competitive-intelligence/images/wordfeud-f4e46052ffdd9f19.webp)
+
+[wordfeud.store.428312806.screen-1](rivals/WORDFEUD.md#wordfeudstore428312806screen-1) Wordfeud - Word Game, store screenshot 1
+
+![Wordfeud - Word Game, store screenshot 3](../../docs/competitive-intelligence/images/wordfeud-9c78114777c3d4eb.webp)
+
+[wordfeud.store.428312806.screen-3](rivals/WORDFEUD.md#wordfeudstore428312806screen-3) Wordfeud - Word Game, store screenshot 3
+
+![Phone Battleship under way](../../docs/competitive-intelligence/images/papergames-bcf4dea76585d0eb.webp)
+
+[papergames.battleship-phone.board](rivals/PAPERGAMES.md#papergamesbattleship-phoneboard) Phone Battleship under way
+
+![Board after switching to dark mode](../../docs/competitive-intelligence/images/papergames-4c50680f3c5ce192.webp)
+
+[papergames.board-look-desktop.dark-board](rivals/PAPERGAMES.md#papergamesboard-look-desktopdark-board) Board after switching to dark mode
+
+![Two-guest board](../../docs/competitive-intelligence/images/papergames-817c4be433c4d859.webp)
+
+[papergames.friend-connect-four.board](rivals/PAPERGAMES.md#papergamesfriend-connect-fourboard) Two-guest board
+
+![Reaction tray](../../docs/competitive-intelligence/images/papergames-5676ddeddbdbcce9.webp)
+
+[papergames.friend-connect-four.reactions](rivals/PAPERGAMES.md#papergamesfriend-connect-fourreactions) Reaction tray
+
+![Rematch](../../docs/competitive-intelligence/images/papergames-25abb3d812f11186.webp)
+
+[papergames.friend-connect-four.rematch](rivals/PAPERGAMES.md#papergamesfriend-connect-fourrematch) Rematch
+
+![Friend game on a phone](../../docs/competitive-intelligence/images/papergames-be9a29b07e2cbdbe.webp)
+
+[papergames.friend-phone.board](rivals/PAPERGAMES.md#papergamesfriend-phoneboard) Friend game on a phone
+
+![Player view while the opponent is away](../../docs/competitive-intelligence/images/papergames-75913838fd09c98b.webp)
+
+[papergames.friend-recovery-desktop.away](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopaway) Player view while the opponent is away
+
+![Free text chat](../../docs/competitive-intelligence/images/papergames-d5c7fe01b761cee9.webp)
+
+[papergames.friend-recovery-desktop.chat](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopchat) Free text chat
+
+![Host after a reload](../../docs/competitive-intelligence/images/papergames-0faaf91039b84de8.webp)
+
+[papergames.friend-recovery-desktop.reloaded](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopreloaded) Host after a reload
+
+![Phone board](../../docs/competitive-intelligence/images/papergames-f92395f79701fa47.webp)
+
+[papergames.phone.board](rivals/PAPERGAMES.md#papergamesphoneboard) Phone board
+
+![Phone chess board](../../docs/competitive-intelligence/images/papergames-78ad952fa211550e.webp)
+
+[papergames.phone.chess-board](rivals/PAPERGAMES.md#papergamesphonechess-board) Phone chess board
+
+![Fleet at game start](../../docs/competitive-intelligence/images/papergames-5ec2cb212f4f6df2.webp)
+
+[papergames.robot-battleship.fleet](rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet) Fleet at game start
+
+![Shooting phase](../../docs/competitive-intelligence/images/papergames-11acc32327ac1e89.webp)
+
+[papergames.robot-battleship.shots](rivals/PAPERGAMES.md#papergamesrobot-battleshipshots) Shooting phase
+
+![Chess in progress](../../docs/competitive-intelligence/images/papergames-c9bb987950ac9ac6.webp)
+
+[papergames.robot-chess.mid-game](rivals/PAPERGAMES.md#papergamesrobot-chessmid-game) Chess in progress
+
+![Resign confirmation](../../docs/competitive-intelligence/images/papergames-d765c37587776ff4.webp)
+
+[papergames.robot-chess.resign](rivals/PAPERGAMES.md#papergamesrobot-chessresign) Resign confirmation
+
+![Chess start](../../docs/competitive-intelligence/images/papergames-cf4c17cb2bb6f81e.webp)
+
+[papergames.robot-chess.start](rivals/PAPERGAMES.md#papergamesrobot-chessstart) Chess start
+
+![Robot game in progress](../../docs/competitive-intelligence/images/papergames-631f0c6ffc5129b5.webp)
+
+[papergames.robot-connect-four.mid-game](rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game) Robot game in progress
+
+![Resign control](../../docs/competitive-intelligence/images/papergames-c8f8abcbf57df452.webp)
+
+[papergames.robot-connect-four.resign](rivals/PAPERGAMES.md#papergamesrobot-connect-fourresign) Resign control
+
+![Robot game start](../../docs/competitive-intelligence/images/papergames-0738d0dfddf10e53.webp)
+
+[papergames.robot-connect-four.start](rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart) Robot game start
+
+![Players after the watcher left](../../docs/competitive-intelligence/images/papergames-2172e4a3cafcb248.webp)
+
+[papergames.spectate-desktop.kept](rivals/PAPERGAMES.md#papergamesspectate-desktopkept) Players after the watcher left
+
+![Chess against a robot](../../docs/competitive-intelligence/images/papergames-f40e4d45fb1db4b4.webp)
+
+[papergames.store.6532603630.screen-2](rivals/PAPERGAMES.md#papergamesstore6532603630screen-2) Chess against a robot
+
+![Tic-tac-toe with clocks](../../docs/competitive-intelligence/images/papergames-fcf074dd3511bb1e.webp)
+
+[papergames.store.6532603630.screen-5](rivals/PAPERGAMES.md#papergamesstore6532603630screen-5) Tic-tac-toe with clocks
+
+![Battleship attack on a phone](../../docs/competitive-intelligence/images/papergames-afd1f98348d77f6f.webp)
+
+[papergames.store.6532603630.screen-6](rivals/PAPERGAMES.md#papergamesstore6532603630screen-6) Battleship attack on a phone
 
 ## Result
+
+![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-1007f4e6379ee0f2.webp)
+
+[ours.battleship-result-desktop.result](OURS.md#oursbattleship-result-desktopresult) Battleship result after resigning
 
 ![Acknowledgement after resigning](../../docs/competitive-intelligence/images/ours-fbfb8bb432b1bdd9.webp)
 
@@ -616,6 +1678,14 @@ Withheld: [battleship-game-org.play-friend-desktop.midgame](rivals/BATTLESHIP_GA
 
 [ours.chess-computer-desktop.result](OURS.md#ourschess-computer-desktopresult) Result of a lost game
 
+![Result on a phone](../../docs/competitive-intelligence/images/ours-dfe27230e34da9a6.webp)
+
+[ours.connect-four-phone.result](OURS.md#oursconnect-four-phoneresult) Result on a phone
+
+![Connect Four result after resigning](../../docs/competitive-intelligence/images/ours-834e7f1af0db2f69.webp)
+
+[ours.finished-games-desktop.result](OURS.md#oursfinished-games-desktopresult) Connect Four result after resigning
+
 ![Loser sees the result](../../docs/competitive-intelligence/images/ours-c2f8f37b9249e70e.webp)
 
 [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result) Loser sees the result
@@ -624,47 +1694,165 @@ Withheld: [battleship-game-org.play-friend-desktop.midgame](rivals/BATTLESHIP_GA
 
 [ours.friend-link-desktop.host-result](OURS.md#oursfriend-link-desktophost-result) Winner sees the result
 
-![Download clip sheet after a loss](../../docs/ui-inspo/barricade-clip.png)
+![Hearts result after resigning](../../docs/competitive-intelligence/images/ours-16a478d468102ab2.webp)
 
-[barricade.owner.clip](rivals/BARRICADE.md#barricadeownerclip) Download clip sheet after a loss
+[ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult) Hearts result after resigning
 
-![Loss dialog with rating change](../../docs/ui-inspo/barricade-matchmaking-endgame-modal.png)
+![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-0e9c8098cabc4bc5.webp)
 
-[barricade.owner.matchmaking-endgame-modal](rivals/BARRICADE.md#barricadeownermatchmaking-endgame-modal) Loss dialog with rating change
+[ours.light-cycles-result-desktop.result](OURS.md#ourslight-cycles-result-desktopresult) Light Cycles result after three rounds
 
-![Result dialog after losing to a bot](../../docs/ui-inspo/chess-com-game-session-endgame-modal-1.png)
+![Pong result at eleven points](../../docs/competitive-intelligence/images/ours-0e0cf711dc2bdb21.webp)
+
+[ours.pong-result-desktop.result](OURS.md#ourspong-result-desktopresult) Pong result at eleven points
+
+![Quoridor result after resigning](../../docs/competitive-intelligence/images/ours-8cde0e6ea23a4ab4.webp)
+
+[ours.quoridor-result-desktop.result](OURS.md#oursquoridor-result-desktopresult) Quoridor result after resigning
+
+![Result of a tournament game](../../docs/competitive-intelligence/images/ours-cc2e19043579cc5a.webp)
+
+[ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result) Result of a tournament game
+
+![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-a805e49facfd030d.webp)
+
+[ours.word-tiles-result-desktop.result](OURS.md#oursword-tiles-result-desktopresult) Word Tiles result after resigning
+
+![Phone checkmate](../../docs/competitive-intelligence/images/cardgames-io-ee6cf8a59b564c4b.webp)
+
+[cardgames-io.chess-phone.result](rivals/CARDGAMES_IO.md#cardgames-iochess-phoneresult) Phone checkmate
+
+![Late in the hand or the hand summary](../../docs/competitive-intelligence/images/cardgames-io-740d510ac310923e.webp)
+
+[cardgames-io.hearts-desktop.late-hand](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplate-hand) Late in the hand or the hand summary
+
+![Result of a hand](../../docs/competitive-intelligence/images/cardgames-io-8c2d8b662f6c9154.webp)
+
+[cardgames-io.hearts-hand-end.result](rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult) Result of a hand
+
+![Result dialog after losing to a bot](../../docs/competitive-intelligence/images/chess-com-265bfcb947005777.webp)
 
 [chess-com.owner.game-session-endgame-modal-1](rivals/CHESS_COM.md#chess-comownergame-session-endgame-modal-1) Result dialog after losing to a bot
 
-![Result dialog after a timeout](../../docs/ui-inspo/chess-com-matchmaking-endgame-modal-1.png)
+![Result dialog after a timeout](../../docs/competitive-intelligence/images/chess-com-d5dfc36c25881fb2.webp)
 
 [chess-com.owner.matchmaking-endgame-modal-1](rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-1) Result dialog after a timeout
 
-![Full screen result while the review loads](../../docs/ui-inspo/chess-com-matchmaking-endgame-modal-2.png)
+![Full screen result while the review loads](../../docs/competitive-intelligence/images/chess-com-95e2e940bd255a9e.webp)
 
 [chess-com.owner.matchmaking-endgame-modal-2](rivals/CHESS_COM.md#chess-comownermatchmaking-endgame-modal-2) Full screen result while the review loads
 
-![Result](../../docs/competitive-intelligence/images/lidraughts-436292e3e5069747.webp)
+![GeoGuessr, store screenshot 3](../../docs/competitive-intelligence/images/geoguessr-b532c406dcfe0973.webp)
 
-[lidraughts.play-computer-desktop.result](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktopresult) Result
+[geoguessr.store.1049876497.screen-3](rivals/GEOGUESSR.md#geoguessrstore1049876497screen-3) GeoGuessr, store screenshot 3
 
-![Rematch offer received](../../docs/competitive-intelligence/images/lidraughts-83a0f843dbb7e09d.webp)
+![Result card at phone width](../../docs/competitive-intelligence/images/poki-b13bfb35d3cc106a.webp)
 
-[lidraughts.play-friend-desktop.rematch-offer](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktoprematch-offer) Rematch offer received
+[poki.chess-play-phone.result](rivals/POKI.md#pokichess-play-phoneresult) Result card at phone width
 
-![Result for the winner](../../docs/competitive-intelligence/images/lidraughts-c00631c5b40ae22e.webp)
+![Final position after closing the card](../../docs/competitive-intelligence/images/poki-e38e4388c60f3c31.webp)
 
-[lidraughts.play-friend-desktop.result](rivals/LIDRAUGHTS.md#lidraughtsplay-friend-desktopresult) Result for the winner
+[poki.chess-result-desktop.after-result](rivals/POKI.md#pokichess-result-desktopafter-result) Final position after closing the card
 
-![Result after resigning](../../docs/competitive-intelligence/images/playstrategy-32ba9840d1e8fa94.webp)
+![After the resignation](../../docs/competitive-intelligence/images/poki-37381a7ca909d1f8.webp)
 
-[playstrategy.play-computer-desktop.result](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopresult) Result after resigning
+[poki.chess-result-desktop.result](rivals/POKI.md#pokichess-result-desktopresult) After the resignation
 
-![Result](../../docs/competitive-intelligence/images/pychess-6a80ce4ea24fb525.webp)
+![Result after resigning](../../docs/competitive-intelligence/images/scrabble-go-cdcae18eac0b7cb6.webp)
 
-[pychess.play-computer-desktop.result](rivals/PYCHESS.md#pychessplay-computer-desktopresult) Result
+[scrabble-go.web-computer-desktop.result](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopresult) Result after resigning
 
-Withheld: [cardgames-io.hearts-desktop.late-hand](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplate-hand), [connect-four-solver.win-desktop.won](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverwin-desktopwon), [curve-fever.practice-desktop.end](rivals/CURVE_FEVER.md#curve-feverpractice-desktopend), [papergames.friend-connect-four.result](rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult), [papergames.friend-connect-four.winning-line](rivals/PAPERGAMES.md#papergamesfriend-connect-fourwinning-line), [papergames.robot-chess.result](rivals/PAPERGAMES.md#papergamesrobot-chessresult), [playquoridor-online.play-computer-desktop.result](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-desktopresult), [ponggame-org.one-player-desktop.result](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktopresult), [ponggame-org.one-player-desktop.score](rivals/PONGGAME_ORG.md#ponggame-orgone-player-desktopscore), [skribbl.reload-mid-game.left-notice](rivals/SKRIBBL.md#skribblreload-mid-gameleft-notice), [world-of-card-games.bots-desktop.hand-end](rivals/WORLD_OF_CARD_GAMES.md#world-of-card-gamesbots-desktophand-end)
+![Phone result](../../docs/competitive-intelligence/images/scrabble-go-3d75218c053c2b4c.webp)
+
+[scrabble-go.web-finish-phone.result](rivals/SCRABBLE_GO.md#scrabble-goweb-finish-phoneresult) Phone result
+
+![Late in the game](../../docs/competitive-intelligence/images/skribbl-ebac1181ead73f79.webp)
+
+[skribbl.full-game.late](rivals/SKRIBBL.md#skribblfull-gamelate) Late in the game
+
+![Score change after a turn](../../docs/competitive-intelligence/images/skribbl-192d7c4b715f70e4.webp)
+
+[skribbl.full-game.turn-result](rivals/SKRIBBL.md#skribblfull-gameturn-result) Score change after a turn
+
+![What the host sees](../../docs/competitive-intelligence/images/skribbl-e57094432a3ea550.webp)
+
+[skribbl.reload-mid-game.left-notice](rivals/SKRIBBL.md#skribblreload-mid-gameleft-notice) What the host sees
+
+![Win message](../../docs/competitive-intelligence/images/chess-optime-3e781eb5da9a2268.webp)
+
+[chess-optime.store.311395856.screen-3](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-3) Win message
+
+![Loss message](../../docs/competitive-intelligence/images/chess-optime-2ee95babcf16fd38.webp)
+
+[chess-optime.store.311395856.screen-4](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-4) Loss message
+
+![Tournament win](../../docs/competitive-intelligence/images/chess-universe-685d91522dbbb057.webp)
+
+[chess-universe.store.1487204900.screen-6](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-6) Tournament win
+
+![Checkmate with an offer to go back](../../docs/competitive-intelligence/images/dr-wolf-3bed6ef7fa477f0e.webp)
+
+[dr-wolf.store.1353041020.screen-6](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-6) Checkmate with an offer to go back
+
+![Victory result](../../docs/competitive-intelligence/images/fleet-battle-ac047f53624c0408.webp)
+
+[fleet-battle.store.904275738.screen-6](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-6) Victory result
+
+![Win dialog with progress](../../docs/competitive-intelligence/images/four-in-a-row-classic-33e76179bfa44b31.webp)
+
+[four-in-a-row-classic.store.604921715.screen-2](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-2) Win dialog with progress
+
+![Lose dialog with tip](../../docs/competitive-intelligence/images/four-in-a-row-classic-049d2b33e793c49d.webp)
+
+[four-in-a-row-classic.store.604921715.screen-6](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-6) Lose dialog with tip
+
+![Win dialog asking for a rating](../../docs/competitive-intelligence/images/four-in-a-row-classic-60cee92a6936cc7c.webp)
+
+[four-in-a-row-classic.store.604921715.screen-8](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-8) Win dialog asking for a rating
+
+![Hearts - Card Game Classic, store screenshot 4](../../docs/competitive-intelligence/images/hearts-fiogonia-bed5f046d4dcc0f6.webp)
+
+[hearts-fiogonia.store.1357131935.screen-4](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniastore1357131935screen-4) Hearts - Card Game Classic, store screenshot 4
+
+![Hearts: Card Game, store screenshot 1](../../docs/competitive-intelligence/images/hearts-mobilityware-e7ec25a106955c2f.webp)
+
+[hearts-mobilityware.store.1466297045.screen-1](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-1) Hearts: Card Game, store screenshot 1
+
+![Hearts: Card Game, store screenshot 5](../../docs/competitive-intelligence/images/hearts-mobilityware-8b6825399ac1fce8.webp)
+
+[hearts-mobilityware.store.1466297045.screen-5](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-5) Hearts: Card Game, store screenshot 5
+
+![Hearts: Card Game, store screenshot 6](../../docs/competitive-intelligence/images/hearts-mobilityware-2e58d3181a69ee00.webp)
+
+[hearts-mobilityware.store.1466297045.screen-6](rivals/HEARTS_MOBILITYWARE.md#hearts-mobilitywarestore1466297045screen-6) Hearts: Card Game, store screenshot 6
+
+![Result card](../../docs/competitive-intelligence/images/papergames-4a0315c8c8978827.webp)
+
+[papergames.friend-connect-four.result](rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult) Result card
+
+![Winning line](../../docs/competitive-intelligence/images/papergames-b9d1b16110756e89.webp)
+
+[papergames.friend-connect-four.winning-line](rivals/PAPERGAMES.md#papergamesfriend-connect-fourwinning-line) Winning line
+
+![Phone result card appearing](../../docs/competitive-intelligence/images/papergames-bfc45532d432d920.webp)
+
+[papergames.friend-phone.finish](rivals/PAPERGAMES.md#papergamesfriend-phonefinish) Phone result card appearing
+
+![Phone result card](../../docs/competitive-intelligence/images/papergames-d55b546f144caf9c.webp)
+
+[papergames.friend-phone.result](rivals/PAPERGAMES.md#papergamesfriend-phoneresult) Phone result card
+
+![Chess result](../../docs/competitive-intelligence/images/papergames-eb40ff106956e7f0.webp)
+
+[papergames.robot-chess.result](rivals/PAPERGAMES.md#papergamesrobot-chessresult) Chess result
+
+![Connect 4 win on a phone](../../docs/competitive-intelligence/images/papergames-33a8895342f65af1.webp)
+
+[papergames.store.6532603630.screen-3](rivals/PAPERGAMES.md#papergamesstore6532603630screen-3) Connect 4 win on a phone
+
+![Gomoku win on a phone](../../docs/competitive-intelligence/images/papergames-6c2ed2f6a8434d8a.webp)
+
+[papergames.store.6532603630.screen-4](rivals/PAPERGAMES.md#papergamesstore6532603630screen-4) Gomoku win on a phone
 
 ## Game review
 
@@ -680,47 +1868,61 @@ Withheld: [cardgames-io.hearts-desktop.late-hand](rivals/CARDGAMES_IO.md#cardgam
 
 [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step) Stepping through the review
 
-![Game review while the analysis runs](../../docs/ui-inspo/chess-com-game-review-1.png)
+![Finished game opened from history](../../docs/competitive-intelligence/images/ours-45afc0b964fb81f9.webp)
+
+[ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay) Finished game opened from history
+
+![Review summary shown when a finished game is opened](../../docs/competitive-intelligence/images/ours-28b869940145cea9.webp)
+
+[ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary) Review summary shown when a finished game is opened
+
+![Looking back at an earlier position](../../docs/competitive-intelligence/images/cardgames-io-ba34c17e5f811001.webp)
+
+[cardgames-io.chess-desktop.step-back](rivals/CARDGAMES_IO.md#cardgames-iochess-desktopstep-back) Looking back at an earlier position
+
+![Game review while the analysis runs](../../docs/competitive-intelligence/images/chess-com-f1f21c3028398e36.webp)
 
 [chess-com.owner.game-review-1](rivals/CHESS_COM.md#chess-comownergame-review-1) Game review while the analysis runs
 
-![Game review summary for both players](../../docs/ui-inspo/chess-com-game-review-2.png)
+![Game review summary for both players](../../docs/competitive-intelligence/images/chess-com-63988e1240fadfa2.webp)
 
 [chess-com.owner.game-review-2](rivals/CHESS_COM.md#chess-comownergame-review-2) Game review summary for both players
 
-![Review of the finished game](../../docs/competitive-intelligence/images/lidraughts-ebc95a8511f169f6.webp)
+![Chess.com - Play and Learn, store screenshot 5](../../docs/competitive-intelligence/images/chess-com-1bc523929aec9211.webp)
 
-[lidraughts.play-computer-desktop.analysis](rivals/LIDRAUGHTS.md#lidraughtsplay-computer-desktopanalysis) Review of the finished game
+[chess-com.store.329218549.screen-5](rivals/CHESS_COM.md#chess-comstore329218549screen-5) Chess.com - Play and Learn, store screenshot 5
 
-![Review of the finished game](../../docs/competitive-intelligence/images/playstrategy-b9558e9656f77867.webp)
+![Review asks only the missed answers](../../docs/competitive-intelligence/images/geoguessr-0b67e689306664cd.webp)
 
-[playstrategy.play-computer-desktop.analysis](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopanalysis) Review of the finished game
+[geoguessr.continent-quiz.review](rivals/GEOGUESSR.md#geoguessrcontinent-quizreview) Review asks only the missed answers
 
-![Computer analysis requested while signed out](../../docs/competitive-intelligence/images/playstrategy-bf1efc1eb90f9bf8.webp)
+![Lichess, store screenshot 6](../../docs/competitive-intelligence/images/lichess-dff7c2ea11d1e477.webp)
 
-[playstrategy.play-computer-desktop.analysis-request](rivals/PLAYSTRATEGY.md#playstrategyplay-computer-desktopanalysis-request) Computer analysis requested while signed out
+[lichess.store.1662361230.screen-6](rivals/LICHESS.md#lichessstore1662361230screen-6) Lichess, store screenshot 6
 
-![Review of the finished game](../../docs/competitive-intelligence/images/pychess-54f0a1837169ed22.webp)
+![Lichess, store screenshot 7](../../docs/competitive-intelligence/images/lichess-bfb70504fd58f97f.webp)
 
-[pychess.play-computer-desktop.analysis](rivals/PYCHESS.md#pychessplay-computer-desktopanalysis) Review of the finished game
+[lichess.store.1662361230.screen-7](rivals/LICHESS.md#lichessstore1662361230screen-7) Lichess, store screenshot 7
 
-![Analysis board empty state](../../docs/competitive-intelligence/images/woogles-bb01115588bdaa59.webp)
+![Lichess, store screenshot 8](../../docs/competitive-intelligence/images/lichess-b6c6937af14b3d9f.webp)
 
-[woogles.analysis-desktop.analysis-board](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-board) Analysis board empty state
+[lichess.store.1662361230.screen-8](rivals/LICHESS.md#lichessstore1662361230screen-8) Lichess, store screenshot 8
 
-![Engine move list](../../docs/competitive-intelligence/images/woogles-6e5796d493cd59eb.webp)
+![NYT Crossplay: Word Games, store screenshot 5](../../docs/competitive-intelligence/images/nyt-crossplay-dd8094c758720af9.webp)
 
-[woogles.analysis-desktop.analysis-moves](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-moves) Engine move list
+[nyt-crossplay.store.6615086509.screen-5](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-5) NYT Crossplay: Word Games, store screenshot 5
 
-![Analysis board with rack and unseen tiles](../../docs/competitive-intelligence/images/woogles-a83b191d504326e8.webp)
+![NYT Games: Wordle & Crossword, store screenshot 6](../../docs/competitive-intelligence/images/nyt-games-3aa40f01be11efdd.webp)
 
-[woogles.analysis-desktop.analysis-position](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-position) Analysis board with rack and unseen tiles
+[nyt-games.store.307569751.screen-6](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-6) NYT Games: Wordle & Crossword, store screenshot 6
 
-![Board after the first play](../../docs/competitive-intelligence/images/woogles-6c1fe675949025f0.webp)
+![Game review](../../docs/competitive-intelligence/images/chess-universe-f78e89f3afaf9779.webp)
 
-[woogles.analysis-desktop.analysis-second](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-second) Board after the first play
+[chess-universe.store.1487204900.screen-4](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-4) Game review
 
-Withheld: [connect-four-solver.analyse-desktop.values](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solveranalyse-desktopvalues), [connect-four-solver.play-phone.values](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverplay-phonevalues), [playquoridor-online.play-computer-desktop.analysis](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-desktopanalysis), [sokoban-info.scores-desktop.replay-ready](rivals/SOKOBAN_INFO.md#sokoban-infoscores-desktopreplay-ready), [sokoban-info.scores-desktop.replaying](rivals/SOKOBAN_INFO.md#sokoban-infoscores-desktopreplaying)
+![Practising a past mistake](../../docs/competitive-intelligence/images/dr-wolf-f685b798a3eaa497.webp)
+
+[dr-wolf.store.1353041020.screen-7](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-7) Practising a past mistake
 
 ## Puzzle selection
 
@@ -728,63 +1930,97 @@ Withheld: [connect-four-solver.analyse-desktop.values](rivals/CONNECT_FOUR_SOLVE
 
 [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu) Chess puzzle menu
 
+![Chess puzzle page on a phone](../../docs/competitive-intelligence/images/ours-a68d9528f2b13180.webp)
+
+[ours.chess-puzzle-phone.puzzle-menu](OURS.md#ourschess-puzzle-phonepuzzle-menu) Chess puzzle page on a phone
+
 ![Start opens the pack list instead of the puzzle](../../docs/competitive-intelligence/images/ours-506f332479de1c2c.webp)
 
 [ours.numberlink-early-start-desktop.pack-list](OURS.md#oursnumberlink-early-start-desktoppack-list) Start opens the pack list instead of the puzzle
+
+![Numberlink packs on a phone](../../docs/competitive-intelligence/images/ours-8a2197d91cfc6051.webp)
+
+[ours.numberlink-phone.packs](OURS.md#oursnumberlink-phonepacks) Numberlink packs on a phone
 
 ![Numberlink packs](../../docs/competitive-intelligence/images/ours-86baa3a5cf9ed129.webp)
 
 [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) Numberlink packs
 
+![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-bf3b15c1b5bfc945.webp)
+
+[ours.sokoban-phone.packs](OURS.md#ourssokoban-phonepacks) Sokoban packs on a phone
+
 ![Sokoban packs](../../docs/competitive-intelligence/images/ours-6f15628adc857c6b.webp)
 
 [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks) Sokoban packs
 
-![First world of the puzzle path](../../docs/ui-inspo/chess-com-puzzle-path-1.png)
+![First world of the puzzle path](../../docs/competitive-intelligence/images/chess-com-5d935ce5cd1cbb6a.webp)
 
 [chess-com.owner.puzzle-path-1](rivals/CHESS_COM.md#chess-comownerpuzzle-path-1) First world of the puzzle path
 
-![Second world of the puzzle path, in stone](../../docs/ui-inspo/chess-com-puzzle-path-2.png)
+![Second world of the puzzle path, in stone](../../docs/competitive-intelligence/images/chess-com-059a0fc96b912014.webp)
 
 [chess-com.owner.puzzle-path-2](rivals/CHESS_COM.md#chess-comownerpuzzle-path-2) Second world of the puzzle path, in stone
 
-![Third world of the puzzle path, in dark and gold tiles](../../docs/ui-inspo/chess-com-puzzle-path-3.png)
+![Third world of the puzzle path, in dark and gold tiles](../../docs/competitive-intelligence/images/chess-com-9dfe92bbfae0c80c.webp)
 
 [chess-com.owner.puzzle-path-3](rivals/CHESS_COM.md#chess-comownerpuzzle-path-3) Third world of the puzzle path, in dark and gold tiles
 
-![Fourth captured world of the puzzle path, in pale blue](../../docs/ui-inspo/chess-com-puzzle-path-4.png)
+![Fourth captured world of the puzzle path, in pale blue](../../docs/competitive-intelligence/images/chess-com-8ffefe44ad6028e7.webp)
 
 [chess-com.owner.puzzle-path-4](rivals/CHESS_COM.md#chess-comownerpuzzle-path-4) Fourth captured world of the puzzle path, in pale blue
 
-![Puzzle path world of blue crystal tiles](../../docs/ui-inspo/chess-com-puzzle-path-5.png)
+![Puzzle path world of blue crystal tiles](../../docs/competitive-intelligence/images/chess-com-85233a9b36f68fd0.webp)
 
 [chess-com.owner.puzzle-path-5](rivals/CHESS_COM.md#chess-comownerpuzzle-path-5) Puzzle path world of blue crystal tiles
 
-![Puzzle path world of red tiles](../../docs/ui-inspo/chess-com-puzzle-path-6.png)
+![Puzzle path world of red tiles](../../docs/competitive-intelligence/images/chess-com-94e3a5be13abecce.webp)
 
 [chess-com.owner.puzzle-path-6](rivals/CHESS_COM.md#chess-comownerpuzzle-path-6) Puzzle path world of red tiles
 
-![Puzzle path world of laurel tiles](../../docs/ui-inspo/chess-com-puzzle-path-7.png)
+![Puzzle path world of laurel tiles](../../docs/competitive-intelligence/images/chess-com-697758b3b945706f.webp)
 
 [chess-com.owner.puzzle-path-7](rivals/CHESS_COM.md#chess-comownerpuzzle-path-7) Puzzle path world of laurel tiles
 
-![Last world and end of the puzzle path](../../docs/ui-inspo/chess-com-puzzle-path-8.png)
+![Last world and end of the puzzle path](../../docs/competitive-intelligence/images/chess-com-9b4b527989ddd6a1.webp)
 
 [chess-com.owner.puzzle-path-8](rivals/CHESS_COM.md#chess-comownerpuzzle-path-8) Last world and end of the puzzle path
 
-![choose pack 1](../../docs/ui-inspo/flow-free-choose-pack-1.png)
+![choose pack 1](../../docs/competitive-intelligence/images/flow-free-fbdf3ab04ce23cae.webp)
 
 [flow-free.owner.choose-pack-1](rivals/FLOW_FREE.md#flow-freeownerchoose-pack-1) choose pack 1
 
-![choose puzzle 1](../../docs/ui-inspo/flow-free-choose-puzzle-1.png)
+![choose puzzle 1](../../docs/competitive-intelligence/images/flow-free-a3f2d9503bc246bd.webp)
 
 [flow-free.owner.choose-puzzle-1](rivals/FLOW_FREE.md#flow-freeownerchoose-puzzle-1) choose puzzle 1
 
-![choose puzzle 1](../../docs/ui-inspo/unblockme-choose-puzzle-1.png)
+![Level pack list, store screenshot](../../docs/competitive-intelligence/images/flow-free-92d4795ce96d6015.webp)
+
+[flow-free.store.526641427.screen-4](rivals/FLOW_FREE.md#flow-freestore526641427screen-4) Level pack list, store screenshot
+
+![Quiz start card](../../docs/competitive-intelligence/images/geoguessr-210daba0da8a4744.webp)
+
+[geoguessr.continent-quiz.start](rivals/GEOGUESSR.md#geoguessrcontinent-quizstart) Quiz start card
+
+![Lichess, store screenshot 2](../../docs/competitive-intelligence/images/lichess-0df387174d42c3bd.webp)
+
+[lichess.store.1662361230.screen-2](rivals/LICHESS.md#lichessstore1662361230screen-2) Lichess, store screenshot 2
+
+![NYT Games: Wordle & Crossword, store screenshot 4](../../docs/competitive-intelligence/images/nyt-games-ec3bdf785e5d8023.webp)
+
+[nyt-games.store.307569751.screen-4](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-4) NYT Games: Wordle & Crossword, store screenshot 4
+
+![Puzzle tab](../../docs/competitive-intelligence/images/poki-02e9c209142f5cc6.webp)
+
+[poki.chess-modes-desktop.puzzles](rivals/POKI.md#pokichess-modes-desktoppuzzles) Puzzle tab
+
+![choose puzzle 1](../../docs/competitive-intelligence/images/unblock-me-c1a64f4fecf717b0.webp)
 
 [unblock-me.owner.choose-puzzle-1](rivals/UNBLOCK_ME.md#unblock-meownerchoose-puzzle-1) choose puzzle 1
 
-Withheld: [sokoban-online.advent-desktop.calendar](rivals/SOKOBAN_ONLINE.md#sokoban-onlineadvent-desktopcalendar), [sokoban-online.adventure-settings-desktop.map](rivals/SOKOBAN_ONLINE.md#sokoban-onlineadventure-settings-desktopmap), [sokoban-online.arrive-desktop.packs](rivals/SOKOBAN_ONLINE.md#sokoban-onlinearrive-desktoppacks)
+![Daily Battles](../../docs/competitive-intelligence/images/fleet-battle-f88af167c6f597bb.webp)
+
+[fleet-battle.options-desktop.daily](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopdaily) Daily Battles
 
 ## Puzzle in play
 
@@ -800,6 +2036,14 @@ Withheld: [sokoban-online.advent-desktop.calendar](rivals/SOKOBAN_ONLINE.md#soko
 
 [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle) First chess puzzle
 
+![Chess puzzle on a phone](../../docs/competitive-intelligence/images/ours-4ff8f0b9e976c426.webp)
+
+[ours.chess-puzzle-phone.puzzle](OURS.md#ourschess-puzzle-phonepuzzle) Chess puzzle on a phone
+
+![Numberlink puzzle on a phone](../../docs/competitive-intelligence/images/ours-1d7144a5b3238a71.webp)
+
+[ours.numberlink-phone.puzzle](OURS.md#oursnumberlink-phonepuzzle) Numberlink puzzle on a phone
+
 ![Numberlink after one hint](../../docs/competitive-intelligence/images/ours-eb68076124f1b66b.webp)
 
 [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint) Numberlink after one hint
@@ -807,6 +2051,10 @@ Withheld: [sokoban-online.advent-desktop.calendar](rivals/SOKOBAN_ONLINE.md#soko
 ![Second path drawn by hand](../../docs/competitive-intelligence/images/ours-2670faebf7c7da3b.webp)
 
 [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths) Second path drawn by hand
+
+![Sokoban puzzle on a phone](../../docs/competitive-intelligence/images/ours-0073c95beaf739b8.webp)
+
+[ours.sokoban-phone.puzzle](OURS.md#ourssokoban-phonepuzzle) Sokoban puzzle on a phone
 
 ![First Sokoban puzzle](../../docs/competitive-intelligence/images/ours-4974551a1721b5bd.webp)
 
@@ -816,99 +2064,201 @@ Withheld: [sokoban-online.advent-desktop.calendar](rivals/SOKOBAN_ONLINE.md#soko
 
 [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint) Sokoban after one hint
 
-![Rated puzzle waiting for a move](../../docs/ui-inspo/chess-com-puzzle-1.png)
+![Today's solitaire](../../docs/competitive-intelligence/images/cardgames-io-b78b2f31993d55fa.webp)
+
+[cardgames-io.daily-desktop.board](rivals/CARDGAMES_IO.md#cardgames-iodaily-desktopboard) Today's solitaire
+
+![CardGames.io, store screenshot 7](../../docs/competitive-intelligence/images/cardgames-io-1964f85bc2de4922.webp)
+
+[cardgames-io.store.1496007149.screen-7](rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-7) CardGames.io, store screenshot 7
+
+![Sudoku puzzle](../../docs/competitive-intelligence/images/cardgames-io-46af2b4a7fdfcd82.webp)
+
+[cardgames-io.sudoku-desktop.board](rivals/CARDGAMES_IO.md#cardgames-iosudoku-desktopboard) Sudoku puzzle
+
+![Rated puzzle waiting for a move](../../docs/competitive-intelligence/images/chess-com-ddb7dc5c06e07b0b.webp)
 
 [chess-com.owner.puzzle-1](rivals/CHESS_COM.md#chess-comownerpuzzle-1) Rated puzzle waiting for a move
 
-![First level of puzzle help](../../docs/ui-inspo/chess-com-puzzle-2.png)
+![First level of puzzle help](../../docs/competitive-intelligence/images/chess-com-ad1cea3799b96649.webp)
 
 [chess-com.owner.puzzle-2](rivals/CHESS_COM.md#chess-comownerpuzzle-2) First level of puzzle help
 
-![Second level of puzzle help](../../docs/ui-inspo/chess-com-puzzle-hint-1.png)
+![Second level of puzzle help](../../docs/competitive-intelligence/images/chess-com-da7a221f4a3fb87d.webp)
 
 [chess-com.owner.puzzle-hint-1](rivals/CHESS_COM.md#chess-comownerpuzzle-hint-1) Second level of puzzle help
 
-![play puzzle 1](../../docs/ui-inspo/flow-free-play-puzzle-1.png)
+![Solve puzzles](../../docs/competitive-intelligence/images/crazygames-b53336d5567c2585.webp)
+
+[crazygames.chess-menu-desktop.puzzles](rivals/CRAZYGAMES.md#crazygameschess-menu-desktoppuzzles) Solve puzzles
+
+![Line puzzle with cloud save](../../docs/competitive-intelligence/images/crazygames-853264f5602076e5.webp)
+
+[crazygames.store.1636658567.screen-10](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-10) Line puzzle with cloud save
+
+![Tile matching puzzle](../../docs/competitive-intelligence/images/crazygames-825ffcc0d1db6a6b.webp)
+
+[crazygames.store.1636658567.screen-4](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-4) Tile matching puzzle
+
+![Screw puzzle](../../docs/competitive-intelligence/images/crazygames-876ef401e15321e7.webp)
+
+[crazygames.store.1636658567.screen-9](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-9) Screw puzzle
+
+![play puzzle 1](../../docs/competitive-intelligence/images/flow-free-30f8cf37501bb34f.webp)
 
 [flow-free.owner.play-puzzle-1](rivals/FLOW_FREE.md#flow-freeownerplay-puzzle-1) play puzzle 1
 
-![play puzzle 2](../../docs/ui-inspo/flow-free-play-puzzle-2.png)
+![play puzzle 2](../../docs/competitive-intelligence/images/flow-free-04b7c4f9bf054a89.webp)
 
 [flow-free.owner.play-puzzle-2](rivals/FLOW_FREE.md#flow-freeownerplay-puzzle-2) play puzzle 2
 
-![puzzle completion 2](../../docs/ui-inspo/flow-free-puzzle-completion-2.png)
+![puzzle completion 2](../../docs/competitive-intelligence/images/flow-free-460c5cf1816078a6.webp)
 
 [flow-free.owner.puzzle-completion-2](rivals/FLOW_FREE.md#flow-freeownerpuzzle-completion-2) puzzle completion 2
 
-![Puzzle](../../docs/competitive-intelligence/images/lidraughts-571a8bc819210c53.webp)
+![Level in progress, store screenshot](../../docs/competitive-intelligence/images/flow-free-0efb5e5c51831f17.webp)
 
-[lidraughts.puzzle-desktop.puzzle](rivals/LIDRAUGHTS.md#lidraughtspuzzle-desktoppuzzle) Puzzle
+[flow-free.store.526641427.screen-1](rivals/FLOW_FREE.md#flow-freestore526641427screen-1) Level in progress, store screenshot
 
-![Next puzzle](../../docs/competitive-intelligence/images/playstrategy-c36bbea4bc9c61e7.webp)
+![Level change animation, store screenshot](../../docs/competitive-intelligence/images/flow-free-706a3fc0b6a1eca4.webp)
 
-[playstrategy.puzzle-desktop.next](rivals/PLAYSTRATEGY.md#playstrategypuzzle-desktopnext) Next puzzle
+[flow-free.store.526641427.screen-5](rivals/FLOW_FREE.md#flow-freestore526641427screen-5) Level change animation, store screenshot
 
-![Puzzle before the solution is offered](../../docs/competitive-intelligence/images/playstrategy-6ba2454fe1cfc3fa.webp)
+![Zip start, board and result, newsroom picture](../../docs/competitive-intelligence/images/linkedin-games-08591df73455f4e7.webp)
 
-[playstrategy.puzzle-desktop.puzzle](rivals/PLAYSTRATEGY.md#playstrategypuzzle-desktoppuzzle) Puzzle before the solution is offered
+[linkedin-games.press.zip-screens](rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-screens) Zip start, board and result, newsroom picture
 
-![Solved by dragging on a phone layout](../../docs/competitive-intelligence/images/puzz-link-30b4d80a684bfe43.webp)
+![NYT Games: Wordle & Crossword, store screenshot 1](../../docs/competitive-intelligence/images/nyt-games-5c38b05ac676cf80.webp)
 
-[puzz-link.phone.phone-drawn](rivals/PUZZ_LINK.md#puzz-linkphonephone-drawn) Solved by dragging on a phone layout
+[nyt-games.store.307569751.screen-1](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-1) NYT Games: Wordle & Crossword, store screenshot 1
 
-![Player on a phone](../../docs/competitive-intelligence/images/puzz-link-e60755805318a82c.webp)
+![NYT Games: Wordle & Crossword, store screenshot 3](../../docs/competitive-intelligence/images/nyt-games-3b9ee5ca10b3721e.webp)
 
-[puzz-link.phone.phone-start](rivals/PUZZ_LINK.md#puzz-linkphonephone-start) Player on a phone
+[nyt-games.store.307569751.screen-3](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-3) NYT Games: Wordle & Crossword, store screenshot 3
 
-![Dragging back does not retract the line](../../docs/competitive-intelligence/images/puzz-link-94403129e94cf20c.webp)
+![NYT Games: Wordle & Crossword, store screenshot 8](../../docs/competitive-intelligence/images/nyt-games-04995dc70cd3941a.webp)
 
-[puzz-link.solve-desktop.backtrack](rivals/PUZZ_LINK.md#puzz-linksolve-desktopbacktrack) Dragging back does not retract the line
+[nyt-games.store.307569751.screen-8](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-8) NYT Games: Wordle & Crossword, store screenshot 8
 
-![Erase answer asks first](../../docs/competitive-intelligence/images/puzz-link-666cf9c399323423.webp)
+![Daily challenge board](../../docs/competitive-intelligence/images/scrabble-go-b241c1d4ac4fc067.webp)
 
-[puzz-link.solve-desktop.erase-confirm](rivals/PUZZ_LINK.md#puzz-linksolve-desktoperase-confirm) Erase answer asks first
+[scrabble-go.web-daily-desktop.daily-start](rivals/SCRABBLE_GO.md#scrabble-goweb-daily-desktopdaily-start) Daily challenge board
 
-![Numberlink player, unsolved board](../../docs/competitive-intelligence/images/puzz-link-7435a6f344ec89a3.webp)
+![Word Summit hint](../../docs/competitive-intelligence/images/scrabble-go-3ca903bcfc203afd.webp)
 
-[puzz-link.solve-desktop.start](rivals/PUZZ_LINK.md#puzz-linksolve-desktopstart) Numberlink player, unsolved board
+[scrabble-go.web-summit-desktop.summit-hint](rivals/SCRABBLE_GO.md#scrabble-goweb-summit-desktopsummit-hint) Word Summit hint
 
-![Optional colour per line](../../docs/competitive-intelligence/images/puzz-link-bb187a22abf327f4.webp)
+![Word Summit puzzle](../../docs/competitive-intelligence/images/scrabble-go-4105d39834a57307.webp)
 
-[puzz-link.tools-desktop.colored](rivals/PUZZ_LINK.md#puzz-linktools-desktopcolored) Optional colour per line
+[scrabble-go.web-summit-desktop.summit-puzzle](rivals/SCRABBLE_GO.md#scrabble-goweb-summit-desktopsummit-puzzle) Word Summit puzzle
 
-![Undo removes one segment per press](../../docs/competitive-intelligence/images/puzz-link-7a23ca60ca05c5de.webp)
-
-[puzz-link.tools-desktop.undone](rivals/PUZZ_LINK.md#puzz-linktools-desktopundone) Undo removes one segment per press
-
-![Hint arrow](../../docs/competitive-intelligence/images/pychess-1515e6058854c22c.webp)
-
-[pychess.puzzle-desktop.hint](rivals/PYCHESS.md#pychesspuzzle-desktophint) Hint arrow
-
-![Puzzle](../../docs/competitive-intelligence/images/pychess-8beb02d261aeb806.webp)
-
-[pychess.puzzle-desktop.puzzle](rivals/PYCHESS.md#pychesspuzzle-desktoppuzzle) Puzzle
-
-![play puzzle 1](../../docs/ui-inspo/unblockme-play-puzzle-1.png)
+![play puzzle 1](../../docs/competitive-intelligence/images/unblock-me-291ad274675a207a.webp)
 
 [unblock-me.owner.play-puzzle-1](rivals/UNBLOCK_ME.md#unblock-meownerplay-puzzle-1) play puzzle 1
 
-![Phone puzzle](../../docs/competitive-intelligence/images/woogles-a415aecf16cbfb21.webp)
+![Bamboo theme, store screenshot](../../docs/competitive-intelligence/images/unblock-me-4f85edc5cce9803f.webp)
 
-[woogles.phone.phone-puzzle](rivals/WOOGLES.md#wooglesphonephone-puzzle) Phone puzzle
+[unblock-me.store.315019111.screen-10](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-10) Bamboo theme, store screenshot
 
-![Phone tentative play](../../docs/competitive-intelligence/images/woogles-90def7507b69e592.webp)
+![Relax mode board, store screenshot](../../docs/competitive-intelligence/images/unblock-me-a3f7b826ec76beb7.webp)
 
-[woogles.phone.phone-tentative](rivals/WOOGLES.md#wooglesphonephone-tentative) Phone tentative play
+[unblock-me.store.315019111.screen-2](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-2) Relax mode board, store screenshot
 
-![Guest puzzle position with rack](../../docs/competitive-intelligence/images/woogles-9531bcc7b0831282.webp)
+![Challenge mode board, store screenshot](../../docs/competitive-intelligence/images/unblock-me-4f5b6c79d16607a8.webp)
 
-[woogles.puzzle-desktop.puzzle-position](rivals/WOOGLES.md#wooglespuzzle-desktoppuzzle-position) Guest puzzle position with rack
+[unblock-me.store.315019111.screen-3](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-3) Challenge mode board, store screenshot
 
-![Typed tile with tentative score](../../docs/competitive-intelligence/images/woogles-a3b4a81f8df19684.webp)
+![Beginner puzzle in a cabin theme, store screenshot](../../docs/competitive-intelligence/images/unblock-me-48c6e6f21b6a3f25.webp)
 
-[woogles.puzzle-desktop.puzzle-tentative](rivals/WOOGLES.md#wooglespuzzle-desktoppuzzle-tentative) Typed tile with tentative score
+[unblock-me.store.315019111.screen-4](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-4) Beginner puzzle in a cabin theme, store screenshot
 
-Withheld: [battleships-io.daily-desktop.daily](rivals/BATTLESHIPS_IO.md#battleships-iodaily-desktopdaily), [battleships-io.daily-desktop.shots](rivals/BATTLESHIPS_IO.md#battleships-iodaily-desktopshots), [battleships-io.daily-phone.daily](rivals/BATTLESHIPS_IO.md#battleships-iodaily-phonedaily), [battleships-io.daily-phone.shots](rivals/BATTLESHIPS_IO.md#battleships-iodaily-phoneshots), [papergames.surfaces.puzzles](rivals/PAPERGAMES.md#papergamessurfacespuzzles), [playquoridor-online.solve-puzzle-desktop.daily](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlinesolve-puzzle-desktopdaily), [sokoban-info.deadlock-desktop.corner](rivals/SOKOBAN_INFO.md#sokoban-infodeadlock-desktopcorner), [sokoban-info.restart-desktop.after](rivals/SOKOBAN_INFO.md#sokoban-inforestart-desktopafter), [sokoban-info.solve-desktop.level](rivals/SOKOBAN_INFO.md#sokoban-infosolve-desktoplevel), [sokoban-info.solve-desktop.mid](rivals/SOKOBAN_INFO.md#sokoban-infosolve-desktopmid), [sokoban-info.solve-desktop.undo](rivals/SOKOBAN_INFO.md#sokoban-infosolve-desktopundo), [sokoban-info.solve-phone.level](rivals/SOKOBAN_INFO.md#sokoban-infosolve-phonelevel), [sokoban-online.advent-desktop.snowman](rivals/SOKOBAN_ONLINE.md#sokoban-onlineadvent-desktopsnowman), [sokoban-online.deadlock-desktop.corner](rivals/SOKOBAN_ONLINE.md#sokoban-onlinedeadlock-desktopcorner), [sokoban-online.finish-desktop.info](rivals/SOKOBAN_ONLINE.md#sokoban-onlinefinish-desktopinfo), [sokoban-online.solve-desktop.restart-confirm](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-desktoprestart-confirm), [sokoban-online.solve-desktop.start](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-desktopstart), [sokoban-online.solve-desktop.tap-walk](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-desktoptap-walk), [sokoban-online.solve-phone.start](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-phonestart), [sokoban-online.solve-phone.tap-walk](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-phonetap-walk), [sokoban-online.solve-phone.undo](rivals/SOKOBAN_ONLINE.md#sokoban-onlinesolve-phoneundo)
+![Unsolved Challenge puzzle, store screenshot](../../docs/competitive-intelligence/images/unblock-me-2b74fe0b8388e94e.webp)
+
+[unblock-me.store.315019111.screen-5](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-5) Unsolved Challenge puzzle, store screenshot
+
+![Daily puzzle with fixed blocks, store screenshot](../../docs/competitive-intelligence/images/unblock-me-5c5fdae63503f9f3.webp)
+
+[unblock-me.store.315019111.screen-6](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-6) Daily puzzle with fixed blocks, store screenshot
+
+![Original Free puzzle, store screenshot](../../docs/competitive-intelligence/images/unblock-me-6ef7203a4e2a4141.webp)
+
+[unblock-me.store.315019111.screen-7](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-7) Original Free puzzle, store screenshot
+
+![Solved Starter puzzle in an ocean theme, store screenshot](../../docs/competitive-intelligence/images/unblock-me-7058bdfe1fdb7aa0.webp)
+
+[unblock-me.store.315019111.screen-9](rivals/UNBLOCK_ME.md#unblock-mestore315019111screen-9) Solved Starter puzzle in an ocean theme, store screenshot
+
+![Words With Friends Word Game, store screenshot 3](../../docs/competitive-intelligence/images/words-with-friends-bff14b4b3bd28b6c.webp)
+
+[words-with-friends.store.1196764367.screen-3](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsstore1196764367screen-3) Words With Friends Word Game, store screenshot 3
+
+![Tower lesson with hint](../../docs/competitive-intelligence/images/chess-universe-6ea9d0d2937cb491.webp)
+
+[chess-universe.store.1487204900.screen-3](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-3) Tower lesson with hint
+
+![Level 1, store screenshot](../../docs/competitive-intelligence/images/connect-balls-e5e8c67cb05ed509.webp)
+
+[connect-balls.store.1626781939.screen-1](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-1) Level 1, store screenshot
+
+![Level 2, store screenshot](../../docs/competitive-intelligence/images/connect-balls-14b0a270a84a9be8.webp)
+
+[connect-balls.store.1626781939.screen-2](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-2) Level 2, store screenshot
+
+![Level 27 with animal heads, store screenshot](../../docs/competitive-intelligence/images/connect-balls-8b79a6673911d911.webp)
+
+[connect-balls.store.1626781939.screen-3](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-3) Level 27 with animal heads, store screenshot
+
+![Level 38 with doughnuts, store screenshot](../../docs/competitive-intelligence/images/connect-balls-b514b8f2841a847e.webp)
+
+[connect-balls.store.1626781939.screen-5](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-5) Level 38 with doughnuts, store screenshot
+
+![Level 54 with flowers, store screenshot](../../docs/competitive-intelligence/images/connect-balls-3790bdeca0b77043.webp)
+
+[connect-balls.store.1626781939.screen-6](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-6) Level 54 with flowers, store screenshot
+
+![Level 2 with a pointing hand, store screenshot](../../docs/competitive-intelligence/images/dot-knot-b0ba1661ac3cf562.webp)
+
+[dot-knot.store.1044534198.screen-1](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-1) Level 2 with a pointing hand, store screenshot
+
+![Level 4 solved, store screenshot](../../docs/competitive-intelligence/images/dot-knot-c0cf9b4aea3eee0b.webp)
+
+[dot-knot.store.1044534198.screen-2](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-2) Level 4 solved, store screenshot
+
+![Level 12 solved, store screenshot](../../docs/competitive-intelligence/images/dot-knot-e6677d7847fe6baf.webp)
+
+[dot-knot.store.1044534198.screen-3](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-3) Level 12 solved, store screenshot
+
+![Level 14 with letters and a shared dot, store screenshot](../../docs/competitive-intelligence/images/dot-knot-db4cb60b39c28931.webp)
+
+[dot-knot.store.1044534198.screen-5](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-5) Level 14 with letters and a shared dot, store screenshot
+
+![Level 22 solved, store screenshot](../../docs/competitive-intelligence/images/dot-knot-8737113c1373f3b5.webp)
+
+[dot-knot.store.1044534198.screen-6](rivals/DOT_KNOT.md#dot-knotstore1044534198screen-6) Level 22 solved, store screenshot
+
+![Level 3 in progress, store screenshot](../../docs/competitive-intelligence/images/dot-link-2f0d1878e328d8f1.webp)
+
+[dot-link.store.6444312485.screen-1](rivals/DOT_LINK.md#dot-linkstore6444312485screen-1) Level 3 in progress, store screenshot
+
+![Level 12 solved, store screenshot](../../docs/competitive-intelligence/images/dot-link-c2ca448d6c22a90e.webp)
+
+[dot-link.store.6444312485.screen-2](rivals/DOT_LINK.md#dot-linkstore6444312485screen-2) Level 12 solved, store screenshot
+
+![Level 34 solved, store screenshot](../../docs/competitive-intelligence/images/dot-link-9fcba92ba75b1143.webp)
+
+[dot-link.store.6444312485.screen-3](rivals/DOT_LINK.md#dot-linkstore6444312485screen-3) Level 34 solved, store screenshot
+
+![The daily puzzle](../../docs/competitive-intelligence/images/papergames-ecaafc58841a7665.webp)
+
+[papergames.puzzles-desktop.daily](rivals/PAPERGAMES.md#papergamespuzzles-desktopdaily) The daily puzzle
+
+![A rated puzzle](../../docs/competitive-intelligence/images/papergames-79fb6063a878255e.webp)
+
+[papergames.puzzles-desktop.rated](rivals/PAPERGAMES.md#papergamespuzzles-desktoprated) A rated puzzle
+
+![Chess puzzles](../../docs/competitive-intelligence/images/papergames-f2ad6c50057cb81a.webp)
+
+[papergames.surfaces.puzzles](rivals/PAPERGAMES.md#papergamessurfacespuzzles) Chess puzzles
 
 ## Puzzle completion
 
@@ -924,47 +2274,45 @@ Withheld: [battleships-io.daily-desktop.daily](rivals/BATTLESHIPS_IO.md#battlesh
 
 [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved) First Sokoban puzzle solved
 
-![Puzzle solved after using help](../../docs/ui-inspo/chess-com-puzzle-hint-2.png)
+![Puzzle solved after using help](../../docs/competitive-intelligence/images/chess-com-780d96d41eab04a1.webp)
 
 [chess-com.owner.puzzle-hint-2](rivals/CHESS_COM.md#chess-comownerpuzzle-hint-2) Puzzle solved after using help
 
-![endgame modal 1](../../docs/ui-inspo/flow-free-endgame-modal-1.png)
+![Chess.com - Play and Learn, store screenshot 3](../../docs/competitive-intelligence/images/chess-com-9f01035c482851e6.webp)
+
+[chess-com.store.329218549.screen-3](rivals/CHESS_COM.md#chess-comstore329218549screen-3) Chess.com - Play and Learn, store screenshot 3
+
+![endgame modal 1](../../docs/competitive-intelligence/images/flow-free-8732bea7a618649c.webp)
 
 [flow-free.owner.endgame-modal-1](rivals/FLOW_FREE.md#flow-freeownerendgame-modal-1) endgame modal 1
 
-![puzzle completion 1](../../docs/ui-inspo/flow-free-puzzle-completion-1.png)
+![puzzle completion 1](../../docs/competitive-intelligence/images/flow-free-19c6890bcf4082a7.webp)
 
 [flow-free.owner.puzzle-completion-1](rivals/FLOW_FREE.md#flow-freeownerpuzzle-completion-1) puzzle completion 1
 
-![puzzle completion 3](../../docs/ui-inspo/flow-free-puzzle-completion-3.png)
+![puzzle completion 3](../../docs/competitive-intelligence/images/flow-free-d3c9da7fc531d402.webp)
 
 [flow-free.owner.puzzle-completion-3](rivals/FLOW_FREE.md#flow-freeownerpuzzle-completion-3) puzzle completion 3
 
-![Puzzle after viewing the solution](../../docs/competitive-intelligence/images/lidraughts-cdc6ae4af67b8852.webp)
+![Perfect solve dialog, store screenshot](../../docs/competitive-intelligence/images/flow-free-d8c25c817fd1d115.webp)
 
-[lidraughts.puzzle-desktop.solved](rivals/LIDRAUGHTS.md#lidraughtspuzzle-desktopsolved) Puzzle after viewing the solution
+[flow-free.store.526641427.screen-3](rivals/FLOW_FREE.md#flow-freestore526641427screen-3) Perfect solve dialog, store screenshot
 
-![Puzzle complete](../../docs/competitive-intelligence/images/playstrategy-59c7dccd9c873d53.webp)
+![Quiz finished](../../docs/competitive-intelligence/images/geoguessr-53c0e86aa4d5c183.webp)
 
-[playstrategy.puzzle-desktop.solved](rivals/PLAYSTRATEGY.md#playstrategypuzzle-desktopsolved) Puzzle complete
+[geoguessr.continent-quiz.finished](rivals/GEOGUESSR.md#geoguessrcontinent-quizfinished) Quiz finished
 
-![Check names the first broken rule](../../docs/competitive-intelligence/images/puzz-link-c6e814708a2eb77a.webp)
+![Zip streak freeze, newsroom picture](../../docs/competitive-intelligence/images/linkedin-games-296f1b29bd33312a.webp)
 
-[puzz-link.solve-desktop.check-fail](rivals/PUZZ_LINK.md#puzz-linksolve-desktopcheck-fail) Check names the first broken rule
+[linkedin-games.press.zip-streak](rivals/LINKEDIN_GAMES.md#linkedin-gamespresszip-streak) Zip streak freeze, newsroom picture
 
-![Completion notice](../../docs/competitive-intelligence/images/puzz-link-f0ac3adf04af87bc.webp)
+![Gift after a level, store screenshot](../../docs/competitive-intelligence/images/dot-link-85f2c770bae6fbcd.webp)
 
-[puzz-link.solve-desktop.solved](rivals/PUZZ_LINK.md#puzz-linksolve-desktopsolved) Completion notice
+[dot-link.store.6444312485.screen-4](rivals/DOT_LINK.md#dot-linkstore6444312485screen-4) Gift after a level, store screenshot
 
-![Crossing is allowed and rejected later](../../docs/competitive-intelligence/images/puzz-link-6ee28fd9ae8b8a49.webp)
+![Daily puzzle solved](../../docs/competitive-intelligence/images/papergames-adfbe759ad1ffbd8.webp)
 
-[puzz-link.tools-desktop.branch-error](rivals/PUZZ_LINK.md#puzz-linktools-desktopbranch-error) Crossing is allowed and rejected later
-
-![Puzzle complete](../../docs/competitive-intelligence/images/pychess-697d7a5433c455e9.webp)
-
-[pychess.puzzle-desktop.solved](rivals/PYCHESS.md#pychesspuzzle-desktopsolved) Puzzle complete
-
-Withheld: [sokoban-info.solve-desktop.solved](rivals/SOKOBAN_INFO.md#sokoban-infosolve-desktopsolved), [sokoban-online.finish-desktop.solved](rivals/SOKOBAN_ONLINE.md#sokoban-onlinefinish-desktopsolved)
+[papergames.daily-solved-desktop.solved](rivals/PAPERGAMES.md#papergamesdaily-solved-desktopsolved) Daily puzzle solved
 
 ## Profile
 
@@ -972,13 +2320,49 @@ Withheld: [sokoban-info.solve-desktop.solved](rivals/SOKOBAN_INFO.md#sokoban-inf
 
 [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile) Guest profile
 
-![Another member’s profile seen by a friend](../../docs/ui-inspo/chess-com-profile-1.png)
+![Profile on a phone](../../docs/competitive-intelligence/images/ours-12a48e508b945a2a.webp)
+
+[ours.returning-guest-phone.profile](OURS.md#oursreturning-guest-phoneprofile) Profile on a phone
+
+![Another member’s profile seen by a friend](../../docs/competitive-intelligence/images/chess-com-81f2f738cf4cae35.webp)
 
 [chess-com.owner.profile-1](rivals/CHESS_COM.md#chess-comownerprofile-1) Another member’s profile seen by a friend
 
-![Recent games and activity on a profile](../../docs/ui-inspo/chess-com-profile-2.png)
+![Recent games and activity on a profile](../../docs/competitive-intelligence/images/chess-com-f7fb951a36411685.webp)
 
 [chess-com.owner.profile-2](rivals/CHESS_COM.md#chess-comownerprofile-2) Recent games and activity on a profile
+
+![Plato: Fun Multiplayer Games, store screenshot 3](../../docs/competitive-intelligence/images/plato-48de84e8c86d468b.webp)
+
+[plato.store.1054747306.screen-3](rivals/PLATO.md#platostore1054747306screen-3) Plato: Fun Multiplayer Games, store screenshot 3
+
+![Profile tab](../../docs/competitive-intelligence/images/poki-266f3c7d20ee2245.webp)
+
+[poki.chess-modes-desktop.profile](rivals/POKI.md#pokichess-modes-desktopprofile) Profile tab
+
+![Avatar collection](../../docs/competitive-intelligence/images/sea-battle-2-056e3fa800f4acca.webp)
+
+[sea-battle-2.store.913173849.screen-5](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-5) Avatar collection
+
+![Profile](../../docs/competitive-intelligence/images/fleet-battle-ba92b050e5efe75a.webp)
+
+[fleet-battle.options-desktop.profile](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopprofile) Profile
+
+![Name, flag and portrait](../../docs/competitive-intelligence/images/fleet-battle-ab2cf9dacb596341.webp)
+
+[fleet-battle.play-computer-desktop.welcome](rivals/FLEET_BATTLE.md#fleet-battleplay-computer-desktopwelcome) Name, flag and portrait
+
+![Profile with the new portrait](../../docs/competitive-intelligence/images/fleet-battle-b992e34dc30eb42f.webp)
+
+[fleet-battle.portrait-desktop.changed](rivals/FLEET_BATTLE.md#fleet-battleportrait-desktopchanged) Profile with the new portrait
+
+![Achievements](../../docs/competitive-intelligence/images/four-in-a-row-classic-f6f95a54156dd0cf.webp)
+
+[four-in-a-row-classic.store.604921715.screen-3](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-3) Achievements
+
+![Hearts+, store screenshot 4](../../docs/competitive-intelligence/images/hearts-plus-40351c479e597f03.webp)
+
+[hearts-plus.store.398890666.screen-4](rivals/HEARTS_PLUS.md#hearts-plusstore398890666screen-4) Hearts+, store screenshot 4
 
 ## Statistics
 
@@ -986,37 +2370,165 @@ Withheld: [sokoban-info.solve-desktop.solved](rivals/SOKOBAN_INFO.md#sokoban-inf
 
 [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats) Guest statistics
 
-![Statistics overview across game speeds](../../docs/ui-inspo/chess-com-stats-1.png)
+![Statistics page](../../docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp)
+
+[cardgames-io.hearts-panels.stats](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats) Statistics page
+
+![Statistics overview across game speeds](../../docs/competitive-intelligence/images/chess-com-3235253fd2c825fb.webp)
 
 [chess-com.owner.stats-1](rivals/CHESS_COM.md#chess-comownerstats-1) Statistics overview across game speeds
 
-![Statistics for one game speed](../../docs/ui-inspo/chess-com-stats-2.png)
+![Statistics for one game speed](../../docs/competitive-intelligence/images/chess-com-485e4447cb1ac104.webp)
 
 [chess-com.owner.stats-2](rivals/CHESS_COM.md#chess-comownerstats-2) Statistics for one game speed
 
-Withheld: [cardgames-io.hearts-panels.stats](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats), [hearts-247.bots-desktop.scoreboard](rivals/HEARTS_247.md#hearts-247bots-desktopscoreboard), [sokoban-info.scores-desktop.high-scores](rivals/SOKOBAN_INFO.md#sokoban-infoscores-desktophigh-scores), [sokoban-info.scores-desktop.top-players](rivals/SOKOBAN_INFO.md#sokoban-infoscores-desktoptop-players), [sokoban-online.finish-desktop.rank-times](rivals/SOKOBAN_ONLINE.md#sokoban-onlinefinish-desktoprank-times), [sokoban-online.finish-desktop.rankings](rivals/SOKOBAN_ONLINE.md#sokoban-onlinefinish-desktoprankings)
+![Chess.com - Play and Learn, store screenshot 7](../../docs/competitive-intelligence/images/chess-com-fae91ff0d4b1eea1.webp)
+
+[chess-com.store.329218549.screen-7](rivals/CHESS_COM.md#chess-comstore329218549screen-7) Chess.com - Play and Learn, store screenshot 7
+
+![NYT Crossplay: Word Games, store screenshot 8](../../docs/competitive-intelligence/images/nyt-crossplay-d856efa9d192ae19.webp)
+
+[nyt-crossplay.store.6615086509.screen-8](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-8) NYT Crossplay: Word Games, store screenshot 8
+
+![NYT Games: Wordle & Crossword, store screenshot 5](../../docs/competitive-intelligence/images/nyt-games-5a9045bf4b28a7c1.webp)
+
+[nyt-games.store.307569751.screen-5](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-5) NYT Games: Wordle & Crossword, store screenshot 5
+
+![Leaderboards](../../docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp)
+
+[colonist.more.leaderboards](rivals/COLONIST.md#colonistmoreleaderboards) Leaderboards
+
+![Colonist.io - Catan Inspired, store screenshot 4](../../docs/competitive-intelligence/images/colonist-6e82b5a826e3f539.webp)
+
+[colonist.store.6444831129.screen-4](rivals/COLONIST.md#coloniststore6444831129screen-4) Colonist.io - Catan Inspired, store screenshot 4
+
+![Ranks ladder, store screenshot](../../docs/competitive-intelligence/images/dot-link-9051c8ba1b1c2911.webp)
+
+[dot-link.store.6444312485.screen-6](rivals/DOT_LINK.md#dot-linkstore6444312485screen-6) Ranks ladder, store screenshot
+
+![Statistics](../../docs/competitive-intelligence/images/fleet-battle-1276170e6d292937.webp)
+
+[fleet-battle.options-desktop.statistics](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopstatistics) Statistics
+
+![Statistics by level](../../docs/competitive-intelligence/images/four-in-a-row-classic-7b7bf477c2de2fee.webp)
+
+[four-in-a-row-classic.store.604921715.screen-9](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-9) Statistics by level
 
 ## Game history
 
-![Full game history of another member](../../docs/ui-inspo/chess-com-game-history-1.png)
+![Finished games in this space](../../docs/competitive-intelligence/images/ours-c0753139a348c52b.webp)
+
+[ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory) Finished games in this space
+
+![Match list on the profile](../../docs/competitive-intelligence/images/ours-d138fdbd80cf56ca.webp)
+
+[ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches) Match list on the profile
+
+![Full game history of another member](../../docs/competitive-intelligence/images/chess-com-20847449a449de75.webp)
 
 [chess-com.owner.game-history-1](rivals/CHESS_COM.md#chess-comownergame-history-1) Full game history of another member
 
+![NYT Crossplay: Word Games, store screenshot 7](../../docs/competitive-intelligence/images/nyt-crossplay-119076661957bf0c.webp)
+
+[nyt-crossplay.store.6615086509.screen-7](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-7) NYT Crossplay: Word Games, store screenshot 7
+
+![Turn history on a phone](../../docs/competitive-intelligence/images/scrabble-go-9ed0954dbef1c2f4.webp)
+
+[scrabble-go.web-finish-phone.history](rivals/SCRABBLE_GO.md#scrabble-goweb-finish-phonehistory) Turn history on a phone
+
+![Match history of a guest](../../docs/competitive-intelligence/images/papergames-86b53d121236bcd4.webp)
+
+[papergames.friend-recovery-desktop.history](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktophistory) Match history of a guest
+
 ## Friends and people
 
-![Play a Friend hub](../../docs/ui-inspo/chess-com-game-session-play-friend-1.png)
+![Log of what happened in the space](../../docs/competitive-intelligence/images/ours-f2f3832b9a687ec2.webp)
+
+[ours.finished-games-desktop.space-activity](OURS.md#oursfinished-games-desktopspace-activity) Log of what happened in the space
+
+![Discover tab while another guest hosts a space](../../docs/competitive-intelligence/images/ours-f326a85803c10f16.webp)
+
+[ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list) Discover tab while another guest hosts a space
+
+![Discover tab](../../docs/competitive-intelligence/images/ours-44958e12f923d72e.webp)
+
+[ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover) Discover tab
+
+![Search tab](../../docs/competitive-intelligence/images/ours-4a72c5f76831b6a0.webp)
+
+[ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people) Search tab
+
+![Friends page for a guest](../../docs/competitive-intelligence/images/ours-f1b5d019b766e731.webp)
+
+[ours.returning-guest-desktop.friends](OURS.md#oursreturning-guest-desktopfriends) Friends page for a guest
+
+![Play a Friend hub](../../docs/competitive-intelligence/images/chess-com-edb0474153ad2cfe.webp)
 
 [chess-com.owner.game-session-play-friend-1](rivals/CHESS_COM.md#chess-comownergame-session-play-friend-1) Play a Friend hub
 
-![Leaderboard](../../docs/competitive-intelligence/images/lidraughts-693bdb077ffa540b.webp)
+![Friends panel for a guest](../../docs/competitive-intelligence/images/crazygames-acfc128bced1389c.webp)
 
-[lidraughts.leaderboard.leaderboard](rivals/LIDRAUGHTS.md#lidraughtsleaderboardleaderboard) Leaderboard
+[crazygames.friends-desktop.friends](rivals/CRAZYGAMES.md#crazygamesfriends-desktopfriends) Friends panel for a guest
 
-![Leaderboard](../../docs/competitive-intelligence/images/playstrategy-dda41c7598636dcd.webp)
+![Friends online with Join buttons](../../docs/competitive-intelligence/images/crazygames-dd1c4b1711b61ef6.webp)
 
-[playstrategy.leaderboard.leaderboard](rivals/PLAYSTRATEGY.md#playstrategyleaderboardleaderboard) Leaderboard
+[crazygames.store.1636658567.screen-6](rivals/CRAZYGAMES.md#crazygamesstore1636658567screen-6) Friends online with Join buttons
 
-Withheld: [battleship-game-org.play-friend-desktop.friend](rivals/BATTLESHIP_GAME_ORG.md#battleship-game-orgplay-friend-desktopfriend), [battleships-io.daily-desktop.friend](rivals/BATTLESHIPS_IO.md#battleships-iodaily-desktopfriend), [crazygames.friends-desktop.friends](rivals/CRAZYGAMES.md#crazygamesfriends-desktopfriends), [plato.games.leaderboard](rivals/PLATO.md#platogamesleaderboard), [playing-cards-io.room-two-players.participants](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersparticipants)
+![Discord - Talk, Play, Hang Out, store screenshot 1](../../docs/competitive-intelligence/images/discord-activities-60d5c81d442b0ad2.webp)
+
+[discord-activities.store.985746746.screen-1](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-1) Discord - Talk, Play, Hang Out, store screenshot 1
+
+![Discord - Talk, Play, Hang Out, store screenshot 3](../../docs/competitive-intelligence/images/discord-activities-7eed94e2229f8ca0.webp)
+
+[discord-activities.store.985746746.screen-3](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-3) Discord - Talk, Play, Hang Out, store screenshot 3
+
+![Discord - Talk, Play, Hang Out, store screenshot 4](../../docs/competitive-intelligence/images/discord-activities-5ab3db21e3244d44.webp)
+
+[discord-activities.store.985746746.screen-4](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-4) Discord - Talk, Play, Hang Out, store screenshot 4
+
+![Clubs page](../../docs/competitive-intelligence/images/geoguessr-bd7dc18462ab4f18.webp)
+
+[geoguessr.plans.clubs](rivals/GEOGUESSR.md#geoguessrplansclubs) Clubs page
+
+![NYT Games: Wordle & Crossword, store screenshot 7](../../docs/competitive-intelligence/images/nyt-games-d324f7ea3633c860.webp)
+
+[nyt-games.store.307569751.screen-7](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-7) NYT Games: Wordle & Crossword, store screenshot 7
+
+![Leaderboard](../../docs/competitive-intelligence/images/plato-a86f65dd6022d614.webp)
+
+[plato.games.leaderboard](rivals/PLATO.md#platogamesleaderboard) Leaderboard
+
+![Plato: Fun Multiplayer Games, store screenshot 4](../../docs/competitive-intelligence/images/plato-ace77627e13a979f.webp)
+
+[plato.store.1054747306.screen-4](rivals/PLATO.md#platostore1054747306screen-4) Plato: Fun Multiplayer Games, store screenshot 4
+
+![Chat tools](../../docs/competitive-intelligence/images/playok-945f3e82bce0c9b2.webp)
+
+[playok.private-table-phone.chat-tools](rivals/PLAYOK.md#playokprivate-table-phonechat-tools) Chat tools
+
+![Scrabble® GO – Fun with Words!, store screenshot 3](../../docs/competitive-intelligence/images/scrabble-go-d8c67e56bbcec7ba.webp)
+
+[scrabble-go.store.1215933788.screen-3](rivals/SCRABBLE_GO.md#scrabble-gostore1215933788screen-3) Scrabble® GO – Fun with Words!, store screenshot 3
+
+![Invite step](../../docs/competitive-intelligence/images/scrabble-go-a35a731b6694c6f4.webp)
+
+[scrabble-go.web-friend-desktop.friend-invite](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-invite) Invite step
+
+![Challenge link](../../docs/competitive-intelligence/images/scrabble-go-f8b5bc1f4730bb70.webp)
+
+[scrabble-go.web-friend-desktop.friend-link](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-link) Challenge link
+
+![Host must accept again](../../docs/competitive-intelligence/images/scrabble-go-c1f57a6ca73bcd9f.webp)
+
+[scrabble-go.web-friend-desktop.host-accepts](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktophost-accepts) Host must accept again
+
+![Wordfeud - Word Game, store screenshot 4](../../docs/competitive-intelligence/images/wordfeud-41fe7a9a9e69fad6.webp)
+
+[wordfeud.store.428312806.screen-4](rivals/WORDFEUD.md#wordfeudstore428312806screen-4) Wordfeud - Word Game, store screenshot 4
+
+![Friends page of a guest](../../docs/competitive-intelligence/images/papergames-07eaa3dc4d9bb020.webp)
+
+[papergames.friend-recovery-desktop.friends](rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopfriends) Friends page of a guest
 
 ## Shared room
 
@@ -1032,105 +2544,343 @@ Withheld: [battleship-game-org.play-friend-desktop.friend](rivals/BATTLESHIP_GAM
 
 [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel) Invite panel
 
-Withheld: [colonist.guest-desktop.join](rivals/COLONIST.md#colonistguest-desktopjoin), [colonist.guest-desktop.rooms](rivals/COLONIST.md#colonistguest-desktoprooms), [curve-fever.bot-match-desktop.add-slot](rivals/CURVE_FEVER.md#curve-feverbot-match-desktopadd-slot), [curve-fever.bot-match-desktop.match](rivals/CURVE_FEVER.md#curve-feverbot-match-desktopmatch), [curve-fever.bots-desktop.bots](rivals/CURVE_FEVER.md#curve-feverbots-desktopbots), [curve-fever.invite-desktop.invite](rivals/CURVE_FEVER.md#curve-feverinvite-desktopinvite), [curve-fever.private-room-desktop.lobby](rivals/CURVE_FEVER.md#curve-feverprivate-room-desktoplobby), [mitxela-pong.match-desktop.invite](rivals/MITXELA_PONG.md#mitxela-pongmatch-desktopinvite), [netgames.party-on-phones.guest-lobby](rivals/NETGAMES.md#netgamesparty-on-phonesguest-lobby), [netgames.party-on-phones.join-code](rivals/NETGAMES.md#netgamesparty-on-phonesjoin-code), [netgames.party-on-phones.lobby](rivals/NETGAMES.md#netgamesparty-on-phoneslobby), [netgames.party-on-phones.name](rivals/NETGAMES.md#netgamesparty-on-phonesname), [papergames.friend-connect-four.join](rivals/PAPERGAMES.md#papergamesfriend-connect-fourjoin), [papergames.friend-connect-four.share](rivals/PAPERGAMES.md#papergamesfriend-connect-fourshare), [playing-cards-io.phone-join.splash](rivals/PLAYING_CARDS_IO.md#playing-cards-iophone-joinsplash), [playing-cards-io.room-two-players.splash](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playerssplash), [playok.guest-hearts-phone.table](rivals/PLAYOK.md#playokguest-hearts-phonetable), [skribbl.phone-room.lobby](rivals/SKRIBBL.md#skribblphone-roomlobby), [skribbl.private-round.friend-lobby](rivals/SKRIBBL.md#skribblprivate-roundfriend-lobby), [skribbl.private-round.lobby](rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.reload-mid-game.rejoin](rivals/SKRIBBL.md#skribblreload-mid-gamerejoin), [tabletopia.catalog-desktop.solo-lobby](rivals/TABLETOPIA.md#tabletopiacatalog-desktopsolo-lobby)
+![People in the space during a game](../../docs/competitive-intelligence/images/ours-b954dc30f8f6940f.webp)
+
+[ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) People in the space during a game
+
+![Discord - Talk, Play, Hang Out, store screenshot 2](../../docs/competitive-intelligence/images/discord-activities-e53da8fa9817f3cf.webp)
+
+[discord-activities.store.985746746.screen-2](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-2) Discord - Talk, Play, Hang Out, store screenshot 2
+
+![Discord - Talk, Play, Hang Out, store screenshot 5](../../docs/competitive-intelligence/images/discord-activities-05e77075cd2b4f46.webp)
+
+[discord-activities.store.985746746.screen-5](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-5) Discord - Talk, Play, Hang Out, store screenshot 5
+
+![Discord - Talk, Play, Hang Out, store screenshot 6](../../docs/competitive-intelligence/images/discord-activities-499e776644f364e2.webp)
+
+[discord-activities.store.985746746.screen-6](rivals/DISCORD_ACTIVITIES.md#discord-activitiesstore985746746screen-6) Discord - Talk, Play, Hang Out, store screenshot 6
+
+![GeoGuessr, store screenshot 4](../../docs/competitive-intelligence/images/geoguessr-698ab6bffc26588e.webp)
+
+[geoguessr.store.1049876497.screen-4](rivals/GEOGUESSR.md#geoguessrstore1049876497screen-4) GeoGuessr, store screenshot 4
+
+![Phone new hearts table](../../docs/competitive-intelligence/images/playok-e77495618f83416d.webp)
+
+[playok.guest-hearts-phone.table](rivals/PLAYOK.md#playokguest-hearts-phonetable) Phone new hearts table
+
+![Table set to private](../../docs/competitive-intelligence/images/playok-65e271e9b4b8d61b.webp)
+
+[playok.private-table-phone.private](rivals/PLAYOK.md#playokprivate-table-phoneprivate) Table set to private
+
+![People at the table](../../docs/competitive-intelligence/images/playok-e419089eb8dc5d3b.webp)
+
+[playok.private-table-phone.users](rivals/PLAYOK.md#playokprivate-table-phoneusers) People at the table
+
+![Invite pressed](../../docs/competitive-intelligence/images/poki-8a3b04a8c3e2a177.webp)
+
+[poki.chess-friend-desktop.invite](rivals/POKI.md#pokichess-friend-desktopinvite) Invite pressed
+
+![After the podium](../../docs/competitive-intelligence/images/skribbl-54bdd4eba4b064a1.webp)
+
+[skribbl.full-game.after](rivals/SKRIBBL.md#skribblfull-gameafter) After the podium
+
+![Phone lobby](../../docs/competitive-intelligence/images/skribbl-d26aa3a9e4cee871.webp)
+
+[skribbl.phone-room.lobby](rivals/SKRIBBL.md#skribblphone-roomlobby) Phone lobby
+
+![Guest view of the lobby](../../docs/competitive-intelligence/images/skribbl-4c85fd812a554b23.webp)
+
+[skribbl.private-round.friend-lobby](rivals/SKRIBBL.md#skribblprivate-roundfriend-lobby) Guest view of the lobby
+
+![Host lobby with settings](../../docs/competitive-intelligence/images/skribbl-06804f369a27b768.webp)
+
+[skribbl.private-round.lobby](rivals/SKRIBBL.md#skribblprivate-roundlobby) Host lobby with settings
+
+![Rejoining the same room](../../docs/competitive-intelligence/images/skribbl-217fe21e281bc393.webp)
+
+[skribbl.reload-mid-game.rejoin](rivals/SKRIBBL.md#skribblreload-mid-gamerejoin) Rejoining the same room
+
+![Actions on another player](../../docs/competitive-intelligence/images/skribbl-1b8a00306548dd9d.webp)
+
+[skribbl.settings.player-actions](rivals/SKRIBBL.md#skribblsettingsplayer-actions) Actions on another player
+
+![Join by room identifier](../../docs/competitive-intelligence/images/colonist-0728caa4b2d95317.webp)
+
+[colonist.guest-desktop.join](rivals/COLONIST.md#colonistguest-desktopjoin) Join by room identifier
+
+![Open room list](../../docs/competitive-intelligence/images/colonist-176f9efcd304c830.webp)
+
+[colonist.guest-desktop.rooms](rivals/COLONIST.md#colonistguest-desktoprooms) Open room list
+
+![Invited player's first screen](../../docs/competitive-intelligence/images/papergames-d6ad21ae19a14826.webp)
+
+[papergames.friend-connect-four.join](rivals/PAPERGAMES.md#papergamesfriend-connect-fourjoin) Invited player's first screen
+
+![Friend link and QR code](../../docs/competitive-intelligence/images/papergames-f3158b160fc7f9d0.webp)
+
+[papergames.friend-connect-four.share](rivals/PAPERGAMES.md#papergamesfriend-connect-fourshare) Friend link and QR code
 
 ## Watching
 
-![Live TV](../../docs/competitive-intelligence/images/lidraughts-1ee850ee91318141.webp)
+![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-616f8facc2fe8750.webp)
 
-[lidraughts.watch-tv.tv](rivals/LIDRAUGHTS.md#lidraughtswatch-tvtv) Live TV
+[ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) The end as the watcher sees it
 
-![Live TV](../../docs/competitive-intelligence/images/playstrategy-fa87ee5ce0f983c5.webp)
+![A third guest arrives during the game](../../docs/competitive-intelligence/images/ours-3949e5c2c98ad0af.webp)
 
-[playstrategy.watch-tv.tv](rivals/PLAYSTRATEGY.md#playstrategywatch-tvtv) Live TV
+[ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching) A third guest arrives during the game
 
-Withheld: [powerline.spectate-desktop.watching](rivals/POWERLINE.md#powerlinespectate-desktopwatching), [powerline.spectate-desktop.watching-later](rivals/POWERLINE.md#powerlinespectate-desktopwatching-later), [powerline.spectate-phone.watching](rivals/POWERLINE.md#powerlinespectate-phonewatching)
+![Lichess, store screenshot 3](../../docs/competitive-intelligence/images/lichess-bcc318abc83a1ede.webp)
+
+[lichess.store.1662361230.screen-3](rivals/LICHESS.md#lichessstore1662361230screen-3) Lichess, store screenshot 3
+
+![Lichess, store screenshot 4](../../docs/competitive-intelligence/images/lichess-a2ccb9d8d1cd3ed3.webp)
+
+[lichess.store.1662361230.screen-4](rivals/LICHESS.md#lichessstore1662361230screen-4) Lichess, store screenshot 4
+
+![Watching a public table](../../docs/competitive-intelligence/images/playok-1b29328e19678b79.webp)
+
+[playok.watch-phone.table](rivals/PLAYOK.md#playokwatch-phonetable) Watching a public table
+
+![Games open for watching](../../docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp)
+
+[colonist.spectate-list.list](rivals/COLONIST.md#colonistspectate-listlist) Games open for watching
+
+![A third guest watches live](../../docs/competitive-intelligence/images/papergames-fe536fa39429dd55.webp)
+
+[papergames.spectate-desktop.live](rivals/PAPERGAMES.md#papergamesspectate-desktoplive) A third guest watches live
 
 ## Tournament
 
-![Tournament timeline](../../docs/competitive-intelligence/images/lidraughts-40fd8089f9dec39c.webp)
+![Tournament setup](../../docs/competitive-intelligence/images/ours-225b911b527201a2.webp)
 
-[lidraughts.tournaments.schedule](rivals/LIDRAUGHTS.md#lidraughtstournamentsschedule) Tournament timeline
+[ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate) Tournament setup
 
-![Tournament timeline](../../docs/competitive-intelligence/images/playstrategy-5e7131e8c75c6d7e.webp)
+![Tournament reached again through the history](../../docs/competitive-intelligence/images/ours-7db07f8c6893d371.webp)
 
-[playstrategy.tournaments.schedule](rivals/PLAYSTRATEGY.md#playstrategytournamentsschedule) Tournament timeline
+[ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings) Tournament reached again through the history
 
-![Correspondence leagues](../../docs/competitive-intelligence/images/woogles-c55e659f5ddb6eee.webp)
+![Invitation to register, seen by the friend](../../docs/competitive-intelligence/images/ours-75c8d6783aece5b4.webp)
 
-[woogles.sections-desktop.leagues](rivals/WOOGLES.md#wooglessections-desktopleagues) Correspondence leagues
+[ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin) Invitation to register, seen by the friend
 
-![Tournament list](../../docs/competitive-intelligence/images/woogles-ff471104347339cc.webp)
+![Tournament under way, seen by the host](../../docs/competitive-intelligence/images/ours-e82fce304c289ef2.webp)
 
-[woogles.sections-desktop.tournaments](rivals/WOOGLES.md#wooglessections-desktoptournaments) Tournament list
+[ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings) Tournament under way, seen by the host
 
-Withheld: [board-game-arena.tournaments.list](rivals/BOARD_GAME_ARENA.md#board-game-arenatournamentslist), [papergames.surfaces.tournament](rivals/PAPERGAMES.md#papergamessurfacestournament)
+![Tournament list](../../docs/competitive-intelligence/images/board-game-arena-a47e1b58a8da4178.webp)
+
+[board-game-arena.tournaments.list](rivals/BOARD_GAME_ARENA.md#board-game-arenatournamentslist) Tournament list
+
+![Tournaments page](../../docs/competitive-intelligence/images/playok-e2c203d4299c344f.webp)
+
+[playok.site-pages.tournaments](rivals/PLAYOK.md#playoksite-pagestournaments) Tournaments page
+
+![Tournament quarterfinal](../../docs/competitive-intelligence/images/sea-battle-2-89ad67615974c51e.webp)
+
+[sea-battle-2.store.913173849.screen-6](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-6) Tournament quarterfinal
+
+![Championship page](../../docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp)
+
+[colonist.spectate-list.championship](rivals/COLONIST.md#colonistspectate-listchampionship) Championship page
+
+![Tournament creation](../../docs/competitive-intelligence/images/papergames-8eb411e487fb28d7.webp)
+
+[papergames.surfaces.tournament](rivals/PAPERGAMES.md#papergamessurfacestournament) Tournament creation
 
 ## Learning
+
+![First Battleship lesson](../../docs/competitive-intelligence/images/ours-71a2bf35cafcf7f7.webp)
+
+[ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson) First Battleship lesson
+
+![First chess lesson](../../docs/competitive-intelligence/images/ours-b4f59774cd430acc.webp)
+
+[ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) First chess lesson
+
+![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-a66420693102a08f.webp)
+
+[ours.learn-connect-four-desktop.first-lesson](OURS.md#ourslearn-connect-four-desktopfirst-lesson) First Connect Four lesson
+
+![Lesson complete](../../docs/competitive-intelligence/images/ours-08ca4e1be9a623a5.webp)
+
+[ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete) Lesson complete
+
+![First Hearts lesson](../../docs/competitive-intelligence/images/ours-1234e892ade1d213.webp)
+
+[ours.learn-hearts-desktop.first-lesson](OURS.md#ourslearn-hearts-desktopfirst-lesson) First Hearts lesson
+
+![First Light Cycles lesson](../../docs/competitive-intelligence/images/ours-9f35db187efe4586.webp)
+
+[ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson) First Light Cycles lesson
+
+![First Numberlink lesson](../../docs/competitive-intelligence/images/ours-d43fd4e48c270235.webp)
+
+[ours.learn-numberlink-desktop.first-lesson](OURS.md#ourslearn-numberlink-desktopfirst-lesson) First Numberlink lesson
+
+![First Pong lesson](../../docs/competitive-intelligence/images/ours-150b38dcc5d90789.webp)
+
+[ours.learn-pong-desktop.first-lesson](OURS.md#ourslearn-pong-desktopfirst-lesson) First Pong lesson
+
+![First Quoridor lesson](../../docs/competitive-intelligence/images/ours-a01679eb79686d75.webp)
+
+[ours.learn-quoridor-desktop.first-lesson](OURS.md#ourslearn-quoridor-desktopfirst-lesson) First Quoridor lesson
 
 ![How to play Quoridor](../../docs/competitive-intelligence/images/ours-c7822c71501f98fa.webp)
 
 [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) How to play Quoridor
 
-![Learn path on a phone, scrolled to an advanced section](../../docs/ui-inspo/chess-com-learn-1.png)
+![First Sokoban lesson](../../docs/competitive-intelligence/images/ours-b58d9d7099bcdb5c.webp)
+
+[ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson) First Sokoban lesson
+
+![First Word Tiles lesson](../../docs/competitive-intelligence/images/ours-e0a6ef28f9dcea66.webp)
+
+[ours.learn-word-tiles-desktop.first-lesson](OURS.md#ourslearn-word-tiles-desktopfirst-lesson) First Word Tiles lesson
+
+![Learn pressed without account](../../docs/competitive-intelligence/images/board-game-arena-d687fa7a51eba9d4.webp)
+
+[board-game-arena.play-wall.learn](rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-walllearn) Learn pressed without account
+
+![Learn path on a phone, scrolled to an advanced section](../../docs/competitive-intelligence/images/chess-com-ebffb697a3416649.webp)
 
 [chess-com.owner.learn-1](rivals/CHESS_COM.md#chess-comownerlearn-1) Learn path on a phone, scrolled to an advanced section
 
-![Learn path at its first lesson](../../docs/ui-inspo/chess-com-learn-2.png)
+![Learn path at its first lesson](../../docs/competitive-intelligence/images/chess-com-83bc802d17313de1.webp)
 
 [chess-com.owner.learn-2](rivals/CHESS_COM.md#chess-comownerlearn-2) Learn path at its first lesson
 
-![Learn path where the Beginner section starts](../../docs/ui-inspo/chess-com-learn-3.png)
+![Learn path where the Beginner section starts](../../docs/competitive-intelligence/images/chess-com-13a7d5ed910efdfe.webp)
 
 [chess-com.owner.learn-3](rivals/CHESS_COM.md#chess-comownerlearn-3) Learn path where the Beginner section starts
 
-![Learn path where the Intermediate section starts](../../docs/ui-inspo/chess-com-learn-4.png)
+![Learn path where the Intermediate section starts](../../docs/competitive-intelligence/images/chess-com-9e66a1ec5f7661b0.webp)
 
 [chess-com.owner.learn-4](rivals/CHESS_COM.md#chess-comownerlearn-4) Learn path where the Intermediate section starts
 
-![Learn path where the Advanced section starts](../../docs/ui-inspo/chess-com-learn-5.png)
+![Learn path where the Advanced section starts](../../docs/competitive-intelligence/images/chess-com-10dc89e28a27f85f.webp)
 
 [chess-com.owner.learn-5](rivals/CHESS_COM.md#chess-comownerlearn-5) Learn path where the Advanced section starts
 
-![Top end of the learn path](../../docs/ui-inspo/chess-com-learn-6.png)
+![Top end of the learn path](../../docs/competitive-intelligence/images/chess-com-855abe6ecabda1ed.webp)
 
 [chess-com.owner.learn-6](rivals/CHESS_COM.md#chess-comownerlearn-6) Top end of the learn path
 
-![Lesson opening with a demonstrated idea](../../docs/ui-inspo/chess-com-lesson-1.png)
+![Lesson opening with a demonstrated idea](../../docs/competitive-intelligence/images/chess-com-2cb07e46da9592ab.webp)
 
 [chess-com.owner.lesson-1](rivals/CHESS_COM.md#chess-comownerlesson-1) Lesson opening with a demonstrated idea
 
-![First lesson challenge answered correctly](../../docs/ui-inspo/chess-com-lesson-2.png)
+![First lesson challenge answered correctly](../../docs/competitive-intelligence/images/chess-com-e554f8d9919c2b5f.webp)
 
 [chess-com.owner.lesson-2](rivals/CHESS_COM.md#chess-comownerlesson-2) First lesson challenge answered correctly
 
-![Third lesson challenge answered correctly](../../docs/ui-inspo/chess-com-lesson-3.png)
+![Third lesson challenge answered correctly](../../docs/competitive-intelligence/images/chess-com-354cf0883e047e30.webp)
 
 [chess-com.owner.lesson-3](rivals/CHESS_COM.md#chess-comownerlesson-3) Third lesson challenge answered correctly
 
-![League commitment terms](../../docs/competitive-intelligence/images/woogles-98bc9e9347d51a1c.webp)
+![Chess.com - Play and Learn, store screenshot 4](../../docs/competitive-intelligence/images/chess-com-d0aa87f1014a3656.webp)
 
-[woogles.sections-desktop.leagues-faq](rivals/WOOGLES.md#wooglessections-desktopleagues-faq) League commitment terms
+[chess-com.store.329218549.screen-4](rivals/CHESS_COM.md#chess-comstore329218549screen-4) Chess.com - Play and Learn, store screenshot 4
 
-Withheld: [board-game-arena.play-wall.learn](rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-walllearn)
+![GeoGuessr, store screenshot 5](../../docs/competitive-intelligence/images/geoguessr-834907e3e0bf96d9.webp)
+
+[geoguessr.store.1049876497.screen-5](rivals/GEOGUESSR.md#geoguessrstore1049876497screen-5) GeoGuessr, store screenshot 5
+
+![Lichess, store screenshot 5](../../docs/competitive-intelligence/images/lichess-77f057eb76dca230.webp)
+
+[lichess.store.1662361230.screen-5](rivals/LICHESS.md#lichessstore1662361230screen-5) Lichess, store screenshot 5
+
+![Learn tab](../../docs/competitive-intelligence/images/poki-1eb93621bea169ec.webp)
+
+[poki.chess-modes-desktop.learn](rivals/POKI.md#pokichess-modes-desktoplearn) Learn tab
+
+![Daily challenge rules](../../docs/competitive-intelligence/images/scrabble-go-061475a05ae33ce4.webp)
+
+[scrabble-go.web-daily-desktop.daily-rules](rivals/SCRABBLE_GO.md#scrabble-goweb-daily-desktopdaily-rules) Daily challenge rules
+
+![Word Summit rules](../../docs/competitive-intelligence/images/scrabble-go-f11d1f221d26423f.webp)
+
+[scrabble-go.web-summit-desktop.summit-rules](rivals/SCRABBLE_GO.md#scrabble-goweb-summit-desktopsummit-rules) Word Summit rules
+
+![Lesson about the pieces](../../docs/competitive-intelligence/images/dr-wolf-03694e01b7c8c407.webp)
+
+[dr-wolf.store.1353041020.screen-2](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-2) Lesson about the pieces
+
+![Lesson map](../../docs/competitive-intelligence/images/dr-wolf-7911974926ccdbfb.webp)
+
+[dr-wolf.store.1353041020.screen-3](rivals/DR_WOLF.md#dr-wolfstore1353041020screen-3) Lesson map
+
+![Tutorial offer](../../docs/competitive-intelligence/images/fleet-battle-56edb061e0830c63.webp)
+
+[fleet-battle.first-visit-desktop.offer](rivals/FLEET_BATTLE.md#fleet-battlefirst-visit-desktopoffer) Tutorial offer
+
+![Tutorial step one](../../docs/competitive-intelligence/images/fleet-battle-17a9531cbb96d1a6.webp)
+
+[fleet-battle.first-visit-desktop.tutorial](rivals/FLEET_BATTLE.md#fleet-battlefirst-visit-desktoptutorial) Tutorial step one
 
 ## Rules and guides
 
-![Official screenshot gallery](../../docs/competitive-intelligence/images/armagetron-6b69c6ba4f08a7df.webp)
+![Written rule behind a lesson](../../docs/competitive-intelligence/images/ours-1ec5d6b6c5b96e7d.webp)
 
-[armagetron.screenshots-desktop.gallery](rivals/ARMAGETRON.md#armagetronscreenshots-desktopgallery) Official screenshot gallery
+[ours.learn-connect-four-desktop.how-it-works](OURS.md#ourslearn-connect-four-desktophow-it-works) Written rule behind a lesson
 
-![Variant rules page](../../docs/competitive-intelligence/images/pychess-c482c879e9418c2d.webp)
+![Current help page](../../docs/competitive-intelligence/images/board-game-arena-f5ff39877ff9c305.webp)
 
-[pychess.variants.guide](rivals/PYCHESS.md#pychessvariantsguide) Variant rules page
+[board-game-arena.help.faq](rivals/BOARD_GAME_ARENA.md#board-game-arenahelpfaq) Current help page
 
-![Keyboard shortcuts](../../docs/competitive-intelligence/images/woogles-12ab7d3f3184328b.webp)
+![Hearts rules](../../docs/competitive-intelligence/images/cardgames-io-2b2ae1bf0cf42b98.webp)
 
-[woogles.analysis-desktop.analysis-keys](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-keys) Keyboard shortcuts
+[cardgames-io.rules-desktop.rules](rivals/CARDGAMES_IO.md#cardgames-iorules-desktoprules) Hearts rules
 
-Withheld: [connect-four-solver.about-desktop.about](rivals/CONNECT_FOUR_SOLVER.md#connect-four-solverabout-desktopabout), [curve-fever.phone-anyway.board](rivals/CURVE_FEVER.md#curve-feverphone-anywayboard), [curve-fever.practice-desktop.intro](rivals/CURVE_FEVER.md#curve-feverpractice-desktopintro), [hearts-247.bots-desktop.instructions](rivals/HEARTS_247.md#hearts-247bots-desktopinstructions), [internet-scrabble-club.first-visit.help](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubfirst-visithelp), [lexulous.first-visit.resources](rivals/LEXULOUS.md#lexulousfirst-visitresources), [sokoban-online.help-build-desktop.scoring](rivals/SOKOBAN_ONLINE.md#sokoban-onlinehelp-build-desktopscoring)
+![Rules cards](../../docs/competitive-intelligence/images/crazygames-8446d0c301de399e.webp)
+
+[crazygames.chess-menu-desktop.rules](rivals/CRAZYGAMES.md#crazygameschess-menu-desktoprules) Rules cards
+
+![Accessibility page](../../docs/competitive-intelligence/images/discord-activities-2f744f7375ff8a81.webp)
+
+[discord-activities.site.accessibility](rivals/DISCORD_ACTIVITIES.md#discord-activitiessiteaccessibility) Accessibility page
+
+![Questions and answers](../../docs/competitive-intelligence/images/geoguessr-d2587982250f3955.webp)
+
+[geoguessr.plans.faq](rivals/GEOGUESSR.md#geoguessrplansfaq) Questions and answers
+
+![NYT Crossplay: Word Games, store screenshot 6](../../docs/competitive-intelligence/images/nyt-crossplay-e55fdbb5a5b1e771.webp)
+
+[nyt-crossplay.store.6615086509.screen-6](rivals/NYT_CROSSPLAY.md#nyt-crossplaystore6615086509screen-6) NYT Crossplay: Word Games, store screenshot 6
+
+![chess guide desktop](../../docs/competitive-intelligence/images/plato-456dbe9bb8c6a629.webp)
+
+[plato.owner.chess-guide-desktop](rivals/PLATO.md#platoownerchess-guide-desktop) chess guide desktop
+
+![chess guide mobile](../../docs/competitive-intelligence/images/plato-c6b95c96651ff8fb.webp)
+
+[plato.owner.chess-guide-mobile](rivals/PLATO.md#platoownerchess-guide-mobile) chess guide mobile
+
+![Dictionary answer](../../docs/competitive-intelligence/images/scrabble-go-9ff78a8bbce28b6f.webp)
+
+[scrabble-go.web-dictionary-desktop.dictionary](rivals/SCRABBLE_GO.md#scrabble-goweb-dictionary-desktopdictionary) Dictionary answer
+
+![About, news and how to play](../../docs/competitive-intelligence/images/skribbl-63f356d0e8e01d23.webp)
+
+[skribbl.landing-lower.about](rivals/SKRIBBL.md#skribbllanding-lowerabout) About, news and how to play
+
+![Questions and answers](../../docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp)
+
+[colonist.more.faq](rivals/COLONIST.md#colonistmorefaq) Questions and answers
+
+![Rules page](../../docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp)
+
+[colonist.more.rules](rivals/COLONIST.md#colonistmorerules) Rules page
+
+![How to play](../../docs/competitive-intelligence/images/fleet-battle-fd3ec2f5d212a620.webp)
+
+[fleet-battle.site-desktop.rules](rivals/FLEET_BATTLE.md#fleet-battlesite-desktoprules) How to play
 
 ## Settings
+
+![Settings on a phone](../../docs/competitive-intelligence/images/ours-456728ad569aa4ab.webp)
+
+[ours.returning-guest-phone.settings](OURS.md#oursreturning-guest-phonesettings) Settings on a phone
 
 ![Chess board settings](../../docs/competitive-intelligence/images/ours-ce80e6252ae6d531.webp)
 
@@ -1144,75 +2894,159 @@ Withheld: [connect-four-solver.about-desktop.about](rivals/CONNECT_FOUR_SOLVER.m
 
 [ours.settings-desktop.settings](OURS.md#ourssettings-desktopsettings) Settings before any change
 
-![Choosing the guide character](../../docs/ui-inspo/chess-com-play-coach-choose-coach-1.png)
+![Chess options](../../docs/competitive-intelligence/images/cardgames-io-310ef0fc5aea9166.webp)
+
+[cardgames-io.chess-opponents.options](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions) Chess options
+
+![Options panel](../../docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp)
+
+[cardgames-io.hearts-panels.options](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions) Options panel
+
+![Opponent editor](../../docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp)
+
+[cardgames-io.opponents-desktop.editor](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor) Opponent editor
+
+![Choosing the guide character](../../docs/competitive-intelligence/images/chess-com-11dd6085f7e6f114.webp)
 
 [chess-com.owner.play-guide-choose-guide-1](rivals/CHESS_COM.md#chess-comownerplay-guide-choose-guide-1) Choosing the guide character
 
-![Board themes](../../docs/competitive-intelligence/images/lidraughts-bb946dc88bb5abed.webp)
+![Pieces and boards](../../docs/competitive-intelligence/images/crazygames-d2915f468c8f5cf2.webp)
 
-[lidraughts.preferences.board-themes](rivals/LIDRAUGHTS.md#lidraughtspreferencesboard-themes) Board themes
+[crazygames.chess-menu-desktop.design](rivals/CRAZYGAMES.md#crazygameschess-menu-desktopdesign) Pieces and boards
 
-![Dark background](../../docs/competitive-intelligence/images/lidraughts-02b8d528195d1be1.webp)
+![The page turned dark](../../docs/competitive-intelligence/images/playok-52336ca8fb56fcdd.webp)
 
-[lidraughts.preferences.dark](rivals/LIDRAUGHTS.md#lidraughtspreferencesdark) Dark background
+[playok.table-look-phone.dark](rivals/PLAYOK.md#playoktable-look-phonedark) The page turned dark
 
-![Settings menu](../../docs/competitive-intelligence/images/lidraughts-80001cf10974b95f.webp)
+![Table options with the light page](../../docs/competitive-intelligence/images/playok-d1692250906f91c2.webp)
 
-[lidraughts.preferences.menu](rivals/LIDRAUGHTS.md#lidraughtspreferencesmenu) Settings menu
+[playok.table-look-phone.light](rivals/PLAYOK.md#playoktable-look-phonelight) Table options with the light page
 
-![Board theme picker](../../docs/competitive-intelligence/images/playstrategy-0b1f190fc73ba885.webp)
+![Settings tab](../../docs/competitive-intelligence/images/poki-697b3a9d3a254181.webp)
 
-[playstrategy.preferences.board-themes](rivals/PLAYSTRATEGY.md#playstrategypreferencesboard-themes) Board theme picker
+[poki.chess-modes-desktop.settings](rivals/POKI.md#pokichess-modes-desktopsettings) Settings tab
 
-![Dark background](../../docs/competitive-intelligence/images/playstrategy-78601d16be1cf113.webp)
+![Appearance tab](../../docs/competitive-intelligence/images/poki-786999250a7f651a.webp)
 
-[playstrategy.preferences.dark](rivals/PLAYSTRATEGY.md#playstrategypreferencesdark) Dark background
+[poki.chess-modes-desktop.themes](rivals/POKI.md#pokichess-modes-desktopthemes) Appearance tab
 
-![Settings menu](../../docs/competitive-intelligence/images/playstrategy-d96350bf7d31e402.webp)
+![Dark appearance](../../docs/competitive-intelligence/images/scrabble-go-f0c14d13f4e68e91.webp)
 
-[playstrategy.preferences.menu](rivals/PLAYSTRATEGY.md#playstrategypreferencesmenu) Settings menu
+[scrabble-go.web-dark-desktop.dark-landing](rivals/SCRABBLE_GO.md#scrabble-goweb-dark-desktopdark-landing) Dark appearance
 
-![Sound settings](../../docs/competitive-intelligence/images/playstrategy-ef1ea616ac78527d.webp)
+![Settings dialog](../../docs/competitive-intelligence/images/skribbl-9cc1ac793cd6818d.webp)
 
-[playstrategy.preferences.sound](rivals/PLAYSTRATEGY.md#playstrategypreferencessound) Sound settings
+[skribbl.settings.dialog](rivals/SKRIBBL.md#skribblsettingsdialog) Settings dialog
 
-![Display menu](../../docs/competitive-intelligence/images/puzz-link-f102ffe25d876403.webp)
+![Options](../../docs/competitive-intelligence/images/chess-optime-57c24e85423172d1.webp)
 
-[puzz-link.menus-desktop.display-menu](rivals/PUZZ_LINK.md#puzz-linkmenus-desktopdisplay-menu) Display menu
+[chess-optime.store.311395856.screen-5](rivals/CHESS_OPTIME.md#chess-optimestore311395856screen-5) Options
 
-![Setting menu](../../docs/competitive-intelligence/images/puzz-link-5cb693a88592aaa0.webp)
+![Audio and graphics options](../../docs/competitive-intelligence/images/fleet-battle-fa0ceeff22505630.webp)
 
-[puzz-link.menus-desktop.setting-menu](rivals/PUZZ_LINK.md#puzz-linkmenus-desktopsetting-menu) Setting menu
+[fleet-battle.options-desktop.audio](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopaudio) Audio and graphics options
 
-![Background choice](../../docs/competitive-intelligence/images/pychess-ba8b9522160905c4.webp)
+![Chat options](../../docs/competitive-intelligence/images/fleet-battle-66959c1b1ed7ef16.webp)
 
-[pychess.preferences.background](rivals/PYCHESS.md#pychesspreferencesbackground) Background choice
+[fleet-battle.options-desktop.chat](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopchat) Chat options
 
-![Board settings](../../docs/competitive-intelligence/images/pychess-d6f4cacd9440df30.webp)
+![More options](../../docs/competitive-intelligence/images/fleet-battle-61b53c028a94b8ce.webp)
 
-[pychess.preferences.board](rivals/PYCHESS.md#pychesspreferencesboard) Board settings
+[fleet-battle.options-desktop.more](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopmore) More options
 
-![Settings menu](../../docs/competitive-intelligence/images/pychess-741df84f1da06c63.webp)
+![Portrait picker](../../docs/competitive-intelligence/images/fleet-battle-a0ee4304ed59a4d3.webp)
 
-[pychess.preferences.menu](rivals/PYCHESS.md#pychesspreferencesmenu) Settings menu
+[fleet-battle.portrait-desktop.picker](rivals/FLEET_BATTLE.md#fleet-battleportrait-desktoppicker) Portrait picker
 
-![Analysis themes](../../docs/competitive-intelligence/images/woogles-eedd8bb5998515ae.webp)
+![Game options](../../docs/competitive-intelligence/images/fleet-battle-9999fc6954e6819c.webp)
 
-[woogles.analysis-desktop.analysis-palette](rivals/WOOGLES.md#wooglesanalysis-desktopanalysis-palette) Analysis themes
+[fleet-battle.store.904275738.screen-7](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-7) Game options
 
-Withheld: [cardgames-io.hearts-panels.options](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [internet-scrabble-club.connect.settings](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubconnectsettings), [ponggame-org.options-desktop.options](rivals/PONGGAME_ORG.md#ponggame-orgoptions-desktopoptions), [powerline.settings-desktop.settings](rivals/POWERLINE.md#powerlinesettings-desktopsettings), [sokoban-online.adventure-settings-desktop.settings](rivals/SOKOBAN_ONLINE.md#sokoban-onlineadventure-settings-desktopsettings)
+![Hearts - Card Game Classic, store screenshot 3](../../docs/competitive-intelligence/images/hearts-fiogonia-f7833931610554db.webp)
+
+[hearts-fiogonia.store.1357131935.screen-3](rivals/HEARTS_FIOGONIA.md#hearts-fiogoniastore1357131935screen-3) Hearts - Card Game Classic, store screenshot 3
+
+![Customise the table](../../docs/competitive-intelligence/images/real-chess-3d-cc7688e275cbfc9c.webp)
+
+[real-chess-3d.store.1351939098.screen-6](rivals/REAL_CHESS_3D.md#real-chess-3dstore1351939098screen-6) Customise the table
+
+![Options over a running game](../../docs/competitive-intelligence/images/papergames-83e0a58ec1d6e211.webp)
+
+[papergames.board-look-desktop.options](rivals/PAPERGAMES.md#papergamesboard-look-desktopoptions) Options over a running game
+
+![Dark mode](../../docs/competitive-intelligence/images/papergames-c4e0d6b3adc3cad8.webp)
+
+[papergames.settings-desktop.dark](rivals/PAPERGAMES.md#papergamessettings-desktopdark) Dark mode
+
+![Site settings](../../docs/competitive-intelligence/images/papergames-4be4c6063cd00dea.webp)
+
+[papergames.settings-desktop.settings](rivals/PAPERGAMES.md#papergamessettings-desktopsettings) Site settings
 
 ## Sign in
 
-![Sign-up form](../../docs/competitive-intelligence/images/woogles-760a4b02023771c5.webp)
+![Sign-in dialog](../../docs/competitive-intelligence/images/ours-4611281c1811aed1.webp)
 
-[woogles.sections-desktop.register](rivals/WOOGLES.md#wooglessections-desktopregister) Sign-up form
+[ours.returning-guest-desktop.sign-in](OURS.md#oursreturning-guest-desktopsign-in) Sign-in dialog
 
-![Settings for a guest](../../docs/competitive-intelligence/images/woogles-a15a92c5be24bab0.webp)
+![Start playing free](../../docs/competitive-intelligence/images/board-game-arena-34bac9d4022c9a04.webp)
 
-[woogles.sections-desktop.settings-guest](rivals/WOOGLES.md#wooglessections-desktopsettings-guest) Settings for a guest
+[board-game-arena.landing.start-free](rivals/BOARD_GAME_ARENA.md#board-game-arenalandingstart-free) Start playing free
 
-Withheld: [board-game-arena.landing.start-free](rivals/BOARD_GAME_ARENA.md#board-game-arenalandingstart-free), [board-game-arena.play-wall.play](rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-wallplay), [colonist.phone-entry.gate](rivals/COLONIST.md#colonistphone-entrygate), [internet-scrabble-club.connect.connect](rivals/INTERNET_SCRABBLE_CLUB.md#internet-scrabble-clubconnectconnect), [sokoban-online.help-build-desktop.build-gate](rivals/SOKOBAN_ONLINE.md#sokoban-onlinehelp-build-desktopbuild-gate), [trickster-cards.guest-gate-desktop.guest-details](rivals/TRICKSTER_CARDS.md#trickster-cardsguest-gate-desktopguest-details)
+![Play pressed without account](../../docs/competitive-intelligence/images/board-game-arena-92cbc759bf225438.webp)
+
+[board-game-arena.play-wall.play](rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-wallplay) Play pressed without account
+
+![Sign-in dialog](../../docs/competitive-intelligence/images/crazygames-7bd5812857377b22.webp)
+
+[crazygames.account-desktop.login](rivals/CRAZYGAMES.md#crazygamesaccount-desktoplogin) Sign-in dialog
+
+![Second visit](../../docs/competitive-intelligence/images/crazygames-ce9bee70236eff30.webp)
+
+[crazygames.chess-menu-desktop.welcome-back](rivals/CRAZYGAMES.md#crazygameschess-menu-desktopwelcome-back) Second visit
+
+![Sign in](../../docs/competitive-intelligence/images/discord-activities-7e10256a96a277db.webp)
+
+[discord-activities.site.login](rivals/DISCORD_ACTIVITIES.md#discord-activitiessitelogin) Sign in
+
+![Sign-up methods](../../docs/competitive-intelligence/images/geoguessr-8a158e75f71fb085.webp)
+
+[geoguessr.sign-up.signup](rivals/GEOGUESSR.md#geoguessrsign-upsignup) Sign-up methods
+
+![Log in unfolded on the game page](../../docs/competitive-intelligence/images/playok-857052001a92797a.webp)
+
+[playok.login-desktop.login](rivals/PLAYOK.md#playoklogin-desktoplogin) Log in unfolded on the game page
+
+![Account panel for a guest](../../docs/competitive-intelligence/images/poki-2a285de6e0ee6f28.webp)
+
+[poki.account-desktop.panel](rivals/POKI.md#pokiaccount-desktoppanel) Account panel for a guest
+
+![Second guest confirmation](../../docs/competitive-intelligence/images/scrabble-go-7cbb6c67d61af5d7.webp)
+
+[scrabble-go.web-computer-desktop.guest-confirm](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopguest-confirm) Second guest confirmation
+
+![Sign-in choice before a computer game](../../docs/competitive-intelligence/images/scrabble-go-5835ac86afc98789.webp)
+
+[scrabble-go.web-computer-desktop.sign-in-choice](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopsign-in-choice) Sign-in choice before a computer game
+
+![Invited person arrives](../../docs/competitive-intelligence/images/scrabble-go-58f9c2eb95a926f1.webp)
+
+[scrabble-go.web-friend-desktop.friend-arrives](rivals/SCRABBLE_GO.md#scrabble-goweb-friend-desktopfriend-arrives) Invited person arrives
+
+![Sign-in gate with guest option](../../docs/competitive-intelligence/images/colonist-c64b6098f57cb69b.webp)
+
+[colonist.phone-entry.gate](rivals/COLONIST.md#colonistphone-entrygate) Sign-in gate with guest option
+
+![Register or stay anonymous](../../docs/competitive-intelligence/images/fleet-battle-d09e56b5d8438d51.webp)
+
+[fleet-battle.first-visit-desktop.sign-in](rivals/FLEET_BATTLE.md#fleet-battlefirst-visit-desktopsign-in) Register or stay anonymous
+
+![Registration form](../../docs/competitive-intelligence/images/papergames-bb7cc5d8027142cf.webp)
+
+[papergames.register-desktop.form](rivals/PAPERGAMES.md#papergamesregister-desktopform) Registration form
+
+![Login dialog](../../docs/competitive-intelligence/images/papergames-a5447a483a38bc4b.webp)
+
+[papergames.settings-desktop.login](rivals/PAPERGAMES.md#papergamessettings-desktoplogin) Login dialog
 
 ## Plans and purchases
 
@@ -1228,7 +3062,57 @@ Withheld: [board-game-arena.landing.start-free](rivals/BOARD_GAME_ARENA.md#board
 
 [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space) Starting a second space
 
-Withheld: [board-game-arena.premium.benefits](rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumbenefits), [board-game-arena.premium.plans](rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans), [colonist.guest-desktop.store](rivals/COLONIST.md#colonistguest-desktopstore), [papergames.surfaces.pricing](rivals/PAPERGAMES.md#papergamessurfacespricing), [papergames.surfaces.pricing-lower](rivals/PAPERGAMES.md#papergamessurfacespricing-lower), [papergames.surfaces.shop](rivals/PAPERGAMES.md#papergamessurfacesshop)
+![Premium comparison](../../docs/competitive-intelligence/images/board-game-arena-adefe214ab3251fc.webp)
+
+[board-game-arena.premium.benefits](rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumbenefits) Premium comparison
+
+![Premium plans](../../docs/competitive-intelligence/images/board-game-arena-f53e2a53b3456d05.webp)
+
+[board-game-arena.premium.plans](rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans) Premium plans
+
+![Nitro plans](../../docs/competitive-intelligence/images/discord-activities-8b95b80199ca285a.webp)
+
+[discord-activities.site.nitro](rivals/DISCORD_ACTIVITIES.md#discord-activitiessitenitro) Nitro plans
+
+![Plan comparison](../../docs/competitive-intelligence/images/geoguessr-828cd7764ed19b58.webp)
+
+[geoguessr.plans.pricing](rivals/GEOGUESSR.md#geoguessrplanspricing) Plan comparison
+
+![Scrabble® GO – Fun with Words!, store screenshot 4](../../docs/competitive-intelligence/images/scrabble-go-992fdda1ee80de64.webp)
+
+[scrabble-go.store.1215933788.screen-4](rivals/SCRABBLE_GO.md#scrabble-gostore1215933788screen-4) Scrabble® GO – Fun with Words!, store screenshot 4
+
+![Collection of items](../../docs/competitive-intelligence/images/chess-universe-c09c757406cd09f4.webp)
+
+[chess-universe.store.1487204900.screen-7](rivals/CHESS_UNIVERSE.md#chess-universestore1487204900screen-7) Collection of items
+
+![Membership tiers](../../docs/competitive-intelligence/images/colonist-2d6a71b2d9097806.webp)
+
+[colonist.guest-desktop.store](rivals/COLONIST.md#colonistguest-desktopstore) Membership tiers
+
+![Skins screen, store screenshot](../../docs/competitive-intelligence/images/connect-balls-b222edddb39c353e.webp)
+
+[connect-balls.store.1626781939.screen-4](rivals/CONNECT_BALLS.md#connect-ballsstore1626781939screen-4) Skins screen, store screenshot
+
+![Ship skin picker](../../docs/competitive-intelligence/images/fleet-battle-a8303e2d9e054363.webp)
+
+[fleet-battle.store.904275738.screen-4](rivals/FLEET_BATTLE.md#fleet-battlestore904275738screen-4) Ship skin picker
+
+![Emoji shop](../../docs/competitive-intelligence/images/papergames-188286671c1c82da.webp)
+
+[papergames.store.6532603630.screen-7](rivals/PAPERGAMES.md#papergamesstore6532603630screen-7) Emoji shop
+
+![Pricing page](../../docs/competitive-intelligence/images/papergames-dbcde1d465a4ae6f.webp)
+
+[papergames.surfaces.pricing](rivals/PAPERGAMES.md#papergamessurfacespricing) Pricing page
+
+![Pricing details](../../docs/competitive-intelligence/images/papergames-6bf5f759f89fdcd2.webp)
+
+[papergames.surfaces.pricing-lower](rivals/PAPERGAMES.md#papergamessurfacespricing-lower) Pricing details
+
+![Shop](../../docs/competitive-intelligence/images/papergames-5d561587ba9534a6.webp)
+
+[papergames.surfaces.shop](rivals/PAPERGAMES.md#papergamessurfacesshop) Shop
 
 ## Error or recovery
 
@@ -1240,46 +3124,108 @@ Withheld: [board-game-arena.premium.benefits](rivals/BOARD_GAME_ARENA.md#board-g
 
 [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space) Invite link to a space that does not exist
 
-![Missing page](../../docs/competitive-intelligence/images/lidraughts-5f7f3d21eeacf332.webp)
+![Unknown address](../../docs/competitive-intelligence/images/board-game-arena-9e94e0ec2b791f9f.webp)
 
-[lidraughts.not-found.page](rivals/LIDRAUGHTS.md#lidraughtsnot-foundpage) Missing page
+[board-game-arena.missing.missing](rivals/BOARD_GAME_ARENA.md#board-game-arenamissingmissing) Unknown address
 
-![Missing page](../../docs/competitive-intelligence/images/playstrategy-331528b5b2575b2e.webp)
+![Unknown address](../../docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp)
 
-[playstrategy.not-found.page](rivals/PLAYSTRATEGY.md#playstrategynot-foundpage) Missing page
+[cardgames-io.opponents-desktop.missing](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopmissing) Unknown address
 
-![Missing page](../../docs/competitive-intelligence/images/pychess-c8ee670da9137325.webp)
+![Unknown address](../../docs/competitive-intelligence/images/crazygames-ab05c103203717a7.webp)
 
-[pychess.not-found.page](rivals/PYCHESS.md#pychessnot-foundpage) Missing page
+[crazygames.missing-desktop.missing](rivals/CRAZYGAMES.md#crazygamesmissing-desktopmissing) Unknown address
 
-![Path-sealing wall not placed](../../docs/competitive-intelligence/images/quoridor-ai-cf7657cbff436f35.webp)
+![Unknown address](../../docs/competitive-intelligence/images/geoguessr-f382868f27cdc627.webp)
 
-[quoridor-ai.play-computer-desktop.sealed-path](rivals/QUORIDOR_AI.md#quoridor-aiplay-computer-desktopsealed-path) Path-sealing wall not placed
+[geoguessr.sign-up.missing](rivals/GEOGUESSR.md#geoguessrsign-upmissing) Unknown address
 
-![Give up as a guest shows a raw error code](../../docs/competitive-intelligence/images/woogles-7f6c0b178d7db39f.webp)
+![Unknown address on a phone](../../docs/competitive-intelligence/images/plato-53ef1dca8d183797.webp)
 
-[woogles.puzzle-desktop.puzzle-giveup](rivals/WOOGLES.md#wooglespuzzle-desktoppuzzle-giveup) Give up as a guest shows a raw error code
+[plato.phone.missing](rivals/PLATO.md#platophonemissing) Unknown address on a phone
+
+![Unknown address](../../docs/competitive-intelligence/images/playok-ef5b08485e654a46.webp)
+
+[playok.login-desktop.missing](rivals/PLAYOK.md#playoklogin-desktopmissing) Unknown address
+
+![Unknown address](../../docs/competitive-intelligence/images/poki-693e50201c50d93a.webp)
+
+[poki.missing-desktop.missing](rivals/POKI.md#pokimissing-desktopmissing) Unknown address
+
+![Rejected placement](../../docs/competitive-intelligence/images/scrabble-go-00b286a6fcaff206.webp)
+
+[scrabble-go.web-computer-desktop.placement-error](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopplacement-error) Rejected placement
+
+![Unknown address](../../docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp)
+
+[colonist.spectate-list.missing](rivals/COLONIST.md#colonistspectate-listmissing) Unknown address
+
+![Unknown address](../../docs/competitive-intelligence/images/papergames-5d87a23154ef4bdc.webp)
+
+[papergames.settings-desktop.missing](rivals/PAPERGAMES.md#papergamessettings-desktopmissing) Unknown address
 
 ## Menu
 
-![More tab](../../docs/ui-inspo/chess-com-more-menu-1.png)
+![Way back shown on another page](../../docs/competitive-intelligence/images/ours-2a4f38255cece4d1.webp)
+
+[ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button) Way back shown on another page
+
+![Menu behind the face](../../docs/competitive-intelligence/images/ours-3e10dce845f57f10.webp)
+
+[ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu) Menu behind the face
+
+![Command palette](../../docs/competitive-intelligence/images/ours-06a041d9fde15591.webp)
+
+[ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette) Command palette
+
+![Language menu](../../docs/competitive-intelligence/images/board-game-arena-66337c68c1b5aaea.webp)
+
+[board-game-arena.languages.menu](rivals/BOARD_GAME_ARENA.md#board-game-arenalanguagesmenu) Language menu
+
+![Full game menu](../../docs/competitive-intelligence/images/cardgames-io-98393af8c78fc958.webp)
+
+[cardgames-io.home-desktop.all-games](rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games) Full game menu
+
+![Menu on a phone](../../docs/competitive-intelligence/images/cardgames-io-abb519972a6d4a98.webp)
+
+[cardgames-io.home-phone.menu](rivals/CARDGAMES_IO.md#cardgames-iohome-phonemenu) Menu on a phone
+
+![More tab](../../docs/competitive-intelligence/images/chess-com-ec0bb03b7bd28f87.webp)
 
 [chess-com.owner.more-menu-1](rivals/CHESS_COM.md#chess-comownermore-menu-1) More tab
 
-![A malformed puzzle link](../../docs/competitive-intelligence/images/puzz-link-68ad09ad4b073e51.webp)
+![Daily bonus popup over the game](../../docs/competitive-intelligence/images/crazygames-ab216b0aab149e09.webp)
 
-[puzz-link.editor-desktop.bad-link](rivals/PUZZ_LINK.md#puzz-linkeditor-desktopbad-link) A malformed puzzle link
+[crazygames.chess-desktop.loaded](rivals/CRAZYGAMES.md#crazygameschess-desktoploaded) Daily bonus popup over the game
 
-![New Numberlink puzzle editor](../../docs/competitive-intelligence/images/puzz-link-9e28fae4c671064a.webp)
+![Daily bonus on a phone](../../docs/competitive-intelligence/images/crazygames-5075460615c3465b.webp)
 
-[puzz-link.editor-desktop.editor](rivals/PUZZ_LINK.md#puzz-linkeditor-desktopeditor) New Numberlink puzzle editor
+[crazygames.chess-play-phone.bonus](rivals/CRAZYGAMES.md#crazygameschess-play-phonebonus) Daily bonus on a phone
 
-![File menu with image export and duplicate](../../docs/competitive-intelligence/images/puzz-link-7acc3a721485e12a.webp)
+![Daily bonus calendar](../../docs/competitive-intelligence/images/crazygames-87dedfc7ece41dcc.webp)
 
-[puzz-link.menus-desktop.file-menu](rivals/PUZZ_LINK.md#puzz-linkmenus-desktopfile-menu) File menu with image export and duplicate
+[crazygames.computer-desktop.bonus](rivals/CRAZYGAMES.md#crazygamescomputer-desktopbonus) Daily bonus calendar
 
-![Play menu](../../docs/competitive-intelligence/images/woogles-d5abe612f3126e76.webp)
+![Second reward popup over the board](../../docs/competitive-intelligence/images/crazygames-3f44553bd8a65182.webp)
 
-[woogles.lobby-desktop.play-menu](rivals/WOOGLES.md#woogleslobby-desktopplay-menu) Play menu
+[crazygames.computer-desktop.menu](rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu) Second reward popup over the board
 
-Withheld: [board-game-arena.languages.menu](rivals/BOARD_GAME_ARENA.md#board-game-arenalanguagesmenu), [crazygames.chess-desktop.loaded](rivals/CRAZYGAMES.md#crazygameschess-desktoploaded), [crazygames.computer-desktop.bonus](rivals/CRAZYGAMES.md#crazygamescomputer-desktopbonus), [crazygames.computer-desktop.menu](rivals/CRAZYGAMES.md#crazygamescomputer-desktopmenu), [curve-fever.menu-desktop.menu](rivals/CURVE_FEVER.md#curve-fevermenu-desktopmenu), [playing-cards-io.room-two-players.menu](rivals/PLAYING_CARDS_IO.md#playing-cards-ioroom-two-playersmenu), [playquoridor-online.play-computer-phone.panel](rivals/PLAYQUORIDOR_ONLINE.md#playquoridor-onlineplay-computer-phonepanel)
+![Expanded side menu](../../docs/competitive-intelligence/images/scrabble-go-0a27c186b4630e3e.webp)
+
+[scrabble-go.web-dark-desktop.menu-open](rivals/SCRABBLE_GO.md#scrabble-goweb-dark-desktopmenu-open) Expanded side menu
+
+![Language choice](../../docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp)
+
+[colonist.more.language](rivals/COLONIST.md#colonistmorelanguage) Language choice
+
+![More menu](../../docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp)
+
+[colonist.more.more](rivals/COLONIST.md#colonistmoremore) More menu
+
+![Menu](../../docs/competitive-intelligence/images/fleet-battle-25f393d2e5c35957.webp)
+
+[fleet-battle.options-desktop.menu](rivals/FLEET_BATTLE.md#fleet-battleoptions-desktopmenu) Menu
+
+![Menu](../../docs/competitive-intelligence/images/four-in-a-row-classic-2c4502ef2cf5f4f5.webp)
+
+[four-in-a-row-classic.store.604921715.screen-5](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicstore604921715screen-5) Menu

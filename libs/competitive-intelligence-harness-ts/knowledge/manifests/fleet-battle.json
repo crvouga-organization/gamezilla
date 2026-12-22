@@ -1,0 +1,1218 @@
+{
+  "competitor": "fleet-battle",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "site-desktop",
+      "title": "Read about the game and its rules",
+      "game": "battleship",
+      "features": ["rules-teaching", "rule-variants"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Product home page",
+          "screen": "landing",
+          "describes": "The web home page leads with a large Play button for the browser version, a download count and store rating, a wire model of one of six ship classes with its shape, a notice of the latest patch and a top menu for how to play, ships, personalization, seafarers, FAQ, about and news."
+        },
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/how-to-play"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "rules",
+          "title": "How to play",
+          "screen": "guide",
+          "describes": "The how to play page explains the basic rules in short paragraphs under a permanent site menu, before sections on fleet types, shot rules and game modes."
+        }
+      ]
+    },
+    {
+      "id": "first-visit-desktop",
+      "title": "First visit in the browser",
+      "game": "battleship",
+      "features": [
+        "sign-in-methods",
+        "onboarding-guidance",
+        "perceived-load-speed"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "sign-in",
+          "title": "Register or stay anonymous",
+          "screen": "sign-in",
+          "describes": "The first game screen asks to safeguard an account: Login and Register by email in one row, and a full width Continue button for anonymous play in the next, with a cartoon promising the data only identifies the account."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.32,
+            "y": 0.625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "capture",
+          "id": "offer",
+          "title": "Tutorial offer",
+          "screen": "learn",
+          "describes": "Right after the anonymous choice a dialog asks whether to play the tutorial, with Yes and No, and a loading tip about tooltips shows behind it."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.428,
+            "y": 0.708
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "capture",
+          "id": "tutorial",
+          "title": "Tutorial step one",
+          "screen": "learn",
+          "describes": "The tutorial starts on an empty placement grid with six ships docked along the bottom edge; a side panel tells the player to drag and drop the battleship and an orange arrow points at it."
+        }
+      ]
+    },
+    {
+      "id": "play-computer-desktop",
+      "title": "Play the computer with custom rules",
+      "game": "battleship",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "fleet-placement",
+        "battleship-turn-rules",
+        "draw-resign-abort"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.32,
+            "y": 0.625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.572,
+            "y": 0.708
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "welcome",
+          "title": "Name, flag and portrait",
+          "screen": "profile",
+          "describes": "A new anonymous player is greeted as a seaman recruit with a generated number for a name, and may change name, flag and portrait beside a live nameplate or just press Continue."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.868
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Home with quick match",
+          "screen": "home",
+          "describes": "Home is a carousel: left and right arrows change the mode, here Quick Match against random players with a big orange Start Game button, over a 3D fleet. A left rail holds menu, profile, home, blueprints and fleet setup, a banner tracks a community goal and Daily Battles sits below."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.57,
+            "y": 0.7
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4500
+        },
+        {
+          "do": "capture",
+          "id": "rules",
+          "title": "Rules for a computer game",
+          "screen": "game-setup",
+          "describes": "Before a computer game one screen sets difficulty, fleet formation and shot rule, each a button showing its current value (normal, standard, hitting streak), plus an option that ships may not touch. Continue is preset and ready."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.414,
+            "y": 0.289
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "difficulty",
+          "title": "Difficulty choice",
+          "screen": "game-setup",
+          "describes": "Difficulty is a dialog with easy, normal and hard; the selected level is orange and one line below says how the computer behaves and how much extra experience it pays."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.02,
+            "y": 0.98
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.414,
+            "y": 0.506
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "shot-rules",
+          "title": "Shot rule choice",
+          "screen": "game-setup",
+          "describes": "The shot rule dialog lists hitting streak, chainfire, salvo, one shot and multi shot from two to six, with a one line explanation of the selected rule."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.02,
+            "y": 0.98
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.837,
+            "y": 0.876
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.924,
+            "y": 0.21
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "placement",
+          "title": "Fleet placed by Auto",
+          "screen": "board",
+          "describes": "Fleet setup on a ten by ten grid: Auto has scattered the six 3D ships, including an offset carrier and an L-shaped submarine. Save, saved fleets, ship looks, a help button, Back and a large Start sit around the grid."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.898,
+            "y": 0.535
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "capture",
+          "id": "battle",
+          "title": "Battle against the computer",
+          "screen": "board",
+          "describes": "The battle shows both nameplates, the own fleet small on the left and the large enemy grid on the right, an enemy fleet tally with one block column per ship shape, a turn counter and a white flag button."
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.7007,
+              "y": 0.6086
+            },
+            {
+              "x": 0.7039,
+              "y": 0.6143
+            },
+            {
+              "x": 0.7007,
+              "y": 0.6086
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.7383,
+              "y": 0.6754
+            },
+            {
+              "x": 0.7415,
+              "y": 0.6811
+            },
+            {
+              "x": 0.7383,
+              "y": 0.6754
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.6631,
+              "y": 0.7421
+            },
+            {
+              "x": 0.6664,
+              "y": 0.7478
+            },
+            {
+              "x": 0.6631,
+              "y": 0.7421
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.7758,
+              "y": 0.5419
+            },
+            {
+              "x": 0.7791,
+              "y": 0.5476
+            },
+            {
+              "x": 0.7758,
+              "y": 0.5419
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.8134,
+              "y": 0.8088
+            },
+            {
+              "x": 0.8166,
+              "y": 0.8146
+            },
+            {
+              "x": 0.8134,
+              "y": 0.8088
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "drag",
+          "selector": "canvas",
+          "path": [
+            {
+              "x": 0.6256,
+              "y": 0.4751
+            },
+            {
+              "x": 0.6288,
+              "y": 0.4809
+            },
+            {
+              "x": 0.6256,
+              "y": 0.4751
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "capture",
+          "id": "shots",
+          "title": "After several shots",
+          "screen": "board",
+          "describes": "Turn five: two ringed red dots mark hits and four grey crosses misses on the large enemy grid, while the small own grid shows two hits on one cruiser and four misses of the computer. The enemy fleet tally is still complete, and no hint, clock or chat is on screen."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.967,
+            "y": 0.057
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "retreat",
+          "title": "Retreat question",
+          "screen": "board",
+          "describes": "The white flag opens a dialog asking whether the player really wants to cancel the game, with Retreat and a close button, while the battle stays dimmed behind it."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.607
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        }
+      ]
+    },
+    {
+      "id": "options-desktop",
+      "title": "Options, profile and statistics",
+      "game": "battleship",
+      "features": [
+        "sound-and-haptics",
+        "safety-controls",
+        "personal-statistics",
+        "player-profile"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.32,
+            "y": 0.625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.572,
+            "y": 0.708
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.868
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.57,
+            "y": 0.917
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "daily",
+          "title": "Daily Battles",
+          "screen": "puzzle-select",
+          "describes": "The Daily Battles dialog explains the deal: finish three games in a day to earn a historical battleship, with three empty progress dots, a clock counting down 2 h 44 m, an empty shelf for completed days and a sideways list of ships that can be won."
+        },
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.065,
+            "y": 0.09
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Menu",
+          "screen": "menu",
+          "describes": "The menu holds four large buttons over a festive tree and gifts: Game Options, Account Settings, Instructions and News with a badge of three unread items. The page headline pushes the lower part of the game out of view."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.467,
+            "y": 0.522
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.522,
+            "y": 0.317
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "audio",
+          "title": "Audio and graphics options",
+          "screen": "settings",
+          "describes": "Audio and graphics options give separate switches for music, sounds and voice over and a picker for sound packs, with graphics settings further down the scrolling panel."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.608,
+            "y": 0.317
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "chat",
+          "title": "Chat options",
+          "screen": "settings",
+          "describes": "Chat options open with a warning to parents that a word filter cannot guarantee safety, then a word filter switch and a button to chat settings."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.695,
+            "y": 0.317
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "more",
+          "title": "More options",
+          "screen": "settings",
+          "describes": "More options hold the language picker, a your-turn alarm that is off by default, a switch for red notification badges and a fleet setup warning."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.065,
+            "y": 0.4
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.567,
+            "y": 0.879
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "profile",
+          "title": "Profile",
+          "screen": "profile",
+          "describes": "The profile page shows the nameplate with rank and totals, portrait, name and flag to change, an Adornments button, and links to the hall of champions, statistics and leaderboards."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.567,
+            "y": 0.879
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "statistics",
+          "title": "Statistics",
+          "screen": "stats",
+          "describes": "Statistics start with the current rank and a points bar to the next one, a button to progress and rewards, then total games played and wins; dots show this is one of seven pages."
+        }
+      ]
+    },
+    {
+      "id": "open-phone",
+      "title": "Open on a phone",
+      "game": "battleship",
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "play",
+          "title": "Play page on a phone",
+          "screen": "landing",
+          "describes": "On a 390 pixel phone the page keeps the game at desktop size: under the site text only the left part of the sign-in screen is visible, its words and the Login button are cut off at the right edge, and nothing suggests turning the phone or using the app."
+        }
+      ]
+    },
+    {
+      "id": "portrait-desktop",
+      "title": "Change the portrait",
+      "game": "battleship",
+      "features": ["player-profile"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.32,
+            "y": 0.625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.572,
+            "y": 0.708
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.868
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.065,
+            "y": 0.283
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.383,
+            "y": 0.592
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "picker",
+          "title": "Portrait picker",
+          "screen": "settings",
+          "describes": "Pressing the portrait on the profile page opens a scrolling choice of painted historical seafarers, free for an anonymous player, with an information button that warns it leads out of the game and an OK button."
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.552,
+            "y": 0.507
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.498,
+            "y": 0.807
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "changed",
+          "title": "Profile with the new portrait",
+          "screen": "profile",
+          "describes": "The chosen portrait now stands on the nameplate and in the profile, without an account or a payment. Flag, name and an Adornments button beside it can be changed on the same page."
+        }
+      ]
+    },
+    {
+      "id": "retreat-desktop",
+      "title": "Give up a computer game",
+      "game": "battleship",
+      "features": ["draw-resign-abort"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://fleetbattle.online/play"
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "scroll",
+          "pixels": 175
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.32,
+            "y": 0.625
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.572,
+            "y": 0.708
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.868
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.981,
+            "y": 0.551
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.57,
+            "y": 0.7
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.414,
+            "y": 0.289
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.02,
+            "y": 0.98
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.414,
+            "y": 0.506
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.02,
+            "y": 0.98
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.837,
+            "y": 0.876
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.924,
+            "y": 0.21
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.898,
+            "y": 0.535
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "wait",
+          "ms": 6500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.967,
+            "y": 0.057
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "canvas",
+          "at": {
+            "x": 0.5,
+            "y": 0.607
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "after",
+          "title": "After retreating",
+          "screen": "home",
+          "describes": "Confirming the retreat goes straight back to the home carousel at the single-player card. No result, summary or offer of a new game with the same rules appears in between."
+        }
+      ]
+    }
+  ]
+}

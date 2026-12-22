@@ -3,7 +3,6 @@ import {
   type Checkpoint,
   checkpointSchema,
 } from '@libs/competitive-intelligence-shared-ts/campaign';
-import { sha256Of } from '../src/image-fingerprint';
 import { readText, writeAtomically, writeJson } from '../src/repository-files';
 import { CACHE } from './workspace';
 
@@ -28,6 +27,5 @@ export function saveImage(
 ): string {
   const path = join(CACHE, 'runs', run, name);
   writeAtomically(path, bytes);
-  writeAtomically(join(CACHE, 'evidence', `${sha256Of(bytes)}.webp`), bytes);
   return path;
 }

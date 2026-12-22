@@ -8,7 +8,7 @@ A free, open source chess server without advertising, run by a charity.
 
 Relevance 5, quality 5, popularity 5, innovation 4 (1 to 5). The strongest free chess product and the benchmark for speed and guest access.
 
-**Access.** manual-only. The site answers automated browsers with a challenge page. Its published source code and store listings are studied instead. Images: repository. The interface is published under the AGPL, so captures may be kept here with attribution.
+**Access.** manual-only. The site answers automated browsers with a challenge page. Its published source code and store listings are studied instead.
 
 ## Strengths
 
@@ -42,9 +42,9 @@ An owner capture on a device would be needed for first-run, haptics, offline and
 
 #### lichess.gap.accounts
 
-**Account creation, sign-in methods, statistics and insights were not traced.** not-yet-explored
+**Signed-in screens were not seen.** account-required
 
-Sign-up, profile, history, insights, clubs, feed, streaks, achievements, leaderboards and guest carryover code was not read.
+Statements about accounts, saved games and ratings come from published source. How those screens look and feel needs registration.
 
 ## Observations
 
@@ -678,6 +678,210 @@ Variants such as Chess960, Crazyhouse, atomic, antichess, horde, racing kings, k
 
 Evidence: [lichess.src.tv](../rivals/LICHESS.md#lichesssrctv), [lichess.src.setup-ctrl](../rivals/LICHESS.md#lichesssrcsetup-ctrl), [lichess.doc.store](../rivals/LICHESS.md#lichessdocstore)
 
+#### lichess.global-search
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+One header input completes menu destinations and usernames together, friends first, and accepts slash commands. Games, studies, forum posts and teams each have a separate search page instead of appearing in that box.
+
+Evidence: [lichess.src.clinput](../rivals/LICHESS.md#lichesssrcclinput), [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
+
+#### lichess.game-catalog.chess
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+There is no browsing screen for games: variants are picked from a menu inside the setup dialog, and a separate variant index page links to the rules of each.
+
+Evidence: [lichess.src.variant-picker](../rivals/LICHESS.md#lichesssrcvariant-picker), [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
+
+#### lichess.clubs-or-groups
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Members create or join teams with a leader review step or an entry code. Teams have a forum, subscribable updates, a leaders chat, members-only arenas and Swiss events, and team battles in which members score for their side.
+
+Evidence: [lichess.src.team-strings](../rivals/LICHESS.md#lichesssrcteam-strings)
+
+#### lichess.activity-feed
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A timeline collects events from followed players and teams: follows, forum and blog posts, tournament and simul joins, finished games, liked studies and new patrons. Each event names its audience, such as followers or a team.
+
+Evidence: [lichess.src.timeline](../rivals/LICHESS.md#lichesssrctimeline)
+
+#### lichess.shared-room
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Looked through the route table and site menu: teams, simuls, tournaments and shared studies exist, but nothing keeps a small group together across several casual games beyond pressing rematch.
+
+Evidence: [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes), [lichess.src.top-nav](../rivals/LICHESS.md#lichesssrctop-nav)
+
+#### lichess.room-presence
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A collapsible friends box on every page lists followed players who are online, updates as they come and go, and flags those in a game.
+
+Evidence: [lichess.src.friends-box](../rivals/LICHESS.md#lichesssrcfriends-box)
+
+#### lichess.voice-or-video
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Looked through the route table and the client package list: the only voice package turns speech into moves. No audio or video call between players was found.
+
+Evidence: [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
+
+#### lichess.replay-viewer.chess
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The app analysis board steps a finished game with arrow buttons and shows two engine lines, an evaluation bar, arrows for the best moves, mistake badges, and either a phase-divided evaluation graph or an annotated move list with a clock per move.
+
+Evidence: [lichess.store.1662361230.screen-7](../rivals/LICHESS.md#lichessstore1662361230screen-7), [lichess.store.1662361230.screen-8](../rivals/LICHESS.md#lichessstore1662361230screen-8)
+
+#### lichess.game-history
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Each profile has a paged list of all finished games with named filters and a download address, and an advanced search page covers games across the site.
+
+Evidence: [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
+
+#### lichess.structured-lessons
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Learn is a fixed ladder of 18 board stages in four groups: pieces, fundamentals, intermediate and advanced. Practice adds five sections of interactive studies, from checkmate patterns through tactics to pawn and rook endgames.
+
+Evidence: [lichess.src.learn](../rivals/LICHESS.md#lichesssrclearn), [lichess.src.practice](../rivals/LICHESS.md#lichesssrcpractice)
+
+#### lichess.in-game-assistant
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+No helper appears in normal games. From an analysis position, practice with computer judges each move, names the best alternative and offers a staged hint.
+
+Evidence: [lichess.src.practice-computer](../rivals/LICHESS.md#lichesssrcpractice-computer)
+
+#### lichess.puzzle-creation.chess
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Members cannot add to the rated puzzle pool, which is drawn from played games, but a study chapter can be an interactive lesson: the editor prompts the author for an opening comment, hints and replies to wrong moves.
+
+Evidence: [lichess.src.gamebook](../rivals/LICHESS.md#lichesssrcgamebook), [lichess.src.puzzle-themes](../rivals/LICHESS.md#lichesssrcpuzzle-themes)
+
+#### lichess.paywall-timing
+
+not-offered · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+There is no paywall. The donation text promises free chess without adverts or subscriptions, and patron support buys a badge rather than features.
+
+Evidence: [lichess.src.patron-strings](../rivals/LICHESS.md#lichesssrcpatron-strings), [lichess.doc.store](../rivals/LICHESS.md#lichessdocstore)
+
+#### lichess.sign-in-methods
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Members sign in with a username or email and a password, with an optional six-digit app code, or ask for a link by email. Sign-up needs username, password and email, warns about a taken name and rates password strength. No third-party sign-in appears on these pages.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.signin](../rivals/LICHESS.md#lichesssrcsignin)
+
+#### lichess.personal-statistics
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Every rating has its own page with a rating chart, percentile, counts, average opponent, highs and lows, streaks and time played. A separate insights tool charts measures such as accuracy, move time, result and tactical awareness.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.perf-stat](../rivals/LICHESS.md#lichesssrcperf-stat), [lichess.src.insight-metrics](../rivals/LICHESS.md#lichesssrcinsight-metrics)
+
+#### lichess.player-profile
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A profile gathers trophies, rankings, a rating chart, counts of games, studies, simuls and posts, and teams, with a day by day activity log covering games, puzzles, lessons and events.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.profile-info](../rivals/LICHESS.md#lichesssrcprofile-info), [lichess.src.activity](../rivals/LICHESS.md#lichesssrcactivity)
+
+#### lichess.streaks
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Statistics pages count winning, losing and playing streaks, and one puzzle mode is built on an unbroken run. No daily visit streak was found in the source read.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.perf-stat](../rivals/LICHESS.md#lichesssrcperf-stat), [lichess.src.streak](../rivals/LICHESS.md#lichesssrcstreak)
+
+#### lichess.achievements
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Profiles can show trophies and rankings. No badge ladder, levels or points for ordinary play were found in the source read.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.profile-info](../rivals/LICHESS.md#lichesssrcprofile-info)
+
+#### lichess.leaderboards
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A players page shows who is online, top tens per speed and variant, most active players and tournament winners; each rating has a longer paged ranking and a rating distribution, open without an account.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.rankings](../rivals/LICHESS.md#lichesssrcrankings)
+
+#### lichess.skill-rating
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Each speed, variant and the puzzles have a separate rating that starts at 1500 with an uncertainty value. Only sufficiently certain ratings rank, with a slightly stricter limit for variants.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.glicko](../rivals/LICHESS.md#lichesssrcglicko), [lichess.src.perf-stat](../rivals/LICHESS.md#lichesssrcperf-stat)
+
+#### lichess.guest-to-account-carryover
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Guest lesson progress stays in browser storage. For a member the lesson page reads the server copy instead, and no step that merges the two was found in that code.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.learn-storage](../rivals/LICHESS.md#lichesssrclearn-storage)
+
+#### lichess.cross-device-sync
+
+account-required · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Members have board, sound, clock and privacy preferences stored against the account and lesson progress on the server, so both follow them between browsers. Guests keep theirs in one browser.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.pref-model](../rivals/LICHESS.md#lichesssrcpref-model), [lichess.src.learn-storage](../rivals/LICHESS.md#lichesssrclearn-storage)
+
+#### lichess.onboarding-guidance
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A new member finds a welcome text on their own profile page with links to lessons, puzzles, a computer game, opponents, friends, tournaments and settings, plus a hint about a child mode. No guided tour was found.
+
+**Limits.** Read in published source; not performed in the running product.
+
+Evidence: [lichess.src.onboarding](../rivals/LICHESS.md#lichesssrconboarding)
+
 ## Flows
 
 ### lichess.flow.guest-quick-game
@@ -1009,35 +1213,239 @@ Teach a beginner the rules on the board.
 
 - Flow reconstructed from published source; no step was performed.
 
+### lichess.flow.watch-tv
+
+**Watch a live game on TV**
+
+watch-a-game · chess · documented · 5 steps · 2026-12-22
+
+Follow a strong live game without choosing one.
+
+**Before**
+
+- Signed out on the web unless a step says otherwise.
+
+**Entry points**
+
+- Watch menu, TV entry.
+- Watch menu, current games.
+- Any direct link to a game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the TV entry in the watch menu. | A full board shows the current top rated game, chosen automatically, beside a list of channels. | [lichess.src.top-nav](../rivals/LICHESS.md#lichesssrctop-nav) [lichess.src.tv-ctrl](../rivals/LICHESS.md#lichesssrctv-ctrl) [lichess.src.tv-ui](../rivals/LICHESS.md#lichesssrctv-ui) |
+| 2 | player | Pick another channel by speed or variant. | Each channel already names its leading player and rating, and opens its own featured game. | [lichess.src.tv-ui](../rivals/LICHESS.md#lichesssrctv-ui) [lichess.src.tv](../rivals/LICHESS.md#lichesssrctv) |
+| 3 | player | Follow the moves, and flip the board if wanted. | Moves arrive over a spectator connection. Channel names update when another game takes the lead. | [lichess.src.round-boot](../rivals/LICHESS.md#lichesssrcround-boot) [lichess.src.tv-ctrl](../rivals/LICHESS.md#lichesssrctv-ctrl) |
+| 4 | player | Stay after the game ends. | The result appears and the page reloads after ten seconds to bring up the next game of the channel. | [lichess.src.round-end](../rivals/LICHESS.md#lichesssrcround-end) [lichess.src.round-boot](../rivals/LICHESS.md#lichesssrcround-boot) |
+| 5 | player | Look at the earlier featured games under the board, or open the finished game in analysis. | Small boards link to recent games, and the analysis button opens the one just watched. | [lichess.src.tv-ui](../rivals/LICHESS.md#lichesssrctv-ui) [lichess.src.watcher-buttons](../rivals/LICHESS.md#lichesssrcwatcher-buttons) |
+
+**Complete when.** Watching has no fixed end: one channel keeps moving from game to game until the viewer leaves.
+
+**Branches**
+
+- The current games page shows up to fifteen small live boards of one channel, each replaced when its game ends.
+- A directly opened game adds a spectator chat room when chat is available and stays on that game.
+- The mobile app has a watch tab with broadcasts, a calendar, five main channels on a phone and streamers. Its TV screen has flip, back and forward.
+
+**Recovery**
+
+- The mobile watch tab says when there is no connection and retries on pull.
+
+**What works**
+
+- No account and no choice is needed before a live board appears.
+- The end of one game leads to the next without a press.
+
+**Friction**
+
+- The ten second reload gives little time to study a final position before the channel moves on.
+- Games in a channel have to pass a rating floor for most speeds, so ordinary players are seen only through a direct link.
+
+**Limits**
+
+- Flow reconstructed from published source; no step was performed.
+
+### lichess.flow.change-board
+
+**Change board, pieces and sound**
+
+customize-board · chess · documented · 6 steps · 2026-12-22
+
+Make the board look and sound as wanted.
+
+**Before**
+
+- Signed out on the web unless a step says otherwise.
+
+**Entry points**
+
+- Gear or username in the header of every page.
+- Mobile: settings, then theme or board settings.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Press the gear in the header, or the username when signed in. | A panel opens over the current page with language, sound, theme, board and piece set. | [lichess.src.layout](../rivals/LICHESS.md#lichesssrclayout) [lichess.src.dasher-links](../rivals/LICHESS.md#lichesssrcdasher-links) |
+| 2 | player | Open board and press a preview. | The board on the page changes at once and the choice is saved in the background. | [lichess.src.dasher-board](../rivals/LICHESS.md#lichesssrcdasher-board) [lichess.src.pref-ctrl](../rivals/LICHESS.md#lichesssrcpref-ctrl) |
+| 3 | player | Move the sliders for size, brightness, contrast or hue. | The board follows while the slider moves. A reset appears once a colour value differs from the default. | [lichess.src.dasher-board](../rivals/LICHESS.md#lichesssrcdasher-board) |
+| 4 | player | Go back, open piece set and choose one. | Sets are shown as six pieces. With a mouse, hovering shows a full small board before the choice. | [lichess.src.dasher-piece](../rivals/LICHESS.md#lichesssrcdasher-piece) |
+| 5 | player | Open sound and set the volume and sound set. | Silent, spoken and several other sets are listed beside a volume slider. | [lichess.src.dasher-sound](../rivals/LICHESS.md#lichesssrcdasher-sound) [lichess.src.sounds](../rivals/LICHESS.md#lichesssrcsounds) |
+| 6 | player | Open theme for the surrounding page. | Device, light and dark themes apply at once, and a background picture can be added. | [lichess.src.dasher-theme](../rivals/LICHESS.md#lichesssrcdasher-theme) |
+
+**Complete when.** There is no save button: every change is already live when the panel closes.
+
+**Branches**
+
+- A switch in the board panel changes to 3D boards and pieces with their own lists.
+- In the mobile app a sample board stays fixed above the theme choices, and a separate page holds behaviour such as coordinates, legal squares, clock position, touch feedback and confirmation.
+- Behaviour settings such as move confirmation on the web are on a separate preferences page for members.
+
+**Recovery**
+
+- Board reset returns the colour sliders to their defaults.
+- A failed save is announced in a short notice.
+
+**What works**
+
+- Changes are seen on the real board and not in a separate preview page.
+- Visitors without an account get the same panel.
+- Only a short list is shown first, with all others behind one press.
+
+**Friction**
+
+- Board, pieces, sound and theme are four separate sub panels, so a full change needs going back several times.
+
+**Limits**
+
+- Flow reconstructed from published source; no step was performed.
+
+### lichess.flow.create-account
+
+**Register by email**
+
+create-account · chess · documented · 5 steps · 2026-12-22
+
+Turn a visit into a kept identity.
+
+**Before**
+
+- Not using Tor or a public proxy, which the sign-up page refuses.
+
+**Entry points**
+
+- Sign up button in the header of signed-out pages.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Press sign up in the header. | A form asks for username, password and email and lists the rules to agree to. | [lichess.src.layout](../rivals/LICHESS.md#lichesssrclayout) [lichess.src.auth-ui](../rivals/LICHESS.md#lichesssrcauth-ui) |
+| 2 | player | Fill in the form. | A taken name is reported at the field and the password gets a strength meter and a reveal button. | [lichess.src.auth-ui](../rivals/LICHESS.md#lichesssrcauth-ui) |
+| 3 | player | Submit. | A bot test and limits are checked. Mistakes return the same form with messages. | [lichess.src.signup](../rivals/LICHESS.md#lichesssrcsignup) [lichess.src.auth-ctrl](../rivals/LICHESS.md#lichesssrcauth-ctrl) |
+| 4 | player | Read the email page when confirmation is required. | It explains where to look, lets the address be corrected and suggests waiting up to five minutes. | [lichess.src.auth-ui](../rivals/LICHESS.md#lichesssrcauth-ui) [lichess.src.auth-ctrl](../rivals/LICHESS.md#lichesssrcauth-ctrl) |
+| 5 | player | Open the link in the email and press the confirm button. | The account becomes active and the visitor is signed in. | [lichess.src.auth-ui](../rivals/LICHESS.md#lichesssrcauth-ui) [lichess.src.auth-ctrl](../rivals/LICHESS.md#lichesssrcauth-ctrl) |
+
+**Complete when.** The own profile opens with a success notice and first suggestions such as lessons, puzzles and opponents.
+
+**Branches**
+
+- The email step is skipped only when the site cannot send mail or a trusted partner has already vouched for the address.
+
+**Recovery**
+
+- A mistyped email can be corrected on the waiting page.
+- A help page is linked for mail that never arrives.
+
+**What works**
+
+- Only three fields are asked and no payment, phone number or rating question.
+- The waiting page offers a way out of the most common mistake.
+
+**Friction**
+
+- There is no sign-in through another provider.
+- The confirmation needs a second press after opening the email link.
+
+**Limits**
+
+- Flow reconstructed from published source; no step was performed.
+
+### lichess.flow.signed-in-pool
+
+**Join a quick pairing pool**
+
+find-opponent · chess · documented · 5 steps · 2026-12-22
+
+Be matched with a player of similar strength.
+
+**Before**
+
+- Signed in to an account.
+
+**Entry points**
+
+- Quick pairing tab on the home page.
+- New opponent button after a pool game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Press one of the eleven time tiles. | The tile shows a spinner or the chosen rating range and the other tiles fade. | [lichess.src.pool-buttons](../rivals/LICHESS.md#lichesssrcpool-buttons) [lichess.src.lobby-ctrl](../rivals/LICHESS.md#lichesssrclobby-ctrl) [lichess.src.pools](../rivals/LICHESS.md#lichesssrcpools) |
+| 2 | player | Wait for the next pairing wave. | Waves run every 12 to 60 seconds depending on the clock. The closest acceptable rating is preferred and blocked players are skipped. | [lichess.src.pools](../rivals/LICHESS.md#lichesssrcpools) [lichess.src.pool-match](../rivals/LICHESS.md#lichesssrcpool-match) |
+| 3 | player | Keep waiting when nobody fits. | As both sides miss waves, a larger rating difference is accepted. | [lichess.src.pool-match](../rivals/LICHESS.md#lichesssrcpool-match) |
+| 4 | player | Play when the game opens. | A first move countdown starts. | [lichess.src.lobby-ctrl](../rivals/LICHESS.md#lichesssrclobby-ctrl) [lichess.src.expiration](../rivals/LICHESS.md#lichesssrcexpiration) |
+| 5 | player | After the game choose a new opponent. | The same pool is joined again, leaving out the opponent just played. | [lichess.src.watcher-buttons](../rivals/LICHESS.md#lichesssrcwatcher-buttons) [lichess.src.lobby-ctrl](../rivals/LICHESS.md#lichesssrclobby-ctrl) |
+
+**Complete when.** A game starts against a paired opponent.
+
+**Branches**
+
+- A custom tile opens the setup dialog and posts an open seek.
+- A signed-out visitor gets an open casual seek instead of the pool.
+
+**Recovery**
+
+- A second press or Escape leaves the pool.
+- Joining from another browser tab leaves the first one.
+
+**What works**
+
+- One press starts the search with no dialog.
+- Waiting is not wasted, because it loosens the match.
+
+**Friction**
+
+- The tile gives no estimate of the wait and does not say that the range is widening.
+
+**Limits**
+
+- Flow reconstructed from published source; no step was performed.
+
 ## Evidence
 
-#### lichess.src.pools
+#### lichess.doc.store
 
-**Quick pairing pool list**
+**App Store listing**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/PoolList.scala)
+document · anonymous · player · public-document · 2026-12-21 · [source](https://apps.apple.com/us/app/lichess/id1662361230)
 
-Defines eleven fixed pools from 1+0 to 30+20, each with its own pairing wave interval (12 to 60 seconds) and player threshold.
+States the app is free with no ads, tracking or paywalls, lists play, puzzles, analysis, studies, broadcasts and over-the-board features, and 55 languages; rating 4.1 from about 980 ratings.
+
+**Limits.** Store listing text written by the publisher; nothing was installed or used.
+
+#### lichess.src.a11y-strings
+
+**Interface strings**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/site.xml)
+
+Includes enable and disable blind mode, conditional premoves, computer analysis, accuracy and practice with computer labels.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.pool-buttons
+#### lichess.src.analyse-advice
 
-**Quick pairing grid**
+**Move judgement thresholds**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/pools.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tree/src/main/Advice.scala)
 
-Renders one focusable tile per pool showing time and speed name plus a Custom tile; the active tile shows a spinner or rating range and the others fade.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.lobby-ctrl
-
-**Lobby controller**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/ctrl.ts)
-
-A signed-out click on a pool tile posts an open seek and switches to the lobby tab; a signed-in click enters the pool and a second click or Escape leaves it. A #pool/ address fragment starts pairing directly.
+Server analysis labels a move inaccuracy, mistake or blunder when winning chances drop by 0.1, 0.2 or 0.3.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1051,123 +1459,23 @@ The signed-out pool click posts a standard, random-colour, real-time hook with n
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.lobby-table
+#### lichess.src.arena-strings
 
-**Lobby start buttons**
+**Arena scoring rules**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/table.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/arena.xml)
 
-Offers create lobby game, challenge a friend and play against computer, with live player and game counts; buttons disable during an ongoing real-time game.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.lobby-tabs
-
-**Lobby tabs**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/tabs.ts)
-
-Tabs for quick pairing, lobby, correspondence and, when games are ongoing, a now-playing tab with a your-turn badge.
+In-product help: win 2, draw 1, loss 0; after two wins points double until a non-win; berserk halves the clock and adds a point to a win; continuous pairing until the event timer ends.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.lobby-chart
+#### lichess.src.blind
 
-**Lobby seek chart**
+**Blind mode board commands**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/realTime/chart.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/nvui/command.ts)
 
-Plots open seeks as clickable icons positioned by clock length and rating, separately marking rated and casual.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.setup-ctrl
-
-**Game setup controller**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/setupCtrl.ts)
-
-Remembers the last variant, time, colour, rated mode, rating range and computer level per game type in local storage; signed-out, unlimited and custom-position games cannot be rated.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.time-control
-
-**Time control sliders**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/setup/timeControl.ts)
-
-Three time modes: unlimited, real time with minutes from fractions up to 180 and increment up to 180 seconds, and correspondence with 1, 2, 3, 5, 7, 10 or 14 days per move.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.levels
-
-**Computer level buttons**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/levelButtons.ts)
-
-The web computer setup is a row of eight numbered strength buttons with no names or personas.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.fishnet-player
-
-**Server computer move**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetPlayer.scala)
-
-Computer moves try an opening book first, then queue engine work; levels below 3 are raised to 3 when the initial clock is under a minute.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.setup-controller
-
-**Game creation endpoints**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Setup.scala)
-
-Computer, friend and lobby setups accept signed-out players; a friend challenge is bound to a browser session and anonymous players cannot create correspondence seeks.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.limiters
-
-**Rate limits**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/Limiters.scala)
-
-Signed-out lobby seeks are limited to 8 a minute and 300 a day per address, setup posts to 5 a minute.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.challenge-ui
-
-**Challenge waiting page**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/challenge/src/main/ui/ChallengeUi.scala)
-
-Shows variant, clock and colour, a copyable link, a QR code, recent challengers and a username search when signed in, a reusable challenge URL, and accepted, declined or cancelled states.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.challenge-accept
-
-**Challenge acceptance**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Challenge.scala)
-
-Accepting is open to signed-out visitors, who get an anonymous game cookie; a second acceptance is refused as already accepted.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.premove
-
-**Premove legality filter**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/premove.ts)
-
-Premove targets are restricted to squares that could become legal after some opponent reply, with variant-specific loosening.
+Screen reader users type commands to locate a piece type, scan a rank or file, or jump focus to a square on a button-based board.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1181,103 +1489,43 @@ The board supports drag and two-tap moves, legal destination dots, premoves and 
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.ground
+#### lichess.src.challenge-accept
 
-**Board setup in a game**
+**Challenge acceptance**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ground.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Challenge.scala)
 
-Wires player preferences into the board: coordinates, highlights, destinations, rook castling, animation duration, premove and a resize handle.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.round-ctrl
-
-**Game controller**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts)
-
-Implements optional move confirmation with yes and cancel, Enter and Escape keys, resign confirmation, a leave-page warning during live games and a screen wake lock.
+Accepting is open to signed-out visitors, who get an anonymous game cookie; a second acceptance is refused as already accepted.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.pref
+#### lichess.src.challenge-ui
 
-**Player preference model**
+**Challenge waiting page**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/challenge/src/main/ui/ChallengeUi.scala)
 
-Lists options for auto-queen, move confirmation per speed (default correspondence only), takeback and add-time permission, auto draw claim, zen mode, piece animation and coordinates.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.pref-strings
-
-**Preference labels**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/preferences.xml)
-
-Names the preference page sections including display, chess clock, game behaviour, privacy and per-category bell, push, web and device notifications and a daily correspondence email.
+Shows variant, clock and colour, a copyable link, a QR code, recent challengers and a username search when signed in, a reusable challenge URL, and accepted, declined or cancelled states.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.keyboard-submit
+#### lichess.src.chat
 
-**Keyboard move input**
+**Chat pipeline**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/keyboardMove/src/keyboardSubmit.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/chat/src/main/ChatApi.scala)
 
-A text field accepts algebraic, coordinate or numeric notation, plays as soon as the text is unambiguous and accepts words such as resign.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.keyboard-strings
-
-**Keyboard command help**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/keyboardMove.xml)
-
-The in-product help covers castling, draw offers, reading clocks and opponent name, and premoving by typing.
+Lines are link checked, spam lines dropped from storage, public and private text analysed by an automatic language filter, and lines from flagged accounts marked as troll.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.round-keys
+#### lichess.src.daily
 
-**Game keyboard shortcuts**
+**Daily puzzle selection**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/keyboard.ts)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/DailyPuzzle.scala)
 
-Arrows and j/k step through moves, f flips the board, z toggles zen mode and ? shows help.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.round-buttons
-
-**Game action buttons**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts)
-
-Resign and draw show inline confirm and cancel; an opponent who left produces a countdown, then claim victory or call a draw; a rematch is disabled if the opponent left a timed or signed-out game, else becomes a new challenge.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.game-rules
-
-**Abort, resign and claim rules**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/game/Game.scala)
-
-A game can be aborted before two plies and resigned after; victory can be claimed only in timed non-computer games outside Swiss once both sides have moved.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.drawer
-
-**Draw offers**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Drawer.scala)
-
-Draws by offer or threefold repetition, automatic claim by preference (never, under 30 seconds, always), and a draw scored directly when the offering side cannot lose.
+A new daily puzzle is chosen after 24 hours from unused high-play puzzles ranked by plays times votes, excluding one-movers.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1291,53 +1539,13 @@ Draw offers are unavailable against the computer, before two turns and in Swiss 
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.takeback
+#### lichess.src.drawer
 
-**Takeback offers**
+**Draw offers**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Takebacker.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Drawer.scala)
 
-Takebacks are offers the opponent accepts; after a decline the next offer waits declines squared times ten seconds, capped at ten declines.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.moretimer
-
-**Give more time**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Moretimer.scala)
-
-A player can add between 5 and 60 seconds to the opponent clock, subject to preference.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.gone-timeout
-
-**Disconnect timeouts**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundSocket.scala)
-
-Claim delay is 30 seconds scaled by speed (classical x10, rapid x4, blitz x2), shortened for anonymous or materially behind leavers, 10 seconds after a deliberate leave and 30 days without a clock.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.round-actor
-
-**Disconnect countdown**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundAsyncActor.scala)
-
-Per-player offline time is weighted by leaving history; the opponent receives a countdown and then the claim options.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.playban
-
-**Play ban length**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/playban/src/main/model.scala)
-
-Temporary play bans start at 10 minutes, grow for repeat offences and new accounts, and cap at three days.
+Draws by offer or threefold repetition, automatic claim by preference (never, under 30 seconds, always), and a draw scored directly when the offering side cannot lose.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1361,186 +1569,6 @@ Shows seconds left to move beside the relevant player and plays a warning sound 
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.arena-strings
-
-**Arena scoring rules**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/arena.xml)
-
-In-product help: win 2, draw 1, loss 0; after two wins points double until a non-win; berserk halves the clock and adds a point to a win; continuous pairing until the event timer ends.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.swiss-strings
-
-**Swiss rules help**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/swiss.xml)
-
-Swiss events give every player the same number of rounds, never repeat pairings, award byes and break ties by Sonneborn-Berger.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.team-strings
-
-**Team battle labels**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/team.xml)
-
-Team battles score each player for their chosen team.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.socket
-
-**Client socket**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/socket.ts)
-
-Pings every 2.5 seconds, reconnects on missed pong, shows a reconnecting banner, queues and re-sends unacknowledged messages and reloads on version resync.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.service-worker
-
-**Web service worker**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/serviceWorker/src/serviceWorker.ts)
-
-The only web service worker handles push notifications and click-through routing to games, challenges, messages and studies; it caches nothing for offline use.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.puzzle-difficulty
-
-**Puzzle difficulty steps**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleDifficulty.scala)
-
-Five difficulty choices offset the target rating by -600, -300, 0, +300 or +600.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.puzzle-themes
-
-**Puzzle themes**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleTheme.scala)
-
-Declares 69 named themes, each with a description, covering tactical motifs, mate patterns, phases and lengths.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.puzzle-feedback
-
-**Puzzle help buttons**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/feedback.ts)
-
-While solving, the player can ask for a hint (highlighting the piece to move) or view the solution; streak adds a one-time skip.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.puzzle-ctrl
-
-**Puzzle controller**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/ctrl.ts)
-
-Using a hint is tracked so the round is no longer rated; the hint selects the source square only.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.puzzle-after
-
-**Puzzle finished panel**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/after.ts)
-
-After solving, asks for an up or down vote unless auto-next is on.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.daily
-
-**Daily puzzle selection**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/DailyPuzzle.scala)
-
-A new daily puzzle is chosen after 24 hours from unused high-play puzzles ranked by plays times votes, excluding one-movers.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.streak
-
-**Puzzle streak state**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/streak.ts)
-
-An ordered list of puzzles kept in local storage for signed-out players too; one failure ends the run and one skip is allowed.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.storm
-
-**Puzzle Storm rules**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/storm/src/config.ts)
-
-Three-minute clock, ten-second penalty for a wrong move, and combo bonuses of 3, 5, 7 and 10 seconds at 5, 12, 20 and 30 correct moves.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.racer
-
-**Puzzle Racer rules**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/racer/src/main/RacerRace.scala)
-
-A 90-second race for up to ten players with a countdown before start.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.racer-ctrl
-
-**Racer skip**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/racer/src/ctrl.ts)
-
-Each racer gets a single skip once the clock runs.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.analyse-advice
-
-**Move judgement thresholds**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tree/src/main/Advice.scala)
-
-Server analysis labels a move inaccuracy, mistake or blunder when winning chances drop by 0.1, 0.2 or 0.3.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.fishnet-limit
-
-**Analysis request limits**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetLimiter.scala)
-
-Server analysis requests are capped per day (40, reduced for heavy weekly users) and per week.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.retro
-
-**Learn from your mistakes**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/retrospect/retroCtrl.ts)
-
-Walks the reviewer through their own faulty moves, asks them to find a better one on the board, and consults master games for opening positions.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
 #### lichess.src.explorer
 
 **Opening explorer filters**
@@ -1561,6 +1589,26 @@ The site-wide and player databases require sign-in; masters and broadcasts do no
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
+#### lichess.src.fishnet-limit
+
+**Analysis request limits**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetLimiter.scala)
+
+Server analysis requests are capped per day (40, reduced for heavy weekly users) and per week.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.fishnet-player
+
+**Server computer move**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetPlayer.scala)
+
+Computer moves try an opening book first, then queue engine work; levels below 3 are raised to 3 when the initial clock is under a minute.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
 #### lichess.src.forecast
 
 **Conditional premoves**
@@ -1571,63 +1619,53 @@ Correspondence players save up to 30 lines of up to 30 moves that play automatic
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.study
+#### lichess.src.game-rules
 
-**Study limits**
+**Abort, resign and claim rules**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/study/src/main/Study.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/game/Game.scala)
 
-A study holds up to 64 chapters.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.routes
-
-**Import and export routes**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/conf/routes)
-
-Exposes PGN import and bulk or single game export, animated GIF and PNG board export, FEN images and a blind mode toggle.
+A game can be aborted before two plies and resigned after; victory can be claimed only in timed non-computer games outside Swiss once both sides have moved.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.tv
+#### lichess.src.gone-timeout
 
-**TV channels**
+**Disconnect timeouts**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/Tv.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundSocket.scala)
 
-Sixteen auto-selected live channels by speed, variant, bots and computer games.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.pieces
-
-**Piece sets**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/PieceSet.scala)
-
-Forty-three 2D piece sets, including letter, shapes and disguised sets, plus eleven 3D sets.
+Claim delay is 30 seconds scaled by speed (classical x10, rapid x4, blitz x2), shortened for anonymous or materially behind leavers, 10 seconds after a deliberate leave and 30 days without a clock.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.themes
+#### lichess.src.ground
 
-**Board themes**
+**Board setup in a game**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Theme.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ground.ts)
 
-Twenty-six 2D board themes and nineteen 3D boards.
+Wires player preferences into the board: coordinates, highlights, destinations, rook castling, animation duration, premove and a resize handle.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.sounds
+#### lichess.src.keyboard-strings
 
-**Sound sets**
+**Keyboard command help**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/SoundSet.scala)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/keyboardMove.xml)
 
-Twelve sound options including silent, spoken move announcements and a musical set.
+The in-product help covers castling, draw offers, reading clocks and opponent name, and premoving by typing.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.keyboard-submit
+
+**Keyboard move input**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/keyboardMove/src/keyboardSubmit.ts)
+
+A text field accepts algebraic, coordinate or numeric notation, plays as soon as the text is unambiguous and accepts words such as resign.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1641,66 +1679,6 @@ Declares 98 language-region entries for the web interface.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.blind
-
-**Blind mode board commands**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/nvui/command.ts)
-
-Screen reader users type commands to locate a piece type, scan a rank or file, or jump focus to a square on a button-based board.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.a11y-strings
-
-**Interface strings**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/site.xml)
-
-Includes enable and disable blind mode, conditional premoves, computer analysis, accuracy and practice with computer labels.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.zen
-
-**Zen mode**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/view/zen.ts)
-
-Toggling adds a zen class to the page and saves the choice to the server.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.chat
-
-**Chat pipeline**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/chat/src/main/ChatApi.scala)
-
-Lines are link checked, spam lines dropped from storage, public and private text analysed by an automatic language filter, and lines from flagged accounts marked as troll.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.report
-
-**Report reasons**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/report/src/main/Reason.scala)
-
-Reports cover cheating, stalling, boosting, abuse, violence, harassment, self-harm, hate, spam, username and other.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
-#### lichess.src.relation
-
-**Follow and block**
-
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/relation/src/main/RelationApi.scala)
-
-Players can follow, with a capped list, and block other accounts.
-
-**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
-
 #### lichess.src.learn
 
 **Learn chess stages**
@@ -1711,13 +1689,73 @@ Interactive board stages teach piece movement, captures, check, mate and special
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.mobile-matrix
+#### lichess.src.levels
 
-**Mobile quick pairing matrix**
+**Computer level buttons**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/play/quick_game_matrix.dart)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/levelButtons.ts)
 
-Home shows a three-column grid of pool presets that open a game screen in one tap, disabled when offline and replaced by a play-ban message when banned.
+The web computer setup is a row of eight numbered strength buttons with no names or personas.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.limiters
+
+**Rate limits**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/Limiters.scala)
+
+Signed-out lobby seeks are limited to 8 a minute and 300 a day per address, setup posts to 5 a minute.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.lobby-chart
+
+**Lobby seek chart**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/realTime/chart.ts)
+
+Plots open seeks as clickable icons positioned by clock length and rating, separately marking rated and casual.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.lobby-ctrl
+
+**Lobby controller**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/ctrl.ts)
+
+A signed-out click on a pool tile posts an open seek and switches to the lobby tab; a signed-in click enters the pool and a second click or Escape leaves it. A #pool/ address fragment starts pairing directly.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.lobby-table
+
+**Lobby start buttons**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/table.ts)
+
+Offers create lobby game, challenge a friend and play against computer, with live player and game counts; buttons disable during an ongoing real-time game.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.lobby-tabs
+
+**Lobby tabs**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/tabs.ts)
+
+Tabs for quick pairing, lobby, correspondence and, when games are ongoing, a now-playing tab with a your-turn badge.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-home
+
+**Mobile home**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/home/home_tab_screen.dart)
+
+Home previews up to five ongoing games and keeps offline correspondence and recent games.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1728,6 +1766,16 @@ Home shows a three-column grid of pool presets that open a game screen in one ta
 document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/model/engine/opponent_level.dart)
 
 Offline play offers twelve Stockfish levels (default 4) and human-like neural opponents by rating band.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-matrix
+
+**Mobile quick pairing matrix**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/play/quick_game_matrix.dart)
+
+Home shows a three-column grid of pool presets that open a game screen in one tap, disabled when offline and replaced by a play-ban message when banned.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
@@ -1761,22 +1809,878 @@ The app pre-downloads puzzles for offline solving and syncs results later; a con
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.src.mobile-home
+#### lichess.src.moretimer
 
-**Mobile home**
+**Give more time**
 
-document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/home/home_tab_screen.dart)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Moretimer.scala)
 
-Home previews up to five ongoing games and keeps offline correspondence and recent games.
+A player can add between 5 and 60 seconds to the opponent clock, subject to preference.
 
 **Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
 
-#### lichess.doc.store
+#### lichess.src.pieces
 
-**App Store listing**
+**Piece sets**
 
-document · anonymous · player · public-document · 2026-12-21 · [source](https://apps.apple.com/us/app/lichess/id1662361230)
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/PieceSet.scala)
 
-States the app is free with no ads, tracking or paywalls, lists play, puzzles, analysis, studies, broadcasts and over-the-board features, and 55 languages; rating 4.1 from about 980 ratings.
+Forty-three 2D piece sets, including letter, shapes and disguised sets, plus eleven 3D sets.
 
-**Limits.** Store listing text written by the publisher; nothing was installed or used.
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.playban
+
+**Play ban length**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/playban/src/main/model.scala)
+
+Temporary play bans start at 10 minutes, grow for repeat offences and new accounts, and cap at three days.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pool-buttons
+
+**Quick pairing grid**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/pools.ts)
+
+Renders one focusable tile per pool showing time and speed name plus a Custom tile; the active tile shows a spinner or rating range and the others fade.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pools
+
+**Quick pairing pool list**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/PoolList.scala)
+
+Defines eleven fixed pools from 1+0 to 30+20, each with its own pairing wave interval (12 to 60 seconds) and player threshold.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pref
+
+**Player preference model**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala)
+
+Lists options for auto-queen, move confirmation per speed (default correspondence only), takeback and add-time permission, auto draw claim, zen mode, piece animation and coordinates.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pref-strings
+
+**Preference labels**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/preferences.xml)
+
+Names the preference page sections including display, chess clock, game behaviour, privacy and per-category bell, push, web and device notifications and a daily correspondence email.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.premove
+
+**Premove legality filter**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/premove.ts)
+
+Premove targets are restricted to squares that could become legal after some opponent reply, with variant-specific loosening.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.puzzle-after
+
+**Puzzle finished panel**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/after.ts)
+
+After solving, asks for an up or down vote unless auto-next is on.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.puzzle-ctrl
+
+**Puzzle controller**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/ctrl.ts)
+
+Using a hint is tracked so the round is no longer rated; the hint selects the source square only.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.puzzle-difficulty
+
+**Puzzle difficulty steps**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleDifficulty.scala)
+
+Five difficulty choices offset the target rating by -600, -300, 0, +300 or +600.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.puzzle-feedback
+
+**Puzzle help buttons**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/feedback.ts)
+
+While solving, the player can ask for a hint (highlighting the piece to move) or view the solution; streak adds a one-time skip.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.puzzle-themes
+
+**Puzzle themes**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleTheme.scala)
+
+Declares 69 named themes, each with a description, covering tactical motifs, mate patterns, phases and lengths.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.racer
+
+**Puzzle Racer rules**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/racer/src/main/RacerRace.scala)
+
+A 90-second race for up to ten players with a countdown before start.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.racer-ctrl
+
+**Racer skip**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/racer/src/ctrl.ts)
+
+Each racer gets a single skip once the clock runs.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.relation
+
+**Follow and block**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/relation/src/main/RelationApi.scala)
+
+Players can follow, with a capped list, and block other accounts.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.report
+
+**Report reasons**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/report/src/main/Reason.scala)
+
+Reports cover cheating, stalling, boosting, abuse, violence, harassment, self-harm, hate, spam, username and other.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.retro
+
+**Learn from your mistakes**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/retrospect/retroCtrl.ts)
+
+Walks the reviewer through their own faulty moves, asks them to find a better one on the board, and consults master games for opening positions.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-actor
+
+**Disconnect countdown**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundAsyncActor.scala)
+
+Per-player offline time is weighted by leaving history; the opponent receives a countdown and then the claim options.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-buttons
+
+**Game action buttons**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts)
+
+Resign and draw show inline confirm and cancel; an opponent who left produces a countdown, then claim victory or call a draw; a rematch is disabled if the opponent left a timed or signed-out game, else becomes a new challenge.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-ctrl
+
+**Game controller**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts)
+
+Implements optional move confirmation with yes and cancel, Enter and Escape keys, resign confirmation, a leave-page warning during live games and a screen wake lock.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-keys
+
+**Game keyboard shortcuts**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/keyboard.ts)
+
+Arrows and j/k step through moves, f flips the board, z toggles zen mode and ? shows help.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.routes
+
+**Import and export routes**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/conf/routes)
+
+Exposes PGN import and bulk or single game export, animated GIF and PNG board export, FEN images and a blind mode toggle.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.service-worker
+
+**Web service worker**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/serviceWorker/src/serviceWorker.ts)
+
+The only web service worker handles push notifications and click-through routing to games, challenges, messages and studies; it caches nothing for offline use.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.setup-controller
+
+**Game creation endpoints**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Setup.scala)
+
+Computer, friend and lobby setups accept signed-out players; a friend challenge is bound to a browser session and anonymous players cannot create correspondence seeks.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.setup-ctrl
+
+**Game setup controller**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/setupCtrl.ts)
+
+Remembers the last variant, time, colour, rated mode, rating range and computer level per game type in local storage; signed-out, unlimited and custom-position games cannot be rated.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.socket
+
+**Client socket**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/socket.ts)
+
+Pings every 2.5 seconds, reconnects on missed pong, shows a reconnecting banner, queues and re-sends unacknowledged messages and reloads on version resync.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.sounds
+
+**Sound sets**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/SoundSet.scala)
+
+Twelve sound options including silent, spoken move announcements and a musical set.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.storm
+
+**Puzzle Storm rules**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/storm/src/config.ts)
+
+Three-minute clock, ten-second penalty for a wrong move, and combo bonuses of 3, 5, 7 and 10 seconds at 5, 12, 20 and 30 correct moves.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.streak
+
+**Puzzle streak state**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/streak.ts)
+
+An ordered list of puzzles kept in local storage for signed-out players too; one failure ends the run and one skip is allowed.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.study
+
+**Study limits**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/study/src/main/Study.scala)
+
+A study holds up to 64 chapters.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.swiss-strings
+
+**Swiss rules help**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/swiss.xml)
+
+Swiss events give every player the same number of rounds, never repeat pairings, award byes and break ties by Sonneborn-Berger.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.takeback
+
+**Takeback offers**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Takebacker.scala)
+
+Takebacks are offers the opponent accepts; after a decline the next offer waits declines squared times ten seconds, capped at ten declines.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.team-strings
+
+**Team battle labels**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/team.xml)
+
+Team battles score each player for their chosen team.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.themes
+
+**Board themes**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Theme.scala)
+
+Twenty-six 2D board themes and nineteen 3D boards.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.time-control
+
+**Time control sliders**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/setup/timeControl.ts)
+
+Three time modes: unlimited, real time with minutes from fractions up to 180 and increment up to 180 seconds, and correspondence with 1, 2, 3, 5, 7, 10 or 14 days per move.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.tv
+
+**TV channels**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/Tv.scala)
+
+Sixteen auto-selected live channels by speed, variant, bots and computer games.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.zen
+
+**Zen mode**
+
+document · anonymous · player · source-code · 2026-12-21 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/view/zen.ts)
+
+Toggling adds a zen class to the page and saves the choice to the server.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.store.1662361230.screen-1
+
+**Lichess, store screenshot 1**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+App home for a signed-in member: rating tiles per time control with recent change, two games in play as swipeable boards with the time left, open arenas, a floating play button and a five-tab bar.
+
+![Lichess, store screenshot 1](../../../docs/competitive-intelligence/images/lichess-219078bc18bd00c0.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-2
+
+**Lichess, store screenshot 2**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Puzzle hub: rows for themes, streak and the three minute storm mode above board previews for the puzzle of the day, a healthy mix and single themes, each stating the side to play. Statistics and history icons sit at the top.
+
+![Lichess, store screenshot 2](../../../docs/competitive-intelligence/images/lichess-0df387174d42c3bd.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-3
+
+**Lichess, store screenshot 3**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Watch tab: a carousel of live event broadcasts, a list of live games by category with the leading player, and live streamers with their language.
+
+![Lichess, store screenshot 3](../../../docs/competitive-intelligence/images/lichess-bcc318abc83a1ede.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-4
+
+**Lichess, store screenshot 4**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+A broadcast round shown as a two-column grid of small live boards with flags, titles, results or remaining time and a thin evaluation bar, under overview, boards and players tabs.
+
+![Lichess, store screenshot 4](../../../docs/competitive-intelligence/images/lichess-a2ccb9d8d1cd3ed3.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-5
+
+**Lichess, store screenshot 5**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Learn tab: coordinate training first, then popular shared studies with likes, author and age, and links to own and favourite studies. No beginner course is visible here.
+
+![Lichess, store screenshot 5](../../../docs/competitive-intelligence/images/lichess-77f057eb76dca230.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-6
+
+**Lichess, store screenshot 6**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Opening explorer: the board, the opening name, and a table of moves with game counts, shares and a white, draw and black result bar. The bottom row switches database, flips the board and steps moves.
+
+![Lichess, store screenshot 6](../../../docs/competitive-intelligence/images/lichess-dff7c2ea11d1e477.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-7
+
+**Lichess, store screenshot 7**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Analysis board with an evaluation bar, two engine lines, best-move arrows, a blunder badge on the piece and a game graph divided into opening, middlegame and endgame.
+
+![Lichess, store screenshot 7](../../../docs/competitive-intelligence/images/lichess-bfb70504fd58f97f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.store.1662361230.screen-8
+
+**Lichess, store screenshot 8**
+
+ios · 600×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id1662361230)
+
+Analysis with cloud evaluation: two engine lines, an inaccuracy badge, a per-move evaluation column and a sentence naming the better move followed by its line.
+
+![Lichess, store screenshot 8](../../../docs/competitive-intelligence/images/lichess-b6c6937af14b3d9f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### lichess.src.clinput
+
+**Header search input**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/site/src/clinput.ts)
+
+Completes both menu destinations and usernames, friends first, and runs slash commands.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.top-nav
+
+**Site menu**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/TopNav.scala)
+
+Lists the menu sections play, puzzles, learn, watch, community and tools with their entries.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.variant-picker
+
+**Variant picker**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/variantPicker.ts)
+
+A menu of variants inside the game setup dialog, replaced by a plain select in blind mode.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.timeline
+
+**Timeline events**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/timeline.scala)
+
+Defines the feed event types and who receives them.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.friends-box
+
+**Online friends box**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/site/src/friends.ts)
+
+Keeps a live list of online followed players, each with a playing flag.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.practice
+
+**Practice curriculum**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/practice/src/main/PracticeSections.scala)
+
+Defines five sections of interactive practice studies from checkmates to rook endgames.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.practice-computer
+
+**Practice with computer**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/practice/practiceView.ts)
+
+Shows a verdict on each move, the better move and a hint while playing from an analysis position.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.gamebook
+
+**Interactive lesson editor**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/study/gamebook/gamebookEdit.ts)
+
+Guides a study author through writing prompts, hints and replies to wrong moves.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.patron-strings
+
+**Donation page strings**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/patron.xml)
+
+States free chess without adverts or subscriptions and describes voluntary patron support.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.signin
+
+**Sign-in and sign-up pages**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/AuthUi.scala)
+
+Username or email with password, a second factor code step, sign-in by email link, and the sign-up form.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.perf-stat
+
+**Statistics page per rating**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/perfStat/src/main/PerfStatUi.scala)
+
+Rating chart, percentile, counts, highs and lows, streaks and best results for one rating.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.insight-metrics
+
+**Insight metrics**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/insight/src/main/InsightMetric.scala)
+
+The measures a member can chart, from accuracy and move time to opponent rating and tactical awareness.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.activity
+
+**Activity on a profile**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/activity/src/main/ActivityUi.scala)
+
+Day by day entries for games, puzzles, practice, tournaments, studies and follows.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.profile-info
+
+**What a profile gathers**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/mashup/UserInfo.scala)
+
+Trophies, ranks, rating chart, counts of games, studies, simuls and posts, and teams.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.rankings
+
+**Player ranking pages**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/User.scala)
+
+Online players, top ten lists, paged rankings and rating distribution.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.glicko
+
+**Rating model**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/rating/src/main/Glicko.scala)
+
+Rating with uncertainty, starting value, limits and how certain a rating must be to rank.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.learn-storage
+
+**Where lesson progress is kept**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/learn/src/storage.ts)
+
+Browser storage for guests, the server for members.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pref-model
+
+**Stored preferences**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala)
+
+The settings kept against a member id.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.onboarding
+
+**Welcome text for a new member**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/onboarding.xml)
+
+First suggestions shown on a new profile page.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.tv-ctrl
+
+**TV pages**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Tv.scala)
+
+Opens the television and games pages to signed-out visitors, serves each channel with the game, its players and earlier games, and has a flip option.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.tv-ui
+
+**TV page layout**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/TvUi.scala)
+
+Places a channel list with the leading player and rating of each beside a full board, with recent featured games below. A second page shows many small boards of one channel.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-boot
+
+**Spectator connection**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/round.ts)
+
+Connects a spectator to a watch address instead of a play address, reloads the page when its channel moves to another game and refreshes the side panel at the end.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.round-end
+
+**End of a watched game**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts)
+
+Plays the result, redraws the board and, on a television page, reloads after ten seconds.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.watcher
+
+**Spectator page**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/views/round/watcher.scala)
+
+Builds the page for a watched game with players, a spectator chat room when chat is allowed, earlier results of the pair and the board.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.watcher-buttons
+
+**Buttons for a spectator**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts)
+
+After a watched game the panel can offer the rematch, the tournament and the analysis board.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.layout
+
+**Header buttons**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/layout.scala)
+
+A signed-out visitor sees sign in, sign up and a gear for preferences; a member opens the same panel from the username.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.dasher-links
+
+**Quick settings menu**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/links.ts)
+
+Lists language, sound, theme, board and piece set as sub panels, with a zen switch during a game.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.dasher-board
+
+**Board panel**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/board.ts)
+
+Switches between flat and 3D, previews a short list of boards with a control for all of them, and has sliders for size, brightness, contrast and hue plus a reset. Each choice applies at once and is then saved.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.dasher-piece
+
+**Piece panel**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/piece.ts)
+
+Shows each set as six pieces, previews a whole board on hover with a mouse, applies a set on click and reports a failed save.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.dasher-theme
+
+**Theme panel**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/theme.ts)
+
+Offers the device, light or dark theme, corner roundness and an optional background picture from a gallery or address.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.dasher-sound
+
+**Sound panel**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/sound.ts)
+
+Has a volume slider and a list of sound sets including spoken moves.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pref-ctrl
+
+**Saving a preference**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Pref.scala)
+
+Stores a single change for a member and also writes it to the browser session, which covers visitors without an account.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.auth-ui
+
+**Sign-up pages**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/AuthUi.scala)
+
+The form asks for username, password and email with a strength meter, a reveal button and agreement boxes. Later pages cover checking the email, correcting it and confirming.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.signup
+
+**Sign-up decision**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/security/src/main/Signup.scala)
+
+Checks a bot test, rate limits, and the form, then requires a confirmed email in nearly every case before the account opens.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.auth-ctrl
+
+**Sign-up requests**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Auth.scala)
+
+Returns the form with errors, sends the visitor to the email page or signs the new member in and opens the own profile with a success notice.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.pool-match
+
+**Pool pairing**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/MatchMaking.scala)
+
+Pairs by the smallest rating difference under a ceiling, respects rating ranges and blocks, and loosens the limit for each wave missed.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-watch
+
+**Mobile watch tab**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/watch/watch_tab_screen.dart)
+
+Stacks event broadcasts, a calendar, live channels with their leading player and live streamers, refreshes by pulling and explains when there is no connection.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-tv
+
+**Mobile TV screen**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/watch/tv_screen.dart)
+
+Shows one channel on a board with buttons to flip it and step back and forward through the moves.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-theme
+
+**Mobile theme settings**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/settings/theme_settings_screen.dart)
+
+Keeps a sample board fixed above the choices for background, board, pieces, coordinates and border, with colour sliders under advanced settings and a reset.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.
+
+#### lichess.src.mobile-board
+
+**Mobile board settings**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/settings/board_settings_screen.dart)
+
+Lists switches for coordinates, animation, legal squares, highlights, piece enlargement while dragging, clock position, touch feedback, move method and confirmation.
+
+**Limits.** Read from published source at one commit; the running product was not used and server configuration may differ.

@@ -2,7 +2,7 @@
   "id": "linkedin-games",
   "name": "LinkedIn Games",
   "url": "https://www.linkedin.com/games",
-  "summary": "Short daily puzzles tied to a professional network, including the path puzzle Zip.",
+  "summary": "Eight short daily puzzles tied to a professional network, including the path puzzle Zip, compared among colleagues and connections.",
   "category": "daily-games",
   "games": ["numberlink"],
   "platforms": ["web", "ios", "android"],
@@ -14,16 +14,19 @@
     "reason": "A path puzzle with daily habit and comparison against people you know."
   },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "manual-only",
     "note": "The robots rules disallow all automated clients, so no page on the main site was visited. Facts come from the newsroom and third parties."
   },
   "strengths": [
-    "A single daily puzzle tied to a network of known people; LinkedIn reports 84 percent next day return."
+    "A single daily puzzle tied to a network of known people; LinkedIn reports 84 percent next day return.",
+    "A hint that rolls the path back to the first mistake teaches more than revealing a line.",
+    "Streak freezes forgive a missed day automatically.",
+    "Company and school rankings give even casual players a team to play for."
   ],
   "weaknesses": [
-    "Streaks and comparison, the reasons to return, require an account, and a guest score lasts only 30 minutes according to a third party guide."
+    "Streaks and comparison, the reasons to return, require an account, and a guest score lasts only 30 minutes according to a third party guide.",
+    "One puzzle a day and no archive leave nothing to do for a player who wants more.",
+    "Difficulty is set by the weekday, not by the player."
   ],
   "evidence": [
     {
@@ -63,6 +66,134 @@
       "limitations": [
         "Third party summary; the help pages it cites were not opened because the site disallows automated access."
       ]
+    },
+    {
+      "id": "linkedin-games.guide.games",
+      "title": "Independent overview of all the games",
+      "description": "An October 2026 article lists eight daily games, says members and non-members can play, that comparing scores needs a sign-in, that puzzles change at midnight Pacific time and that no archive of past puzzles exists.",
+      "url": "https://beebom.com/puzzle/all-linkedin-games-explained/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "linkedin-games.guide.mechanics",
+      "title": "Independent rule guide for the eight games",
+      "description": "A word game site explains the exact rules of each game, including the fill every cell condition in Zip, and says each puzzle can be played once.",
+      "url": "https://www.thewordfinder.com/blog/?p=1993",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "linkedin-games.guide.activity-setting",
+      "title": "Third party walkthrough of the activity setting",
+      "description": "A step list opens Zip from the right sidebar, then its settings menu, then the question of who can see game activity, and selects showing that one played without a score.",
+      "url": "https://www.guideflow.com/tutorial/how-to-set-zip-activity-to-be-visible-to-connections-without-score-on-linkedin",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "linkedin-games.search.help-extracts",
+      "title": "Search extracts of the official help pages",
+      "description": "Search results quote the help pages: streak milestones, freezes earned every five wins with two stored per game, a connections leaderboard, a top 50 of companies and schools, optional game alerts, and Mondays easiest to Sundays hardest.",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a6863543",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read only as extracts in search results; the page itself was not opened because its robots rules exclude us."
+      ]
+    },
+    {
+      "id": "linkedin-games.press.zip-screens",
+      "title": "Zip start, board and result, newsroom picture",
+      "description": "Three phones. The start screen has the streak, connections who played and one button to solve. The board has numbered cells, a timer, Clear, Undo, Hint and an open how to play panel. The result has a score card to share, statistics and a five day streak.",
+      "url": "https://news.linkedin.com/2025/linkedin-announces-zip-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/linkedin-games-08591df73455f4e7.webp",
+        "sha256": "08591df73455f4e7669e575b43316a5d375756483d49d14302f25b9f02f58e5b",
+        "dhash": "2333371737373536"
+      },
+      "limitations": [
+        "Made by the publisher for its announcement of March 2025, so it shows intent and an early version."
+      ]
+    },
+    {
+      "id": "linkedin-games.press.zip-streak",
+      "title": "Zip streak freeze, newsroom picture",
+      "description": "Two phones. A sheet explains a streak freeze: earned after five wins in a row, two at most, used by itself. The result page behind shows statistics, a week of check marks, badges for longer runs and a reminder switch.",
+      "url": "https://news.linkedin.com/2025/linkedin-announces-zip-",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle-result",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/linkedin-games-296f1b29bd33312a.webp",
+        "sha256": "296f1b29bd33312a43d6dea18eecc376786dc87f795fb904dda18a098f3f8a18",
+        "dhash": "26969a9ab4a5ad5a"
+      },
+      "limitations": [
+        "Made by the publisher for its announcement of March 2025, so it shows intent and an early version."
+      ]
     }
   ],
   "observations": [
@@ -100,11 +231,15 @@
       "game": null,
       "kind": "claim",
       "availability": "account-required",
-      "statement": "Daily wins build a streak shown on the results page; guests do not accumulate one.",
+      "statement": "Daily wins build a streak per game with milestones. Every five wins earns a freeze, up to two are stored, and one is used automatically when a day is missed. Guests keep no streak.",
       "quality": null,
       "verification": "reported",
-      "evidence": ["linkedin-games.guide.zip"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "linkedin-games.guide.zip",
+        "linkedin-games.press.zip-streak",
+        "linkedin-games.search.help-extracts"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -114,11 +249,14 @@
       "game": null,
       "kind": "claim",
       "availability": "account-required",
-      "statement": "Signed in players see a leaderboard of connections on the results page, plus company or school boards when eligible.",
+      "statement": "Signed in players are ranked against their connections in each game, and a second board ranks the top 50 companies and schools by the average score of their people.",
       "quality": null,
       "verification": "reported",
-      "evidence": ["linkedin-games.guide.zip"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "linkedin-games.search.help-extracts",
+        "linkedin-games.guide.zip"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -173,7 +311,11 @@
       "statement": "The results page shows the streak, game analytics, a reminder option for the next puzzle and leaderboards, then points to other unplayed games.",
       "quality": null,
       "verification": "reported",
-      "evidence": ["linkedin-games.guide.zip"],
+      "evidence": [
+        "linkedin-games.guide.zip",
+        "linkedin-games.press.zip-screens",
+        "linkedin-games.press.zip-streak"
+      ],
       "observedAt": "2026-12-21",
       "limitations": [],
       "history": []
@@ -205,15 +347,361 @@
       "observedAt": "2026-12-21",
       "limitations": [],
       "history": []
+    },
+    {
+      "id": "linkedin-games.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Eight daily games are offered in one hub: Pinpoint, Queens, Crossclimb, Tango, Zip, Mini Sudoku, Patches and Wend. The results page of each points to the ones not yet played that day.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip", "linkedin-games.guide.games"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "There is nothing to choose: one puzzle per game per day, reached from the games hub, the network page or search, and played by dragging from cell 1.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.guide.zip",
+        "linkedin-games.guide.mechanics"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games live inside the wider network: a games hub, a card in the right sidebar, the My Network page and site search all lead to Zip, and a settings menu sits at the top right of the game.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.guide.zip",
+        "linkedin-games.guide.activity-setting"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Difficulty follows the week instead of the player: Monday puzzles are the easiest and Sunday the hardest.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.search.help-extracts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.puzzle-library.numberlink",
+      "feature": "puzzle-library",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no back catalogue. Each puzzle expires at midnight Pacific time when its successor appears, and earlier ones cannot be played.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip", "linkedin-games.guide.games"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.puzzle-adaptive-difficulty.numberlink",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Everyone gets the same puzzle; difficulty rises from Monday to Sunday rather than with the strength of the solver.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.search.help-extracts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "The results page sets a score beside the averages of all members, the player's company and chief executives, and shows streak and game analytics.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "There is no separate friends list for games: professional connections are the circle a player is compared with.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip", "linkedin-games.guide.games"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Connections can see that someone played. A setting inside the game chooses who sees this and can hide the score while still showing the visit.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.activity-setting"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Players can subscribe to alerts for new puzzles and set a reminder from the results page. Guests get neither.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.search.help-extracts",
+        "linkedin-games.guide.zip"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "There is no chat in a puzzle, but a daily discussion post is linked from the results page for comparing routes.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Zip changes the familiar rule: one path visits numbered cells in order and fills the whole grid, and bold lines between cells are walls that block it. Diagonal steps and crossings are not allowed.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.guide.mechanics",
+        "linkedin-games.guide.zip"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Press and hold on cell 1 and drag through the grid with mouse or finger. Dragging or clicking back to an earlier cell removes everything after it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "A guest score is deleted after 30 minutes, so the advice given is to sign in before starting a puzzle rather than after.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The games are part of the network's iPhone and Android apps and also run in desktop and mobile browsers. Drawing is the same everywhere; only the vibration setting is limited to the apps.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["linkedin-games.guide.zip", "linkedin-games.guide.games"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "Guides describe the games as free to members at no cost, and none mentions a paid extra.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.guide.mechanics",
+        "linkedin-games.guide.games"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.phone-layout.numberlink",
+      "feature": "phone-layout",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The square grid fills the width of the phone with the timer and Clear above and two wide buttons, Undo and Hint, below. The rules sit in a panel under them that can be folded away.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["linkedin-games.press.zip-screens"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "linkedin-games.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A panel under the Zip board explains the two rules with small drawings, and a help page exists for each game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "linkedin-games.press.zip-screens",
+        "linkedin-games.guide.zip"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
     }
   ],
-  "flows": [],
+  "flows": [
+    {
+      "id": "linkedin-games.flow.daily-zip",
+      "journey": "return-daily",
+      "title": "Solve the daily Zip and compare",
+      "objective": "Finish today's path and see how others did",
+      "game": "numberlink",
+      "features": [
+        "daily-puzzle",
+        "board-direct-manipulation",
+        "leaderboards",
+        "streaks",
+        "shareable-result"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Games hub of the network."],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Open Zip from the games hub",
+          "result": "A start screen shows the streak, connections who have played and one button to solve",
+          "evidence": [
+            "linkedin-games.guide.zip",
+            "linkedin-games.press.zip-screens"
+          ]
+        },
+        {
+          "actor": "solver",
+          "action": "Press the solve button",
+          "result": "Today's grid with numbered cells and a running timer appears, with the two rules in a panel below",
+          "evidence": ["linkedin-games.press.zip-screens"]
+        },
+        {
+          "actor": "solver",
+          "action": "Drag from 1 through every cell in order",
+          "result": "Dragging back erases a wrong turn; Undo, Hint and Clear are beside the grid",
+          "evidence": [
+            "linkedin-games.guide.zip",
+            "linkedin-games.press.zip-screens"
+          ]
+        },
+        {
+          "actor": "solver",
+          "action": "Finish the last cell",
+          "result": "A result page shows a score card to share, statistics, the streak and leaderboards",
+          "evidence": [
+            "linkedin-games.guide.zip",
+            "linkedin-games.press.zip-screens"
+          ]
+        },
+        {
+          "actor": "solver",
+          "action": "Read the streak panel",
+          "result": "The week is marked day by day, a freeze protects one missed or lost day and a reminder can be switched on",
+          "evidence": ["linkedin-games.press.zip-streak"]
+        }
+      ],
+      "branches": [],
+      "completion": "A reminder can be set for the next puzzle.",
+      "recovery": [
+        "Undo, drag back, hint and reset.",
+        "A streak freeze is used by itself on a missed day."
+      ],
+      "strengths": ["Every result leads to another game or another day."],
+      "friction": ["Guests lose the score after 30 minutes."],
+      "verification": "reported",
+      "evidence": [
+        "linkedin-games.guide.zip",
+        "linkedin-games.press.zip-screens",
+        "linkedin-games.press.zip-streak"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Described by a third party guide and by two publisher pictures of March 2025; not walked here."
+      ]
+    }
+  ],
   "gaps": [
     {
       "id": "linkedin-games.gap.play",
-      "subject": "Guest play of Zip and the other games: intro, drawing, completion, sharing and sign in prompts",
+      "subject": "What Zip and the other games look and feel like in use today",
       "reason": "robots-disallowed",
-      "detail": "The main site robots rules disallow every automated user agent not on its list and its notice forbids automated access without permission.",
+      "detail": "The main site robots rules shut out automated agents that are not on its list. The newsroom, which has no such rule, publishes a few pictures of Zip from March 2025; the running games, their other states and the current version were not seen.",
       "features": [
         "guest-play",
         "puzzle-completion-feedback",
@@ -223,9 +711,57 @@
         "screen-reader-play",
         "keyboard-play",
         "colour-independence",
-        "paywall-timing"
+        "paywall-timing",
+        "global-search",
+        "resume-prompt",
+        "game-setup-options",
+        "setup-presets",
+        "motion-and-feedback",
+        "legal-move-guidance",
+        "move-confirmation",
+        "error-clarity",
+        "perceived-load-speed",
+        "wide-layout",
+        "reduced-motion",
+        "reconnect-recovery",
+        "offline-play",
+        "language-support",
+        "board-appearance",
+        "ad-interruption",
+        "solution-scoring"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "linkedin-games.gap.network",
+      "subject": "Sign-in, profile, achievements, history and people features behind an account",
+      "reason": "account-required",
+      "detail": "These belong to the member area of the network, which needs an account and is also closed to automation.",
+      "features": [
+        "sign-in-methods",
+        "cross-device-sync",
+        "player-profile",
+        "clubs-or-groups",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "skill-rating",
+        "game-history",
+        "achievements",
+        "structured-lessons",
+        "in-game-assistant",
+        "puzzle-modes",
+        "puzzle-creation"
+      ],
+      "recordedAt": "2026-12-22"
     }
-  ]
+  ],
+  "audience": {
+    "storeRatings": null,
+    "androidDownloads": null,
+    "siteRank": 17,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
 }

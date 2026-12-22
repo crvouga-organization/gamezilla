@@ -1,0 +1,142 @@
+{
+  "competitor": "discord-activities",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "site",
+      "title": "Arrive at the site signed out",
+      "game": null,
+      "features": ["sign-in-methods", "native-app", "paid-tier"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://discord.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Signed-out landing",
+          "screen": "landing",
+          "describes": "The signed-out front page of the host app has a short pitch, a download button for the visitor's system, a button to open the app in the browser, Log In at the top right and no mention of the games."
+        },
+        {
+          "do": "goto",
+          "url": "https://discord.com/login"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "login",
+          "title": "Sign in",
+          "screen": "sign-in",
+          "describes": "The sign-in card asks for an email or phone number and a password, offers a QR code to scan with the phone app and a passkey link, and has Register as a small link below."
+        },
+        {
+          "do": "goto",
+          "url": "https://discord.com/nitro"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "scroll",
+          "pixels": 650
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "nitro",
+          "title": "Nitro plans",
+          "screen": "store",
+          "describes": "Two paid plans stand side by side as cards with check lists, the cheaper with emoji, larger uploads and app icons, the dearer adding a game subscription in some regions, profiles, video quality and colour themes. No price is shown on the cards, and nothing in the lists is about the games in calls."
+        },
+        {
+          "do": "goto",
+          "url": "https://discord.com/accessibility"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "accessibility",
+          "title": "Accessibility page",
+          "screen": "guide",
+          "describes": "The accessibility page introduces features for people who use assistive technology, followed by a section on navigating with the keyboard."
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Arrive on a phone",
+      "game": null,
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://discord.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone landing",
+          "screen": "landing",
+          "describes": "On a phone the front page stacks the picture, the pitch, a download button and an open in browser button in one column behind a menu icon."
+        }
+      ]
+    },
+    {
+      "id": "activity-pages",
+      "title": "Look for the games before signing in",
+      "game": null,
+      "features": ["game-catalog", "guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://discord.com/activities"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "activities",
+          "title": "Activities address signed out",
+          "screen": "catalog",
+          "describes": "Opening the address for activities while signed out leads to the same sign-in card, so the list of games cannot be browsed by a visitor."
+        }
+      ]
+    }
+  ]
+}

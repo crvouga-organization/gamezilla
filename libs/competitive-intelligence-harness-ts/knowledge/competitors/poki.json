@@ -2,10 +2,10 @@
   "id": "poki",
   "name": "Poki",
   "url": "https://poki.com/",
-  "summary": "A large casual web game portal.",
+  "summary": "A large casual web portal whose embedded chess, four in a row, battleship and table tennis games start within seconds, free and without an account.",
   "category": "casual-portal",
   "games": ["chess", "connect-four", "battleship", "pong"],
-  "platforms": ["web"],
+  "platforms": ["web", "android"],
   "priority": {
     "relevance": 3,
     "quality": 4,
@@ -13,28 +13,255 @@
     "innovation": 2,
     "reason": "A benchmark for catalog browsing and instant start."
   },
+  "audience": {
+    "storeRatings": null,
+    "androidDownloads": null,
+    "siteRank": 866,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
-    "Chess is playable within seconds with no preroll, account or load click.",
-    "A one-tap bot ladder with a learning shortcut."
+    "Games are playable within seconds with no account, video or launch button.",
+    "A bot ladder from 400 to 2200 with names, stars and a first line of talk.",
+    "Lessons, daily puzzle, bots and friend play sit in one chess rail.",
+    "A reload returns to the same bot position.",
+    "Battleship offers manual and automatic placement on one screen."
   ],
   "weaknesses": [
-    "Help features cost rewarded ads.",
-    "Search and mosaic omit game names.",
-    "Phone web layout hides the board during setup."
+    "Undo and hints cost a video ad.",
+    "Search and home tiles hide game names.",
+    "The phone web layout cuts the board off during setup.",
+    "Friends, sound and settings are separate in every game.",
+    "Four in a row has one robot strength and does not mark the last disc."
   ],
   "evidence": [
+    {
+      "id": "poki.account-desktop.panel",
+      "title": "Account panel for a guest",
+      "description": "Account panel sliding in from the left with Register and Login tabs and four choices: Apple, Google, Microsoft and passkey. There is no email and password form.",
+      "url": "https://poki.com/",
+      "capturedAt": "2026-12-22T04:03:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "account-desktop.panel",
+      "landmarks": [
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Login",
+        "Next",
+        "Passkey Identifier",
+        "Poki",
+        "Previous",
+        "Profile",
+        "Register",
+        "Search",
+        "Show more",
+        "With Apple",
+        "With Google",
+        "With Microsoft",
+        "With passkey",
+        "heading: Challenge yourself",
+        "heading: Create a Poki Account",
+        "heading: Free online games on Poki",
+        "heading: Games to relax",
+        "heading: Play with friends and others",
+        "heading: Poki exclusive games",
+        "heading: Ready to play?",
+        "heading: Top free games",
+        "heading: What is Poki?",
+        "multiplayer",
+        "new",
+        "popular"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-2a285de6e0ee6f28.webp",
+        "sha256": "2a285de6e0ee6f284538886e4b3d448368763f280d3e089ffde85b956cced04f",
+        "dhash": "21a1a3a1a5a7a727"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.battleship-desktop.battle",
+      "title": "Shooting phase",
+      "description": "Shooting phase after automatic placement: one large target grid with the words your turn, three shells in a rack at the bottom, a menu button, an opponent portrait and a hint button with a video icon.",
+      "url": "https://poki.com/en/g/battleships-armada",
+      "capturedAt": "2026-12-22T04:17:07Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-desktop.battle",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Battleships Armada",
+        "heading: More games by this developer",
+        "heading: Related categories"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-4a3944e7752c42dd.webp",
+        "sha256": "4a3944e7752c42dd6e8baaedeb9e68cd90eeac70f3225c23f4820ef910df7bad",
+        "dhash": "2373737363e2f713"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.battleship-desktop.loaded",
+      "title": "Battleship difficulty",
+      "description": "Battleships Armada opens on its own title screen with Easy, Normal and Hard buttons plus sound and help, inside the page with an ad frame below and beside it.",
+      "url": "https://poki.com/en/g/battleships-armada",
+      "capturedAt": "2026-12-22T04:16:50Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-desktop.loaded",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Battleships Armada",
+        "heading: More games by this developer",
+        "heading: Related categories"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-4d94411789268181.webp",
+        "sha256": "4d94411789268181d0c0ddc29416b58f3728223c3b9f0b1f7e423406c6374c5e",
+        "dhash": "2373733333e2f713"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.battleship-desktop.next",
+      "title": "Fleet placement",
+      "description": "Placing the fleet on a 10 by 10 grid: the current ship sits under a cross-hair, a line says double tap to rotate, an Auto button and a confirm tick are at the top, and five ship silhouettes with their lengths wait below.",
+      "url": "https://poki.com/en/g/battleships-armada",
+      "capturedAt": "2026-12-22T04:16:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-desktop.next",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Battleships Armada",
+        "heading: More games by this developer",
+        "heading: Related categories"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-ed0d2c66af174391.webp",
+        "sha256": "ed0d2c66af174391927f7b905bd27bfc1e4ca029a48849dbf87e46280531f3a5",
+        "dhash": "2373637333e2f713"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.battleship-desktop.shot",
+      "title": "After a shot",
+      "description": "After the first shot the missed cell has a dark round mark and one of the three shells is gone, while it is still the player turn.",
+      "url": "https://poki.com/en/g/battleships-armada",
+      "capturedAt": "2026-12-22T04:17:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-desktop.shot",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Battleships Armada",
+        "heading: More games by this developer",
+        "heading: Related categories"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-c9ed88dd212a89cd.webp",
+        "sha256": "c9ed88dd212a89cd4faf450758e3a9f287ae55fab479b001abfa3b83e9334382",
+        "dhash": "2373737363e2f713"
+      },
+      "limitations": []
+    },
     {
       "id": "poki.chess-desktop.loaded",
       "title": "Chess page ready to play",
       "description": "The embedded chess title is interactive inside the page with a bot ladder from 400 to 2200, colour choice, a learn prompt, mode rail and ads around it.",
       "url": "https://poki.com/en/g/chess-pro",
-      "capturedAt": "2026-12-22T00:30:36Z",
+      "capturedAt": "2026-12-22T04:04:29Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -71,8 +298,8 @@
         "heading: Related categoriesShow more"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "33433cb1945f4ae74f7e87315d3289ee8a5c6609c8e76c8013613dadddab0db0",
+        "path": "docs/competitive-intelligence/images/poki-cd0ac7481d16656e.webp",
+        "sha256": "cd0ac7481d16656e15f14096d25b56c482636e01f32ba5f5a89f092396f0cf91",
         "dhash": "2767676367e271b1"
       },
       "limitations": []
@@ -82,7 +309,7 @@
       "title": "Reply played",
       "description": "The bot has answered; both moves are listed, the last move squares are tinted and undo is now enabled.",
       "url": "https://poki.com/en/g/chess-pro",
-      "capturedAt": "2026-12-22T00:30:47Z",
+      "capturedAt": "2026-12-22T04:04:41Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -119,8 +346,8 @@
         "heading: Related categoriesShow more"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "f8edb2c0d899e11166c5fda0b3eed82b85cb3815ed0b7c1abf5dd2dd2f5c9d1c",
+        "path": "docs/competitive-intelligence/images/poki-4cadb9e33841fcbd.webp",
+        "sha256": "4cadb9e33841fcbd7d179598aa62e365fc8014bf5333cefe6b3a0e69685d0293",
         "dhash": "2767676767e271b1"
       },
       "limitations": []
@@ -130,7 +357,7 @@
       "title": "Legal squares shown",
       "description": "Selecting a pawn tints it and dots the two squares it can reach.",
       "url": "https://poki.com/en/g/chess-pro",
-      "capturedAt": "2026-12-22T00:30:42Z",
+      "capturedAt": "2026-12-22T04:04:36Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -167,8 +394,8 @@
         "heading: Related categoriesShow more"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "11a67c1fca2edb7255faffd1e46a8b4bcee2a3f004f8e3a8aa0f69be9eedd73b",
+        "path": "docs/competitive-intelligence/images/poki-5f11abae22a91440.webp",
+        "sha256": "5f11abae22a9144080f9b354c2fb4d5230163915afc0ca58302aed7bae9c9a30",
         "dhash": "2767676767e271b1"
       },
       "limitations": []
@@ -178,7 +405,7 @@
       "title": "Game against the 400 bot",
       "description": "The bot greets with a line of chat beside the board; move list, flip, undo and hint marked with a video-ad icon, resign and leave.",
       "url": "https://poki.com/en/g/chess-pro",
-      "capturedAt": "2026-12-22T00:30:40Z",
+      "capturedAt": "2026-12-22T04:04:34Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -215,9 +442,345 @@
         "heading: Related categoriesShow more"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "0a47210e556900bfced8592b4d17aed962be506c7c56928ab057be57d73ff6ec",
+        "path": "docs/competitive-intelligence/images/poki-163a5067e22f7ca6.webp",
+        "sha256": "163a5067e22f7ca6a4c84b4ffbe6206e6bb4114d012d8ee5e273be70c34b14c4",
         "dhash": "2767676767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-friend-desktop.invite",
+      "title": "Invite pressed",
+      "description": "Invite a friend panel: waiting for your friend to join, a link in a field with a large Copy link button, and below it a four-character code in separate tiles, with Cancel at the bottom.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:25:03Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "room",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-friend-desktop.invite",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-8a3b04a8c3e2a177.webp",
+        "sha256": "8a3b04a8c3e2a177f25379f4ada6bb8c42b74b6b8cdc3bef48f818d03a2fbfab",
+        "dhash": "2767676767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.friend",
+      "title": "Friend tab",
+      "description": "Play a friend tab inside the chess game: a time control menu set to five minutes, a switch to rotate the board after each move, a learn prompt, then Invite with a link icon, Join with a code and a large Start game button for one device.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:14:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.friend",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-3d683691ee095ef8.webp",
+        "sha256": "3d683691ee095ef86876b04a6186f8e5e877e242b80516676ebf0a2fccb55b02",
+        "dhash": "2767676767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.learn",
+      "title": "Learn tab",
+      "description": "Learn tab drawn as a path of fourteen lessons, beginning with rook, bishop, queen and king; later ones are locked. The side panel previews lesson one with a small board and up to three crowns to earn.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:14:55Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.learn",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-1eb93621bea169ec.webp",
+        "sha256": "1eb93621bea169ec2e8f0b4abca44ff44e966c9ecaae2036f0d7e67e96288b43",
+        "dhash": "2f2f2f4f4fe271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.profile",
+      "title": "Profile tab",
+      "description": "Profile panel for a guest with a generated animal nickname that can be edited, a starting rating of 400 on a bar from Newcomer to Beginner, a rating graph for the last thirty games and counters for games, wins and best rating.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:15:03Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "profile",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.profile",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-266f3c7d20ee2245.webp",
+        "sha256": "266f3c7d20ee22452cd996e34ecfac4a76c84903801735c009bf87a2b4b469d2",
+        "dhash": "2f2f2f4f4fe271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.puzzles",
+      "title": "Puzzle tab",
+      "description": "Daily puzzle tab: the board is blurred behind a Ready dialog saying the clock starts when the puzzle appears and faster solves score higher. The side shows day streak, days solved, a difficulty number and a list of earlier days that can still be played.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:14:50Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.puzzles",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-02e9c209142f5cc6.webp",
+        "sha256": "02e9c209142f5cc622661b86cc1fb6a89490df69ff102dd798f118e80710435f",
+        "dhash": "2327272767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.settings",
+      "title": "Settings tab",
+      "description": "Settings panel of the chess game with three rows only: language, sound and dark mode, the last two as switches that start on.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:15:08Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.settings",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-697b3a9d3a254181.webp",
+        "sha256": "697b3a9d3a254181b0b644e0b75d53fd8115ee72ce2a627ed10bfd08f5c4f44c",
+        "dhash": "2f2f2f4f4fe271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-modes-desktop.themes",
+      "title": "Appearance tab",
+      "description": "Themes panel for piece sets: Classic in use, while others such as Chessnut, Celtic and Kawaii need 3, 8 or 12 stars or can be opened by watching an ad.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:14:59Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-modes-desktop.themes",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-786999250a7f651a.webp",
+        "sha256": "786999250a7f651a6cce553cc4e2cfb06477409b97b37dde0e505f7adb2d45c1",
+        "dhash": "2f2f2f4f4fe271b1"
       },
       "limitations": []
     },
@@ -226,7 +789,7 @@
       "title": "Chess on a phone",
       "description": "On a phone width the page stays a tile grid around the embed, which shows the bot panel and cuts off the board to the right.",
       "url": "https://poki.com/en/g/chess-pro",
-      "capturedAt": "2026-12-22T00:30:58Z",
+      "capturedAt": "2026-12-22T04:04:53Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -263,10 +826,592 @@
         "heading: Related categoriesShow more"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "5ac69e07b6140b282528127188b9e684cffa85a7ee5795281603838663a1c632",
-        "dhash": "1e8a8b83f1dc5a56"
+        "path": "docs/competitive-intelligence/images/poki-e281cc5d870dc34d.webp",
+        "sha256": "e281cc5d870dc34d4a7a5aecb58b6b2ba777b1ece4baf46190ab88bf57ccc371",
+        "dhash": "1e828b83f1dc5a56"
       },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-play-phone.board",
+      "title": "Chess game at phone width",
+      "description": "At phone width the running game stays 630 pixels wide inside the tile page, so the panel with move list, flip, undo, hint and resign is visible while most of the board lies outside the screen.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T07:16:19Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-play-phone.board",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-f8d0fa7a950c32f6.webp",
+        "sha256": "f8d0fa7a950c32f626875d3626264648d204dc8ad9e783917dd2f2f345d057ce",
+        "dhash": "1e82c313f3dcdad6"
+      },
+      "limitations": [
+        "An automated browser with a narrow window may be given the wide page that a real phone would not get."
+      ]
+    },
+    {
+      "id": "poki.chess-play-phone.result",
+      "title": "Result card at phone width",
+      "description": "After resigning, the result card names the winner and the reason with Rematch and Choose another bot; at this width its right part is cut off and the board stays out of view.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T07:16:28Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-play-phone.result",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-b13bfb35d3cc106a.webp",
+        "sha256": "b13bfb35d3cc106afa192f26e076f56d98e3c6e066094f4237f9de978fd8c1cb",
+        "dhash": "1e0236b9e2d4dad2"
+      },
+      "limitations": [
+        "An automated browser with a narrow window may be given the wide page that a real phone would not get."
+      ]
+    },
+    {
+      "id": "poki.chess-result-desktop.after-result",
+      "title": "Final position after closing the card",
+      "description": "With the card closed the final board stays, with the bot closing line, winner and reason, move list with step buttons, and Review game, Rematch and Choose another bot in the side panel.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:24:43Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-result-desktop.after-result",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-e38e4388c60f3c31.webp",
+        "sha256": "e38e4388c60f3c31c293abbc982b21625be9f4577b31754da5243ce3883c2748",
+        "dhash": "2767676767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-result-desktop.reloaded",
+      "title": "After a reload in mid-game",
+      "description": "Reloading the page in mid-game brings the same bot game straight back: moves played, move list, greeting and controls are unchanged, with no resume question.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:24:27Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-result-desktop.reloaded",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-090554e703c10f4b.webp",
+        "sha256": "090554e703c10f4bc491edcda66a33d8162825fd57f0198e28a1348c2bbbb252",
+        "dhash": "2767676767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-result-desktop.resign",
+      "title": "Resign pressed",
+      "description": "Resign asks first: a dialog over the dimmed board with a filled Resign button, Keep playing below it and a close cross.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:24:31Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-result-desktop.resign",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-f0bc9fb94bbc8a0a.webp",
+        "sha256": "f0bc9fb94bbc8a0ae4f56cfaf9c5b5630082aff2976e9399431729ce400d3116",
+        "dhash": "2727332767e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.chess-result-desktop.result",
+      "title": "After the resignation",
+      "description": "Result card over the dimmed board: Pebble won, by resignation, then Review game with a video icon, a large Rematch button and Choose another bot. Behind it the bot says a cheerful closing line.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22T04:24:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-result-desktop.result",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "What changes when you choose a random starting position?",
+        "What happens if you view the daily puzzle's solution?",
+        "heading: About this game",
+        "heading: Chess Pro",
+        "heading: Chess Pro features",
+        "heading: Choose your opponent",
+        "heading: FAQ",
+        "heading: How to play Chess Pro",
+        "heading: More games by this developer",
+        "heading: More games like Chess Pro",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-37381a7ca909d1f8.webp",
+        "sha256": "37381a7ca909d1f82d6b6e9e034196d6eb7b2a6da4c2fea037cb7104d2c516b7",
+        "dhash": "2723333367e271b1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.connect-four-desktop.board",
+      "title": "Board",
+      "description": "Empty blue 7 by 6 rack with an arrow above the aimed column, a red disc labelled player turn, elapsed time below and sound, restart and close buttons in the corner.",
+      "url": "https://poki.com/en/g/four-in-a-row",
+      "capturedAt": "2026-12-22T04:16:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-desktop.board",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Four in a Row",
+        "heading: More games by this developer",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-f72c90a5aa0aa19e.webp",
+        "sha256": "f72c90a5aa0aa19e3ffa8ec20bd9e32268c7dbe5a51ac64d0aa478c52eff581f",
+        "dhash": "0f8f0e1ed662672b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.connect-four-desktop.loaded",
+      "title": "Four in a row page",
+      "description": "Four in a Row page: a title screen with a large play button inside the embed, sound button in its corner, likes, dislikes and a problem flag below, then empty advertisement frames and rows of other games.",
+      "url": "https://poki.com/en/g/four-in-a-row",
+      "capturedAt": "2026-12-22T04:16:12Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-desktop.loaded",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Four in a Row",
+        "heading: More games by this developer",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-dba8c68b6f1942ed.webp",
+        "sha256": "dba8c68b6f1942ed249433b4ba9c104159f381ad63ebd2337d710bdbd4e17b0c",
+        "dhash": "27f31a1afb62672b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.connect-four-desktop.menu",
+      "title": "Opponent choice",
+      "description": "Choose game mode screen with two picture buttons only: a person against a robot and a person against a person. No level or colour choice.",
+      "url": "https://poki.com/en/g/four-in-a-row",
+      "capturedAt": "2026-12-22T04:16:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-desktop.menu",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Four in a Row",
+        "heading: More games by this developer",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-870d9e8c43c6b387.webp",
+        "sha256": "870d9e8c43c6b3876caa3d85855d48688ef3a6b0046aa876c7de9d78ec0e2c0f",
+        "dhash": "27e31772f362672b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.connect-four-desktop.moved",
+      "title": "After one disc",
+      "description": "After one press in the centre column the red disc has landed and the computer has answered in yellow within five seconds; the turn sign is red again. Neither disc is marked as the last move.",
+      "url": "https://poki.com/en/g/four-in-a-row",
+      "capturedAt": "2026-12-22T04:16:35Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-desktop.moved",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Board Games",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "heading: About this game",
+        "heading: Four in a Row",
+        "heading: More games by this developer",
+        "heading: Related categoriesShow more"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-1773b818d9fb95e8.webp",
+        "sha256": "1773b818d9fb95e8c136ba69feaf0dabc72e6b48f488a18dc46d861567bdebb9",
+        "dhash": "2f8f0e0ed662672b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.accounts",
+      "title": "Developer guide: accounts",
+      "description": "Cloud saves for signed-in players, a size limit per game and the page reload after login.",
+      "url": "https://developers.poki.com/guide/accounts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.armada",
+      "title": "Battleships Armada game page",
+      "description": "Placing ships and choosing easy, normal or hard computer opponents.",
+      "url": "https://poki.com/en/g/battleships-armada",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.chess-pro",
+      "title": "Chess Pro game page",
+      "description": "Text of the chess page: ten bots, friend play on one device, daily and graded puzzles, review with accuracy and labels, achievements, themes and a random start variant.",
+      "url": "https://poki.com/en/g/chess-pro",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.faq",
+      "title": "Help: frequently asked questions",
+      "description": "Saving in the browser, optional accounts, sign-in methods, ads, chat in games, the children site, offline use and reporting a broken game.",
+      "url": "https://poki.com/en/c/faq",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.four",
+      "title": "Four in a Row game page",
+      "description": "Friend or computer with red and yellow discs and mouse control.",
+      "url": "https://poki.com/en/g/four-in-a-row",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.ping-pong",
+      "title": "Ping Pong Go game page",
+      "description": "Swipe control, arcade, classic and bug hunt modes, online friends and gems for paddles.",
+      "url": "https://poki.com/en/g/ping-pong-go",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "pong",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "poki.doc.robots",
+      "title": "Robots file and site maps",
+      "description": "Crawler rules and one site map per language version.",
+      "url": "https://poki.com/robots.txt",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
       "limitations": []
     },
     {
@@ -274,7 +1419,7 @@
       "title": "Portal home as a wall of tiles",
       "description": "The home page is a floating icon bar (popular, new, random, search, account) over a mosaic of game tiles without text, then rows such as popular games.",
       "url": "https://poki.com/",
-      "capturedAt": "2026-12-22T00:31:06Z",
+      "capturedAt": "2026-12-22T04:05:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -308,9 +1453,9 @@
         "popular"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "64b23f36f69bf27b45bbd5adea4bc5baf604e801a34fe2bcf1d1b6acb69e4bb4",
-        "dhash": "0d79535b6927a7c7"
+        "path": "docs/competitive-intelligence/images/poki-94d99522b5370684.webp",
+        "sha256": "94d99522b537068468863b5a83b2151b4d87b3c0d51e03c1f10c11a8be73e9ce",
+        "dhash": "0d79535b692767c7"
       },
       "limitations": []
     },
@@ -319,7 +1464,7 @@
       "title": "Phone home grid",
       "description": "The same icon bar sits on top of a horizontally cut tile mosaic; popular games below carry live player counts.",
       "url": "https://poki.com/",
-      "capturedAt": "2026-12-22T00:31:14Z",
+      "capturedAt": "2026-12-22T04:05:29Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -353,9 +1498,182 @@
         "popular"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "a10a83aba567ba0ca45d83afb77ced1268389ea04c5a23c455936eb4bde811b4",
-        "dhash": "46d69617f4fcec69"
+        "path": "docs/competitive-intelligence/images/poki-597cd1c3c72a335c.webp",
+        "sha256": "597cd1c3c72a335c503b315a7fff13ba8bee0e56b566b19bd233eecde983323c",
+        "dhash": "46d69617f4fcece9"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.missing-desktop.missing",
+      "title": "Unknown address",
+      "description": "An unknown game address shows the word error in a playful scene, one line that the page does not exist and a single button that starts a surprise game.",
+      "url": "https://poki.com/en/g/no-such-game-here",
+      "capturedAt": "2026-12-22T07:16:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "error",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "missing-desktop.missing",
+      "landmarks": [
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Poki",
+        "Profile",
+        "Search",
+        "heading: ERROR"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-693e50201c50d93a.webp",
+        "sha256": "693e50201c50d93a9108759dac4703927a0469c40e331fd59bd2a999f0b848fe",
+        "dhash": "30336bccdfd5d736"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.pong-desktop.loaded",
+      "title": "Table tennis page",
+      "description": "Table tennis seen from behind a paddle, with an animated hand showing the swipe, buttons for game mode, awards and bats, a trophy counter and a gem counter. The site bar adds a fullscreen button for this game.",
+      "url": "https://poki.com/en/g/ping-pong-go",
+      "capturedAt": "2026-12-22T04:25:21Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-desktop.loaded",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Fullscreen",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "Sports Games",
+        "heading: About this game",
+        "heading: Can I play Ping Pong Go! on mobile devices and desktop?",
+        "heading: Get the app",
+        "heading: How can I play Ping Pong Go! for free?",
+        "heading: How to play Ping Pong Go!?",
+        "heading: More games by this developer",
+        "heading: Ping Pong Go!",
+        "heading: Related categoriesShow more",
+        "heading: Who created Ping Pong Go!?"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-691cacd36efe6ba9.webp",
+        "sha256": "691cacd36efe6ba9a149c593b388aa0dbe90a9e8c933b72bae7060a506bb25a7",
+        "dhash": "332762b62fe2d78d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.pong-desktop.modes",
+      "title": "Game modes",
+      "description": "Game mode drawer of the table tennis game with six round picture buttons: arcade, career with a rank of 500, challenge, bug hunt, invite and online match.",
+      "url": "https://poki.com/en/g/ping-pong-go",
+      "capturedAt": "2026-12-22T04:25:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-desktop.modes",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Fullscreen",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "Sports Games",
+        "heading: About this game",
+        "heading: Can I play Ping Pong Go! on mobile devices and desktop?",
+        "heading: Get the app",
+        "heading: How can I play Ping Pong Go! for free?",
+        "heading: How to play Ping Pong Go!?",
+        "heading: More games by this developer",
+        "heading: Ping Pong Go!",
+        "heading: Related categoriesShow more",
+        "heading: Who created Ping Pong Go!?"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-5c2e5e0ec15210bf.webp",
+        "sha256": "5c2e5e0ec15210bf63fbc0212d712fd5f8836d70726082c427e6397b6c961296",
+        "dhash": "0727171727e2d78d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "poki.pong-desktop.next",
+      "title": "Match ready to serve",
+      "description": "After the first press the menu buttons are gone: ball above the paddle, two empty stars at the top for the points needed, pause and sound buttons in the corner.",
+      "url": "https://poki.com/en/g/ping-pong-go",
+      "capturedAt": "2026-12-22T04:25:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-desktop.next",
+      "landmarks": [
+        "#KDislike",
+        "#KLike",
+        "Choose language",
+        "Click to visit Poki's company page",
+        "Fullscreen",
+        "Games",
+        "Poki",
+        "Profile",
+        "Report a bug",
+        "Search",
+        "Show more",
+        "Sports Games",
+        "heading: About this game",
+        "heading: Can I play Ping Pong Go! on mobile devices and desktop?",
+        "heading: Get the app",
+        "heading: How can I play Ping Pong Go! for free?",
+        "heading: How to play Ping Pong Go!?",
+        "heading: More games by this developer",
+        "heading: Ping Pong Go!",
+        "heading: Related categoriesShow more",
+        "heading: Who created Ping Pong Go!?"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/poki-05785b690971b3d0.webp",
+        "sha256": "05785b690971b3d0e8fc4dd599eeafc5a383b2bb2998b8c5b360794cb2272e4f",
+        "dhash": "332772363fe2d78d"
       },
       "limitations": []
     },
@@ -364,7 +1682,7 @@
       "title": "Search overlay for pong",
       "description": "A side panel filters as you type and returns untitled tiles plus category cards; the pong query mixes table tennis with horse and tile games.",
       "url": "https://poki.com/",
-      "capturedAt": "2026-12-22T00:31:27Z",
+      "capturedAt": "2026-12-22T04:06:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -400,8 +1718,8 @@
         "popular"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "675febe35a99e657c523743efde4ab9c088b05c231cde3ca6a0233d18ef4b894",
+        "path": "docs/competitive-intelligence/images/poki-93e64fa32e115a0b.webp",
+        "sha256": "93e64fa32e115a0b44e2bcd3707e45792a3f1b72dd6f431284291f4c3d13b331",
         "dhash": "e541e3a125272727"
       },
       "limitations": []
@@ -411,7 +1729,7 @@
       "title": "Two player category",
       "description": "A category page of tiles with a few category shortcuts, including chess, tic-tac-toe and connect four entries, and no filters for players or devices.",
       "url": "https://poki.com/en/two-player",
-      "capturedAt": "2026-12-22T00:31:42Z",
+      "capturedAt": "2026-12-22T04:06:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -449,9 +1767,9 @@
         "heading: What are # player games?"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "744bba18b57cee5f8ddb2152a4279b815c9ed2535654b7ddb821046cf109e000",
-        "dhash": "c637353656062a4d"
+        "path": "docs/competitive-intelligence/images/poki-277d05a7d6fc11e0.webp",
+        "sha256": "277d05a7d6fc11e02d44f5a538d2ef0d802c7a7f98e965b1de25149ca3d49a36",
+        "dhash": "c637353676262a4d"
       },
       "limitations": []
     }
@@ -463,13 +1781,17 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Games run without an account; the person icon offers sign in but nothing asked for it during a chess game.",
+      "statement": "Games run without an account, and the chess game gives a guest an editable animal nickname, a rating and saved settings. Sign in sits behind a person icon and nothing asked for it in three different games.",
       "quality": {
         "rating": 4,
-        "reason": "Play starts with no name, form or prompt."
+        "reason": "No prompt or wall appeared before or during play."
       },
       "verification": "verified",
-      "evidence": ["poki.chess-desktop.started", "poki.chess-desktop.moved"],
+      "evidence": [
+        "poki.chess-desktop.started",
+        "poki.chess-modes-desktop.profile",
+        "poki.connect-four-desktop.moved"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -496,29 +1818,15 @@
       "history": []
     },
     {
-      "id": "poki.game-catalog.chess",
-      "feature": "game-catalog",
-      "game": "chess",
-      "kind": "fact",
-      "availability": "available",
-      "statement": "The portal embeds third-party titles; its chess entry is credited to another studio and shows thumbs up and down counts.",
-      "quality": null,
-      "verification": "verified",
-      "evidence": ["poki.chess-desktop.loaded"],
-      "observedAt": "2026-12-22",
-      "limitations": [],
-      "history": []
-    },
-    {
       "id": "poki.game-catalog",
       "feature": "game-catalog",
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "The catalog is an image mosaic with mostly untitled tiles, category pages such as two player, and live player counts on popular phone tiles.",
+      "statement": "The home page is an image mosaic of tiles that mostly carry no visible name, followed by rows such as popular games with live player counts on the phone. Categories such as two player gather related titles.",
       "quality": {
         "rating": 3,
-        "reason": "Fast to scan for children, hard to find a specific classic without searching."
+        "reason": "Fast to scan by picture, poor for finding a known classic by name."
       },
       "verification": "verified",
       "evidence": [
@@ -553,10 +1861,13 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "The embedded chess offers ten bots rated 400 to 2200 in steps of 200, each with stars, name and chat lines.",
-      "quality": null,
+      "statement": "Ten bots rated 400 to 2200 in steps of 200, each with a portrait and three stars to earn. The 400 bot answered the first move within three seconds.",
+      "quality": {
+        "rating": 4,
+        "reason": "Immediate start and a clear ladder."
+      },
       "verification": "verified",
-      "evidence": ["poki.chess-desktop.loaded", "poki.chess-desktop.started"],
+      "evidence": ["poki.chess-desktop.loaded", "poki.chess-desktop.moved"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -584,10 +1895,10 @@
       "game": "chess",
       "kind": "fact",
       "availability": "partial",
-      "statement": "Undo and hint are each gated behind watching a video ad, shown by a clapper icon.",
+      "statement": "Undo and hint each show a video icon, so both are tied to watching an ad.",
       "quality": {
         "rating": 2,
-        "reason": "Basic help costs an advertisement."
+        "reason": "Undo is paid with an ad even against the 400 bot."
       },
       "verification": "verified",
       "evidence": ["poki.chess-desktop.started", "poki.chess-desktop.moved"],
@@ -618,15 +1929,23 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Display ads flank and sit under the game frame but no ad played before chess; rewarded video is used for undo and hint.",
+      "statement": "Ad frames sit below and beside every game. No video played before chess, four in a row, battleship or table tennis; video ads are the price of undo, hints and faster unlocking of themes.",
       "quality": {
         "rating": 3,
-        "reason": "Ads stay outside the board until help is wanted."
+        "reason": "Quick start without a video, but display ads always frame the board."
       },
       "verification": "verified",
-      "evidence": ["poki.chess-desktop.loaded", "poki.chess-desktop.started"],
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.chess-desktop.started",
+        "poki.connect-four-desktop.loaded",
+        "poki.battleship-desktop.battle",
+        "poki.chess-modes-desktop.themes"
+      ],
       "observedAt": "2026-12-22",
-      "limitations": [],
+      "limitations": [
+        "The help page says that ads between games cannot be skipped."
+      ],
       "history": []
     },
     {
@@ -635,24 +1954,37 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "On a phone web view the chess embed shows the setup panel with the board cut off at the right edge, between page tiles.",
+      "statement": "At phone width in an automated browser the chess frame keeps its wide form: the panel fits, the board is cut off at the right during setup and play, and so is the result card.",
       "quality": {
         "rating": 2,
-        "reason": "The board is only partly visible while choosing and page chrome competes for space."
+        "reason": "The game cannot be played properly at this width in the browser we used."
       },
       "verification": "verified",
-      "evidence": ["poki.chess-phone.chess"],
+      "evidence": [
+        "poki.chess-phone.chess",
+        "poki.chess-play-phone.board",
+        "poki.chess-play-phone.result"
+      ],
       "observedAt": "2026-12-22",
-      "limitations": [],
-      "history": []
+      "limitations": [
+        "A real phone may be served another page than this automated browser with a narrow window."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "On a phone web view the chess frame shows the setup panel with the board cut off at the right edge, between page tiles.",
+          "reason": "A game was played and resigned at phone width."
+        }
+      ]
     },
     {
       "id": "poki.public-open-games.chess",
       "feature": "public-open-games",
       "game": "chess",
       "kind": "claim",
-      "availability": "available",
-      "statement": "The chess mode rail has an online tab with a green live dot and a friends tab; neither was opened.",
+      "availability": "not-observed",
+      "statement": "The chess rail has a globe tab with a green dot beside the friend tab. It was left closed because it may seat a stranger, so any list of open games is unknown.",
       "quality": null,
       "verification": "documented",
       "evidence": ["poki.chess-desktop.loaded"],
@@ -678,12 +2010,15 @@
       "id": "poki.friends-list",
       "feature": "friends-list",
       "game": null,
-      "kind": "interpretation",
-      "availability": "not-observed",
-      "statement": "No friends entry appeared in the portal bar, only account and search; friends live inside individual games.",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The portal bar has no friends entry; account and search are the only personal controls. Friends exist only inside single games.",
       "quality": null,
-      "verification": "reported",
-      "evidence": ["poki.landing-desktop.landing"],
+      "verification": "verified",
+      "evidence": [
+        "poki.landing-desktop.landing",
+        "poki.account-desktop.panel"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -692,17 +2027,1583 @@
       "id": "poki.offline-play",
       "feature": "offline-play",
       "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The help page answers the question directly: games need a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The portal explains nothing on arrival. Guidance is left to each game: the chess entry shows a framed Learn the moves in 5 minutes prompt on the bot and friend tabs, the table tennis entry an animated hand.",
+      "quality": {
+        "rating": 4,
+        "reason": "The prompts are short, sit beside the start button and do not block it."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.chess-modes-desktop.friend",
+        "poki.pong-desktop.loaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "An account can be made with Apple, Google, Microsoft or a passkey. No email and password form is offered.",
+      "quality": {
+        "rating": 4,
+        "reason": "Four one-press choices without a password to invent."
+      },
+      "verification": "verified",
+      "evidence": ["poki.account-desktop.panel"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Guest progress is kept in browser storage. The help page recommends an account to keep it, but does not say how progress already made on the device is merged.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq", "poki.doc.accounts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Signed-in players get cloud saves, so supported games continue on another device. The developer guide limits each save to under one megabyte.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq", "poki.doc.accounts"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One small floating bar holds popular, new, random, search and account as icons without words. On game pages it shrinks to the logo, account and search.",
+      "quality": {
+        "rating": 3,
+        "reason": "Compact and the same on phone and desktop, but the icons carry no visible names."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.landing-desktop.landing",
+        "poki.chess-desktop.loaded",
+        "poki.landing-phone.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Reopening the chess page in mid-game puts the player straight back on the board, without a question or a list of unfinished games.",
+      "quality": {
+        "rating": 4,
+        "reason": "Nothing to decide, though the portal itself never says that a game is waiting."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-result-desktop.reloaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.game-setup-options.chess",
+      "feature": "game-setup-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Before a bot game the player picks one of ten ratings and White, Random or Black. The friend tab has a time control menu and a switch to rotate the board after each move.",
+      "quality": {
+        "rating": 4,
+        "reason": "Every choice is on one panel beside the board with sensible defaults."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.chess-modes-desktop.friend"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.setup-presets.chess",
+      "feature": "setup-presets",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "White, the 400 bot and a five-minute friend clock are already chosen, so one press starts a game.",
+      "quality": {
+        "rating": 4,
+        "reason": "The large start button names the opponent it will start."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.chess-modes-desktop.friend"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-opponent.connect-four",
+      "feature": "computer-opponent",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The four in a row game offers person against robot on its second screen. The robot replied to a centre opening within five seconds.",
+      "quality": {
+        "rating": 3,
+        "reason": "Works at once but offers no level and does not mark its last disc."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.connect-four-desktop.menu",
+        "poki.connect-four-desktop.moved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-opponent.battleship",
+      "feature": "computer-opponent",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Battleships Armada is played only against the computer, chosen as easy, normal or hard on the first screen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Reaches the first shot in three presses with automatic placement."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.battleship-desktop.loaded",
+        "poki.battleship-desktop.battle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-opponent.pong",
+      "feature": "computer-opponent",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ping Pong Go serves against a computer paddle across a table seen in perspective; a match shows how many stars are needed.",
+      "quality": {
+        "rating": 3,
+        "reason": "A match starts quickly and the goal in stars is visible; no strength can be chosen."
+      },
+      "verification": "verified",
+      "evidence": ["poki.pong-desktop.loaded", "poki.pong-desktop.next"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-difficulty.connect-four",
+      "feature": "computer-difficulty",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The only choice before a four in a row game is robot or person; there is no strength setting.",
+      "quality": {
+        "rating": 2,
+        "reason": "A beginner and an expert meet the same robot."
+      },
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.menu"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-difficulty.battleship",
+      "feature": "computer-difficulty",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Easy, Normal and Hard are the start buttons of the battleship game.",
+      "quality": {
+        "rating": 3,
+        "reason": "One press, but nothing explains what changes."
+      },
+      "verification": "verified",
+      "evidence": ["poki.battleship-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Bots have a name, a coloured portrait and a line of talk. The 400 bot, Pebble, opens by asking whether the horse is the one that jumps.",
+      "quality": {
+        "rating": 4,
+        "reason": "The remark tells the player the level is friendly without a rating table."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-desktop.started", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.pass-and-play.chess",
+      "feature": "pass-and-play",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The friend tab starts a game on one device with an optional clock and board rotation after each move.",
+      "quality": {
+        "rating": 4,
+        "reason": "Rotation is a visible switch instead of a surprise."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.friend"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.pass-and-play.connect-four",
+      "feature": "pass-and-play",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A person against person button starts a shared-device game of four in a row.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.menu"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Invite opens a panel that says it is waiting for the friend, with the link and a copy button on top and a four-letter code below. The friend tab has Join with a code for the other side.",
+      "quality": {
+        "rating": 4,
+        "reason": "Link and spoken code are offered together in one press."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.friend",
+        "poki.chess-friend-desktop.invite"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The link was not opened in a second browser."],
+      "history": []
+    },
+    {
+      "id": "poki.invite-without-account.chess",
+      "feature": "invite-without-account",
+      "game": "chess",
       "kind": "interpretation",
-      "availability": "not-observed",
-      "statement": "No offline section was seen on the home or game pages.",
+      "availability": "partial",
+      "statement": "No sign-in was requested for a guest to press Invite, so a friend probably needs no account either; the join side was not walked.",
       "quality": null,
       "verification": "reported",
+      "evidence": [
+        "poki.chess-modes-desktop.friend",
+        "poki.chess-friend-desktop.invite"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.private-game.chess",
+      "feature": "private-game",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A guest can open a waiting game that only somebody with the link or the four-letter code can join.",
+      "quality": {
+        "rating": 4,
+        "reason": "A guest gets a link and a four-letter code at once; joining with them was not tried."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.friend",
+        "poki.chess-friend-desktop.invite"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.correspondence-play.chess",
+      "feature": "correspondence-play",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The published description lists bots, a friend, puzzles and an online mode with clocks; no slow or daily game is mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.draw-resign-abort.chess",
+      "feature": "draw-resign-abort",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Resign opens a question with Resign and Keep playing. Leave game is a separate button. No draw offer is present against a bot.",
+      "quality": {
+        "rating": 4,
+        "reason": "The dialog names both outcomes in plain words."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.resign",
+        "poki.chess-desktop.moved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.draw-resign-abort.connect-four",
+      "feature": "draw-resign-abort",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A restart arrow and a cross sit in the corner during a game; there is no resign or draw.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.rematch.chess",
+      "feature": "rematch",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The result dialog has a large Rematch button and Choose another bot. Closing it leaves the final board with the same buttons beside it.",
+      "quality": {
+        "rating": 4,
+        "reason": "The next game is one press away and the final position stays available."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.result",
+        "poki.chess-result-desktop.after-result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.disconnect-handling.chess",
+      "feature": "disconnect-handling",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A bot game waits on the device and returns after a reload. What happens to an online opponent who leaves was not tested.",
+      "quality": {
+        "rating": 4,
+        "reason": "A bot game survives a reload exactly as it was."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-result-desktop.reloaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.low-population-fallback.chess",
+      "feature": "low-population-fallback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Bots, a shared device, puzzles and lessons sit in the same rail as the online tab, so there is always something to do alone.",
+      "quality": {
+        "rating": 4,
+        "reason": "Every alternative is one press away on the same screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.chess-modes-desktop.puzzles"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.player-profile.chess",
+      "feature": "player-profile",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The chess game keeps its own profile: nickname, rating on a named scale from Newcomer to Beginner, graph and counters. The portal account shows no public page.",
+      "quality": {
+        "rating": 3,
+        "reason": "A nickname, a rating with a name and a graph for a guest, but only inside this one game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.profile",
+        "poki.account-desktop.panel"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "No groups, clubs or community pages are linked from the home page, the game pages or the account panel.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.landing-desktop.landing",
+        "poki.account-desktop.panel"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Neither the home page nor the account panel shows what other people are playing, apart from total player counts on popular tiles.",
+      "quality": null,
+      "verification": "verified",
       "evidence": [
         "poki.landing-desktop.landing",
         "poki.landing-phone.landing"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Most games have no chat. Where one exists the portal prefers preset messages, and a separate ad-free site serves younger children. A flag under each game reports problems.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The portal has no room that people can stay in while changing games; every game handles its own friends.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.landing-desktop.landing",
+        "poki.chess-modes-desktop.friend"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No page or help text describes seeing who is present; players appear only as counts on tiles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq", "poki.landing-phone.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The help page describes text and preset chat only, inside some games. No voice or video is offered.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.live-spectating.chess",
+      "feature": "live-spectating",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The published feature list of the chess game has no watching mode, and its rail has no such tab.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "First, previous, next and last buttons under the move list step through the current game and still work after it has ended.",
+      "quality": {
+        "rating": 3,
+        "reason": "Standard controls, disabled when they do nothing."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.moved",
+        "poki.chess-result-desktop.after-result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Opening an old finished game was not tried."],
+      "history": []
+    },
+    {
+      "id": "poki.shareable-result.chess",
+      "feature": "shareable-result",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The end of a game offers review, rematch and another bot. There is no share button or link.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.result",
+        "poki.chess-result-desktop.after-result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.skill-rating.chess",
+      "feature": "skill-rating",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A guest starts at 400 on a scale with named bands, and a graph covers the last thirty rated games.",
+      "quality": {
+        "rating": 4,
+        "reason": "Bands with names make the number readable for a beginner."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.profile"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No ranking of players was found on the portal or in the chess rail; the only number per game is likes and dislikes.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.landing-desktop.landing", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.unrated-choice.chess",
+      "feature": "unrated-choice",
+      "game": "chess",
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "The profile speaks of rated games, which suggests some are not, but no switch was visible on the bot or friend panels.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "poki.chess-modes-desktop.profile",
+        "poki.chess-modes-desktop.friend"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.scheduled-tournaments.chess",
+      "feature": "scheduled-tournaments",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The chess rail and its published feature list contain bots, online, friend, puzzles, lessons, themes and profile, but no events.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.player-made-tournaments.chess",
+      "feature": "player-made-tournaments",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No way to run an event for a group appears in the chess rail or the published feature list.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.game-history.chess",
+      "feature": "game-history",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The visible part of the chess profile holds rating and counters. A list of finished games was not seen, and the panel continues below the fold.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.chess-modes-desktop.profile"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.personal-statistics.chess",
+      "feature": "personal-statistics",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The profile counts games, share won and best rating, with a graph of the last thirty rated games.",
+      "quality": {
+        "rating": 3,
+        "reason": "The basics for one game; nothing spans the portal."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.profile"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.rules-teaching.chess",
+      "feature": "rules-teaching",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Fourteen short lessons teach how pieces move, starting with the rook. Each has a small board and up to three crowns, and the next opens when the last is done.",
+      "quality": {
+        "rating": 4,
+        "reason": "One piece at a time on a visible path, beside the real game."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.learn"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "For other titles, rules are a paragraph and a list of controls under the game on its page.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.four", "poki.doc.armada", "poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.structured-lessons.chess",
+      "feature": "structured-lessons",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The Learn tab is a path of fourteen locked steps with a progress bar and a crown total.",
+      "quality": {
+        "rating": 4,
+        "reason": "Progress and next step are always visible."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.learn"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The end of a game offers Review game, marked with a video icon, so it costs an ad. The game page promises accuracy scores and labels such as mistake and blunder.",
+      "quality": {
+        "rating": 3,
+        "reason": "Offered at the right moment as the first button, but priced with a video."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.result",
+        "poki.chess-result-desktop.after-result",
+        "poki.doc.chess-pro"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The review itself was not opened."],
+      "history": []
+    },
+    {
+      "id": "poki.plain-language-review.chess",
+      "feature": "plain-language-review",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Review uses verdict words such as mistake and blunder. No sentence explaining a move is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.in-game-assistant.chess",
+      "feature": "in-game-assistant",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The bot speaks a line at the start and another at the end, but gives no advice. Help comes from a separate hint button.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.started",
+        "poki.chess-result-desktop.after-result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Besides the daily puzzle there is a Puzzles tab with a choice of difficulty or positions near the player rating.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-modes-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-adaptive-difficulty.chess",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A setting serves puzzles around the player rating.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-modes.chess",
+      "feature": "puzzle-modes",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The daily puzzle is a race against time: the clock starts when the position appears and faster solves score higher. No rush or versus format is listed.",
+      "quality": {
+        "rating": 3,
+        "reason": "The rule is stated before the clock starts, so nobody loses points by surprise."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.puzzles", "poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.daily-puzzle.chess",
+      "feature": "daily-puzzle",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One dated puzzle a day with a difficulty number. The side list keeps earlier days playable.",
+      "quality": {
+        "rating": 5,
+        "reason": "Date, difficulty, streak and past days share one panel, and the board stays hidden until the player is ready."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-hints.chess",
+      "feature": "puzzle-hints",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A solver can ask for a hint or view the solution. The daily score drops with time, a wrong move costs ten seconds and viewing the solution scores zero.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-completion-feedback.chess",
+      "feature": "puzzle-completion-feedback",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The daily puzzle ends with a score that starts from 1,000 and falls with time. The finishing screen was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.puzzle-creation.chess",
+      "feature": "puzzle-creation",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The chess feature list has no way to build or send a puzzle.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.streaks.chess",
+      "feature": "streaks",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The daily puzzle panel counts day streak and days solved.",
+      "quality": {
+        "rating": 3,
+        "reason": "Shown in the puzzle only, with no reminder on the portal."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.achievements.chess",
+      "feature": "achievements",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The chess game lists 33 achievements, three stars per bot for a win, a win as Black and a win without undo, and crowns for lessons.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "poki.doc.chess-pro",
+        "poki.chess-desktop.loaded",
+        "poki.chess-modes-desktop.learn"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.board-appearance.chess",
+      "feature": "board-appearance",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Piece sets such as Chessnut, Celtic and Kawaii open with 3, 8 or 12 stars earned from bots, or by watching an ad.",
+      "quality": {
+        "rating": 4,
+        "reason": "Two clear ways to unlock and none of them costs money."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.themes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Sound is a switch in the chess settings and a corner button in the four in a row, battleship and table tennis games. The portal has no master switch, as its help page confirms.",
+      "quality": {
+        "rating": 3,
+        "reason": "Always reachable, but separate in every game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.settings",
+        "poki.connect-four-desktop.moved",
+        "poki.battleship-desktop.loaded",
+        "poki.pong-desktop.next",
+        "poki.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The chess game has a dark mode switch, on by default. The portal around it stays bright turquoise with no choice.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.settings",
+        "poki.landing-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The portal is published in many languages with a site map for each, and the chess game has its own language menu.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.doc.robots", "poki.chess-modes-desktop.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Most games have no chat. Some use a safe chat made of preset messages.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The help page describes no message outside the site, by mail or push, about games or invitations.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.colour-independence.connect-four",
+      "feature": "colour-independence",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The two sides are plain red and yellow discs without any mark, and neither the last disc nor the turn sign adds a shape.",
+      "quality": {
+        "rating": 2,
+        "reason": "Red and yellow differ in lightness, yet nothing helps a player who cannot tell them apart."
+      },
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No accessibility statement was found in the help pages, and the games were not tried with assistive technology.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Pages list the controls of each game. The four board and paddle titles opened here list mouse or touch only.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.four", "poki.doc.armada", "poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The chess settings hold language, sound and dark mode only, and the portal has no settings page, so no motion choice was found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "poki.chess-modes-desktop.settings",
+        "poki.landing-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.reconnect-recovery.chess",
+      "feature": "reconnect-recovery",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A reload during a bot game returned to the same position with the move list, greeting and controls intact.",
+      "quality": {
+        "rating": 5,
+        "reason": "Nothing was lost and nothing had to be confirmed."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.reloaded",
+        "poki.chess-desktop.moved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The chess board was ready to use five seconds after opening the page, with no launch button. The four in a row and battleship titles were ready within nine and twelve seconds.",
+      "quality": {
+        "rating": 4,
+        "reason": "The game loads before the surrounding ads finish."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.loaded",
+        "poki.connect-four-desktop.loaded",
+        "poki.battleship-desktop.loaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Times are the waits of the recorded run, not measurements."
+      ],
+      "history": []
+    },
+    {
+      "id": "poki.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "An unknown address says in one line that the page does not exist and offers one button to a surprise game. For a game that will not load the help page suggests refreshing, clearing data and turning off blockers, and a flag button reports it.",
+      "quality": {
+        "rating": 3,
+        "reason": "Friendly and never a dead end, though it does not help to find the game that was meant."
+      },
+      "verification": "verified",
+      "evidence": ["poki.doc.faq", "poki.missing-desktop.missing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "For a game that will not load the help page suggests refreshing, clearing data and turning off blockers, and a flag button reports it.",
+          "reason": "An unknown address was opened."
+        }
+      ]
+    },
+    {
+      "id": "poki.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a wide screen the chess panel sits beside the board, while the game frame uses about two thirds of the width and the rest is ads and other games.",
+      "quality": {
+        "rating": 3,
+        "reason": "Good use of space inside the frame, crowded around it."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-desktop.moved", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "An Android app is on Google Play. The help page mentions no app for iPhone.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no paid or ad-free version; the help page says everything is free and paid for by advertising.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.paywall-timing.chess",
+      "feature": "paywall-timing",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No money is asked for. The cost appears as a small film icon on undo and hint and as a watch-ad line under locked themes.",
+      "quality": {
+        "rating": 4,
+        "reason": "The player sees the price before pressing."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-desktop.started",
+        "poki.chess-modes-desktop.themes"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.move-help-in-play.battleship",
+      "feature": "move-help-in-play",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A hint button with a video icon sits under the target grid.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.battleship-desktop.battle"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.board-direct-manipulation.chess",
+      "feature": "board-direct-manipulation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A press on a pawn and a press on a square made the move.",
+      "quality": {
+        "rating": 4,
+        "reason": "Two presses make the move and the possible squares are dotted."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-desktop.selected", "poki.chess-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Dragging was not tried."],
+      "history": []
+    },
+    {
+      "id": "poki.board-direct-manipulation.connect-four",
+      "feature": "board-direct-manipulation",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One press on a column drops the disc, with an arrow above the rack to show the aim.",
+      "quality": {
+        "rating": 4,
+        "reason": "The whole column is a target."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.connect-four-desktop.board",
+        "poki.connect-four-desktop.moved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.move-confirmation.connect-four",
+      "feature": "move-confirmation",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A press drops the disc at once; the corner buttons are sound, restart and close, with no undo.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.motion-and-feedback.chess",
+      "feature": "motion-and-feedback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The start and end squares of the last move are tinted, a selected piece is tinted and its reachable squares are dotted.",
+      "quality": {
+        "rating": 4,
+        "reason": "Enough to follow a quick reply."
+      },
+      "verification": "verified",
+      "evidence": ["poki.chess-desktop.selected", "poki.chess-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.motion-and-feedback.connect-four",
+      "feature": "motion-and-feedback",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A turn sign shows whose colour is next and a timer runs, but the disc just played is not marked.",
+      "quality": {
+        "rating": 2,
+        "reason": "With a few discs on the rack the last reply is easy to miss."
+      },
+      "verification": "verified",
+      "evidence": ["poki.connect-four-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.board-annotation.chess",
+      "feature": "board-annotation",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The published features and the visible controls include no arrows or marks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-desktop.moved"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.premove-or-queue.chess",
+      "feature": "premove-or-queue",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The published features and the three settings do not mention entering a move in advance.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-modes-desktop.settings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The friend tab has a time control menu, five minutes by default. Bot games showed no clock.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.friend",
+        "poki.chess-desktop.moved"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The other entries of the menu were not opened."],
+      "history": []
+    },
+    {
+      "id": "poki.rule-variants.chess",
+      "feature": "rule-variants",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A random starting position variant is offered beside standard chess.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.rule-variants.pong",
+      "feature": "rule-variants",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A game mode button opens arcade, career, challenge, bug hunt, invite and online match.",
+      "quality": {
+        "rating": 3,
+        "reason": "Six modes on one drawer, named but not explained."
+      },
+      "verification": "verified",
+      "evidence": ["poki.pong-desktop.modes", "poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.invite-by-link.pong",
+      "feature": "invite-by-link",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The table tennis mode drawer has an Invite button beside Online match. It was not followed to a link.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["poki.pong-desktop.modes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.player-counts.pong",
+      "feature": "player-counts",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Table tennis is one against one, against the computer or a friend online.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The published feature list and the chess rail contain no opening statistics.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.chess-pro", "poki.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Ships are placed one at a time under a cross-hair on a 10 by 10 grid. Double tap rotates, Auto fills the board and a tick confirms.",
+      "quality": {
+        "rating": 4,
+        "reason": "Manual and automatic placement share one screen, and the remaining ships are drawn with their lengths."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.battleship-desktop.next",
+        "poki.battleship-desktop.battle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The player has three shells a turn: after the first miss one shell was gone and the turn sign still said your turn.",
+      "quality": {
+        "rating": 3,
+        "reason": "The shell rack makes the rule visible without text."
+      },
+      "verification": "verified",
+      "evidence": [
+        "poki.battleship-desktop.battle",
+        "poki.battleship-desktop.shot"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["What a hit does to the turn was not seen."],
+      "history": []
+    },
+    {
+      "id": "poki.realtime-responsiveness.pong",
+      "feature": "realtime-responsiveness",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "A served rally was not played long enough to judge delay, and online play would need a second person.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.pong-desktop.next"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.arcade-controls.pong",
+      "feature": "arcade-controls",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A hand animation shows the swipe that hits the ball; the page says click and swipe on a computer and touch on a phone.",
+      "quality": {
+        "rating": 3,
+        "reason": "One gesture to learn, but no keyboard."
+      },
+      "verification": "verified",
+      "evidence": ["poki.pong-desktop.loaded", "poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.arcade-power-ups.pong",
+      "feature": "arcade-power-ups",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Gems collected in play unlock new paddles, and the bug hunt mode adds targets on the table.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["poki.doc.ping-pong"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "poki.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The portal is a grid of picture tiles that reaches past the right edge at phone width, with search and account in the logo tile.",
+      "quality": {
+        "rating": 2,
+        "reason": "Tiles are easy to press, but the page and its games did not fit the width in our browser."
+      },
+      "verification": "verified",
+      "evidence": ["poki.landing-phone.landing", "poki.chess-play-phone.board"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "A real phone may be served another page than this automated browser with a narrow window."
+      ],
       "history": []
     }
   ],
@@ -711,51 +3612,62 @@
       "id": "poki.flow.chess",
       "journey": "play-computer",
       "title": "Play the chess bot from the portal",
-      "objective": "Reach a first move against software from the game page.",
+      "objective": "Reach a first move against software from the game page, and survive a reload.",
       "game": "chess",
-      "features": ["time-to-first-move", "computer-opponent"],
+      "features": [
+        "time-to-first-move",
+        "computer-opponent",
+        "reconnect-recovery"
+      ],
       "preconditions": [],
       "entryPoints": [],
       "steps": [
         {
           "actor": "player",
-          "action": "Open the chess page",
-          "result": "Embed loads ready with bot ladder",
+          "action": "Open the chess page.",
+          "result": "The game is loaded with a bot ladder, White chosen and a start button naming the bot.",
           "evidence": ["poki.chess-desktop.loaded"]
         },
         {
           "actor": "player",
-          "action": "Press Play bot 400",
-          "result": "Board active, bot greets",
+          "action": "Press the start button.",
+          "result": "The bot greets in one line and it is the player turn.",
           "evidence": ["poki.chess-desktop.started"]
         },
         {
           "actor": "player",
-          "action": "Tap the d pawn then two squares ahead",
-          "result": "Legal dots, move played, bot replies",
+          "action": "Press the queen pawn, then its far square.",
+          "result": "Dots show the squares, the pawn moves and the bot answers within three seconds.",
           "evidence": [
             "poki.chess-desktop.selected",
             "poki.chess-desktop.moved"
           ]
+        },
+        {
+          "actor": "player",
+          "action": "Reload the page.",
+          "result": "The same position, move list and controls return without a question.",
+          "evidence": ["poki.chess-result-desktop.reloaded"]
         }
       ],
       "branches": [],
-      "completion": "Two moves were on the board with the game in progress.",
-      "recovery": [],
+      "completion": "A bot game was in progress and still there after a reload.",
+      "recovery": ["The game is kept in the browser and reopens by itself."],
       "strengths": [
-        "No preroll or sign-in.",
+        "No launch button, video or account before the first move.",
         "Defaults make one press enough."
       ],
-      "friction": ["Undo and hint need a video ad."],
+      "friction": ["Undo and hint cost a video ad."],
       "verification": "verified",
       "evidence": [
         "poki.chess-desktop.loaded",
         "poki.chess-desktop.moved",
         "poki.chess-desktop.selected",
-        "poki.chess-desktop.started"
+        "poki.chess-desktop.started",
+        "poki.chess-result-desktop.reloaded"
       ],
-      "observedAt": "2026-12-21",
-      "limitations": ["The game was not finished."]
+      "observedAt": "2026-12-22",
+      "limitations": ["The game was not played to checkmate."]
     },
     {
       "id": "poki.flow.find-pong",
@@ -783,24 +3695,321 @@
       "evidence": ["poki.search-desktop.search"],
       "observedAt": "2026-12-21",
       "limitations": ["No result was opened."]
+    },
+    {
+      "id": "poki.flow.resign-review",
+      "journey": "finish-and-rematch",
+      "title": "Resign and choose what comes next",
+      "objective": "End a bot game and find the next step.",
+      "game": "chess",
+      "features": ["draw-resign-abort", "rematch", "game-analysis"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press Resign.",
+          "result": "A dialog asks and offers Keep playing.",
+          "evidence": ["poki.chess-result-desktop.resign"]
+        },
+        {
+          "actor": "player",
+          "action": "Confirm.",
+          "result": "A card names the winner and the reason and offers review, rematch and another bot.",
+          "evidence": ["poki.chess-result-desktop.result"]
+        },
+        {
+          "actor": "player",
+          "action": "Close the card.",
+          "result": "The final board stays with move list, step buttons and the same three choices.",
+          "evidence": ["poki.chess-result-desktop.after-result"]
+        }
+      ],
+      "branches": [],
+      "completion": "The player could rematch, review or change bot.",
+      "recovery": [],
+      "strengths": [
+        "Three clear next steps and a friendly closing line from the bot."
+      ],
+      "friction": ["Review costs a video ad."],
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.after-result",
+        "poki.chess-result-desktop.resign",
+        "poki.chess-result-desktop.result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The rematch was not started."]
+    },
+    {
+      "id": "poki.flow.battleship",
+      "journey": "first-game-as-guest",
+      "title": "Place a fleet and fire",
+      "objective": "Get from the game page to the first shot as a guest.",
+      "game": "battleship",
+      "features": [
+        "fleet-placement",
+        "computer-difficulty",
+        "battleship-turn-rules"
+      ],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the battleship page.",
+          "result": "Easy, Normal and Hard wait on the first screen.",
+          "evidence": ["poki.battleship-desktop.loaded"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Normal.",
+          "result": "A placement grid opens with one ship under a cross-hair and buttons for automatic placement and confirming.",
+          "evidence": ["poki.battleship-desktop.next"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Auto, then the tick.",
+          "result": "The target grid opens with your turn and three shells.",
+          "evidence": ["poki.battleship-desktop.battle"]
+        },
+        {
+          "actor": "player",
+          "action": "Press a cell.",
+          "result": "A round mark shows the miss, one shell is gone and the turn continues.",
+          "evidence": ["poki.battleship-desktop.shot"]
+        }
+      ],
+      "branches": [],
+      "completion": "The first shot landed four presses after opening the page.",
+      "recovery": [],
+      "strengths": [
+        "Automatic placement and three visible shells keep the rules simple."
+      ],
+      "friction": ["The hint costs a video ad."],
+      "verification": "verified",
+      "evidence": [
+        "poki.battleship-desktop.battle",
+        "poki.battleship-desktop.loaded",
+        "poki.battleship-desktop.next",
+        "poki.battleship-desktop.shot"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The battle was not played to the end."]
+    },
+    {
+      "id": "poki.flow.account-panel",
+      "journey": "create-account",
+      "title": "Open the account panel",
+      "objective": "Move from guest to a kept identity.",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses the profile icon.",
+          "result": "A panel with Register and Login tabs offers Apple, Google, Microsoft and a passkey.",
+          "evidence": ["poki.account-desktop.panel"]
+        }
+      ],
+      "branches": [],
+      "completion": "The choices are visible; none was used.",
+      "recovery": [],
+      "strengths": [
+        "No password to invent, and a passkey as a private choice."
+      ],
+      "friction": [
+        "Without one of the three companies or a passkey there is no way in."
+      ],
+      "verification": "verified",
+      "evidence": ["poki.account-desktop.panel"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No account was made."]
+    },
+    {
+      "id": "poki.flow.reload-bot-game",
+      "journey": "resume-unfinished",
+      "title": "Load the page again during a bot game",
+      "objective": "Come back without losing the game.",
+      "game": "chess",
+      "features": ["reconnect-recovery", "resume-prompt"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Plays a move against the first bot and loads the page again.",
+          "result": "The same game is back with moves, list and controls, without a question.",
+          "evidence": ["poki.chess-result-desktop.reloaded"]
+        }
+      ],
+      "branches": [],
+      "completion": "The game goes on where it was left.",
+      "recovery": ["The position is kept on the device."],
+      "strengths": ["Nothing to press and nothing lost, without an account."],
+      "friction": [
+        "Nothing on the portal itself shows that a game is waiting."
+      ],
+      "verification": "verified",
+      "evidence": ["poki.chess-result-desktop.reloaded"],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "poki.flow.daily-chess-puzzle",
+      "journey": "return-daily",
+      "title": "Reach the puzzle of the day",
+      "objective": "Complete a daily challenge and keep a streak.",
+      "game": "chess",
+      "features": ["daily-puzzle", "streaks"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses the puzzle tab in the chess game.",
+          "result": "The board is hidden behind a Ready dialog that explains the clock; streak and solved days stand beside it, with earlier days below.",
+          "evidence": ["poki.chess-modes-desktop.puzzles"]
+        }
+      ],
+      "branches": [],
+      "completion": "The puzzle waits for the player to press Ready; it was not solved.",
+      "recovery": [],
+      "strengths": [
+        "The clock starts only when the player is ready.",
+        "Missed days stay playable."
+      ],
+      "friction": [
+        "Solving fast is rewarded, which works against thinking it through."
+      ],
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The closing screen was not seen."]
+    },
+    {
+      "id": "poki.flow.piece-themes",
+      "journey": "customize-board",
+      "title": "Look at piece sets and settings",
+      "objective": "Change the look and sound of the game.",
+      "game": "chess",
+      "features": ["board-appearance", "dark-appearance", "sound-and-haptics"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses the themes tab.",
+          "result": "Piece sets with the number of stars each needs, or a video instead; the classic set is in use.",
+          "evidence": ["poki.chess-modes-desktop.themes"]
+        },
+        {
+          "actor": "player",
+          "action": "Presses the settings tab.",
+          "result": "Language, sound and dark mode, the last two on.",
+          "evidence": ["poki.chess-modes-desktop.settings"]
+        }
+      ],
+      "branches": [],
+      "completion": "The choices are visible; a new guest can use only the classic set.",
+      "recovery": [],
+      "strengths": ["Sets are earned by beating bots, so they mark progress."],
+      "friction": [
+        "Nothing can be changed on day one without a video.",
+        "Board colours are not among the choices."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-modes-desktop.themes",
+        "poki.chess-modes-desktop.settings"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["No set was unlocked, so a changed board was not seen."]
+    },
+    {
+      "id": "poki.flow.lesson-path",
+      "journey": "learn-the-rules",
+      "title": "Open the lesson path",
+      "objective": "Learn how the pieces move.",
+      "game": "chess",
+      "features": ["structured-lessons", "rules-teaching"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses the learn tab.",
+          "result": "A path of fourteen lessons starts with the rook; later ones are locked and the first is previewed with crowns to earn.",
+          "evidence": ["poki.chess-modes-desktop.learn"]
+        }
+      ],
+      "branches": [],
+      "completion": "The first lesson can be started; it was not played.",
+      "recovery": [],
+      "strengths": ["Small ordered steps with a visible goal."],
+      "friction": ["Somebody who knows the basics cannot jump ahead."],
+      "verification": "verified",
+      "evidence": ["poki.chess-modes-desktop.learn"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No lesson was played."]
+    },
+    {
+      "id": "poki.flow.after-resign",
+      "journey": "review-a-game",
+      "title": "Look back after a bot game",
+      "objective": "Look back over a finished game.",
+      "game": "chess",
+      "features": ["replay-viewer", "game-analysis"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Resigns and sees the result card.",
+          "result": "Winner, reason, Review game with a video sign, Rematch and Choose another bot.",
+          "evidence": ["poki.chess-result-desktop.result"]
+        },
+        {
+          "actor": "player",
+          "action": "Closes the card.",
+          "result": "The final board stays with a move list and step buttons.",
+          "evidence": ["poki.chess-result-desktop.after-result"]
+        }
+      ],
+      "branches": [],
+      "completion": "Stepping through is free; the review of the moves costs a video.",
+      "recovery": [],
+      "strengths": [
+        "The board and move list stay as long as the player likes."
+      ],
+      "friction": ["The learning part is behind a video ad."],
+      "verification": "verified",
+      "evidence": [
+        "poki.chess-result-desktop.result",
+        "poki.chess-result-desktop.after-result"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The video was not watched, so the review itself was not seen."
+      ]
     }
   ],
   "gaps": [
     {
       "id": "poki.gap.online",
-      "subject": "Online and friend play inside embedded chess.",
+      "subject": "Playing other people online",
       "reason": "opponent-required",
-      "detail": "The online tab pairs strangers and the friend path was not opened.",
-      "features": ["invite-by-link", "quick-pairing"],
-      "recordedAt": "2026-12-21"
-    },
-    {
-      "id": "poki.gap.connect-battle-pong",
-      "subject": "Connect four, battleship and pong style entries.",
-      "reason": "not-yet-explored",
-      "detail": "Only chess and the category and search pages were opened.",
-      "features": ["computer-opponent", "invite-by-link", "pass-and-play"],
-      "recordedAt": "2026-12-21"
+      "detail": "The online tab of the chess game may seat a stranger at once, so it was not opened. Pairing, waiting, fallback to bots, and strength matching are therefore unknown.",
+      "features": [
+        "quick-pairing",
+        "waiting-experience",
+        "skill-based-pairing",
+        "public-open-games",
+        "realtime-responsiveness"
+      ],
+      "recordedAt": "2026-12-22"
     }
   ]
 }

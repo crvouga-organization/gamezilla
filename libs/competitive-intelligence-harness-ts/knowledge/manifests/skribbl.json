@@ -86,7 +86,7 @@
           "id": "friend-lobby",
           "title": "Guest view of the lobby",
           "screen": "room",
-          "describes": "The invited guest sees the same settings greyed out with start disabled and their own row marked; a large dismissible banner advertisement covered the invite row.",
+          "describes": "The invited guest sees the same settings greyed out with Start disabled and the own row marked; an advert box covers the upper part of the log.",
           "actor": "friend"
         },
         {
@@ -216,7 +216,7 @@
           "id": "drawing",
           "title": "Drawer view while drawing",
           "screen": "board",
-          "describes": "The drawer sees the word at the top while drawing; in this visit a large dismissible banner advertisement covered the lower board and the drawing toolbar.",
+          "describes": "The drawer sees the word at the top while drawing with the palette and tools below the board; an advert box covers the upper part of the log beside it.",
           "actor": "friend"
         },
         {
@@ -569,6 +569,458 @@
           "screen": "room",
           "describes": "On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.",
           "actor": "friend"
+        }
+      ]
+    },
+    {
+      "id": "full-game",
+      "title": "Play a whole private game to the podium",
+      "game": null,
+      "features": ["rematch", "motion-and-feedback", "shareable-result"],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "select",
+          "selector": "#item-settings-drawtime",
+          "value": "15"
+        },
+        {
+          "do": "select",
+          "selector": "#item-settings-rounds",
+          "value": "2"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "wait",
+          "ms": 17000
+        },
+        {
+          "do": "wait",
+          "ms": 16000
+        },
+        {
+          "do": "capture",
+          "id": "turn-result",
+          "title": "Score change after a turn",
+          "screen": "result",
+          "describes": "At the end of a turn the board darkens and shows the word, the reason that the turn ended and the points of each player, here both without a gain. The log beside it keeps every word so far."
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "capture",
+          "id": "round-two",
+          "title": "Second round under way",
+          "screen": "board",
+          "describes": "A single line on the dark board announces the second of two rounds, while the bar at the top shows the round, a clock and the word waiting."
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "late",
+          "title": "Drawing tools late in the game",
+          "screen": "board",
+          "describes": "The drawer has a white board with a palette of twenty six colours, a brush size button, pencil, fill, undo and clear below it. Small letters on the tools name their keys."
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "capture",
+          "id": "after",
+          "title": "Final podium",
+          "screen": "result",
+          "describes": "The game ends on a podium with the winning avatars and names, here two players sharing first place, and a line in the log records the score."
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Look at settings and player actions",
+      "game": null,
+      "features": ["sound-and-haptics", "keyboard-play", "safety-controls"],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "select",
+          "selector": "#item-settings-drawtime",
+          "value": "15"
+        },
+        {
+          "do": "select",
+          "selector": "#item-settings-rounds",
+          "value": "2"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "selector": "#game-settings"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "dialog",
+          "title": "Settings dialog",
+          "screen": "settings",
+          "describes": "Opened by the gear during a game, the settings dialog has a volume slider, five drawing keys that can be changed with a Reset button, and phone options for an own keyboard, the place of the text field, pen pressure and chat bubbles over the board."
+        },
+        {
+          "do": "click",
+          "selector": "#modal .close"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "selector": "#game-players .player:not(:has(.me))",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "selector": ".players-list .player >> nth=1",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "player-actions",
+          "title": "Actions on another player",
+          "screen": "room",
+          "describes": "A press on another player opens a small card with the avatar and, for the owner of the room, Kick, Ban, Mute and Report. Behind it the guesser sees one revealed letter among blanks, the word length and thumbs up and down."
+        }
+      ]
+    },
+    {
+      "id": "phone-game",
+      "title": "Play a private round on phones",
+      "game": null,
+      "features": ["phone-layout", "in-game-chat", "board-direct-manipulation"],
+      "viewport": "phone",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "select",
+          "selector": "#item-settings-rounds",
+          "value": "2"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "selector": ".word:visible >> nth=0",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "drag",
+          "selector": "#game-canvas canvas",
+          "path": [
+            {
+              "x": 0.3,
+              "y": 0.3
+            },
+            {
+              "x": 0.5,
+              "y": 0.6
+            },
+            {
+              "x": 0.7,
+              "y": 0.3
+            }
+          ],
+          "actor": "friend",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "host",
+          "title": "Guesser's phone during a turn",
+          "screen": "board",
+          "describes": "The guesser's phone: the drawing fills the upper part with thumbs up and down in its corner, the word length stands above as ten blanks, and players and log share the lower half over the guess field."
+        },
+        {
+          "do": "capture",
+          "id": "friend",
+          "title": "Drawer's phone during a turn",
+          "screen": "board",
+          "describes": "The drawer's phone: the word stands above the board, and one row below holds colour, brush size, pencil, fill, undo and clear, with players and log underneath. The palette is folded behind the colour button.",
+          "actor": "friend"
+        }
+      ]
+    },
+    {
+      "id": "landing-lower",
+      "title": "Read the landing page to the end",
+      "game": null,
+      "features": ["rules-teaching", "onboarding-guidance"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "scroll",
+          "pixels": 1200
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "about",
+          "title": "About, news and how to play",
+          "screen": "guide",
+          "describes": "Below the start card three panels explain the game, list the news of the 2022 redesign and show how to play as a five step picture carousel. Links to terms, credits and privacy follow."
         }
       ]
     }

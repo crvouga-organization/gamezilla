@@ -1,0 +1,688 @@
+{
+  "id": "connect-balls",
+  "name": "Connect Balls",
+  "url": "https://baf2020.co.jp/",
+  "summary": "A casual line drawing puzzle without a grid: matching objects on an open field are joined by freehand strokes that must not cross, one numbered level after another.",
+  "category": "native-app",
+  "games": ["numberlink"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 2,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "Heavily downloaded and paid for by advertising, but freehand and gridless, so only its onboarding, skins and skip button carry over to Numberlink."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "The first level is one pair and one stroke, so the rule needs no words.",
+    "Freehand curves on an open field make every solution feel drawn by the player.",
+    "Skins with numerals, letters or animals also separate pairs by shape."
+  ],
+  "weaknesses": [
+    "Skip is the only way past a hard level; no hint is visible.",
+    "Players report a video advertisement after almost every level.",
+    "One restart arrow clears the work; no single line undo is shown."
+  ],
+  "evidence": [
+    {
+      "id": "connect-balls.store.1626781939.screen-1",
+      "title": "Level 1, store screenshot",
+      "description": "Two orange balls on an empty white field, both ringed, with a line half drawn from one to the other. There is no grid. The top row holds a restart arrow, a palette button with a red alert dot, a coin total and a purple skip button.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-e5e8c67cb05ed509.webp",
+        "sha256": "e5e8c67cb05ed50951699c4cc87f813e21c21b2b8bc3ea02c78898a5c82464be",
+        "dhash": "4d49006969000800"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.1626781939.screen-2",
+      "title": "Level 2, store screenshot",
+      "description": "Two pairs shown as solid numerals 1 and 2 with a free straight stroke leaving the first 2; the active pair is ringed. The top row holds a restart arrow, a palette button with a red alert dot, a coin total and a purple skip button.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-14b0a270a84a9be8.webp",
+        "sha256": "14b0a270a84a9be8bf4399d68a4c40e81a6d8f9a81ab5aae853d92f00de6ccc8",
+        "dhash": "cd4d611c0d310810"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.1626781939.screen-3",
+      "title": "Level 27 with animal heads, store screenshot",
+      "description": "Three pairs of animal heads on a white field. A smooth curved line loops round the outside to join two cats while pigs and a tiger sit in a tight row. The top row holds a restart arrow, a palette button with a red alert dot, a coin total and a purple skip button.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-8b79a6673911d911.webp",
+        "sha256": "8b79a6673911d911548b3ba482ddf1e9d996e7076032d50cb6c797be8504b42a",
+        "dhash": "4d4d3131aea65630"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.1626781939.screen-4",
+      "title": "Skins screen, store screenshot",
+      "description": "A two column list of skins as large pictures: balls, stars, numerals, cupcakes, doughnuts, flowers, animals and letters, with a coin total and a back arrow. No prices or locks are visible.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "store",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-b222edddb39c353e.webp",
+        "sha256": "b222edddb39c353ed0ac4f8e99b28571f4d00be03930fb17fd0b6e3abd274be9",
+        "dhash": "dd33133533333333"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.1626781939.screen-5",
+      "title": "Level 38 with doughnuts, store screenshot",
+      "description": "Five pairs of doughnuts in two facing rows, one pair offset; four are joined by straight strokes and the green pair must go round. The top row holds a restart arrow, a palette button with a red alert dot, a coin total and a purple skip button.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-b514b8f2841a847e.webp",
+        "sha256": "b514b8f2841a847ef33935dd8e4741af837ab5326c6e6a24ec180c162fec801c",
+        "dhash": "4d4d2b2b2b2b2300"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.1626781939.screen-6",
+      "title": "Level 54 with flowers, store screenshot",
+      "description": "Four pairs of flowers placed freely, two joined by curved strokes, two left. The top row holds a restart arrow, a palette button with a red alert dot, a coin total and a purple skip button.",
+      "url": "https://apps.apple.com/us/app/id1626781939",
+      "capturedAt": "2026-12-22T03:52:43Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/connect-balls-3790bdeca0b77043.webp",
+        "sha256": "3790bdeca0b770433d9d00084141969e14bf9c201518360ca82497c36cdffc58",
+        "dhash": "4d4d717532374c02"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "connect-balls.store.listing",
+      "title": "App Store description and version history",
+      "description": "The rules are to join matching balls with lines that never intersect. Version notes list new levels every few weeks through December 2026 and new skins.",
+      "url": "https://apps.apple.com/us/app/connect-balls-line-puzzle/id1626781939",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "connect-balls.store.details",
+      "title": "App Store purchases, languages and accessibility",
+      "description": "One purchase, Remove Ads at 3.99 US dollars. English only, iPhone, iPad and Vision, and the developer has not stated any accessibility features.",
+      "url": "https://apps.apple.com/us/app/connect-balls-line-puzzle/id1626781939",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "connect-balls.store.reviews",
+      "title": "App Store and Google Play player reviews",
+      "description": "Featured reviews describe a video advertisement of about 30 seconds every couple of levels, one after every game in December 2026, and difficulty that alternates between easy and hard.",
+      "url": "https://apps.apple.com/us/app/connect-balls-line-puzzle/id1626781939",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Individual opinions, dated 2024 to 2026."]
+    },
+    {
+      "id": "connect-balls.play.listing",
+      "title": "Google Play listing",
+      "description": "The listing shows more than 10 million downloads, a 4.6 rating, ads and purchases, and an offline tag.",
+      "url": "https://play.google.com/store/apps/details?id=com.baf.connectballs",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "connect-balls.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Lines are drawn freehand from one object to its partner on an open field without a grid. Strokes keep the curve of the finger, and the pair being joined is ringed at both ends.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-2",
+        "connect-balls.store.1626781939.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.path-drawing-tolerance.numberlink",
+      "feature": "path-drawing-tolerance",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "With no cells to snap to, routes can curve anywhere there is room, so the only rule is that lines must not intersect. What a crossing does to the stroke is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-3",
+        "connect-balls.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.puzzle-library.numberlink",
+      "feature": "puzzle-library",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Levels are one numbered sequence rather than packs or board sizes, reaching at least 54 in the screenshots, and the version notes promise new levels in almost every release. No level list or total was seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-6",
+        "connect-balls.store.1626781939.screen-5",
+        "connect-balls.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.puzzle-hints.numberlink",
+      "feature": "puzzle-hints",
+      "game": "numberlink",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "The level screens offer restart and skip, not a hint. Skip is a large button at the right edge from level 1 on, so a stuck player leaves the puzzle instead of being helped with it.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A single circular arrow at the top left is the only correction control on every level screen shown; there is no separate undo for the last line.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-5",
+        "connect-balls.store.1626781939.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The rule is taught by level order: level 1 is a single pair with both ends ringed and level 2 adds a second pair whose straight line would cross the first, so one of them has to bend. No instruction text appears.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A palette button on every level opens a skins screen with eight sets seen, including stars, cupcakes, doughnuts, flowers, animals and letters. Skins change the objects joined, not the plain white background.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-4",
+        "connect-balls.store.1626781939.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Default balls differ only by colour, but number, letter, animal and flower skins give each pair its own shape, which removes the dependence as a side effect of a cosmetic choice.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-2",
+        "connect-balls.store.1626781939.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Play happens on one screen: the level itself carries restart, skins, coins and skip, and only the skins screen shows a back arrow. No menu, level list or settings control is visible.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The play field takes the full portrait screen with four controls grouped at the top corners, leaving the lower two thirds clear for the finger.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-3",
+        "connect-balls.store.1626781939.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "Level 1 is a single pair with nothing to choose, so the first stroke completes the first puzzle.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["connect-balls.store.1626781939.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "All six screenshots use a plain white background, on levels and on the skins screen, and no appearance control is visible.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-4",
+        "connect-balls.store.1626781939.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The App Store page lists English as the only language.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["connect-balls.store.details"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "The accessibility section of the App Store page says the developer has not stated which features are supported.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["connect-balls.store.details"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Google Play tags the game as offline.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["connect-balls.play.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Not tested without a connection."],
+      "history": []
+    },
+    {
+      "id": "connect-balls.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Free store builds exist for iPhone, iPad and Android, with frequent updates (more than ten releases in 2026). No web build was found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["connect-balls.store.listing", "connect-balls.play.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Players report full screen video advertisements between levels, from about every two levels in 2024 to after every game in December 2026. The store pages declare advertising.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "connect-balls.store.reviews",
+        "connect-balls.store.details"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "The only purchase listed is removing advertisements, at 3.99 US dollars.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["connect-balls.store.details"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "connect-balls.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "No level gate is described: play is free and paid for by advertising, with one optional removal purchase. A coin balance is shown on every level but what it buys is not stated in the documents.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "connect-balls.store.details",
+        "connect-balls.store.1626781939.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "connect-balls.flow.first-levels",
+      "journey": "first-game-as-guest",
+      "title": "Learn by the first two levels",
+      "objective": "Understand joining without crossing",
+      "game": "numberlink",
+      "features": ["rules-teaching", "board-direct-manipulation"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Look at level 1",
+          "result": "One ringed pair and an unfinished stroke show what to do",
+          "evidence": ["connect-balls.store.1626781939.screen-1"]
+        },
+        {
+          "actor": "solver",
+          "action": "Look at level 2",
+          "result": "A second pair appears and only the pair in use is ringed",
+          "evidence": ["connect-balls.store.1626781939.screen-2"]
+        }
+      ],
+      "branches": [],
+      "completion": "Later screenshots show up to five pairs by level 38.",
+      "recovery": [],
+      "strengths": ["No text is needed to explain the goal."],
+      "friction": ["Skip is offered before there is anything to be stuck on."],
+      "verification": "documented",
+      "evidence": [
+        "connect-balls.store.1626781939.screen-1",
+        "connect-balls.store.1626781939.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Read from store screenshots; the app was not operated."]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "connect-balls.gap.social",
+      "subject": "Accounts, friends and competition",
+      "reason": "native-app-only",
+      "detail": "Neither the screenshots nor the store text mention any of these, but the app itself was not opened.",
+      "features": [
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "skill-rating",
+        "leaderboards",
+        "in-game-chat"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "connect-balls.gap.inside-app",
+      "subject": "Finishing, settings, modes and robustness inside the app",
+      "reason": "native-app-only",
+      "detail": "The product exists only as phone apps. Six screenshots show levels and skins, and the store text covers only the rules.",
+      "features": [
+        "guest-play",
+        "onboarding-guidance",
+        "global-search",
+        "resume-prompt",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "shareable-result",
+        "game-history",
+        "personal-statistics",
+        "structured-lessons",
+        "in-game-assistant",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "achievements",
+        "sound-and-haptics",
+        "turn-notifications",
+        "keyboard-play",
+        "reduced-motion",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "legal-move-guidance",
+        "move-confirmation",
+        "motion-and-feedback",
+        "rule-variants",
+        "solution-scoring"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 144441,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}
