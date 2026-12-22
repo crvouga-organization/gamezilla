@@ -63,7 +63,7 @@ function runs(board: string, size: number): readonly (readonly number[])[] {
   );
 }
 
-export function laid(board: string, letters: readonly Letter[]): string {
+function laid(board: string, letters: readonly Letter[]): string {
   const cells = [...board];
   for (const { cell, letter, blank } of letters)
     cells[cell] = blank ? letter.toLowerCase() : letter;
@@ -127,7 +127,7 @@ function rackOf({ racks, turn }: WordTable): readonly number[] {
   return racks[turn] ?? [];
 }
 
-export function lettersIn(
+function lettersIn(
   table: WordTable,
   proposal: string
 ): readonly Letter[] | null {
@@ -156,7 +156,7 @@ function holds(table: WordTable, tiles: readonly number[]): boolean {
   );
 }
 
-export function exchanged(proposal: string): readonly number[] {
+function exchanged(proposal: string): readonly number[] {
   return proposal.slice('swap:'.length).split('.').map(Number);
 }
 

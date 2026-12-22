@@ -50,7 +50,7 @@ export function identity(men: Men): string {
   return identityOf(men, legalSteps(men));
 }
 
-export function stepNamed(men: Men, action: string): Step | null {
+function stepNamed(men: Men, action: string): Step | null {
   if (cannotMate(men)) return null;
   const text = action.trim().toLowerCase();
   const steps = legalSteps(men);

@@ -10,7 +10,7 @@ export type Moment = {
   readonly by: string;
 };
 
-export type Merge = {
+type Merge = {
   readonly original: TrackedFinding;
   readonly changes: readonly IssueChange[];
 };
@@ -57,7 +57,7 @@ function closedAs(
   };
 }
 
-export function mergeDuplicate(
+function mergeDuplicate(
   original: TrackedFinding,
   { issue, record }: TrackedFinding,
   moment: Moment

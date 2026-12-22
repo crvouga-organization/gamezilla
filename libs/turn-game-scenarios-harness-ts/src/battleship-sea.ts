@@ -4,7 +4,7 @@ import type { Verdict } from './referee';
 
 export type Side = 'white' | 'black';
 export type Ship = { readonly name: string; readonly cells: readonly string[] };
-export type Mark = 'miss' | 'hit' | 'sunk';
+type Mark = 'miss' | 'hit' | 'sunk';
 
 const COLUMNS = 'abcdefghijkl';
 const LENGTHS: Readonly<Record<string, number>> = {

@@ -75,7 +75,7 @@ export type ScenarioSession = {
   readonly skip: () => void;
 };
 
-export type ScenarioDriver = (session: ScenarioSession) => Promise<void>;
+type ScenarioDriver = (session: ScenarioSession) => Promise<void>;
 
 export type ScenarioTarget = {
   readonly id: string;

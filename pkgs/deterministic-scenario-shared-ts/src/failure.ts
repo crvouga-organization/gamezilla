@@ -9,7 +9,7 @@ export type FailureKind =
   | 'stalled'
   | 'generator';
 
-export type FailurePhase = 'open' | 'steps' | 'settle' | 'close';
+type FailurePhase = 'open' | 'steps' | 'settle' | 'close';
 
 export type FailureSite = {
   readonly phase: FailurePhase;
@@ -48,7 +48,7 @@ const SOURCE_FRAME =
 const TEST_INFRASTRUCTURE_FILE =
   /^(?:apps|libs|pkgs)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
 
-export function rootCause(error: unknown): unknown {
+function rootCause(error: unknown): unknown {
   let current = error;
   for (let depth = 0; depth < CAUSE_DEPTH; depth++) {
     if (!(current instanceof Error) || current.cause === undefined) break;
@@ -57,7 +57,7 @@ export function rootCause(error: unknown): unknown {
   return current;
 }
 
-export function repositoryFrames(error: unknown): readonly string[] {
+function repositoryFrames(error: unknown): readonly string[] {
   if (!(error instanceof Error) || error.stack === undefined) return [];
   const frames: string[] = [];
   for (const line of error.stack.split('\n')) {
@@ -81,7 +81,7 @@ export function productFrame(frames: readonly string[]): string | null {
   return frames.find((frame) => !isTestInfrastructureFrame(frame)) ?? null;
 }
 
-export function messageShape(message: string): string {
+function messageShape(message: string): string {
   return message
     .replace(
       /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,

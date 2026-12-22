@@ -18,7 +18,7 @@ const SETTLED = {
   trust: 'proven',
 } as const;
 
-export const COMMANDS_WHILE_QUIET = 10;
+const COMMANDS_WHILE_QUIET = 10;
 const WAITS_FOR_AN_ANSWER_MS = 11_000;
 
 function keepsRule(
@@ -312,7 +312,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
   },
 ];
 
-export function devicesBehind(world: SpaceWorld): string {
+function devicesBehind(world: SpaceWorld): string {
   const shown = spaceStateShown(serverState(world));
   return devicesInTheSpace(world)
     .flatMap((device) => {

@@ -114,8 +114,6 @@ export type FindingRecord = Omit<z.infer<typeof RECORD_FIELDS>, 'replay'> & {
   readonly replay: ScenarioReplay | null;
 };
 
-export type ReproductionAttempt = z.infer<typeof REPRODUCTION_ATTEMPT>;
-
 function packReplay(replay: ScenarioReplay | null): unknown {
   if (replay === null) return null;
   const text = JSON.stringify(replay);

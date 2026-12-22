@@ -18,7 +18,7 @@ import type { Timers } from './resting-timers';
 import type { SpaceDoor } from './space-door';
 import { PEOPLE, phoneOf, SPACE_TOPIC } from './space-people';
 
-export type Answer = 'committed' | 'rejected' | 'lost';
+type Answer = 'committed' | 'rejected' | 'lost';
 
 type SpaceCommand = Parameters<RoomServicePort['send']>[2];
 

@@ -24,13 +24,13 @@ const GUIDES: Readonly<Record<string, PuzzleGuide>> = {
   'word-tiles': WORD_TILES_GUIDE,
 };
 
-export const SHIPPED_DESK: AttemptDesk = {
+const SHIPPED_DESK: AttemptDesk = {
   advance: advanceAttemptHistory,
   reopen: decodeAttemptHistory,
   replay: replayPuzzleEvidence,
 };
 
-export function plainGuide(puzzles: readonly Puzzle[]): PuzzleGuide {
+function plainGuide(puzzles: readonly Puzzle[]): PuzzleGuide {
   const actions = puzzles.flatMap(({ witness }) => witness);
   return { stray: (_puzzle, _state, pick) => chosen(actions, pick) };
 }

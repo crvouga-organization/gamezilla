@@ -14,7 +14,7 @@ export function count(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
-export function perHour(value: number, ms: number): string {
+function perHour(value: number, ms: number): string {
   return ms <= 0 ? '0' : count((value * HOUR_MS) / ms);
 }
 

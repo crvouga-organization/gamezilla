@@ -22,7 +22,7 @@ function reported(match: ArcadeMatch, id: string, contract: string): void {
     throw new BrokenContract(problem.claim ?? contract, problem.evidence);
 }
 
-export function arcadeInvariant({
+function arcadeInvariant({
   check,
   ...claim
 }: Claim): SystemInvariant<ArcadeMatch> {

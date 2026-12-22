@@ -9,8 +9,8 @@ import { COMMIT, INSTANT, readCorpusEntries } from './exploration-report';
 import type { Generation, GenerationRun } from './generation';
 import { summarizeGeneration } from './generation';
 
-export const STATE_SCHEMA = 'exploration-state';
-export const STATE_VERSION = 1;
+const STATE_SCHEMA = 'exploration-state';
+const STATE_VERSION = 1;
 
 const CORPUS_PER_TARGET = 30;
 const FEATURES_PER_TARGET = 6_000;

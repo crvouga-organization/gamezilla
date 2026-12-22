@@ -219,7 +219,7 @@ function ridden(state: LightCyclesState, riders: readonly Rider[]): Grid {
   });
 }
 
-export function startingRiders(
+function startingRiders(
   state: Pick<LightCyclesState, 'width' | 'height' | 'seats'>,
   round: number
 ): readonly Rider[] {

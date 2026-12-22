@@ -12,7 +12,7 @@ const STACK = [
 
 const PAGE_PROBLEMS = { HARNESS_PAGE_PROBLEMS: 'reported' } as const;
 
-export const REQUEST_VARIABLE = 'SCENARIO_PLAYER_REQUEST';
+const REQUEST_VARIABLE = 'SCENARIO_PLAYER_REQUEST';
 
 function passedOn(names: readonly string[]): Readonly<Record<string, string>> {
   return Object.fromEntries(

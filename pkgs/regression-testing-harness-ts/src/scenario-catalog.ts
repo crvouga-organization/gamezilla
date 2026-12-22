@@ -12,7 +12,7 @@ import { activeRegressions } from './regression-replay';
 export const CATALOG_SCHEMA = 'scenario-catalog';
 export const CATALOG_VERSION = 1;
 
-export type CatalogedTarget = {
+type CatalogedTarget = {
   readonly title: string;
   readonly domain: string;
   readonly system: string | null;
@@ -27,7 +27,7 @@ export type CatalogedTarget = {
   readonly invariants: readonly string[];
 };
 
-export type CatalogedInvariant = {
+type CatalogedInvariant = {
   readonly contract: string;
   readonly domain: string;
   readonly guarantee: string;
@@ -40,7 +40,7 @@ export type CatalogedInvariant = {
   readonly trust: string;
 };
 
-export type CatalogedFault = {
+type CatalogedFault = {
   readonly action: string;
   readonly fault: string;
   readonly boundary: string;
@@ -48,7 +48,7 @@ export type CatalogedFault = {
   readonly contract: string;
 };
 
-export type CatalogedRegression = {
+type CatalogedRegression = {
   readonly target: string;
   readonly invariant: string | null;
   readonly replays: string;

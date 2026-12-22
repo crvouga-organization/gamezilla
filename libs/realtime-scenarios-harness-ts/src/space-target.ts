@@ -59,10 +59,7 @@ const CONNECTION_ACTIONS = EFFECTIVE_ACTIONS.filter(
   ({ name }) => !NOT_ABOUT_SPACES.has(name)
 );
 
-export function spaceSystemOf(
-  name: string,
-  partsFor: (clock: Clock) => SpaceParts
-) {
+function spaceSystemOf(name: string, partsFor: (clock: Clock) => SpaceParts) {
   return defineSystem<SpaceWorld, SpaceArgs>({
     name,
     args: ALL_TOGETHER,

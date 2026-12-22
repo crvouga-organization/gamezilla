@@ -44,13 +44,13 @@ export type Attempt = {
   readonly prediction: string;
 };
 
-export type Undo = {
+type Undo = {
   readonly expected: Ply;
   readonly shown: Pick<GameSession, 'fen' | 'turn'>;
   readonly moves: readonly string[];
 };
 
-export type DrawAnswer = {
+type DrawAnswer = {
   readonly text: string;
   readonly expected: string;
   readonly shown: string;

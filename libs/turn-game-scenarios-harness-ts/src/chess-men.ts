@@ -50,7 +50,7 @@ export function squareName(square: number): string {
   return `${String.fromCharCode(97 + (square % 8))}${String(Math.floor(square / 8) + 1)}`;
 }
 
-export function squareOf(name: string): number {
+function squareOf(name: string): number {
   return name.charCodeAt(0) - 97 + (Number(name.slice(1, 2)) - 1) * 8;
 }
 

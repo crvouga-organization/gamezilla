@@ -30,7 +30,7 @@ export type FilingRequest = {
   readonly tracked: readonly TrackedFinding[];
 };
 
-export type NewFinding = {
+type NewFinding = {
   readonly finding: PublishedFinding;
   readonly record: FindingRecord;
 };
@@ -48,7 +48,7 @@ export type FilingPlan = {
 };
 
 export const MAX_NEW_PER_RUN = 5;
-export const MAX_NEW_PER_TARGET = 2;
+const MAX_NEW_PER_TARGET = 2;
 export const MAX_OPEN = 20;
 const REFRESH_MS = 6 * 3_600_000;
 const NOISE_RUNS = 2;

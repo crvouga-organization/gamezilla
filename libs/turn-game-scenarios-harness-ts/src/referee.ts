@@ -12,14 +12,14 @@ export type Verdict = {
   readonly reason: string | null;
 };
 
-export type Mirror = {
+type Mirror = {
   readonly position: (position: string) => string;
   readonly action: (action: string, position: string) => string;
   readonly winner?: (winner: string) => string;
   readonly comparable?: (position: string) => string;
 };
 
-export type Preparing<M> = {
+type Preparing<M> = {
   readonly candidate: (model: M, pick: number) => string;
   readonly allows: (model: M, setup: string) => boolean;
   readonly reads: (setup: string) => string;

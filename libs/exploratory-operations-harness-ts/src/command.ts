@@ -1,7 +1,7 @@
 import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 
-export type WorkflowIdentity = {
+type WorkflowIdentity = {
   readonly campaign: string;
   readonly branch: string;
   readonly url: string | null;

@@ -17,7 +17,7 @@ export type ArcadeFault = {
   ) => RegisteredSimulation;
 };
 
-export type Relayed = {
+type Relayed = {
   readonly input: SimulationInput<unknown>;
   readonly at: number;
 };
@@ -28,7 +28,7 @@ export type ArcadeDevice = {
   waiting: Relayed[];
 };
 
-export type Outcome = { readonly tick: number; readonly text: string };
+type Outcome = { readonly tick: number; readonly text: string };
 
 export type Problem = {
   readonly invariant: string;
@@ -78,7 +78,7 @@ export type ArcadeMatch = {
 };
 
 export const LONGEST_LEAD = 9;
-export const REMEMBERED_TICKS = 40;
+const REMEMBERED_TICKS = 40;
 const DEVICE_TICKS = 4;
 
 function engine(

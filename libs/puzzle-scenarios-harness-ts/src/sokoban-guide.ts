@@ -78,7 +78,7 @@ function shown(state: string): string {
   );
 }
 
-export function rowsOf(definition: string): readonly string[] {
+function rowsOf(definition: string): readonly string[] {
   const board = validateSokobanDefinition(definition);
   return sokobanBoardRows(
     present(board.valid ? board.value : null, `a playable board: ${definition}`)

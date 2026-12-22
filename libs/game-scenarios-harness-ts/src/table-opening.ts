@@ -63,7 +63,7 @@ function knownLine(table: Table, line: Line): readonly string[] | undefined {
     : undefined;
 }
 
-export function applyOptions(table: Table, options: readonly number[]): void {
+function applyOptions(table: Table, options: readonly number[]): void {
   const { configuration } = table.room.rules;
   if (configuration === undefined) return;
   const words = configurationWords(table.game);

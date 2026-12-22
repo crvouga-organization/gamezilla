@@ -4,7 +4,7 @@ import { checksum } from './digest';
 import type { ScenarioFailure } from './failure';
 import type { Scenario } from './scenario';
 
-export type Span = { readonly from: number; readonly to: number };
+type Span = { readonly from: number; readonly to: number };
 
 export type TimelineEntry = {
   readonly step: number;
@@ -17,7 +17,7 @@ export type TimelineEntry = {
   readonly choices: Span;
 };
 
-export type CommandCounts = {
+type CommandCounts = {
   readonly applied: number;
   readonly skipped: number;
   readonly idle: number;

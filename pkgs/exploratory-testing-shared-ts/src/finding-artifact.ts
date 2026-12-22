@@ -24,7 +24,7 @@ export type Provenance = {
   readonly synthetic: boolean;
 };
 
-export type ClassificationRecord = {
+type ClassificationRecord = {
   readonly at: string;
   readonly finding: FindingKind;
   readonly by: string;
