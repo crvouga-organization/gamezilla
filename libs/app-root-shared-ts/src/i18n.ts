@@ -1,4 +1,4 @@
-import { messages } from './en-messages';
+import { messages } from '../locales/en/messages';
 import { compileInlineMessage, i18n } from './i18n-boot';
 
 i18n.loadAndActivate({ locale: 'en', messages });

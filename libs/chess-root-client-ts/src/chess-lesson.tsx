@@ -79,6 +79,15 @@ function guidedSequence(step: Parameters<typeof turnLessonSequence>[2]) {
   });
 }
 
+const queenStart = '6k1/n4pp1/7p/8/7b/8/5PPP/3Q2K1 w - - 0 1';
+const promotionStart = '8/1P3k2/8/8/8/8/5K2/8 w - - 0 1';
+const corneredKing = 'k7/3Q4/1K6/8/8/8/8/8 w - - 0 1';
+const hangingDraw = '6k1/6p1/8/7Q/8/8/1rq3PP/7K w - - 0 1';
+
+function endingAfter(position: string, action: string): string | null {
+  return rules.play(position, action, '', [])?.reason ?? null;
+}
+
 export const chessLesson: GameLesson = [
   guidedMove({
     before: [],
@@ -138,7 +147,7 @@ export const chessLesson: GameLesson = [
     objective: () => t`Move your king to safety with its rook.`,
     title: () => t`Castle your king`,
     explanation: () =>
-      t`When neither your king nor rook has moved and the squares between them are clear and not under attack, castling tucks your king safely to the side and brings your rook into the center in one turn.`,
+      t`A king steps one square in any direction, and castling is its one longer move. When neither your king nor rook has moved and the squares between them are clear and not under attack, castling tucks your king safely to the side and brings your rook into the center in one turn.`,
     prompt: () =>
       t`Your king and rook have a clear path. Move the king two squares from e1 to g1 to castle.`,
     mistakePrompt: (action) =>
@@ -160,6 +169,27 @@ export const chessLesson: GameLesson = [
       t`Rooks travel in straight lines. Slide the rook from f1 to e1 to support your e-pawn.`,
     success: () =>
       t`Your rook defends the pawn along the e-file. Rooks can travel any distance along a clear rank or file.`,
+  }),
+  guidedSequence({
+    id: 'use-the-queen',
+    before: [],
+    startPosition: queenStart,
+    objective: () => t`Move the queen along a file and then a diagonal.`,
+    title: () => t`Use the queen`,
+    explanation: () =>
+      t`The queen combines the rook and the bishop: any number of clear squares in a straight line or on a diagonal. That makes it your strongest piece, so keep it where weaker pieces cannot capture it.`,
+    prompt: () =>
+      t`Move the queen straight up from d1 to d4. It will attack the bishop on h4 and the knight on a7 at once.`,
+    turns: [
+      { action: 'd1d4', reply: 'h4f6' },
+      {
+        action: 'd4a7',
+        prompt: () =>
+          t`Black saved the bishop, and it now attacks your queen. Take the knight on a7 along the diagonal.`,
+      },
+    ],
+    success: () =>
+      t`Straight up like a rook, then away like a bishop. You won a knight and left the bishop’s attack.`,
   }),
   guidedMove({
     id: 'escape-check',
@@ -191,6 +221,54 @@ export const chessLesson: GameLesson = [
     prompt: () =>
       t`Capture f7 with the queen on h5. Your bishop on c4 protects the queen.`,
     success: () => t`Checkmate. Black's king cannot escape the queen's attack.`,
+  }),
+  guidedSequence({
+    id: 'avoid-stalemate',
+    before: [],
+    startPosition: corneredKing,
+    objective: () => t`Win with a queen without leaving a draw.`,
+    title: () => t`Avoid stalemate`,
+    explanation: () =>
+      t`A player who is not in check but has no legal move is in stalemate, and the game is a draw however far ahead the other side is. With a big lead, check that your opponent can still move before you play a quiet move.`,
+    challenge: () =>
+      t`Black’s king is trapped in the corner. Finish with checkmate, not a draw.`,
+    prompt: () =>
+      t`Give check while your king guards the way out. Move the queen from d7 to d8.`,
+    turns: [
+      {
+        action: 'd7d8',
+        accepts: (action) => endingAfter(corneredKing, action) === 'checkmate',
+        mistakePrompt: (action) =>
+          endingAfter(corneredKing, action) === 'stalemate'
+            ? t`That is stalemate: Black is not in check and has no legal move, so the game is a draw. Try again with a check.`
+            : t`Black can still move after that. Look for a check the king cannot escape.`,
+      },
+    ],
+    success: () =>
+      t`Checkmate. Black was in check with nowhere to go. Without the check, the same trap is only a draw.`,
+  }),
+  guidedSequence({
+    id: 'promote-a-pawn',
+    before: [],
+    startPosition: promotionStart,
+    objective: () => t`Turn a pawn into a queen on the last rank.`,
+    title: () => t`Promote a pawn`,
+    explanation: () =>
+      t`A pawn that reaches the far end of the board becomes a queen, rook, bishop or knight of your choice. You can have more than one queen, so a pawn close to the end is worth protecting.`,
+    prompt: () => t`Move the pawn from b7 to b8, then choose the queen.`,
+    turns: [
+      {
+        action: 'b7b8q',
+        mistakePrompt: (action) =>
+          action === 'b7b8r'
+            ? t`A rook can win here too, but a queen moves like a rook and a bishop together. Try again and choose the queen.`
+            : action === 'b7b8b' || action === 'b7b8n'
+              ? t`A lone bishop or knight can never give checkmate, so the game would be a draw. Try again and choose the queen.`
+              : null,
+      },
+    ],
+    success: () =>
+      t`Your pawn is a queen. Now you have enough to give checkmate.`,
   }),
   guidedSequence({
     id: 'fork-two-pieces',
@@ -235,5 +313,43 @@ export const chessLesson: GameLesson = [
         : null,
     success: () =>
       t`En passant captured! You can only make this special pawn capture on the very next turn.`,
+  }),
+  guidedSequence({
+    id: 'save-a-draw',
+    before: [],
+    startPosition: hangingDraw,
+    objective: () => t`Save a lost game by repeating the position.`,
+    title: () => t`Save a draw`,
+    explanation: () =>
+      t`A game is drawn when the same position comes up three times, when fifty moves pass with no capture or pawn move, or when neither side has enough pieces for checkmate. You can also offer your opponent a draw during a game.`,
+    challenge: () =>
+      t`Black threatens checkmate on g2 and is far ahead. Find the check that starts to save you.`,
+    prompt: () =>
+      t`Check the king with your queen from h5 to e8. Black then has only one move.`,
+    turns: [
+      { action: 'h5e8', reply: 'g8h7' },
+      {
+        action: 'e8h5',
+        reply: 'h7g8',
+        prompt: () =>
+          t`The king had to step to h7. Check it again from h5 and it has to go back.`,
+      },
+      {
+        action: 'h5e8',
+        reply: 'g8h7',
+        prompt: () =>
+          t`The same position is on the board for the second time. Check from e8 again.`,
+      },
+      {
+        action: 'e8h5',
+        reply: 'h7g8',
+        prompt: () =>
+          t`One more check from h5 brings the position up a third time.`,
+      },
+    ],
+    mistakePrompt: () =>
+      t`Try again. If the checks stop, Black plays the queen to g2 and it is checkmate.`,
+    success: () =>
+      t`A draw. The same position came up three times, so Black never got to use the extra rook.`,
   }),
 ];
