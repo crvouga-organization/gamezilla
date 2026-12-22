@@ -291,7 +291,7 @@ export const AUTH_PRIVACY: AccountPrivacyContribution = {
     devices: await tx.query(
       sql<
         Record<string, unknown>
-      >`SELECT platform, os_name, os_version, device_model_name, device_brand, device_name, app_version, first_seen_at, last_seen_at FROM auth_devices WHERE user_id = ${env.actorId} AND deleted_at IS NULL`
+      >`SELECT platform, os_name, os_version, device_model_name, device_brand, device_name, app_version, app_build_number, user_agent, first_seen_at, last_seen_at FROM auth_devices WHERE user_id = ${env.actorId} AND deleted_at IS NULL`
     ),
   }),
   withdraw: async (ctx) => {
