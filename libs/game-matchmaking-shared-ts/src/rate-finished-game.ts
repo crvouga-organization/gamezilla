@@ -1,10 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
+import { isFinished, type MultiplayerGame, matchWinners } from './game-state';
 import { matchChoiceOf } from './match-choice';
-import { matchWinners } from './match-winners';
 import { rateMultiplayerRound } from './multiplayer-rating';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import { MultiplayerRatingRepository } from './rating-repository';

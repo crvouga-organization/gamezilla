@@ -1,8 +1,8 @@
-import type {
-  MultiplayerGame,
-  MultiplayerSide,
+import {
+  type MultiplayerGame,
+  type MultiplayerSide,
+  matchWinners,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
 import {
   multiplayerOwner,
   multiplayerSideOf,

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   MatchMoveApplied,
   MultiplayerGameChanged,
   matchRoomGame,
   SubmitMatchMove,
 } from '@libs/game-matchmaking-shared-ts/match-room';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
 import { reconcileLiveGames } from '@libs/game-matchmaking-shared-ts/reconcile-live-games';
 import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';

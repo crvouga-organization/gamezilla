@@ -7,9 +7,12 @@ import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
-import type { MultiplayerGame } from './game-state';
-import { awaitingSetups } from './game-state';
-import { matchDrawn, matchWinners } from './match-winners';
+import {
+  awaitingSetups,
+  type MultiplayerGame,
+  matchDrawn,
+  matchWinners,
+} from './game-state';
 import { lowOnTimeAtMs } from './multiplayer-clock';
 import {
   multiplayerOwner,

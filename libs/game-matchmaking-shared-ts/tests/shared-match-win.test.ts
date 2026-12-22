@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
+  type MultiplayerGame,
   matchDrawn,
   matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
+} from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import {

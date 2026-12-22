@@ -2,9 +2,7 @@ import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
-import { matchWinners } from './match-winners';
+import { isFinished, type MultiplayerGame, matchWinners } from './game-state';
 import { timeControlOf } from './time-control';
 export type GameRecordNames = {
   readonly white: string;

@@ -6,13 +6,13 @@ import {
   type PlayedPosition,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
 import {
   awaitingSetups,
   endMultiplayerGame,
+  type MultiplayerGame,
+  matchedResult,
   requireUnfinished,
 } from './game-state';
-import { matchedResult } from './match-winners';
 import {
   settleMultiplayerClock,
   spendMultiplayerClock,

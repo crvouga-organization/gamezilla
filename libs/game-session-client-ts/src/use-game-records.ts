@@ -2,12 +2,10 @@ import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   bothHaveMoved,
   type MultiplayerGame,
-} from '@libs/game-matchmaking-shared-ts/game-state';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
-import {
   matchDrawn,
   matchWinners,
-} from '@libs/game-matchmaking-shared-ts/match-winners';
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
