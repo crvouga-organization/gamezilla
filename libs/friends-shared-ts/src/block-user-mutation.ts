@@ -157,6 +157,12 @@ export const blockUserMutation = defineMutation({
     report: reportReason.optional(),
     target: reportTarget.optional(),
   }),
+  constraintErrors: {
+    friends_blocks_pkey: {
+      code: 'FRIENDS_BLOCK_ID_REUSED',
+      message: 'This block identity is already used. Block this player again.',
+    },
+  },
   async run({ tx, env }, { userId, blockId, report, target }) {
     const now = (env.serverNow ?? env.now)().toISOString();
     const self = env.actorId === userId;
