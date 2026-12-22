@@ -23,14 +23,14 @@ import {
   toWireRow,
 } from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
 import { MutationRetries } from './cancel-unaccepted-mutation';
+import {
+  buildUploadAckStatements,
+  runPipelinedAckStatements,
+} from './optimistic-own-rows';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
 import type { TableChangeBus } from './table-change-bus';
-import {
-  buildUploadAckStatements,
-  runPipelinedAckStatements,
-} from './upload-ack-batch';
 import {
   fitUploadBatch,
   oversizedVerdict,
