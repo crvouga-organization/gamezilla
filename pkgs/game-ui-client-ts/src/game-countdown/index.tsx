@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, For, Show, untrack } from 'solid-js';
-import styles from './game-countdown.module.css';
+import styles from '../game-ui.module.css';
 
 /** Shows an existing deadline; never schedules or delays a game command. */
 export function GameCountdown(props: {
@@ -33,10 +33,10 @@ export function GameCountdown(props: {
   return (
     <Show when={props.deadline !== null}>
       <div
-        class={styles['countdown']}
+        class={`${styles['countdown']} shrink-0 max-w-full`}
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
-        <span class={styles['countdownLabel']}>
+        <span class={`${styles['countdownLabel']} min-w-0`}>
           <span class="text textCaption">
             {seconds() === 0
               ? (props.expiredLabel ?? props.label)
