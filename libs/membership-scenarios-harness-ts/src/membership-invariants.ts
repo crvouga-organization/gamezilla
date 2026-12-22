@@ -60,10 +60,10 @@ const ACCESS: readonly SystemInvariant<MembershipWorld>[] = [
     contract:
       'Once the server knows a paid period, the person keeps access until seven days after it, whatever else is started, repeated or fails.',
     scope:
-      'every membership the server knew and the provider still counts as paid',
+      'every membership the server knew and the provider still counts as paid; a period that switching plans replaced counts until the new period end',
     severity: 'critical',
     evidence: 'the person and the paid membership',
-    basis: `${SPECS}/unreachable-payment-provider.feature`,
+    basis: `${SPECS}/unreachable-payment-provider.feature; ${SPECS}/grace-ends.feature`,
   }),
   judged('refund-ends-access', {
     id: 'membership.refund-ends-access-at-once',

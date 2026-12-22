@@ -128,15 +128,30 @@ const onlyPaidTime: Judge = ({ after, facts }) => {
   return null;
 };
 
+function knownPaidUntilMs(
+  look: Look,
+  membership: ProviderMembership,
+  { refunded }: Facts
+): number | null {
+  const known = keptOf(look, membership);
+  const then = look.truth.memberships.find(
+    (one) => placeOf(one) === placeOf(membership)
+  );
+  if (known === undefined || known.standing === 'incomplete') return null;
+  const paidMs = then === undefined ? null : paidUntilMs(then, refunded);
+  return paidMs === null || known.periodEndMs === null
+    ? null
+    : Math.min(known.periodEndMs, paidMs);
+}
+
 const knownPaidTime: Judge = ({ before, after, facts }) => {
   const { refunded } = facts;
   for (const membership of after.truth.memberships) {
     const { account } = membership;
     if (after.granted.has(account)) continue;
     if (!hasPaidAccess(membership, { atMs: after.atMs, refunded })) continue;
-    const known = keptOf(before, membership);
-    if (known === undefined || known.standing === 'incomplete') continue;
-    if (after.atMs <= (known.periodEndMs ?? 0) + GRACE_MS)
+    const untilMs = knownPaidUntilMs(before, membership, facts);
+    if (untilMs !== null && after.atMs <= untilMs + GRACE_MS)
       return `${account} paid ${membership.id} and the server knew, but has no access`;
   }
   return null;

@@ -127,11 +127,11 @@
       "contract": "Once the server knows a paid period, the person keeps access until seven days after it, whatever else is started, repeated or fails.",
       "domain": "persistence",
       "guarantee": "safety",
-      "scope": "every membership the server knew and the provider still counts as paid",
+      "scope": "every membership the server knew and the provider still counts as paid; a period that switching plans replaced counts until the new period end",
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the paid membership",
-      "basis": "specs/billing/unreachable-payment-provider.feature",
+      "basis": "specs/billing/unreachable-payment-provider.feature; specs/billing/grace-ends.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -306,6 +306,12 @@
     }
   ],
   "regressions": {
+    "a-retried-notice-prolonged-paid-access": {
+      "target": "services/membership",
+      "invariant": "membership.only-paid-time-gives-access",
+      "replays": "84c1c45604b954ae",
+      "minimumSteps": 8
+    },
     "refund-after-a-failed-renewal-kept-paid-access": {
       "target": "services/membership",
       "invariant": "membership.refund-ends-access-at-once",

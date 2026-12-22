@@ -1,3 +1,4 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
@@ -28,11 +29,12 @@ export function createTurnstile(rng: Rng): Turnstile {
   const release = (): void => {
     state.planned = false;
     const waiting = new Set(stopped.map(({ flow }) => flow));
-    if ([...inside].some((flow) => !waiting.has(flow))) return;
-    const next = stopped[Math.floor(rng.next() * stopped.length)];
-    if (next === undefined) return;
-    state.moving = next.flow;
-    letPass(next.flow);
+    const isComplete = [...inside].every((flow) => waiting.has(flow));
+    if (!isComplete || stopped.length === 0) return;
+    const place = Math.floor(rng.next() * stopped.length);
+    const { flow } = present(stopped[place], 'a flow that waits');
+    state.moving = flow;
+    letPass(flow);
   };
   const plan = (): void => {
     if (state.planned) return;

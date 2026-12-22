@@ -1,5 +1,6 @@
 import type { HarnessBillingProvider } from '@libs/harness-ts/billing';
 import { renewalChargedMs } from '@libs/harness-ts/billing';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import fc from 'fast-check';
@@ -83,14 +84,17 @@ function isBelowTheLeastCharge(error: unknown): boolean {
 const newCard: AtProvider = async (_world, { node, membership }) => {
   const { stripe } = node;
   await usesCard(node, membership, CARDS.works);
-  const { latest_invoice: invoice } = await stripe.subscriptions.retrieve(
-    membership.id
-  );
-  const id = typeof invoice === 'string' ? invoice : invoice?.id;
-  if (membership.standing !== 'delinquent' || id === undefined) return;
-  await stripe.invoices.pay(id).catch((error: unknown) => {
-    if (!isBelowTheLeastCharge(error)) throw error;
+  const { data: unpaid } = await stripe.invoices.list({
+    subscription: membership.id,
+    status: 'open',
+    limit: 100,
   });
+  for (const { id } of unpaid.toReversed())
+    await stripe.invoices
+      .pay(present(id, 'the id of an open invoice'))
+      .catch((error: unknown) => {
+        if (!isBelowTheLeastCharge(error)) throw error;
+      });
 };
 
 const switchPlan: AtProvider = async (_world, { node, membership }) => {

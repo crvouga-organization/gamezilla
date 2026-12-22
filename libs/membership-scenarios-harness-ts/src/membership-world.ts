@@ -82,10 +82,12 @@ export type MembershipWorld = {
     round: Round | null;
     last: Look | null;
     record: ProviderRecord | null;
+    providersAtMs: number;
     workedAtMs: number;
   };
 };
 
+const PROVIDERS_MOVE_EVERY_MS = 500;
 const MINUTE_MS = 60_000;
 
 async function truthOf(world: MembershipWorld): Promise<ProviderRecord> {
@@ -150,13 +152,20 @@ export async function deliverAll(world: MembershipWorld): Promise<void> {
     await deliver(world, notice);
 }
 
+async function hearNews({ notices, state }: MembershipWorld): Promise<void> {
+  if (await notices.collect()) state.record = null;
+}
+
 async function catchUp(world: MembershipWorld): Promise<void> {
   const { notices, server, state, stops } = world;
   const nowMs = world.now();
+  if (nowMs - state.providersAtMs >= PROVIDERS_MOVE_EVERY_MS) {
+    state.providersAtMs = nowMs;
+    world.tick();
+    await hearNews(world);
+  }
   if (nowMs - state.workedAtMs < MINUTE_MS) return;
   state.workedAtMs = nowMs;
-  world.tick();
-  if (await notices.collect()) state.record = null;
   await truthOf(world);
   if (!notices.held) await deliverAll(world);
   await stops.during(() => server.work()).catch(() => undefined);
@@ -192,9 +201,9 @@ export async function lookAround(world: MembershipWorld): Promise<Look> {
 }
 
 async function closeRound(world: MembershipWorld, round: Round): Promise<void> {
-  const { calls, facts, notices, state, stops } = world;
+  const { calls, facts, state, stops } = world;
   const before = await round.opened;
-  await notices.collect();
+  await hearNews(world);
   const after = await look(world);
   const { deeds, disturbed } = round;
   judge({ before, after, deeds, disturbed, facts });
@@ -299,11 +308,15 @@ export async function startMembership(
     round: null,
     last: null,
     record: null,
+    providersAtMs: session.ports.clock.now(),
     workedAtMs: 0,
   };
   const running = openTrouble(session, state);
   const { calls, now, stops, turnstile } = running;
-  const { nodes, tick } = await openPaymentProviders(session, now);
+  const { nodes, tick } = await openPaymentProviders(
+    session,
+    () => state.providersAtMs
+  );
   const db = await openMembershipDatabase(session, Object.values(ACCOUNTS));
   const opened = await openMembershipServer({
     session,
