@@ -149,7 +149,7 @@
       ],
       "fidelities": ["in-process"],
       "gaps": {},
-      "simulation": "Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. A second tab gets an id of its own, while all tabs of a browser share one in the app.",
+      "simulation": "Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, and each of them sends changes and listens for updates; in the app each tab has its own connection, and as a rule only one of them sends and listens.",
       "networks": [],
       "actions": [
         "addPeerEngine",
@@ -217,10 +217,13 @@
         "sync.devices-agree-after-recovery",
         "sync.devices-recover-by-themselves",
         "sync.healthy-devices-catch-up",
+        "sync.lost-notice-is-made-up-for",
         "sync.queued-writes-have-their-own-number",
         "sync.refused-write-leaves-the-queue",
+        "sync.returning-shows-what-changed",
         "sync.saved-write-is-never-lost",
         "sync.saved-writes-get-one-verdict",
+        "sync.shown-text-never-goes-back",
         "sync.snapshots-only-move-forward",
         "sync.verdict-is-final",
         "sync.waiting-write-stays-visible",
@@ -581,7 +584,7 @@
       "contract": "Once the network and the server work again, a running device sends what was written on it and shows what the server holds, although nobody restarts or reconnects it.",
       "domain": "recovery",
       "guarantee": "eventual",
-      "scope": "every device that kept running and connected with an undamaged database of its own, within 90 seconds after the last trouble",
+      "scope": "every device that kept running and connected with an undamaged database, within 90 seconds after the last trouble",
       "timing": "settled",
       "severity": "critical",
       "evidence": "the device, and what it still has to send or how its notes differ",
@@ -598,6 +601,18 @@
       "severity": "high",
       "evidence": "how many devices do not show the note, or that it was not saved",
       "basis": "specs/sync-engine/notes-arrive-quickly.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.lost-notice-is-made-up-for": {
+      "contract": "When the notice about a change got lost, the next one brings every open device up to date within 3 seconds, with the change it missed.",
+      "domain": "realtime",
+      "guarantee": "eventual",
+      "scope": "every device, for two notes somebody else writes after recovery, the first of them without a notice",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "how the notes of a device differ from the server",
+      "basis": "specs/sync-engine/notes-across-devices.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
     },
@@ -625,6 +640,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "sync.returning-shows-what-changed": {
+      "contract": "Whoever comes back to the app sees within 15 seconds what changed while it was hidden.",
+      "domain": "recovery",
+      "guarantee": "eventual",
+      "scope": "one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "how the notes of the device differ from the server",
+      "basis": "specs/friends/relationships-after-time-away.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
     "sync.saved-write-is-never-lost": {
       "contract": "A write that was saved on a device stays queued there until the server has decided about it.",
       "domain": "persistence",
@@ -647,6 +674,18 @@
       "evidence": "the writes without exactly one outcome",
       "basis": "specs/sync-engine/note-refused-edits.feature",
       "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.shown-text-never-goes-back": {
+      "contract": "A note never goes back to what it said before, however late, repeated or lost the news about it is.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every text a device showed and the server still holds, except on devices whose storage was deleted, cleared or damaged since then",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device, the note as it is shown and the text that is gone",
+      "basis": "specs/sync-engine/note-writing.feature",
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "sync.snapshots-only-move-forward": {
@@ -677,7 +716,7 @@
       "contract": "A device shows what was written on it for as long as the write waits there to be sent.",
       "domain": "persistence",
       "guarantee": "transaction",
-      "scope": "every waiting write, except on devices whose sign-in ended, whose storage was deleted or damaged, or whose database a second simulated tab with an id of its own uses too",
+      "scope": "every waiting write, except on devices whose sign-in ended or whose storage was deleted or damaged",
       "timing": "step",
       "severity": "critical",
       "evidence": "the device, the note as it is shown and the missing text",
@@ -952,5 +991,18 @@
       "contract": "Stored data can be damaged."
     }
   ],
-  "regressions": {}
+  "regressions": {
+    "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
+      "target": "services/sync",
+      "invariant": "sync.saved-write-is-never-lost",
+      "replays": "ae1444f3d6ca5233",
+      "minimumSteps": 11
+    },
+    "late-update-brought-an-older-note-back": {
+      "target": "services/sync",
+      "invariant": "sync.shown-text-never-goes-back",
+      "replays": "8edddb3d379d3267",
+      "minimumSteps": 7
+    }
+  }
 }

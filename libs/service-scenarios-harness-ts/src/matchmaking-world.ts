@@ -18,15 +18,20 @@ import type {
 import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { TroubledDatabase } from './database-trouble';
-import { createTroubledDatabase } from './database-trouble';
+import {
+  createTroubledDatabase,
+  onlyTheAnswerWasLost,
+} from './database-trouble';
 import type { Seen } from './matchmaking-judge';
 import { judge } from './matchmaking-judge';
 import type { Asked, Known, Ledger } from './matchmaking-ledger';
 import {
+  noteAccepted,
   noteBegin,
   noteChange,
   noteStop,
   openLedger,
+  undecidedWaits,
   waitsOf,
 } from './matchmaking-ledger';
 import { PEOPLE, PLACES, pairOf } from './matchmaking-people';
@@ -67,6 +72,19 @@ export function delegating(server: Matchmaking): Matchmaking {
   };
 }
 
+async function askedFor<T>(
+  ledger: Ledger,
+  requestId: string,
+  request: () => Promise<T>
+): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    if (onlyTheAnswerWasLost(error)) noteAccepted(ledger, requestId);
+    throw error;
+  }
+}
+
 function overheard(
   server: Matchmaking,
   ledger: Ledger,
@@ -76,17 +94,23 @@ function overheard(
     ...delegating(server),
     join: async (input) => {
       const since = now();
-      const answer = await server.join(input);
+      const answer = await askedFor(ledger, input.requestId, () =>
+        server.join(input)
+      );
       noteBegin(ledger, input.requestId, answer, since);
       return answer;
     },
     leave: async (input) => {
-      const answer = await server.leave(input);
+      const answer = await askedFor(ledger, input.requestId, () =>
+        server.leave(input)
+      );
       noteStop(ledger, input.requestId, answer);
       return answer;
     },
     updateFormulas: async (input, formulas) => {
-      const answer = await server.updateFormulas(input, formulas);
+      const answer = await askedFor(ledger, input.requestId, () =>
+        server.updateFormulas(input, formulas)
+      );
       noteChange(ledger, input.requestId, answer);
       return answer;
     },
@@ -242,7 +266,8 @@ export async function lookAtRecentWaits(
   const recent = PEOPLE.flatMap((person) =>
     waitsOf(world.ledger, person).slice(-RECENT)
   );
-  judge(world.ledger, await takeALook(world, recent));
+  const looked = new Set([...undecidedWaits(world.ledger), ...recent]);
+  judge(world.ledger, await takeALook(world, [...looked]));
 }
 
 export async function lookAtEveryWait(world: MatchmakingWorld): Promise<void> {

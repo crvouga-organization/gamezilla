@@ -1,3 +1,4 @@
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { RoomArgs } from './args';
@@ -21,7 +22,10 @@ const ownerStable = defineProperty<RoomHarness, { owner: string | null }>({
     if (serverCrashed(s)) return model;
     const owner = readOwner(await s.kit.serverSnapshot());
     if (model.owner !== null && owner !== model.owner) {
-      throw new Error(`owner moved from ${model.owner} to ${String(owner)}`);
+      throw new BrokenContract(
+        'owner moved',
+        `from ${model.owner} to ${String(owner)}`
+      );
     }
     return { owner: owner ?? model.owner };
   },

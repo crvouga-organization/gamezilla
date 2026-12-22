@@ -16,6 +16,7 @@ import { peerClientIdsSharingRawDb } from '@pkgs/sync-engine-harness-ts/lifecycl
 import {
   appendNote,
   serverRejectNote,
+  setNote,
 } from '@pkgs/sync-engine-harness-ts/mutations';
 import {
   isToleratedPoolError,
@@ -26,12 +27,15 @@ import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
 import { clientIds } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import type { LedgerWrite } from '@pkgs/sync-engine-harness-ts/write-ledger';
 import fc from 'fast-check';
+import type { NotesShown, ShownBefore } from './shown-notes';
+import { rememberShown, textTakenBack } from './shown-notes';
 
 export type WriteRule =
   | 'kept'
   | 'counts-once'
   | 'verdict-is-final'
-  | 'shown-while-waiting';
+  | 'shown-while-waiting'
+  | 'never-goes-back';
 
 type WriteRecord = {
   readonly writes: LedgerWrite[];
@@ -40,11 +44,14 @@ type WriteRecord = {
   readonly unlikeTheApp: Set<string>;
   readonly broken: Map<WriteRule, string>;
   readonly memory: AbstractMemory;
+  readonly shownBefore: ShownBefore;
   asked: number;
   seen: number;
   stuck: string | null;
   unsettled: string | null;
   late: string | null;
+  outdated: string | null;
+  missed: string | null;
 };
 
 export type SyncWorld = SyncHarness & {
@@ -60,11 +67,14 @@ export function openRecord(): WriteRecord {
     unlikeTheApp: new Set(),
     broken: new Map(),
     memory: emptyAbstractMemory(),
+    shownBefore: new Map(),
     asked: 0,
     seen: 0,
     stuck: null,
     unsettled: null,
     late: null,
+    outdated: null,
+    missed: null,
   };
 }
 
@@ -76,30 +86,59 @@ type Write = {
   readonly refused: boolean;
 };
 
-export async function save(
-  world: SyncWorld,
-  { by, note, refused }: Write
+type Writer = NonNullable<ReturnType<SyncWorld['clients']['get']>>;
+
+type Text = Pick<LedgerWrite, 'noteId' | 'piece' | 'refusable'>;
+
+async function saveText(
+  { record, clients }: SyncWorld,
+  by: string,
+  save: (writer: Writer, text: Text) => ReturnType<Writer['mutate']>,
+  name: (number: string) => Pick<Text, 'noteId' | 'refusable'>
 ): Promise<void> {
-  const client = world.clients.get(by);
-  if (client === undefined) return;
-  const { record } = world;
+  const writer = clients.get(by);
+  if (writer === undefined) return;
   record.asked += 1;
-  const piece = `<${by}#${String(record.asked)}>`;
-  const noteId = refused
-    ? `refused-${String(record.asked)}`
-    : `shared-${String(note)}`;
-  const saved = refused
-    ? await client.mutate(serverRejectNote, { id: noteId, body: piece })
-    : await client.mutate(appendNote, { id: noteId, piece });
+  const number = String(record.asked);
+  const text = { ...name(number), piece: `<${by}#${number}>` };
+  const saved = await save(writer, text);
   if (saved.ok)
     record.writes.push({
       clientId: by,
       mutationId: saved.mutationId,
-      noteId,
-      piece,
-      refusable: refused,
+      ...text,
     });
 }
+
+const addToSharedNote = (
+  world: SyncWorld,
+  { by, note }: Pick<Write, 'by' | 'note'>
+): Promise<void> =>
+  saveText(
+    world,
+    by,
+    (writer, { noteId, piece }) =>
+      writer.mutate(appendNote, { id: noteId, piece }),
+    () => ({ noteId: `shared-${String(note)}`, refusable: false })
+  );
+
+const writeRefusedNote = (world: SyncWorld, by: string): Promise<void> =>
+  saveText(
+    world,
+    by,
+    (writer, { noteId, piece }) =>
+      writer.mutate(serverRejectNote, { id: noteId, body: piece }),
+    (number) => ({ noteId: `refused-${number}`, refusable: true })
+  );
+
+export const writeNewNote = (world: SyncWorld, by: string): Promise<void> =>
+  saveText(
+    world,
+    by,
+    (writer, { noteId, piece }) =>
+      writer.mutate(setNote, { id: noteId, body: piece }),
+    (number) => ({ noteId: `new-${number}`, refusable: false })
+  );
 
 export const write = defineAction({
   name: 'write',
@@ -115,7 +154,9 @@ export const write = defineAction({
     ),
   act: async (world: SyncWorld, wanted: Write) => {
     try {
-      await save(world, wanted);
+      await (wanted.refused
+        ? writeRefusedNote(world, wanted.by)
+        : addToSharedNote(world, wanted));
     } catch (error) {
       if (!isToleratedPoolError(error)) throw error;
     }
@@ -143,20 +184,27 @@ function devicesDamaged(
   return entry.args[1] === damage ? devicesTampered(world, entry) : [];
 }
 
-function enginesOnOneDatabase({
-  action,
-  args,
-}: TimelineEntry): readonly string[] {
-  return action === 'addPeerEngine' ? args.map(String) : [];
-}
-
-function sharesItsDatabase({ clients }: SyncWorld, device: string): boolean {
-  return peerClientIdsSharingRawDb(clients, device).length > 0;
-}
-
 function devicesEmptied({ action, args }: TimelineEntry): readonly string[] {
   const [device] = args;
   return action === 'restart' && typeof device === 'string' ? [device] : [];
+}
+
+function devicesCleared(
+  { clients }: SyncWorld,
+  { action, args }: TimelineEntry
+): readonly string[] {
+  const [device] = args;
+  return action === 'clearLocalData' && typeof device === 'string'
+    ? [device, ...peerClientIdsSharingRawDb(clients, device)]
+    : [];
+}
+
+function forgetShown(world: SyncWorld, latest: readonly TimelineEntry[]): void {
+  for (const device of [
+    ...latest.flatMap((entry) => devicesCleared(world, entry)),
+    ...latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow')),
+  ])
+    world.record.shownBefore.delete(device);
 }
 
 function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
@@ -168,22 +216,16 @@ function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
       devicesDamaged(world, entry, 'corruptQueuedArgs')
     ),
   ]);
-  const damaged = new Set([
-    ...clientIds(world).filter((device) => sharesItsDatabase(world, device)),
-    ...latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow')),
-  ]);
-  for (const device of latest.flatMap((entry) => [
-    ...devicesTampered(world, entry),
-    ...enginesOnOneDatabase(entry),
-  ]))
+  const damaged = new Set(
+    latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow'))
+  );
+  for (const device of latest.flatMap((entry) => devicesTampered(world, entry)))
     world.record.unlikeTheApp.add(device);
   for (const { clientId, mutationId } of writes) {
     if (emptied.has(clientId)) forgotten.add(mutationId);
     if (damaged.has(clientId)) altered.add(mutationId);
   }
 }
-
-type NotesShown = ReadonlyMap<string, ReadonlyMap<string, string>>;
 
 async function notesShown({
   run,
@@ -233,13 +275,25 @@ export async function judgeWrites(
 ): Promise<void> {
   const { run, surface, timeline } = probe;
   const { record } = surface;
-  noteDamage(surface, timeline.slice(record.seen));
+  const latest = timeline.slice(record.seen);
+  noteDamage(surface, latest);
+  forgetShown(surface, latest);
   record.seen = timeline.length;
   const shown = await notesShown(probe);
   const state = await observeAbstractState(run, record.writes);
   const hidden = hiddenWhileWaiting(surface, state, shown);
   if (hidden !== null && !record.broken.has('shown-while-waiting'))
     record.broken.set('shown-while-waiting', hidden);
+  const look = {
+    shown,
+    storageOf: (device: string) => surface.clients.get(device)?.dbBundle.raw,
+    state,
+    writes: record.writes,
+  };
+  const takenBack = textTakenBack(record.shownBefore, look);
+  if (takenBack !== null && !record.broken.has('never-goes-back'))
+    record.broken.set('never-goes-back', takenBack);
+  rememberShown(record.shownBefore, look);
   const kept = writesToKeep(surface);
   const gone = record.writes.filter((known) => !kept.includes(known));
   const judged = [

@@ -31,16 +31,6 @@ export function clock(s: SyncHarness): number {
   return s.session.ports.clock.now();
 }
 
-export async function invariantViolations(s: SyncHarness): Promise<string[]> {
-  try {
-    const inv = await s.runtime.kit.checkInvariants();
-    if (inv === null) return [];
-    return [`${inv.invariant}: ${inv.detail}`];
-  } catch (e) {
-    return [e instanceof Error ? e.message : String(e)];
-  }
-}
-
 export async function inSync(s: SyncHarness): Promise<boolean> {
   try {
     const v = await checkDomainInSync({

@@ -12,6 +12,7 @@ import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { SyncArgs } from '@pkgs/sync-engine-harness-ts/args';
 import { arbSyncArgs } from '@pkgs/sync-engine-harness-ts/args';
 import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
+import { foldersOnlyQuery } from '@pkgs/sync-engine-harness-ts/queries';
 import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
 import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { SYNC_PROPERTY_DEFS } from '@pkgs/sync-engine-harness-ts/sync-properties';
 import { serverAppliedMarkers } from '@pkgs/sync-engine-harness-ts/write-ledger';
+import fc from 'fast-check';
 import type { SyncAction } from './device-actions';
 import {
   isSyncStep,
@@ -152,10 +154,23 @@ const WRITES: readonly SystemInvariant<SyncWorld>[] = [
     contract:
       'A device shows what was written on it for as long as the write waits there to be sent.',
     scope:
-      'every waiting write, except on devices whose sign-in ended, whose storage was deleted or damaged, or whose database a second simulated tab with an id of its own uses too',
+      'every waiting write, except on devices whose sign-in ended or whose storage was deleted or damaged',
     evidence: 'the device, the note as it is shown and the missing text',
     basis: `${SPECS}/notes-offline.feature`,
   }),
+  {
+    ...aboutWrites('never-goes-back', {
+      id: 'sync.shown-text-never-goes-back',
+      contract:
+        'A note never goes back to what it said before, however late, repeated or lost the news about it is.',
+      scope:
+        'every text a device showed and the server still holds, except on devices whose storage was deleted, cleared or damaged since then',
+      evidence: 'the device, the note as it is shown and the text that is gone',
+      basis: `${SPECS}/note-writing.feature`,
+    }),
+    guarantee: 'safety',
+    severity: 'high',
+  },
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
@@ -321,9 +336,22 @@ const VIRTUAL_RUNTIME = defineRuntime({
   create: () => syncVirtual(),
 });
 
+const anyPace = (): fc.Arbitrary<SyncArgs> =>
+  fc
+    .tuple(arbSyncArgs(), fc.boolean())
+    .map(([args, atAppPace]) => ({ ...args, atAppPace }));
+
 export type SyncParts = {
   readonly app?: SyncApp;
   readonly actions?: readonly SyncAction[];
+};
+
+const WITH_A_SECOND_QUERY: SyncApp = {
+  ...exampleApp,
+  pack: {
+    ...exampleApp.pack,
+    alsoOpen: [{ name: foldersOnlyQuery.name, params: {} }],
+  },
 };
 
 export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
@@ -334,14 +362,22 @@ export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
       liveResendOnReconnect: false,
       bufferOutboundLive: false,
       clientCount: 2,
+      atAppPace: true,
     },
-    sample: () => gen(arbSyncArgs()),
+    sample: () => gen(anyPace()),
     runtimes: [VIRTUAL_RUNTIME],
-    create: async (session, args) => ({
-      ...(await createSyncHarness(session, parts.app ?? exampleApp, args)),
-      record: openRecord(),
-      stopped: new WeakSet(),
-    }),
+    create: async (session, args) =>
+      Object.assign(
+        await createSyncHarness(
+          session,
+          parts.app ?? WITH_A_SECOND_QUERY,
+          args,
+          {
+            localWorkKeepsUp: true,
+          }
+        ),
+        { record: openRecord(), stopped: new WeakSet<object>() }
+      ),
     actions: [...(parts.actions ?? SYNC_TARGET_ACTIONS), write],
     properties: SYNC_PROPERTY_DEFS.filter(
       ({ name }) => name !== NEVER_EFFECTIVE
@@ -360,7 +396,7 @@ export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
     ],
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:
-      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. A second tab gets an id of its own, while all tabs of a browser share one in the app.',
+      'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, and each of them sends changes and listens for updates; in the app each tab has its own connection, and as a rule only one of them sends and listens.',
     system,
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,

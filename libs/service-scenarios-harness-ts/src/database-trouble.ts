@@ -11,6 +11,10 @@ export type Trouble =
   | { readonly kind: 'statement-fails'; readonly at: number }
   | { readonly kind: 'answer-is-lost' };
 
+export function onlyTheAnswerWasLost(error: unknown): boolean {
+  return error instanceof DatabaseTrouble && error.cause === 'answer-is-lost';
+}
+
 type Watcher = {
   readonly statement: () => void;
   readonly committed: () => void;
@@ -84,8 +88,9 @@ export function createTroubledDatabase(): TroubledDatabase {
     seen: 0,
   };
   const strike = (what: string): never => {
+    const cause = state.armed?.kind;
     state.armed = null;
-    throw new DatabaseTrouble(what);
+    throw new DatabaseTrouble(what, { cause });
   };
   const watcher: Watcher = {
     statement: () => {

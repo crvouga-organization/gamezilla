@@ -1,3 +1,4 @@
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
@@ -86,7 +87,8 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
       );
       const written = (entries ?? []).map(({ seq }) => seq);
       if (claimed.sort((a, b) => a - b).join() !== written.join())
-        throw new Error(
+        throw new BrokenContract(
+          'the log and its commands disagree',
           `the log holds ${String(written.length)} events, its commands wrote ${String(claimed.length)}`
         );
     },

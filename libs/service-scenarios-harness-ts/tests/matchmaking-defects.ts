@@ -3,7 +3,10 @@ import { ratingWithin } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
 import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
 import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
+import type {
+  DistanceFormula,
+  StatusResult,
+} from '@pkgs/matchmaking-root-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
@@ -86,6 +89,23 @@ const startsAgainOnARepeat = everyServer((server) => {
       const requestId =
         seen === 0 ? input.requestId : `${input.requestId}-${String(seen)}`;
       return server.join({ ...input, requestId });
+    },
+  };
+});
+
+const countsTheEarlierChangeLast = everyServer((server) => {
+  const earlier = new Map<string, readonly DistanceFormula[]>();
+  return {
+    updateFormulas: async (input, formulas) => {
+      const answer = await server.updateFormulas(input, formulas);
+      const before = earlier.get(input.participantId);
+      earlier.set(input.participantId, formulas);
+      if (before !== undefined)
+        await server.updateFormulas(
+          { ...input, requestId: `${input.requestId}-late` },
+          before
+        );
+      return answer;
     },
   };
 });
@@ -231,6 +251,11 @@ export const MATCHMAKING_DEFECTS: readonly KnownDefect[] = [
     'starts again on a repeat',
     'repeated-request-keeps-its-answer',
     startsAgainOnARepeat
+  ),
+  defect(
+    'counts the earlier change last',
+    'matched-people-accept-each-other',
+    countsTheEarlierChangeLast
   ),
   defect('answers from memory', 'replicas-agree', answersFromMemory),
   defect('renames matches', 'match-is-final', renamesMatches),
