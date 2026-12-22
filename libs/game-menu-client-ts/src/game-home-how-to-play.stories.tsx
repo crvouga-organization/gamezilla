@@ -38,7 +38,7 @@ const meta = {
     const [place, setPlace] = createSignal<GameMenuPlace>(
       (): GameMenuPlace => ({
         screen: 'lesson',
-        id: storyGame(context.loaded, { id: args.gameId }).lesson?.[0].id ?? '',
+        id: storyGame(context.loaded, { id: args.gameId }).lesson?.lessonIds[0] ?? '',
       })
     );
     return (
@@ -105,7 +105,7 @@ function spectatingLesson(
 ) {
   if (gameId === undefined) return undefined;
   const game = storyGame(loaded, { id: gameId });
-  const lesson = game.lesson;
+  const lesson = game.lesson?.peek();
   const active = lesson?.[0];
   if (lesson === undefined || active === undefined) return undefined;
   return { title: game.title, lesson, activeId: active.id };

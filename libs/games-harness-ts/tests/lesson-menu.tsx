@@ -1,6 +1,7 @@
 import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
 import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-view';
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
+import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { setupI18n } from '@lingui/core';
 import {
@@ -23,6 +24,8 @@ import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { createSignal } from 'solid-js';
+
+await Promise.all(GAME_CLIENT_DEFINITIONS.map((game) => game.lesson?.load()));
 
 function LessonMenu(props: {
   game: GameClientRegistration;

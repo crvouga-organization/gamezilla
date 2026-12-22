@@ -4,6 +4,7 @@ import {
   type GameMenuChoiceView,
 } from '@libs/game-menu-client-ts/game-home-screen-view';
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
+import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -22,10 +23,11 @@ const step = {
   play: () => '4',
   Board: () => null,
 };
-const LESSON = [
+const LESSON = defineCourse(['drop-a-disc', 'line-up-discs'], async () => [
   step,
   { ...step, id: 'line-up-discs', title: () => 'Connect four' },
-] as const;
+]);
+await LESSON.load();
 const TAGLINE = 'Drop discs and line up four';
 
 const PLAY_CHOICES: readonly GameMenuChoiceView[] = [

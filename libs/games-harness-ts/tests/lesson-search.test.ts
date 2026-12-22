@@ -66,7 +66,7 @@ test('syllabus search on a small phone combines title and progress, announces no
 });
 
 test('syllabus search opens the last unfinished lesson by its original number and still allows review after completion', async () => {
-  const lesson = present(game.lesson, 'connect-four lessons');
+  const lesson = present(game.lesson?.peek(), 'connect-four lessons');
   const store = memoryProgress(lesson.slice(1).map((step) => step.id));
   const ui = mountMenu(game, { progress: store.progress, viewport: phone });
   try {
@@ -96,7 +96,7 @@ test('syllabus search opens the last unfinished lesson by its original number an
 });
 
 test('filter completed skill checks by assistance and reopen the chosen skill, even after course completion', async () => {
-  const lesson = present(game.lesson, 'lesson');
+  const lesson = present(game.lesson?.peek(), 'lesson');
   const store = memoryProgress(lesson.map((step) => step.id));
   const review = present(store.progress.recordReview, 'recordReview');
   review('drop-a-disc', 'assisted');

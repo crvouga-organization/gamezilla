@@ -7,7 +7,7 @@ import { present } from './present-value';
 test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
   '%s offers course settings on its syllabus to reset completed progress',
   async (id, game) => {
-    const lesson = present(game.lesson, `${id} lesson`);
+    const lesson = present(game.lesson?.peek(), `${id} lesson`);
     const store = memoryProgress(lesson.map((step) => step.id));
     const ui = mountMenu(game, { progress: store.progress });
     try {

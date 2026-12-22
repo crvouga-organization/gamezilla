@@ -1,11 +1,11 @@
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
+import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import { numberlinkCues } from '@libs/numberlink-shared-ts/numberlink-cues';
 import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { numberlinkContentFrame } from './numberlink-content-frame';
 import { initialNumberlinkDefinition } from './numberlink-editor-actions';
-import { numberlinkLesson } from './numberlink-lesson';
 import { numberlinkSettings } from './numberlink-preferences';
 
 const NumberlinkEditor = deferredComponent(
@@ -30,7 +30,20 @@ export const numberlinkGameClient = defineGameClient({
   title: 'Numberlink',
   caption: 'Connect matching endpoints',
   subtitle: () => <Trans>Connect each matching pair and fill the board.</Trans>,
-  lesson: numberlinkLesson,
+  lesson: defineCourse(
+    [
+      'join-matching-numbers',
+      'fill-the-board',
+      'turn-a-corner',
+      'hug-the-edges',
+      'connect-three-pairs',
+      'wall-detour',
+      'two-lanes',
+      'portal-jump',
+      'six-neighbors',
+    ],
+    async () => (await import('./numberlink-lesson')).numberlinkLesson
+  ),
   quickActions: ['puzzle-packs'],
   settings: numberlinkSettings,
   puzzleContent: {

@@ -2,6 +2,7 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@libs/game-menu-client-ts/game-client';
+import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import {
   decodeQuoridor,
   type QuoridorMode,
@@ -18,7 +19,6 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { quoridorCompanionTip } from './quoridor-companion';
 import { quoridorFrame } from './quoridor-frame';
-import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
 import { QuoridorStudy } from './quoridor-trials';
 
@@ -26,6 +26,27 @@ const QuoridorBoard = deferredComponent(
   () => import('./quoridor-board'),
   'QuoridorBoard'
 );
+
+function course(mode: QuoridorMode) {
+  return defineCourse(
+    [
+      'advance-your-pawn',
+      'block-a-crossing',
+      'reach-your-goal',
+      'jump-an-opponent',
+      'diagonal-sidestep',
+      'place-a-vertical-wall',
+      'route-detour',
+      'route-defense',
+      'route-race',
+      'route-finish',
+      'route-parity',
+      ...(mode === 'hill' ? [] : ['route-trap']),
+      'route-jump',
+    ],
+    async () => (await import('./quoridor-lesson')).quoridorLesson(mode)
+  );
+}
 
 function sideLabel(side: GameSide, fourPlayer: boolean): string {
   if (side === 'white') return t`South red circle`;
@@ -114,7 +135,7 @@ export const quoridorGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Race your pawn across the board. Shape the path with walls.</Trans>
   ),
-  lesson: quoridorLesson('classic'),
+  lesson: course('classic'),
   presentation: presentation('classic'),
   settings: quoridorSettings,
 });
@@ -127,7 +148,7 @@ export const quoridorFourGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Four pawns race to their opposite edges with five walls each.</Trans>
   ),
-  lesson: quoridorLesson('four'),
+  lesson: course('four'),
   presentation: presentation('four'),
   settings: quoridorSettings,
 });
@@ -140,7 +161,7 @@ export const quoridorHillGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Move your pawn to the center hill (e5) first to win.</Trans>
   ),
-  lesson: quoridorLesson('hill'),
+  lesson: course('hill'),
   presentation: presentation('hill'),
   settings: quoridorSettings,
 });

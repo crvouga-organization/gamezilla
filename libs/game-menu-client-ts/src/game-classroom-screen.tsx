@@ -8,7 +8,7 @@ import type {
   Classroom,
   ClassroomProgress,
 } from '@libs/how-to-play-client-ts/classroom';
-import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
+import type { GameCourse } from '@libs/how-to-play-client-ts/course';
 import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
@@ -134,7 +134,7 @@ export function useMyLessonProgress(
 
 function useSharedClassroom(props: {
   readonly gameId: string;
-  readonly lesson: GameLesson;
+  readonly lesson: GameCourse;
 }): Classroom {
   const spaceId = useSpaceRoomSessionId();
   const leads = useSpaceCan(
@@ -189,10 +189,10 @@ function useSharedClassroom(props: {
 }
 
 function lessonOpen(
-  lesson: GameLesson,
+  lesson: GameCourse,
   active: { readonly lesson: string } | null
 ): boolean {
-  return active !== null && lesson.some((step) => step.id === active.lesson);
+  return active !== null && lesson.lessonIds.includes(active.lesson);
 }
 
 export function GameClassroomScreen(props: {
@@ -200,7 +200,7 @@ export function GameClassroomScreen(props: {
   readonly title: string;
   /** One line saying what the game is, shown over the list of lessons. */
   readonly summary?: JSX.Element | undefined;
-  readonly lesson: GameLesson;
+  readonly lesson: GameCourse;
   readonly cues?: GameCues | undefined;
   readonly onBack: () => void;
   readonly onBackFromBoard: (personal: boolean) => void;
@@ -219,14 +219,18 @@ export function GameClassroomScreen(props: {
         }}
         label={!room.watching() && inLesson() ? t`Syllabus` : props.title}
       />
-      <ClassroomView
-        title={props.title}
-        summary={props.summary}
-        lesson={props.lesson}
-        cues={props.cues}
-        onCue={cuePort.play}
-        room={room}
-      />
+      <props.lesson.Lessons>
+        {(lesson) => (
+          <ClassroomView
+            title={props.title}
+            summary={props.summary}
+            lesson={lesson}
+            cues={props.cues}
+            onCue={cuePort.play}
+            room={room}
+          />
+        )}
+      </props.lesson.Lessons>
     </>
   );
 }

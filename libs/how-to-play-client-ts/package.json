@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./classroom": "./src/classroom.ts",
+    "./course": "./src/course.ts",
     "./lesson": "./src/lesson.tsx",
     "./tour": "./src/tour.tsx"
   },
@@ -15,6 +16,8 @@
   "dependencies": {
     "@libs/game-puzzle-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/async-root-client-ts": "workspace:*",
     "@pkgs/game-companion-client-ts": "workspace:*",
     "@pkgs/game-companion-shared-ts": "workspace:*",
     "@pkgs/game-ui-client-ts": "workspace:*",
@@ -31,6 +34,7 @@
   },
   "category": "client",
   "gameApi": [
+    "course",
     "lesson"
   ],
   "language": "typescript"

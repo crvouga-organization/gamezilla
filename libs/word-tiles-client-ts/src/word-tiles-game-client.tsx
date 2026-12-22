@@ -2,6 +2,7 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@libs/game-menu-client-ts/game-client';
+import { defineCourse } from '@libs/how-to-play-client-ts/course';
 import {
   wordTilesCues,
   wordTilesPuzzleCues,
@@ -20,7 +21,6 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { wordTilesCompanionTip } from './word-tiles-companion';
 import { wordTilesFrame } from './word-tiles-frame';
-import { wordTilesLesson } from './word-tiles-lesson';
 import { seatName } from './word-tiles-panels';
 import {
   initialWordTilesPuzzle,
@@ -43,6 +43,19 @@ const WordTilesPuzzlePlayer = deferredComponent(
 const WordTilesPuzzlePreview = deferredComponent(
   () => import('./word-tiles-puzzle-player'),
   'WordTilesPuzzlePreview'
+);
+
+const wordTilesCourse = defineCourse(
+  [
+    'first-word',
+    'make-it-longer',
+    'letter-bonus',
+    'blank-tile',
+    'cross-a-word',
+    'all-seven',
+    'relay-hooks',
+  ],
+  async () => (await import('./word-tiles-lesson')).wordTilesLesson
 );
 
 function sideLabel(side: GameSide): string {
@@ -93,7 +106,7 @@ export const wordTilesGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Place letter tiles, cross words, score squares.</Trans>
   ),
-  lesson: wordTilesLesson,
+  lesson: wordTilesCourse,
   settings: wordTilesSettings,
   presentation: presentation(2),
   puzzleContent: {
@@ -119,7 +132,7 @@ export const wordTiles3GameClient = defineGameClient({
   subtitle: () => (
     <Trans>Three racks, one board, the highest score wins.</Trans>
   ),
-  lesson: wordTilesLesson,
+  lesson: wordTilesCourse,
   settings: wordTilesSettings,
   presentation: presentation(3),
 });
@@ -130,7 +143,7 @@ export const wordTiles4GameClient = defineGameClient({
   mode: { game: 'Word Tiles', name: '4 players' },
   caption: 'Four players. Build crossing words for points.',
   subtitle: () => <Trans>Four racks, one board, the highest score wins.</Trans>,
-  lesson: wordTilesLesson,
+  lesson: wordTilesCourse,
   settings: wordTilesSettings,
   presentation: presentation(4),
 });
