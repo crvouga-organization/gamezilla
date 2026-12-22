@@ -54,7 +54,6 @@ test('the composed session queries remain available to a second signed-in player
   expect(replies.filter((r) => r.status !== 200)).toEqual([]);
 }, 120_000);
 
-// regression: games-harness-misses-live-sessions-table
 test('the server of the games harness answers every query a screen can ask', async () => {
   await using s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');

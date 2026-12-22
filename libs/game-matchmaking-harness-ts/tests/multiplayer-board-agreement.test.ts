@@ -162,7 +162,6 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
   expect(agreed.draw_offer_by).toBe('alice');
 });
 
-// regression: live-game-read-mixes-room-and-device
 test('while a live game moves on in its room, the boards are what each device keeps, also after Alice loses the connection', async () => {
   const roomRunning = {
     ...ongoing,

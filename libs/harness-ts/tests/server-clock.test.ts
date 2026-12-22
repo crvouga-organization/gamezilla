@@ -10,7 +10,6 @@ import { composeHarnessSlices } from '@libs/harness-ts/slices';
 const SYSTEM = defineProductSystem(composeHarnessSlices('server-clock', []));
 const DISPLAY_FRAME_MS = 1000 / 60;
 
-// regression: harness-server-reads-fractional-time
 test(
   'between two display frames the server still reads whole milliseconds, like a real server',
   async () => {
