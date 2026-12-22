@@ -153,13 +153,23 @@ test('consolidation folds a shorter index payload into the index that covers its
   const tables = [{ name: 'notes', estimatedRows: 100 }];
   const folded = workloadCandidate(longer.definition.columns, ['title']);
   expect(
-    consolidateCandidates([shorter, longer], [], tables, config).kept.map(
-      (c) => c.name
-    )
+    consolidateCandidates({
+      candidates: [shorter, longer],
+      evals: [],
+      tables,
+      config,
+      existing: [],
+    }).kept.map((c) => c.name)
   ).toEqual([folded.name]);
   const covering = workloadCandidate(longer.definition.columns, ['title']);
   expect(
-    consolidateCandidates([shorter, covering], [], tables, config).kept
+    consolidateCandidates({
+      candidates: [shorter, covering],
+      evals: [],
+      tables,
+      config,
+      existing: [],
+    }).kept
   ).toEqual([covering]);
 });
 
@@ -189,7 +199,13 @@ test('consolidation keeps one index per key when payloads exceed the include bud
     maxIncludeColumns: 1,
   });
   const tables = [{ name: 'notes', estimatedRows: 100 }];
-  const kept = consolidateCandidates([first, second], [], tables, config).kept;
+  const kept = consolidateCandidates({
+    candidates: [first, second],
+    evals: [],
+    tables,
+    config,
+    existing: [],
+  }).kept;
   expect(kept).toHaveLength(1);
   expect(kept[0]?.definition.columns).toEqual(columns);
 });

@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFitObserver,
+  settleBeforePaint,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 
 function manualFrames() {
   const frames = new Map<number, FrameRequestCallback>();
@@ -129,5 +132,71 @@ test('mutationsFilter can suppress non-layout attribute updates on observed cont
   } finally {
     observer?.disconnect();
     panel.remove();
+  }
+});
+
+test('settleBeforePaint settles a late-registered reader in the same frame before paint', async () => {
+  const { view, runFrames } = manualFrames();
+  let firstReads = 0;
+  let lateReads = 0;
+  const stopFirst = settleBeforePaint(
+    view,
+    () => {
+      firstReads += 1;
+      return 100;
+    },
+    { passes: 1 }
+  );
+  let stopLate: (() => void) | undefined;
+  try {
+    await Promise.resolve();
+    expect(firstReads).toBe(1);
+
+    stopLate = settleBeforePaint(
+      view,
+      () => {
+        lateReads += 1;
+        return 175;
+      },
+      { passes: 1 }
+    );
+    await Promise.resolve();
+    expect(lateReads).toBe(1);
+    expect(firstReads).toBe(1);
+
+    runFrames();
+    expect(lateReads).toBe(1);
+    expect(firstReads).toBe(1);
+  } finally {
+    stopFirst();
+    stopLate?.();
+  }
+});
+
+test('settleBeforePaint stops once remaining readers match their prior pass instead of running an extra pass when a single-pass reader finishes', async () => {
+  const { view, runFrames } = manualFrames();
+  let singleReads = 0;
+  let multiReads = 0;
+  const stopSingle = settleBeforePaint(
+    view,
+    () => {
+      singleReads += 1;
+      return 249;
+    },
+    { passes: 1 }
+  );
+  const stopMulti = settleBeforePaint(view, () => {
+    multiReads += 1;
+    return 1;
+  });
+  try {
+    await Promise.resolve();
+    expect(singleReads).toBe(1);
+    expect(multiReads).toBe(2);
+    runFrames();
+    expect(multiReads).toBe(2);
+  } finally {
+    stopSingle();
+    stopMulti();
   }
 });

@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -15,7 +14,6 @@ import { FramePersonName } from './game-frame-people';
 import type {
   FrameConnection,
   FramePeople,
-  FramePhase,
   FramePlay,
   FrameSetup,
   FrameStatus,
@@ -335,18 +333,5 @@ export function frameStageHeldUp(props: {
     props.connection === 'needed' ||
     props.connection === 'waiting' ||
     props.play.away !== null
-  );
-}
-
-/** The calm bar under a game under way that the person watches, not plays. */
-export function FrameWatchingView(props: {
-  readonly phase: FramePhase;
-  /** The viewer's own seat; `null` while watching. */
-  readonly viewerSide: string | null;
-}): JSX.Element {
-  return (
-    <Show when={props.phase === 'active' && props.viewerSide === null}>
-      <Audience subject="match" />
-    </Show>
   );
 }

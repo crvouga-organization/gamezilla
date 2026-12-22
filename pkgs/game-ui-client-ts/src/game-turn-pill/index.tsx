@@ -1,3 +1,4 @@
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -14,17 +15,35 @@ export function markTight(line: HTMLElement): void {
 function createLineFit(): (line: HTMLElement) => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   const widths = new WeakMap<Element, number>();
+  let cancelSettle: (() => void) | undefined;
+  const measure = (target: HTMLElement): number | undefined => {
+    const width = target.clientWidth;
+    if (width <= 0) return undefined;
+    if (widths.get(target) === width) return width;
+    widths.set(target, width);
+    markTight(target);
+    return width;
+  };
   const observer = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (!(target instanceof HTMLElement)) continue;
-      if (widths.get(target) === target.clientWidth) continue;
-      widths.set(target, target.clientWidth);
-      markTight(target);
+      measure(target);
     }
   });
-  onCleanup(() => observer.disconnect());
-  return (line) => {
+  onCleanup(() => {
+    cancelSettle?.();
     observer.disconnect();
+  });
+  return (line) => {
+    cancelSettle?.();
+    cancelSettle = undefined;
+    observer.disconnect();
+    const view = line.ownerDocument.defaultView;
+    if (view !== null) {
+      cancelSettle = settleBeforePaint(view, () => measure(line), {
+        passes: 1,
+      });
+    }
     observer.observe(line);
   };
 }
@@ -89,17 +108,70 @@ function said(words: {
   return words.thinking === true ? [<ThinkingMark />, title] : title;
 }
 
+type TitleWords = {
+  readonly said: JSX.Element;
+  readonly title: JSX.Element;
+  readonly wording: string | undefined;
+  readonly thinking: boolean | undefined;
+};
+
+type DetailWords = {
+  readonly detail: JSX.Element;
+  readonly wording: string | undefined;
+};
+
+function createTitleWords(
+  props: GameTurnPillProps & { thinking?: boolean }
+): () => TitleWords {
+  return createMemo<TitleWords>((previous) => {
+    const wording = props.wording;
+    const thinking = props.thinking;
+    if (
+      wording !== undefined &&
+      previous?.wording === wording &&
+      previous.thinking === thinking
+    ) {
+      return previous;
+    }
+    const title = props.title;
+    if (
+      wording === undefined &&
+      previous !== undefined &&
+      previous.wording === undefined &&
+      previous.thinking === thinking &&
+      previous.title === title
+    ) {
+      return previous;
+    }
+    return { said: said({ title, thinking }), title, wording, thinking };
+  });
+}
+
+function createDetailWords(props: GameTurnPillProps): () => DetailWords {
+  return createMemo<DetailWords>((previous) => {
+    const wording = props.detailWording;
+    if (wording !== undefined && previous?.wording === wording) {
+      return previous;
+    }
+    const detail = props.detail;
+    if (
+      wording === undefined &&
+      previous !== undefined &&
+      previous.wording === undefined &&
+      previous.detail === detail
+    ) {
+      return previous;
+    }
+    return { detail, wording };
+  });
+}
+
 function PillWords(
   props: GameTurnPillProps & { yours: boolean; thinking?: boolean }
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
-  const value = createMemo(() => said(props));
-  const words = createMemo(() => ({ said: value(), wording: props.wording }));
-  const detailValue = createMemo(() => props.detail);
-  const detailWords = createMemo(() => ({
-    detail: detailValue(),
-    wording: props.detailWording,
-  }));
+  const words = createTitleWords(props);
+  const detailWords = createDetailWords(props);
   const fit = createLineFit();
   return (
     <div

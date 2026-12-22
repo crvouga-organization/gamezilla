@@ -9,6 +9,7 @@ import type {
   UserFriendsListResult,
   UserProfileViewResult,
 } from '@libs/profile-shared-ts/social-result-queries';
+import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import type { JSX } from '@solidjs/web';
 import { DeviceAvatar } from './device-avatar';
@@ -17,11 +18,13 @@ import {
   STORY_PROFILE_ID,
   storyFriend,
 } from './profile-story.example';
+import { UNREAD_PROFILES_ENGINE } from './profile-unread-engine.example';
 import type { ActivityArt } from './social-activity-entry';
 import { SocialActivityFeedView } from './social-activity-feed-view';
 import {
   FriendsTabView,
   type ProfileTabKey,
+  SocialProfileTabs,
   SocialProfileTabsView,
 } from './social-profile-tabs-view';
 
@@ -218,5 +221,31 @@ export function StorySocialTabs(props: {
       matchActivity={props.matchActivity}
       leaderboard={props.leaderboard}
     />
+  );
+}
+
+export function StoryActivityFacesPending(): JSX.Element {
+  return (
+    <SyncEngineProvider value={UNREAD_PROFILES_ENGINE}>
+      <SocialProfileTabs
+        userId={STORY_PROFILE_ID}
+        isOwnProfile
+        activeTab="activity"
+        onTabChange={() => undefined}
+        profileView={STORY_PROFILE_VIEW}
+        activityFeed={() => ({
+          availability: 'available',
+          value: { restricted: false, items: [...storyActivity()] },
+          freshness: {
+            validatedAtMs: 1_700_000_000_000,
+            ageMs: 0,
+            sourceAsOfMs: null,
+            status: 'fresh',
+          },
+          sync: { kind: 'synced' },
+          pendingWrites: 0,
+        })}
+      />
+    </SyncEngineProvider>
   );
 }

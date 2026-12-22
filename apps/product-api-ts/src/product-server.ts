@@ -2,8 +2,8 @@ import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import {
   createBootStore,
   createLazyObjectStore,
+  createRequestSqlOpener,
   createWorkerRoomService,
-  openSqlClientForBoot,
 } from './boot-dependencies';
 import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
@@ -199,16 +199,14 @@ function buildServerEnv(args: {
     createId: () => crypto.randomUUID(),
     random: () => Math.random(),
     seed: bootStore.getWallSeed(),
-    openSqlClient: (sqlArgs) =>
-      openSqlClientForBoot({
-        env,
-        secretStore,
-        databaseUrlOverride,
-        dbScope,
-        connections: sqlArgs?.connections,
-        expectedReads: sqlArgs?.expectedReads,
-        now: wallClock.now,
-      }),
+    openSqlClient: createRequestSqlOpener({
+      env,
+      secretStore,
+      databaseUrlOverride,
+      dbScope,
+      timers: wallTimers,
+      now: wallClock.now,
+    }),
     events:
       env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
     kv: null,

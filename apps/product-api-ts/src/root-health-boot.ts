@@ -124,10 +124,11 @@ async function respondToReadiness(
   const dbScope = appPostgresDbScope();
   const pubsub =
     env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB);
+  const loadReadinessDb = () => import('./readiness-db');
   const body = await readinessWithDatabase(
     { clock: wallClock, timers: wallTimers, pubsub },
     async () => {
-      const { openReadinessSqlClient } = await import('./readiness-db');
+      const { openReadinessSqlClient } = await loadReadinessDb();
       const db = await observeDbOpen(() =>
         openReadinessSqlClient({
           env,
@@ -141,7 +142,8 @@ async function respondToReadiness(
           ctx.waitUntil(db.disconnect().catch(() => undefined));
         },
       };
-    }
+    },
+    { prepareDb: loadReadinessDb }
   );
   const cors = corsHeadersForRequest(
     request,
