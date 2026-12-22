@@ -33,6 +33,8 @@ const ENGINE_PREFIXES = [
   'pkgs/observability-cli-server-ts/src/production-diagnostics-io.ts',
   'pkgs/observability-cli-shared-ts/src/sql-pg-stats.ts',
   'apps/product-ts/scripts/emulates-sqlite.ts',
+  'libs/tools-harness-ts/scripts/factory-admission.ts',
+  'pkgs/ui-audit-harness-ts/scripts/audit-session.ts',
   'libs/tools-harness-ts/scripts/local-verify-lease.ts',
   'libs/tools-harness-ts/scripts/mobile-setup/progress.ts',
   'libs/billing-harness-ts/tests/billing-convergence-system.ts',

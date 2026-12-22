@@ -63,15 +63,10 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
   expect(managerPrompt).not.toContain('instanceId `codex`');
   expect(managerPrompt).not.toContain('instanceId `antigravity`');
   expect(managerPrompt).toContain('Total fleet cap: 10 busy `Factory ·`');
-  expect(managerPrompt).toContain(
-    'environmentId="7f0953b7-0e00-41b1-958f-b386a11f7d3a"'
-  );
-  expect(managerPrompt).toContain(
-    'environmentId="18889737-a973-426f-8d79-c7111a48e6bb"'
-  );
-  expect(managerPrompt).toContain(
-    'environmentId="c62419fd-a559-4ef1-83f7-6efb46d94f4b"'
-  );
+  expect(managerPrompt).toContain('t3_environment_links');
+  expect(managerPrompt).toContain('repositoryIdentity');
+  expect(managerPrompt).toContain('homelab check --placement --json');
+  expect(managerPrompt).not.toMatch(/environmentId="[^"]+"/);
   expect(managerPrompt.endsWith('on this manager thread and stop.')).toBe(true);
   expect(managerPrompt).toContain('This sweep needs no local checkout');
   expect(managerPrompt).not.toContain('gh repo view');
@@ -169,14 +164,11 @@ test('a worker that only watches its PR uses no slot (regression: factory-slots-
   expect(config).not.toBeNull();
   if (config === null) return;
   const { managerPrompt } = config;
-  const machineCaps = [...managerPrompt.matchAll(/maxBusy=(\d+)/g)].map(
-    (match) => Number(match[1])
-  );
   const fleetCap = Number(
     /Total fleet cap: (\d+) busy/.exec(managerPrompt)?.[1]
   );
-  expect(machineCaps).toHaveLength(3);
-  expect(machineCaps.reduce((sum, cap) => sum + cap, 0)).toBe(fleetCap);
+  expect(fleetCap).toBe(10);
+  expect(managerPrompt).toContain('maxBusy if given (at most 4), otherwise 2');
   expect(managerPrompt).toContain(
     `While under the fleet cap (${fleetCap} busy;`
   );
@@ -352,4 +344,17 @@ test('the manager starts monitors GitHub did not schedule (regression: slo-incid
   expect(dispatched(1900)).toEqual(both);
   expect(dispatched(null)).toEqual(both);
   expect(dispatched(1700)).toEqual([]);
+});
+
+test('every dispatch uses the pinned admission gate, including retries', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  expect(prompt).not.toContain('Do NOT skip a Linux machine');
+  expect(prompt).not.toContain('launch the remaining items');
+  expect(prompt).toContain('allProjects: true, includeSubagents: true');
+  expect(prompt.split('reserve through step 2')).toHaveLength(4);
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-admission.ts')))
+    .digest('hex');
+  expect(prompt).toContain(digest + '  $d/admit.ts');
 });

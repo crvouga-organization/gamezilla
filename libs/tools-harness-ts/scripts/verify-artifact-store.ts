@@ -1,8 +1,9 @@
-// @io-wall-ok filesystem environment
+// @io-wall-ok filesystem environment process clock
 import {
   constants,
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -48,6 +49,33 @@ export function restoreVerifyArtifacts(store: string, cache: string): void {
   }
 }
 
+function clearAbandonedPublishes(store: string) {
+  for (const entry of readdirSync(store, { withFileTypes: true })) {
+    const pid = /^\.pending-([1-9]\d{0,8})-[a-zA-Z0-9]{6}$/.exec(
+      entry.name
+    )?.[1];
+    if (!pid || !entry.isDirectory()) continue;
+    const path = join(store, entry.name);
+    if (Date.now() - lstatSync(path).mtimeMs < 86_400_000) continue;
+    try {
+      process.kill(Number(pid), 0);
+    } catch (error) {
+      if (
+        !(error instanceof Error && 'code' in error && error.code === 'ESRCH')
+      )
+        continue;
+      if (
+        readdirSync(path, { withFileTypes: true }).every(
+          (file) =>
+            file.isFile() &&
+            /^[a-f0-9]+(?:-meta\.json|\.tar\.zst)$/.test(file.name)
+        )
+      )
+        removeTree(path, { whenLocked: 'leave' });
+    }
+  }
+}
+
 export function publishVerifyArtifacts(
   cache: string,
   store: string,
@@ -63,7 +91,10 @@ export function publishVerifyArtifacts(
       .map((task) => jsonField(task, 'hash'))
   );
   mkdirSync(store, { recursive: true });
-  const temporary = mkdtempSync(join(store, '.pending-'));
+  clearAbandonedPublishes(store);
+  const temporary = mkdtempSync(
+    join(store, '.pending-' + String(process.pid) + '-')
+  );
   try {
     for (const archive of artifacts(cache)) {
       if (!passed.has(archive.replace('.tar.zst', ''))) continue;
