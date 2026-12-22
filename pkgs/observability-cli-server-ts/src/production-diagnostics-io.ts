@@ -18,6 +18,12 @@ import {
   summarizeParameters,
   summarizeTraceHits,
 } from './production-diagnostics';
+import {
+  recentStorageTraceIds,
+  storageQueries,
+  storageTraceSources,
+  summarizeStorageTrace,
+} from './storage-trace-diagnostics';
 
 type DiagnosticsOptions = {
   readonly env: Readonly<Record<string, string | undefined>>;
@@ -235,6 +241,33 @@ async function loadTraceDiagnostics(options: DiagnosticsOptions, end: number) {
   return { windows, traces };
 }
 
+async function storageTraceDiagnostics(
+  options: DiagnosticsOptions,
+  end: number
+) {
+  const read = tempoReader(options);
+  const windows = await Promise.all(
+    storageQueries(end).map(async ({ source, seconds, params }) => ({
+      source,
+      seconds,
+      ...summarizeTraceHits(await read(`/api/search?${params}`)),
+    }))
+  );
+  const samples = storageTraceSources.flatMap((source) =>
+    recentStorageTraceIds(
+      windows.filter((window) => window.source === source)
+    ).map((id) => ({ source, id }))
+  );
+  const traces = await Promise.all(
+    samples.map(async ({ source, id }) => ({
+      source,
+      id,
+      ...summarizeStorageTrace(await read(`/api/traces/${id}`)),
+    }))
+  );
+  return { windows, traces };
+}
+
 function windowEnd(options: DiagnosticsOptions): number {
   return diagnosticsEnd(
     options.env['DIAGNOSTICS_WINDOW_END'] ?? '',
@@ -290,6 +323,13 @@ export async function collectProductionDiagnostics(
       return {
         endUtc: new Date(end * 1000).toISOString(),
         ...(await loadTraceDiagnostics(options, end)),
+      };
+    }),
+    report('Slow-storage Tempo samples', async () => {
+      const end = windowEnd(options);
+      return {
+        endUtc: new Date(end * 1000).toISOString(),
+        ...(await storageTraceDiagnostics(options, end)),
       };
     }),
   ]);

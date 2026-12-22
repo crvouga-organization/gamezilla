@@ -1,0 +1,4 @@
+{
+  "summary": "Production storage statements crossed 50 ms during Health bursts and Production diagnostics sampled only whole-request loads and save flushes, so no statement-level breakdown was available. It now samples slow and failed db.query spans directly with route, table, CTE, transaction and overlap metadata.",
+  "regressionTest": "pkgs/observability-cli-server-ts/tests/storage-trace-diagnostics.test.ts"
+}
