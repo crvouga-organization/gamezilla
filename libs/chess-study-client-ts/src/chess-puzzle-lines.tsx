@@ -41,7 +41,7 @@ export function puzzleIdea({
   );
 }
 
-const EXPLAINS_THE_MISS: ReadonlySet<PuzzleCommentary['kind']> = new Set([
+const EXPLAINS_THE_MISS = new Set<PuzzleCommentary['kind']>([
   'hanging piece',
   'knight fork',
 ]);
