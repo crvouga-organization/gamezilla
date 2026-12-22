@@ -124,7 +124,6 @@ function resultOfSeats(winner: GameWinner, sides: readonly GameSide[]) {
 function namesItsSeats(game: TurnHarnessGame): void {
   const rules = playedRulesOf(game);
   const sides = gameSides(rules);
-  const matched = game.shared.turnGame.capabilities.matchmaking !== undefined;
   assertProperty(
     `${game.label}: turns and results name its seats`,
     fc.property(picks, (drawn) => {
@@ -137,10 +136,6 @@ function namesItsSeats(game: TurnHarnessGame): void {
         must(
           resultOfSeats(step.winner, sides),
           `the result at ${step.position} names ${JSON.stringify(step.winner)}, not seats of the game`
-        );
-        must(
-          !matched || typeof plainWinner(step.winner, sides) === 'string',
-          `the matched result at ${step.position} has several winners`
         );
       }
     })

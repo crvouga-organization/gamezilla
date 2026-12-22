@@ -1,0 +1,4 @@
+{
+  "summary": "Someone with more than 500 past friend requests or blocks could miss new ones, because each sync kept the first 500 by random id. Fixed by sending pending requests and blocks in force first, then the newest.",
+  "regressionTest": "libs/friends-shared-ts/tests/requests-synced-first.test.ts"
+}

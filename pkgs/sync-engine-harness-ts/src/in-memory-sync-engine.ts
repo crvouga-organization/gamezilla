@@ -154,6 +154,7 @@ function connectedStatus(hasSynced: boolean): StatusInput {
     hasSynced,
     lastError: null,
     upgradeRequired: false,
+    serverAheadMs: INITIAL_SYNC_STATUS.serverAheadMs,
   };
 }
 
@@ -164,6 +165,7 @@ function disconnectedStatus(): StatusInput {
     hasSynced: INITIAL_SYNC_STATUS.hasSynced,
     lastError: INITIAL_SYNC_STATUS.lastError,
     upgradeRequired: INITIAL_SYNC_STATUS.upgradeRequired,
+    serverAheadMs: INITIAL_SYNC_STATUS.serverAheadMs,
   };
 }
 
