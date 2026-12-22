@@ -306,3 +306,46 @@ export async function confirmationDeployments(
   await ports.sleep(ROLLBACK_CONFIRMATION_DELAY_MS);
   return deploymentsOf(await read());
 }
+
+export const CANARY_VISIBILITY_DELAYS_MS = [250, 500, 1000] as const;
+
+function isDeployment(
+  current: Deployment | undefined,
+  expected: Deployment | undefined
+): boolean {
+  try {
+    requireSameDeployment(current, expected);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function canaryDeployments(
+  ports: Pick<HealthPorts, 'sleep'> & {
+    readonly call: (method: 'GET', path: string) => Promise<unknown>;
+    readonly remainingMs?: () => number;
+  },
+  path: string,
+  previous: Deployment | undefined
+) {
+  const read = () => ports.call('GET', path);
+  let history = deploymentsOf(await read());
+  for (const delayMs of CANARY_VISIBILITY_DELAYS_MS) {
+    if (!previous || !isDeployment(latestDeployment(history), previous))
+      return history;
+    if (ports.remainingMs) {
+      const remaining = ports.remainingMs();
+      const reserve =
+        delayMs +
+        ROLLBACK_READ_TIMEOUT_MS +
+        1000 *
+          (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) +
+            ROLLBACK_BUDGET_SECONDS);
+      if (!Number.isFinite(remaining) || remaining < reserve) return history;
+    }
+    await ports.sleep(delayMs);
+    history = deploymentsOf(await read());
+  }
+  return history;
+}
