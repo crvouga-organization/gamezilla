@@ -376,6 +376,54 @@ function steadyFit(
     : next;
 }
 
+function resolveWholeBoardFit(args: {
+  readonly last: number | undefined;
+  readonly next: number | undefined;
+  readonly pairCurrent: number;
+  readonly sameRoom: boolean;
+}): number | undefined {
+  const { last, next, pairCurrent, sameRoom } = args;
+  const hasPair = Number.isFinite(pairCurrent);
+  const baseline = last ?? (hasPair ? pairCurrent : undefined);
+  if (
+    baseline !== undefined &&
+    next !== undefined &&
+    next > baseline &&
+    (sameRoom || (last === undefined && hasPair))
+  ) {
+    return baseline;
+  }
+  return steadyFit(baseline, next);
+}
+
+function pairFitValue(
+  pair: HTMLElement | null,
+  arrangement: PanelArrangement
+): number {
+  if (pair === null || arrangement !== 'single') return Number.NaN;
+  return Number.parseFloat(pair.style.getPropertyValue('--whole-board-fit'));
+}
+
+function sameStageRoom(
+  lastRoomHeight: number | undefined,
+  lastFinished: string | undefined,
+  roomHeight: number,
+  finished: string | undefined
+): boolean {
+  return (
+    lastRoomHeight !== undefined &&
+    Math.abs(roomHeight - lastRoomHeight) <= 1 &&
+    finished === lastFinished
+  );
+}
+
+function nextPairFit(
+  fit: number | undefined,
+  arrangement: PanelArrangement
+): string {
+  return fit !== undefined && arrangement !== 'side-by-side' ? `${fit}px` : '';
+}
+
 function watchWholeBoard(
   whole: HTMLElement,
   view: Window,
@@ -384,30 +432,36 @@ function watchWholeBoard(
 ): () => void {
   const watched = new Set<Element>();
   const pair = whole.closest<HTMLElement>('[data-side-by-side="wide"]');
+  let lastRoomHeight: number | undefined;
+  let lastFinished: string | undefined;
   const read = () => {
     const room = stageRoom(whole, view);
     if (room === undefined) {
+      lastRoomHeight = undefined;
+      lastFinished = undefined;
       if (pair) setPairFit({ pair, value: '' });
       setFit(undefined);
       return undefined;
     }
     observeStageRoom(observer, watched, room);
     const width = whole.getBoundingClientRect().width;
-    if (width <= 0) {
-      setFit(undefined);
-      return undefined;
-    }
+    if (width <= 0) return undefined;
     const layout = panelLayout(whole);
-    const next = wholeBoardFit(fitInput(whole, room, width, layout));
-    const fit = setFit((last) => steadyFit(last, next));
-    if (pair)
-      setPairFit({
-        pair,
-        value:
-          fit !== undefined && layout.arrangement !== 'side-by-side'
-            ? `${fit}px`
-            : '',
-      });
+    const input = fitInput(whole, room, width, layout);
+    const next = wholeBoardFit(input);
+    const sameRoom = sameStageRoom(
+      lastRoomHeight,
+      lastFinished,
+      input.roomHeight,
+      whole.dataset['finished']
+    );
+    const pairCurrent = pairFitValue(pair, layout.arrangement);
+    const fit = setFit((last) =>
+      resolveWholeBoardFit({ last, next, pairCurrent, sameRoom })
+    );
+    lastRoomHeight = input.roomHeight;
+    lastFinished = whole.dataset['finished'];
+    if (pair) setPairFit({ pair, value: nextPairFit(fit, layout.arrangement) });
     return fit;
   };
   const observer = createFitObserver(view, read);
